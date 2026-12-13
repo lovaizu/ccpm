@@ -11,7 +11,7 @@ import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import kinds, rounds, stages
+from steering import kinds, rounds
 from steering.record import Steering, aimed
 
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
@@ -82,9 +82,7 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
 
 
 def _made_by(steering: Steering, each: dict[str, Any]) -> list[str]:
-    if "flows" not in steering:
-        return [each["kind"]]
-    return kinds.given(stages.current_flow(steering), each)
+    return kinds.given(steering["flow"], each)
 
 
 def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
@@ -100,12 +98,9 @@ def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
 def _judges_by(
     work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], folder: str
 ) -> str:
-    if "flows" in steering:
-        made_by = _made_by(steering, each)
-        read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
-        held: dict[str, Any] = {"goals": practice.judged_by(read)}
-    else:
-        held = practice.judged(practice.read(_practice(work, plugin_root, each["kind"])))
+    made_by = _made_by(steering, each)
+    read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
+    held: dict[str, Any] = {"goals": practice.judged_by(read)}
     solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}
     held.update(
         outcome=steering["ost"]["outcome"],

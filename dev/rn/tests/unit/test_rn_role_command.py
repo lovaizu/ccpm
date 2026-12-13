@@ -371,7 +371,7 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
     rn_files.write_json(made.steering, rn_files.steering())
     rn_files.write_json(result(made, "generator"), MADE)
     done = WorkPlace(made.worktree, "20261125-print")
-    rn_files.write_json(done.steering, rn_files.steering(ids=(), stage="inspected"))
+    rn_files.write_json(done.steering, rn_files.steering(ids=(), at=None))
     earlier = WorkPlace(made.worktree, "20261124-receipts")
     old = {"ost": {"target": "O1"}, "state": {"steps": []}}
     rn_files.write_json(earlier.steering, old)
@@ -420,9 +420,9 @@ def test_arguments_of_another_form_give_the_usage() -> None:
 
 
 def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) -> None:
-    """Given a steering standing in the design, which the user chose not to see, whose task waits
-    on its evaluator in 01-content, and a task of development and tests, and the evaluator's
-    result with nothing more to mend.
+    """Given a steering standing in the design, which waits on no word of the user's, whose task
+    waits on its evaluator in 01-content, and a task of development and tests, and the
+    evaluator's result with nothing more to mend.
     When the evaluator ends.
     Then the steering holds the task of development and tests alone and stands there, and
     closed.json holds the design's task, completed."""
@@ -439,13 +439,13 @@ def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) 
         "next": "generator",
     }
     flow = rn_files.standing_at("design", stages=stages)
-    rn_files.write_json(made.steering, rn_files.flowing([skeleton, command], [flow]))
+    rn_files.write_json(made.steering, rn_files.flowing([skeleton, command], flow))
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), GOOD)
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
     moved = rn_files.standing_at("development-and-tests", stages=stages)
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f) == rn_files.flowing([command], [moved])
+        assert json.load(f) == rn_files.flowing([command], moved)
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [

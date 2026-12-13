@@ -8,7 +8,7 @@ import copy
 from fault import Wrong
 
 from steering.record import Steering
-from steering.stages import Flow, current_flow, standing
+from steering.stages import Flow, standing
 
 # The word that each mark gives a stage, by the word it holds: the user's word follows the hand-over
 # of what they try or read.
@@ -22,12 +22,12 @@ def staged(steering: Steering) -> Steering:
     """A mend found after its stage ended goes in the stage where the work stands, as the work
     never moves back."""
     marked = copy.deepcopy(steering)
-    flow = current_flow(marked)
+    flow = marked["flow"]
     at = flow.get("at")
     if at is None:
         raise Wrong(
             "the work's flow has ended, so no stage takes a task; open the new target's hearing"
-            " with an aim whose flow gives the line's words alone, as each target takes its own"
+            " with an aim whose flow gives the stages' names alone, as each target takes its own"
             " flow"
         )
     names = [each["stage"] for each in flow["stages"]]
@@ -52,7 +52,7 @@ def staged(steering: Steering) -> Steering:
 
 def signed(steering: Steering, mark: str) -> Steering:
     marked = copy.deepcopy(steering)
-    stage = standing(current_flow(marked)) or {}
+    stage = standing(marked["flow"]) or {}
     name, held = stage.get("stage"), stage.get("word")
     after = _after(name, held, mark)
     if after is None:
@@ -70,7 +70,7 @@ def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
     the work, and no part but steering decides where the work stands."""
     marked = copy.deepcopy(steering)
-    flow = current_flow(marked)
+    flow = marked["flow"]
     names = [each["stage"] for each in flow["stages"]]
     while _done(marked, flow):
         after = names.index(flow["at"]) + 1

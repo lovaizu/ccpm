@@ -48,31 +48,35 @@ def test_the_first_aim_makes_the_steering_at_the_hearing_and_commits_nothing(
     made: WorkPlace,
 ) -> None:
     """Given the work with no steering, and the aim that the hearing gives as it starts, with its
-    flow in the line's starting words.
+    flow in the stages' starting names.
     When it's given to `steering aim`.
     Then the steering holds the hearing's flow alone, standing in it, with this rn's version, not
     committed, as the orchestrator commits, the hearing is due, then the line for the user, and no
     task is closed."""
     before = git(made.worktree, "rev-parse", "HEAD")
-    aim = {"tasks": [], "decisions": [], "flow": rn_files.told_flow(words=rn_files.STARTING_WORDS)}
-    flow = rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_WORDS)
+    aim = {"tasks": [], "decisions": [], "flow": rn_files.told_flow(names=rn_files.STARTING_NAMES)}
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_NAMES)
     assert call(made, "aim", words=json.dumps(aim)) == (0, f"hear\n{told(flow)}\n", "")
     assert git(made.worktree, "rev-parse", "HEAD") == before
-    want = {**rn_files.flowing([], [flow], with_ost=False), "decisions": []}
+    want = {**rn_files.flowing([], flow, with_ost=False), "decisions": []}
     assert (held(made), os.path.exists(made.closed)) == (want, False)
 
 
-def test_a_later_aim_keeps_the_stage(made: WorkPlace) -> None:
-    """Given a steering in the user's hands with no task left, and an aim with a task to mend
-    that keeps the target's stage.
+def test_a_later_aim_keeps_the_flow(made: WorkPlace) -> None:
+    """Given a steering in development and tests with what it made in the user's hands and no task
+    left, and an aim with a task to mend there and no flow.
     When it's given to `steering aim`.
-    Then the steering holds the task with the first id, and keeps the stage, so the try waits once
-    it's mended."""
-    steering(made, rn_files.steering(ids=(), stage="trying"))
-    aim = rn_files.aim(rn_files.TASKS[:1])
-    rn_files.target_of(aim)["stage"] = "trying"
-    code, _, _ = call(made, "aim", words=json.dumps(aim))
-    assert (code, held(made)) == (0, rn_files.steering((rn_files.COMMAND_ID,), stage="trying"))
+    Then the steering holds the task with the first id, and the flow as it stood, so the try waits
+    once it's mended, and the task is due to make, then the line."""
+    steering(made, rn_files.steering(ids=(), word="handed"))
+    code, out, _ = call(made, "aim", words=json.dumps(rn_files.aim(rn_files.TASKS[:1])))
+    want = rn_files.steering((rn_files.COMMAND_ID,), word="handed")
+    want["tasks"][0]["next"] = "generator"
+    assert (code, out, held(made)) == (
+        0,
+        f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n{told(want['flow'])}\n",
+        want,
+    )
 
 
 def test_a_task_the_aim_leaves_out_is_canceled_into_the_closed_tasks(made: WorkPlace) -> None:
@@ -83,7 +87,8 @@ def test_a_task_the_aim_leaves_out_is_canceled_into_the_closed_tasks(made: WorkP
     steering(made, rn_files.steering())
     earlier = {**rn_files.tasks()[1], "id": "003", "closed": "completed"}
     rn_files.write_json(made.closed, {"tasks": [earlier]})
-    aim = rn_files.aim([*rn_files.tasks((rn_files.GUIDE_ID,)), {"task": "Print.", "kind": "code"}])
+    new = {"task": "Print.", "kind": "code", "stage": "development-and-tests"}
+    aim = rn_files.aim([*rn_files.tasks((rn_files.GUIDE_ID,)), new])
     code, _, _ = call(made, "aim", words=json.dumps(aim))
     assert [each["id"] for each in held(made)["tasks"]] == [rn_files.GUIDE_ID, "004"]
     with open(made.closed, encoding="utf-8") as f:
@@ -102,7 +107,7 @@ def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: Wor
     aim = rn_files.aim([{**rn_files.tasks()[0], "next": "completed"}, rn_files.tasks()[1]])
     assert call(made, "aim", words=json.dumps(aim)) == (
         0,
-        f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator\n",
+        f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator\n{told(held(made)['flow'])}\n",
         "",
     )
     with open(made.closed, encoding="utf-8") as f:
@@ -134,47 +139,22 @@ def test_an_aim_that_can_not_be_taken_in_is_refused_and_changes_nothing(
     assert (code, says in err, unchanged(made)) == (1, True, True)
 
 
-@pytest.mark.parametrize(
-    ("stage", "line"),
-    [("trying", f"trying\t{rn_files.SOLUTION}\n"), ("inspected", "ended\n")],
-)
-def test_each_mark_is_written_and_gives_whats_due(made: WorkPlace, stage: str, line: str) -> None:
-    """Given a steering with no task left.
-    When the work is marked trying, or inspected.
-    Then the target holds it, and the user's try, or the work's end, is due."""
-    steering(made, rn_files.steering(ids=()))
-    assert call(made, "mark", stage) == (0, line, "")
-    assert rn_files.target_of(held(made))["stage"] == stage
-
-
-@pytest.mark.parametrize("stage", ["trying", "inspected"])
-def test_a_hand_over_or_an_end_with_a_todo_left_is_refused(made: WorkPlace, stage: str) -> None:
-    """Given a steering with no task left, and the work's guide still holding a `TODO(rn@ccpm):`.
-    When the work is marked trying, or inspected.
-    Then it gives 1 naming the mark and the TODO's place, and changes nothing, as what it marks is
-    still to make."""
-    write_files(made.worktree, {rn_files.GUIDE: f"# Guide\n\n{MARK} the rules.\n"})
-    steering(made, rn_files.steering(ids=()))
-    code, _, err = call(made, "mark", stage)
-    named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
-    assert (code, named, unchanged(made)) == (1, True, True)
-
-
 def test_a_mark_that_can_not_be_is_refused_and_changes_nothing(made: WorkPlace) -> None:
-    """Given the walkthrough's steering.
-    When the work is marked at a stage that isn't one.
+    """Given the walkthrough's steering, its tasks left in development and tests.
+    When the work is marked signed.
     Then it gives 1 saying why, and changes nothing."""
     steering(made, rn_files.steering())
-    code, _, err = call(made, "mark", "waiting")
-    assert (code, "isn't a stage" in err, unchanged(made)) == (1, True, True)
+    code, _, err = call(made, "mark", "signed")
+    assert (code, "isn't the word it waits on" in err, unchanged(made)) == (1, True, True)
 
 
 def test_whats_due_is_read_from_the_steering(made: WorkPlace) -> None:
     """Given the walkthrough's steering.
     When `steering due` runs.
-    Then the command is due to make."""
+    Then the command is due to make, then the line."""
     steering(made, rn_files.steering())
-    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n", "")
+    line = told(rn_files.steering()["flow"])
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n{line}\n", "")
 
 
 def test_a_steering_out_of_its_schema_is_refused(made: WorkPlace) -> None:
@@ -190,9 +170,9 @@ def test_a_steering_out_of_its_schema_is_refused(made: WorkPlace) -> None:
 
 def test_a_mark_on_the_work_with_no_steering_is_refused(made: WorkPlace) -> None:
     """Given the work with no steering yet.
-    When the work is marked trying.
+    When the work is marked handed.
     Then it gives 1 saying that no steering lies there."""
-    code, _, err = call(made, "mark", "trying")
+    code, _, err = call(made, "mark", "handed")
     assert (code, "no the steering lies there" in err) == (1, True)
 
 
@@ -228,23 +208,24 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
 
 
 def kept(made: WorkPlace, place: str, folder: str) -> list[tuple[str, str]]:
-    return [("Steering", made.steering), ("Kind", "code"), (place, folder)]
+    return [
+        ("Steering", made.steering),
+        ("Kind", "code"),
+        (place, folder),
+        ("Best practice", practice_of("code")),
+        ("Best practice", practice_of("test-implementation")),
+    ]
 
 
 def test_a_round_of_content_starts_in_a_new_folder_and_again_in_the_same(made: WorkPlace) -> None:
     """Given the walkthrough's steering, its command not started.
     When its next role is started, twice, as a stop left the first with no result.
-    Then each gives its generator, 01-content, and the code best practice, and the steering holds
-    01-content as its entry."""
+    Then each gives its generator, 01-content, and the best practices of code and
+    test-implementation, as development and tests makes both, and the steering holds 01-content
+    as its entry."""
     at(made)
     folder = os.path.join(rounds_of(made), "01-content")
-    want = (
-        0,
-        given(
-            made, "generator", *kept(made, "Round", folder), ("Best practice", practice_of("code"))
-        ),
-        "",
-    )
+    want = (0, given(made, "generator", *kept(made, "Round", folder)), "")
     assert (call(made, "start", rn_files.COMMAND_ID), call(made, "start", rn_files.COMMAND_ID)) == (
         want,
         want,
@@ -268,7 +249,8 @@ def test_the_evaluator_judges_its_round_by_the_conditions_alone(made: WorkPlace)
     """Given a command whose 01-content is made, its evaluator next.
     When its next role is started.
     Then it gives the evaluator, the work, 01-content, and judges-by.json there, holding the
-    conditions, the outcome, and the target solution with its assumptions."""
+    conditions of code and of test-implementation, each under its kind, the outcome, and the
+    target solution with its assumptions."""
     at(made, next="evaluator", entry="01-content")
     folder = os.path.join(rounds_of(made), "01-content")
     os.makedirs(folder)
@@ -279,7 +261,10 @@ def test_the_evaluator_judges_its_round_by_the_conditions_alone(made: WorkPlace)
     solution = rn_files.ost()["opportunities"][0]["solutions"][0]
     with open(judges, encoding="utf-8") as f:
         assert json.load(f) == {
-            **rn_files.judged_by("code"),
+            "goals": {
+                "code": rn_files.judged_by("code"),
+                "test-implementation": rn_files.judged_by("test-implementation"),
+            },
             "outcome": rn_files.OUTCOME,
             "solution": rn_files.SOLUTION,
             "assumptions": solution["assumptions"],
@@ -308,37 +293,18 @@ def test_a_weighing_takes_the_folder_of_the_tasks_rounds(made: WorkPlace) -> Non
 def test_a_fix_starts_with_the_problem_in_its_words(made: WorkPlace) -> None:
     """Given a command that the orchestrator keeps to mend, its 01-content made.
     When its next role is started with the problem's words on stdin.
-    Then it gives the fixer, 02-fix, and the code best practice, with problem.md holding them."""
+    Then it gives the fixer, 02-fix, and the best practices of code and test-implementation, with
+    problem.md holding them."""
     at(made, next="fixer")
     os.makedirs(os.path.join(rounds_of(made), "01-content"))
     folder = os.path.join(rounds_of(made), "02-fix")
     assert call(made, "start", rn_files.COMMAND_ID, words="The total is off.") == (
         0,
-        given(made, "fixer", *kept(made, "Fix", folder), ("Best practice", practice_of("code"))),
+        given(made, "fixer", *kept(made, "Fix", folder)),
         "",
     )
     with open(os.path.join(folder, "problem.md"), encoding="utf-8") as f:
         assert f.read() == "The total is off.\n"
-
-
-def test_a_refactoring_takes_its_kinds_refactor_best_practice(made: WorkPlace) -> None:
-    """Given a command whose Rounds are good, its refactorer next.
-    When its next role is started.
-    Then it gives the refactorer, 01-refactor, refactor-code, and the code best practice, whose
-    template's form the refactoring keeps."""
-    at(made, next="refactorer")
-    folder = os.path.join(rounds_of(made), "01-refactor")
-    assert call(made, "start", rn_files.COMMAND_ID) == (
-        0,
-        given(
-            made,
-            "refactorer",
-            *kept(made, "Round", folder),
-            ("Refactor best practice", practice_of("refactor-code")),
-            ("Kind's best practice", practice_of("code")),
-        ),
-        "",
-    )
 
 
 @pytest.mark.parametrize(
@@ -374,7 +340,8 @@ def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_
     del value["rn"]
     steering(made, value)
     now = rn_files.steering()["rn"]
-    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n", "")
+    line = told(value["flow"])
+    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n{line}\n", "")
     assert held(made) == value
     assert call(made, "aim", words=json.dumps(rn_files.aim()))[0] == 0
     assert held(made)["rn"] == now
@@ -424,11 +391,16 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     When `steering due` runs, then the command's next role is started.
     Then the command is due to the orchestrator, which is given the folder of its Rounds, and the
     steering stays as it was."""
-    value = rn_files.steering()
+    value = rn_files.older()
     value["rn"] = "0.14.1"
     value["tasks"][0].update(next="weigh", entry="01-content")
     steering(made, value)
-    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator\n", "")
+    line = "hearing › [development and tests] › inspection"
+    assert call(made, "due") == (
+        0,
+        f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator\n{line}\n",
+        "",
+    )
     assert call(made, "start", rn_files.COMMAND_ID) == (
         0,
         f"orchestrator\t{rounds_of(made)}{os.sep}\n",
@@ -458,7 +430,7 @@ def test_the_aim_agreed_at_the_hearing_moves_the_work_to_its_first_task(made: Wo
     When it's given to `steering aim`.
     Then the steering stands in the requirements with each task at its stage's first role, and
     the requirements' task is due to make, then the line."""
-    steering(made, rn_files.flowing([], [rn_files.held_flow(rn_files.HEARING, "hearing")], False))
+    steering(made, rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), False))
     aim = rn_files.agreed()
     flow = rn_files.standing_at("requirements")
     assert call(made, "aim", words=json.dumps(aim)) == (
@@ -470,7 +442,7 @@ def test_the_aim_agreed_at_the_hearing_moves_the_work_to_its_first_task(made: Wo
         {**rn_files.ARCHITECTURE, "next": "generator"},
         {**rn_files.REFACTORING, "next": "refactorer"},
     ]
-    assert held(made) == rn_files.flowing(tasks, [flow])
+    assert held(made) == rn_files.flowing(tasks, flow)
 
 
 def todo_left(made: WorkPlace) -> None:
@@ -484,10 +456,10 @@ def test_a_prototype_with_a_todo_left_is_handed_over(made: WorkPlace) -> None:
     Then the requirements' word is handed, and the user's word on them is due, then the line, as
     a prototype grows into the product."""
     todo_left(made)
-    steering(made, rn_files.flowing([], [rn_files.standing_at("requirements")]))
+    steering(made, rn_files.flowing([], rn_files.standing_at("requirements")))
     flow = rn_files.standing_at("requirements", "handed")
     assert call(made, "mark", "handed") == (0, f"waiting\trequirements\n{told(flow)}\n", "")
-    assert held(made) == rn_files.flowing([], [flow])
+    assert held(made) == rn_files.flowing([], flow)
 
 
 @pytest.mark.parametrize(
@@ -504,7 +476,7 @@ def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(
     Then it gives 1 naming the TODO's place, and changes nothing, as nothing reaches the user as
     whole while a part of it is missing."""
     todo_left(made)
-    steering(made, rn_files.flowing([], [rn_files.standing_at(at, word)]))
+    steering(made, rn_files.flowing([], rn_files.standing_at(at, word)))
     code, _, err = call(made, "mark", mark)
     named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
     assert (code, named, unchanged(made)) == (1, True, True)
@@ -514,30 +486,24 @@ def test_the_users_word_moves_the_work_to_the_next_stage_with_something_to_do(
     made: WorkPlace,
 ) -> None:
     """Given a steering standing in development and tests, what they made in the user's hands, with
-    no task left, and no task in the refactoring, which the user chose not to see.
+    no task left, and no task in the refactoring, which waits on no word of the user's.
     When the work is marked signed.
     Then the steering stands in the inspection, and the inspection is due, then the line."""
-    steering(made, rn_files.flowing([], [rn_files.standing_at("development-and-tests", "handed")]))
+    steering(made, rn_files.flowing([], rn_files.standing_at("development-and-tests", "handed")))
     flow = rn_files.standing_at("inspection")
     assert call(made, "mark", "signed") == (0, f"inspect\n{told(flow)}\n", "")
-    assert held(made) == rn_files.flowing([], [flow])
+    assert held(made) == rn_files.flowing([], flow)
 
 
-def test_a_new_target_agreed_during_the_users_try_opens_its_hearing(made: WorkPlace) -> None:
-    """Given a steering standing in development and tests, what they made in the user's hands,
-    with a mend left in them, and the aim that opens a new target's hearing, with the tree as held,
-    no task, and the line's words alone.
+def test_a_new_target_after_the_flow_ended_opens_its_hearing_in_its_place(
+    made: WorkPlace,
+) -> None:
+    """Given a steering whose flow has ended, and the aim that opens a new target's hearing, with
+    the tree as held, no task, and the stages' names alone.
     When it's given to `steering aim`.
-    Then the steering holds the flow as it stood, then a flow of the hearing alone, standing in it,
-    with no task, closed.json holds the mend, canceled, and the hearing is due, then the line."""
-    mend = {
-        "task": "Print the total with two decimals.",
-        "kind": "code",
-        "stage": "development-and-tests",
-        "next": "fixer",
-    }
-    left = rn_files.standing_at("development-and-tests", "handed")
-    steering(made, rn_files.flowing([mend], [left]))
+    Then the steering's flow is the hearing alone in the ended one's place, standing in it, and
+    the hearing is due, then the line."""
+    steering(made, rn_files.flowing([], rn_files.standing_at(None)))
     aim = {
         "ost": rn_files.ost(),
         "tasks": [],
@@ -546,9 +512,24 @@ def test_a_new_target_agreed_during_the_users_try_opens_its_hearing(made: WorkPl
     }
     hearing = rn_files.held_flow(rn_files.HEARING, "hearing")
     assert call(made, "aim", words=json.dumps(aim)) == (0, f"hear\n{told(hearing)}\n", "")
-    assert held(made) == rn_files.flowing([], [left, hearing])
-    with open(made.closed, encoding="utf-8") as f:
-        assert json.load(f) == {"tasks": [{"id": "001", **mend, "closed": "canceled"}]}
+    assert held(made) == rn_files.flowing([], hearing)
+
+
+def test_an_older_rns_work_in_the_users_hands_goes_on_along_its_course(made: WorkPlace) -> None:
+    """Given a steering that an older rn wrote with no flow, its target in the user's hands and no
+    task left.
+    When `steering due` runs, then the work is marked signed on the user's word.
+    Then the user's word is due in development and tests of the course hearing › development and
+    tests › inspection, leaving the steering as it was, then the inspection is due, and the
+    steering holds that course standing in the inspection, its target with no stage."""
+    steering(made, rn_files.older(ids=(), stage="trying"))
+    line = "hearing › [development and tests] › inspection"
+    assert call(made, "due") == (0, f"waiting\tdevelopment-and-tests\n{line}\n", "")
+    assert unchanged(made)
+    after = "hearing › development and tests › [inspection]"
+    assert call(made, "mark", "signed") == (0, f"inspect\n{after}\n", "")
+    flow = rn_files.standing_at("inspection", None, rn_files.COURSE, rn_files.STARTING_NAMES)
+    assert held(made) == rn_files.flowing([], flow)
 
 
 def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
@@ -560,7 +541,7 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     Then it gives the refactorer, 01-refactor, refactor-code, and the best practices of
     software-design, test-design, code, and test-implementation, each as the kind's."""
     task = {**rn_files.REFACTORING, "next": "refactorer"}
-    steering(made, rn_files.flowing([task], [rn_files.standing_at("refactoring")]))
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
     folder = os.path.join(rounds_of(made), "01-refactor")
     kinds = ("software-design", "test-design", "code", "test-implementation")
     lines = [
@@ -578,7 +559,7 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
 
 def in_the_design(made: WorkPlace, **fields: Any) -> str:
     task = {**rn_files.SKELETON, **fields}
-    steering(made, rn_files.flowing([task], [rn_files.standing_at("design")]))
+    steering(made, rn_files.flowing([task], rn_files.standing_at("design")))
     return os.path.join(rounds_of(made), "01-content")
 
 

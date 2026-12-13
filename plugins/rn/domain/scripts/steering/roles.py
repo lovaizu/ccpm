@@ -35,11 +35,15 @@ def first(stage: str, told: str | None) -> str:
     return told
 
 
-def after(stage: str, role: str, result: dict[str, Any]) -> str | None:
+def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
+    """A task that names a refactoring goes to its refactorer once its trial finds it good, as
+    what it made is refactored once it settles."""
     if result["result"] == "point":
         return "orchestrator"
-    if role == "generator" and stage in _TRIED:
+    if role == "generator" and task["stage"] in _TRIED:
         return "evaluator"
     if role == "evaluator" and result["more"]:
         return "orchestrator"
+    if role == "evaluator" and "refactor" in task:
+        return "refactorer"
     return None

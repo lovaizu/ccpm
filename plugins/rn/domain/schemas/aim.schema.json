@@ -19,7 +19,8 @@
     "type": "object",
     "required": [
      "task",
-     "kind"
+     "kind",
+     "stage"
     ],
     "additionalProperties": false,
     "properties": {
@@ -34,7 +35,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/kind"
      },
      "stage": {
-      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. Required in a work with a flow, absent in one with none.",
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back.",
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
      "refactor": {
@@ -56,10 +57,10 @@
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {
-   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the line's words; once the language of the talk is settled, the words in it; and once the user agreed to the target and to the stages it takes, those stages, as that agreement is the word that the hearing waits on. A new target's hearing opens a flow of its own with the hearing alone, as the work's first does, whether the flow before it ended or not, and that flow stays as it stood. Absent, the work's flows stay as the steering holds them.",
+   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the stages' names; once the language of the talk is settled, the names in it; and once the user agreed to the target and to the stages it takes, those stages, as that agreement is the word that the hearing waits on. Once the flow has ended, a new target's hearing opens it anew with the hearing alone, as the work's first does. The names alone, given while the flow hasn't ended, name its stages anew and leave it as it stands. Absent, the work's flow stays as the steering holds it.",
    "type": "object",
    "required": [
-    "words"
+    "names"
    ],
    "additionalProperties": false,
    "properties": {
@@ -77,18 +78,14 @@
        "stage": {
         "$ref": "steering.schema.json#/definitions/stage/properties/stage"
        },
-       "seen": {
-        "description": "On the design or the refactoring, true where the user chose to see what it makes, so that the stage waits on their word on it.",
-        "const": true
-       },
        "prototype": {
         "$ref": "steering.schema.json#/definitions/stage/properties/prototype"
        }
       }
      }
     },
-    "words": {
-     "$ref": "steering.schema.json#/definitions/flow/properties/words"
+    "names": {
+     "$ref": "steering.schema.json#/definitions/names"
     }
    }
   }

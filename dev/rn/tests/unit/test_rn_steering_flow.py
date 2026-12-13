@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 from typing import Any
 
 import pytest
@@ -25,7 +24,7 @@ def standing(
     tasks: list[dict[str, Any]] | None = None,
     stages: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    return rn_files.flowing(tasks or [], [rn_files.standing_at(at, word, stages)])
+    return rn_files.flowing(tasks or [], rn_files.standing_at(at, word, stages))
 
 
 def test_a_mend_of_an_ended_stage_goes_in_the_stage_where_the_work_stands() -> None:
@@ -43,37 +42,30 @@ def test_a_mend_of_an_ended_stage_goes_in_the_stage_where_the_work_stands() -> N
 
 @pytest.mark.parametrize(
     ("at", "task"),
-    [
-        ("development-and-tests", {k: v for k, v in COMMAND.items() if k != "stage"}),
-        ("requirements", SKELETON),
-        (None, MEND),
-    ],
-    ids=["no-stage", "a-stage-the-flow-skips", "the-flow-ended"],
+    [("requirements", SKELETON), (None, MEND)],
+    ids=["a-stage-the-flow-skips", "the-flow-ended"],
 )
 def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
     at: str | None, task: dict[str, Any]
 ) -> None:
-    """Given a work in a flow, and a task with no stage; a task in the design, which the flow
-    skips, after the requirements where the work stands; or a task given once the flow has ended.
+    """Given a task in the design, which the flow skips, after the requirements where the work
+    stands; or a task given once the flow has ended.
     When the tasks are staged.
     Then Wrong is raised, as each task belongs to one stage of the flow, and a target added after
-    the inspection takes a flow of its own."""
+    the inspection opens the flow anew at its own hearing."""
     stages = [each for each in rn_files.HELD if each["stage"] != "design"]
     steering = standing(at, tasks=[task], stages=stages)
     with pytest.raises(Wrong):
         staged(steering)
 
 
-def test_a_task_of_the_flow_a_new_target_left_is_refused() -> None:
-    """Given a work whose first flow a new target left in development and tests, what it made in
-    the user's hands, and whose second holds the hearing alone, and a task kept in development and
-    tests.
+def test_a_task_given_while_the_hearing_opens_is_refused() -> None:
+    """Given a work whose flow holds the hearing alone, as a new target's hearing opens it anew,
+    and a task kept in development and tests.
     When the tasks are staged.
-    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as the
-    tasks of the flow left go as the aim leaves them out, and no stage of the hearing holds one."""
-    steering = rn_files.flowing(
-        [COMMAND], [rn_files.LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")]
-    )
+    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as no
+    stage of the hearing holds one."""
+    steering = rn_files.flowing([COMMAND], rn_files.held_flow(rn_files.HEARING, "hearing"))
     with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
         staged(steering)
 
@@ -105,7 +97,6 @@ def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
         ("development-and-tests", "awaited", "signed"),
         ("inspection", "awaited", "handed"),
         ("design", None, "handed"),
-        ("requirements", "awaited", "enough"),
         (None, None, "signed"),
     ],
     ids=[
@@ -113,7 +104,6 @@ def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
         "a-try-not-handed",
         "the-inspection-handed",
         "a-stage-that-waits-on-none",
-        "a-mark-of-no-flow",
         "the-flow-ended",
     ],
 )
@@ -122,35 +112,20 @@ def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(
 ) -> None:
     """Given a work standing in the hearing, whose agreement only an aim gives; in development and
     tests before what it made is in the user's hands; in the inspection, which hands nothing over;
-    in the design that the user chose not to see, with its task left; a mark of a work with no
-    flow; or a flow that has ended.
+    in the design, which waits on no word of the user's, with its task left; or a flow that has
+    ended.
     When the work is marked so.
     Then Wrong is raised, as a stage ends only on the word it waits on, given in its place."""
-    stages = copy.deepcopy(rn_files.HELD)
-    stages[2] = {"stage": "design"}
-    steering = standing(at, word, tasks=[SKELETON] if at == "design" else [], stages=stages)
+    steering = standing(at, word, tasks=[SKELETON] if at == "design" else [])
     with pytest.raises(Wrong):
         signed(steering, mark)
 
 
-def test_a_mark_during_a_new_targets_hearing_is_refused() -> None:
-    """Given a work whose first flow a new target left in development and tests, what it made in
-    the user's hands, and whose second holds the hearing alone, its agreement awaited.
-    When the work is marked signed.
-    Then Wrong is raised, as the work stands in the new target's hearing, whose agreement only an
-    aim gives, and the flow left stays as it stood."""
-    steering = rn_files.flowing(
-        [], [rn_files.LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")]
-    )
-    with pytest.raises(Wrong):
-        signed(steering, "signed")
-
-
 def test_the_hearing_awaiting_its_agreement_holds_the_work() -> None:
-    """Given a work whose one flow holds the hearing alone, its agreement awaited.
+    """Given a work whose flow holds the hearing alone, its agreement awaited.
     When the work is moved.
     Then it stands in the hearing still."""
-    steering = rn_files.flowing([], [rn_files.held_flow(rn_files.HEARING, "hearing")], False)
+    steering = rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), False)
     assert moved(steering) == steering
 
 
@@ -181,7 +156,7 @@ def test_a_stage_with_a_task_left_or_its_word_not_given_holds_the_work(
 
 def test_the_work_moves_past_each_stage_with_nothing_to_make_and_no_word_to_wait_on() -> None:
     """Given a work standing in development and tests, its word given, no task in it or in the
-    refactoring, which the user chose not to see, and none in the inspection.
+    refactoring, which waits on no word of the user's, and none in the inspection.
     When the work is moved.
     Then it stands in the inspection, its pass awaited."""
     steering = standing("development-and-tests", "given")
@@ -193,24 +168,3 @@ def test_the_inspections_pass_ends_the_flow() -> None:
     When the work is moved.
     Then its flow has ended, standing in no stage."""
     assert moved(standing("inspection", "given")) == standing(None)
-
-
-@pytest.mark.parametrize(
-    "first",
-    [rn_files.standing_at(None), rn_files.LEFT],
-    ids=["after-the-flow-ended", "a-flow-left-during-the-users-try"],
-)
-def test_a_new_targets_flow_moves_and_the_flow_before_it_stays(first: dict[str, Any]) -> None:
-    """Given a work whose first flow has ended, or was left by the new target in development and
-    tests with what it made in the user's hands, and whose second, of development and tests alone,
-    has its hearing given with a task in development and tests.
-    When the work is moved.
-    Then the second flow stands in development and tests, and the first stays as it stood."""
-    new = [
-        {"stage": "hearing", "word": "given"},
-        {"stage": "development-and-tests", "word": "awaited"},
-    ]
-    steering = rn_files.flowing([COMMAND], [first, rn_files.held_flow(new, "hearing")])
-    assert moved(steering) == rn_files.flowing(
-        [COMMAND], [first, rn_files.held_flow(new, "development-and-tests")]
-    )

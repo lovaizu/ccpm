@@ -35,17 +35,20 @@ COMMAND = "invoice/__main__.py"
 GUIDE = "docs/guide.md"
 DECISION = "Talk in Japanese, and write in English."
 
-# The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet.
+# The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet, each in
+# development and tests.
 TASKS = [
     {
         "task": "Print one invoice from a statement file.",
         "kind": "code",
         "refactor": "refactor-code",
+        "stage": "development-and-tests",
     },
     {
         "task": "Tell the accountants how to print one.",
         "kind": "readme",
         "refactor": "refactor-doc",
+        "stage": "development-and-tests",
     },
 ]
 COMMAND_ID = "001"
@@ -83,61 +86,34 @@ def tasks(ids: tuple[str, ...] = IDS) -> list[dict[str, Any]]:
     return [{"id": key, **each} for key, each in zip(IDS, TASKS) if key in ids]
 
 
-def steering(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
-    held = aim(tasks(ids), **fields)
-    if stage:
-        target_of(held)["stage"] = stage
-    return {**held, "rn": VERSION}
-
-
 def target_of(value: dict[str, Any]) -> dict[str, Any]:
     return value["ost"]["opportunities"][0]["solutions"][0]
 
 
-# The words of the line for the user as the hearing starts, before the language of the talk is
-# settled, and once the walkthrough's user settled Japanese.
-STARTING_WORDS = {
-    "stages": {
-        "hearing": "hearing",
-        "requirements": "requirements",
-        "design": "design",
-        "development-and-tests": "development and tests",
-        "refactoring": "refactoring",
-        "inspection": "inspection",
-    },
-    "waiting": {
-        "hearing": "your agreement to the aim and its flow",
-        "requirements": "your word that what's asked is right",
-        "design": "your word on the design",
-        "development-and-tests": "your word that the work is enough",
-        "refactoring": "your word on the refactoring",
-    },
-    "none": "nothing waits on you",
+# The stages' names as the hearing starts, before the language of the talk is settled, and once
+# the walkthrough's user settled Japanese.
+STARTING_NAMES = {
+    "hearing": "hearing",
+    "requirements": "requirements",
+    "design": "design",
+    "development-and-tests": "development and tests",
+    "refactoring": "refactoring",
+    "inspection": "inspection",
 }
-WORDS = {
-    "stages": {
-        "hearing": "ヒアリング",
-        "requirements": "要件",
-        "design": "設計",
-        "development-and-tests": "開発とテスト",
-        "refactoring": "リファクタリング",
-        "inspection": "検査",
-    },
-    "waiting": {
-        "hearing": "目指すものと流れへのあなたの同意",
-        "requirements": "求めるものが正しいかのあなたの言葉",
-        "design": "部品の組み立てとテストケースへのあなたの言葉",
-        "development-and-tests": "十分かのあなたの言葉",
-        "refactoring": "読みやすく整えた結果へのあなたの言葉",
-    },
-    "none": "あなたを待つものはありません",
+NAMES = {
+    "hearing": "ヒアリング",
+    "requirements": "要件",
+    "design": "設計",
+    "development-and-tests": "開発とテスト",
+    "refactoring": "リファクタリング",
+    "inspection": "検査",
 }
 
 # The walkthrough's flow as its user chose it at the hearing, in the aim's form: the basic flow
-# whole, a prototype kept in the requirements, and the design seen.
+# whole, a prototype kept in the requirements.
 CHOSEN = [
     {"stage": "requirements", "prototype": True},
-    {"stage": "design", "seen": True},
+    {"stage": "design"},
     {"stage": "development-and-tests"},
     {"stage": "refactoring"},
     {"stage": "inspection"},
@@ -147,12 +123,18 @@ CHOSEN = [
 HELD = [
     {"stage": "hearing", "word": "given"},
     {"stage": "requirements", "word": "awaited", "prototype": True},
-    {"stage": "design", "word": "awaited"},
+    {"stage": "design"},
     {"stage": "development-and-tests", "word": "awaited"},
     {"stage": "refactoring"},
     {"stage": "inspection", "word": "awaited"},
 ]
 HEARING = [{"stage": "hearing", "word": "awaited"}]
+# The course that an older rn led each work along, with no flow, as this rn reads it.
+COURSE = [
+    {"stage": "hearing", "word": "given"},
+    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "inspection", "word": "awaited"},
+]
 
 # The walkthrough's tasks in a flow, as the aim that its user agreed to gives them, with no id yet.
 ARCHITECTURE = {
@@ -173,9 +155,9 @@ REFACTORING = {
 }
 
 
-def told_flow(stages: list[dict[str, Any]] | None = None, words: Any = None) -> dict[str, Any]:
+def told_flow(stages: list[dict[str, Any]] | None = None, names: Any = None) -> dict[str, Any]:
     """A flow as an aim gives it: the hearing alone where no stages are given."""
-    told: dict[str, Any] = {"words": copy.deepcopy(WORDS if words is None else words)}
+    told: dict[str, Any] = {"names": copy.deepcopy(NAMES if names is None else names)}
     if stages is not None:
         told["stages"] = copy.deepcopy(stages)
     return told
@@ -192,11 +174,11 @@ def agreed() -> dict[str, Any]:
     }
 
 
-def held_flow(stages: list[dict[str, Any]], at: str | None, words: Any = None) -> dict[str, Any]:
+def held_flow(stages: list[dict[str, Any]], at: str | None, names: Any = None) -> dict[str, Any]:
     """A flow as the steering holds it; at None, the flow has ended."""
     held: dict[str, Any] = {
         "stages": copy.deepcopy(stages),
-        "words": copy.deepcopy(WORDS if words is None else words),
+        "names": copy.deepcopy(NAMES if names is None else names),
     }
     if at is not None:
         held["at"] = at
@@ -204,40 +186,57 @@ def held_flow(stages: list[dict[str, Any]], at: str | None, words: Any = None) -
 
 
 def standing_at(
-    at: str | None, word: str | None = None, stages: list[dict[str, Any]] | None = None
+    at: str | None,
+    word: str | None = None,
+    stages: list[dict[str, Any]] | None = None,
+    names: Any = None,
 ) -> dict[str, Any]:
     """A flow as the steering holds it once the work stands at a stage, its word as given there,
     the word of each stage before it given, and each after it as the hearing left it: the
     walkthrough's flow where no stages are given."""
     held = copy.deepcopy(HELD if stages is None else stages)
-    names = [each["stage"] for each in held]
-    passed = held if at is None else held[: names.index(at)]
+    names_held = [each["stage"] for each in held]
+    passed = held if at is None else held[: names_held.index(at)]
     for each in passed:
         if "word" in each:
             each["word"] = "given"
     if at is not None and word is not None:
-        held[names.index(at)]["word"] = word
-    return held_flow(held, at)
-
-
-# A flow that a new target left during the user's try of whether the work is enough, as it stood.
-LEFT = standing_at("development-and-tests", "handed")
+        held[names_held.index(at)]["word"] = word
+    return held_flow(held, at, names)
 
 
 def flowing(
-    tasks: list[dict[str, Any]], flows: list[dict[str, Any]], with_ost: bool = True
+    tasks: list[dict[str, Any]], flow: dict[str, Any], with_ost: bool = True
 ) -> dict[str, Any]:
-    """A steering in a flow, as this rn writes it, each task with no id of its own given one from
-    001 by its place."""
+    """A steering as this rn writes it, each task with no id of its own given one from 001 by its
+    place."""
     held: dict[str, Any] = {
         "tasks": [{"id": f"{at:03d}", **each} for at, each in enumerate(tasks, start=1)],
         "decisions": [DECISION],
-        "flows": copy.deepcopy(flows),
+        "flow": copy.deepcopy(flow),
         "rn": VERSION,
     }
     if with_ost:
         held = {"ost": ost(), **held}
     return held
+
+
+def steering(
+    ids: tuple[str, ...] = IDS, at: str | None = "development-and-tests", word: str | None = None
+) -> dict[str, Any]:
+    """The walkthrough's steering in development and tests of an older rn's course, as this rn
+    holds it, at None once its flow has ended."""
+    flow = standing_at(at, word, COURSE)
+    return {**aim(tasks(ids)), "flow": flow, "rn": VERSION}
+
+
+def older(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
+    """The walkthrough's steering as an older rn with no flow wrote it, its target at the stage
+    given, before its hand-over where None."""
+    held = aim([{k: v for k, v in each.items() if k != "stage"} for each in tasks(ids)], **fields)
+    if stage:
+        target_of(held)["stage"] = stage
+    return {**held, "rn": VERSION}
 
 
 @functools.cache

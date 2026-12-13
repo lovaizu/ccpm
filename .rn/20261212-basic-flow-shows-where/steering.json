@@ -25,7 +25,7 @@
       "task": "Mend rn's code, prompts, schemas, and tests for the flow to its least form, as the mended architecture says: one flow for each work, no choice of seeing, the stages' names alone as the line's words, and an older record brought into a flow by steering's alignment; what only served what goes is taken out.",
       "kind": "code",
       "refactor": "refactor-code",
-      "next": "fixer"
+      "next": "refactorer"
     }
   ],
   "decisions": [

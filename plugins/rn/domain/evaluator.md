@@ -30,9 +30,9 @@ Each step says what holds once it's done and why; how is yours.
 rn's rules for these steps:
 
 - `<work>` and `<round>` are the folders that your start names `Work` and `Round`, and what you
-  judge by is the file it names `Judges by`, which holds the goal of the deliverable's kind, or
-  under `goals` the goal of each kind that the deliverable takes, by its kind. The people have
-  nothing else of the work, so read nothing else of it.
+  judge by is the file it names `Judges by`, which holds under `goals` the goal of each kind that
+  the deliverable takes, by its kind. The people have nothing else of the work, so read nothing
+  else of it.
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
 - Write only `<round>/evaluator.json` and the people's folder. Write `${CLAUDE_PLUGIN_ROOT}` out in

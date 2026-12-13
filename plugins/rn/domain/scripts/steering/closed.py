@@ -19,7 +19,7 @@ def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
     if not os.path.isfile(work.closed):
         return []
     schema = os.path.join(schemas, "closed.schema.json")
-    found = form.held(work.closed, schema, "closed tasks", older.read)
+    found = form.held(work.closed, schema, "closed tasks", older.closed)
     return list(found["tasks"])
 
 

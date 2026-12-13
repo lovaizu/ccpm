@@ -68,8 +68,7 @@ def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], sche
             return
         steering, completed = record.moved(held, _by_task(held, entry, results))
         closed.added(work, completed, schemas)
-        if "flows" in steering:
-            steering = flow.moved(steering)
+        steering = flow.moved(steering)
         if steering != held:
             kept.written(work, steering)
 

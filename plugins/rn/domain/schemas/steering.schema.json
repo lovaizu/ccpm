@@ -5,12 +5,13 @@
  "type": "object",
  "required": [
   "tasks",
-  "decisions"
+  "decisions",
+  "flow"
  ],
  "additionalProperties": false,
  "properties": {
   "ost": {
-   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's first flow holds the hearing alone, before the user agrees to a target.",
+   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's first hearing is open, before the user agrees to a target.",
    "type": "object",
    "required": [
     "outcome",
@@ -48,13 +49,9 @@
     "minLength": 1
    }
   },
-  "flows": {
-   "description": "The work's flows, one for each target, in the order that their hearings chose them, the last the one where the work stands. Each holds the hearing alone from its hearing's start until the user agrees to its target and the stages it takes, and one that a new target left before it ended stays as it stood. Absent in a work that an rn with no flow started, which goes on in no stage, as that rn left it.",
-   "type": "array",
-   "minItems": 1,
-   "items": {
-    "$ref": "#/definitions/flow"
-   }
+  "flow": {
+   "description": "The work's one flow: the hearing, then the stages that it chose, in the basic flow's order. It holds the hearing alone from the hearing's start until the user agrees to the target and the stages it takes, and once it has ended, a new target's hearing opens it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
+   "$ref": "#/definitions/flow"
   },
   "rn": {
    "description": "The version of rn whose form the work's records hold, as its plugin.json names it, so that an rn of another version knows to bring them into its own. Absent in a work that an rn before 0.13.0 wrote.",
@@ -108,14 +105,6 @@
      "description": "true on the one solution that the work aims at, absent on each other.",
      "const": true
     },
-    "stage": {
-     "description": "In a work with no flow, where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark` alone: an aim gives each as the steering holds it, and a target in new words the stage that the steering holds on the target it rewords, and one that changes a stage otherwise is refused.",
-     "enum": [
-      "trying",
-      "enough",
-      "inspected"
-     ]
-    },
     "assumptions": {
      "description": "What must hold for the solution to meet its opportunity, each one that its people test once it's in their hands.",
      "type": "array",
@@ -132,7 +121,8 @@
    "required": [
     "id",
     "task",
-    "kind"
+    "kind",
+    "stage"
    ],
    "additionalProperties": false,
    "properties": {
@@ -152,7 +142,7 @@
      "minLength": 1
     },
     "stage": {
-     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it; absent in a work with no flow.",
+     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it.",
      "$ref": "#/definitions/stage/properties/stage"
     },
     "refactor": {
@@ -187,7 +177,7 @@
    "type": "object",
    "required": [
     "stages",
-    "words"
+    "names"
    ],
    "additionalProperties": false,
    "properties": {
@@ -203,9 +193,9 @@
      "description": "The stage where the work stands, which steering alone moves on; absent once the flow has ended.",
      "$ref": "#/definitions/stage/properties/stage"
     },
-    "words": {
-     "description": "The words that steering builds the line for the user from, in the language of the talk, as the last aim that gave the flow gave them.",
-     "$ref": "#/definitions/words"
+    "names": {
+     "description": "Each stage's name, in the language of the talk, as the last aim that gave the flow gave them, which steering builds the line for the user from.",
+     "$ref": "#/definitions/names"
     }
    }
   },
@@ -228,7 +218,7 @@
      ]
     },
     "word": {
-     "description": "Where the word that ends the stage stands: awaited, until the stage's deliverables reach the user or the word comes; handed, once they're in the user's hands, the work still in the stage; given, once it came: the user's agreement at the hearing, their word on what they tried or read, or the inspection's pass. Absent where the stage waits on none, as the design or the refactoring whose deliverables the user chose not to see. Written by `steering mark` alone, but the hearing's, which the aim that gives the chosen flow gives, as the orchestrator gives it only with the user's agreement.",
+     "description": "Where the word that ends the stage stands: awaited, until the stage's deliverables reach the user or the word comes; handed, once they're in the user's hands, the work still in the stage; given, once it came: the user's agreement at the hearing, their word on what they tried or read, or the inspection's pass. Absent on the design and the refactoring, which wait on no word of the user's. Written by `steering mark` alone, but the hearing's, which the aim that gives the chosen flow gives, as the orchestrator gives it only with the user's agreement.",
      "enum": [
       "awaited",
       "handed",
@@ -241,79 +231,34 @@
     }
    }
   },
-  "words": {
+  "names": {
    "type": "object",
    "required": [
-    "stages",
-    "waiting",
-    "none"
+    "hearing",
+    "requirements",
+    "design",
+    "development-and-tests",
+    "refactoring",
+    "inspection"
    ],
    "additionalProperties": false,
    "properties": {
-    "stages": {
-     "description": "Each stage's name, as the line names it.",
-     "type": "object",
-     "required": [
-      "hearing",
-      "requirements",
-      "design",
-      "development-and-tests",
-      "refactoring",
-      "inspection"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "hearing": {
-       "$ref": "#/definitions/said"
-      },
-      "requirements": {
-       "$ref": "#/definitions/said"
-      },
-      "design": {
-       "$ref": "#/definitions/said"
-      },
-      "development-and-tests": {
-       "$ref": "#/definitions/said"
-      },
-      "refactoring": {
-       "$ref": "#/definitions/said"
-      },
-      "inspection": {
-       "$ref": "#/definitions/said"
-      }
-     }
+    "hearing": {
+     "$ref": "#/definitions/said"
     },
-    "waiting": {
-     "description": "What the line says waits on the user in each stage that can wait on their word: their agreement at the hearing, or their word on what they try or read.",
-     "type": "object",
-     "required": [
-      "hearing",
-      "requirements",
-      "design",
-      "development-and-tests",
-      "refactoring"
-     ],
-     "additionalProperties": false,
-     "properties": {
-      "hearing": {
-       "$ref": "#/definitions/said"
-      },
-      "requirements": {
-       "$ref": "#/definitions/said"
-      },
-      "design": {
-       "$ref": "#/definitions/said"
-      },
-      "development-and-tests": {
-       "$ref": "#/definitions/said"
-      },
-      "refactoring": {
-       "$ref": "#/definitions/said"
-      }
-     }
+    "requirements": {
+     "$ref": "#/definitions/said"
     },
-    "none": {
-     "description": "What the line says while nothing waits on the user.",
+    "design": {
+     "$ref": "#/definitions/said"
+    },
+    "development-and-tests": {
+     "$ref": "#/definitions/said"
+    },
+    "refactoring": {
+     "$ref": "#/definitions/said"
+    },
+    "inspection": {
      "$ref": "#/definitions/said"
     }
    }

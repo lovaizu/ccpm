@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 import rn_files
 from fault import Wrong
 from steering.roles import after, first
+
+
+def task_in(stage: str) -> dict[str, Any]:
+    return {"id": "001", "task": "Print one invoice.", "kind": "code", "stage": stage}
+
 
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
 POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
@@ -66,7 +73,7 @@ def test_a_made_round_closes_a_task_of_the_requirements_with_no_trial() -> None:
     """Given a task of the requirements at its generator.
     When the generator ends, its Round made.
     Then the task closes, as the user is the first reader of the requirements."""
-    assert after("requirements", "generator", MADE) is None
+    assert after(task_in("requirements"), "generator", MADE) is None
 
 
 @pytest.mark.parametrize(
@@ -78,21 +85,21 @@ def test_a_made_round_of_the_design_or_development_and_tests_goes_to_its_trial(
     """Given a task of the design, or of development and tests, at its generator.
     When the generator ends, its Round made.
     Then the task goes on to its evaluator."""
-    assert after(stage, "generator", MADE) == "evaluator"
+    assert after(task_in(stage), "generator", MADE) == "evaluator"
 
 
 def test_a_trial_that_finds_more_goes_to_the_orchestrators_weighing() -> None:
     """Given a task of the design at its evaluator.
     When the evaluator ends, finding more to do.
     Then the task goes on to the orchestrator's weighing."""
-    assert after("design", "evaluator", MORE) == "orchestrator"
+    assert after(task_in("design"), "evaluator", MORE) == "orchestrator"
 
 
-def test_a_good_trial_closes_a_task_of_development_and_tests_with_no_refactoring() -> None:
-    """Given a task of development and tests at its evaluator.
+def test_a_good_trial_closes_a_task_that_names_no_refactoring() -> None:
+    """Given a task of development and tests that names no refactoring, at its evaluator.
     When the evaluator ends, finding nothing more.
     Then the task closes, as the refactoring is a stage of its own."""
-    assert after("development-and-tests", "evaluator", GOOD) is None
+    assert after(task_in("development-and-tests"), "evaluator", GOOD) is None
 
 
 @pytest.mark.parametrize(
@@ -116,11 +123,27 @@ def test_a_refactoring_or_a_mend_closes_its_task_once_made(stage: str, role: str
     When the role ends, its work made.
     Then the task closes, as a mend in any stage goes back to the user with no Round of
     evaluation and no refactoring after it."""
-    assert after(stage, role, MADE) is None
+    assert after(task_in(stage), role, MADE) is None
+
+
+def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer() -> None:
+    """Given a task of development and tests that names refactor-code, at its evaluator.
+    When the evaluator ends, finding nothing more.
+    Then the task goes on to its refactorer, as its own field says it's refactored once made."""
+    task = {**task_in("development-and-tests"), "refactor": "refactor-code"}
+    assert after(task, "evaluator", GOOD) == "refactorer"
+
+
+def test_a_mend_of_a_task_that_names_a_refactoring_closes_it() -> None:
+    """Given a task of development and tests that names refactor-code, at its fixer.
+    When the fixer ends, its mend made.
+    Then the task closes, as a mend goes back to the user with no refactoring after it."""
+    task = {**task_in("development-and-tests"), "refactor": "refactor-code"}
+    assert after(task, "fixer", MADE) is None
 
 
 def test_a_point_goes_to_the_orchestrator() -> None:
     """Given a task of the requirements at its generator.
     When the generator ends with a point.
     Then the task goes on to the orchestrator, who puts the point to the user."""
-    assert after("requirements", "generator", POINT) == "orchestrator"
+    assert after(task_in("requirements"), "generator", POINT) == "orchestrator"
