@@ -38,8 +38,8 @@
       "task": "Have Oxlint's type-aware no-unsafe-* rules refuse using an `any` value in spot's code and tests (plugins/spot's server, hooks, and scripts, dev/spot/src, and dev/spot/tests), check by a valibot schema each such value they find, and keep the check before a push in seconds; a new tool for the type-aware lint is checked for its license and upkeep first.",
       "kind": "code",
       "refactor": "refactor-code",
-      "entry": "01-content",
-      "next": "evaluator"
+      "evaluated": 1,
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -60,7 +60,8 @@
     "The page's unit tests under dev/spot/tests/unit/page go with the page's task, after #227, as #227's pull request rewrites them too.",
     "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen.",
     "The tests of spot's server and scripts wait for no clock (commit 174687426) in this pull request, as the user asked on 2026-12-12.",
-    "The relay decided on 2026-12-13, for the user: the opportunity of `any` that JSON.parse and json() give is made in this pull request, as it alone reaches the issue's desired state that a change weakening it is stopped before a pull request, and improvements go into the running pull request."
+    "The relay decided on 2026-12-13, for the user: the opportunity of `any` that JSON.parse and json() give is made in this pull request, as it alone reaches the issue's desired state that a change weakening it is stopped before a pull request, and improvements go into the running pull request.",
+    "The mod under plugins/spot/hooks and its tests stay outside the type-aware rules, as Claude Code's declarations that type what the engine gives the mod aren't in the repository, so every such value reads as an error type there; the mod checks what JSON.parse gives by a schema or hands it on as unknown."
   ],
   "rn": "0.16.0"
 }
