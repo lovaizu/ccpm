@@ -18,10 +18,11 @@ _MARKS: dict[tuple[str | None, str], str] = {
 }
 
 
-def staged(steering: Steering) -> None:
+def staged(steering: Steering) -> Steering:
     """A mend found after its stage ended goes in the stage where the work stands, as the work
     never moves back."""
-    flow = steering["flows"][-1]
+    marked = copy.deepcopy(steering)
+    flow = marked["flows"][-1]
     at = flow.get("at")
     if at is None:
         raise Wrong(
@@ -30,15 +31,15 @@ def staged(steering: Steering) -> None:
             " flow"
         )
     names = [each["stage"] for each in flow["stages"]]
-    for each in steering["tasks"]:
+    if names == ["hearing"] and marked["tasks"]:
+        raise Wrong(
+            f"task {marked['tasks'][0]['id']} is given while the work stands in a hearing whose"
+            " stages the user hasn't agreed to yet, so no stage takes it; leave each task out of"
+            " the aim that opens the hearing, as a task left out closes as canceled, and give the"
+            " target's tasks with the stages that the user agrees to"
+        )
+    for each in marked["tasks"]:
         stage = each.get("stage")
-        if names == ["hearing"]:
-            raise Wrong(
-                f"task {each['id']} is given while the work stands in a hearing whose stages the"
-                " user hasn't agreed to yet, so no stage takes it; leave each task out of the aim"
-                " that opens the hearing, as a task left out closes as canceled, and give the"
-                " target's tasks with the stages that the user agrees to"
-            )
         if stage not in names:
             raise Wrong(
                 f"task {each['id']} names the stage {stage!r}, which the flow where the work stands"
@@ -46,23 +47,22 @@ def staged(steering: Steering) -> None:
             )
         if names.index(stage) < names.index(at):
             each["stage"] = at
+    return marked
 
 
 def signed(steering: Steering, word: str) -> Steering:
-    stage = standing(steering["flows"][-1]) or {}
+    marked = copy.deepcopy(steering)
+    stage = standing(marked["flows"][-1]) or {}
     name, held = stage.get("stage"), stage.get("word")
     after = _after(name, held, word)
     if after is None:
         raise Wrong(
-            f"the work stands where {word!r} isn't the word it waits on ({_standing(name, held)});"
+            f"the work stands where {word!r} isn't the word it waits on ({_described(name, held)});"
             " mark handed once a stage's deliverables reach the user, signed on their word on"
             " them or on the inspection's pass, and give the hearing's agreement by the aim that"
             " gives the chosen flow"
         )
-    marked = copy.deepcopy(steering)
-    for each in marked["flows"][-1]["stages"]:
-        if each["stage"] == name:
-            each["word"] = after
+    stage["word"] = after
     return marked
 
 
@@ -98,7 +98,7 @@ def _done(steering: Steering, flow: Flow) -> bool:
     return all(each.get("stage") != stage["stage"] for each in steering["tasks"])
 
 
-def _standing(name: str | None, word: str | None) -> str:
+def _described(name: str | None, word: str | None) -> str:
     if name is None:
         return "its flow has ended"
     return f"in the {name}, its word {word}" if word else f"in the {name}, which waits on no word"

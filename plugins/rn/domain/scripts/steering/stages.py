@@ -26,11 +26,10 @@ _SEEN_ONLY = ("design", "refactoring")
 
 
 def heard(flows: list[Flow], told: dict[str, Any] | None) -> list[Flow]:
-    """No flows is a work's start, and words alone told to a flow agreed at its hearing are a new
-    target's hearing starting, which opens a flow of its own, as each target takes one. An aim
-    tells its flow's stages only once the user agreed to its target and to them, so that agreement
-    is the word that the hearing waits on, and the line's words whenever the talk settles them, as
-    the line reaches the user in the language of the talk from the hearing's start."""
+    """Each target takes a flow of its own, which an aim opens with the line's words alone, as the
+    line reaches the user in the language of the talk from the hearing's start. An aim gives the
+    flow's stages only once the user agreed to its target and to them, so their coming is the word
+    that the hearing waits on."""
     if told is None:
         if not flows:
             raise Wrong(
@@ -49,7 +48,7 @@ def heard(flows: list[Flow], told: dict[str, Any] | None) -> list[Flow]:
             " with an aim whose flow gives the line's words alone, then give the stages once the"
             " user agrees to them"
         )
-    chosen = [{"stage": "hearing", "word": "given"}, *(_held(each) for each in _ordered(told))]
+    chosen = [{"stage": "hearing", "word": "given"}, *(_held(each) for each in _checked(told))]
     agreed = {"stages": chosen, "at": "hearing", "words": copy.deepcopy(told["words"])}
     return [*flows[:-1], agreed]
 
@@ -65,7 +64,7 @@ def _hearing_open(flow: Flow) -> bool:
     return flow.get("at") == "hearing" and flow["stages"][0].get("word") == "awaited"
 
 
-def _ordered(told: dict[str, Any]) -> list[dict[str, Any]]:
+def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
     last = _BASIC.index("hearing")
     for each in told["stages"]:
         name = each["stage"]

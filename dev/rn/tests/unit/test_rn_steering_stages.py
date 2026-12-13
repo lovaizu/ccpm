@@ -93,13 +93,9 @@ def test_a_seen_refactoring_waits_on_its_word() -> None:
     assert heard(flows, told) == [rn_files.held_flow(held, "hearing")]
 
 
-# A flow that a new target left during the user's try of whether the work is enough, as it stood.
-LEFT = rn_files.standing_at("development-and-tests", "handed")
-
-
 @pytest.mark.parametrize(
     "before",
-    [rn_files.held_flow(rn_files.HELD, None), LEFT],
+    [rn_files.held_flow(rn_files.HELD, None), rn_files.LEFT],
     ids=["after-the-flow-ended", "during-the-users-try"],
 )
 def test_a_new_targets_hearing_opens_a_flow_of_the_hearing_alone(before: dict[str, Any]) -> None:
@@ -123,13 +119,13 @@ def test_the_stages_agreed_at_a_new_targets_hearing_fill_its_own_flow() -> None:
     When the hearing is heard.
     Then the first flow stays as it stood, and the second holds the hearing given and development
     and tests with their word awaited, the work standing in the hearing."""
-    flows = [copy.deepcopy(LEFT), rn_files.held_flow(rn_files.HEARING, "hearing")]
+    flows = [copy.deepcopy(rn_files.LEFT), rn_files.held_flow(rn_files.HEARING, "hearing")]
     told = rn_files.told_flow([{"stage": "development-and-tests"}])
     new = [
         {"stage": "hearing", "word": "given"},
         {"stage": "development-and-tests", "word": "awaited"},
     ]
-    assert heard(flows, told) == [LEFT, rn_files.held_flow(new, "hearing")]
+    assert heard(flows, told) == [rn_files.LEFT, rn_files.held_flow(new, "hearing")]
 
 
 @pytest.mark.parametrize(

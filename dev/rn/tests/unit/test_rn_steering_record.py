@@ -454,6 +454,28 @@ def test_a_good_trial_in_a_flow_completes_its_task_with_the_round_counted() -> N
     assert (made["tasks"], completed) == ([], [task])
 
 
+def test_a_good_trial_in_a_flow_completes_a_task_that_names_a_refactoring() -> None:
+    """Given a steering standing in development and tests, whose task names refactor-code and
+    waits on its evaluator in 01-content, once evaluated.
+    When the steering is moved on by the evaluator's result with nothing more.
+    Then the steering holds no task, and the task comes back completed with no refactorer next,
+    as the refactoring is a stage of its own."""
+    task = {**rn_files.TASKS[0], "stage": "development-and-tests", "next": "evaluator"}
+    held = rn_files.flowing(
+        [{**task, "entry": "01-content", "evaluated": 1}],
+        [rn_files.standing_at("development-and-tests")],
+    )
+    made, completed = moved(held, results(generator=MADE, evaluator=GOOD))
+    closed = {
+        "id": rn_files.COMMAND_ID,
+        **task,
+        "entry": "01-content",
+        "evaluated": 2,
+        "closed": "completed",
+    }
+    assert (made["tasks"], completed) == ([], [closed])
+
+
 def test_a_flow_on_the_work_of_an_rn_with_no_flow_is_refused() -> None:
     """Given a steering that an rn with no flow wrote.
     When an aim that gives a flow is taken in.

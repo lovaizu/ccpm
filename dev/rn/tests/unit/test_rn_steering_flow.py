@@ -17,8 +17,6 @@ MEND = {
 COMMAND = {**rn_files.TASKS[0], "stage": "development-and-tests", "next": "generator"}
 REFACTORING = {**rn_files.REFACTORING, "next": "refactorer"}
 SKELETON = {**rn_files.SKELETON, "next": "generator"}
-# A flow that a new target left during the user's try of whether the work is enough, as it stood.
-LEFT = rn_files.standing_at("development-and-tests", "handed")
 
 
 def standing(
@@ -37,8 +35,7 @@ def test_a_mend_of_an_ended_stage_goes_in_the_stage_where_the_work_stands() -> N
     Then the mend belongs to development and tests, as the work never moves back, and the
     refactoring's task stays in the refactoring."""
     steering = standing("development-and-tests", tasks=[MEND, REFACTORING])
-    staged(steering)
-    assert steering == standing(
+    assert staged(steering) == standing(
         "development-and-tests",
         tasks=[{**MEND, "stage": "development-and-tests"}, REFACTORING],
     )
@@ -74,7 +71,9 @@ def test_a_task_of_the_flow_a_new_target_left_is_refused() -> None:
     When the tasks are staged.
     Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as the
     tasks of the flow left go as the aim leaves them out, and no stage of the hearing holds one."""
-    steering = rn_files.flowing([COMMAND], [LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")])
+    steering = rn_files.flowing(
+        [COMMAND], [rn_files.LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")]
+    )
     with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
         staged(steering)
 
@@ -140,7 +139,9 @@ def test_a_mark_during_a_new_targets_hearing_is_refused() -> None:
     When the work is marked signed.
     Then Wrong is raised, as the work stands in the new target's hearing, whose agreement only an
     aim gives, and the flow left stays as it stood."""
-    steering = rn_files.flowing([], [LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")])
+    steering = rn_files.flowing(
+        [], [rn_files.LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")]
+    )
     with pytest.raises(Wrong):
         signed(steering, "signed")
 
@@ -196,7 +197,7 @@ def test_the_inspections_pass_ends_the_flow() -> None:
 
 @pytest.mark.parametrize(
     "first",
-    [rn_files.standing_at(None), LEFT],
+    [rn_files.standing_at(None), rn_files.LEFT],
     ids=["after-the-flow-ended", "a-flow-left-during-the-users-try"],
 )
 def test_a_new_targets_flow_moves_and_the_flow_before_it_stays(first: dict[str, Any]) -> None:

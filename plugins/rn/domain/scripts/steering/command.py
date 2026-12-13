@@ -104,8 +104,7 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = _steering(work, schemas) if os.path.isfile(work.steering) else None
     steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
     if "flows" in steering:
-        flow.staged(steering)
-        steering = flow.moved(steering)
+        steering = flow.moved(flow.staged(steering))
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, ended, schemas)
     return 0, _lines(due.due(steering)), ""

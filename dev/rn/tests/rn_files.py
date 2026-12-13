@@ -219,6 +219,10 @@ def standing_at(
     return held_flow(held, at)
 
 
+# A flow that a new target left during the user's try of whether the work is enough, as it stood.
+LEFT = standing_at("development-and-tests", "handed")
+
+
 def flowing(
     tasks: list[dict[str, Any]], flows: list[dict[str, Any]], with_ost: bool = True
 ) -> dict[str, Any]:

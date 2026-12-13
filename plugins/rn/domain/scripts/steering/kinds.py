@@ -23,8 +23,10 @@ def given(flow: Flow, task: dict[str, Any]) -> list[str]:
     kind = task["kind"]
     if task["stage"] == "refactoring":
         part_of = _OF_CODE if kind == "code" else (kind,)
-        made = {each for stage in flow["stages"] for each in _made(stage)}
-        return [each for each in part_of if each in made or each == kind]
+        made_in_flow: set[str] = set()
+        for stage in flow["stages"]:
+            made_in_flow.update(_made(stage))
+        return [each for each in part_of if each in made_in_flow or each == kind]
     stage = next(each for each in flow["stages"] if each["stage"] == task["stage"])
     made = _made(stage)
     return list(made) if kind in made else [kind]

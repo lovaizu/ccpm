@@ -35,13 +35,11 @@ def first(stage: str, told: str | None) -> str:
     return told
 
 
-def ended(
-    stage: str, task: dict[str, Any], role: str, result: dict[str, Any]
-) -> dict[str, Any] | None:
+def after(stage: str, role: str, result: dict[str, Any]) -> str | None:
     if result["result"] == "point":
-        return {**task, "next": "orchestrator"}
+        return "orchestrator"
     if role == "generator" and stage in _TRIED:
-        return {**task, "next": "evaluator"}
+        return "evaluator"
     if role == "evaluator" and result["more"]:
-        return {**task, "next": "orchestrator"}
+        return "orchestrator"
     return None

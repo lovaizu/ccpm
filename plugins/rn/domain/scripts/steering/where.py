@@ -11,12 +11,12 @@ _THEN = " — "
 
 
 def told(flow: Flow) -> str:
-    words = flow["words"]
+    words = flow["words"]["stages"]
     at = flow.get("at")
-    names = [
-        f"[{words['stages'][name]}]" if name == at else words["stages"][name]
-        for name in (each["stage"] for each in flow["stages"])
-    ]
+    names: list[str] = []
+    for each in flow["stages"]:
+        name = each["stage"]
+        names.append(f"[{words[name]}]" if name == at else words[name])
     return _BETWEEN.join(names) + _THEN + _waiting(flow)
 
 

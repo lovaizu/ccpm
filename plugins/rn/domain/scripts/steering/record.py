@@ -157,11 +157,10 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
     if role == "evaluator":
         each["evaluated"] = each.get("evaluated", 0) + 1
     if "stage" in each:
-        goes_on = roles.ended(each["stage"], each, role, found)
-        if goes_on is not None:
-            each.clear()
-            each.update(goes_on)
-        return goes_on is None
+        goes_to = roles.after(each["stage"], role, found)
+        if goes_to is not None:
+            each["next"] = goes_to
+        return goes_to is None
     if found["result"] == "point":
         each["next"] = "orchestrator"
         return False

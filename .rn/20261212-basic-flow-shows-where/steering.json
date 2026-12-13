@@ -19,16 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "012",
-      "task": "Make the code of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, so that its tests pass, with its change to rn's CHANGELOG under Unreleased.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "evaluated": 2,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
