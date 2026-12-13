@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "017",
-      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the flow's least form that the user decided: one flow for each work, no choice of seeing a stage's deliverable, the flow's words being the stages' names alone, and a record of an older rn brought into a flow by steering's alignment rather than a way of going on without one; the principles, decisions, and text that only served what goes are taken out.",
-      "kind": "architecture",
-      "next": "fixer"
-    },
-    {
       "id": "018",
       "task": "Mend rn's code, prompts, schemas, and tests for the flow to its least form, as the mended architecture says: one flow for each work, no choice of seeing, the stages' names alone as the line's words, and an older record brought into a flow by steering's alignment; what only served what goes is taken out.",
       "kind": "code",

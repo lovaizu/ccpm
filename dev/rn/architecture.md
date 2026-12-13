@@ -80,24 +80,23 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P7.4: each record that this version of rn writes has one writer.
   - P7.5: records that another version of rn wrote are brought into this version's form before the
     work goes on.
-- P8: one flow for each target, and where the work stands always shown
+- P8: one flow for each work, and where the work stands always shown
   - P8.1: rn proposes the basic flow of six stages, in this order: hearing, requirements, design,
     development and tests, refactoring, and inspection.
   - P8.2: at the hearing, the user chooses which of the other stages their work takes, and the
     hearing with the stages they choose, in the basic flow's order, is the work's own flow.
-  - P8.3: a target added to the same work, such as one after its inspection, takes a flow of its
-    own, chosen at a hearing of its own.
+  - P8.3: a target added to the work after its inspection takes a flow chosen anew at a hearing of
+    its own, in the place of the flow that ended.
   - P8.4: the work's own flow, and the stage where the work stands in it, are kept in the work's
     files, where the user, rn, and any conversation that picks the work up read them.
   - P8.5: one piece of work, on one branch with one pull request, takes its flow whole, and work
     that spans several pull requests stays the user's to lead.
 - P9: each stage held until the word it waits on
   - P9.1: the hearing waits on the user's agreement to what the work aims at and to its flow.
-  - P9.2: the design and the refactoring each wait on the user's word on their deliverables where
-    the user chose to see them.
-  - P9.3: the requirements wait on the user's word that what's asked is right, and development and
-    tests on their word that the work is enough, as the user tries the work in each, whichever
-    deliverables they chose to see.
+  - P9.2: the design and the refactoring wait on no word of the user's.
+  - P9.3: the requirements, with a prototype or not, wait on the user's word that what's asked is
+    right, as they are the architecture's first reader, and development and tests on their word
+    that the work is enough, as the user tries the work in each.
   - P9.4: the work stands in development and tests while the user tries whether it's enough.
   - P9.5: the inspection waits on its pass, given once a review of the pull request leaves nothing
     to mend.
@@ -150,9 +149,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   A point that the work's talk settled, which no conversation asks again.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
-  work stands, with the words that tell the user each stage and what waits on them, in the language
-  of the talk. It holds the hearing alone until the user agrees to a target, and is that target's
-  from then on.
+  work stands, with each stage's name in the language of the talk. It holds the hearing alone until
+  the user agrees to a target, and is that target's from then on.
 - Stage\
   One of the basic flow's six, holding what's left to make or mend in it and the word it waits on.
 - Sign-off\
@@ -201,19 +199,21 @@ Strategies:
   Over: the talk alone, which a stop loses, as does a compacted conversation.
 - Each task belongs to one stage of the flow. [P9.6]\
   Intent: whether a stage holds anything left to make or mend reads from the steering alone.
-- A new target comes with a flow of its own, which its hearing chooses, and its hearing opens that
-  flow with the hearing alone, as the work's first does, whether the flow before it ended or not.
-  [P8.3]\
+- A target added after the inspection comes with a flow of its own, which its hearing opens with
+  the hearing alone, as the work's first does, in the place of the flow that ended. [P8.3]\
   Intent: each target goes through the stages that its own hearing chose, and where the work stands
-  shows the hearing waiting on the user's agreement.
-- Where a new target is agreed while the flow of the target before it hasn't ended, such as during
-  the user's try in development and tests, that flow stays as it stood, no longer the one where the
-  work stands, and its tasks go as the aim leaves them out. [P8.3]\
-  Intent: each deliverable made on the old target is made anew in the new target's own flow.
-- A steering that an rn without the flow wrote stays without one, and its work stands in no stage,
-  going on as that rn led it. [P7.5]\
-  Intent: the work goes on as the user left it, through nothing they didn't choose.\
-  Over: giving it the basic flow on its pickup, as the user would then go through stages that no
+  shows the hearing waiting on the user's agreement.\
+  Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
+  part of rn reads again.
+- steering reads a steering that an older rn wrote with no flow, on each read whatever the version
+  it names, as holding the flow hearing, given, › development and tests › inspection, the older
+  rn's course: standing in development and tests where tasks remain or the target is in the user's
+  hands, in the inspection where the user said it's enough, and at the flow's end where the
+  inspection passed it. [P7.5]\
+  Intent: the work goes on along the course that the older rn led it, in this version's form, with
+  where it stands shown from its pickup on.\
+  Over: going on with no flow, as each part of rn would then keep a second way of leading the work
+  that no flow holds. Over: the basic flow whole, as the user would then go through stages that no
   hearing of theirs chose.
 - Each record is JSON in the form of its schema, checked by a script on each read. [P7.4]\
   Intent: a record out of its form stops the step that reads it, before anything builds on it.\
@@ -330,10 +330,10 @@ sequenceDiagram
   participant GH as GitHub
   U->>O: asks for what they want, in their words (Opportunity) [S1]
   O->>R: makes the work's place (Work) [P11.2]
-  O->>S: gives the aim as it starts, its flow at the hearing with the line's words (Steering) [P8.4]
+  O->>S: gives the aim as it starts, its flow at the hearing with the stages' names (Steering) [P8.4]
   O->>U: proposes the languages to talk and write in (Decision) [P2.5]
   U->>O: settles them (Decision) [P2.5]
-  O->>S: gives the aim, with the languages settled, and the line's words in the language of the talk (Steering) [P2.5]
+  O->>S: gives the aim, with the languages settled, and the stages' names in the language of the talk (Steering) [P2.5]
   loop each point that the user's purpose leaves open [P2.1]
     O->>U: asks one question, with a recommendation and why (Decision) [P2.1]
     U->>O: answers (Decision) [P2.1]
@@ -396,7 +396,7 @@ sequenceDiagram
   participant S as steering
   participant F as fixer
   participant GH as GitHub
-  S-->>O: names the stage's hand-over, as it waits on the user's word (Stage) [P9.2]
+  S-->>O: names the stage's hand-over, as it waits on the user's word (Stage) [P9.3]
   O->>U: hands over what the stage made, with how to check it (Deliverable) [P9.3]
   O->>S: records it as in the user's hands, the work still in its stage (Stage) [P9.4]
   loop until the user gives their word [P9.3]
@@ -409,10 +409,6 @@ sequenceDiagram
     else the user asks a question [P2.3]
       U->>O: asks (Decision) [P2.3]
       O-->>U: answers with why, changing nothing (Decision) [P2.3]
-    else the try shows that an assumption fails [P5.1]
-      O->>U: proposes a new target, with why (Solution) [P5.1]
-      O->>S: gives the aim, opening the new target's flow with the hearing alone (Flow) [P8.3]
-      U->>O: agrees, at a hearing of its flow, as S2 shows (Flow) [P8.3]
     else the user says that what's asked is right, or that the work is enough [P2.4]
       U->>O: gives their word (Sign-off) [P2.4]
       O->>S: records the user's word (Sign-off) [P9.6]
@@ -468,7 +464,7 @@ sequenceDiagram
     alt kept [P1.4]
       O->>GH: opens its issue, linking the pull request (Opportunity) [P1.4]
     else made now [P8.3]
-      O->>S: gives the aim, opening the new target's flow with the hearing alone (Flow) [P8.3]
+      O->>S: gives the aim, opening the new target's flow with the hearing alone, in the place of the ended one (Flow) [P8.3]
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
@@ -497,10 +493,9 @@ sequenceDiagram
   else the request needs every stage [P8.1]
     U->>O: takes the basic flow whole (Flow) [P8.2]
   end
-  U->>O: chooses whether to see the deliverables of the design and the refactoring (Flow) [P9.2]
   O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P9.1]
-  O->>S: gives the aim, with the work's flow, the line's words, and each task in its stage (Steering) [P8.4]
+  O->>S: gives the aim, with the work's flow, each stage's name, and each task in its stage (Steering) [P8.4]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
@@ -515,32 +510,32 @@ sequenceDiagram
   participant S as steering
   U->>O: asks where the work stands (Stage) [S3]
   O->>S: asks what's due (Stage) [P8.4]
-  S-->>O: names the flow, the stage where the work stands, and what waits on the user, in a line built from the flow's words (Stage) [S3]
-  O-->>U: answers with that line as given, changing nothing (Stage) [P2.3]
+  S-->>O: names the flow and the stage where the work stands, in a line built from the stages' names, and what's due (Stage) [S3]
+  O-->>U: answers with that line as given, saying what waits on the user, changing nothing (Stage) [P2.3]
 ```
 
 Strategies:
 
-- steering answers each ask of what's due with a line for the user that names the work's flow, the
-  stage where the work stands, and what waits on the user, and each message of the orchestrator's
-  to the user carries that line as given. [S3]\
+- steering answers each ask of what's due with a line for the user that names the work's flow and
+  the stage where the work stands, and each message of the orchestrator's to the user carries that
+  line as given, and says what waits on the user. [S3]\
   Intent: every message shows the user where the work stands, from an output that a unit test
   checks.\
   Over: the orchestrator naming the stage in its own words, as only its prompt would then hold it,
   which no unit test checks, and a long conversation drops it.
-- The aim that gives the work's flow also gives the words of the line, each stage's name and what
-  waits on the user, in the language of the talk, and steering keeps them with the flow and builds
-  the line from them. [P2.5]\
+- The aim that gives the work's flow also gives each stage's name in the language of the talk, and
+  steering keeps the names with the flow and builds the line from them. [P2.5]\
   Intent: the line reaches the user as steering prints it, in the language settled at the hearing.\
   Over: words that steering holds in one language, as the line would then reach a user who talks
   in another in a language they didn't settle. Over: the orchestrator putting steering's line into
   the language of the talk, as the line would then reach the user in words that no unit test
   checks.
-- steering's line joins the flow's stages in order with ` › `, puts the stage where the work
-  stands in square brackets, and adds ` — ` and what waits on the user, with no brackets once the
-  flow has ended. [S3]\
+- steering's line joins the flow's stages in order with ` › `, and puts the stage where the work
+  stands in square brackets, with no brackets once the flow has ended. [S3]\
   Intent: the user sees the whole flow and where the work stands in it at a glance. The look is the
-  user's to judge when they try the work, and may change on their word then.
+  user's to judge when they try the work, and may change on their word then.\
+  Over: the line naming what waits on the user too, as the message that carries it already says
+  so, and the line would then hold words beyond the stages' names.
 
 #### S4: the work stopped, and picked up later
 
@@ -567,15 +562,14 @@ sequenceDiagram
   end
   N->>S: asks what's due (Stage) [P8.4]
   opt another version of rn wrote the records [P7.5]
-    S-->>N: names each record out of this version's form (Steering) [P7.5]
-    N->>D: brings each into this version's form (Steering) [P7.5]
-    N->>S: asks what's due again (Stage) [P7.5]
+    S->>D: reads each into this version's form, an older rn's work with no flow into its course (Steering) [P7.5]
+    opt a record still out of this version's form [P7.5]
+      S-->>N: names each record out of this version's form (Steering) [P7.5]
+      N->>D: brings each into this version's form (Steering) [P7.5]
+      N->>S: asks what's due again (Stage) [P7.5]
+    end
   end
-  alt the records hold a flow [P8.4]
-    S-->>N: names the stage where the work stands, and what's due in it (Stage) [P8.4]
-  else an rn without the flow wrote the records [P7.5]
-    S-->>N: names what's due, in no stage (Steering) [P7.5]
-  end
+  S-->>N: names the stage where the work stands, and what's due in it (Stage) [P8.4]
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```
@@ -705,6 +699,7 @@ Strategies:
 | Complexity analysis | Unit | Quality | During the work | Each limit at the default of the tool that checks it. |
 | Unit testing | Unit | Quality | During the work | Every case passes. |
 | Code coverage | Unit | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
+| Data compatibility testing | Unit | Quality | During the work | rn reads, without loss, each kind of record that each earlier version of rn wrote. |
 | Scenario testing | E2E | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | E2E | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Conformance and compliance testing | E2E | Quality | During the work, as the host's validator checks rn's manifests in seconds, without running rn | The host's validator of plugins finds 0 faults. |

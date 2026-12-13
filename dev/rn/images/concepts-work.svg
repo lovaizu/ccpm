@@ -104,7 +104,7 @@
   <path class="line" d="M540,230 L540,280 L800,280 L800,330"/>
   <path class="head" d="M540.0,230.0 L534.0,236.0 L540.0,242.0 L546.0,236.0 Z"/>
   <text class="label small halo mid" x="552" y="258" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="816" y="312" text-anchor="middle">1..*</text>
+  <text class="label small halo mid" x="816" y="312" text-anchor="middle">1</text>
   <text class="label small halo mid" x="670" y="272" text-anchor="middle">holds</text>
   <path class="line" d="M760,390 L760,480"/>
   <path class="head" d="M760.0,390.0 L754.0,396.0 L760.0,402.0 L766.0,396.0 Z"/>
