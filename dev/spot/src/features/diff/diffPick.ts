@@ -2,8 +2,8 @@
 // one side of the diff, and which line each row of the unified diff shows, for a mouse selection of
 // text over them.
 import type { LineRange } from "../../state/feedback";
-import { linePicker } from "../file/linePick";
-import type { Frame } from "../file/textPick";
+import { linePicker } from "../sheet/linePick";
+import type { Frame } from "../sheet/textPick";
 
 /** As @pierre/diffs names the kinds of a line. */
 type LineKind = "change-deletion" | "change-addition" | "context" | "context-expanded";

@@ -1,5 +1,6 @@
 // What passes between the page and the mod.
 import { questionsIn } from "./choice";
+import type { EventName, Ready, ServerEvents } from "./events";
 import { isObject, isText, WrongMessage } from "./message";
 import {
   isDecision,
@@ -18,7 +19,7 @@ const NAME = /^[a-z][a-z-]*$/;
 const KEEP_ALIVE_MS = 10_000;
 
 // One server-sent event, as the page's api/server.ts reads it.
-function eventText(event: string, data: unknown): string {
+function eventText<E extends EventName>(event: E, data: ServerEvents[E]): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
@@ -156,12 +157,12 @@ export class Relay {
     return this.#held.splice(0);
   }
 
-  tell(event: string, data: unknown): void {
+  tell<E extends EventName>(event: E, data: ServerEvents[E]): void {
     const message = eventText(event, data);
     for (const page of this.#pages) page.enqueue(message);
   }
 
-  stream(signal: AbortSignal, ready: unknown): ReadableStream<string> {
+  stream(signal: AbortSignal, ready: Ready): ReadableStream<string> {
     const pages = this.#pages;
     let beat: ReturnType<typeof setInterval>;
     return new ReadableStream<string>({

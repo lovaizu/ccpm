@@ -1,53 +1,50 @@
-import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
+import { asked, commandIdAt, dataOf, reply, replyHeldBefore, settle } from "../browser";
 import { expect, test } from "bun:test";
-import { flush } from "solid-js";
-import { language } from "../../../../src/i18n/language";
-import { settle as settleResult } from "../../../../src/state/commands";
+import { flush, snapshot } from "solid-js";
+import { ask, link, settle as settleResult } from "../../../../src/state/commands";
 import { countsByPath, threadsOn } from "../../../../src/state/feedback";
-import { changesOf } from "../../../../src/state/files";
-import { widthPxOf } from "../../../../src/state/preferences";
-import { connect, link, session, upkeep, version } from "../../../../src/state/session";
-import { keptView } from "../../../../src/state/view";
+import { hearChanges } from "../../../../src/state/files";
+import { connect, session, upkeep } from "../../../../src/state/session";
 
-test("Given the stream of a server that kept the work, when the page connects, then it stands where the user stood, the message seen of a thread gone forgotten, with their preferences, the threads, the session and spot's version, and the link stands", async () => {
-  reply("GET /api/events, with work kept, then 10 seconds with nothing told");
-  const stop = connect();
-  await settle();
-  flush();
-  const [ready] = dataOf("GET /api/events, with work kept, then 10 seconds with nothing told");
-  const shown = [
-    link(),
-    session(),
-    version(),
-    keptView(),
-    language(),
-    widthPxOf("lane"),
-    threadsOn(ready.threads[0].path, false),
-  ];
-  stop();
-  await settle();
-  expect([
-    shown,
-    asked.map((each) => [each.method, each.path, each.headers["x-spot-token"] !== undefined]),
-  ]).toEqual([
-    ["open", ready.session, ready.version, { ...ready.view, seen: [] }, "ja", 320, ready.threads],
-    [
-      ["GET", "/api/events", true],
-      ["PUT", "/api/view", true],
-    ],
-  ]);
-});
-
-test("Given the stream of the server's events, when each comes, then the page takes the thread, the result, the session, the change, and the resolve", async () => {
+test("Given the stream of the server's events, when each comes, then the page takes the session, the change, and the resolve", async () => {
   reply("GET /api/events");
   const events = dataOf("GET /api/events");
-  const changed = changesOf("README.md");
+  const changed: string[] = [];
+  const stopHearing = hearChanges((path) => changed.push(path));
   const stop = connect();
   await settle();
   flush();
-  const shown = [session(), changesOf("README.md"), [...countsByPath(false)], link()];
+  const shown = [session(), changed, [...countsByPath(false)], link()];
   stop();
-  expect(shown).toEqual([events[6], changed + 1, [], "open"]);
+  stopHearing();
+  expect(shown).toEqual([events[6], ["README.md"], [], "open"]);
+});
+
+test("Given the stream paused before the thread's resolve, when the thread's events have come, then the page holds the thread as last told", async () => {
+  const resume = replyHeldBefore("GET /api/events", "resolved");
+  const events = dataOf("GET /api/events");
+  const stop = connect();
+  await settle();
+  flush();
+  const shown = threadsOn("README.md", false).map((thread) => snapshot(thread));
+  resume();
+  stop();
+  expect(shown).toEqual([events[5]]);
+});
+
+test("Given a command waiting for its result while the stream pauses before it, when the result comes, then the command gets it", async () => {
+  const resume = replyHeldBefore("GET /api/events", "result");
+  const told = dataOf("GET /api/events")[2];
+  const stop = connect();
+  await settle();
+  reply("POST /api/commands, a comment");
+  const result = ask("again", { exchange: told.id });
+  await settle();
+  resume();
+  await settle();
+  const got = await Promise.race([result, "still waiting"]);
+  stop();
+  expect(got).toEqual(told.result);
 });
 
 test("Given the link standing, when the page has Claude Code compact the conversation, then it sends compact and resolves once its result comes", async () => {

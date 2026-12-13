@@ -1,7 +1,7 @@
 // How the user writes a message to the Claude Code session, a comment or a reply, and sends it, by
 // the keys of their Claude Code's prompt.
 import type { JSX } from "@solidjs/web";
-import { createUniqueId, For, Show } from "solid-js";
+import { createUniqueId, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
 import { t } from "../../i18n/language";
@@ -64,6 +64,8 @@ export default function MessageForm(props: {
   // A key pressed again before the server holds the message would send it twice.
   let isSending = false;
   const hint = createUniqueId();
+  let field: HTMLTextAreaElement | undefined;
+  onSettled(() => field?.focus());
   const send = async () => {
     if (isSending || props.draft.trim() === "") return;
     isSending = true;
@@ -89,7 +91,7 @@ export default function MessageForm(props: {
           if (action === "send") void send();
           else breakLine(event.currentTarget);
         }}
-        ref={(element) => queueMicrotask(() => element.focus())}
+        ref={(element) => (field = element)}
       />
       {/* A button that the row has no room for wraps to the row below, still at the right. */}
       <div class="mt-2 flex flex-wrap items-center justify-end gap-2">

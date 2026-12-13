@@ -5,7 +5,7 @@ import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../elements/leaves";
 import type { LineRange } from "../../state/feedback";
 import type { Diff } from "../../state/pullRequest";
-import { elementsOf, leavesShownIn, markedOf } from "../file/element";
+import { elementsOf, leavesShownIn, markedOf } from "../sheet/element";
 import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
 import { markedWordsOf } from "./words";
 

@@ -1,14 +1,14 @@
-{"at":1796987467397,"kind":"did","name":"open the page","passed":true}
-{"at":1796987467430,"kind":"did","name":"switch to PR","passed":true}
-{"at":1796987467735,"kind":"did","name":"open README.md's diff","passed":true}
-{"at":1796987467954,"kind":"did","name":"show its source","passed":true}
-{"at":1796987468016,"kind":"did","name":"press the removed line 10","passed":true}
-{"at":1796987468029,"kind":"did","name":"write the comment on the removed line and send it","passed":true}
-{"at":1796987469857,"kind":"then","name":"the removed line's comment shows Doing, with its worker's first word, in the thread beside the line","passed":true,"saw":{"stand":"Doing","firstWord":"Checking whether pip install still works with this branch's packaging.","offset":1}}
-{"at":1796987469899,"kind":"did","name":"press the added line 7","passed":true}
-{"at":1796987469914,"kind":"did","name":"write the comment on the added line and send it","passed":true}
-{"at":1796987469967,"kind":"then","name":"the added line's comment shows Waiting beside its line, while the removed line's folded row shows Doing","passed":true,"saw":{"added":"Waiting","removed":"Doing","offset":1}}
-{"at":1796987488000,"kind":"then","name":"the added line's comment shows its first word and result beside its line, and Done","passed":true,"saw":{"stand":"Done","messages":["On it: I'll add a note that tidy needs Python 3.11 or later at that line.","Done: the line now opens with \"tidy needs Python 3.11 or later.\" before the pipx install note. pyproject.toml doesn't declare requires-python yet, so the install itself won't enforce it."],"offset":1}}
-{"at":1796987488006,"kind":"then","name":"the fix shows in the diff with no reload","passed":true,"saw":{"line":"tidy needs Python 3.11 or later. Install it with pipx, which keeps it apart from the packages of your projects:","load":"first"}}
-{"at":1796987488031,"kind":"did","name":"open the removed line's thread","passed":true}
-{"at":1796987488063,"kind":"then","name":"the removed line's comment shows its result beside its line, and Done","passed":true,"saw":{"stand":"Done","messages":["Checking whether pip install still works with this branch's packaging.","Yes, pip install tidy still works. This branch only changes the README; the packaging is the same, and pipx installs that same package into its own environment. I read the files but didn't run either install."],"offset":1}}
+{"at":1797052680409,"kind":"did","name":"open the page","passed":true}
+{"at":1797052680478,"kind":"did","name":"switch to PR","passed":true}
+{"at":1797052680610,"kind":"did","name":"open README.md's diff","passed":true}
+{"at":1797052680930,"kind":"did","name":"show its source","passed":true}
+{"at":1797052681055,"kind":"did","name":"press the removed line 10","passed":true}
+{"at":1797052681103,"kind":"did","name":"write the comment on the removed line and send it","passed":true}
+{"at":1797052683463,"kind":"then","name":"the removed line's comment shows Doing, with its worker's first word, in the thread beside the line","passed":true,"saw":{"stand":"Doing","firstWord":"Checking whether pip install still works with this branch's packaging.","offset":1}}
+{"at":1797052683509,"kind":"did","name":"press the added line 7","passed":true}
+{"at":1797052683540,"kind":"did","name":"write the comment on the added line and send it","passed":true}
+{"at":1797052683619,"kind":"then","name":"the added line's comment shows Waiting beside its line, while the removed line's folded row shows Doing","passed":true,"saw":{"added":"Waiting","removed":"Doing","offset":1}}
+{"at":1797052701174,"kind":"then","name":"the added line's comment shows its first word and result beside its line, and Done","passed":true,"saw":{"stand":"Done","messages":["On it: I'll add a note that tidy needs Python 3.11 or later at that line.","Done: the line now opens with \"tidy needs Python 3.11 or later.\" before the pipx install note. pyproject.toml doesn't declare requires-python yet, so the install itself won't enforce it."],"offset":1}}
+{"at":1797052701188,"kind":"then","name":"the fix shows in the diff with no reload","passed":true,"saw":{"line":"tidy needs Python 3.11 or later. Install it with pipx, which keeps it apart from the packages of your projects:","load":"first"}}
+{"at":1797052701229,"kind":"did","name":"open the removed line's thread","passed":true}
+{"at":1797052701301,"kind":"then","name":"the removed line's comment shows its result beside its line, and Done","passed":true,"saw":{"stand":"Done","messages":["Checking whether pip install still works with this branch's packaging.","Yes, pip install tidy still works. This branch only changes the README; the packaging is the same, and pipx installs that same package into its own environment. I read the files but didn't run either install."],"offset":1}}

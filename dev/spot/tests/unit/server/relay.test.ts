@@ -308,6 +308,16 @@ test("Given two commands held, when the mod takes them twice, then the first tak
   ]);
 });
 
+const READY = {
+  threads: [],
+  view: { seen: [] },
+  preferences: {},
+  session: { isBusy: false },
+  version: "0.3.0",
+};
+
+const READY_TEXT = `event: ready\ndata: ${JSON.stringify(READY)}\n\n`;
+
 async function readAll(stream: ReadableStream<string>): Promise<string> {
   let text = "";
   for await (const chunk of stream) text += chunk;
@@ -317,30 +327,28 @@ async function readAll(stream: ReadableStream<string>): Promise<string> {
 test("Given a page that follows the stream, when an event is told and the page leaves, then the stream holds ready, then the event, and ends", async () => {
   const relay = new Relay();
   const leave = new AbortController();
-  const stream = relay.stream(leave.signal, { threads: [] });
+  const stream = relay.stream(leave.signal, READY);
   relay.tell("changed", { path: "a.md" });
   leave.abort();
-  expect(await readAll(stream)).toBe(
-    'event: ready\ndata: {"threads":[]}\n\nevent: changed\ndata: {"path":"a.md"}\n\n',
-  );
+  expect(await readAll(stream)).toBe(`${READY_TEXT}event: changed\ndata: {"path":"a.md"}\n\n`);
 });
 
 test("Given a page that has left the stream, when an event is told, then nothing reaches it", async () => {
   const relay = new Relay();
   const leave = new AbortController();
-  const stream = relay.stream(leave.signal, 1);
+  const stream = relay.stream(leave.signal, READY);
   leave.abort();
   relay.tell("changed", { path: "a.md" });
-  expect(await readAll(stream)).toBe("event: ready\ndata: 1\n\n");
+  expect(await readAll(stream)).toBe(READY_TEXT);
 });
 
 test("Given a page that follows the stream with nothing told, when 10 seconds pass, then a keep-alive comment reaches it", async () => {
   const relay = new Relay();
   const leave = new AbortController();
   jest.useFakeTimers();
-  const stream = relay.stream(leave.signal, 1);
+  const stream = relay.stream(leave.signal, READY);
   jest.advanceTimersByTime(10_000);
   jest.useRealTimers();
   leave.abort();
-  expect(await readAll(stream)).toBe("event: ready\ndata: 1\n\n: keep-alive\n\n");
+  expect(await readAll(stream)).toBe(`${READY_TEXT}: keep-alive\n\n`);
 });

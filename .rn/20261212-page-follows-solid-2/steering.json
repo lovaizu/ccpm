@@ -1,0 +1,55 @@
+{
+  "ost": {
+    "outcome": "A spot user keeps what they see and type on the page as a worker's message comes or a file changes, and a developer who knows Solid 2 changes spot's page by Solid 2's own ways.",
+    "opportunities": [
+      {
+        "opportunity": "As a worker's message comes, every message already shown in the open thread is drawn anew, so the user's selection goes and an image or a diagram draws again; as the file changes on disk, the comment form they type in is made anew, so the caret jumps to the end and text under IME conversion is committed twice.",
+        "solutions": [
+          {
+            "solution": "spot's page follows Solid 2's own ways throughout: a thread from the server goes into the store by reconcile, the comment form stays the same while it's open, each hand-written way named in issue #227 gives way to Solid 2's own, and the page's dependencies are at their newest. Beyond the issue, as the user agreed on 2026-12-12: each piece of the page's state is held in one place; src/state/session.ts hands each server event to its state in a shape where a result isn't easily lost; and features/file and features/diff depend one way, their shared parts taken out.",
+            "target": true,
+            "assumptions": [
+              "A message shown in the open thread keeps the user's selection, and its image and diagram stay, as a worker's next message comes.",
+              "The comment form keeps its caret and the text under IME conversion as the file changes on disk.",
+              "Everything else on the page works as before.",
+              "A developer finds each piece of the page's state in one place, follows each server event from session.ts to its state, and changes features/file or features/diff without the other."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #227, and the user's instruction is to bring all of it to what it should be.",
+    "Both visible troubles happen on the real page at 9f94ae6bd: the open thread's shown messages are drawn anew on each worker message, and the comment form is made anew on each change of the file, its caret jumping to the end and IME text committed again.",
+    "Agreed design 1: a thread from the server goes into the store by Solid's reconcile, matched by id, so that a message that didn't change isn't drawn anew and the selection, images, and diagrams stay; over replacing the whole thread.",
+    "Agreed design 2: the comment form stays the same one while it's open, and a change of the file's lines moves only its place, so that the caret and IME text stay.",
+    "Agreed design 3: the page uses Solid 2's own way: createDeferred for values that come later (image, code colors, diagram, formula), with settled.ts gone; a setter given a function in place of the copies in view and preferences; an async computation and refresh for the pull request's files and diffs, keeping the decision of one asking at a time with changes during a run sharing the next, and not the router's query, which is for data a navigation loads; an async computation of its own for translations, the emoji list, and the YAML reader, keeping 8 at a time in the file's order; onSettled in place of requestAnimationFrame and queueMicrotask.",
+    "Agreed: architecture.md's Decisions get designs 1 to 3; the dependencies are not a decision there.",
+    "Agreed: every dependency with a newer version goes to its newest, and the records taken in Chromium 159 are taken again in Chromium 160 with Playwright 1.66.",
+    "katex stays at 0.18.10, the newest in the range that mermaid 12.4.1 supports (^0.18.0), and rises once mermaid supports 0.19.",
+    "Designs 1 and 2 are checked by unit tests that the elements stay the same, then the user tries them on the real page; logic is held by unit tests.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
+    "The change reaches spot's users, so spot's CHANGELOG says it under Unreleased, and no version is raised, as the user releases spot.",
+    "Design 3's loading again on the server's change notice covers every computation that a change counter of src/state/files.ts runs again, as issue #227 names files.ts beside pullRequest.ts; architecture.md says how the one asking at a time stays beside refresh.",
+    "Added by the user on 2026-12-12 (「あるべき姿にして」「うん、その順番で」): each piece of the page's state is held in one place; src/state/session.ts, which hands each server event to its state, takes a shape where a result isn't easily lost, as #239's loss went through it; features/file and features/diff, which import each other (file to diff 4 places, diff to file 7), get their shared parts taken out so that they depend one way.",
+    "The three added needs get their design in architecture.md first, which the user sees before the code that rests on it, as a change to how parts work together is agreed before it's built.",
+    "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
+    "A push runs whenever no role is writing files, with no waiting in turn, as the user said on 2026-12-12 after #247 made the check before a push about 9 seconds.",
+    "The user said on 2026-12-12 that the design of the three added needs is made again by the improved best practice of #240 (the reader is a person; refactoring looks at cognitive load), and that its remaking waits until #240 is in main; work that doesn't rest on that design goes on meanwhile.",
+    "The user said on 2026-12-12 「227でやって、改善はどんどんやる、Issueにしまくったら無駄なコストかかる」: once #240 is in main, the whole of spot's architecture document is made again in this work by its improved best practice, as its figures are too small to read, its text too long, and it's full of details that rest on the spec or the code, trivial many; until then, only work that doesn't rest on the architecture document goes on.",
+    "The user said on 2026-12-12 「240がmainに入る前、今ためしとしてもやるの、一石二鳥でしょ」: spot's architecture document is refactored now, by #240's architecture and refactor-doc best practices at cf94d340d from its worktree, not this rn's, as a trial of them; no instruction aimed at the result is added, the refactorer says for each section and figure whether it changed it and why, and that is relayed to 'Lovaizuのメモリーバックアップ' as it stands, for #240's fixes.",
+    "The relay said on 2026-12-12: the architecture document's length and details stayed because of refactor-doc's N1 (every fact kept) and the lack of an N on quantity, which #240 is fixing; once it's fixed, the document is refactored again by it, and until then only work that doesn't rest on the document goes on.",
+    "The relay said on 2026-12-12: the three added needs' code goes on now without waiting for #240, as the content of their design stands as agreed with the user, and only the architecture document's form waits for #240's refactor-doc fix.",
+    "The user asked on 2026-12-12 「本物を使う必要あるの？」: the page's unit tests that wait on the real clock for a link that ends or a reconnect (about 2 seconds each, 25 of spot's 108 seconds in main's CI) use a fake clock in place of setTimeout, Date and the like, keeping what each expects, as a unit test checks logic, not time; done within the rework of session.ts.",
+    "The relay said on 2026-12-12, from the user's 「成果物のBPを一度通したら、テンプレとかあるから普通に文量は減るのでは？」: spot's architecture document is made again by rn's usual flow, a generator and an evaluator by #240's architecture best practice and template, then refactored by #240's refactor-doc, all at 8bd35773c from #240's worktree; no instruction aimed at the result is added, the added needs' code goes on meanwhile, and each role's judgments and reasons go to the relay once done.",
+    "The relay said on 2026-12-12 that #240 (PR #248) is in main: the best practices are read from main's checkout, /Users/kiyo/work/lovaizu/ccpm/plugins/rn/domain/best-practices/, the same as #240 at 8bd35773c for architecture and refactor-doc, as #240's worktree goes.",
+    "The user said on 2026-12-12 「１回捨てて書き直したら？」: spot's architecture document is thrown away and written anew from a blank page; the generator gets only the steering (purpose and agreed decisions), the repository's facts, and main's architecture best practice and template, not the current document, which it may read to check facts but whose sentences and structure it doesn't carry over; then the evaluator, fixer, and refactorer as usual, no instruction aimed at the result, and each role's judgments and reasons go to the relay once done.",
+    "The user said on 2026-12-12 「それより、spot本体と記事を優先して」: spot is released once its open issues close, and the article comes after; in #227, first the E2E failure at pr-diff.spec.ts:145 is found and fixed, then the added needs' code is finished, and the architecture document's writing anew waits until both are done, stopped at a good break if running; progress goes to the relay at each break.",
+    "The relay corrected on 2026-12-12: CI's keeping of the E2E's records is made by the CI agent in a pull request of its own, not in #227; #227 doesn't chase the failure at pr-diff.spec.ts:145 further and goes on to finish the added needs' code."
+  ],
+  "rn": "0.16.0"
+}

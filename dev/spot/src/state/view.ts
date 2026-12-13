@@ -11,18 +11,14 @@ import type { Open, View } from "../../../../plugins/spot/server/work";
 
 export type { Open };
 
-const [keptView, setView] = createSignal<View>({ seen: [] });
 // Nothing goes to the server before the page has what it kept, so that the page never writes over
 // it with what it starts with.
-const [isRestored, setRestored] = createSignal(false);
-// Where the user stands as the server is to keep it, and whether the page has what the server kept,
-// which each change starts from, as a signal gives its value before a change until Solid flushes
-// it, so that a change in the same moment as another, or as the page takes what the server kept,
-// would start from the start of that moment and undo it.
-let current: View = { seen: [] };
-let restored = false;
+const [state, setState] = createSignal<{ view: View; isRestored: boolean }>({
+  view: { seen: [] },
+  isRestored: false,
+});
 
-function viewOf(value: unknown): View {
+export function viewOf(value: unknown): View {
   if (
     !isObject(value) ||
     !Array.isArray(value.seen) ||
@@ -37,25 +33,34 @@ function viewOf(value: unknown): View {
   return value as View;
 }
 
-export function restoreView(value: unknown): void {
-  current = viewOf(value);
-  restored = true;
-  setView(current);
-  setRestored(true);
+export function restoreView(view: View): void {
+  setState({ view, isRestored: true });
 }
 
-export { isRestored };
-
-export { keptView };
-
-/** Untracked, for a change that starts from it. */
-export function viewNow(): View {
-  return current;
+/** For a page whose server lacks each change that the user made while the link was down. */
+export function keepViewAgain(): void {
+  keep("/api/view", state().view).catch(showError);
 }
 
-export function keepView(change: Partial<View>): void {
-  current = { ...current, ...change };
-  setView(current);
-  if (!restored) return;
-  keep("/api/view", current).catch(showError);
+export function isRestored(): boolean {
+  return state().isRestored;
+}
+
+export function keptView(): View {
+  return state().view;
+}
+
+/**
+ * `change` may be a function, so that it builds on each change not yet shown, which the state
+ * doesn't give until Solid flushes it. It gives `undefined` where it changes nothing, so that
+ * nothing goes to the server.
+ */
+export function keepView(change: Partial<View> | ((was: View) => Partial<View> | undefined)): void {
+  let changed: Partial<View> | undefined;
+  const next = setState((was) => {
+    changed = typeof change === "function" ? change(was.view) : change;
+    return changed === undefined ? was : { ...was, view: { ...was.view, ...changed } };
+  });
+  if (changed === undefined || !next.isRestored) return;
+  keep("/api/view", next.view).catch(showError);
 }

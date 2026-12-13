@@ -14,9 +14,9 @@ import { copySelected } from "../../state/copied";
 import type { LineRange } from "../../state/feedback";
 import { useScheme } from "../../state/preferences";
 import type { Diff } from "../../state/pullRequest";
-import { THEMES } from "../file/highlight";
+import { THEMES } from "../sheet/highlight";
 import { languageOfDiff } from "./colors";
-import { linesSelected, type Selected } from "../file/textPick";
+import { linesSelected, type Selected } from "../sheet/textPick";
 import { diffPicker, framesOfDiff } from "./diffPick";
 import type { Row } from "./rows";
 
