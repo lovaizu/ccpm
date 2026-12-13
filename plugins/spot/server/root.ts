@@ -4,6 +4,7 @@
 // link, refusing a request for any other.
 import { realpathSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
+import { hasCode } from "./message";
 
 /**
  * Outside a git repository, the folder itself, so that scripts/tree.ts says why git lists no file.
@@ -26,7 +27,7 @@ export function realPathOf(path: string, folder: string): string {
   try {
     real = realpathSync(join(top, path));
   } catch (error) {
-    if ((error as { code?: string }).code !== "ENOENT") throw error;
+    if (!hasCode(error, "ENOENT")) throw error;
     throw new NoSuchFile(`${path} is no file of ${top}`);
   }
   if (!real.startsWith(top + sep)) throw new Outside(`${path} lies outside ${top}`);

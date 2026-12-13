@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import * as v from "valibot";
 import { eventOf, nextOf, settle, type CallName, type Engine } from "./engine";
 import { COMMENT, commentWorking, postedTo, pull, started, up, WORKER } from "./mod";
 
@@ -51,7 +52,7 @@ async function askedOutsideThePage(
 
 function requestsPosted(engine: Engine): unknown[] {
   return postedTo(engine, "/permissions").map((each) => ({
-    ...(each as Record<string, unknown>),
+    ...v.parse(v.record(v.string(), v.unknown()), each),
     request: "<request>",
   }));
 }
@@ -91,7 +92,10 @@ test("Given a worker's request open on the page, when the terminal's dialog sett
   pending.settle(nextOf("tool.call, Edit allowed"));
   const [called, decided] = await Promise.all([running, deciding]);
   await pull(engine, "http.fetch, the commands, none");
-  const [request] = postedTo(engine, "/permissions") as Array<{ request: string }>;
+  const [request] = v.parse(
+    v.array(v.object({ request: v.string() })),
+    postedTo(engine, "/permissions"),
+  );
   expect([called, decided, postedTo(engine, "/permission-ends")]).toEqual([
     nextOf("tool.call, Edit allowed"),
     nextOf("classic.PermissionRequest"),

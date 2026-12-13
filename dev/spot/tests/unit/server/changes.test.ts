@@ -12,11 +12,14 @@ beforeEach(() => {
   mkdirSync(join(folder, "docs"));
 });
 
+// The watch hears of a write when the system tells of it, which no fake clock hastens, so the case
+// waits for the first path told, then long enough past the pause to see any second one.
 async function toldAfter(write: () => void): Promise<string[]> {
   const told: string[] = [];
   watchFiles(folder, (path) => told.push(path));
   write();
-  await Bun.sleep(1000);
+  while (told.length === 0) await Bun.sleep(10);
+  await Bun.sleep(200);
   return told;
 }
 

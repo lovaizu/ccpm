@@ -21,8 +21,9 @@ const COUNTED_PATH = new RegExp(
 
 const COUNTERS = "__coverage__";
 
-function counted(): Record<string, unknown> {
-  return ((globalThis as Record<string, unknown>)[COUNTERS] ?? {}) as Record<string, unknown>;
+function counted(): unknown {
+  const scope: object = globalThis;
+  return COUNTERS in scope ? scope[COUNTERS] : {};
 }
 
 export function count(): () => void {

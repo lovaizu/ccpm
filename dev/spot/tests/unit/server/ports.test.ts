@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import type { Server } from "bun";
 import { portsToTry, servedOnFirstFree } from "../../../../../plugins/spot/server/ports";
+import * as v from "valibot";
 import { thrown } from "../thrown";
 
 const servers: Server<undefined>[] = [];
@@ -11,7 +12,7 @@ afterEach(() => {
 function listen(address: string, port: number): number {
   const server = Bun.serve({ hostname: address, port, fetch: () => new Response() });
   servers.push(server);
-  return server.port as number;
+  return v.parse(v.number(), server.port);
 }
 
 const onLoopback = (port: number) => listen("127.0.0.1", port);

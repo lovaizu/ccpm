@@ -1,0 +1,59 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In plugins/spot's server, hooks, and scripts, check each piece of data from outside the code where it comes in by a valibot schema, its type derived from the schema and a wrong shape failing there saying what came; leave no `as` but `as const`, no `any`, and no `!`; add valibot to dev/spot/package.json's dependencies, that line alone, its version held by the lock, and bundle the part that the server, the hooks, and the scripts use by a build, as the page is, its output and its license in plugins/spot; have Oxlint refuse `as`, `any`, and `!` in plugins/spot; add the decision to dev/spot/architecture.md's Decisions; each held by unit tests.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "In spot's tests under dev/spot/tests, but for the page's unit tests under dev/spot/tests/unit/page, leave no `as` but `as const`, no `any`, and no `!`, data from outside the code checked by valibot, and have Oxlint refuse them there too.",
+      "kind": "code",
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Once issue #227's pull request is on main, and on top of it: in spot's page under dev/spot/src and its unit tests under dev/spot/tests/unit/page, check each piece of data from outside the code where it comes in by a valibot schema, leave no `as` but `as const`, no `any`, and no `!`, have Oxlint refuse them there too, and rebuild plugins/spot/dist.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have Oxlint's type-aware no-unsafe-* rules refuse using an `any` value in spot's code and tests (plugins/spot's server, hooks, and scripts, dev/spot/src, and dev/spot/tests), check by a valibot schema each such value they find, and keep the check before a push in seconds; a new tool for the type-aware lint is checked for its license and upkeep first.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "03-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Leave in the comments that this pull request adds only those that hold a reason, an intent, or a policy, as issue #199's rule asks; delete or rewrite as its reason each that says what the code does or what its names already say; change no behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Delete the comments that this pull request adds and that say only what the code under them does, as issue #199's rule asks; change no behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

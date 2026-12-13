@@ -1,0 +1,59 @@
+{
+  "ost": {
+    "outcome": "A developer of spot can trust each type in its code: the type checker, not an assertion, vouches for each value, data from outside the code is known to have its type where it comes in, and a change that would weaken this is stopped before it reaches a pull request.",
+    "opportunities": [
+      {
+        "opportunity": "spot's code asserts types where nothing checked them, as with a server's answer, the commands that the page sends to the hooks, and the preferences kept in the browser, so data of another shape passes the type checker and fails later at run time, away from where it came in; and no check stops a new `as` or `any`.",
+        "solutions": [
+          {
+            "solution": "Data from outside the code is checked where it comes in by a valibot schema, its type derived from the schema; no `as` but `as const`, no `any`, and no `!` remain in spot's code; and Oxlint stops each new one.",
+            "assumptions": [
+              "Data of a wrong shape fails where it comes in, saying what came.",
+              "spot works for its users as before.",
+              "A new `as`, `any`, or `!` in spot's code fails the repository's checks."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      },
+      {
+        "opportunity": "A value that JSON.parse or a response's json() gives is `any` without the word `any` being written, so reading a property of it, as dev/spot/tests/unit/server/index.test.ts reads an HTML file's `address`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
+        "solutions": [
+          {
+            "solution": "Oxlint's type-aware rules that refuse reading, assigning, calling, passing, or returning a value typed `any` (the no-unsafe-* family) run on spot's code and tests in the repository's checks, so a value that JSON.parse or a response's json() gives is checked by a schema before it's used.",
+            "target": true,
+            "assumptions": [
+              "A new unchecked read of what JSON.parse or json() gives fails the repository's checks.",
+              "spot works for its users as before.",
+              "The check before a push still takes seconds."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The work answers issue #237.",
+    "Agreed order: first what issue #227 doesn't touch (plugins/spot's server, hooks, and scripts, the tests, and the check that stops new ones); spot's page under dev/spot/src only once #227 is on main, on top of it, as #227 rewrites the page's code and its dependencies.",
+    "The user's decision: data from outside the code is checked by a schema library, its type derived from the schema, so that the type and its check stand in one place; no hand-written type guard, as a guard and its type drift apart.",
+    "The user's decision: the library is valibot (1.6.0, MIT, no dependencies, released 2026-12-04).",
+    "The user's decision: valibot comes in as the page's packages do: one line in dev/spot/package.json's dependencies, that line alone as #227 rewrites that file, its version held by the lock; the part that the server and the hooks use is bundled by a build, as the page is, and the output lies in plugins/spot. The earlier copy of valibot's file into plugins/spot, and the page importing that copy, are withdrawn.",
+    "The user's decision: the build bundles only the part of valibot that the server, the hooks, and the scripts use, and their own sources stay in plugins/spot as they are, as the work's aim needs valibot alone, and bundling the sources would change how the plugin is shipped, which the aim doesn't need.",
+    "`!` goes with `as` and `any`, as it is an assertion too; `as const` stays, as it asserts nothing the checker can't see.",
+    "The check is Oxlint's typescript/consistent-type-assertions (assertionStyle never), typescript/no-explicit-any, and typescript/no-non-null-assertion, applied to each part of spot as that part is clean.",
+    "Logic is held by unit tests and the repository's checks; the page looks as before, so the user's try isn't needed for it.",
+    "On a question for the user, a stop, or merge-ready, a 1-2 sentence SendMessage goes to the session 'Lovaizuのメモリーバックアップ', found by ListAgents, as the user said on 2026-12-12.",
+    "plugins/spot/dist is rebuilt in the page's task, after #227, as #227 rebuilds it too and this pull request merges only once that task is done; until then dist holds the page's former checks of the server's types.",
+    "A push goes whenever no role is writing files in the worktree, with no turn to wait for, as the user said on 2026-12-12 once #247 made the pre-push check take seconds.",
+    "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
+    "The page's unit tests under dev/spot/tests/unit/page go with the page's task, after #227, as #227's pull request rewrites them too.",
+    "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen.",
+    "The tests of spot's server and scripts wait for no clock (commit 174687426) in this pull request, as the user asked on 2026-12-12.",
+    "The relay decided on 2026-12-13, for the user: the opportunity of `any` that JSON.parse and json() give is made in this pull request, as it alone reaches the issue's desired state that a change weakening it is stopped before a pull request, and improvements go into the running pull request.",
+    "The mod under plugins/spot/hooks and its tests stay outside the type-aware rules, as Claude Code's declarations that type what the engine gives the mod aren't in the repository, so every such value reads as an error type there; the mod checks what JSON.parse gives by a schema or hands it on as unknown."
+  ],
+  "rn": "0.16.0"
+}

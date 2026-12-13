@@ -1,19 +1,14 @@
-// What passes between the page and the mod.
-import { questionsIn } from "./choice";
+// What passes between the page and the mod. The page imports it too, so it uses only what
+// JavaScript and the plugin's own files have.
+import * as v from "../packages/valibot.js";
 import type { EventName, Ready, ServerEvents } from "./events";
-import { isObject, isText, WrongMessage } from "./message";
-import {
-  isDecision,
-  isPermissionRequest,
-  type Decision,
-  type PermissionRequest,
-} from "./permission";
-import { isState, type Ending, type Said, type State } from "./thread";
+import { jsonOf, JsonObject, JsonRecord, parsed, Text, Words } from "./message";
+import { Decision, PermissionRequest } from "./permission";
+import { saidIn, State, type Ending, type Said } from "./thread";
 
 /** A command of the page, as the mod takes it. Also in the mod, as hooks/register.ts's Command. */
 export type Command = { id: string; command: string; params: Record<string, unknown> };
 
-const NAME = /^[a-z][a-z-]*$/;
 // A stream with nothing to send is cut by proxies and browsers that wait too long, so a comment
 // goes on it this often.
 const KEEP_ALIVE_MS = 10_000;
@@ -23,125 +18,106 @@ function eventText<E extends EventName>(event: E, data: ServerEvents[E]): string
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-export function objectOf(text: string, what: string): Record<string, unknown> {
-  let value: unknown;
-  try {
-    value = JSON.parse(text);
-  } catch {
-    throw new WrongMessage(`${what} must be JSON`);
-  }
-  if (!isObject(value)) throw new WrongMessage(`${what} must be a JSON object`);
-  return value;
+function fieldsOf<const TEntries extends v.ObjectEntries>(
+  message: unknown,
+  what: string,
+  entries: TEntries,
+) {
+  return parsed(JsonObject(entries, `${what} must be a JSON object`), message);
 }
 
-function idOf(id: unknown, what: string): string {
-  if (typeof id !== "string") throw new WrongMessage(`${what}'s "id" must be a command's id`);
-  return id;
+const commandId = (what: string) => v.string(`${what}'s "id" must be a command's id`);
+
+function idIn(message: unknown, what: string): string {
+  return fieldsOf(message, what, { id: commandId(what) }).id;
 }
+
+const requestId = (what: string) =>
+  Text(`${what}'s "request" must be the id that the mod gave the request`);
+
+const NAME = 'a command\'s "command" must be a name of lowercase letters and hyphens';
 
 export function commandOf(text: string): Command {
-  const { id, command, params } = objectOf(text, "a command");
-  if (typeof command !== "string" || !NAME.test(command)) {
-    throw new WrongMessage(
-      'a command\'s "command" must be a name of lowercase letters and hyphens',
-    );
-  }
-  if (!isObject(params)) throw new WrongMessage('a command\'s "params" must be a JSON object');
   // The page makes the id, so that it waits for the result before the result can come.
-  return { id: idOf(id, "a command"), command, params };
+  return fieldsOf(jsonOf(text, "a command"), "a command", {
+    id: commandId("a command"),
+    command: v.pipe(v.string(NAME), v.regex(/^[a-z][a-z-]*$/, NAME)),
+    params: JsonRecord('a command\'s "params" must be a JSON object'),
+  });
 }
 
-export function resultOf(text: string): { id: string; result: unknown } {
-  const { id, result } = objectOf(text, "a result");
-  return { id: idOf(id, "a result"), result };
+export function resultOf(text: string): { id: string; result?: unknown } {
+  return fieldsOf(jsonOf(text, "a result"), "a result", {
+    id: commandId("a result"),
+    result: v.optional(v.unknown()),
+  });
 }
 
-function endingIn(message: Record<string, unknown>): Ending | undefined {
-  const { failed, stopped } = message;
-  if (failed !== undefined && stopped !== undefined) return undefined;
-  if (stopped === true) return { stopped };
-  if (typeof failed === "string" && failed.trim() !== "") return { failed: failed.trim() };
-  return undefined;
-}
+const Ended = v.union([
+  v.object({ failed: Words(), stopped: v.optional(v.undefined()) }),
+  v.object({ stopped: v.literal(true), failed: v.optional(v.undefined()) }),
+]);
 
 export function endingOf(text: string): { id: string; ending: Ending } {
-  const message = objectOf(text, "an ending");
-  const id = idOf(message.id, "an ending");
-  const ending = endingIn(message);
-  if (ending === undefined) {
-    throw new WrongMessage(
-      'an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
-    );
-  }
-  return { id, ending };
+  const message = jsonOf(text, "an ending");
+  const id = idIn(message, "an ending");
+  const ending = parsed(
+    Ended,
+    message,
+    'an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
+  );
+  return {
+    id,
+    ending: ending.stopped === true ? { stopped: true } : { failed: ending.failed },
+  };
 }
 
 export function stateOf(text: string): { id: string; state: State } {
-  const message = objectOf(text, "a state");
-  const id = idOf(message.id, "a state");
-  const { state } = message;
-  if (!isState(state)) {
-    throw new WrongMessage('a state\'s "state" must be "waiting", "doing", or "done"');
-  }
-  return { id, state };
+  return fieldsOf(jsonOf(text, "a state"), "a state", {
+    id: commandId("a state"),
+    state: v.message(State, 'a state\'s "state" must be "waiting", "doing", or "done"'),
+  });
 }
 
 export function messageOf(text: string): { id: string; message: Said } {
-  const message = objectOf(text, "a message");
-  const id = idOf(message.id, "a message");
-  if (message.questions !== undefined && message.text === undefined) {
-    return { id, message: { questions: questionsIn(message.questions) } };
-  }
-  const said = message.text;
-  if (message.questions !== undefined || typeof said !== "string" || said.trim() === "") {
-    throw new WrongMessage(
+  const message = jsonOf(text, "a message");
+  return {
+    id: idIn(message, "a message"),
+    message: saidIn(
+      message,
       'a message must hold one of "text", the words that the worker wrote, or "questions", its card',
-    );
-  }
-  return { id, message: { text: said.trim() } };
-}
-
-function requestOf(request: unknown, what: string): string {
-  if (!isText(request)) {
-    throw new WrongMessage(`${what}'s "request" must be the id that the mod gave the request`);
-  }
-  return request;
+    ),
+  };
 }
 
 export function permissionAskedOf(text: string): { id: string; asked: PermissionRequest } {
-  const { id, request, tool, input } = objectOf(text, "a permission request");
-  const asked = { request, tool, input };
-  if (!isPermissionRequest(asked)) {
-    throw new WrongMessage(
-      'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
-    );
-  }
-  return { id: idOf(id, "a permission request"), asked };
+  const message = jsonOf(text, "a permission request");
+  const asked = parsed(
+    PermissionRequest,
+    message,
+    'a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+  );
+  return { id: idIn(message, "a permission request"), asked };
 }
 
 export function permissionEndOf(text: string): { id: string; request: string } {
-  const message = objectOf(text, "an ended permission request");
-  return {
-    id: idOf(message.id, "an ended permission request"),
-    request: requestOf(message.request, "an ended permission request"),
-  };
+  const what = "an ended permission request";
+  return fieldsOf(jsonOf(text, what), what, { id: commandId(what), request: requestId(what) });
 }
 
 export function permittedOf(text: string): { id: string; request: string; decision: Decision } {
-  const message = objectOf(text, "a decision");
-  const { decision } = message;
-  if (!isDecision(decision)) {
-    throw new WrongMessage('a decision\'s "decision" must be "allow" or "deny"');
-  }
-  return {
-    id: idOf(message.id, "a decision"),
-    request: requestOf(message.request, "a decision"),
-    decision,
-  };
+  return fieldsOf(jsonOf(text, "a decision"), "a decision", {
+    decision: v.message(Decision, 'a decision\'s "decision" must be "allow" or "deny"'),
+    id: commandId("a decision"),
+    request: requestId("a decision"),
+  });
 }
 
-export function isRefusal(result: unknown): result is { error: string } {
-  return isObject(result) && typeof result.error === "string";
+const Refusal = JsonObject({ error: v.string() });
+
+export function whyRefused(result: unknown): string | undefined {
+  const refused = v.safeParse(Refusal, result);
+  return refused.success ? refused.output.error : undefined;
 }
 
 /** The commands held for the mod and the pages that follow the stream of events. */

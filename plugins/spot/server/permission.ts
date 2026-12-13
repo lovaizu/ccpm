@@ -1,32 +1,26 @@
-// The form of a card of a permission request, and its checks. The server, the mod, and the page
-// import it, so it uses only what JavaScript itself has.
-import { isObject, isText } from "./message";
+// The form of a card of a permission request, and its schemas. The server, the mod, and the page
+// import it, so it uses only what JavaScript and the plugin's own files have.
+import * as v from "../packages/valibot.js";
+import { JsonObject, JsonRecord, Text } from "./message";
 
 /** What the user answers a permission request with, as Claude Code takes it. */
-export type Decision = "allow" | "deny";
+export const Decision = v.picklist(["allow", "deny"]);
+
+export type Decision = v.InferOutput<typeof Decision>;
+
+const REQUEST = { request: Text(), tool: Text(), input: JsonRecord() };
 
 /** A request of Claude Code's to use a tool, under the id `request` that the mod gave it. */
-export type PermissionRequest = { request: string; tool: string; input: Record<string, unknown> };
+export const PermissionRequest = JsonObject(REQUEST);
+
+export type PermissionRequest = v.InferOutput<typeof PermissionRequest>;
 
 /**
  * A card of a permission request: open while it has no `ended`; once ended, with the page's
  * `decision`, or none where the request was settled elsewhere, as in the terminal's dialog.
  */
-export type Permission = PermissionRequest & { decision?: Decision; ended?: true };
-
-export function isDecision(value: unknown): value is Decision {
-  return value === "allow" || value === "deny";
-}
-
-export function isPermissionRequest(value: unknown): value is PermissionRequest {
-  return isObject(value) && isText(value.request) && isText(value.tool) && isObject(value.input);
-}
-
-export function isPermission(value: unknown): value is Permission {
-  return (
-    isObject(value) &&
-    (value.decision === undefined || isDecision(value.decision)) &&
-    (value.ended === undefined || value.ended === true) &&
-    isPermissionRequest(value)
-  );
-}
+export const PERMISSION = {
+  ...REQUEST,
+  decision: v.optional(Decision),
+  ended: v.optional(v.literal(true)),
+};

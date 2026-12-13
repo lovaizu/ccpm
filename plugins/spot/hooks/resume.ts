@@ -1,9 +1,12 @@
 // What the mod keeps of the server that ran as a session ended, so that `claude --resume` of that
 // session starts it again as it was, and the page left open links to it again.
 import type { EngineInterface } from "claude-code";
-import { isObject } from "../server/message";
+import * as v from "../packages/valibot.js";
+import { JsonObject, parsed } from "../server/message";
 
-export type Served = { token: string; address: string; port: string };
+const Served = JsonObject({ token: v.string(), address: v.string(), port: v.string() });
+
+export type Served = v.InferOutput<typeof Served>;
 
 // One key for each session, as several sessions may end with a server each.
 function keyOf(sessionId: string): string {
@@ -26,15 +29,9 @@ export async function takeServed(
   const kept = await $.store.get(key);
   if (kept === undefined) return undefined;
   await $.store.delete(key);
-  if (
-    !isObject(kept) ||
-    typeof kept.token !== "string" ||
-    typeof kept.address !== "string" ||
-    typeof kept.port !== "string"
-  ) {
-    throw new Error(
-      "what spot kept of its server for this session isn't a token, an address and a port",
-    );
-  }
-  return { token: kept.token, address: kept.address, port: kept.port };
+  return parsed(
+    Served,
+    kept,
+    "what spot kept of its server for this session isn't a token, an address and a port",
+  );
 }

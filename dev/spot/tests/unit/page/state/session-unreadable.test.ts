@@ -24,15 +24,22 @@ test("Given a session event that the page can't read, when it comes, then the li
     notice: {
       type: "error",
       title:
-        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false',
+        'spot: the server sent a session that the page can\'t read: a session must be a JSON object whose "isBusy" is true or false, not left out',
     },
   });
 });
 
-test("Given a resolved event with no id, when it comes, then the link ends and the user is told which field it lacks", async () => {
+test("Given a resolved event with no id, when it comes, then the link ends and the user is told the id is left out", async () => {
   expect(await followWith("resolved", {})).toEqual({
     link: "lost",
-    notice: { type: "error", title: 'spot: the event resolved has no "id"' },
+    notice: { type: "error", title: 'spot: the event resolved\'s "id" must be text, not left out' },
+  });
+});
+
+test("Given a changed event that is no object, when it comes, then the link ends and the user is told what came", async () => {
+  expect(await followWith("changed", "a.md")).toEqual({
+    link: "lost",
+    notice: { type: "error", title: 'spot: the event changed must be a JSON object, not "a.md"' },
   });
 });
 

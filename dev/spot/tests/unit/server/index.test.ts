@@ -2,12 +2,15 @@ import { expect, test } from "bun:test";
 import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import * as v from "valibot";
 import { newRepository } from "../folders";
+import { aString, aStringMatching } from "../matchers";
 import { PLUGIN } from "../processes";
 import { freePort, runServer, settingsFor, startServer, TOKEN, type Server } from "./server";
 
-const VERSION = JSON.parse(
-  readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8"),
+const VERSION = v.parse(
+  v.object({ version: v.string() }),
+  JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8")),
 ).version;
 const INDEX = readFileSync(join(PLUGIN, "dist", "index.html"), "utf8");
 const PAGE_HEADERS = {
@@ -28,7 +31,8 @@ async function eventsOf(
 ) {
   const leave = new AbortController();
   const response = await server.ask("/api/events", { signal: leave.signal });
-  const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+  if (response.body === null) throw new Error("the events came with no body");
+  const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let text = "";
   const read = async () => {
@@ -44,13 +48,23 @@ async function eventsOf(
   return text
     .split("\n\n")
     .filter((block) => block !== "")
-    .map((block) => {
+    .map((block): { event: string | undefined; data: unknown } => {
       const [event, data] = block.split("\n");
       return { event: event?.slice("event: ".length), data: JSON.parse(data?.slice(6) ?? "") };
     });
 }
 
 const json = (value: unknown) => ({ body: JSON.stringify(value) });
+const bodyOf = (response: Response): Promise<unknown> => response.json();
+
+const HasAddress = v.object({ address: v.string() });
+const HasThreads = v.object({ threads: v.array(v.unknown()) });
+const HasExchanges = v.object({ exchanges: v.unknown() });
+const HasPermissions = v.object({
+  threads: v.array(
+    v.object({ exchanges: v.array(v.object({ permissions: v.optional(v.unknown()) })) }),
+  ),
+});
 
 test("Given a repository with no work kept, when the server starts and the page follows its stream, then it prints ready with the page's address and the stream starts with no thread, no view, no preference, an idle session, and spot's version", async () => {
   const top = newRepository();
@@ -88,8 +102,8 @@ test("Given the work and the preferences that the last run kept, when the server
     join(top, ".spot", "state.json"),
     JSON.stringify({ threads: [thread], view: { seen: ["m1"], picked: "a.md" } }),
   );
-  mkdirSync(settings.SPOT_DATA as string);
-  writeFileSync(join(settings.SPOT_DATA as string, "preferences.json"), '{"scheme":"dark"}');
+  mkdirSync(settings.SPOT_DATA);
+  writeFileSync(join(settings.SPOT_DATA, "preferences.json"), '{"scheme":"dark"}');
   const server = await startServer(top, settings);
   const [ready] = await eventsOf(server, 1);
   await server.stop();
@@ -124,14 +138,14 @@ test("Given the page opened at its address, when it asks for / and for an addres
     { status: routed.status, text: await routed.text() },
   ];
   await server.stop();
-  expect(read).toEqual([
+  expect<unknown>(read).toEqual([
     {
       status: 200,
       headers: {
         ...PAGE_HEADERS,
         "content-type": "text/html;charset=utf-8",
         "content-length": String(Buffer.byteLength(INDEX)),
-        date: expect.any(String),
+        date: aString,
       },
       text: INDEX,
     },
@@ -194,10 +208,10 @@ test("Given a comment from the page under its id, when the server takes it and t
         params: { path: "a.md", start: 1, end: 1, comment: "Why?" },
       }),
     });
-    sent = { status: response.status, body: await response.json() };
+    sent = { status: response.status, body: await bodyOf(response) };
   });
-  const pulled = await (await server.tell("/commands")).json();
-  const again = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
+  const again = await bodyOf(await server.tell("/commands"));
   await server.stop();
   expect([sent, events[1], pulled, again]).toEqual([
     { status: 202, body: { id } },
@@ -242,7 +256,7 @@ test("Given a view with no seen, when the page puts it, then it is refused with 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a view\'s "seen" must be a list of the ids of messages',
+    text: 'spot: a view\'s "seen" must be a list of the ids of messages, not left out',
   });
 });
 
@@ -309,11 +323,11 @@ test("Given a POST to the images' path, when the page sends it, then it is refus
 test("Given an HTML file of the repository, when the page asks for its address, then it gets an address under /html/ for that file", async () => {
   const server = await startServer(newRepository());
   const response = await server.ask("/api/html?path=docs%2Fa%20b.html");
-  const read = { status: response.status, body: await response.json() };
+  const read = { status: response.status, body: await bodyOf(response) };
   await server.stop();
   expect(read).toEqual({
     status: 200,
-    body: { address: expect.stringMatching(/^\/html\/[A-Za-z0-9_-]{22}\/docs\/a%20b\.html$/) },
+    body: { address: aStringMatching(/^\/html\/[A-Za-z0-9_-]{22}\/docs\/a%20b\.html$/) },
   });
 });
 
@@ -329,7 +343,10 @@ test("Given an HTML file's address, when the HTML file's sandbox asks for a styl
   mkdirSync(join(top, "docs"));
   writeFileSync(join(top, "docs", "deck.css"), "h1 {}");
   const server = await startServer(top);
-  const { address } = await (await server.ask("/api/html?path=docs%2Fdeck.html")).json();
+  const { address } = v.parse(
+    HasAddress,
+    await bodyOf(await server.ask("/api/html?path=docs%2Fdeck.html")),
+  );
   const response = await fetch(`${server.page}${address.replace(/deck\.html$/, "deck.css")}`, {
     headers: { Origin: "null" },
   });
@@ -342,7 +359,7 @@ test("Given an HTML file of the repository, when the page POSTs to its address, 
   const top = newRepository();
   writeFileSync(join(top, "a.html"), "<p>a</p>");
   const server = await startServer(top);
-  const { address } = await (await server.ask("/api/html?path=a.html")).json();
+  const { address } = v.parse(HasAddress, await bodyOf(await server.ask("/api/html?path=a.html")));
   const read = await answerOf(await server.ask(address, { method: "POST" }));
   await server.stop();
   expect(read).toEqual({ status: 200, text: INDEX });
@@ -371,7 +388,7 @@ test("Given a comment, when the mod tells its result, then the stream tells the 
     server.tell("/results", { method: "POST", ...json({ id, result: { submitted: true } }) }),
   );
   await server.stop();
-  expect([events[0]?.data.threads.length, events[1]]).toEqual([
+  expect([v.parse(HasThreads, events[0]?.data).threads.length, events[1]]).toEqual([
     1,
     { event: "result", data: { id, result: { submitted: true } } },
   ]);
@@ -398,7 +415,10 @@ test("Given a result with no id, when the mod tells it, then it is refused with 
   const server = await startServer(newRepository());
   const read = await answerOf(await server.tell("/results", { method: "POST", body: "{}" }));
   await server.stop();
-  expect(read).toEqual({ status: 400, text: "spot: a result's \"id\" must be a command's id" });
+  expect(read).toEqual({
+    status: 400,
+    text: "spot: a result's \"id\" must be a command's id, not left out",
+  });
 });
 
 const COLOR = {
@@ -422,9 +442,9 @@ test("Given a comment, when the mod tells it doing, its worker's first word, a c
   });
   await server.stop();
   const exchange = { id, comment: "Why?" };
-  const said = { id: expect.any(String), text: "Looking." };
-  const card = { id: expect.any(String), questions: [COLOR] };
-  expect(events.slice(1).map((each) => each.data.exchanges)).toEqual([
+  const said = { id: aString, text: "Looking." };
+  const card = { id: aString, questions: [COLOR] };
+  expect(events.slice(1).map((each) => v.parse(HasExchanges, each.data).exchanges)).toEqual([
     [{ ...exchange, state: "doing" }],
     [{ ...exchange, state: "doing", messages: [said] }],
     [{ ...exchange, state: "doing", messages: [said, card] }],
@@ -438,7 +458,7 @@ test("Given a comment, when the mod tells that its work stopped, then the stream
     server.tell("/endings", { method: "POST", ...json({ id, stopped: true }) }),
   );
   await server.stop();
-  expect(events[1]?.data.exchanges).toEqual([
+  expect(v.parse(HasExchanges, events[1]?.data).exchanges).toEqual([
     { id, comment: "Why?", state: "done", stopped: true },
   ]);
 });
@@ -451,7 +471,7 @@ test("Given a state that the mod doesn't take, when the mod tells it, then it is
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a state\'s "state" must be "waiting", "doing", or "done"',
+    text: 'spot: a state\'s "state" must be "waiting", "doing", or "done", not "running"',
   });
 });
 
@@ -463,7 +483,7 @@ test("Given a card with no questions, when the mod tells it, then it is refused 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more',
+    text: 'spot: a card\'s "questions" must be a list of { "question": <text>, "header": <text>, "options": [{ "label": <text>, "description": <text> }, ...], "multiSelect": <true or false>, "recommended": <the label of one of its options> }, each with one option or more, not []',
   });
 });
 
@@ -475,7 +495,7 @@ test("Given an ending of neither form, when the mod tells it, then it is refused
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: an ending must hold one of "failed", the text of why the work failed, or "stopped": true',
+    text: 'spot: an ending must hold one of "failed", the text of why the work failed, or "stopped": true, not {"id":"a","answer":"Done."}',
   });
 });
 
@@ -489,11 +509,15 @@ test("Given a comment whose work failed, when the page sends it again and the mo
       method: "POST",
       ...json({ id, command: "again", params: { exchange: id } }),
     });
-    sent = { status: response.status, body: await response.json() };
+    sent = { status: response.status, body: await bodyOf(response) };
   });
-  const pulled = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
   await server.stop();
-  expect([sent, events.slice(1).map((each) => each.data.exchanges), pulled]).toEqual([
+  expect([
+    sent,
+    events.slice(1).map((each) => v.parse(HasExchanges, each.data).exchanges),
+    pulled,
+  ]).toEqual([
     { status: 202, body: { id } },
     [
       [{ id, comment: "Why?", state: "done", failed: "spot: it failed." }],
@@ -544,9 +568,9 @@ const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" }
 // The page finds a card only in the stream, so a case acts on it once the stream shows it.
 async function asked(server: Server, id: string): Promise<{ waited: Promise<Response> }> {
   const waited = server.tell("/permissions", { method: "POST", ...json({ id, ...BASH }) });
-  let threads: Array<{ exchanges: Array<{ permissions?: unknown }> }> = [];
+  let threads: v.InferOutput<typeof HasPermissions>["threads"] = [];
   while (threads[0]?.exchanges[0]?.permissions === undefined) {
-    threads = (await eventsOf(server, 1))[0]?.data.threads;
+    threads = v.parse(HasPermissions, (await eventsOf(server, 1))[0]?.data).threads;
   }
   return { waited };
 }
@@ -596,7 +620,11 @@ test("Given an open permission request, when the mod tells that it was settled e
   const wait = await answerOf(await waited);
   const events = await eventsOf(server, 1);
   await server.stop();
-  expect([told, wait, events[0]?.data.threads[0].exchanges[0].permissions]).toEqual([
+  expect([
+    told,
+    wait,
+    v.parse(HasPermissions, events[0]?.data).threads[0]?.exchanges[0]?.permissions,
+  ]).toEqual([
     { status: 204, text: "" },
     { status: 200, text: "{}" },
     [{ ...BASH, after: 0, ended: true }],
@@ -635,7 +663,7 @@ test("Given a permission request of no tool, when the mod asks it, then it is re
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }',
+    text: 'spot: a permission request must be { "id": <a command\'s id>, "request": <its id>, "tool": <the tool\'s name>, "input": <the tool\'s arguments, a JSON object> }, not "" at tool',
   });
 });
 
@@ -647,7 +675,10 @@ test("Given the session, when the mod tells it, then the stream tells it and a p
   );
   const [later] = await eventsOf(server, 1);
   await server.stop();
-  expect([events[1], later?.data.session]).toEqual([{ event: "session", data: session }, session]);
+  expect([events[1], v.parse(v.object({ session: v.unknown() }), later?.data).session]).toEqual([
+    { event: "session", data: session },
+    session,
+  ]);
 });
 
 test("Given the workers' model chosen on the page, when the mod asks for it, then it gets the model by its alias", async () => {
@@ -671,7 +702,7 @@ test("Given a session with no isBusy, when the mod tells it, then it is refused 
   await server.stop();
   expect(read).toEqual({
     status: 400,
-    text: 'spot: a session must be a JSON object whose "isBusy" is true or false',
+    text: 'spot: a session must be a JSON object whose "isBusy" is true or false, not left out',
   });
 });
 
@@ -724,7 +755,7 @@ test("Given a state.json that is a folder, when the server starts, then it stops
 test("Given the port of a server kept in use, when the server starts again on it, then it exits with 2, naming the port", async () => {
   const taken = createServer().listen(0, "127.0.0.1");
   await new Promise((resolve) => taken.once("listening", resolve));
-  const port = (taken.address() as { port: number }).port;
+  const { port } = v.parse(v.object({ port: v.number() }), taken.address());
   const ended = await runServer(newRepository(), settingsFor(port));
   taken.close();
   expect(ended).toEqual({
@@ -793,10 +824,10 @@ test("Given a comment being done, when the page stops it and the mod pulls, then
   const { server, id } = await withComment();
   await doing(server, id);
   const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
-  const pulled = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
   const events = await eventsOf(server, 1);
   await server.stop();
-  expect([answered, pulled, events[0]?.data.threads]).toEqual([
+  expect([answered, pulled, v.parse(HasThreads, events[0]?.data).threads]).toEqual([
     { status: 202, text: "" },
     [{ id, command: "stop", params: { exchanges: [id] } }],
     [{ id, path: "a.md", exchanges: [{ id, comment: "Why?", state: "doing" }] }],
@@ -805,7 +836,7 @@ test("Given a comment being done, when the page stops it and the mod pulls, then
 
 async function stopped(server: Server, id: string): Promise<unknown[]> {
   const answered = await answerOf(await server.ask(`/api/threads/${id}/stop`, { method: "POST" }));
-  const pulled = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
   await server.stop();
   return [answered, pulled];
 }
@@ -845,7 +876,7 @@ test("Given a comment being done whose work asks a permission, when the page res
     status = (await server.ask(`/api/threads/${id}`, { method: "DELETE" })).status;
   });
   const wait = await answerOf(await waited);
-  const pulled = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
   await server.stop();
   expect([status, wait, pulled, events.slice(1)]).toEqual([
     204,
@@ -877,7 +908,7 @@ test("Given a comment whose work has ended, when the page resolves its thread, t
   await doing(server, id);
   await server.tell("/states", { method: "POST", ...json({ id, state: "done" }) });
   await server.ask(`/api/threads/${id}`, { method: "DELETE" });
-  const pulled = await (await server.tell("/commands")).json();
+  const pulled = await bodyOf(await server.tell("/commands"));
   await server.stop();
   expect(pulled).toEqual([]);
 });

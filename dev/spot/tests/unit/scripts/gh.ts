@@ -35,7 +35,10 @@ export function ghAnswering(
 }
 
 export function ghHanging(): Record<string, string> {
-  return pathWithGh("#!/bin/sh\nexec sleep 60\n");
+  return {
+    ...pathWithGh("#!/bin/sh\nexec sleep 60\n"),
+    BUN_OPTIONS: `--preload ${join(import.meta.dir, "clock.ts")}`,
+  };
 }
 
 export function ghMissing(): Record<string, string> {

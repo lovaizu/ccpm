@@ -16,7 +16,7 @@ export function copiedAt(): Point | undefined {
 
 export async function copySelected(text: string, at: Point): Promise<void> {
   // The browser's types give every page a clipboard, but one outside a secure context has none.
-  const clipboard = navigator.clipboard as Clipboard | undefined;
+  const clipboard: Clipboard | undefined = navigator.clipboard;
   if (clipboard === undefined) return;
   try {
     await clipboard.writeText(text);

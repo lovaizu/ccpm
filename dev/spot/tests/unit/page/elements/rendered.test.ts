@@ -1,6 +1,6 @@
 import "../browser";
 import { expect, test } from "bun:test";
-import type { Element, Nodes, Root } from "hast";
+import type { Nodes, Root } from "hast";
 import { parse } from "yaml";
 import { treeOf } from "../../../../src/elements/leaves";
 import { renderedOf, type Mark } from "../../../../src/elements/rendered";
@@ -172,7 +172,7 @@ test("Given raw HTML of a script and a handler, when the Markdown is rendered, t
   const { tree, marks } = render(
     '<script>alert(1)</script>\n\n<img src="a.png" onerror="alert(1)">\n',
   );
-  const img = tree.children.find((child) => child.type === "element") as Element | undefined;
+  const img = tree.children.find((child) => child.type === "element");
   expect([
     elementsOf(tree, marks).map((each) => each.tag),
     JSON.stringify(img?.properties).includes("onerror"),
@@ -215,7 +215,7 @@ const unplaced: import("mdast").Root = {
   children: [
     {
       type: "listItem",
-      spread: undefined as never,
+      spread: undefined,
       checked: true,
       children: [{ type: "code", value: "a" }],
     },

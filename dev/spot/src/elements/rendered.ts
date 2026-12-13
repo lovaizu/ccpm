@@ -11,7 +11,6 @@ import type {
   Code,
   Heading,
   Html,
-  List,
   ListItem,
   Nodes,
   Paragraph,
@@ -31,7 +30,9 @@ import { VFile } from "vfile";
 import { frontMatterTableOf } from "./frontmatter";
 import { type Leaf, leavesIn } from "./leaves";
 
-export type AlertKind = "note" | "tip" | "important" | "warning" | "caution";
+const ALERT_KINDS = ["note", "tip", "important", "warning", "caution"] as const;
+
+export type AlertKind = (typeof ALERT_KINDS)[number];
 
 /**
  * Words that a pull request added to a block or removed from it, shown where they stand. `apart`
@@ -100,7 +101,7 @@ const STAYING = new Set([
 ]);
 
 // The first line of a quote that makes it an alert, as GitHub reads it, the kind in any case.
-const ALERT = /^\[!(note|tip|important|warning|caution)\][ \t]*(?:\r?\n|$)/i;
+const ALERT = new RegExp(`^\\[!(${ALERT_KINDS.join("|")})\\][ \\t]*(?:\\r?\\n|$)`, "i");
 
 // GitHub's schema, with the one attribute that carries a mark, which only a mark made here holds,
 // as the marks of each text start with a nonce of its own, which no text can know.
@@ -126,7 +127,7 @@ function nonce(): string {
 function isLoose(list: Parents | undefined, item: ListItem): boolean {
   const looseItem = (each: ListItem) => each.spread ?? each.children.length > 1;
   if (list?.type !== "list") return looseItem(item);
-  return (list as List).spread === true || (list as List).children.some(looseItem);
+  return list.spread === true || list.children.some(looseItem);
 }
 
 const ALERTS = new WeakMap<Blockquote, AlertKind>();
@@ -143,11 +144,11 @@ function takeAlert(node: Blockquote): void {
   if (value === "") first.children = after;
   else lead.value = value;
   if (first.children.length === 0) node.children = others;
+  const kind = found[1]?.toLowerCase();
   ALERTS.set(
     node,
-    (
-      found[1] ?? /* istanbul ignore next -- ALERT always captures the kind */ "note"
-    ).toLowerCase() as AlertKind,
+    ALERT_KINDS.find((each) => each === kind) ??
+      /* istanbul ignore next -- ALERT captures one of ALERT_KINDS */ "note",
   );
 }
 
@@ -193,7 +194,7 @@ function handlersOf(
     tableRow: (state: State, node: TableRow, parent: Parents | undefined) => {
       const element = defaultHandlers.tableRow(state, node, parent);
       const cells = element.children.filter((child) => child.type === "element");
-      const header = parent?.type === "table" ? (parent as Table).children[0] : undefined;
+      const header = parent?.type === "table" ? parent.children[0] : undefined;
       node.children.forEach((cell, index) => {
         const target = cells[index];
         if (target === undefined) return;
@@ -333,6 +334,13 @@ function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"
   return { marks: kept, shown: [...shown].toSorted((one, other) => offset(one) - offset(other)) };
 }
 
+// hast-util-raw and hast-util-sanitize give a root for a root, though their types give any node.
+function rootOf(node: HastNodes): HastRoot {
+  /* istanbul ignore if -- each gives the kind of node that it took */
+  if (node.type !== "root") throw new Error(`a root was given, not a ${node.type}`);
+  return node;
+}
+
 export function renderedOf(tree: Root, text: string, labels: Labels): Rendered {
   takeAlertsIn(tree);
   const prefix = nonce();
@@ -356,9 +364,9 @@ export function renderedOf(tree: Root, text: string, labels: Labels): Rendered {
       labels.backToReference(reference + 1, again > 1 ? again : undefined),
     handlers: handlersOf(mark, markOf, new GithubSlugger(), labels.readYaml),
   });
-  const parsed = raw(hast, { file: new VFile(text) }) as HastRoot;
+  const parsed = rootOf(raw(hast, { file: new VFile(text) }));
   const blocks = leavesIn(tree).filter((leaf): leaf is Html => leaf.type === "html");
   markRaw(parsed, blocks, mark);
-  const clean = sanitize(parsed, SCHEMA) as HastRoot;
+  const clean = rootOf(sanitize(parsed, SCHEMA));
   return { tree: clean, ...keptIn(clean, marks) };
 }

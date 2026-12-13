@@ -102,7 +102,7 @@ test("Given a keybindings.json that is a list, when keys runs, then it exits wit
   expect(ran).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: `spot: keys: ${home}/.claude/keybindings.json must be a JSON object whose "bindings" is an array of blocks\n`,
+    stderr: `spot: keys: ${home}/.claude/keybindings.json must be a JSON object whose "bindings" is an array of blocks, not []\n`,
   });
 });
 
@@ -111,7 +111,7 @@ test("Given bindings that aren't an array, when keys runs, then it exits with 1,
   expect(ran).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: `spot: keys: ${home}/.claude/keybindings.json must be a JSON object whose "bindings" is an array of blocks\n`,
+    stderr: `spot: keys: ${home}/.claude/keybindings.json must be a JSON object whose "bindings" is an array of blocks, not {}\n`,
   });
 });
 
@@ -120,7 +120,7 @@ test("Given a block with no bindings, when keys runs, then it exits with 1, nami
   expect(ran).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0] must be an object whose "bindings" maps keystrokes to actions\n`,
+    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0] must be an object whose "bindings" maps keystrokes to actions, not left out\n`,
   });
 });
 
@@ -129,7 +129,7 @@ test("Given a block that isn't an object, when keys runs, then it exits with 1, 
   expect(ran).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0] must be an object whose "bindings" maps keystrokes to actions\n`,
+    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0] must be an object whose "bindings" maps keystrokes to actions, not 1\n`,
   });
 });
 
@@ -138,7 +138,7 @@ test("Given a binding to a number, when keys runs, then it exits with 1, naming 
   expect(ran).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0].bindings["enter"] must be an action's name or null\n`,
+    stderr: `spot: keys: ${home}/.claude/keybindings.json: bindings[0].bindings["enter"] must be an action's name or null, not 1\n`,
   });
 });
 

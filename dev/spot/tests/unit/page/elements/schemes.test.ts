@@ -1,4 +1,4 @@
-import "../browser";
+import { deviceSettings } from "../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { isDark, schemeChanges } from "../../../../src/elements/schemes";
@@ -19,9 +19,7 @@ test("Given the user picked dark, then light, when the page asks, then it shows 
 });
 
 function systemPrefers(scheme: "light" | "dark"): void {
-  (
-    window as unknown as { happyDOM: { settings: { device: { prefersColorScheme: string } } } }
-  ).happyDOM.settings.device.prefersColorScheme = scheme;
+  Object.assign(deviceSettings, { prefersColorScheme: scheme });
 }
 
 test("Given no scheme picked and a dark system, when the page asks whether it shows dark, then it does", () => {

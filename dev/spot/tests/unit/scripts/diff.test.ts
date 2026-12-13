@@ -298,12 +298,12 @@ test("Given a base that is no commit's full hash, when diff runs, then it exits 
   });
 });
 
-test("Given parameters that are no object, when diff runs, then it exits with 1, naming what base takes", () => {
+test("Given parameters that are no object, when diff runs, then it exits with 1, naming the parameters' form and what came", () => {
   const { top } = newBase({});
   expect(runScript("diff", top, "null", GIT_ENV)).toEqual({
     exitCode: 1,
     stdout: "",
-    stderr: 'spot: diff: "base" must be the full hash of the commit that pr gives, not undefined\n',
+    stderr: "spot: diff: the parameters must be a JSON object, not null\n",
   });
 });
 

@@ -2,7 +2,7 @@
 // shows its own way.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
-import type { Element, ElementContent, Root as HastRoot } from "hast";
+import type { Element, ElementContent } from "hast";
 import type { Code, Root } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { find, html } from "property-information";
@@ -401,7 +401,8 @@ export default function Markdown(props: {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
-    const link = (event.target as globalThis.Element | null)?.closest("a[data-link]");
+    const pressed = event.target;
+    const link = pressed instanceof globalThis.Element ? pressed.closest("a[data-link]") : null;
     const href = link?.getAttribute("data-link");
     if (href === null || href === undefined || root === undefined) return;
     event.preventDefault();
@@ -424,7 +425,7 @@ export default function Markdown(props: {
       {(() => {
         const now = rendered();
         return all(
-          (now.tree as HastRoot).children as ElementContent[],
+          now.tree.children.filter((child) => child.type !== "doctype"),
           {
             leaf: props.leaf,
             item: props.item,
@@ -432,7 +433,7 @@ export default function Markdown(props: {
             image: props.image,
             files: props.files,
             translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
-            prose: now.prose?.sources ?? new Map(),
+            prose: now.prose?.sources ?? new Map<Leaf, string>(),
             look: look(),
             path: props.path ?? "",
             marks: now.marks,

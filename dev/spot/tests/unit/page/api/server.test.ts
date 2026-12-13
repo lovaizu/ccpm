@@ -14,16 +14,21 @@ import {
   answerPermission,
   events,
   fetchImage,
+  fieldOf,
   htmlAddressOf,
-  isObject,
   keep,
+  readAnswer,
+  readByServer,
   Refused,
   resolveThread,
+  type ServerEvent,
   send,
   stopThread,
 } from "../../../../src/api/server";
 import { MissingToken } from "../../../../src/api/token";
-import { rejected } from "../../thrown";
+import * as v from "valibot";
+import { sessionOf } from "../../../../../../plugins/spot/server/session";
+import { rejected, thrown } from "../../thrown";
 
 const REFUSED =
   "spot: the server rejected this page's token. Run /spot:up in Claude Code, then open the URL it shows.";
@@ -103,7 +108,7 @@ test("Given an HTML file of the repository, when the page asks for its address, 
   reply("GET /api/html, a deck");
   const address = await htmlAddressOf("docs/deck.html");
   expect([address, asked]).toEqual([
-    JSON.parse(bodyOf("GET /api/html, a deck")).address,
+    v.parse(v.object({ address: v.string() }), JSON.parse(bodyOf("GET /api/html, a deck"))).address,
     [
       {
         method: "GET",
@@ -150,13 +155,46 @@ test("Given a value the server refuses, when the page keeps it and then another,
   ]);
 });
 
-test("Given an object, a list and null, when the page asks which is an object, then the object alone is", () => {
-  expect([isObject({}), isObject([]), isObject(null)]).toEqual([true, false, false]);
+test("Given an answer of the schema's form, when the page reads it, then it gives what the schema gives", () => {
+  expect(readAnswer(v.object({ id: v.string() }), { id: "t1", extra: 1 })).toEqual({ id: "t1" });
+});
+
+test("Given an answer of another form, when the page reads it, then it fails with the schema's message, what came, and where", () => {
+  expect(thrown(() => readAnswer(v.object({ id: v.string("no id") }), { id: 1 }))).toEqual({
+    type: Error,
+    message: "no id, not 1 at id",
+  });
+});
+
+test("Given an object, when the page reads a field of it, then it gives the field", () => {
+  expect(fieldOf({ id: "t1" }, "id", "no object")).toBe("t1");
+});
+
+test("Given null, when the page reads a field of it, then it fails with the message given and the null that came", () => {
+  expect(thrown(() => fieldOf(null, "id", "no object"))).toEqual({
+    type: Error,
+    message: "no object, not null",
+  });
+});
+
+test("Given a value that spot's server's check takes, when the page reads it by that check, then it gives what the check gives", () => {
+  expect(readByServer(sessionOf, { isBusy: false }, (why) => `unread: ${why}`)).toEqual({
+    isBusy: false,
+  });
+});
+
+test("Given a value that spot's server's check refuses, when the page reads it by that check, then it fails with the page's words around the check's", () => {
+  expect(
+    thrown(() => readByServer(sessionOf, { isBusy: "no" }, (why) => `unread: ${why}`)),
+  ).toEqual({
+    type: Error,
+    message: 'unread: a session must be a JSON object whose "isBusy" is true or false, not "no"',
+  });
 });
 
 async function eventsUntil(count: number) {
   const leave = new AbortController();
-  const read: unknown[] = [];
+  const read: ServerEvent[] = [];
   try {
     for await (const event of events(leave.signal)) {
       read.push(event);
@@ -171,7 +209,7 @@ async function eventsUntil(count: number) {
 
 test("Given the stream of the server's events, when the page follows it, then it gives each event by its name with its data, in order", async () => {
   reply("GET /api/events");
-  const read = (await eventsUntil(10)) as { event: string }[];
+  const read = await eventsUntil(10);
   expect(read.map((each) => each.event)).toEqual([
     "ready",
     "thread",

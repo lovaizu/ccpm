@@ -1,18 +1,14 @@
 // What the page knows of the threads of feedback, as spot's server keeps them across its runs, and
 // what the user does to them.
 import { createStore, reconcile } from "solid-js";
-import { answerPermission, resolveThread, stopThread } from "../api/server";
+import * as v from "valibot";
+import { answerPermission, readAnswer, resolveThread, stopThread } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
 // A thread's form and its check, which spot's server takes too.
-import {
-  isThread,
-  isUnfinished,
-  isWorking,
-  type Thread,
-} from "../../../../plugins/spot/server/thread";
+import { isUnfinished, isWorking, Thread } from "../../../../plugins/spot/server/thread";
 
 export { isUnfinished, isWorking, type Thread };
 
@@ -40,15 +36,11 @@ function keyOf(item: { id?: string; request?: string }): string | undefined {
 }
 
 export function threadOf(value: unknown): Thread {
-  if (!isThread(value)) {
-    throw new Error(t("notice.badThread"));
-  }
-  return value;
+  return readAnswer(v.message(Thread, t("notice.notThread")), value);
 }
 
 export function threadsOf(list: unknown): Thread[] {
-  if (!Array.isArray(list)) throw new Error(t("notice.noThreads"));
-  return list.map(threadOf);
+  return readAnswer(v.array(v.unknown(), t("notice.notThreads")), list).map(threadOf);
 }
 
 // Each a copy of the store's own, as Solid's reconcile takes an object that it took before as one

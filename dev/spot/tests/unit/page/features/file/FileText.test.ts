@@ -1,4 +1,4 @@
-import { asked, commandIdAt, replyTimes, settle } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
@@ -36,7 +36,7 @@ function paragraphsOf(sheet: HTMLElement): Array<[string | null, string]> {
 test("Given a plain-text file in Japanese on a page in English, when it opens, then its paragraphs show as written, and the page asks for the translation of each", async () => {
   const sheet = await show(["一行目と", "二行目です。", "", "次の段落です。"], 2);
   const shown = paragraphsOf(sheet);
-  const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  const params = bodiesAsked();
   // So that no command waits into the next case.
   settleResult(commandIdAt(FIRST), { text: "The first line and\nthe second." });
   settleResult(commandIdAt(SECOND), { text: "The next paragraph." });

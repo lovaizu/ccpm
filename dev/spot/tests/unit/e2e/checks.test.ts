@@ -3,7 +3,9 @@
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CHECKS, faultsOf } from "../../e2e/checks";
+import * as v from "valibot";
+import { CHECKS, faultsOf, runOf } from "../../e2e/checks";
+import type { RunRecord } from "../../e2e/records";
 import { newFolder } from "../folders";
 
 const PILOTS = join(import.meta.dir, "..", "..", "e2e", "records", "pilot");
@@ -13,21 +15,35 @@ const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
 const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 const LANE_WIDTH_PILOT = join(PILOTS, "lane-width");
 
-function broken(file: string, change: (records: any) => any): string {
+// A case changes a line as it pleases, so a line is read with all its fields, of any form.
+const Line = v.record(v.string(), v.unknown());
+type Line = v.InferOutput<typeof Line>;
+
+function pilotCopy(): string {
   const folder = newFolder();
   cpSync(PILOT, folder, { recursive: true });
+  return folder;
+}
+
+function broken(file: string, change: (lines: Line[]) => unknown[]): string {
+  const folder = pilotCopy();
   const path = join(folder, file);
-  const text = readFileSync(path, "utf-8");
-  if (file.endsWith(".jsonl")) {
-    const lines = text
-      .split("\n")
-      .filter((line) => line !== "")
-      .map((line) => JSON.parse(line));
-    const changed: unknown[] = change(lines);
-    writeFileSync(path, changed.map((line) => `${JSON.stringify(line)}\n`).join(""));
-  } else {
-    writeFileSync(path, JSON.stringify(change(JSON.parse(text))));
-  }
+  const lines = readFileSync(path, "utf-8")
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => v.parse(Line, JSON.parse(line)));
+  writeFileSync(
+    path,
+    change(lines)
+      .map((line) => `${JSON.stringify(line)}\n`)
+      .join(""),
+  );
+  return folder;
+}
+
+function brokenRun(change: (run: RunRecord) => unknown): string {
+  const folder = pilotCopy();
+  writeFileSync(join(folder, "run.json"), JSON.stringify(change(runOf(folder))));
   return folder;
 }
 
@@ -35,20 +51,19 @@ function found(folder: string): { check: string; place: string }[] {
   return faultsOf(folder).map(({ check, place }) => ({ check, place }));
 }
 
-function at(lines: any[], is: (line: any) => boolean): number {
+function at(lines: Line[], is: (line: Line) => boolean): number {
   return lines.findIndex(is);
 }
 
 function failed(folder: string): string {
-  const path = join(folder, "run.json");
-  const run = JSON.parse(readFileSync(path, "utf-8"));
-  writeFileSync(path, JSON.stringify({ ...run, end: { status: "failed" } }));
+  const run = runOf(folder);
+  writeFileSync(join(folder, "run.json"), JSON.stringify({ ...run, end: { status: "failed" } }));
   return folder;
 }
 
-function lastHandoverLeftOut(lines: any[]): any[] {
-  const handed = lines.findLastIndex((line: any) => line.kind === "handed over");
-  return lines.filter((_: unknown, each: number) => each !== handed);
+function lastHandoverLeftOut(lines: Line[]): Line[] {
+  const handed = lines.findLastIndex((line) => line.kind === "handed over");
+  return lines.filter((_, each) => each !== handed);
 }
 
 test("Given the golden path's pilot's records, when the checks read them, then they find no fault", () => {
@@ -72,20 +87,20 @@ test("Given the lane's width's pilot's records, when the checks read them, then 
 });
 
 test("Given a run of the question whose page took the golden path's steps, when the checks read it, then the order fails at the first step of the golden path's own", () => {
-  const folder = broken("run.json", (run) => ({
+  const folder = brokenRun((run) => ({
     ...run,
-    case: JSON.parse(readFileSync(join(QUESTION_PILOT, "run.json"), "utf-8")).case,
+    case: runOf(QUESTION_PILOT).case,
   }));
   expect(found(folder)).toContainEqual({ check: CHECKS.order, place: "page.jsonl:2" });
 });
 
 test("Given a run that started in a project with changes, when the checks read it, then the clean start fails at run.json", () => {
-  const folder = broken("run.json", (run) => ({ ...run, start: { ...run.start, isClean: false } }));
+  const folder = brokenRun((run) => ({ ...run, start: { ...run.start, isClean: false } }));
   expect(found(folder)).toEqual([{ check: CHECKS.clean, place: "run.json:start" }]);
 });
 
 test("Given a run that started with spot's work of another run kept, when the checks read it, then the clean start fails at run.json", () => {
-  const folder = broken("run.json", (run) => ({
+  const folder = brokenRun((run) => ({
     ...run,
     start: { ...run.start, isWorkKept: true },
   }));
@@ -93,12 +108,12 @@ test("Given a run that started with spot's work of another run kept, when the ch
 });
 
 test("Given a run stopped before its end, when the checks read it, then the end fails at run.json", () => {
-  const folder = broken("run.json", ({ end: _end, ...run }) => run);
+  const folder = brokenRun(({ end: _end, ...run }) => run);
   expect(found(folder)).toEqual([{ check: CHECKS.ended, place: "run.json:end" }]);
 });
 
 test("Given a run that Playwright interrupted, when the checks read it, then the end fails at run.json", () => {
-  const folder = broken("run.json", (run) => ({ ...run, end: { status: "interrupted" } }));
+  const folder = brokenRun((run) => ({ ...run, end: { status: "interrupted" } }));
   expect(found(folder)).toEqual([{ check: CHECKS.ended, place: "run.json:end" }]);
 });
 
@@ -144,9 +159,10 @@ test("Given a work's result posted before its first word, when the checks read t
   const folder = broken("mod.jsonl", (lines) => {
     const first = at(lines, (line) => line.path === "/messages");
     const second = first + 1 + at(lines.slice(first + 1), (line) => line.path === "/messages");
-    [lines[first], lines[second]] = [lines[second], lines[first]];
+    const swapped: unknown[] = [...lines];
+    [swapped[first], swapped[second]] = [lines[second], lines[first]];
     index = first;
-    return lines;
+    return swapped;
   });
   expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
 });
@@ -165,7 +181,7 @@ test("Given a comment that got the work recorded for other words, when the check
   let index = -1;
   const folder = broken("mod.jsonl", (lines) => {
     index = at(lines, (line) => line.kind === "started");
-    lines[index] = { ...lines[index], asked: `${lines[index].asked} Or not?` };
+    lines[index] = { ...lines[index], asked: `${String(lines[index]?.asked)} Or not?` };
     return lines;
   });
   expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
@@ -205,17 +221,22 @@ test("Given a run that failed with a work's replay cut short, when the checks re
 test("Given a comment on other lines, which no recorded worker took, started and left doing, when the checks read the run, then they find no fault", () => {
   const folder = broken("mod.jsonl", (lines) => {
     const started = at(lines, (line) => line.kind === "started");
-    const { id } = lines[started];
-    const asked = lines[started].asked.replace("lines 5-9", "lines 5-8");
+    const took = v.parse(
+      v.object({ at: v.number(), id: v.string(), asked: v.string() }),
+      lines[started],
+    );
+    const { id } = took;
+    const asked = took.asked.replace("lines 5-9", "lines 5-8");
+    const isOfWork = (line: Line) =>
+      v.is(v.object({ body: v.object({ id: v.literal(id) }) }), line);
     const others = lines.filter(
-      (line: any, each: number) =>
-        each > started && line.body?.id !== id && line.id !== id && line.kind !== "sent",
+      (line, each) => each > started && !isOfWork(line) && line.id !== id && line.kind !== "sent",
     );
     return [
       ...lines.slice(0, started),
       { ...lines[started], asked, agent: `unrecorded ${id}`, work: null },
-      { kind: "posted", path: "/states", body: { id, state: "doing" }, status: 204 },
-      ...others.filter((line: any) => line.kind === "took" || line.path === "/results"),
+      { at: took.at, kind: "posted", path: "/states", body: { id, state: "doing" }, status: 204 },
+      ...others.filter((line) => line.kind === "took" || line.path === "/results"),
     ];
   });
   expect(found(folder)).toEqual([]);

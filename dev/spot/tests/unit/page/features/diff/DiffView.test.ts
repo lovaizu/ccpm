@@ -1,4 +1,5 @@
-import { asked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
+import * as v from "valibot";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -8,7 +9,10 @@ import { open, settle as settleResult } from "../../../../../src/state/commands"
 import { markChanged } from "../../../../../src/state/files";
 import { after, mount, settleEach } from "../../mount";
 
-type Asked = { command: string; params: { text?: string } };
+const Command = v.object({
+  command: v.string(),
+  params: v.object({ text: v.optional(v.string()) }),
+});
 
 let page: HTMLElement | undefined;
 
@@ -42,8 +46,8 @@ const showMarkdown = () =>
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
-function commands(): Asked[] {
-  return asked.map((each) => JSON.parse(each.body ?? "{}"));
+function commands(): v.InferOutput<typeof Command>[] {
+  return v.parse(v.array(Command), bodiesAsked());
 }
 
 function translations(): unknown[] {

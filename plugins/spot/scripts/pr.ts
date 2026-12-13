@@ -1,5 +1,7 @@
 // Which files the pull request of the branch checked out changes, which the page lists in PR mode,
 // and where its diff starts, as a script of hooks/commands.ts's table.
+import * as v from "../packages/valibot.js";
+import { hasCode } from "../server/message";
 import { rootOf } from "../server/root";
 
 // GitHub CLI asks GitHub over the network, which may hang, and the page waits for the result.
@@ -25,7 +27,7 @@ function ghRan() {
     });
   } catch (error) {
     /* istanbul ignore if -- Bun throws ENOENT alone where it starts no program */
-    if ((error as { code?: string }).code !== "ENOENT") throw error;
+    if (!hasCode(error, "ENOENT")) throw error;
     throw new Refusal(
       "gh, which names the pull request's base branch, isn't on the PATH: install GitHub CLI, as https://cli.github.com says",
     );
@@ -51,13 +53,13 @@ function baseBranch(): string {
   } catch {
     given = undefined;
   }
-  const name = (given as { baseRefName?: unknown } | undefined)?.baseRefName;
-  if (typeof name !== "string" || name === "") {
+  const named = v.safeParse(v.object({ baseRefName: v.pipe(v.string(), v.nonEmpty()) }), given);
+  if (!named.success) {
     throw new Refusal(
       `gh named no base branch of the pull request, but wrote ${JSON.stringify(stdout.trim())}`,
     );
   }
-  return name;
+  return named.output.baseRefName;
 }
 
 function pullRequestOf(): { base: string; paths: string[] } {

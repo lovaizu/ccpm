@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CASES, caseOf } from "./case";
 import { faultsOf, runOf, type Fault } from "./checks";
-import { linesOf, RECORDS, type PageLine } from "./records";
+import { linesOf, PageLine, RECORDS } from "./records";
 
 export const DECISION =
   "Decision: whether what the user meets on spot's page holds on its real server and page, with each comment's worker writing in its thread, as Waiting, Doing, and Done show, in the golden path, a question with no file open, the review of a pull request's diff in PR mode, and the width that the user drags the lane of threads to, so that spot can be released.";
@@ -47,7 +47,7 @@ export function reportOf(records: string): Report {
   const cases = CASES.map((played) => {
     const pages = counted
       .filter((run) => slugOf.get(run) === played.slug)
-      .map((run) => ({ run, lines: linesOf<PageLine>(join(records, run), RECORDS.page) }));
+      .map((run) => ({ run, lines: linesOf(PageLine, join(records, run), RECORDS.page) }));
     const values = played.steps
       .filter((step) => step.kind === "then")
       .map(({ name }) => {

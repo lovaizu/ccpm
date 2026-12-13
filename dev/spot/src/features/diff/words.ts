@@ -82,15 +82,21 @@ class Marker {
 
   private removedHere(): Change[] {
     const here: Change[] = [];
-    while (this.removals[this.next]?.at === this.at) {
-      const removal = this.removals[this.next++] as Removal;
+    for (
+      let removal = this.removals[this.next];
+      removal?.at === this.at;
+      removal = this.removals[++this.next]
+    ) {
       here.push(removedOf(removal.words, this.standIns));
     }
     return here;
   }
 
   private spanHere(): Span {
-    return this.spans.find((span) => span.start <= this.at && this.at < span.end) as Span;
+    const span = this.spans.find((each) => each.start <= this.at && this.at < each.end);
+    /* istanbul ignore if -- the spans cover each word of the new block */
+    if (span === undefined) throw new Error(`no span holds the word at ${this.at}`);
+    return span;
   }
 
   private textOf(value: string): PhrasingContent[] {
@@ -115,7 +121,7 @@ class Marker {
     return children.flatMap((child): PhrasingContent[] => {
       if (child.type === "text") return this.textOf(child.value);
       if ("children" in child) {
-        return [{ ...child, children: this.marked(child.children) } as PhrasingContent];
+        return [{ ...child, children: this.marked(child.children) }];
       }
       const removed = this.removedHere();
       const added = this.spanHere().added;

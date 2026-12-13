@@ -12,12 +12,13 @@ const LOST =
 // case reads how far apart the page's tries are.
 const tries: number[] = [];
 const browserFetch = globalThis.fetch;
-globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+function fetchCounted(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (new URL(String(input), location.href).pathname === "/api/events") {
     tries.push(performance.now());
   }
   return browserFetch(input, init);
-}) as typeof fetch;
+}
+globalThis.fetch = Object.assign(fetchCounted, { preconnect: browserFetch.preconnect });
 
 beforeEach(() => {
   tries.length = 0;
@@ -59,6 +60,6 @@ test("Given the link standing, when the server stops, then the link ends, the us
     stillLost,
     back,
     (await notices()).filter((each) => each.title === LOST).length - toldBefore,
-    tries.slice(1).map((at, index) => at - (tries[index] as number)),
+    tries.slice(1).map((at, index) => at - (tries[index] ?? Number.NaN)),
   ]).toEqual(["lost", { type: Error, message: LOST }, "lost", "open", 1, [2000, 2000]]);
 });

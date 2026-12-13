@@ -5,7 +5,6 @@ import {
   hydratePartialDiff,
   parsePatchFiles,
   type OnDiffLineClickProps,
-  type SupportedLanguages,
 } from "@pierre/diffs";
 import { createEffect, onSettled, Show } from "solid-js";
 import Hint from "../../elements/Hint";
@@ -83,7 +82,7 @@ export default function DiffLines(props: {
     ({ diff: { diff, sides }, path }) => {
       const file = parsePatchFiles(diff)[0]?.files[0];
       if (file === undefined || host === undefined) return;
-      file.lang = languageOfDiff(path) as SupportedLanguages;
+      file.lang = languageOfDiff(path);
       // The sides give @pierre/diffs the whole file, which it then expands between the hunks.
       if (sides !== null) {
         hydratePartialDiff("merge", file, {

@@ -3,6 +3,7 @@
 // working folder, with the settings that settings.ts reads from the environment.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
+import * as v from "../packages/valibot.js";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { addressOf, HTML_PATH, htmlFileOf } from "./html";
@@ -10,34 +11,37 @@ import { IMAGE_PATH, imageOf } from "./image";
 import { servedOnFirstFree } from "./ports";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
-import { WrongMessage } from "./message";
+import { jsonOf, parsed, WrongMessage } from "./message";
 import type { Decision } from "./permission";
-import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
+import { readPreferences, writePreferences } from "./data";
+import { preferencesOf, type Preferences } from "./preferences";
 import {
   commandOf,
   endingOf,
-  isRefusal,
   messageOf,
-  objectOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
   Relay,
   resultOf,
   stateOf,
+  whyRefused,
 } from "./relay";
 import { rootOf } from "./root";
 import { sessionOf, type Session } from "./session";
 import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
-import { readWork, viewOf, writeWork, type View, type Work } from "./work";
+import { viewOf, type View } from "./view";
+import { readWork, writeWork, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
 // spot's version, as its manifest holds it once, which the page shows in its About.
-const { version: VERSION } = JSON.parse(
-  readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
-) as { version: string };
+const { version: VERSION } = parsed(
+  v.object({ version: v.string() }),
+  JSON.parse(readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8")),
+  "spot's manifest must name its version",
+);
 // The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
 // server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
@@ -141,7 +145,7 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   if (pathname === "/api/view") {
     return answerMessage(
       request,
-      (text) => viewOf(objectOf(text, "a view")),
+      (text) => viewOf(jsonOf(text, "a view")),
       (view) => {
         kept.view = view;
         kept.keepWork();
@@ -152,7 +156,7 @@ function keep(request: Request, pathname: string, kept: Kept): Promise<Response>
   if (pathname === "/api/preferences") {
     return answerMessage(
       request,
-      (text) => preferencesOf(objectOf(text, "preferences")),
+      (text) => preferencesOf(jsonOf(text, "preferences")),
       (preferences) => {
         kept.preferences = preferences;
         kept.keepPreferences();
@@ -269,8 +273,9 @@ function servePage(
       return serveFile(request, pathname, folder, settings.token);
     },
   });
-  // Bun types the port as undefined for a server on a Unix socket, which this one isn't.
-  const listened = server.port as number;
+  const listened =
+    server.port ??
+    /* istanbul ignore next -- Bun gives no port to a server on a Unix socket alone */ 0;
   expected.host = pageHostOf(settings.address, listened);
   return listened;
 }
@@ -350,7 +355,8 @@ function serveMod(
       if (pathname === "/results" && request.method === "POST") {
         return answerMessage(request, resultOf, (result) => {
           // A comment or reply that never reached the session leaves no trace in its thread.
-          if (isRefusal(result.result)) threads.withdraw(result.id, result.result.error);
+          const why = whyRefused(result.result);
+          if (why !== undefined) threads.withdraw(result.id, why);
           relay.tell("result", result);
           return NO_CONTENT();
         });
@@ -362,7 +368,7 @@ function serveMod(
       if (pathname === "/session" && request.method === "POST") {
         return answerMessage(
           request,
-          (text) => sessionOf(objectOf(text, "a session")),
+          (text) => sessionOf(jsonOf(text, "a session")),
           (session) => {
             kept.session = session;
             relay.tell("session", session);

@@ -67,18 +67,24 @@ done
 
 typescript=dev/checks/typescript
 tools=$typescript/node_modules/.bin
-if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
-  echo "check.sh: can't check the TypeScript, as bun or $tools is missing. Fix: install Bun," \
-    "then run \`bun install --frozen-lockfile\` in $typescript" >&2
-  exit 1
-fi
-# What a tool writes, which no check reads: the page as built, and the routes' types that the build
-# generates. Oxlint and oxfmt take it here, as each reads a pattern of its settings only inside the
-# settings' folder.
-held design "$tools/oxlint" -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
-  --ignore-pattern dev/spot/file-routes.d.ts --deny-warnings .
+# A checkout installed before a tool joined package.json lacks that tool alone.
+for tool in oxlint tsgolint oxfmt knip jscpd; do
+  if ! command -v bun >/dev/null 2>&1 || [ ! -x "$tools/$tool" ]; then
+    echo "check.sh: can't check the TypeScript, as bun or $tools/$tool is missing. Fix: install" \
+      "Bun, then run \`bun install --frozen-lockfile\` in $typescript" >&2
+    exit 1
+  fi
+done
+# What a tool writes, which no check reads: the page as built, the packages that the server, the mod,
+# and the scripts carry as built, and the routes' types that the build generates. Oxlint and oxfmt
+# take it here, as each reads a pattern of its settings only inside the settings' folder. Oxlint
+# looks for its type-aware linter, tsgolint, only in node_modules/.bin of the folder it runs in.
+held design env OXLINT_TSGOLINT_PATH="$tools/tsgolint" "$tools/oxlint" \
+  -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
+  --ignore-pattern 'plugins/*/packages/**' --ignore-pattern dev/spot/file-routes.d.ts \
+  --deny-warnings .
 "$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' '!plugins/*/dist/**' \
-  '!dev/spot/file-routes.d.ts'
+  '!plugins/*/packages/**' '!dev/spot/file-routes.d.ts'
 bun check -b -p "$typescript"
 held design "$tools/knip" -D "$typescript" --no-progress
 held design "$tools/jscpd" -c "$typescript/.jscpd.json" --silent

@@ -1,13 +1,14 @@
 import "../browser";
 import { expect, test } from "bun:test";
+import * as v from "valibot";
 import en from "../../../../src/i18n/en";
 import ja from "../../../../src/i18n/ja";
 
-function namingWords(words: object, under = ""): Array<[string, (...args: never[]) => unknown]> {
-  return Object.entries(words).flatMap(([key, value]) =>
-    typeof value === "function"
+function namingWords(words: object, under = ""): Array<[string, (...args: unknown[]) => unknown]> {
+  return Object.entries(words).flatMap(([key, value]: [string, unknown]) =>
+    v.is(v.function(), value)
       ? [[`${under}${key}`, value]]
-      : typeof value === "object"
+      : typeof value === "object" && value !== null
         ? namingWords(value, `${under}${key}.`)
         : [],
   );
@@ -22,7 +23,7 @@ test.each([
 ])(
   "Given the %s word %s, when it names what it's given, then it gives text that holds each number given",
   (_language, _path, word) => {
-    const text = (word as (...args: unknown[]) => unknown)(...ARGS);
+    const text = word(...ARGS);
     expect([typeof text, String(text).includes("7")]).toEqual(["string", true]);
   },
 );
@@ -41,6 +42,20 @@ test("Given a footnote referred to once and again, when the link back is named, 
     ja.markdown.backToReference(2, 0),
     ja.markdown.backToReference(2, 3),
   ]).toEqual(["Back to reference 2", "Back to reference 2-3", "参照 2 に戻る", "参照 2-3 に戻る"]);
+});
+
+test("Given what came at a place and with none, when a refusal names it, then the place follows what came", () => {
+  expect([
+    en.notice.came("must be text", "1", "id"),
+    en.notice.came("must be text", "null", null),
+    ja.notice.came("文字列でなければなりません", "1", "id"),
+    ja.notice.came("文字列でなければなりません", "null", null),
+  ]).toEqual([
+    "must be text, not 1 at id",
+    "must be text, not null",
+    "文字列でなければなりません。id に届いたのは 1",
+    "文字列でなければなりません。届いたのは null",
+  ]);
 });
 
 test("Given the context near full and not, when it's named, then near full adds that it's time to compact", () => {

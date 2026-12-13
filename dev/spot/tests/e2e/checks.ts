@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { caseOf, type Case } from "./case";
-import { linesOf, RECORDS, type ModLine, type PageLine, type RunRecord } from "./records";
+import { parsed } from "../../../../plugins/spot/server/message";
+import { linesOf, ModLine, PageLine, RECORDS, RunRecord } from "./records";
 import { recordingOf, workOf, type Recording } from "./recorded";
 
 export const CHECKS = {
@@ -70,13 +71,15 @@ function doneFor(lines: ModLine[], id: string): { line: ModLine; index: number }
 }
 
 function shapeOf(line: ModLine): unknown {
+  if (line.kind === "posted") {
+    const { at: _at, status: _status, ...shape } = line;
+    return shape;
+  }
   const { at: _at, ...shape } = line;
-  if ("status" in shape) delete (shape as { status?: number }).status;
   return shape;
 }
 
-function tookFault(recording: Recording, lines: ModLine[], index: number): string | undefined {
-  const took = lines[index] as Took;
+function tookFault(recording: Recording, lines: ModLine[], took: Took): string | undefined {
   if (took.work === null) {
     const recorded = recording.works.find((work) => work.asked === took.asked);
     return recorded === undefined ? undefined : `the double held back the work ${recorded.name}`;
@@ -126,7 +129,7 @@ function replayFault(recording: Recording, lines: ModLine[], passed: boolean): F
       return at(index, `the server answered ${line.path} with ${line.status}`);
     }
     if (line.kind !== "started" && line.kind !== "sent") continue;
-    const wrong = tookFault(recording, lines, index);
+    const wrong = tookFault(recording, lines, line);
     if (wrong !== undefined) return at(index, wrong);
     const fault = stepsFault(recording, lines, line, passed);
     if (fault !== undefined) return at(fault.index, fault.said);
@@ -135,7 +138,12 @@ function replayFault(recording: Recording, lines: ModLine[], passed: boolean): F
 }
 
 export function runOf(folder: string): RunRecord {
-  return JSON.parse(readFileSync(join(folder, RECORDS.run), "utf-8")) as RunRecord;
+  const path = join(folder, RECORDS.run);
+  return parsed(
+    RunRecord,
+    JSON.parse(readFileSync(path, "utf-8")),
+    `${path} must be a run's record`,
+  );
 }
 
 export function faultsOf(folder: string): Fault[] {
@@ -144,10 +152,10 @@ export function faultsOf(folder: string): Fault[] {
   return [
     cleanFault(run),
     endFault(run),
-    orderFault(run, played.steps, linesOf<PageLine>(folder, RECORDS.page)),
+    orderFault(run, played.steps, linesOf(PageLine, folder, RECORDS.page)),
     replayFault(
       recordingOf(played.slug),
-      linesOf<ModLine>(folder, RECORDS.mod),
+      linesOf(ModLine, folder, RECORDS.mod),
       run.end?.status === "passed",
     ),
   ].filter((fault) => fault !== undefined);

@@ -1,0 +1,6 @@
+// Type-aware linting and editors find a file's project from its folder upward, and the projects
+// lie in dev/checks/typescript/tsconfig.json.
+{
+  "files": [],
+  "references": [{ "path": "./dev/checks/typescript" }]
+}

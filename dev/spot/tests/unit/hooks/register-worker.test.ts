@@ -341,7 +341,7 @@ test("Given a comment with no words, when it comes, then the page hears it was r
         id: COMMENT,
         result: {
           error:
-            'spot: comment failed: Error: a comment\'s "comment" must be the text that the user wrote',
+            'spot: comment failed: Error: a comment\'s "comment" must be the text that the user wrote, not " "',
         },
       },
     ],
@@ -453,7 +453,7 @@ test("Given a worker that writes neither words nor a card, when it calls the too
   await commentWorking(engine);
   expect([await threadSays(engine, {}), postedTo(engine, "/messages")]).toEqual([
     {
-      deny: 'spot: the thread takes one of "text", your words, or "questions", a card for the user to pick from',
+      deny: 'spot: the thread takes one of "text", your words, or "questions", a card for the user to pick from, not left out at text',
     },
     [],
   ]);

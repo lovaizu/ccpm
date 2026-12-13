@@ -2,16 +2,15 @@
 // replies goes back to the page. Its types write out the engine's own, ModelCompleteRequest and
 // ModelCompleteResult of "claude-code", as commands.ts, which spot's E2E tests and video read,
 // imports this module, and their type checks have none of Claude Code's declarations.
+import * as v from "../packages/valibot.js";
+import { JsonObject, parsed } from "../server/message";
 
 export type Completion = { model: string; system: string; prompt: string; maxTokens: number };
 
 export type Completed = { isAnswered: true; text: string } | { isAnswered: false; reason: string };
 
 // As the page's i18n/language.ts's LanguageName names them.
-const LANGUAGES: ReadonlyMap<unknown, string> = new Map([
-  ["en", "English"],
-  ["ja", "Japanese"],
-]);
+const LANGUAGES = { en: "English", ja: "Japanese" } as const;
 
 // A long paragraph of English takes more tokens in Japanese, which the default cap of 1024 cuts.
 const MAX_TOKENS = 4096;
@@ -40,25 +39,28 @@ function textSystemOf(language: string): string {
   ].join(" ");
 }
 
-const SYSTEMS: ReadonlyMap<unknown, (language: string) => string> = new Map([
-  ["markdown", markdownSystemOf],
-  ["text", textSystemOf],
-]);
+const SYSTEMS = { markdown: markdownSystemOf, text: textSystemOf } as const;
+
+const BLOCK = 'a translation\'s "text" must be the block to translate';
+
+// The block goes to Haiku as it came, its spaces at its ends kept.
+const Translation = JsonObject(
+  {
+    text: v.pipe(
+      v.string(BLOCK),
+      v.check((text) => text.trim() !== "", BLOCK),
+    ),
+    language: v.picklist(["en", "ja"], 'a translation\'s "language" must be "en" or "ja"'),
+    form: v.picklist(["markdown", "text"], 'a translation\'s "form" must be "markdown" or "text"'),
+  },
+  "a translation must be a JSON object",
+);
 
 export function translateRequest(params: Record<string, unknown>): Completion {
-  const { text, language, form } = params;
-  if (typeof text !== "string" || text.trim() === "") {
-    throw new Error('a translation\'s "text" must be the block to translate');
-  }
-  const name = LANGUAGES.get(language);
-  if (name === undefined) throw new Error('a translation\'s "language" must be "en" or "ja"');
-  const systemOf = SYSTEMS.get(form);
-  if (systemOf === undefined) {
-    throw new Error('a translation\'s "form" must be "markdown" or "text"');
-  }
+  const { text, language, form } = parsed(Translation, params);
   return {
     model: "haiku",
-    system: systemOf(name),
+    system: SYSTEMS[form](LANGUAGES[language]),
     prompt: text,
     maxTokens: MAX_TOKENS,
   };

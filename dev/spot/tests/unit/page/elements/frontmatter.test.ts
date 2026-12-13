@@ -31,7 +31,7 @@ test("Given front matter of keys, a list and a mapping, when its table is made, 
     "title: Spot\ntags: [a, b]\nauthor:\n  name: K\nempty: null\n",
     read,
   );
-  expect(table as unknown).toEqual(
+  expect<unknown>(table).toEqual(
     el(
       "table",
       el(

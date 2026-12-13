@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { StepName } from "./case";
+import * as v from "valibot";
+import { parsed } from "../../../../plugins/spot/server/message";
+import { GOLDEN_PATH, LANE_WIDTH, PR_DIFF, QUESTION } from "./case";
 
 export const RECORDS = {
   run: "run.json",
@@ -9,47 +11,80 @@ export const RECORDS = {
   server: "server.log",
 } as const;
 
-export function linesOf<Line>(folder: string, file: string): Line[] {
-  return readFileSync(join(folder, file), "utf-8")
+export function linesOf<const TSchema extends v.GenericSchema>(
+  schema: TSchema,
+  folder: string,
+  file: string,
+): v.InferOutput<TSchema>[] {
+  const path = join(folder, file);
+  return readFileSync(path, "utf-8")
     .split("\n")
     .filter((line) => line !== "")
-    .map((line) => JSON.parse(line) as Line);
+    .map((line, index) =>
+      parsed(
+        schema,
+        JSON.parse(line),
+        `${path}:${index + 1} must be a line that the E2E test writes`,
+      ),
+    );
 }
 
-export type PageLine = {
-  at: number;
-  kind: "did" | "then";
-  name: StepName;
-  passed: boolean;
-  saw?: unknown;
-  error?: string;
-};
+const STEP_NAMES = [GOLDEN_PATH, QUESTION, PR_DIFF, LANE_WIDTH].flatMap((played) =>
+  played.steps.map((step) => step.name),
+);
 
-export type RunRecord = {
-  case: string;
-  spot: string;
-  bun: string;
-  playwright: string;
-  chromium: string;
-  claudeCode: string;
-  model: string;
-  gh?: string;
-  start: { head: string; isClean: boolean; isWorkKept: boolean };
-  end?: { status: string; error?: string };
-};
+export const PageLine = v.object({
+  at: v.number(),
+  kind: v.picklist(["did", "then"]),
+  name: v.picklist(STEP_NAMES),
+  passed: v.boolean(),
+  saw: v.optional(v.unknown()),
+  error: v.optional(v.string()),
+});
+export type PageLine = v.InferOutput<typeof PageLine>;
 
-export type ModLine =
-  | { at: number; kind: "took"; id: string; command: string; params: Record<string, unknown> }
-  | {
-      at: number;
-      kind: "started" | "sent";
-      id: string;
-      thread: string;
-      agent: string;
-      asked: string;
-      work: string | null;
-    }
-  | { at: number; kind: "posted"; path: string; body: Record<string, unknown>; status: number }
-  | { at: number; kind: "wrote"; id: string; path: string }
-  | { at: number; kind: "handed over"; id: string; note: string }
-  | { at: number; kind: "ran"; script: string; exitCode: number };
+export const RunRecord = v.object({
+  case: v.string(),
+  spot: v.string(),
+  bun: v.string(),
+  playwright: v.string(),
+  chromium: v.string(),
+  claudeCode: v.string(),
+  model: v.string(),
+  gh: v.optional(v.string()),
+  start: v.object({ head: v.string(), isClean: v.boolean(), isWorkKept: v.boolean() }),
+  end: v.optional(v.object({ status: v.string(), error: v.optional(v.string()) })),
+});
+export type RunRecord = v.InferOutput<typeof RunRecord>;
+
+const Fields = v.record(v.string(), v.unknown());
+
+export const ModLine = v.variant("kind", [
+  v.object({
+    at: v.number(),
+    kind: v.literal("took"),
+    id: v.string(),
+    command: v.string(),
+    params: Fields,
+  }),
+  v.object({
+    at: v.number(),
+    kind: v.picklist(["started", "sent"]),
+    id: v.string(),
+    thread: v.string(),
+    agent: v.string(),
+    asked: v.string(),
+    work: v.nullable(v.string()),
+  }),
+  v.object({
+    at: v.number(),
+    kind: v.literal("posted"),
+    path: v.string(),
+    body: Fields,
+    status: v.number(),
+  }),
+  v.object({ at: v.number(), kind: v.literal("wrote"), id: v.string(), path: v.string() }),
+  v.object({ at: v.number(), kind: v.literal("handed over"), id: v.string(), note: v.string() }),
+  v.object({ at: v.number(), kind: v.literal("ran"), script: v.string(), exitCode: v.number() }),
+]);
+export type ModLine = v.InferOutput<typeof ModLine>;

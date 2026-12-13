@@ -1,7 +1,8 @@
 // The double of Claude Code's engine that spot's mod runs in, whose every answer is one the real
 // engine gave, so that a case checks spot against the real thing. A call that the case gave no
 // answer fails, so that a body that calls the engine once too often shows it.
-import type { EngineInterface, Register } from "claude-code";
+import type { Register } from "claude-code";
+import * as v from "valibot";
 import recorded from "./recorded/claude-code-2.1.334.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
@@ -13,6 +14,8 @@ const answers = { ...recorded.calls, ...permitted.calls, ...stopped.calls, ...wo
 
 type Call = { call: string; args: unknown[] };
 
+const Matcher = v.object({ tool: v.string() });
+
 type Answer =
   | { result: unknown }
   | { error: { name: string; message: string } }
@@ -20,21 +23,24 @@ type Answer =
 
 export type CallName = keyof typeof answers;
 export type EventName = keyof typeof events;
+type ResultName = {
+  [Name in CallName]: (typeof answers)[Name] extends { result: unknown } ? Name : never;
+}[CallName];
 
 /**
  * `more` is only for a field that a case's Given names, such as a turn's answer or the turn it ties
  * to; what the engine answers always comes from a record as it is.
  */
-export function eventOf(name: EventName, more: Record<string, unknown> = {}): any {
+export function eventOf<Name extends EventName>(name: Name, more: Record<string, unknown> = {}) {
   return { ...structuredClone(events[name]), ...more };
 }
 
-export function nextOf(name: keyof typeof nexts): any {
+export function nextOf<Name extends keyof typeof nexts>(name: Name) {
   return structuredClone(nexts[name]);
 }
 
-export function resultOf(name: CallName): any {
-  return structuredClone((answers[name] as { result: unknown }).result);
+export function resultOf<Name extends ResultName>(name: Name): (typeof answers)[Name]["result"] {
+  return structuredClone(answers[name].result);
 }
 
 function errorOf(error: { name: string; message: string }): Error {
@@ -42,45 +48,25 @@ function errorOf(error: { name: string; message: string }): Error {
 }
 
 function routeOf(call: string, args: unknown[]): string {
-  if (call === "env.get") return `env.get ${args[0] as string}`;
+  if (call === "env.get") return `env.get ${String(args[0])}`;
   if (call === "process.run") {
-    const argv = args[0] as string[];
+    const argv = v.parse(v.array(v.string()), args[0]);
     const script = argv[0] === "bun" ? argv[1]?.match(/scripts\/\w+\.ts$/)?.[0] : undefined;
     return `process.run ${script ?? argv[0]}`;
   }
-  if (call === "http.fetch") return `http.fetch ${new URL(args[0] as string).pathname}`;
+  if (call === "http.fetch") return `http.fetch ${new URL(String(args[0])).pathname}`;
   return call;
 }
 
-export type Engine = {
-  $: EngineInterface;
-  calls: Call[];
-  answer: (route: string, ...names: CallName[]) => void;
-  /**
-   * Only for a case whose Given names what the real thing never gave, such as output of GitHub CLI
-   * that names no pull request.
-   */
-  answerWith: (route: string, name: CallName, more: Record<string, unknown>) => void;
-  always: (route: string, name: CallName) => void;
-  raise: (name: string, e: unknown, next?: (e: unknown) => unknown) => Promise<unknown>;
-  tick: () => void;
-  elapse: () => void;
-  argsOf: (call: string) => unknown[][];
-  /**
-   * For an event that the session raises while spot waits for a call, such as a turn that starts
-   * before a submission resolves.
-   */
-  during: (route: string, act: () => Promise<unknown> | unknown) => void;
-  stopProcesses: () => void;
-};
+export type Engine = ReturnType<typeof engineFor>;
 
 /** Microtasks alone settle the hooks' tasks, as the double answers each call at once. */
 export async function settle(): Promise<void> {
   for (let round = 0; round < 1000; round++) await Promise.resolve();
 }
 
-export function engineFor(register: Register): Engine {
-  const hooks = new Map<string, (...args: any[]) => unknown>();
+export function engineFor(register: Register) {
+  const hooks = new Map<string, (...args: unknown[]) => unknown>();
   const calls: Call[] = [];
   const once = new Map<string, Array<{ name: CallName; more?: Record<string, unknown> }>>();
   const fallback = new Map<string, CallName>();
@@ -94,9 +80,9 @@ export function engineFor(register: Register): Engine {
     const route = routeOf(call, args);
     const { name, more } = once.get(route)?.shift() ?? { name: fallback.get(route) };
     if (name === undefined) throw new Error(`the engine's double has no answer for ${route}`);
-    const answer = structuredClone(answers[name]) as Answer;
+    const answer: Answer = structuredClone(answers[name]);
     if (more !== undefined && "result" in answer) {
-      answer.result = { ...(answer.result as Record<string, unknown>), ...more };
+      answer.result = { ...v.parse(v.record(v.string(), v.unknown()), answer.result), ...more };
     }
     return { name, answer };
   }
@@ -106,12 +92,13 @@ export function engineFor(register: Register): Engine {
     await acts.get(routeOf(call, args))?.();
     if ("error" in answer && answer.error !== undefined) throw errorOf(answer.error);
     // A record holds null where the engine gave nothing, as JSON holds no undefined.
-    return (answer as { result: unknown }).result ?? undefined;
+    return "result" in answer ? (answer.result ?? undefined) : undefined;
   }
 
   const spawn = (request: unknown) => {
     const { name, answer } = answerOf("process.spawn", [request]);
-    const { chunks, done, error } = answer as Extract<Answer, { chunks: unknown[] }>;
+    if (!("chunks" in answer)) throw new Error(`${name} holds no process's output`);
+    const { chunks, done, error } = answer;
     // A record of a server that ran until it was stopped ends only once the test stops it.
     const stopped = name.includes("then stopped")
       ? new Promise<void>((resolve) => running.add(resolve))
@@ -166,23 +153,39 @@ export function engineFor(register: Register): Engine {
         return { cancel: () => later.delete(run) };
       },
     },
-  } as unknown as EngineInterface;
-
-  const on = (name: string, ...rest: any[]) => {
-    const hook = rest.pop();
-    hooks.set(rest.length > 0 ? `${name} ${rest[0].tool}` : name, hook);
   };
-  register(on as never, {});
+
+  // The engine gives each hook a registration, whose catch spot never sets.
+  const on = (name: string, ...rest: unknown[]) => {
+    const hook = v.parse(v.function(), rest.pop());
+    const [matcher] = rest;
+    const matched = matcher === undefined ? "" : ` ${v.parse(Matcher, matcher).tool}`;
+    hooks.set(`${name}${matched}`, hook);
+    return { catch: () => {} };
+  };
+  register(on, {});
 
   return {
     $,
     calls,
-    answer: (route, ...names) =>
-      once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]),
-    answerWith: (route, name, more) =>
-      once.set(route, [...(once.get(route) ?? []), { name, more }]),
-    always: (route, name) => fallback.set(route, name),
-    raise: async (name, e, next = (given) => given) => {
+    answer: (route: string, ...names: CallName[]): void => {
+      once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]);
+    },
+    /**
+     * Only for a case whose Given names what the real thing never gave, such as output of GitHub
+     * CLI that names no pull request.
+     */
+    answerWith: (route: string, name: CallName, more: Record<string, unknown>): void => {
+      once.set(route, [...(once.get(route) ?? []), { name, more }]);
+    },
+    always: (route: string, name: CallName): void => {
+      fallback.set(route, name);
+    },
+    raise: async (
+      name: string,
+      e: unknown,
+      next: (e: unknown) => unknown = (given) => given,
+    ): Promise<unknown> => {
       const hook = hooks.get(name);
       if (hook === undefined) throw new Error(`spot's mod has no hook on ${name}`);
       return hook($, e, async (given: unknown) => next(given));
@@ -195,8 +198,15 @@ export function engineFor(register: Register): Engine {
       later.clear();
       for (const run of due) run();
     },
-    argsOf: (call) => calls.filter((each) => each.call === call).map((each) => each.args),
-    during: (route, act) => acts.set(route, act),
+    argsOf: (call: string): unknown[][] =>
+      calls.filter((each) => each.call === call).map((each) => each.args),
+    /**
+     * For an event that the session raises while spot waits for a call, such as a turn that starts
+     * before a submission resolves.
+     */
+    during: (route: string, act: () => Promise<unknown> | unknown): void => {
+      acts.set(route, act);
+    },
     stopProcesses: () => {
       for (const stop of running) stop();
       running.clear();

@@ -65,10 +65,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # That plugins/spot/dist holds what spot's page builds from its source, from a clean install, as
-  # users run the page from that folder and a person builds and commits it by hand. It runs here
-  # only, not before each push, so that a push takes no longer. A file that the build adds or
-  # removes is a difference too.
+  # That plugins/spot/dist and plugins/spot/packages hold what spot's builds make from their
+  # sources, from a clean install, as users run spot from those folders and a person builds and
+  # commits them by hand. It runs here only, not before each push, so that a push takes no longer.
+  # A file that a build adds or removes is a difference too.
   dist:
     runs-on: ubuntu-latest
     steps:
@@ -80,11 +80,11 @@ jobs:
           bun-version: "1.4.5"
       - run: bun install --cwd dev/checks/typescript --frozen-lockfile
       - working-directory: dev/spot
-        run: bun run build
+        run: bun run build && bun packages/build.ts
       - run: |
-          git add --intent-to-add --ignore-removal plugins/spot/dist
-          if ! git diff --exit-code --stat plugins/spot/dist; then
-            echo "::error::plugins/spot/dist differs from what spot's page builds. Build the page and commit plugins/spot/dist, as dev/spot/README.md says."
+          git add --intent-to-add --ignore-removal plugins/spot/dist plugins/spot/packages
+          if ! git diff --exit-code --stat plugins/spot/dist plugins/spot/packages; then
+            echo "::error::plugins/spot/dist or plugins/spot/packages differs from what spot's builds make. Build them and commit both folders, as dev/spot/README.md says."
             exit 1
           fi
 

@@ -6,6 +6,7 @@
 // keeps a scroll only up to how far it scrolls, as a browser keeps it.
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import * as v from "valibot";
 
 // The picker, which holds no module's exports, as it runs in the frame by no module.
 const PICKER = "../../../../../plugins/spot/server/picker";
@@ -16,14 +17,16 @@ GlobalRegistrator.register({ url: "http://127.0.0.1:7612/html/key/deck.html" });
 
 let observed: unknown;
 let handEntries: (names: string[]) => void = () => {};
-globalThis.PerformanceObserver = class {
-  constructor(callback: (list: { getEntries: () => { name: string }[] }) => void) {
-    handEntries = (names) => callback({ getEntries: () => names.map((name) => ({ name })) });
-  }
-  observe(options: unknown) {
-    observed = options;
-  }
-} as unknown as typeof PerformanceObserver;
+Object.defineProperty(globalThis, "PerformanceObserver", {
+  value: class {
+    constructor(callback: (list: { getEntries: () => { name: string }[] }) => void) {
+      handEntries = (names) => callback({ getEntries: () => names.map((name) => ({ name })) });
+    }
+    observe(options: unknown) {
+      observed = options;
+    }
+  },
+});
 const pickerElement = document.createElement("script");
 pickerElement.setAttribute("data-spot-shown", SHOWN);
 document.head.append(pickerElement);
@@ -70,9 +73,10 @@ async function toldAfter(act: () => void): Promise<unknown[]> {
   return told;
 }
 
-const em = () => document.querySelector("em") as HTMLElement;
-const plain = () => document.querySelector("p") as HTMLElement;
-const light = () => document.documentElement.lastElementChild as HTMLElement;
+const htmlElement = (found: Element | null) => v.parse(v.instance(HTMLElement), found);
+const em = () => htmlElement(document.querySelector("em"));
+const plain = () => htmlElement(document.querySelector("p"));
+const light = () => htmlElement(document.documentElement.lastElementChild);
 const lit = () => light().style.pointerEvents === "none";
 
 test("Given Point off, when a part is clicked, then the file's own handler hears the click, and the page is told nothing", async () => {
@@ -206,7 +210,8 @@ function showSlide(): void {
     '<p data-spot-at="3:3">One two</p>\n</section><p id="drawn">plain</p>';
 }
 
-const textOf = (selector: string) => document.querySelector(selector)?.firstChild as Node;
+const textOf = (selector: string) =>
+  v.parse(v.instance(Text), document.querySelector(selector)?.firstChild);
 
 function select(start: Node, startOffset: number, end: Node, endOffset: number): Range {
   const range = document.createRange();
@@ -427,7 +432,7 @@ test("Given the file shown again, when the page sends back where each part was s
       { at: [1, 0], left: 0, top: 30 },
     ],
   });
-  const section = document.querySelector("section") as HTMLElement;
+  const section = htmlElement(document.querySelector("section"));
   expect([document.documentElement.scrollTop, section.scrollTop]).toEqual([120, 30]);
 });
 

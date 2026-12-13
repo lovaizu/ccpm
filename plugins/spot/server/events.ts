@@ -3,7 +3,7 @@
 import type { Preferences } from "./preferences";
 import type { Session } from "./session";
 import type { Thread } from "./thread";
-import type { View } from "./work";
+import type { View } from "./view";
 
 export type Ready = {
   threads: Thread[];
@@ -18,7 +18,7 @@ export type ServerEvents = {
   session: Session;
   thread: Thread;
   resolved: { id: string };
-  result: { id: string; result: unknown };
+  result: { id: string; result?: unknown };
   changed: { path: string };
 };
 

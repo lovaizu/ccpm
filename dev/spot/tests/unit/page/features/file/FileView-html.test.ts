@@ -1,10 +1,19 @@
 // The frame loads the file from spot's own server/html.ts, with the picker that it puts in, so
 // that the pick that the page hears is the one the browser would carry from the frame.
-import { asked, commandIdAt, notices, reply, TOKEN } from "../../browser";
+import {
+  asked,
+  browserSettings,
+  commandIdAt,
+  fetchSettings,
+  notices,
+  reply,
+  TOKEN,
+} from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createComponent } from "@solidjs/web";
+import * as v from "valibot";
 import { htmlFileOf } from "../../../../../../../plugins/spot/server/html";
 import FileView from "../../../../../src/features/file/FileView";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
@@ -33,24 +42,32 @@ beforeEach(() => {
 // spot's server/html.ts, as the browser asks spot's server for it. The warning of happy-dom's
 // insecure environment is for code from outside, and the frame runs only the deck above and spot's
 // picker.
-const settings = (window as any).happyDOM.settings;
-settings.enableIframePageLoading = true;
-settings.enableJavaScriptEvaluation = true;
-settings.suppressInsecureJavaScriptEnvironmentWarning = true;
-settings.fetch.interceptor = {
-  async beforeAsyncRequest({ request, window: frame }: { request: Request; window: Window }) {
-    const answer = htmlFileOf(new URL(request.url).pathname, top, TOKEN);
-    return new (frame as any).Response(await answer.text(), {
-      status: answer.status,
-      headers: Object.fromEntries(answer.headers),
-    });
+Object.assign(browserSettings, {
+  enableIframePageLoading: true,
+  enableJavaScriptEvaluation: true,
+  suppressInsecureJavaScriptEnvironmentWarning: true,
+});
+Object.assign(fetchSettings, {
+  interceptor: {
+    async beforeAsyncRequest({ request }: { request: Request }) {
+      const answer = htmlFileOf(new URL(request.url).pathname, top, TOKEN);
+      return new Response(await answer.text(), {
+        status: answer.status,
+        headers: Object.fromEntries(answer.headers),
+      });
+    },
   },
-};
+});
 
 let page: HTMLElement | undefined;
 
 const frame = () => page?.querySelector("iframe") ?? null;
-const frameDocument = () => frame()?.contentWindow?.document as Document;
+function frameDocument(): Document {
+  const shown = frame()?.contentDocument;
+  if (shown === null || shown === undefined) throw new Error("the page shows no frame's document");
+  return shown;
+}
+
 const point = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
@@ -76,7 +93,7 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
 // (https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages), so the page's window
 // posts as the frame does.
 function postsAsTheFrame(): void {
-  const parent = frame()?.contentWindow?.parent as Window;
+  const parent = v.parse(v.instance(Window), frame()?.contentWindow?.parent);
   parent.postMessage = (data: unknown) => {
     setTimeout(() =>
       parent.dispatchEvent(new MessageEvent("message", { data, source: frame()?.contentWindow })),

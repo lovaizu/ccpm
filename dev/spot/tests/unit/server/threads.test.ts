@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import type { Thread } from "../../../../../plugins/spot/server/thread";
 import { Threads } from "../../../../../plugins/spot/server/threads";
+import { aString } from "../matchers";
 import { thrown } from "../thrown";
 
 type Told = [event: string, data: unknown];
@@ -93,7 +94,7 @@ test("Given a comment on lines with spaces at its ends, when the server takes it
     lines: { start: 2, end: 3 },
     exchanges: [{ id: "c1", comment: "Why?", state: "waiting" }],
   };
-  expect([asked, told, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, told, threads.all()]).toEqual([
     { command: "comment", params: { path: "a.md", start: 2, end: 3, comment: "Why?" } },
     [["thread", opened]],
     [opened],
@@ -133,7 +134,7 @@ test("Given a comment on lines with selected text, when the server takes it, the
     command: "comment",
     params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     {
       command: "comment",
       params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
@@ -155,7 +156,7 @@ test("Given a comment on removed lines of the pull request's diff, when the serv
     command: "comment",
     params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     {
       command: "comment",
       params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
@@ -178,7 +179,7 @@ test("Given a comment on a whole file of the pull request's diff, when the serve
     command: "comment",
     params: { path: "a.ts", diff: true, comment: "Split it." },
   });
-  expect([asked, threads.all()] as unknown).toEqual([
+  expect<unknown>([asked, threads.all()]).toEqual([
     { command: "comment", params: { path: "a.ts", diff: true, comment: "Split it." } },
     [
       {
@@ -231,7 +232,7 @@ test("Given a question on no file, when the server takes it, then it opens a thr
     { command: "comment", params: { comment: "Where to start?" } },
     [["thread", opened]],
   ]);
-  expect(threads.all()).toEqual([opened as Thread]);
+  expect<unknown>(threads.all()).toEqual([opened]);
 });
 
 test("Given an answered question on no file, when the server takes a reply to it, then the mod gets the thread's id and the reply, with no place", () => {
@@ -293,7 +294,7 @@ test("Given a comment whose path is empty, when the server takes it, then it ref
   ).toEqual({
     type: WrongMessage,
     message:
-      "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file",
+      'a comment\'s "path" must be the path of a file from the repository\'s top, or left out for a question on no file, not ""',
   });
 });
 
@@ -303,14 +304,14 @@ test("Given a comment of spaces alone, when the server takes it, then it refuses
   const { threads } = threadsOf();
   expect(
     thrown(() => threads.take("c1", { command: "comment", params: { path: "a", comment: " " } })),
-  ).toEqual({ type: WrongMessage, message: COMMENT });
+  ).toEqual({ type: WrongMessage, message: `${COMMENT}, not " "` });
 });
 
 test("Given a comment that is no text, when the server takes it, then it refuses, naming the comment", () => {
   const { threads } = threadsOf();
   expect(
     thrown(() => threads.take("c1", { command: "comment", params: { path: "a", comment: 1 } })),
-  ).toEqual({ type: WrongMessage, message: COMMENT });
+  ).toEqual({ type: WrongMessage, message: `${COMMENT}, not 1` });
 });
 
 test("Given a thread on a cell with a comment answered by words and a card, and a reply stopped, when the server takes a reply to it, then the thread gains the reply after them, waiting, tells it, and the mod gets the thread's place, its id, and the reply", () => {
@@ -435,11 +436,11 @@ test("Given a comment doing, when its worker writes its first word, then it hold
         id: "t1",
         comment: "Why?",
         state: "doing",
-        messages: [{ id: expect.any(String), text: "Looking at the lines." }],
+        messages: [{ id: aString, text: "Looking at the lines." }],
       },
     ],
   };
-  expect([told, threads.all()] as unknown).toEqual([[["thread", changed]], [changed]]);
+  expect<unknown>([told, threads.all()]).toEqual([[["thread", changed]], [changed]]);
 });
 
 test("Given a comment with its worker's first word, when the worker writes its result and then a card, then it holds the three in the order they came, each under an id of its own", () => {
@@ -448,11 +449,11 @@ test("Given a comment with its worker's first word, when the worker writes its r
   threads.say("t1", { text: "Changed it." });
   threads.say("t1", { questions: [COLOR] });
   const messages = threads.all()[0]?.exchanges[0]?.messages ?? [];
-  expect([messages, new Set(messages.map((message) => message.id)).size]).toEqual([
+  expect<unknown>([messages, new Set(messages.map((message) => message.id)).size]).toEqual([
     [
-      { id: expect.any(String), text: "Looking." },
-      { id: expect.any(String), text: "Changed it." },
-      { id: expect.any(String), questions: [COLOR] },
+      { id: aString, text: "Looking." },
+      { id: aString, text: "Changed it." },
+      { id: aString, questions: [COLOR] },
     ],
     3,
   ]);
@@ -572,7 +573,7 @@ test("Given a comment doing, when its worker makes a permission request, then it
       { id: "c1", comment: "Make it.", state: "doing", permissions: [{ ...BASH, after: 0 }] },
     ],
   };
-  expect([opened, told, threads.all()] as unknown).toEqual([true, [["thread", thread]], [thread]]);
+  expect<unknown>([opened, told, threads.all()]).toEqual([true, [["thread", thread]], [thread]]);
 });
 
 test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message", () => {
@@ -723,7 +724,10 @@ test("Given no comment or reply of the id, when the page sends it again, then it
 
 test("Given a command to send again that names no id, when the server takes it, then it refuses, naming what it sends again", () => {
   const { threads } = replyEnded({ failed: "spot: it failed." });
-  expect(thrown(() => threads.sendAgain({}))).toEqual({ type: WrongMessage, message: NOT_AGAIN });
+  expect(thrown(() => threads.sendAgain({}))).toEqual({
+    type: WrongMessage,
+    message: `${NOT_AGAIN}, not left out`,
+  });
 });
 
 test("Given a reply sent again, when the session doesn't take it, then it stays in its thread, done and failed with why", () => {

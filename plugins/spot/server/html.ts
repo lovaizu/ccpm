@@ -29,10 +29,19 @@ const HTML_HEADERS = {
 // The type that Bun gives an HTML file by its name's ending, which the browser reads as a page.
 const HTML_TYPE = "text/html;charset=utf-8";
 
-// The browser runs no TypeScript.
-const PICKER = new Bun.Transpiler({ loader: "ts" }).transformSync(
-  readFileSync(join(import.meta.dir, "picker.ts"), "utf-8"),
-);
+// The browser runs no TypeScript, and the frame loads nothing that the picker imports.
+const PICKER = (
+  await Promise.all(
+    (
+      await Bun.build({
+        entrypoints: [join(import.meta.dir, "picker.ts")],
+        target: "browser",
+        format: "iife",
+        minify: true,
+      })
+    ).outputs.map((output) => output.text()),
+  )
+).join("");
 
 // The attribute of the picker's <script> element that carries the source of the HTML file, as the
 // file was when the server read it, so that a pick names the version of the file that the frame

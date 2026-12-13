@@ -1,4 +1,6 @@
 // How the page talks to spot's server.
+import * as v from "valibot";
+import { shown, WrongMessage } from "../../../../plugins/spot/server/message";
 import { t } from "../i18n/language";
 import { tokenOf } from "./token";
 
@@ -79,8 +81,9 @@ export async function htmlAddressOf(path: string): Promise<string> {
   const response = await checked(
     await fetch(`/api/html?${new URLSearchParams({ path })}`, { headers: headers() }),
   );
-  const { address } = (await response.json()) as { address: string };
-  return address;
+  const notAddress = t("notice.notText", "html", "address");
+  return readAnswer(v.object({ address: v.string(notAddress) }, notAddress), await response.json())
+    .address;
 }
 
 const keeping = new Map<string, Promise<void>>();
@@ -107,8 +110,38 @@ async function put(path: string, value: unknown): Promise<void> {
   );
 }
 
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+/**
+ * Each message of `schema` is in the page's language, as the page shows the refusal, and names what
+ * `value` must be, as the refusal goes on to show what came.
+ */
+export function readAnswer<const TSchema extends v.GenericSchema>(
+  schema: TSchema,
+  value: unknown,
+): v.InferOutput<TSchema> {
+  const result = v.safeParse(schema, value, { abortEarly: true });
+  if (result.success) return result.output;
+  const [issue] = result.issues;
+  throw new Error(t("notice.came", issue.message, shown(issue.input), v.getDotPath(issue)));
+}
+
+/** For a check of spot's server, whose message `unreadable` gives in the page's language. */
+export function readByServer<T>(
+  read: (value: unknown) => T,
+  value: unknown,
+  unreadable: (why: string) => string,
+): T {
+  try {
+    return read(value);
+  } catch (error) {
+    /* istanbul ignore if -- the server's checks throw WrongMessage alone */
+    if (!(error instanceof WrongMessage)) throw error;
+    throw new Error(unreadable(error.message));
+  }
+}
+
+/** A field of an answer that may be no object, as the page reads each field by its own check. */
+export function fieldOf(value: unknown, field: string, message: string): unknown {
+  return readAnswer(v.record(v.string(), v.unknown(), message), value)[field];
 }
 
 // As spot's server/relay.ts writes an event.
@@ -124,7 +157,10 @@ function eventOf(block: string): ServerEvent | undefined {
 
 export async function* events(signal: AbortSignal): AsyncGenerator<ServerEvent> {
   const response = await checked(await fetch("/api/events", { headers: headers(), signal }));
-  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  const body =
+    response.body ??
+    /* istanbul ignore next -- the server answers the stream with a body */ new ReadableStream();
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
   let held = "";
   for (;;) {
     const { done, value } = await reader.read();

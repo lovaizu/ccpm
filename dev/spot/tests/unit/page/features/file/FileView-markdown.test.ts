@@ -1,7 +1,8 @@
-import { asked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
+import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
@@ -63,11 +64,15 @@ const showDiff = () =>
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
-function translations(): unknown[] {
-  return asked
-    .map((each) => JSON.parse(each.body ?? "{}"))
-    .filter((body) => body.command === "translate")
-    .map((body) => body.params.text);
+const Translate = v.object({
+  command: v.literal("translate"),
+  params: v.object({ text: v.string() }),
+});
+
+function translations(): string[] {
+  return bodiesAsked()
+    .map((body) => v.safeParse(Translate, body))
+    .flatMap((parsed) => (parsed.success ? [parsed.output.params.text] : []));
 }
 
 // So that no translation waits into the next case.
@@ -181,7 +186,7 @@ test("Given the diff of a Markdown file whose paragraph changed a word, when the
     "設定ファイルを読み込みます。": "Reads the settings file.",
     "設定ファイルを書き込みます。": "Writes the settings file.",
   };
-  const [first, second] = translations() as string[];
+  const [first, second] = translations();
   settleResult(commandIdAt(FIRST), { text: english[first ?? ""] });
   settleResult(commandIdAt(SECOND), { text: english[second ?? ""] });
   await after(() => {});

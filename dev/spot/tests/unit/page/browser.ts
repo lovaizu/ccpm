@@ -4,6 +4,12 @@
 // reader does: https://streams.spec.whatwg.org/#default-reader-read.
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import * as v from "valibot";
+import type { Ready } from "../../../../../plugins/spot/server/events";
+import { preferencesOf } from "../../../../../plugins/spot/server/preferences";
+import { sessionOf } from "../../../../../plugins/spot/server/session";
+import { Thread } from "../../../../../plugins/spot/server/thread";
+import { viewOf } from "../../../../../plugins/spot/server/view";
 import chromium from "./recorded/chromium-160.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
@@ -15,6 +21,16 @@ export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
 export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
 
 GlobalRegistrator.register({ url: PAGE });
+
+// happy-dom's settings, which GlobalRegistrator puts on the global object, for a case that changes
+// one as a browser or a system would differ.
+const Live = v.instance(Object);
+export const browserSettings = v.parse(
+  v.object({ happyDOM: v.object({ settings: Live }) }),
+  globalThis,
+).happyDOM.settings;
+export const deviceSettings = v.parse(v.object({ device: Live }), browserSettings).device;
+export const fetchSettings = v.parse(v.object({ fetch: Live }), browserSettings).fetch;
 
 const replies = {
   ...server.replies,
@@ -34,6 +50,10 @@ export type Asked = {
 };
 
 export const asked: Asked[] = [];
+
+export function bodiesAsked(): unknown[] {
+  return asked.map(({ body }): unknown => JSON.parse(body ?? "{}"));
+}
 
 type Way =
   | {
@@ -113,11 +133,29 @@ export function bodyOf(name: ReplyName): string {
   return replies[name].body;
 }
 
-export function dataOf(name: ReplyName): any[] {
+export function dataOf(name: ReplyName): unknown[] {
   return bodyOf(name)
     .split("\n\n")
     .filter((block) => block.startsWith("event: "))
-    .map((block) => JSON.parse(block.split("\n")[1]?.slice("data: ".length) ?? ""));
+    .map((block): unknown => JSON.parse(block.split("\n")[1]?.slice("data: ".length) ?? ""));
+}
+
+const ReadyData = v.object({
+  threads: v.array(Thread),
+  view: v.unknown(),
+  preferences: v.unknown(),
+  session: v.unknown(),
+  version: v.string(),
+});
+
+export function readyIn(name: ReplyName): Ready {
+  const ready = v.parse(ReadyData, dataOf(name)[0]);
+  return {
+    ...ready,
+    view: viewOf(ready.view),
+    preferences: preferencesOf(ready.preferences),
+    session: sessionOf(ready.session),
+  };
 }
 
 function errorOf(error: { name: string; message: string }): Error {
@@ -168,14 +206,11 @@ function streamOf(
   });
 }
 
-globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+async function fetchDouble(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const url = new URL(String(input), location.href);
   // A header's name is the same in any case, as the browser sends it in lowercase over HTTP/2.
   const headers = Object.fromEntries(
-    Object.entries((init.headers ?? {}) as Record<string, string>).map(([name, value]) => [
-      name.toLowerCase(),
-      value,
-    ]),
+    [...new Headers(init.headers)].map(([name, value]) => [name.toLowerCase(), value]),
   );
   const body = url.pathname === "/api/commands" ? commandIn(init.body) : init.body;
   asked.push({
@@ -193,19 +228,21 @@ globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => 
     status: recorded.status,
     headers: recorded.headers,
   });
-}) as typeof fetch;
+}
+
+globalThis.fetch = Object.assign(fetchDouble, { preconnect: fetch.preconnect });
 
 // A case reads the random id that the page gave a command by commandIdAt, and what it asked in
 // asked.
 function commandIn(body: BodyInit | null | undefined): string {
-  const { id, ...command } = JSON.parse(String(body)) as { id: string };
+  const { id, ...command } = v.parse(v.looseObject({ id: v.string() }), JSON.parse(String(body)));
   commands.push(id);
   return JSON.stringify(command);
 }
 
 function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | undefined) {
   const recorded = replies[way.reply];
-  if ((recorded.headers as Record<string, string>)["content-type"] === "text/event-stream") {
+  if (new Headers(recorded.headers).get("content-type") === "text/event-stream") {
     const changed =
       way.changed === undefined ? recorded.body : changedIn(recorded.body, way.changed);
     const body =
@@ -233,6 +270,6 @@ export async function notices(): Promise<Array<{ type: string; title: unknown }>
   const { toast } = await import("@ui-sdk/solid/toast");
   return toast
     .toasts()
-    .map((each) => ({ type: each.type as string, title: each.title }))
+    .map((each) => ({ type: each.type, title: each.title }))
     .toReversed();
 }

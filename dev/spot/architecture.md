@@ -66,7 +66,7 @@ waiting or leaving the page.
   - P7.1: a comment or a reply goes by the keys that send in the user's Claude Code prompt.
   - P7.2: the works run on the session's model until the user picks another on the page.
   - P7.3: spot asks nothing as it installs, and finds by itself where it runs.
-- P8: a page that its developer changes by what they know
+- P8: code that its developer changes by what they know
   - P8.1: the page does each thing that its framework has a way for by that way, and by no way
     written by hand.
   - P8.2: each piece of what the page holds lies in one place, and what was kept of it for a later
@@ -75,6 +75,8 @@ waiting or leaving the page.
     says, and a check finds one that no place takes.
   - P8.4: how a file shows and how its diff shows each change without the other, and what both show
     lies in one place.
+  - P8.5: each value's type holds what the value is, and data from outside the code that comes in
+    a wrong shape fails where it comes in, saying what came.
 
 ### Concept model
 
@@ -221,6 +223,19 @@ Strategies:
   Over: a listener of each holder on the stream, as a holder that began to listen late lost what
   came before (issue #239).\
   Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
+- The server, the mod, the scripts, and the page check each piece of data from outside the code
+  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,
+  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use
+  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by
+  the server's own checks. The plugin carries only the part of valibot that the server, the mod,
+  and the scripts name, bundled into `plugins/spot/packages/`, and the page's build takes valibot
+  from the page's packages in its place. [P8.5]\
+  Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
+  and whoever sent a wrong shape, Claude Code, the page, the server, or a file in `.spot/`, reads
+  what to fix. A plugin installs no packages, and the page carries valibot once.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
+  Over: the type-aware rules in the mod, as Claude Code's declarations, which type what the engine
+  gives the mod, lie outside the repository, so each such value reads as untyped there.
 
 ### Sequences
 
@@ -614,11 +629,13 @@ plugins/spot/                what Claude Code installs for the user
 ├── domain/main-loop.md      the main loop
 ├── hooks/                   the mod
 ├── scripts/                 the scripts
+├── packages/                what the server, the mod, and the scripts carry of valibot
 ├── server/                  the server
 │   ├── events.ts            the list of the server's events
 │   └── picker.ts            the picker
 └── dist/                    the page, as built from dev/spot/src/
 dev/spot/                    what only spot's developers use
+├── packages/                the build of plugins/spot/packages/
 ├── src/                     the page's source
 │   ├── layouts/
 │   ├── routes/

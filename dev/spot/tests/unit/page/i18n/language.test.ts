@@ -47,8 +47,10 @@ test("Given the user's pick let go, when the page shows a word, then it is the b
 
 test("Given the Japanese words, when their keys are listed, then they are the English words' keys", () => {
   const keys = (words: object): string[] =>
-    Object.entries(words).flatMap(([key, value]) =>
-      typeof value === "object" ? keys(value).map((inner) => `${key}.${inner}`) : [key],
+    Object.entries(words).flatMap(([key, value]: [string, unknown]) =>
+      typeof value === "object" && value !== null
+        ? keys(value).map((inner) => `${key}.${inner}`)
+        : [key],
     );
   expect(keys(ja)).toEqual(keys(en));
 });

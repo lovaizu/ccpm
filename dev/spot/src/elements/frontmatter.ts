@@ -32,12 +32,12 @@ function contentOf(value: unknown): ElementContent {
       ]),
     ]);
   }
-  if (typeof value === "object" && value !== null) return tableOf(value as Record<string, unknown>);
+  if (typeof value === "object" && value !== null) return tableOf(value);
   return { type: "text", value: value === null || value === undefined ? "" : String(value) };
 }
 
-function tableOf(mapping: Record<string, unknown>): Element {
-  const entries = Object.entries(mapping);
+function tableOf(mapping: object): Element {
+  const entries: [string, unknown][] = Object.entries(mapping);
   return element("table", [
     element("thead", [
       element(
@@ -63,5 +63,5 @@ export function frontMatterTableOf(source: string, read: Reader): Element | unde
     return undefined;
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  return tableOf(value as Record<string, unknown>);
+  return tableOf(value);
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { isQuestions, questionsIn } from "../../../../../plugins/spot/server/choice";
+import { questionsIn } from "../../../../../plugins/spot/server/choice";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
@@ -30,37 +30,43 @@ test("Given questions with a preview and metadata of their own, when questionsIn
 });
 
 test("Given no question, when questionsIn reads them, then it refuses, naming the questions' form", () => {
-  expect(thrown(() => questionsIn([]))).toEqual({ type: WrongMessage, message: REFUSAL });
+  expect(thrown(() => questionsIn([]))).toEqual({
+    type: WrongMessage,
+    message: `${REFUSAL}, not []`,
+  });
 });
 
 test("Given questions that are no list, when questionsIn reads them, then it refuses, naming the questions' form", () => {
-  expect(thrown(() => questionsIn("Which?"))).toEqual({ type: WrongMessage, message: REFUSAL });
+  expect(thrown(() => questionsIn("Which?"))).toEqual({
+    type: WrongMessage,
+    message: `${REFUSAL}, not "Which?"`,
+  });
 });
 
 test("Given a question with no option, when questionsIn reads it, then it refuses, naming the questions' form", () => {
   expect(thrown(() => questionsIn([{ ...COLOR, options: [] }]))).toEqual({
     type: WrongMessage,
-    message: REFUSAL,
+    message: `${REFUSAL}, not [] at 0.options`,
   });
 });
 
 test("Given an option with an empty label, when questionsIn reads its question, then it refuses, naming the questions' form", () => {
   expect(
     thrown(() => questionsIn([{ ...COLOR, options: [{ label: "", description: "" }] }])),
-  ).toEqual({ type: WrongMessage, message: REFUSAL });
+  ).toEqual({ type: WrongMessage, message: `${REFUSAL}, not "" at 0.options.0.label` });
 });
 
 test("Given a question whose multiSelect is text, when questionsIn reads it, then it refuses, naming the questions' form", () => {
   expect(thrown(() => questionsIn([{ ...COLOR, multiSelect: "no" }]))).toEqual({
     type: WrongMessage,
-    message: REFUSAL,
+    message: `${REFUSAL}, not "no" at 0.multiSelect`,
   });
 });
 
 test("Given a question whose header is no text, when questionsIn reads it, then it refuses, naming the questions' form", () => {
   expect(thrown(() => questionsIn([{ ...COLOR, header: 1 }]))).toEqual({
     type: WrongMessage,
-    message: REFUSAL,
+    message: `${REFUSAL}, not 1 at 0.header`,
   });
 });
 
@@ -68,21 +74,20 @@ test("Given a question that recommends no option, when questionsIn reads it, the
   const { recommended: _none, ...unrecommended } = COLOR;
   expect(thrown(() => questionsIn([unrecommended]))).toEqual({
     type: WrongMessage,
-    message: REFUSAL,
+    message: `${REFUSAL}, not left out at 0.recommended`,
   });
 });
 
 test("Given a question that recommends a label that none of its options has, when questionsIn reads it, then it refuses, naming the questions' form", () => {
   expect(thrown(() => questionsIn([{ ...COLOR, recommended: "Green" }]))).toEqual({
     type: WrongMessage,
-    message: REFUSAL,
+    message: `${REFUSAL}, not {"question":"Which color do you prefer?","header":"Color","options":[{"label":"Red","description":"A… at 0`,
   });
 });
 
-test("Given a list of one question, when isQuestions reads it, then they are questions", () => {
-  expect(isQuestions([COLOR])).toBe(true);
-});
-
-test("Given a question alone, not in a list, when isQuestions reads it, then they are no questions", () => {
-  expect(isQuestions(COLOR)).toBe(false);
+test("Given a question alone, not in a list, when questionsIn reads it, then it refuses, naming the questions' form", () => {
+  expect(thrown(() => questionsIn(COLOR))).toEqual({
+    type: WrongMessage,
+    message: `${REFUSAL}, not {"question":"Which color do you prefer?","header":"Color","options":[{"label":"Red","description":"A…`,
+  });
 });

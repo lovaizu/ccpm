@@ -80,9 +80,9 @@ test("Given a paragraph whose inline code changed, when its words are marked, th
 });
 
 test("Given a paragraph whose inline code and a word after it are added, when its words are marked, then the word stands right after the code, as no removed word lies between them", () => {
-  expect(markedWordsOf(sideOf("Run it now.\n"), sideOf("Run it `make` first now.\n"))?.[2]).toEqual(
-    added(words(" first ")) as never,
-  );
+  expect<unknown>(
+    markedWordsOf(sideOf("Run it now.\n"), sideOf("Run it `make` first now.\n"))?.[2],
+  ).toEqual(added(words(" first ")));
 });
 
 test("Given a paragraph whose inline code stays and a word changed, when its words are marked, then the code shows unmarked", () => {

@@ -7,7 +7,7 @@ export function runScript(
   script: string,
   cwd: string,
   stdin: string,
-  env: Record<string, string> = {},
+  env: Record<string, string | undefined> = {},
 ): Ran {
   const ran = Bun.spawnSync(["bun", join(PLUGIN, "scripts", `${script}.ts`)], {
     cwd,

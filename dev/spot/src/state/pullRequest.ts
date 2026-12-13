@@ -1,6 +1,8 @@
 // What the page knows of the pull request of the session's branch, which it shows in PR mode, asked
 // again as the server tells changes, one asking at a time.
 import { createMemo, createRoot, refresh } from "solid-js";
+import * as v from "valibot";
+import { fieldOf, readAnswer } from "../api/server";
 import { t } from "../i18n/language";
 import { ask, stringsOf, textOf } from "./commands";
 import { hearChanges } from "./files";
@@ -32,13 +34,12 @@ hearChanges(() => {
 export type Diff = { diff: string; sides: { old: string; new: string } | null };
 
 function sidesOf(result: unknown): Diff["sides"] {
-  const { sides } = result as Record<string, unknown>;
-  if (sides === null) return null;
-  const given = (sides ?? {}) as Record<string, unknown>;
-  if (typeof given.old !== "string" || typeof given.new !== "string") {
-    throw new Error(t("notice.noSides"));
-  }
-  return { old: given.old, new: given.new };
+  const notSides = t("notice.notSides");
+  const side = v.string(notSides);
+  return readAnswer(
+    v.nullable(v.object({ old: side, new: side }, notSides)),
+    fieldOf(result, "sides", notSides),
+  );
 }
 
 export async function diffOf(base: string, path: string): Promise<Diff> {

@@ -1,4 +1,4 @@
-import { asked, commandIdAt, reply, replyTimes } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, reply, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -34,7 +34,7 @@ function shown() {
     ]),
     toggle: [toggle()?.textContent, toggle()?.getAttribute("aria-pressed")],
     switch: page?.querySelector('[role="radio"]') !== null,
-    asked: asked.map((each) => JSON.parse(each.body ?? "{}")),
+    asked: bodiesAsked(),
   };
 }
 

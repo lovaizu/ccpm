@@ -12,7 +12,7 @@ test("Given an error of the page's own, when the page shows it, then a notificat
 
 test("Given something thrown that isn't an Error, when the page shows it, then it's thrown again and no notification shows", async () => {
   const before = (await notices()).length;
-  expect([thrown(() => showError("text")), (await notices()).length] as unknown).toEqual([
+  expect<unknown>([thrown(() => showError("text")), (await notices()).length]).toEqual([
     { type: String, message: undefined },
     before,
   ]);

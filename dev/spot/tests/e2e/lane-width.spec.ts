@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import * as v from "valibot";
 import { LANE_WIDTH } from "./case";
 import { expect, openReadme, test } from "./harness";
 
@@ -21,11 +22,13 @@ function boxOf(page: Page, selector: string): Promise<Box> {
 const lane = (page: Page) => boxOf(page, "#lane");
 const laneBorder = (page: Page) => boxOf(page, '[role="separator"][aria-label="Resize threads"]');
 
+const Preferences = v.object({ lane: v.optional(v.number()) });
+
 function keptLaneWidths(page: Page): number[] {
   const kept: number[] = [];
   page.on("request", (request) => {
     if (!request.url().endsWith("/api/preferences")) return;
-    const width = (request.postDataJSON() as { lane?: number }).lane;
+    const width = v.parse(Preferences, request.postDataJSON()).lane;
     if (width !== undefined) kept.push(width);
   });
   return kept;
@@ -53,7 +56,7 @@ test(LANE_WIDTH.title, async ({ page, spot }) => {
   let dragged = 0;
 
   await openReadme(page, spot);
-  await spot.did("drag the file list's border right", async () => {
+  await spot.did("drag the file list's border right", async (): Promise<unknown> => {
     const border = await boxOf(page, '[role="separator"][aria-label="Resize file list"]');
     const keptFiles = page.waitForRequest((request) => request.url().endsWith("/api/preferences"));
     await pressAndMove(page, border, FILE_LIST_MOVE);

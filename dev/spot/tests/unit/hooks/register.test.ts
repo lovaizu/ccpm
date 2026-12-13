@@ -1,9 +1,10 @@
 import { expect, test } from "bun:test";
+import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/said";
 import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, resultOf, settle, type Engine } from "./engine";
-import { postedTo, pull, started, up } from "./mod";
+import { postedTo, pull, spawnedEnv, started, up } from "./mod";
 
 const SOCKET = "/home/user/.claude/plugins/data/spot-inline/0bce34a5.sock";
 const DATA = "/home/user/.claude/plugins/data/spot-inline";
@@ -19,10 +20,7 @@ function toasts(engine: Engine): unknown[] {
 }
 
 function tokenOf(engine: Engine): string {
-  const spawned = engine.argsOf("process.spawn")[0]?.[0] as
-    | { env: { SPOT_TOKEN: string } }
-    | undefined;
-  return spawned?.env.SPOT_TOKEN ?? "";
+  return v.parse(v.string(), spawnedEnv(engine, 0).SPOT_TOKEN);
 }
 
 const NOT_PUBLISHED = (token: string) =>
@@ -141,10 +139,9 @@ test("Given SANDBOX_NAME unset, when start runs, then the server starts on 127.0
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", "process.spawn, the server ready, then stopped by /stop");
   const result = await engine.raise("tool.run mcp__spot__start", eventOf("tool.run, start"));
-  const spawned = engine.argsOf("process.spawn")[0]?.[0] as { env: Record<string, string> };
   expect([
     result,
-    spawned.env.SPOT_ADDRESS,
+    spawnedEnv(engine, 0).SPOT_ADDRESS,
     engine.argsOf("http.fetch").filter(([url]) => String(url).includes("probe")),
   ]).toEqual([
     {
@@ -293,7 +290,9 @@ test("Given the scripts' commands and one of no route, when the mod pulls, then 
   );
   engine.answer("process.run scripts/keys.ts", "process.run, scripts/keys.ts");
   await pull(engine, "http.fetch, the commands, the scripts' and one of no route");
-  const runs = engine.argsOf("process.run").filter(([argv]) => (argv as string[])[0] === "bun");
+  const runs = engine
+    .argsOf("process.run")
+    .filter(([argv]) => v.parse(v.array(v.string()), argv)[0] === "bun");
   expect([runs, postedTo(engine, "/results")]).toEqual([
     [
       [["bun", "/work/plugins/spot/scripts/tree.ts"], { stdin: "{}" }],
@@ -371,13 +370,14 @@ test("Given translations of no text and of a language that the page doesn't show
         id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
         result: {
           error:
-            'spot: translate failed: Error: a translation\'s "text" must be the block to translate',
+            'spot: translate failed: Error: a translation\'s "text" must be the block to translate, not " "',
         },
       },
       {
         id: "e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33",
         result: {
-          error: 'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja"',
+          error:
+            'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja", not "fr"',
         },
       },
     ],
@@ -430,7 +430,7 @@ test("Given the user's own turn, when it starts and ends, then the header shows 
   expect([
     postedTo(engine, "/session")
       .slice(1)
-      .map((each) => (each as { isBusy: boolean }).isBusy),
+      .map((each) => v.parse(v.object({ isBusy: v.boolean() }), each).isBusy),
     postedTo(engine, "/states"),
   ]).toEqual([[true, false, false], []]);
 });
@@ -508,7 +508,7 @@ test("Given what isn't a server kept, when claude --resume resumes the session, 
   await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));
   await settle();
   expect(toasts(engine)).toEqual([
-    "spot: the server didn't start again as the session resumed: what spot kept of its server for this session isn't a token, an address and a port. Run /spot:up to start it.",
+    "spot: the server didn't start again as the session resumed: what spot kept of its server for this session isn't a token, an address and a port, not \"not a server\". Run /spot:up to start it.",
   ]);
 });
 

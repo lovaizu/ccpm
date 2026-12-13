@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { keepServed, takeServed } from "../../../../../plugins/spot/hooks/resume";
+import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { rejected } from "../thrown";
 import { engineFor, resultOf } from "./engine";
 
@@ -38,8 +39,9 @@ test("Given what isn't a server kept for the session, when it is taken, then it 
   engine.answer("store.delete", "store.delete");
   expect([await rejected(takeServed(engine.$, SESSION)), engine.argsOf("store.delete")]).toEqual([
     {
-      type: Error,
-      message: "what spot kept of its server for this session isn't a token, an address and a port",
+      type: WrongMessage,
+      message:
+        'what spot kept of its server for this session isn\'t a token, an address and a port, not "not a server"',
     },
     [[`served:${SESSION}`]],
   ]);

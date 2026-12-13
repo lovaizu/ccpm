@@ -1,11 +1,25 @@
+import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { engineFor, eventOf, settle, type CallName, type Engine } from "./engine";
+
+const Posted = v.object({ body: v.string() });
+
+const Spawned = v.object({ env: v.record(v.string(), v.string()) });
+
+export function bodyOf(init: unknown): unknown {
+  return JSON.parse(v.parse(Posted, init).body);
+}
 
 export function postedTo(engine: Engine, path: string): unknown[] {
   return engine
     .argsOf("http.fetch")
     .filter(([url]) => url === `http://spot${path}`)
-    .map(([, init]) => JSON.parse((init as { body: string }).body));
+    .map(([, init]) => bodyOf(init));
+}
+
+/** `index` counts from the first process that spot spawned, or back from the last where below 0. */
+export function spawnedEnv(engine: Engine, index: number): Record<string, string> {
+  return v.parse(Spawned, engine.argsOf("process.spawn").at(index)?.[0]).env;
 }
 
 export async function started(): Promise<Engine> {
