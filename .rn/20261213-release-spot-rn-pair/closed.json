@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Raise spot to 0.4.0 and rn to 0.17.0, keep pair at 0.1.0, head each CHANGELOG's Unreleased section with its version and 2026-12-13, cut pair's first section to its main things, and drop the pair README's line that it is in development.",
+      "kind": "general",
+      "entry": "01-content",
+      "next": "evaluator",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
