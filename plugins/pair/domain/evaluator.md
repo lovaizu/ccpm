@@ -30,6 +30,9 @@ Each step says what holds once it's done and why; how is yours.
 3. Each fault that the user would really meet in their use has its answer: where they meet it, what
    they meet, and what they'd expect, with what that rests on, so that the session mends it without
    asking. A flaw that no use of the user's reaches is no fault, as each mend costs the user time.
+4. Your result claims only what you met in this run, as the orchestrator tells the user each claim
+   as checked: a description, a check's summary, or a session's word that you didn't meet yourself
+   is part of the use that you couldn't meet.
 
 ## Output
 

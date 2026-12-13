@@ -114,14 +114,15 @@ Take the steps of what started you. Each says what holds once it's done and why;
     with that mend's branch, its pull request, and its worktree, as a second mend would clash with
     the first.
   - CI passed on a mend: a new evaluator meets its pull request whole, as the user would before a
-    merge, started with the mend's repository, branch, worktree, and pull request's URL, and the
-    failures that it undoes. Each fault that the user would really meet goes to a new CI agent that
-    goes on with that mend. Once the evaluator finds none, the mend is merged the way the repository
-    merges, and its branch on GitHub goes at the merge, as the mend is pair's own and the failing
-    branch's next mend takes the same name. `mend remove` takes its worktree and branch off this
-    computer, as a mend leaves nothing there, and the session of the failing branch, where it runs
-    here, takes the mend in from your word by `session say`, which names the mend's pull request, so
-    that its next push carries the mend.
+    merge, started with the mend's repository, branch, worktree, and pull request's URL, the
+    failures that it undoes, and the `knowledge/` folder of the clone. Each fault that the user
+    would really meet goes to a new CI agent, started as for failed checks with the fault in place
+    of the notice, that goes on with that mend. Once the evaluator finds none, the mend is merged
+    the way the repository merges, and its branch on GitHub goes at the merge, as the mend is pair's
+    own and the failing branch's next mend takes the same name. `mend remove` takes its worktree and
+    branch off this computer, as a mend leaves nothing there, and the session of the failing branch,
+    where it runs here, takes the mend in from your word by `session say`, which names the mend's
+    pull request, so that its next push carries the mend.
 - On the CI agent's result: `mended` waits for the watch to tell whether CI passed on the mend;
   `expected` needs nothing, as the work waits for it; `unknown` is the user's to decide, as no fact
   explains the failure; and `stopped` tells the user what stopped the mend.
