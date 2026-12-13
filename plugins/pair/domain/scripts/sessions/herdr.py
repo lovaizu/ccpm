@@ -29,8 +29,9 @@ def start(launch: Launch, keep: Keep) -> Session:
     session = worktree(launch.piece)
     ids = session.ids
     keep(session)
-    # herdr names an agent by a name unique among its live agents, as each pane's ID is.
-    name = "pair-" + ids["pane"].replace(":", "-")
+    # herdr names an agent by a name unique among its live agents, as each pane's ID is. A name
+    # takes lowercase letters alone, while a pane's ID such as wB:p1 holds capitals.
+    name = "pair-" + ids["pane"].replace(":", "-").lower()
     try:
         loads = ("--", *launch.claude) if launch.claude else ()
         _herdr("agent", "start", name, "--kind", "claude", "--pane", ids["pane"], *loads)
