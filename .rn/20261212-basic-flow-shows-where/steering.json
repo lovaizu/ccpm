@@ -24,9 +24,8 @@
       "id": "010",
       "task": "Make the test cases of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, on the skeleton, each named by what it shows.",
       "kind": "test-design",
-      "next": "orchestrator",
-      "entry": "02-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "011",
@@ -84,7 +83,9 @@
     "Where the flow takes the design after a prototype, the orchestrator reads the work's branch and writes in the design task's own words the prototype's files to take in, and no record is added, as each record keeps one writer and the orchestrator already writes each task's words; the architecture's S6 and P10.4 are mended to it, and the skeleton with them.",
     "While the pre-push check fails on the tests that reach the skeleton's empty bodies, the work's commits stay on the computer and the work goes on, with no --no-verify and no change to the checks or to the order of the tasks; they are pushed as soon as stages.heard is built and the tests pass, and the relay is told if that takes long.",
     "The line for the user joins the flow's stages in order with ' › ', puts the stage where the work stands in square brackets, and adds ' — ' and what waits on the user, with no brackets once the flow has ended; as its look is the user's to judge when they try the work, it may change on their word then.",
-    "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says."
+    "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says.",
+    "A new target's hearing opens the new target's own flow with the hearing alone, as the work's first aim does, so that the line and what's due show the hearing waiting on the user's agreement, whether the flow before it ended or not.",
+    "Where a new target is agreed while the flow of the target before it hasn't ended, such as during the user's try in development and tests, that flow stays as it stood, no longer the one the work stands in, and its tasks go as the aim leaves them out, as each target takes a flow of its own and each deliverable made on the old target is made anew."
   ],
   "rn": "0.16.0"
 }
