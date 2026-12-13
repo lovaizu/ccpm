@@ -1,0 +1,262 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/pair/architecture.md: pair's architecture, for the user to agree to before anything of pair is built.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "dev/pair/architecture.md: a piece's pull request is made ready before pair merges it.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "dev/pair/architecture.md: a piece moves to another computer while pair still runs on the first, with one session on one computer.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "dev/pair/architecture.md: only the design's decisions and why each, short enough for the user to read and agree to.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Put each deliverable of pair in place in its final shape, the least that passes the repository's checks, each part a later task makes marked TODO(rn@ccpm): plugins/pair (manifest with rn as its dependency and the private repository's name as its setting, skills up and dn, the evaluator agent, domain/orchestrator.md and evaluator.md, schemas, the records and sessions scripts, hooks.json with the notice and guard hooks, README, CHANGELOG, LICENSE), its entry in .claude-plugin/marketplace.json, its unit tests under dev/pair, pair in the Vale vocabulary, and the top README's pointer, as dev/pair/architecture.md lays them out.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Write plugins/pair/README.md for the target: what pair does for its user, its install from ccpm's marketplace with rn, naming the private repository, starting it by /pair:up and stopping it by /pair:dn, picking the work up in a new conversation on any computer, and bringing in what the user taught Claude Code before; and the first entry of plugins/pair/CHANGELOG.md. Also point dev/README.md to pair as it points to the other plugins.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make, by TDD with unit tests under dev/pair, the records script and the guard hook as dev/pair/architecture.md decides: the private repository cloned in pair's data folder, each lesson a file with the index made anew, each piece's record named by its repository and branch and moved to archive at its end, each write committed at once and sent with the next where it can't be sent, a write that holds a secret refused, and each write into the private repository by any other way refused by the guard.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make, by TDD with unit tests under dev/pair, the sessions script and the notice hook as dev/pair/architecture.md decides: a piece's session started and stopped in herdr where the user has it and as a background session of Claude Code with its worktree where they don't, each word given to it as its user's own input, and each turn's start and end in a piece's session kept on the computer and reaching pair's conversation at once, waking it while its talk goes on, so that a wait of any session reaches pair at once.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make the records script keep that /pair:dn stopped a piece, so that /pair:up on any computer takes it without asking the user: a piece whose session pair stopped at /pair:dn, with all it made pushed, is recorded as run on no computer, and `piece take` takes such a piece on any computer, as dev/pair/architecture.md and plugins/pair/README.md say a stopped piece is picked up anywhere.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make the records script list each piece under way, so that pair's orchestrator meets every piece at /pair:up: a subcommand that prints each piece's record from work/ of the clone, with its repository, branch, the computer that runs it or none, whether it waits on its user and whether all it made is pushed, as pair's guard keeps every other way of reading the clone's folders out.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Write pair's orchestrator and evaluator and the skills up and dn as dev/pair/architecture.md decides: pair stands in the user's place toward each piece through rn, picks the relay up from the records at any start, brings the user only their own decisions one at a time, proposes each lesson with its case and keeps it once agreed, brings in once what the user taught Claude Code before as one list they agree to, and stops each piece whole at /pair:dn.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "evaluated": 2,
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Take pair's CI agent into dev/pair/architecture.md as the user agreed to it, with only its decisions and why each: the watch of each open pull request's CI by gh queries every five minutes or so, widened where GitHub's rate limit runs low, waking the CI agent only for a new failure; the CI agent finding each cause from CI's records and mending it in a worktree and pull request of its own, cut from and into the failure's branch, leaving a failure the pull request's plan expects; pair checking that pull request and merging it itself; the rn session that drives the failing pull request given no mend.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Take into dev/pair/architecture.md, with only its decisions and why each, pair's restart of a piece's session whose context runs large: at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood, stopping no other work and never mid-turn, as the steering's decision holds the user's words.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make, by TDD with unit tests under dev/pair, the watch of each open pull request's CI as dev/pair/architecture.md decides: gh queries with no model every five minutes or so, the interval widened where GitHub's rate limit runs low, and a notice to pair's conversation only for a new failure, so that pair starts the CI agent.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Make, by TDD with unit tests under dev/pair, what lets pair restart a piece's session whose context runs large as dev/pair/architecture.md decides: the context that the session uses, known at each turn's end, carried to pair with the notice, and the restart at a pause by /rn:dn, /clear, then /rn:up through the sessions script.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Make, by TDD with unit tests under dev/pair, the sessions script's handling of a mend's worktree as dev/pair/architecture.md decides: a command that makes a mend's worktree on a branch cut from the failing branch, through herdr where the user has it, and a command that removes the worktree and its branch once the mend is merged.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Write pair's CI agent, its agent's entry and its part, and the orchestrator's steps for it, as dev/pair/architecture.md decides: the CI agent finds a failure's cause from CI's records and mends it in a worktree and pull request of its own, cut from and into the failure's branch, or says what the records don't show, and leaves a failure the pull request's plan expects; the orchestrator keeps the watch running, starts the CI agent on a new failure, checks its pull request, merges it, and tells the rn session of the failing branch to take it in. The orchestrator also restarts a piece's session whose context runs large, at a pause, by /rn:dn, /clear, then /rn:up. On a turn's end that waits and whose context is large, the orchestrator runs `sessions session restart` in the background and goes on with the talk; a notice of a clear needs nothing of it.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to pair's CI agent: what it does for the user when CI fails on an open pull request, up to its merge, and that pair restarts a piece's session whose context runs large so that it goes on from where it stood.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "evaluated": 1,
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Bring dev/pair/architecture.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the strategy on the name and the deployment's words changed, with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "020",
+      "task": "Bring the records script and its unit tests under dev/pair to it, by TDD: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; a command that keeps the name, each command and the guard reading the kept name, and the userConfig dropped from plugins/pair/.claude-plugin/plugin.json.",
+      "kind": "code",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "021",
+      "task": "Bring plugins/pair/skills/up/SKILL.md and plugins/pair/domain/orchestrator.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the rule that stops /pair:up and tells how to set the name replaced by asking the user and keeping the answer.",
+      "kind": "prompt",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "022",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: pair learns the private repository's name as the decision on asking the user says: /pair:up asks it where none is kept on this computer, keeps it in pair's data folder, and uses it from then on, the user changing it by telling pair, with no setting of pair's and nothing in the start command; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "023",
+      "task": "Bring dev/pair/architecture.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the strategy on the name and the deployment's words changed, with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Bring the records script and its unit tests under dev/pair to it, by TDD: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; a records command that writes the name there.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Bring plugins/pair/skills/up/SKILL.md and plugins/pair/domain/orchestrator.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the rule that stops /pair:up and tells how to set the name replaced by asking the user and writing the answer.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: where /pair:up finds no private repository named, pair asks the user there and then, writes the answer to the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json (pair@inline under --plugin-dir, pair@<marketplace> otherwise), keeping all else in that file, and goes on with it in the same conversation, so that Claude Code gives it to pair from the next start and pair starts with no setting in its start command; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "Bring dev/pair/architecture.md to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in; with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Bring the records script, the sessions script where it names records' messages, plugins/pair/.claude-plugin/plugin.json, and their unit tests under dev/pair to it, by TDD: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Bring plugins/pair/skills/up/SKILL.md, plugins/pair/domain/orchestrator.md, and pair's other parts that name the setting to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Bring /pair:up's first step in plugins/pair/domain/orchestrator.md to open the first start on a computer with the question of the private repository as pair's own first step, as a greeting would, never saying the name is not yet given or that pair can do nothing until it is.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

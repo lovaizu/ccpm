@@ -1,0 +1,46 @@
+{
+ "herdr": "0.9.5",
+ "how": "Recorded from herdr 0.9.5 in a named session of its own, `herdr --session pairprobe server`, apart from the user's, on a checkout of a repository made for it, with Claude Code 2.1.346 as the agent, started with --model haiku and a --settings file. Each run's exit code, stdout, and stderr as herdr gave them. Then curated: the paths put as those of the user's checkout of lovaizu/shop and of herdr's worktree of its branch 12-invoice-csv, the branch's name put as 12-invoice-csv, the agent started without --model, and the pane of the blocked agent, w6:p1, put as w8:p1, that of the others. The start that timed out gave claude a --settings file that wasn't there. The remove of a workspace that isn't there named w99, put as w8.",
+ "calls": {
+  "worktree create": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:worktree:create\",\"result\":{\"root_pane\":{\"agent_status\":\"unknown\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"pane_id\":\"w8:p1\",\"revision\":0,\"scroll\":{\"max_offset_from_bottom\":0,\"offset_from_bottom\":0,\"viewport_rows\":40},\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"workspace_id\":\"w8\"},\"tab\":{\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"1\",\"number\":1,\"pane_count\":1,\"tab_id\":\"w8:t1\",\"workspace_id\":\"w8\"},\"type\":\"worktree_created\",\"workspace\":{\"active_tab_id\":\"w8:t1\",\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"12-invoice-csv\",\"number\":4,\"pane_count\":1,\"tab_count\":1,\"workspace_id\":\"w8\",\"worktree\":{\"checkout_path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"is_linked_worktree\":true,\"repo_key\":\"/home/kiyo/work/shop/.git\",\"repo_name\":\"shop\",\"repo_root\":\"/home/kiyo/work/shop\"}},\"worktree\":{\"branch\":\"12-invoice-csv\",\"is_bare\":false,\"is_detached\":false,\"is_linked_worktree\":true,\"is_prunable\":false,\"label\":\"shop\",\"open_workspace_id\":\"w8\",\"path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\"}}}\n",
+   "stderr": ""
+  },
+  "agent start": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:start\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"idle\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"pair-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":2,\"state_change_seq\":6,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"argv\":[\"claude\",\"--settings\",\"/home/kiyo/.claude/plugins/data/pair-ccpm/sessions/lovaizu/shop/12-invoice-csv.settings.json\"],\"type\":\"agent_started\"}}\n",
+   "stderr": ""
+  },
+  "agent start, blocked at startup by Claude Code's question whether to trust the folder": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"agent_not_ready\",\"message\":\"agent pair-w8-p1 is blocked during startup and is not ready for prompts\"},\"id\":\"cli:agent:start\"}\n"
+  },
+  "agent prompt": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:prompt\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"idle\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"pair-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":2,\"state_change_seq\":6,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_prompted\"}}\n",
+   "stderr": ""
+  },
+  "agent prompt, while the agent waits at a question of its interface": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"agent_blocked\",\"message\":\"agent w8:p1 is blocked and requires interactive input\"},\"id\":\"cli:agent:prompt\"}\n"
+  },
+  "worktree remove": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:worktree:remove\",\"result\":{\"forced\":false,\"path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"type\":\"worktree_removed\",\"workspace_id\":\"w8\"}}\n",
+   "stderr": ""
+  },
+  "agent start, timed out as claude didn't come up": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"timeout\",\"message\":\"timed out waiting for agent startup\"},\"id\":\"cli:agent:start\"}\n"
+  },
+  "worktree remove, of a workspace that isn't there": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"workspace_not_found\",\"message\":\"workspace w8 not found\"},\"id\":\"cli:worktree:remove\"}\n"
+  }
+ }
+}
