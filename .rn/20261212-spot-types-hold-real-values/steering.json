@@ -12,7 +12,8 @@
               "Data of a wrong shape fails where it comes in, saying what came.",
               "spot works for its users as before.",
               "A new `as`, `any`, or `!` in spot's code fails the repository's checks."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       },
