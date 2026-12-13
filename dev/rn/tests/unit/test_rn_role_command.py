@@ -66,6 +66,17 @@ def test_an_agent_that_isnt_rns_is_left_alone(made: WorkPlace) -> None:
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
+@pytest.mark.parametrize("agent", ["pair:evaluator", "evaluator"])
+def test_an_agent_named_like_one_of_rns_roles_is_left_alone(made: WorkPlace, agent: str) -> None:
+    """Given the work whose worktree holds a change.
+    When another plugin's agent, or the user's own, named like one of rn's roles ends.
+    Then it gives 0, and commits nothing, as it ends as its own plugin says."""
+    write_files(made.worktree, {rn_files.COMMAND: "print('invoice')\n"})
+    before = git(made.worktree, "rev-parse", "HEAD")
+    assert ended(agent, "done") == (0, "", "")
+    assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
 def test_a_roles_result_moves_its_task_on_in_the_steering(made: WorkPlace) -> None:
     """Given a steering whose command works in 01-content, and the generator's result made there.
     When the generator ends, naming its result last.

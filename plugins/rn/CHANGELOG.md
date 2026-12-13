@@ -19,6 +19,7 @@
 ### Fixed
 
 - A conversation that picks your work up now finds only the plan that holds now, in your work's words now, not each decision the work ever made, and a try in your hands stays there when the work rewords its solution.
+- Another plugin's agent or your own that shares a name with one of rn's roles, such as an evaluator, ends as its own plugin says, with no ask for rn's result.
 
 ## [0.16.0] - 2026-12-11
 

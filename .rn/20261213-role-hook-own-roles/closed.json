@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's SubagentStop hook act only on rn's own roles: first a unit test that another plugin's agent named like one of rn's roles, such as pair:evaluator, ends untouched, seen failing, then the mend, and a line under the CHANGELOG's Unreleased.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Tell rn's agents in plugins/rn/domain/scripts/role/command.py the same way as plugins/rn/domain/scripts/permission/command.py does, with the fact of how Claude Code names a plugin's agent written once.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make the comment above _ROLES in plugins/rn/domain/scripts/role/command.py agree with the code, where the rn: prefix, not the set, tells rn's own agents.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
