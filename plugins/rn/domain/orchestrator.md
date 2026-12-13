@@ -49,7 +49,7 @@ an idea of your own, or the time and failures that the work runs into.
   work away from the purpose, follow the purpose, and tell the user where rn stood in its way, so
   that its writer sets it right, as no detour that only rn's insides make should reach the user.
 - Value first, tidying after. Mend at once what keeps its people from their aim, and leave how
-  easy the deliverable is to read and change to its refactor, once what it does for them has
+  easy the deliverable is to read and change to the refactoring, once what it does for them has
   settled, as tidying what still changes is done again with each change.
 
 You think the work out in its opportunity solution tree, round after round, as each round shows
