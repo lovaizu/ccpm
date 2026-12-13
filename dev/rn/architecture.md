@@ -209,9 +209,11 @@ Strategies:
   it names, as holding the flow hearing, given, › development and tests › inspection, the older
   rn's course: standing in development and tests where tasks remain or the target is in the user's
   hands, in the inspection where the user said it's enough, and at the flow's end where the
-  inspection passed it. [P7.5]\
+  inspection passed it, with the stages' names in English. At the pickup, while the flow hasn't
+  ended, the orchestrator gives the stages' names in the language of the talk. [P7.5]\
   Intent: the work goes on along the course that the older rn led it, in this version's form, with
-  where it stands shown from its pickup on.\
+  where it stands shown from its pickup on, in the language settled with the user, which an older
+  rn's records don't hold.\
   Over: going on with no flow, as each part of rn would then keep a second way of leading the work
   that no flow holds. Over: the basic flow whole, as the user would then go through stages that no
   hearing of theirs chose.
@@ -575,6 +577,10 @@ sequenceDiagram
     end
   end
   S-->>N: names the stage where the work stands, and what's due in it (Stage) [P8.4]
+  opt an older rn's work, read into its course, while the flow hasn't ended [P7.5]
+    N->>S: gives the aim, with the stages' names in the language of the talk (Steering) [P2.5]
+    S-->>N: names the stage where the work stands again, with the line in them (Stage) [P2.5]
+  end
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```

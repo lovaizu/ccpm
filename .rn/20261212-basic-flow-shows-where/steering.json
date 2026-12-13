@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "023",
-      "task": "Mend rn's architecture, dev/rn/architecture.md, so that a work that an older rn wrote, read into the older rn's course with the stages' names in English as steering/older.py gives them, gets its stages' names anew in the language of the talk at its pickup: in S4, after steering reads the older records into this version's form and before the orchestrator tells the user where the work stands, the orchestrator gives the aim with the stages' names in the language of the talk, while the flow hasn't ended, and steering names the stage again with the line in them; and the strategy on reading an older rn's steering (P7.5) or the one on the stages' names (P2.5) says so with its intent. Problem the user found: picking up from a Japanese conversation a work that rn 0.16.0 started and stopped, every message opens with 'hearing › [development and tests] › inspection' in English, while this PR's CHANGELOG says 'in the language you talk in', the work's decision says 'The flow's words for the line are each stage's name in the language of the talk', and the PR promises that works running on 0.16.0 go on; the version step doesn't run, as rn stays 0.16.0, and the first role's end writes the English names into the steering. An aim whose flow gives the names alone, given while the flow hasn't ended, already renames the stages and leaves the flow as it stands, as plugins/rn/domain/schemas/aim.schema.json's flow says.",
-      "kind": "architecture",
-      "next": "fixer"
-    },
-    {
       "id": "024",
       "task": "Mend rn's orchestrator, plugins/rn/domain/orchestrator.md, to the mended architecture's S4: on /rn:up where the branch holds a work of its own, once the steering is read and before the first message to the user, where the flow hasn't ended and the line that `steering due` prints doesn't name the stages in the language of the talk, such as a work that an older rn wrote, whose names steering gives in English, the orchestrator gives `steering aim` its whole plan as the steering holds it with the flow's names alone in the language of the talk, as the line reaches the user in it. Keep it to the least words in the step that already says the work goes on from where it stopped; touch no script, as an aim with the names alone already renames the stages while the flow hasn't ended.",
       "kind": "prompt",
