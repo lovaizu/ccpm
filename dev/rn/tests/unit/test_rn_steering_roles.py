@@ -107,13 +107,25 @@ def test_a_good_trial_closes_a_task_of_development_and_tests_with_no_refactoring
 
 @pytest.mark.parametrize(
     ("stage", "role"),
-    [("refactoring", "refactorer"), ("inspection", "fixer")],
-    ids=["the-refactoring", "the-inspection"],
+    [
+        ("refactoring", "refactorer"),
+        ("requirements", "fixer"),
+        ("development-and-tests", "fixer"),
+        ("inspection", "fixer"),
+    ],
+    ids=[
+        "the-refactoring",
+        "a-mend-of-the-requirements",
+        "a-mend-in-the-users-try",
+        "a-mend-in-the-inspection",
+    ],
 )
 def test_a_refactoring_or_a_mend_closes_its_task_once_made(stage: str, role: str) -> None:
-    """Given a task of the refactoring at its refactorer, or of the inspection at its fixer.
+    """Given a task of the refactoring at its refactorer, or a task at its fixer in the
+    requirements, in development and tests while the user tries the work, or in the inspection.
     When the role ends, its work made.
-    Then the task closes, as a mend in the inspection takes no refactoring after it."""
+    Then the task closes, as a mend in any stage goes back to the user with no Round of
+    evaluation and no refactoring after it."""
     each = task(stage, next=role, entry="01-refactor" if role == "refactorer" else "01-fix")
     assert ended(stage, each, role, MADE) is None
 
