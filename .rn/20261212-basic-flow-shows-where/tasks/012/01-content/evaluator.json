@@ -1,0 +1,100 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "\"\"\"What a hearing makes of the work's flows, from the basic flow's six stages in their order and the",
+    "\"\"\"Where the work stands in its flow, which moves one way only: on to the next stage, once nothing",
+    "\"\"\"How the line that tells the user where the work stands is built from its flow's words, the line",
+    "\"\"\"Which role takes a task next in each stage of the flow, as the user agreed each stage's roles.\"\"\"",
+    "\"\"\"Which kinds' best practices a task's role is given, by the stage that the task belongs to.\"\"\"",
+    "\"\"\"Decides what waits now in the work, from its steering alone.\"\"\""
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "def standing(flow: Flow) -> dict[str, Any] | None:",
+    "def first(stage: str, told: str | None) -> str:",
+    "def given(flow: Flow, task: dict[str, Any]) -> list[str]:",
+    "def told(flow: Flow) -> str:",
+    "def _made(task: dict[str, Any]) -> str:",
+    "def _after(name: str | None, held: str | None, word: str) -> str | None:"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "    \"requirements\": (\"generator\", \"fixer\"),",
+    "    \"refactoring\": (\"refactorer\", \"fixer\"),",
+    "    \"inspection\": (\"fixer\",),",
+    "_TRIED = (\"design\", \"development-and-tests\")",
+    "    \"design\": (\"software-design\", \"test-design\"),",
+    "    \"development-and-tests\": (\"code\", \"test-implementation\"),",
+    "_OF_CODE = (\"software-design\", \"test-design\", \"code\", \"test-implementation\")",
+    "_SEEN_ONLY = (\"design\", \"refactoring\")",
+    "        if names.index(stage) < names.index(at):",
+    "            each[\"stage\"] = at",
+    "_BETWEEN = \" › \"",
+    "_THEN = \" — \""
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "# The look of the line, which the user judges when they try the work (the architecture's S3).",
+    "    # The hearing waits on the user's agreement from its start, as it hands nothing over first.",
+    "    # The hearing's agreement comes with the aim that gives its stages, and the inspection hands",
+    "    # nothing over, so its pass follows its word awaited.",
+    "# In a flow, what's due once no task is left in a stage, by the word it waits on: steering moves the",
+    "# work past a stage whose word is given or that waits on none.",
+    "# The stages whose made Round goes on to a trial; in the requirements the user reads it first."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "def test_a_made_round_in_a_flow_keeps_its_task_on_to_its_trial() -> None:",
+    "def test_a_good_trial_in_a_flow_completes_its_task_with_the_round_counted() -> None:",
+    "def test_a_made_round_of_the_design_goes_to_its_trial() -> None:",
+    "def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(",
+    "def test_code_in_a_flow_that_skips_the_design_is_refactored_by_what_made_it(",
+    "def test_an_ended_flow_shows_no_stage_as_where_the_work_stands() -> None:"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "from steering.flow import moved, signed, staged",
+    "from steering.stages import heard",
+    "from steering.kinds import given",
+    "    made, completed = moved(held, results(generator=MADE))",
+    "    solution = rn_files.target_of({\"ost\": rn_files.ost()})"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "    assert (made[\"tasks\"], completed) == ([{**held[\"tasks\"][0], \"next\": \"evaluator\"}], [])",
+    "    want = {**rn_files.flowing([], [flow], with_ost=False), \"decisions\": []}",
+    "    assert (held(made), os.path.exists(made.closed)) == (want, False)",
+    "    return {kind: judged(practice) for kind, practice in practices.items()}"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "requires-python = \">=3.9\"",
+    "  \"pytest>=8.4\",",
+    "addopts = [\"-p\", \"no:cacheprovider\"]"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N9",
+   "good_when": "Whoever runs `steering aim` to open a new target's hearing, with the words alone, while the aim still lists the old target's tasks, reads in the refusal what to change: today it ends \"give each task one of its stages: \" with no stage after the colon, as the new flow holds the hearing alone, so the message points at a fix that doesn't exist, when what fixes the input is leaving the old target's tasks out of the aim. Once good, every refusal of `steering aim` and `steering mark` names a change to the input that makes it pass, as all the other refusals tried already do."
+  }
+ ]
+}
