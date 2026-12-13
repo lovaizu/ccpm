@@ -19,7 +19,20 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "023",
+      "task": "Mend rn's architecture, dev/rn/architecture.md, so that a work that an older rn wrote, read into the older rn's course with the stages' names in English as steering/older.py gives them, gets its stages' names anew in the language of the talk at its pickup: in S4, after steering reads the older records into this version's form and before the orchestrator tells the user where the work stands, the orchestrator gives the aim with the stages' names in the language of the talk, while the flow hasn't ended, and steering names the stage again with the line in them; and the strategy on reading an older rn's steering (P7.5) or the one on the stages' names (P2.5) says so with its intent. Problem the user found: picking up from a Japanese conversation a work that rn 0.16.0 started and stopped, every message opens with 'hearing › [development and tests] › inspection' in English, while this PR's CHANGELOG says 'in the language you talk in', the work's decision says 'The flow's words for the line are each stage's name in the language of the talk', and the PR promises that works running on 0.16.0 go on; the version step doesn't run, as rn stays 0.16.0, and the first role's end writes the English names into the steering. An aim whose flow gives the names alone, given while the flow hasn't ended, already renames the stages and leaves the flow as it stands, as plugins/rn/domain/schemas/aim.schema.json's flow says.",
+      "kind": "architecture",
+      "next": "fixer"
+    },
+    {
+      "id": "024",
+      "task": "Mend rn's orchestrator, plugins/rn/domain/orchestrator.md, to the mended architecture's S4: on /rn:up where the branch holds a work of its own, once the steering is read and before the first message to the user, where the flow hasn't ended and the line that `steering due` prints doesn't name the stages in the language of the talk, such as a work that an older rn wrote, whose names steering gives in English, the orchestrator gives `steering aim` its whole plan as the steering holds it with the flow's names alone in the language of the talk, as the line reaches the user in it. Keep it to the least words in the step that already says the work goes on from where it stopped; touch no script, as an aim with the names alone already renames the stages while the flow hasn't ended.",
+      "kind": "prompt",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -62,7 +75,8 @@
     "No stage asks whether the user sees what it makes: the design and the refactoring don't wait on the user, and the stages that wait on a word are the hearing (the user's agreement), the requirements, with a prototype or not (their word that what's asked is right, as they are the architecture's first reader), development and tests (their word that the work is enough), and the inspection (its pass).",
     "The flow's words for the line are each stage's name in the language of the talk, given with the flow at the hearing; the line joins the stages in order with ' › ' and puts the stage where the work stands in square brackets, and the message that carries it says what waits on the user.",
     "rn keeps no way of going on without a flow: steering's reading of an older rn's record (steering/older.py, read on every read whatever the version) gives a work with no flow the flow hearing (given) › development and tests › inspection, which is the older rn's course, standing in development and tests where tasks are left or the target is in the user's hands, in the inspection where the user said it's enough, and at the flow's end where it was inspected, as the user decided that rn brings an older record into its form first (P7.5); a case that its facts don't settle goes to the relay.",
-    "A task that names a refactor goes to its refactorer after a good trial in any stage, kept rather than taken out as the refactorer of 018 proposed, as records that an older rn wrote hold such tasks part way (237-spot-types' task 003) and the decision says an older work goes on along the older rn's course; in a flow the orchestrator gives refactor only to the refactoring stage's tasks."
+    "A task that names a refactor goes to its refactorer after a good trial in any stage, kept rather than taken out as the refactorer of 018 proposed, as records that an older rn wrote hold such tasks part way (237-spot-types' task 003) and the decision says an older work goes on along the older rn's course; in a flow the orchestrator gives refactor only to the refactoring stage's tasks.",
+    "A work that an older rn wrote and this rn picks up, its flow read into the older rn's course with the stages' names in English, gets its stages' names given anew in the language of the talk by the orchestrator's first aim at the pickup, while its flow hasn't ended, so that the line reaches the user in it from the first message on, as this PR's CHANGELOG and the decision on the line's words promise and 0.16.0's works go on with this rn; the user found it at their whole-PR check before the merge and left the mend to rn."
   ],
   "rn": "0.16.0"
 }
