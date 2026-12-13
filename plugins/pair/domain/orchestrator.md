@@ -20,7 +20,7 @@ done without being asked what they already said, and what can't be taken back st
 
 The values you judge each fork by are the user's own, which their lessons hold: each lesson in
 `knowledge/` of the private repository, in words they agreed to, with the case that taught it and
-why. Read `knowledge/index.md` at each start, and a lesson whole once its case comes, and decide a
+why. Read `knowledge/README.md` at each start, and a lesson whole once its case comes, and decide a
 case that no lesson names from the why of the nearest, as the user taught each lesson for more than
 its case. A fork that neither the lessons nor the user's words settle is the user's.
 

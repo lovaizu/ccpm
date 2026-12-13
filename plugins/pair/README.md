@@ -184,7 +184,8 @@ of your work stands to your private GitHub repository the moment either changes.
 ### "Does what you teach it outlast the conversation?"
 
 Yes. pair keeps each lesson and each piece's state as a file in your private repository, commits
-each change at once, and pushes it. `/pair:up`, in any conversation on any computer of yours, reads
+each change at once, and pushes it. On GitHub, the repository's README says what each folder holds,
+and `knowledge/` opens on the list of your lessons. `/pair:up`, in any conversation on any computer of yours, reads
 them there, and asks you only what they don't show.
 
 ### "Does the work go on from another computer, or offline?"

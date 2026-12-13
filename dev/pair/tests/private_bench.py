@@ -198,7 +198,8 @@ def holding_pushes(github: str) -> Iterator[_Release]:
 def pushed_by_hand(github: str, folder: str, path: str, text: str) -> None:
     """Another writer than records, such as an older pair, puts a file on GitHub."""
     work = os.path.join(folder, "by-hand")
-    _git(folder, "clone", "--quiet", _bare(github), work)
+    if not os.path.isdir(work):
+        _git(folder, "clone", "--quiet", _bare(github), work)
     os.makedirs(os.path.dirname(os.path.join(work, path)), exist_ok=True)
     with open(os.path.join(work, path), "w", encoding="utf-8") as f:
         f.write(text)

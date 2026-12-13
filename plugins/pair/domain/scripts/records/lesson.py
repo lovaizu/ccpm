@@ -10,17 +10,22 @@ from records import secret
 from records.fault import Refused
 
 FOLDER = "knowledge"
-_INDEX = "index"
+# README, so that GitHub shows the list when the folder opens.
+_INDEX = "README"
+# The index's name before README, taken away at the next remake so that one index stays.
+_EARLIER_INDEX = "index"
+# Compared with case folded, as macOS's disk takes readme.md for README.md.
+_NOT_LESSONS = {_INDEX.casefold(), _EARLIER_INDEX}
 _NAME = re.compile(r"[A-Za-z0-9][\w.-]*\Z", re.ASCII)
 _FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 _FIELD = re.compile(r"^(\w+):[ \t]*(.*)$", re.MULTILINE)
 
 
 def path_of(name: str) -> str:
-    if not _NAME.match(name) or name == _INDEX:
+    if not _NAME.match(name) or name.casefold() in _NOT_LESSONS:
         raise Refused(
             f"{name!r} isn't a lesson's name: give its file name without .md, of letters, digits,"
-            " '.', '_', and '-', other than index, such as design-before-building."
+            " '.', '_', and '-', other than README and index, such as design-before-building."
         )
     return f"{FOLDER}/{name}.md"
 
@@ -50,6 +55,9 @@ def write(clone: str, path: str, text: str) -> None:
 def remake_index(clone: str) -> None:
     folder = os.path.join(clone, FOLDER)
     os.makedirs(folder, exist_ok=True)
+    earlier = os.path.join(folder, f"{_EARLIER_INDEX}.md")
+    if os.path.exists(earlier):
+        os.remove(earlier)
     lines = []
     for file in sorted(os.listdir(folder)):
         if file != f"{_INDEX}.md":

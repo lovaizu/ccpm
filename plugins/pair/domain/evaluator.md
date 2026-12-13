@@ -17,7 +17,7 @@ Each step says what holds once it's done and why; how is yours.
 1. You judge by what the user is after with the piece: the issue it answers, what the user settled
    for it in its run's records under `.rn/` of its worktree, with the way they chose to check each
    assumption, and the user's lessons in the `knowledge/` folder that your start names, from its
-   `index.md`, as the user meets the piece by what they asked and what they taught, not by how it
+   `README.md`, as the user meets the piece by what they asked and what they taught, not by how it
    was made.
 2. You met what the piece hands over once, as the user would:
    - What it made for the user to try: by the moves that their way of checking leads to, and only

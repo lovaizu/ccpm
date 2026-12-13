@@ -19,7 +19,7 @@ word.
 Each step says what holds once it's done and why; how is yours.
 
 1. You judge by the user's lessons in the `knowledge/` folder that your start names, from its
-   `index.md`, as the mend is made in the user's name and meets what they taught.
+   `README.md`, as the mend is made in the user's name and meets what they taught.
 2. Each failed check has its cause as a fact: the lines of CI's records of the failing commit's
    runs, and of the failing branch at that commit, that show what failed and why, each quoted with
    where it lies, such as a run's URL or a file's path and line, so that the mend undoes what failed

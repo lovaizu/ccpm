@@ -17,9 +17,11 @@ from private_bench import (
     computer,
     github_asking_a_login,
     on_github,
+    pushed_by_hand,
     records,
     unreachable,
 )
+from records import about
 
 
 def _read(path: str) -> str:
@@ -27,17 +29,46 @@ def _read(path: str) -> str:
         return f.read()
 
 
-def test_sync_clones_the_empty_private_repository_and_gives_github_an_empty_index(
+def test_sync_clones_the_empty_private_repository_and_gives_github_its_readme_and_an_empty_index(
     github: str, tmp_path: Any
 ):
     """Given the user's private repository on GitHub, empty as they made it, and a computer that
     never ran pair
     When records runs `repository sync` there
-    Then it exits 0 printing the clone's folder in pair's data folder, and GitHub holds
-    knowledge/index.md, empty, on main"""
+    Then it exits 0 printing the clone's folder in pair's data folder, and GitHub holds on main a
+    README.md that says what the repository holds, and knowledge/README.md, empty"""
     desktop = computer(github, str(tmp_path), "desktop")
     assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n", "")
-    assert on_github(github, "knowledge/index.md") == ""
+    assert (
+        on_github(github, "README.md"),
+        on_github(github, "knowledge/README.md"),
+    ) == (about.TEXT, "")
+
+
+def test_sync_leaves_the_readme_that_github_holds_as_it_is(github: str, tmp_path: Any):
+    """Given GitHub holding a README.md of the private repository's
+    When records runs `repository sync`
+    Then GitHub's README.md is still the one it held"""
+    pushed_by_hand(github, str(tmp_path), "README.md", "# Mine\n")
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    assert on_github(github, "README.md") == "# Mine\n"
+
+
+def test_sync_moves_the_index_of_an_earlier_pair_to_knowledge_s_readme(github: str, tmp_path: Any):
+    """Given GitHub holding a lesson and its index as knowledge/index.md, as an earlier pair wrote
+    them
+    When records runs `repository sync`
+    Then GitHub holds the lesson, knowledge/README.md listing it, and no knowledge/index.md"""
+    pushed_by_hand(github, str(tmp_path), "knowledge/design-before-building.md", LESSON)
+    pushed_by_hand(github, str(tmp_path), "knowledge/index.md", LESSON_LINE)
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    assert (
+        on_github(github, "knowledge/design-before-building.md"),
+        on_github(github, "knowledge/README.md"),
+        on_github(github, "knowledge/index.md"),
+    ) == (LESSON, LESSON_LINE, None)
 
 
 def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
@@ -70,7 +101,7 @@ def test_sync_takes_in_the_lessons_that_another_computer_kept_since_its_last(
     assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n", "")
     knowledge = os.path.join(clone_of(laptop), "knowledge")
     assert _read(os.path.join(knowledge, "design-before-building.md")) == LESSON
-    assert _read(os.path.join(knowledge, "index.md")) == LESSON_LINE
+    assert _read(os.path.join(knowledge, "README.md")) == LESSON_LINE
 
 
 def test_sync_sends_the_lessons_two_computers_kept_apart_with_one_index_of_both(
@@ -91,7 +122,7 @@ def test_sync_sends_the_lessons_two_computers_kept_apart_with_one_index_of_both(
     assert (
         on_github(github, "knowledge/design-before-building.md"),
         on_github(github, "knowledge/yen-without-decimals.md"),
-        on_github(github, "knowledge/index.md"),
+        on_github(github, "knowledge/README.md"),
     ) == (LESSON, YEN, LESSON_LINE + YEN_LINE)
 
 

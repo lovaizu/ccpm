@@ -8,7 +8,7 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, NamedTuple, TextIO
 
-from records import clone, computer, guard, lesson, name, piece
+from records import about, clone, computer, guard, lesson, name, piece
 from records.fault import CantRun, Refused
 
 USAGE = (
@@ -213,9 +213,10 @@ def _kept(private: _Private, path: str, message: str, write: Callable[[str], Non
 
 def _take_in(folder: str) -> str | None:
     """The index made anew after each take-in, so that two computers that each keep a lesson at
-    once never clash."""
+    once never clash, and the README written after it, so that it never covers one on GitHub."""
     unreached = clone.take_in(folder)
     lesson.remake_index(folder)
+    about.write_where_missing(folder)
     clone.commit(folder, "Make the index of the lessons anew")
     return unreached
 

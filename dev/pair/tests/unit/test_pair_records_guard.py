@@ -56,7 +56,7 @@ def _guard(outside: Outside, call: str) -> tuple[int, Any, str]:
     ("tool", "field", "relative"),
     [
         pytest.param("Write", "file_path", "knowledge/staging.md", id="Write"),
-        pytest.param("Edit", "file_path", "knowledge/index.md", id="Edit"),
+        pytest.param("Edit", "file_path", "knowledge/README.md", id="Edit"),
         pytest.param("NotebookEdit", "notebook_path", "knowledge/try.ipynb", id="NotebookEdit"),
     ],
 )
@@ -72,11 +72,11 @@ def test_guard_refuses_a_tool_s_write_into_the_clone(
 
 def test_guard_refuses_a_write_by_a_path_relative_to_a_folder_in_the_clone(desktop: Outside):
     """Given a session whose folder is the clone's knowledge/
-    When Claude Code is to write index.md there by Write, named relative to that folder
+    When Claude Code is to write README.md there by Write, named relative to that folder
     Then the guard denies the call, naming the path as given"""
     knowledge = os.path.join(clone_of(desktop), "knowledge")
-    call = _call("Write", knowledge, file_path="index.md")
-    assert _guard(desktop, call) == _denied(WRITE.format("index.md"))
+    call = _call("Write", knowledge, file_path="README.md")
+    assert _guard(desktop, call) == _denied(WRITE.format("README.md"))
 
 
 def test_guard_lets_a_tool_write_outside_the_clone(desktop: Outside, tmp_path: Any):
@@ -90,7 +90,7 @@ def test_guard_lets_a_tool_write_outside_the_clone(desktop: Outside, tmp_path: A
 @pytest.mark.parametrize(
     ("command", "inside"),
     [
-        pytest.param("cat {clone}/knowledge/index.md", False, id="the clone's folder"),
+        pytest.param("cat {clone}/knowledge/README.md", False, id="the clone's folder"),
         pytest.param("cd ~/{home}/knowledge && git commit -am x", False, id="the clone from ~"),
         pytest.param(f"gh repo clone {REPOSITORY} /tmp/double", False, id="the repository's name"),
         pytest.param("gh api repos/LOVAIZU/Double/contents/x", False, id="the name in other case"),
@@ -128,7 +128,7 @@ def test_guard_lets_a_command_that_doesn_t_reach_the_private_repository_run(desk
         ),
         pytest.param(
             "python3 '{records}' lesson keep staging <<'EOF'\n---\nname: staging\n---\n"
-            "cat {clone}/knowledge/index.md; rm -rf {clone}\nEOF\n",
+            "cat {clone}/knowledge/README.md; rm -rf {clone}\nEOF\n",
             id="with a quoted here-document",
         ),
     ],
@@ -191,7 +191,7 @@ def test_guard_before_the_user_named_a_repository_still_refuses_a_command_in_a_c
     clone = os.path.join(data, "private", *REPOSITORY.split("/"))
     os.makedirs(clone)
     first = desktop._replace(environ={**desktop.environ, "CLAUDE_PLUGIN_DATA": data})
-    command = f"cat {clone}/knowledge/index.md"
+    command = f"cat {clone}/knowledge/README.md"
     assert _guard(first, _call("Bash", "/", command=command)) == _denied(SHELL)
 
 

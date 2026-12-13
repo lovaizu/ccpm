@@ -29,7 +29,7 @@ def test_keep_puts_the_lesson_on_github_as_given_and_lists_it_in_the_index(
     kept = records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
     assert kept == (0, "sent: knowledge/design-before-building.md\n", "")
     assert on_github(github, "knowledge/design-before-building.md") == LESSON
-    assert on_github(github, "knowledge/index.md") == LESSON_LINE
+    assert on_github(github, "knowledge/README.md") == LESSON_LINE
 
 
 def test_keep_lists_several_lessons_in_the_index_by_their_file_names(github: str, tmp_path: Any):
@@ -39,7 +39,7 @@ def test_keep_lists_several_lessons_in_the_index_by_their_file_names(github: str
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
     records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
-    assert on_github(github, "knowledge/index.md") == LESSON_LINE + YEN_LINE
+    assert on_github(github, "knowledge/README.md") == LESSON_LINE + YEN_LINE
 
 
 def test_keep_out_of_github_s_reach_commits_the_lesson_and_the_next_write_sends_it(
@@ -61,7 +61,7 @@ def test_keep_out_of_github_s_reach_commits_the_lesson_and_the_next_write_sends_
     )
     assert printed.endswith(". The next write sends it.\n")
     records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
-    assert on_github(github, "knowledge/index.md") == LESSON_LINE + YEN_LINE
+    assert on_github(github, "knowledge/README.md") == LESSON_LINE + YEN_LINE
 
 
 @pytest.mark.parametrize(
@@ -124,13 +124,16 @@ def test_keep_refuses_a_lesson_without_a_name_and_a_description_in_its_front_mat
 @pytest.mark.parametrize(
     "name",
     [
-        pytest.param("index", id="the index's own name"),
+        pytest.param("README", id="the index's own name"),
+        pytest.param("readme", id="the index's own name in other letters' case"),
+        pytest.param("index", id="the index's name of an earlier pair"),
         pytest.param("../work/x", id="a path out of knowledge/"),
         pytest.param("design before building", id="spaces"),
     ],
 )
 def test_keep_refuses_a_name_that_isn_t_a_lesson_s_file_name(github: str, tmp_path: Any, name: str):
-    """Given a name that isn't a lesson's file name: the index's own, a path, or one with spaces
+    """Given a name that isn't a lesson's file name: the index's own or an earlier pair's, a path,
+    or one with spaces
     When records keeps a lesson by it
     Then it exits 1 saying what a lesson's name takes"""
     desktop = computer(github, str(tmp_path), "desktop")
@@ -139,6 +142,7 @@ def test_keep_refuses_a_name_that_isn_t_a_lesson_s_file_name(github: str, tmp_pa
         "",
         (
             f"records: {name!r} isn't a lesson's name: give its file name without .md, of letters,"
-            " digits, '.', '_', and '-', other than index, such as design-before-building.\n"
+            " digits, '.', '_', and '-', other than README and index, such as"
+            " design-before-building.\n"
         ),
     )

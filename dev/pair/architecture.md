@@ -137,6 +137,11 @@ Strategies:
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
   Over: an index that each write adds a line to, as two such writes clash.
+- The index named README.md, and the private repository given a README.md that says what each
+  folder holds and why, written where it holds none. [P2.1]\
+  Intent: the user reads their records on GitHub, which opens a folder on its README.\
+  Over: index.md, as GitHub shows a folder's README alone; a README written over at each sync, as
+  the sync would write over one the user wrote.
 - Each piece a record of its own, named by its repository and branch, and moved among the ended
   once the piece ends. [P2.2, P4.1]\
   Intent: no two writers ever write the same file, a pick-up reads only the pieces under way, and
@@ -419,7 +424,8 @@ dev/pair/                             what only pair's developers use
 <pair's data folder>/                 what pair keeps on each computer, outlasting its updates
 
 <private repository>/                 the user's own, private, on GitHub
-├── knowledge/                        the lessons, with index.md
+├── README.md                         what the repository holds and why, where the user made none
+├── knowledge/                        the lessons, with their index as README.md
 ├── work/<owner>/<repository>/        each piece under way
 └── archive/<owner>/<repository>/     each piece ended
 ```
