@@ -35,7 +35,33 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "027",
+      "task": "Bring dev/pair/architecture.md to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in; with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "028",
+      "task": "Bring the records script, the sessions script where it names records' messages, plugins/pair/.claude-plugin/plugin.json, and their unit tests under dev/pair to it, by TDD: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in.",
+      "kind": "code",
+      "next": "fixer"
+    },
+    {
+      "id": "029",
+      "task": "Bring plugins/pair/skills/up/SKILL.md, plugins/pair/domain/orchestrator.md, and pair's other parts that name the setting to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in.",
+      "kind": "prompt",
+      "next": "fixer"
+    },
+    {
+      "id": "030",
+      "task": "Bring plugins/pair/README.md and plugins/pair/CHANGELOG.md to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in; the install and the first /pair:up as the user meets them.",
+      "kind": "readme",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #228.",
@@ -61,7 +87,7 @@
     "The CI agent's design is what the user agreed to in the four points above, so dev/pair/architecture.md takes it in before it's built, with no new agreement asked.",
     "The relay session's own CI watch and prompts, which served the user on 2026-12-12, are the CI agent's starting point: /tmp/claude-1000/-Users-kiyo-work-lovaizu-ccpm/34719d17-899f-4214-9e66-723042c2c72d/scratchpad/ciwatch/watch.sh and prompts.md there (an investigator that reads only the records and writes nothing, and a fixer that makes a pull request to main from a herdr worktree, each reporting in short Japanese).",
     "pair watches the context that each session it started uses, and where it runs large, restarts the session at a pause, while it waits at a turn's end, by /rn:dn, /clear, then /rn:up, so that it goes on from where it stood; it stops no other work and never restarts a session mid-turn (\"起動したCC、コンテキスト使用量が多い時はdn、clear、upしてね。これもpairの仕事だよ\"). The relay does it today every five minutes, from each session's status line, for a waiting session past 300k tokens.",
-    "Where /pair:up finds no private repository named, pair asks the user there and then, and writes the answer where Claude Code keeps plugins' settings, the pair entry's options.repository under pluginConfigs of ~/.claude/settings.json, the place that install --config and /plugin configure write, so that from the next start Claude Code gives it to pair and pair asks no more; the conversation that asked goes on with the answer at once. pair starts with no setting in its start command (\"なんでそんなにめんどくさいの、ヒアリングして\", \"答えを覚えて？どこかにかけるよね？\"). This replaces the stop that tells how to set it, with no new agreement asked, as the user's words decide it."
+    "pair asks the user for the private repository's name at its first /pair:up on a computer, as the natural first step and never as a stand-in for a setting: pair has no setting for it, no userConfig, no ${user_config.repository}, no word of /plugin configure, and never speaks of an unset name as a fault (\"なんでそんなにめんどくさいの、ヒアリングして\", \"渡す前提になってるでしょ、それをやめて、ヒアリングする前提にして\"). pair keeps the answer in its data folder on that computer, where the records script reads it at each start, so the next /pair:up there doesn't ask; the user changes it by telling pair. The answer's place is the orchestrator's choice, as the user left it open, and replaces the plugin setting chosen before, as Claude Code passes a plugin only the options it declares."
   ],
   "rn": "0.16.0"
 }
