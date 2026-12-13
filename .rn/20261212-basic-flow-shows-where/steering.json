@@ -25,8 +25,13 @@
       "task": "Make the test cases of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, on the skeleton, each named by what it shows.",
       "kind": "test-design",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "03-content"
+      "next": "fixer"
+    },
+    {
+      "id": "015",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the steering's decisions made while building its skeleton and test cases that it doesn't state yet: the line's look, the best practices each task of a stage gets, a new target's hearing opening its own flow and the flow it leaves, and a fixer's mend closing its task.",
+      "kind": "architecture",
+      "next": "fixer"
     },
     {
       "id": "011",
@@ -86,7 +91,8 @@
     "The line for the user joins the flow's stages in order with ' › ', puts the stage where the work stands in square brackets, and adds ' — ' and what waits on the user, with no brackets once the flow has ended; as its look is the user's to judge when they try the work, it may change on their word then.",
     "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says.",
     "A new target's hearing opens the new target's own flow with the hearing alone, as the work's first aim does, so that the line and what's due show the hearing waiting on the user's agreement, whether the flow before it ended or not.",
-    "Where a new target is agreed while the flow of the target before it hasn't ended, such as during the user's try in development and tests, that flow stays as it stood, no longer the one the work stands in, and its tasks go as the aim leaves them out, as each target takes a flow of its own and each deliverable made on the old target is made anew."
+    "Where a new target is agreed while the flow of the target before it hasn't ended, such as during the user's try in development and tests, that flow stays as it stood, no longer the one the work stands in, and its tasks go as the aim leaves them out, as each target takes a flow of its own and each deliverable made on the old target is made anew.",
+    "A fixer's mend closes its task in any stage, handed back to the user where they try or read the work, with no Round of evaluation and no refactoring after it, as the refactoring is a stage of its own that goes over the whole pull request."
   ],
   "rn": "0.16.0"
 }
