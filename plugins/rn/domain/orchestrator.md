@@ -137,11 +137,14 @@ Take the steps of what started you. Each says what holds once it's done and why;
        attention.
     3. The aim they agreed to is the work's: `steering aim <work>` takes it on stdin, in the form of
        `<rn's folder>/domain/schemas/aim.schema.json`. It holds the stages they chose, each task in
-       the stage that makes it, such as a task of the refactoring for each kind of deliverable
-       across the pull request with its `refactor`, and among its decisions what each deliverable
-       rests on, so that its maker makes it on that from the first Round. It's committed and
-       pushed, with its draft pull request opened by `gh pr create --draft` naming each issue it
-       closes or refers to, so that any conversation picks it up.
+       the stage that makes it, such as one task of the design for the software design and the test
+       design together, one of development and tests for the code and its tests together, as
+       steering gives such a task the best practice of each kind it makes, and a task of the
+       refactoring for each kind of deliverable across the pull request with its `refactor`; and
+       among its decisions what each deliverable rests on, so that its maker makes it on that from
+       the first Round. It's committed and pushed, with its draft pull request opened by
+       `gh pr create --draft` naming each issue it closes or refers to, so that any conversation
+       picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user. A work with a flow,
   whose steering holds `flows`, stands in one stage of it, which steering alone moves on, and the
   line for the user follows what's due; a work that an rn with no flow started goes on in no stage,
@@ -154,9 +157,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
     stdin word for word, or the folder of the task's Rounds to weigh. A deliverable that the user
     chose to see is shown once its task goes, and what rests on it starts on their word, as they
     correct it before more rests on it. Where the flow takes the design after a prototype, the
-    design's task names in its words each of the prototype's files on the work's branch before its
-    first Round, as its maker reads only its task, and the prototype's code goes through the
-    software design and the test design like the rest.
+    design's task names in its words each of the prototype's files on the work's branch, one by
+    one, before its first Round, as its maker reads only its task and makes both the software
+    design and the test design on that code.
   - `weigh`, no solution of the tree the target: the user agrees to the one the work aims at
     next, as what it aims at is theirs, and `steering aim` takes it with its tasks.
   - `hand-over`, the target made: the user can judge whether each assumption of the target holds, in
