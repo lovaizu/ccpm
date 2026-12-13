@@ -19,7 +19,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "016",
+      "task": "Refactor the code that this work changed for rn's basic flow, under plugins/rn/domain/scripts with its tests in dev/rn/tests, by the refactor-code best practice that #248 brought to main.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -66,7 +74,8 @@
     "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says.",
     "A new target's hearing opens the new target's own flow with the hearing alone, as the work's first aim does, so that the line and what's due show the hearing waiting on the user's agreement, whether the flow before it ended or not.",
     "Where a new target is agreed while the flow of the target before it hasn't ended, such as during the user's try in development and tests, that flow stays as it stood, no longer the one the work stands in, and its tasks go as the aim leaves them out, as each target takes a flow of its own and each deliverable made on the old target is made anew.",
-    "A fixer's mend closes its task in any stage, handed back to the user where they try or read the work, with no Round of evaluation and no refactoring after it, as the refactoring is a stage of its own that goes over the whole pull request."
+    "A fixer's mend closes its task in any stage, handed back to the user where they try or read the work, with no Round of evaluation and no refactoring after it, as the refactoring is a stage of its own that goes over the whole pull request.",
+    "The code this work changed is refactored again by the refactor-code best practice that #248 brought to main, merged into the branch at a1f101166, as the first refactoring ran on the branch's older copy and the user agreed to #248's refactoring purpose."
   ],
   "rn": "0.16.0"
 }
