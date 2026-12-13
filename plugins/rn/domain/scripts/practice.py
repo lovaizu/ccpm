@@ -54,6 +54,11 @@ def judged(practice: Practice) -> dict[str, Any]:
     return goal
 
 
+def judged_by(practices: dict[str, Practice]) -> dict[str, dict[str, Any]]:
+    """Each goal stays under its kind, as each best practice numbers its conditions from N1."""
+    return {kind: judged(practice) for kind, practice in practices.items()}
+
+
 def conditions(goal: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         condition

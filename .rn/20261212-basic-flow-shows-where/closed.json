@@ -1,0 +1,213 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change rn's design in dev/rn/architecture.md to the basic flow of six stages, where the work stands in it, and each stage's roles, as the decisions say, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend rn's design in dev/rn/architecture.md where the user found it short of the decisions before they read it on spot.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend the figures of rn's design in dev/rn/architecture.md and dev/rn/images so that each reads on its own and none contradicts another or the text.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Refactor rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend P3.5 of rn's design in dev/rn/architecture.md to the refactoring's purpose that the user agreed to.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make rn's design, dev/rn/architecture.md and its figures, which changes it to the basic flow of six stages, where the work stands in it, and each stage's roles, for the user to agree to on spot before any code is built on it.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make rn's best practices and prompts under plugins/rn name dev/rn/architecture.md's kind of document the architecture, not the design or the parts' design, leaving the software design and the test design their names, and make rn's rules say that rn, speaking Japanese, calls it アーキテクチャ文書 and never 設計書.",
+      "kind": "prompt",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the last two decisions: the words of the line for the user given with the flow at hearing (S3, P2.5), and the prototype's files named in the design task's words (S6, P10.4).",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Make the skeleton of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles: each module's opening and each interface, with bodies that fail.",
+      "kind": "software-design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Make the test cases of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, on the skeleton, each named by what it shows.",
+      "kind": "test-design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the steering's decisions made while building its skeleton and test cases that it doesn't state yet: the line's look, the best practices each task of a stage gets, a new target's hearing opening its own flow and the flow it leaves, and a fixer's mend closing its task.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make the tests of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, from their test cases.",
+      "kind": "test-implementation",
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator",
+      "closed": "canceled"
+    },
+    {
+      "id": "012",
+      "task": "Make the code of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, so that its tests pass, with its change to rn's CHANGELOG under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Refactor the code that this work changed for rn's basic flow, under plugins/rn/domain/scripts with its tests in dev/rn/tests, by the refactor-code best practice that #248 brought to main.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the flow's least form that the user decided: one flow for each work, no choice of seeing a stage's deliverable, the flow's words being the stages' names alone, and a record of an older rn brought into a flow by steering's alignment rather than a way of going on without one; the principles, decisions, and text that only served what goes are taken out.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend rn's code, prompts, schemas, and tests for the flow to its least form, as the mended architecture says: one flow for each work, no choice of seeing, the stages' names alone as the line's words, and an older record brought into a flow by steering's alignment; what only served what goes is taken out.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "orchestrator",
+      "entry": "02-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Bring rn's prompts in step with the flow: the inspection follows whatever stage comes before it in the flow, in plugins/rn/domain/inspector.md and the inspect step of plugins/rn/domain/orchestrator.md; and the lines that this work wrote in orchestrator.md and generator.md keep the 100-column wrap of the rest of their files.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Bring rn's README, plugins/rn/README.md, in step with the flow: the walkthrough's messages open with the line of stages and its hearing shows the user choosing the stages; the answer on how far the work has come tells of the line; the requirements' deliverables reach the user with no AI trial first; and after /rn:ty the refactoring comes before the inspection.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Bring steering's refactor in step with the flow: an aim that gives a refactoring task no refactor is refused with a message that says how to fix it; the steering schema says what the flow holds and what refactor means in it; and the architecture and roles.after say why a task that names a refactor still goes to its refactorer after a good trial, for the tasks that an older rn's records hold part way.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Keep in the comments and docstrings that this work added to plugins/rn/domain/scripts only the reason, intent, or policy that the names and code can't say, as #199 decided, with no change to what the code does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend rn's architecture, dev/rn/architecture.md, so that a work that an older rn wrote, read into the older rn's course with the stages' names in English as steering/older.py gives them, gets its stages' names anew in the language of the talk at its pickup: in S4, after steering reads the older records into this version's form and before the orchestrator tells the user where the work stands, the orchestrator gives the aim with the stages' names in the language of the talk, while the flow hasn't ended, and steering names the stage again with the line in them; and the strategy on reading an older rn's steering (P7.5) or the one on the stages' names (P2.5) says so with its intent. Problem the user found: picking up from a Japanese conversation a work that rn 0.16.0 started and stopped, every message opens with 'hearing › [development and tests] › inspection' in English, while this PR's CHANGELOG says 'in the language you talk in', the work's decision says 'The flow's words for the line are each stage's name in the language of the talk', and the PR promises that works running on 0.16.0 go on; the version step doesn't run, as rn stays 0.16.0, and the first role's end writes the English names into the steering. An aim whose flow gives the names alone, given while the flow hasn't ended, already renames the stages and leaves the flow as it stands, as plugins/rn/domain/schemas/aim.schema.json's flow says.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Mend rn's orchestrator, plugins/rn/domain/orchestrator.md, to the mended architecture's S4: on /rn:up where the branch holds a work of its own, once the steering is read and before the first message to the user, where the flow hasn't ended and the line that `steering due` prints doesn't name the stages in the language of the talk, such as a work that an older rn wrote, whose names steering gives in English, the orchestrator gives `steering aim` its whole plan as the steering holds it with the flow's names alone in the language of the talk, as the line reaches the user in it. Keep it to the least words in the step that already says the work goes on from where it stopped; touch no script, as an aim with the names alone already renames the stages while the flow hasn't ended.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

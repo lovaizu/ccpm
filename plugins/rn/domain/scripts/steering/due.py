@@ -2,17 +2,35 @@
 
 from __future__ import annotations
 
-from steering.record import Steering, aimed
+from typing import Any
 
-_AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected": "ended"}
+from steering import where
+from steering.record import Steering
+from steering.stages import standing
+
+# Only these two, as steering moves the work past a stage whose word is given or that waits on none.
+_WAITS = {"awaited": "hand-over", "handed": "waiting"}
 
 
 def due(steering: Steering) -> list[str]:
-    found = aimed(steering["ost"]["opportunities"])
-    if found is None:
-        return ["weigh"]
-    if steering["tasks"]:
-        each = steering["tasks"][0]
-        return [f"make\t{each['id']}\t{each['kind']}\t{each.get('next', 'generator')}"]
-    after = _AFTER[found.get("stage")]
-    return [f"{after}\t{found['solution']}" if after in ("hand-over", "trying") else after]
+    # Each line's form is also in domain/orchestrator.md, whose steps build to it.
+    return [_now(steering), where.line(steering["flow"])]
+
+
+def _now(steering: Steering) -> str:
+    stage = standing(steering["flow"])
+    if stage is None:
+        return "ended"
+    name = stage["stage"]
+    if name == "hearing":
+        return "hear"
+    for each in steering["tasks"]:
+        if each["stage"] == name:
+            return _made(each)
+    if name == "inspection":
+        return "inspect"
+    return f"{_WAITS[stage['word']]}\t{name}"
+
+
+def _made(task: dict[str, Any]) -> str:
+    return f"make\t{task['id']}\t{task['kind']}\t{task.get('next', 'generator')}"

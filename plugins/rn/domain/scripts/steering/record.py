@@ -1,4 +1,5 @@
-"""What each change makes of the work's steering."""
+"""What each change makes of the work's steering, down to how many evaluated Rounds a task has had
+against their limit."""
 
 from __future__ import annotations
 
@@ -7,12 +8,12 @@ from typing import Any
 
 from fault import Wrong
 
+from steering import roles, stages
+
 # A steering, and the orchestrator's aim, as `json.load` gives them, each in its schema's form.
 Steering = dict[str, Any]
-# Each stage of the target once no task is left, as the steering's schema names them.
-STAGE = ("trying", "enough", "inspected")
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
-# limit (the architecture's P3.3). What they leave is weighed by the orchestrator.
+# limit (the architecture's P4.3). What they leave is weighed by the orchestrator.
 LIMIT = 2
 _WAY = ("next", "evaluated", "entry")
 
@@ -20,17 +21,7 @@ _WAY = ("next", "evaluated", "entry")
 def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """An id is never given again, and a stage is written by `marked` alone."""
-    held_stages = _stages(steering["ost"]["opportunities"]) if steering else {}
-    reworded = _reworded(steering, aim, held_stages)
-    for words, stage in _stages(aim["ost"]["opportunities"]).items():
-        if stage != held_stages.get(words) and (words, stage) != reworded:
-            raise Wrong(
-                f"the aim changes the stage of the solution {words!r}; a stage is written by"
-                " `steering mark` alone, so give each solution's stage as the steering holds it,"
-                " and a target in new words the stage of the target it rewords, or none for a new"
-                " target"
-            )
+    """An id is never given again."""
     held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
     tasks, completed = [], []
@@ -49,7 +40,10 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    told = {"ost": copy.deepcopy(aim["ost"]), "tasks": tasks, "decisions": list(aim["decisions"])}
+    told: Steering = {"tasks": tasks, "decisions": list(aim["decisions"])}
+    if "ost" in aim:
+        told = {"ost": copy.deepcopy(aim["ost"]), **told}
+    told["flow"] = stages.heard(steering["flow"] if steering else None, aim.get("flow"))
     return told, [*completed, *canceled]
 
 
@@ -64,25 +58,6 @@ def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
     return None
 
 
-def _reworded(
-    steering: Steering | None, aim: dict[str, Any], held_stages: dict[str, str | None]
-) -> tuple[str, str | None] | None:
-    was = aimed(steering["ost"]["opportunities"]) if steering else None
-    now = aimed(aim["ost"]["opportunities"])
-    if was is None or now is None or now["solution"] in held_stages:
-        return None
-    return now["solution"], was.get("stage")
-
-
-def _stages(opportunities: list[dict[str, Any]]) -> dict[str, str | None]:
-    found: dict[str, str | None] = {}
-    for each in opportunities:
-        for solution in each.get("solutions", []):
-            found[solution["solution"]] = solution.get("stage")
-        found.update(_stages(each.get("children", [])))
-    return found
-
-
 def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[str, Any]:
     if "id" not in told:
         raise Wrong(
@@ -94,10 +69,17 @@ def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[st
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
     kept = {"id": told.get("id", new)}
-    kept.update({key: told[key] for key in ("task", "kind", "refactor") if key in told})
+    kept.update({key: told[key] for key in ("task", "kind", "refactor", "stage") if key in told})
+    if kept["stage"] == "refactoring" and "refactor" not in kept:
+        raise Wrong(
+            f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
+            " practice of its form: refactor-code for code, refactor-doc for a document"
+        )
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
+    if said is not None or had is None:
+        said = roles.first(told["stage"], said)
     if said is None:
         return kept
     for key in ("next", "entry"):
@@ -127,30 +109,12 @@ def moved(
 
 
 def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
-    if found["result"] == "point":
-        each["next"] = "orchestrator"
-        return False
-    if role == "generator":
-        each["next"] = "evaluator"
-        return False
     if role == "evaluator":
         each["evaluated"] = each.get("evaluated", 0) + 1
-        if found["more"]:
-            each["next"] = "orchestrator"
-            return False
-    if role == "refactorer" or "refactor" not in each:
+    goes_to = roles.after(each, role, found)
+    if goes_to is None:
         return True
-    each["next"] = "refactorer"
-    each.pop("entry", None)
+    if goes_to == "refactorer":
+        each.pop("entry")
+    each["next"] = goes_to
     return False
-
-
-def marked(steering: Steering, stage: str) -> Steering:
-    if stage not in STAGE:
-        raise Wrong(f"{stage!r} isn't a stage of the work; give one of {', '.join(STAGE)}")
-    held = copy.deepcopy(steering)
-    found = aimed(held["ost"]["opportunities"])
-    if found is None:
-        raise Wrong("the tree holds no target to mark; give the work's target by `steering aim`")
-    found["stage"] = stage
-    return held

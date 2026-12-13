@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 import rn_files
+from host import run
 from place import WorkPlace
 from repo_files import git, write_files
 from role.command import USAGE, main
+from steering import command as steering
 
 NAME = "20261126-invoice-from-statement"
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
@@ -279,6 +281,44 @@ def test_two_roles_that_end_at_once_each_move_their_own_task_on(made: WorkPlace)
     assert nexts(made) == ["evaluator", "evaluator"]
 
 
+def test_a_start_and_a_roles_end_at_once_each_land(made: WorkPlace) -> None:
+    """Given a steering whose command waits on its generator in 01-content, its result made, and
+    whose guide is not started.
+    When the orchestrator starts the guide's generator as the command's generator ends.
+    Then each gives 0, and the steering has the command's evaluator next and the guide's entry
+    01-content, as steering writes the work's record under a lock that each write takes."""
+    value = rn_files.steering()
+    value["tasks"][0]["entry"] = "01-content"
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "generator"), MADE)
+    together = threading.Barrier(2)
+    gave: dict[str, tuple[int, str]] = {}
+
+    def end() -> None:
+        together.wait()
+        code, _, err = ended("rn:generator", named(result(made, "generator")))
+        gave["end"] = (code, err)
+
+    def start() -> None:
+        together.wait()
+        argv = ["start", f".rn/{NAME}", rn_files.GUIDE_ID]
+        code, _, err = steering.main(argv, made.worktree, rn_files.RN, str, run)
+        gave["start"] = (code, err)
+
+    writes = [threading.Thread(target=each) for each in (end, start)]
+    for each in writes:
+        each.start()
+    for each in writes:
+        each.join()
+    assert gave == {"end": (0, ""), "start": (0, "")}
+    command, guide = rn_files.tasks()
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f)["tasks"] == [
+            {**command, "entry": "01-content", "next": "evaluator"},
+            {**guide, "entry": "01-content"},
+        ]
+
+
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
     made: WorkPlace,
 ) -> None:
@@ -331,7 +371,7 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
     rn_files.write_json(made.steering, rn_files.steering())
     rn_files.write_json(result(made, "generator"), MADE)
     done = WorkPlace(made.worktree, "20261125-print")
-    rn_files.write_json(done.steering, rn_files.steering(ids=(), stage="inspected"))
+    rn_files.write_json(done.steering, rn_files.steering(ids=(), at=None))
     earlier = WorkPlace(made.worktree, "20261124-receipts")
     old = {"ost": {"target": "O1"}, "state": {"steps": []}}
     rn_files.write_json(earlier.steering, old)
@@ -377,3 +417,35 @@ def test_arguments_of_another_form_give_the_usage() -> None:
     When role runs.
     Then it gives 2 with the usage."""
     assert main([], "{}", rn_files.RN) == (2, "", USAGE)
+
+
+def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) -> None:
+    """Given a steering standing in the design, which waits on no word of the user's, whose task
+    waits on its evaluator in 01-content, and a task of development and tests, and the
+    evaluator's result with nothing more to mend.
+    When the evaluator ends.
+    Then the steering holds the task of development and tests alone and stands there, and
+    closed.json holds the design's task, completed."""
+    stages = [
+        {"stage": "hearing", "word": "given"},
+        {"stage": "design"},
+        {"stage": "development-and-tests", "word": "awaited"},
+    ]
+    design = {**rn_files.DESIGN, "next": "evaluator", "entry": "01-content"}
+    command = {
+        "id": rn_files.GUIDE_ID,
+        **rn_files.TASKS[0],
+        "stage": "development-and-tests",
+        "next": "generator",
+    }
+    flow = rn_files.standing_at("design", stages=stages)
+    rn_files.write_json(made.steering, rn_files.flowing([design, command], flow))
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+    moved = rn_files.standing_at("development-and-tests", stages=stages)
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == rn_files.flowing([command], moved)
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]

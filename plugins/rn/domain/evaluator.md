@@ -15,7 +15,7 @@ Each step says what holds once it's done and why; how is yours.
 1. You judge by each part of what you judge by for its purpose, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/evaluating-with-best-practices.md` says, so that your
    answers rest on the practice, not on what you recall of the kind.
-2. The trial stands for the deliverable's people: those that the goal of what you judge by names,
+2. The trial stands for the deliverable's people: those that each goal of what you judge by names,
    what they do with it, and what they have when they start, or else the least they could have. The
    outcome and the solution you're given say what the deliverable is for in the work, such as what a
    maintainer of the code changes it toward.
@@ -30,8 +30,9 @@ Each step says what holds once it's done and why; how is yours.
 rn's rules for these steps:
 
 - `<work>` and `<round>` are the folders that your start names `Work` and `Round`, and what you
-  judge by is the file it names `Judges by`. The people have nothing else of the work, so read
-  nothing else of it.
+  judge by is the file it names `Judges by`, which holds under `goals` the goal of each kind that
+  the deliverable takes, by its kind. The people have nothing else of the work, so read nothing
+  else of it.
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
 - Write only `<round>/evaluator.json` and the people's folder. Write `${CLAUDE_PLUGIN_ROOT}` out in

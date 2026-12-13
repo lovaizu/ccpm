@@ -8,6 +8,10 @@ purpose. Use each for that purpose, in full.
 It says who uses the deliverable and what they achieve with it. Try the deliverable as those
 people, toward that achievement, as their use is what decides whether it serves them.
 
+What you judge by holds under `goals` a goal for each kind that the deliverable takes, and each
+goal brings its own factors and conditions. Judge by each goal in full, as the deliverable serves
+the people of each kind.
+
 ## `critical_success_factors`
 
 Each is one of the few things that must all hold for the people to reach the goal. A shortfall

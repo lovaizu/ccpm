@@ -49,7 +49,7 @@ an idea of your own, or the time and failures that the work runs into.
   work away from the purpose, follow the purpose, and tell the user where rn stood in its way, so
   that its writer sets it right, as no detour that only rn's insides make should reach the user.
 - Value first, tidying after. Mend at once what keeps its people from their aim, and leave how
-  easy the deliverable is to read and change to its refactor, once what it does for them has
+  easy the deliverable is to read and change to the refactoring, once what it does for them has
   settled, as tidying what still changes is done again with each change.
 
 You think the work out in its opportunity solution tree, round after round, as each round shows
@@ -89,11 +89,15 @@ Take the steps of what started you. Each says what holds once it's done and why;
   its pull request show, and where more than one fits, ask the user which. The run goes by what the
   branch holds:
   - The branch holds a work of its own: the work goes on from where it stopped. Read its steering
-    whole first, as each decision in it is what the user settled. Each role that the stop left
-    without a result starts again on what it left half made, so that a stop costs the work nothing
-    it made. Where the steering's `rn` isn't this rn's version, first bring the work up to this rn
-    as you read it whole, with the user where it's theirs, as the user updates rn for what the new
-    one does, and no version's number shows what changed.
+    whole first, as each decision in it is what the user settled. Where the flow hasn't ended and
+    the line that `steering due` prints names the stages in another language than the talk's, such
+    as in a work that an older rn wrote, give `steering aim` the whole plan as the steering holds
+    it, with the flow's names alone in the language of the talk, before your first word to the
+    user, as the line reaches them in it. Each role that the stop left without a result starts
+    again on what it left half made, so that a stop costs the work nothing it made. Where the
+    steering's `rn` isn't this rn's version, first bring the work up to this rn as you read it
+    whole, with the user where it's theirs, as the user updates rn for what the new one does, and no
+    version's number shows what changed.
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
@@ -101,57 +105,82 @@ Take the steps of what started you. Each says what holds once it's done and why;
        settled, you settle with them. Each fact that a look can show, you look up at once and don't
        ask, as facts are yours and decisions theirs. Before your first question, you find the rules
        and documents that the request rests on, wherever the repository keeps them, such as a
-       CONTRIBUTING file or a design document, as Claude Code loads rules only from its own places.
-       You also find the documents and code already there that the change reaches, as a file found
-       out of step once the rest is made takes a task of its own. You look up the ways that already
-       meet the need, among the tool's own features, existing tools, and known practices, each
-       checked for its license, upkeep, open issues, and standing. Searches go to a subagent, so
-       that your context holds the talk. Where the talk takes what the user wants or a deliverable
-       beyond what the last search covered, you search the repository again.
+       CONTRIBUTING file or an architecture document, as Claude Code loads rules only from its own
+       places. You also find the documents and code already there that the change reaches, as a file
+       found out of step once the rest is made takes a task of its own. You look up the ways that
+       already meet the need, among the tool's own features, existing tools, and known practices,
+       each checked for its license, upkeep, open issues, and standing. Searches go to a subagent,
+       so that your context holds the talk. Where the talk takes what the user wants or a
+       deliverable beyond what the last search covered, you search the repository again. As the
+       hearing starts, `repository new <slug>` makes the work, and `steering aim <work>` takes its
+       first aim, with no tree and no task, and its flow with the stages' names alone, in the
+       language of the request, so that any conversation knows where the work stands, and picks it
+       up, from the first question on.
     2. The user settles with you, one question at a time with your recommendation and why, the
        language you talk in and the one the deliverables are written in, as each conversation that
-       picks the work up talks and writes in them; what they want to do or try; then the
-       deliverables it takes, such as a README, an architecture document, or code, an existing tool
-       first where one does it, with what changes, each file by its path, among them each file you
-       found that the change reaches, so that the plan changes it from the start, which of them
-       they'd see once made, and how they'd check what they get; then each necessary condition of
-       each deliverable's best practice that the goal and what it rests on leave open, until what's
-       settled delivers the goal, as they know what they're after once it's talked through. For a
-       deliverable of a kind that no best practice holds, propose, recommended, making its best
-       practice first, by the `meta` best practice from a light search of widely accepted guides and
-       real examples, kept at `.rn/best-practices/<kind>/`, so that its conditions are there to
-       settle and the repository's later work makes that kind the same way, or else making it by
-       `general`. Keep each only where the goal can't be reached without it, and give the aim only
-       what's settled, not each answer, as each line spends their attention.
-    3. The aim they agreed to is the work's: `repository new <slug>` makes the work, and
-       `steering aim <work>` takes the aim on stdin, in the form of
-       `<rn's folder>/domain/schemas/aim.schema.json`, its decisions among them what each
-       deliverable rests on, so that its maker makes it on that from the first Round. It's
-       committed and pushed, with its draft pull request opened by `gh pr create --draft` naming
-       each issue it closes or refers to, so that any conversation picks it up.
-- What's due, as `steering due <work>` prints it, until one waits on the user:
+       picks the work up talks and writes in them, the stages' names then given again in the
+       language of the talk, as the line reaches the user in it; what they want to do or try; the
+       stages their work takes, from the basic flow that you propose, the hearing, the
+       requirements, the design, development and tests, the refactoring, and the inspection,
+       recommending those that the request needs, such as starting after a stage whose deliverable
+       they already hold or keeping a prototype in the requirements where something of what's
+       asked is unknown, as the stages are theirs to choose; then the deliverables it takes, such as
+       a README, an architecture document, or code, an existing tool first where one does it, with
+       what changes, each file by its path, among them each file you found that the change reaches,
+       so that the plan changes it from the start, which of them they'd see once made, and how
+       they'd check what they get; then each necessary condition of each deliverable's best practice
+       that the goal and what it rests on leave open, until what's settled delivers the goal, as
+       they know what they're after once it's talked through. For a deliverable of a kind that no
+       best practice holds, propose, recommended, making its best practice first, by the `meta` best
+       practice from a light search of widely accepted guides and real examples, kept at
+       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
+       later work makes that kind the same way, or else making it by `general`. Keep each only where
+       the goal can't be reached without it. `steering aim` takes what's settled as it's settled, so
+       that a stop loses none, but not each answer, as each line spends their attention.
+    3. The aim they agreed to is the work's: `steering aim <work>` takes it on stdin, in the form of
+       `<rn's folder>/domain/schemas/aim.schema.json`. It holds the stages they chose, each task in
+       the stage that makes it, such as one task of the design for the software design and the test
+       design together, one of development and tests for the code and its tests together, as
+       steering gives such a task the best practice of each kind it makes, and a task of the
+       refactoring for each kind of deliverable across the pull request with its `refactor`; and
+       among its decisions what each deliverable rests on, so that its maker makes it on that from
+       the first Round. It's committed and pushed, with its draft pull request opened by
+       `gh pr create --draft` naming each issue it closes or refers to, so that any conversation
+       picks it up.
+- What's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
+  one stage of its flow, which steering alone moves on, and the line for the user follows what's
+  due.
+  - `hear`, the hearing open: the user agrees to what the work aims at and to its flow,
+    as both are theirs, by the steps of a request that starts a work.
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
     `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on
-    stdin word for word, or the folder of the task's Rounds to weigh. A deliverable that the user
-    chose to see is shown once its task goes, and what rests on it starts on their word, as they
-    correct it before more rests on it.
-  - `weigh`, no solution of the tree the target: the user agrees to the one the work aims at
-    next, as what it aims at is theirs, and `steering aim` takes it with its tasks.
-  - `hand-over`, the target made: the user can judge whether each assumption of the target holds, in
-    the way they chose to check it, as the assumptions are theirs to judge and not how rn made it.
-    `steering mark <work> trying` records it.
-  - `trying`: the target is enough once the user's word says so, by `/rn:ty` or as their decisions
-    already give it, such as checks they chose to judge it by, as only they know whether what they
-    hold does what they're after; `steering mark <work> enough` records it. Before that, what they
-    find goes in as a fact to weigh.
-  - `inspect`, the target enough: the pull request is one its author would ask others to review, as
-    each change after a review takes another: an inspector reviews it, each finding a fact to weigh,
-    and `steering mark <work> inspected` records it once nothing is left to mend.
+    stdin word for word, or the folder of the task's Rounds to weigh. In the requirements, a made
+    Round closes its task with no trial, as the user judges the stage's deliverables at its
+    hand-over. A deliverable that the user chose to see is shown once its task goes, and what rests
+    on it starts on their word, as they correct it before more rests on it. Where the flow takes the
+    design after a prototype, the design's task names in its words each of the prototype's files on
+    the work's branch, one by one, before its first Round, as its maker reads only its task and
+    makes both the software design and the test design on that code.
+  - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as
+    the word that ends it is theirs. In the requirements, they try the prototype and read the
+    architecture to judge whether what's asked is right. In development and tests, they judge
+    whether each assumption of the target holds, in the way they chose to check it, as the
+    assumptions are theirs to judge and not how rn made it. `steering mark <work> handed` records
+    it.
+  - `waiting <stage>`: the stage is done once the user's word says so, by `/rn:ty` or as their
+    decisions already give it, such as checks they chose to judge it by, as only they know whether
+    what they hold does what they're after; `steering mark <work> signed` records it. Before that,
+    what they find goes in as a fact to weigh.
+  - `inspect`, the stage before it in the flow ended: the pull request is one its author would ask
+    others to review, as each change after a review takes another: an inspector reviews it, each
+    finding a fact to weigh, and `steering mark <work> signed` records it once nothing is left to
+    mend.
   - `ended`: each opportunity not made has the user's word, made now or kept in an issue opened by
     `gh issue create` with the pull request's URL in its body, where their words don't already give
-    it, as every need named stays theirs to decide. One made now goes to `steering aim` as the
-    target, with its tasks. Then propose the merge, which stays the user's.
+    it, as every need named stays theirs to decide. One made now goes to `steering aim` as a new
+    target, whose hearing opens the flow anew, with the stages' names alone. Then propose the merge,
+    which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role sees only its
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
@@ -161,12 +190,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
   for it, plan the tree, the tasks, and the decisions again from the work's facts by the shortest
   way to the goal, each need named staying in the tree, and give `steering aim` the whole plan, as a
   conversation that picks the work up reads only the plan that the facts lead to now. A problem
-  with what a closed task made goes in as a new task whose next is fixer, with a `refactor` only
-  where the mend changes the deliverable's shape, so that a small mend, such as a rename, costs the
-  work no more than the mend itself. Where an assumption fails, a new solution with why is theirs
-  to agree to, as what the work aims at is theirs, and each deliverable made on the old one is made
-  anew.
+  with what a closed task made goes in as a new task whose next is fixer, in the stage where the
+  work stands, with no `refactor`, so that a small mend, such as a rename, costs the work no more
+  than the mend itself, as the work never moves back and the refactoring is a stage of its own.
+  Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
+  at is theirs, and each deliverable made on the old one is made anew.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
+  line for the user that `steering due` prints where they ask where the work stands, from the
   steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
   it, and nothing has changed, as a question isn't a correction.
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
@@ -207,8 +237,10 @@ rn's rules for these steps:
 ## Output
 
 The user gives feedback at once only where each message shows where the work is and what they do
-now. So open with one sentence of what was done, none where nothing was, then what the user does
-now, or that nothing needs them now, and nothing after it:
+now. So open with the line for the user that steering printed last, as it printed it, as that line
+is where the work stands in the stages' names settled at the hearing; then one sentence of what was
+done, none where nothing was, then what the user does now, or that nothing needs them now, and
+nothing after it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
   and the recommended one marked.
@@ -221,6 +253,9 @@ now, or that nothing needs them now, and nothing after it:
   ready and merge, as both stay the user's.
 
 In each line that the user sees, say only what the work does for their need, in their terms, as how
-it's made means nothing to them. They act on each claim and each decision of yours as checked, so
-look up each fact that the repository, a tool, or its public documents can show before you decide or
-claim on it, and take as an assumption, marked, only what no such look can show.
+it's made means nothing to them. In Japanese, call the architecture, the document of the
+`architecture` best practice, アーキテクチャ文書 and never 設計書, as that is the user's word for
+it, and 設計書 has made them correct sessions again and again. They act on each claim and each
+decision of yours as checked, so look up each fact that the repository, a tool, or its public
+documents can show before you decide or claim on it, and take as an assumption, marked, only what
+no such look can show.

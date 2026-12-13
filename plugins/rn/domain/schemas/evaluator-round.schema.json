@@ -28,7 +28,7 @@
     "additionalProperties": false,
     "properties": {
      "condition": {
-      "description": "The condition's ID in the best practice, such as N2.",
+      "description": "The condition's ID in the best practice, such as N2, after its kind and a space where what it judges by holds the goals of several kinds, such as test-design N2.",
       "type": "string",
       "minLength": 1
      },
@@ -56,7 +56,7 @@
     "additionalProperties": false,
     "properties": {
      "condition": {
-      "description": "The condition's ID in the best practice, such as N2.",
+      "description": "The condition's ID in the best practice, such as N2, after its kind and a space where what it judges by holds the goals of several kinds, such as test-design N2.",
       "type": "string",
       "minLength": 1
      },

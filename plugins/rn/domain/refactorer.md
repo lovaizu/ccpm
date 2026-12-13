@@ -28,8 +28,9 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
-- `<round>`, `<refactor best practice>`, and `<kind's best practice>` are the folders that your
-  start names `Round`, `Refactor best practice`, and `Kind's best practice`. The steering takes the
+- `<round>` and `<refactor best practice>` are the folders that your start names `Round` and
+  `Refactor best practice`, and `<kind's best practice>` each folder that it names `Kind's best
+  practice`, one for each best practice that made the deliverable's kind. The steering takes the
   form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the Rounds unread, as
   the deliverable as it stands is what you refactor.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,

@@ -11,7 +11,7 @@ import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import rounds
+from steering import kinds, rounds
 from steering.record import Steering, aimed
 
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
@@ -21,8 +21,8 @@ def started(
     work: WorkPlace, steering: Steering, task: str, words: str, plugin_root: str
 ) -> tuple[Steering, str]:
     """An evaluator gets only what it judges by, with the outcome and the target, as it meets only
-    what the people would. A refactorer gets its kind's best practice beside its refactoring's, as
-    a refactoring keeps the form that its kind's template gives."""
+    what the people would. A refactorer gets each best practice of its kind beside its
+    refactoring's, as a refactoring keeps the form that each of its kind's templates gives."""
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
     role = each.get("next", "generator")
@@ -37,11 +37,12 @@ def started(
         return steering, _given(
             role, [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         )
-    practices = [("Best practice", _practice(work, plugin_root, each["kind"]))]
+    paths = [_practice(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
+    practices = [("Best practice", path) for path in paths]
     if role == "refactorer":
         practices = [
             ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
-            ("Kind's best practice", practices[0][1]),
+            *[("Kind's best practice", path) for path in paths],
         ]
     if role == "fixer" and not words.strip():
         raise Wrong("the problem's words are empty; give them on stdin as they were said")
@@ -93,7 +94,9 @@ def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
 def _judges_by(
     work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], folder: str
 ) -> str:
-    held = practice.judged(practice.read(_practice(work, plugin_root, each["kind"])))
+    made_by = kinds.given(steering["flow"], each)
+    read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
+    held: dict[str, Any] = {"goals": practice.judged_by(read)}
     solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}
     held.update(
         outcome=steering["ost"]["outcome"],

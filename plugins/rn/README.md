@@ -12,7 +12,7 @@ at a time, for each need you choose to make now.
 ## Non-goals
 
 - rn doesn't put the deliverable in front of real people: you try it as they would, and its AI
-  evaluators read it before you do.
+  evaluators try what it builds before you do.
 - rn doesn't make all of your request at once: it makes the least that runs for the need you pick.
 - rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.
 - rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to
@@ -62,9 +62,12 @@ You type:
 A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn reads your repository, then settles the languages first:
+rn reads your repository, then settles the languages first. From here on, each of its messages
+opens with the stages of your work, the one it stands in now in square brackets:
 
 ```text
+[Hearing]
+
 I'll talk with you in English, as you wrote, and write the work in English, as your repository is.
 
 1. Both in English (recommended)
@@ -76,6 +79,8 @@ I'll talk with you in English, as you wrote, and write the work in English, as y
 You type `1`. rn asks what you've already settled:
 
 ```text
+[Hearing]
+
 What have you already settled of it, such as who uses it, what it reads, or how it's made?
 ```
 
@@ -89,6 +94,8 @@ rn settles the rest with you one question at a time, each recommending an answer
 for it. It looks up each fact itself, such as the items that the law requires of an invoice:
 
 ```text
+[Hearing]
+
 What should the first thing you try do?
 
 1. Print one invoice from one statement file (recommended)
@@ -98,11 +105,30 @@ What should the first thing you try do?
    It takes longer before you hold anything that runs
 ```
 
+You type `1`. rn asks which stages the work goes through, from its basic flow: hearing,
+requirements, design, development and tests, refactoring, and inspection:
+
+```text
+[Hearing]
+
+Which stages after this hearing does the work go through?
+
+1. Design, development and tests, refactoring, and inspection (recommended)
+   Nothing of what's asked is unknown, as the statement's CSV and the law's items are known, so
+   no prototype needs trying before the design
+2. Requirements with a prototype first, then the same
+   You try a rough command and read its architecture before the design, where what's asked is
+   still open
+```
+
 You type `1`. rn asks of the parts it takes:
 
 ```text
-It takes three parts, as this is new: the invoice's template, the invoice command, and the guide
-to its use. Which of them do you want to see once made?
+[Hearing]
+
+It takes five parts, as this is new: the command's software design and test design, the invoice's
+template, the invoice command, and the guide to its use. Which of them do you want to see once
+made?
 
 1. The template (recommended)
    The invoice's look is your accounting team's call, so seeing it before the command saves
@@ -110,10 +136,13 @@ to its use. Which of them do you want to see once made?
 2. None, until the whole is ready to try
 ```
 
-You type `1`. rn keeps each answer as a decision of the work, opens its draft pull request, and
-makes the invoice's template first. It shows the template to you before anything rests on it:
+You type `1`. rn keeps each answer as a decision of the work, opens its draft pull request, lays
+out the command's software design and test design, and then makes the invoice's template before
+the command. It shows the template to you before anything rests on it:
 
 ```text
+Hearing › Design › [Development and tests] › Refactoring › Inspection
+
 The invoice's template is made.
 
 Check its look on a sample invoice:
@@ -127,6 +156,8 @@ You type `/rn:ty`. Each time a task is done, rn tells you what's left, and each 
 with why, so you can say at once what's off:
 
 ```text
+Hearing › Design › [Development and tests] › Refactoring › Inspection
+
 The invoice command is made.
 
 Left:
@@ -141,6 +172,8 @@ Nothing needs you now.
 Once AI evaluators have tried it as your accounting team would, rn hands it to you:
 
 ```text
+Hearing › Design › [Development and tests] › Refactoring › Inspection
+
 It's ready to try.
 
 What it does: prints one invoice from one statement file
@@ -154,10 +187,12 @@ Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
 You run it, and the printer gives one invoice with the customer, the lines, and the total. You
-type `/rn:ty`. rn checks the pull request whole, then asks what happens to the needs not made
-yet:
+type `/rn:ty`. rn refactors the pull request whole, so that people read it easily, then reviews
+it, and asks what happens to the needs not made yet:
 
 ```text
+Hearing › Design › Development and tests › Refactoring › Inspection
+
 The pull request passed its review, and one invoice prints from one statement file.
 
 What happens to the rest: every item the law requires, the issuer's details kept, and a start with
@@ -168,10 +203,13 @@ the guide alone?
 2. Keep all three in issues
 ```
 
-You type `1`. rn grows the command to hold the law's items the same way, one addition, and hands it
-to you to try. You type `/rn:ty` again. rn shows:
+You type `1`. rn asks again which stages the law's items go through, grows the command to hold
+them the same way, one addition, and hands it to you to try. You type `/rn:ty` again, and once its
+refactoring and inspection are over, rn shows:
 
 ```text
+Hearing › Design › Development and tests › Refactoring › Inspection
+
 The issuer's details and the start with the guide alone are kept in issues:
 https://github.com/lovaizu/playground/issues/39, https://github.com/lovaizu/playground/issues/40
 
@@ -219,8 +257,15 @@ recommending yours and your repository's, and keeps both for every conversation 
 
 ### "Does it show how far it has come?"
 
-Yes. Each time a task is done, rn tells you what's left before you can try it, and each change to
-the plan with why. It shows no count, as the tasks change while rn finds what the work takes.
+Yes. Each of rn's messages opens with the stages you chose for your work, the one it stands in now
+in square brackets, and says what waits on you:
+
+```text
+Hearing › Design › [Development and tests] › Refactoring › Inspection
+```
+
+Each time a task is done, rn also tells you what's left before you can try it, and each change to
+the plan with why. It shows no count of tasks, as they change while rn finds what the work takes.
 
 ### "Its output misses what this kind of work needs."
 
@@ -229,9 +274,14 @@ each of its necessary conditions, while what it makes stays the least.
 
 ### "It looks done, but the people it's for can't use it."
 
-Before you see it, AI evaluators try each deliverable with only what its people have, never what
-rn meant. Where they still find something, rn mends it or leaves it on its own, and asks you only
-where the mend would change something you decided. Then you try it yourself.
+Before you see what development and tests build, AI evaluators try each deliverable with only what
+its people have, never what rn meant. rn decides on its own whether to mend what they still find,
+and asks you only where the mend would change something you decided. Then you try it yourself.
+Once you say it's enough, rn refactors the pull request whole, so that people read it easily, then
+reviews it as its author would before asking others to.
+
+In the requirements, no AI evaluator tries the prototype or reads the architecture before you do,
+as only you know whether they lay out what you ask for.
 
 ### "Does it drop part of the request?"
 

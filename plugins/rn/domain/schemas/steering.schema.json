@@ -1,17 +1,17 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, and the decisions that its talk settled, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, the decisions that its talk settled, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
-  "ost",
   "tasks",
-  "decisions"
+  "decisions",
+  "flow"
  ],
  "additionalProperties": false,
  "properties": {
   "ost": {
-   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many.",
+   "description": "The work's opportunity solution tree, after Teresa Torres, as the user agreed to it: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's first hearing is open, before the user agrees to a target.",
    "type": "object",
    "required": [
     "outcome",
@@ -48,6 +48,10 @@
     "type": "string",
     "minLength": 1
    }
+  },
+  "flow": {
+   "description": "The work's one flow: the hearing, then the stages that it chose, in the basic flow's order. It holds the hearing alone from the hearing's start until the user agrees to the target and the stages it takes, and once it has ended, a new target's hearing opens it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
+   "$ref": "#/definitions/flow"
   },
   "rn": {
    "description": "The version of rn whose form the work's records hold, as its plugin.json names it, so that an rn of another version knows to bring them into its own. Absent in a work that an rn before 0.13.0 wrote.",
@@ -101,14 +105,6 @@
      "description": "true on the one solution that the work aims at, absent on each other.",
      "const": true
     },
-    "stage": {
-     "description": "Where the target stands once no task is left: trying, in the user's hands, waiting on their word; enough, once they say it is; inspected, once the inspector passed the pull request whole. Absent before its hand-over, so a new target is handed over anew. Written by `steering mark` alone: an aim gives each as the steering holds it, and a target in new words the stage that the steering holds on the target it rewords, and one that changes a stage otherwise is refused.",
-     "enum": [
-      "trying",
-      "enough",
-      "inspected"
-     ]
-    },
     "assumptions": {
      "description": "What must hold for the solution to meet its opportunity, each one that its people test once it's in their hands.",
      "type": "array",
@@ -125,7 +121,8 @@
    "required": [
     "id",
     "task",
-    "kind"
+    "kind",
+    "stage"
    ],
    "additionalProperties": false,
    "properties": {
@@ -144,8 +141,12 @@
      "type": "string",
      "minLength": 1
     },
+    "stage": {
+     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it.",
+     "$ref": "#/definitions/stage/properties/stage"
+    },
     "refactor": {
-     "description": "The refactor best practice that what the task makes is refactored by once it's made, as the orchestrator chose it from its form: refactor-code for code, refactor-doc for a document; absent, it isn't refactored.",
+     "description": "The refactor best practice that the task refactors by, as the orchestrator chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
@@ -171,6 +172,100 @@
      "pattern": "^[0-9]{2,}-(content|refactor|fix)$"
     }
    }
+  },
+  "flow": {
+   "type": "object",
+   "required": [
+    "stages",
+    "names"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "stages": {
+     "description": "The hearing, then the stages that the user chose at it, in the basic flow's order.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/definitions/stage"
+     }
+    },
+    "at": {
+     "description": "The stage where the work stands, which steering alone moves on; absent once the flow has ended.",
+     "$ref": "#/definitions/stage/properties/stage"
+    },
+    "names": {
+     "description": "Each stage's name, in the language of the talk, as the last aim that gave the flow gave them, which steering builds the line for the user from.",
+     "$ref": "#/definitions/names"
+    }
+   }
+  },
+  "stage": {
+   "type": "object",
+   "required": [
+    "stage"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "stage": {
+     "description": "One of the basic flow's six stages, in its order: the hearing; the requirements, the architecture and any prototype; the design, the software design and the test design; development and tests; the refactoring; and the inspection.",
+     "enum": [
+      "hearing",
+      "requirements",
+      "design",
+      "development-and-tests",
+      "refactoring",
+      "inspection"
+     ]
+    },
+    "word": {
+     "description": "Where the word that ends the stage stands: awaited, until the stage's deliverables reach the user or the word comes; handed, once they're in the user's hands, the work still in the stage; given, once it came: the user's agreement at the hearing, their word on what they tried or read, or the inspection's pass. Absent on the design and the refactoring, which wait on no word of the user's. Written by `steering mark` alone, but the hearing's, which the aim that gives the chosen flow gives, as the orchestrator gives it only with the user's agreement.",
+     "enum": [
+      "awaited",
+      "handed",
+      "given"
+     ]
+    },
+    "prototype": {
+     "description": "On the requirements, true where the user keeps a prototype in them, which the work keeps and grows, so that the design takes its code in; absent where the requirements make the architecture alone.",
+     "const": true
+    }
+   }
+  },
+  "names": {
+   "type": "object",
+   "required": [
+    "hearing",
+    "requirements",
+    "design",
+    "development-and-tests",
+    "refactoring",
+    "inspection"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "hearing": {
+     "$ref": "#/definitions/said"
+    },
+    "requirements": {
+     "$ref": "#/definitions/said"
+    },
+    "design": {
+     "$ref": "#/definitions/said"
+    },
+    "development-and-tests": {
+     "$ref": "#/definitions/said"
+    },
+    "refactoring": {
+     "$ref": "#/definitions/said"
+    },
+    "inspection": {
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
+  "said": {
+   "type": "string",
+   "minLength": 1
   }
  }
 }

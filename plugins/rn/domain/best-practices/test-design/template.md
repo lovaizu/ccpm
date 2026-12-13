@@ -17,7 +17,7 @@
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<integration-cases>`: one test for each path, rule, decision, and handoff, named by what it
->   shows, with the element of the parts' design it supports, such as `S3` or the rule's name, and
+>   shows, with the element of the architecture it supports, such as `S3` or the rule's name, and
 >   its Given, When, and Then stated in the test, or `None.` where the agreed testing names no
 >   integration testing.
 
@@ -59,7 +59,7 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<gaps>`: a list, one gap a line, each naming the element of the parts' design it bears on and
+> - `<gaps>`: a list, one gap a line, each naming the element of the architecture it bears on and
 >   what the cases can't show because of it, such as `S5: no part holds the order of the runs, so no
->   case can show it`. It goes to whoever decided the design, and holds only the gaps that the
->   design doesn't yet mend.
+>   case can show it`. It goes to whoever decided the architecture, and holds only the gaps that
+>   the architecture doesn't yet mend.
