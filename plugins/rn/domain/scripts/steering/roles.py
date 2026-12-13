@@ -36,8 +36,9 @@ def first(stage: str, told: str | None) -> str:
 
 
 def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
-    """A task that names a refactoring goes to its refactorer once its trial finds it good, as
-    what it made is refactored once it settles."""
+    """A task that names a refactor goes to its refactorer once its trial finds it good, as an
+    older rn refactored each task's deliverables once they settled, and its records hold such tasks
+    part way; in a flow, only the refactoring's tasks name one."""
     if result["result"] == "point":
         return "orchestrator"
     if role == "generator" and task["stage"] in _TRIED:

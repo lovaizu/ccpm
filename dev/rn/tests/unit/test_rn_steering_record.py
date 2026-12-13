@@ -123,6 +123,21 @@ def test_a_new_task_that_is_completed_is_refused() -> None:
     )
 
 
+def test_a_task_of_the_refactoring_that_names_no_refactor_is_refused() -> None:
+    """Given the work with no steering and no closed task.
+    When the aim agreed at the hearing, its refactoring's task naming no refactor, is taken in.
+    Then Wrong is raised, naming the task and the refactor best practice to give it for its
+    form."""
+    aim = rn_files.agreed()
+    del aim["tasks"][1]["refactor"]
+    with pytest.raises(Wrong) as refused:
+        taken_in(None, aim, [])
+    assert str(refused.value) == (
+        "task 002 of the refactoring names no refactor; give it the refactor best practice of its"
+        " form: refactor-code for code, refactor-doc for a document"
+    )
+
+
 def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> None:
     """Given a steering holding the guide, and the command closed as completed.
     When an aim that keeps the guide and adds a task with no id whose next is fixer is taken in.

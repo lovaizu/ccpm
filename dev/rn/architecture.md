@@ -215,6 +215,11 @@ Strategies:
   Over: going on with no flow, as each part of rn would then keep a second way of leading the work
   that no flow holds. Over: the basic flow whole, as the user would then go through stages that no
   hearing of theirs chose.
+- steering takes a task that names a refactor to its refactorer once its trial finds it good, in
+  any stage, while in a flow only the refactoring's tasks name one. [P7.5]\
+  Intent: a task that an older rn's record holds part way goes on along that rn's course, which
+  refactored each task's deliverables once they settled.\
+  Over: taking the path out, as such a task would then close with what it made never refactored.
 - Each record is JSON in the form of its schema, checked by a script on each read. [P7.4]\
   Intent: a record out of its form stops the step that reads it, before anything builds on it.\
   Over: a Markdown record, as no script can check its form.

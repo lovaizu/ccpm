@@ -70,6 +70,11 @@ def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[st
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
     kept = {"id": told.get("id", new)}
     kept.update({key: told[key] for key in ("task", "kind", "refactor", "stage") if key in told})
+    if kept["stage"] == "refactoring" and "refactor" not in kept:
+        raise Wrong(
+            f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
+            " practice of its form: refactor-code for code, refactor-doc for a document"
+        )
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")

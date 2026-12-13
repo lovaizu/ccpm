@@ -129,7 +129,7 @@ def test_a_refactoring_or_a_mend_closes_its_task_once_made(stage: str, role: str
 def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer() -> None:
     """Given a task of development and tests that names refactor-code, at its evaluator.
     When the evaluator ends, finding nothing more.
-    Then the task goes on to its refactorer, as its own field says it's refactored once made."""
+    Then the task goes on to its refactorer, as an older rn's records hold such tasks part way."""
     task = {**task_in("development-and-tests"), "refactor": "refactor-code"}
     assert after(task, "evaluator", GOOD) == "refactorer"
 

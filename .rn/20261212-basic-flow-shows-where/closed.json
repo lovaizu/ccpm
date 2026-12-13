@@ -176,6 +176,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Bring steering's refactor in step with the flow: an aim that gives a refactoring task no refactor is refused with a message that says how to fix it; the steering schema says what the flow holds and what refactor means in it; and the architecture and roles.after say why a task that names a refactor still goes to its refactorer after a good trial, for the tasks that an older rn's records hold part way.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

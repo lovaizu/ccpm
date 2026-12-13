@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, and the decisions that its talk settled, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, the decisions that its talk settled, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "tasks",
@@ -146,7 +146,7 @@
      "$ref": "#/definitions/stage/properties/stage"
     },
     "refactor": {
-     "description": "The refactor best practice that what the task makes is refactored by once it's made, as the orchestrator chose it from its form: refactor-code for code, refactor-doc for a document; absent, it isn't refactored.",
+     "description": "The refactor best practice that the task refactors by, as the orchestrator chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
