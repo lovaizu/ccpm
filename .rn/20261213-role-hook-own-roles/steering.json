@@ -1,0 +1,35 @@
+{
+  "ost": {
+    "outcome": "A user who enables rn runs other plugins' agents and their own beside it, and each ends as its own plugin says.",
+    "opportunities": [
+      {
+        "opportunity": "rn's SubagentStop hook takes another plugin's agent named evaluator, generator, refactorer, or fixer, such as pair:evaluator, for rn's own, and keeps it going asking for rn's result, so that it can end only by refusing (#253).",
+        "solutions": [
+          {
+            "solution": "rn's hook acts only on rn's own roles, so that another plugin's agent, or the user's, ends as its own plugin says.",
+            "target": true,
+            "assumptions": [
+              "An agent of another plugin named like one of rn's roles, such as pair:evaluator, ends without rn's hook keeping it going.",
+              "Each of rn's own roles is still kept going until its result holds."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make rn's SubagentStop hook act only on rn's own roles: first a unit test that another plugin's agent named like one of rn's roles, such as pair:evaluator, ends untouched, seen failing, then the mend, and a line under the CHANGELOG's Unreleased.",
+      "kind": "code",
+      "next": "fixer"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
+    "The user decided on 2026-12-13: the mend goes by TDD through the fixer: a unit test that another plugin's agent, such as pair:evaluator, isn't stopped by rn's hook is written and seen failing first, then the hook is mended.",
+    "The user decided on 2026-12-13: once the unit tests pass, the pull request merges; the user agreed to the merge.",
+    "The user decided on 2026-12-13: the mend goes in the next release of rn and spot; no version is raised, and the change goes under the CHANGELOG's Unreleased."
+  ],
+  "rn": "0.16.0"
+}
