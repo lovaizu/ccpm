@@ -26,7 +26,8 @@
               "A new unchecked read of what JSON.parse or json() gives fails the repository's checks.",
               "spot works for its users as before.",
               "The check before a push still takes seconds."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
