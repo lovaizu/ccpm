@@ -28,6 +28,9 @@ def alone(work: WorkPlace) -> Iterator[None]:
 
 
 def written(work: WorkPlace, steering: Steering) -> None:
-    with open(work.steering, "w", encoding="utf-8") as f:
+    # Whole at each moment, as a read that takes no lock, such as `due`, may come part way.
+    writing = f"{work.steering}.writing"
+    with open(writing, "w", encoding="utf-8") as f:
         json.dump(steering, f, indent=2, ensure_ascii=False)
         f.write("\n")
+    os.replace(writing, work.steering)

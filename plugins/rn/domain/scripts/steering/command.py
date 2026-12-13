@@ -31,23 +31,28 @@ def main(
     other end of a purpose."""
     if not argv or argv[0] not in _SUBCOMMANDS or len(argv) != _SUBCOMMANDS[argv[0]][1]:
         return 2, "", USAGE
-    aligned = answered("steering", lambda: _aligned(of_folder(cwd, argv[1]), plugin_root))
-    if aligned[0] != 0:
-        return aligned
     if argv[0] == "start":
         return answered(
             "steering",
-            lambda: _alone(argv[1], cwd, lambda work: _start(work, argv[2], plugin_root, stdin)),
+            lambda: _alone(
+                argv[1], cwd, plugin_root, lambda work: _start(work, argv[2], plugin_root, stdin)
+            ),
         )
     if argv[0] == "aim":
         return answered(
-            "steering", lambda: _alone(argv[1], cwd, lambda work: _aim(work, plugin_root, stdin))
+            "steering",
+            lambda: _alone(argv[1], cwd, plugin_root, lambda work: _aim(work, plugin_root, stdin)),
         )
     if argv[0] == "mark":
         return answered(
             "steering",
-            lambda: _alone(argv[1], cwd, lambda work: _mark(work, argv[2], plugin_root, host)),
+            lambda: _alone(
+                argv[1], cwd, plugin_root, lambda work: _mark(work, argv[2], plugin_root, host)
+            ),
         )
+    aligned = answered("steering", lambda: _aligned(of_folder(cwd, argv[1]), plugin_root))
+    if aligned[0] != 0:
+        return aligned
     subcommand = _SUBCOMMANDS[argv[0]][0]
     schemas = os.path.join(plugin_root, "domain", "schemas")
     return answered(
@@ -55,9 +60,10 @@ def main(
     )
 
 
-def _alone(folder: str, cwd: str, write: Callable[[WorkPlace], Answer]) -> Answer:
+def _alone(folder: str, cwd: str, plugin_root: str, write: Callable[[WorkPlace], Answer]) -> Answer:
     work = of_folder(cwd, folder)
     with kept.alone(work):
+        _aligned(work, plugin_root)
         return write(work)
 
 
