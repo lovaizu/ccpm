@@ -160,6 +160,22 @@
       "next": "orchestrator",
       "entry": "02-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Bring rn's prompts in step with the flow: the inspection follows whatever stage comes before it in the flow, in plugins/rn/domain/inspector.md and the inspect step of plugins/rn/domain/orchestrator.md; and the lines that this work wrote in orchestrator.md and generator.md keep the 100-column wrap of the rest of their files.",
+      "kind": "prompt",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Bring rn's README, plugins/rn/README.md, in step with the flow: the walkthrough's messages open with the line of stages and its hearing shows the user choosing the stages; the answer on how far the work has come tells of the line; the requirements' deliverables reach the user with no AI trial first; and after /rn:ty the refactoring comes before the inspection.",
+      "kind": "readme",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

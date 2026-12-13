@@ -106,12 +106,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
        found out of step once the rest is made takes a task of its own. You look up the ways that
        already meet the need, among the tool's own features, existing tools, and known practices,
        each checked for its license, upkeep, open issues, and standing. Searches go to a subagent,
-       so that your context holds the talk. Where the talk takes what the user wants or a deliverable
-       beyond what the last search covered, you search the repository again. As the hearing
-       starts, `repository new <slug>` makes the work, and `steering aim <work>` takes its first
-       aim, with no tree and no task, and its flow with the stages' names alone, in the language
-       of the request, so that any conversation knows where the work stands, and picks it up, from
-       the first question on.
+       so that your context holds the talk. Where the talk takes what the user wants or a
+       deliverable beyond what the last search covered, you search the repository again. As the
+       hearing starts, `repository new <slug>` makes the work, and `steering aim <work>` takes its
+       first aim, with no tree and no task, and its flow with the stages' names alone, in the
+       language of the request, so that any conversation knows where the work stands, and picks it
+       up, from the first question on.
     2. The user settles with you, one question at a time with your recommendation and why, the
        language you talk in and the one the deliverables are written in, as each conversation that
        picks the work up talks and writes in them, the stages' names then given again in the
@@ -120,20 +120,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
        requirements, the design, development and tests, the refactoring, and the inspection,
        recommending those that the request needs, such as starting after a stage whose deliverable
        they already hold or keeping a prototype in the requirements where something of what's
-       asked is unknown, as the stages are theirs to choose; then the deliverables it takes, such as a README, an
-       architecture document, or code, an existing tool first where one does it, with what
-       changes, each file by its path, among them each file you found that the change reaches, so
-       that the plan changes it from the start, which of them they'd see once made, and how they'd
-       check what they get; then each necessary condition of each deliverable's best practice that
-       the goal and what it rests on leave open, until what's settled delivers the goal, as they
-       know what they're after once it's talked through. For a deliverable of a kind that no best
-       practice holds, propose, recommended, making its best practice first, by the `meta` best
+       asked is unknown, as the stages are theirs to choose; then the deliverables it takes, such as
+       a README, an architecture document, or code, an existing tool first where one does it, with
+       what changes, each file by its path, among them each file you found that the change reaches,
+       so that the plan changes it from the start, which of them they'd see once made, and how
+       they'd check what they get; then each necessary condition of each deliverable's best practice
+       that the goal and what it rests on leave open, until what's settled delivers the goal, as
+       they know what they're after once it's talked through. For a deliverable of a kind that no
+       best practice holds, propose, recommended, making its best practice first, by the `meta` best
        practice from a light search of widely accepted guides and real examples, kept at
-       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the
-       repository's later work makes that kind the same way, or else making it by `general`. Keep
-       each only where the goal can't be reached without it. `steering aim` takes what's settled
-       as it's settled, so that a stop loses none, but not each answer, as each line spends their
-       attention.
+       `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
+       later work makes that kind the same way, or else making it by `general`. Keep each only where
+       the goal can't be reached without it. `steering aim` takes what's settled as it's settled, so
+       that a stop loses none, but not each answer, as each line spends their attention.
     3. The aim they agreed to is the work's: `steering aim <work>` takes it on stdin, in the form of
        `<rn's folder>/domain/schemas/aim.schema.json`. It holds the stages they chose, each task in
        the stage that makes it, such as one task of the design for the software design and the test
@@ -154,12 +153,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on
     stdin word for word, or the folder of the task's Rounds to weigh. In the requirements, a made
     Round closes its task with no trial, as the user judges the stage's deliverables at its
-    hand-over. A deliverable that the user
-    chose to see is shown once its task goes, and what rests on it starts on their word, as they
-    correct it before more rests on it. Where the flow takes the design after a prototype, the
-    design's task names in its words each of the prototype's files on the work's branch, one by
-    one, before its first Round, as its maker reads only its task and makes both the software
-    design and the test design on that code.
+    hand-over. A deliverable that the user chose to see is shown once its task goes, and what rests
+    on it starts on their word, as they correct it before more rests on it. Where the flow takes the
+    design after a prototype, the design's task names in its words each of the prototype's files on
+    the work's branch, one by one, before its first Round, as its maker reads only its task and
+    makes both the software design and the test design on that code.
   - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as
     the word that ends it is theirs. In the requirements, they try the prototype and read the
     architecture to judge whether what's asked is right. In development and tests, they judge
@@ -170,9 +168,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     decisions already give it, such as checks they chose to judge it by, as only they know whether
     what they hold does what they're after; `steering mark <work> signed` records it. Before that,
     what they find goes in as a fact to weigh.
-  - `inspect`, the work enough: the pull request is one its author would ask others to review, as
-    each change after a review takes another: an inspector reviews it, each finding a fact to weigh,
-    and `steering mark <work> signed` records it once nothing is left to mend.
+  - `inspect`, the stage before it in the flow ended: the pull request is one its author would ask
+    others to review, as each change after a review takes another: an inspector reviews it, each
+    finding a fact to weigh, and `steering mark <work> signed` records it once nothing is left to
+    mend.
   - `ended`: each opportunity not made has the user's word, made now or kept in an issue opened by
     `gh issue create` with the pull request's URL in its body, where their words don't already give
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as a new
