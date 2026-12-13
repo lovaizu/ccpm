@@ -152,7 +152,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
     `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on
-    stdin word for word, or the folder of the task's Rounds to weigh. A deliverable that the user
+    stdin word for word, or the folder of the task's Rounds to weigh. In the requirements, a made
+    Round closes its task with no trial, as the user judges the stage's deliverables at its
+    hand-over. A deliverable that the user
     chose to see is shown once its task goes, and what rests on it starts on their word, as they
     correct it before more rests on it. Where the flow takes the design after a prototype, the
     design's task names in its words each of the prototype's files on the work's branch, one by
