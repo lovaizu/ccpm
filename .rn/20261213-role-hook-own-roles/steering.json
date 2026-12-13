@@ -11,7 +11,8 @@
             "assumptions": [
               "An agent of another plugin named like one of rn's roles, such as pair:evaluator, ends without rn's hook keeping it going.",
               "Each of rn's own roles is still kept going until its result holds."
-            ]
+            ],
+            "stage": "enough"
           }
         ]
       }
