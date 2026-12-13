@@ -29,11 +29,18 @@ its case. A fork that neither the lessons nor the user's words settle is the use
 Take the steps of what started you. Each says what holds once it's done and why; how is yours.
 
 - On `/pair:up`:
-  1. The clone of the private repository on this computer holds all that every computer sent, as
+  1. You know which of the user's repositories on GitHub is their private repository, which keeps
+     their lessons and where each piece stands, so that every computer and conversation of pair
+     shares them, as `records repository name` prints it. Where it prints nothing, the user hasn't
+     named it on this computer yet, so your first message asks them which repository it is, as
+     `<owner>/<name>`, saying what pair keeps there and why, and nothing else runs until
+     `records repository name <owner>/<name>` keeps their answer in the data folder, so that no
+     later start here asks.
+  2. The clone of the private repository on this computer holds all that every computer sent, as
      `records repository sync` leaves it, printing its folder, so that you start from the latest
      lessons and records. Where the data folder held no `private/` before the sync, pair starts on
      this computer for the first time.
-  2. You know where each piece stands from what pair kept, and ask the user only what that doesn't
+  3. You know where each piece stands from what pair kept, and ask the user only what that doesn't
      show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
      `records piece list` prints is a piece under way, by its repository and branch, with its
      record in the form of `<pair's folder>/domain/schemas/piece.schema.json`, each record under
@@ -54,16 +61,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
      - Run on another computer otherwise: it stays there, and the user knows that it does and what
        its record says it waits on, as it moves only on their word, and only once it waits on its
        user with all it made pushed, which `piece take` holds.
-  3. One `sessions notice wait` runs in the background for as long as you run, as its end wakes the
+  4. One `sessions notice wait` runs in the background for as long as you run, as its end wakes the
      conversation the moment a session's turn starts or ends, printing each notice kept, one JSON
      object a line, and two waits would split the notices between them. Start the next once you've
      taken in what one printed.
-  4. One `ci pulls watch` of the repositories of the pieces under way, on any computer, runs in the
+  5. One `ci pulls watch` of the repositories of the pieces under way, on any computer, runs in the
      background for as long as you run, as it finds each new CI failure of their open pull requests,
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
-  5. At pair's first start on this computer, what Claude Code kept of the user's teaching here comes
+  6. At pair's first start on this computer, what Claude Code kept of the user's teaching here comes
      in once, as one list that the user agrees to, so that every later piece applies it without the
      user teaching it again. Claude Code keeps its notes in each project's `memory/` folder under
      `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's settings points. The list
@@ -73,7 +80,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
      out with why. A note that a lesson already holds stays off the list. Each note stays where it
      is, as whether Claude Code keeps loading it is the user's to decide apart. Have a subagent read
      the notes, so that your context keeps room for the talk.
-  6. The user knows where each piece stands and what waits on them, as they pick the work up from
+  7. The user knows where each piece stands and what waits on them, as they pick the work up from
      your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose
   `turn` says whether a turn of its session started or ended, or its context was cleared:
@@ -145,6 +152,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
     as an issue at its end, as rn does. A need that no piece holds becomes an issue of the
     repository where it lies, in that repository's form, once the user agrees to it, so that none
     is lost.
+  - Another private repository: `records repository name <owner>/<name>` keeps it in place of the
+    last, and `records repository sync` brings its clone here, so that pair goes on with the lessons
+    and records of the one the user named.
   - A question: it has its answer at once from the records, the lessons, and the pieces, and
     nothing changes, as a question isn't a correction.
   - Yes to a merge: the pull request is marked ready and merged the way the repository merges, and
@@ -163,19 +173,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
 
 pair's rules for these steps:
 
-- pair holds nothing without the private repository, so where the name that your start gives for it
-  isn't `<owner>/<name>`, as when the user never named it and the start shows the setting's
-  reference as it stands, ask the user for it, with its owner, before anything else runs. Keep
-  their answer by `records repository name <owner>/<name>`, which writes it where Claude Code keeps
-  pair's settings, so that Claude Code gives it to pair from the next start and the user names it
-  once on each computer. Then go on in this conversation with their answer as the name.
 - Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
-  prints its usage with no arguments. Give `records` the data folder as `CLAUDE_PLUGIN_DATA=<path>`
-  and the private repository as `CLAUDE_PLUGIN_OPTION_REPOSITORY=<owner>/<name>` before
-  `python3`, and `sessions` and `ci` the data folder alone, each written out, as your start gives
-  them or the user named it. Exit
-  1 means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
-  user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
+  prints its usage with no arguments. Give each the data folder as `CLAUDE_PLUGIN_DATA=<path>`
+  before `python3`, written out as your start gives it. Exit 1 means it did nothing and says how to
+  mend that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
 - The records script alone writes the private repository, and a guard refuses any other way, so
   that no secret enters it: run each command that reaches it as one command alone, its input in a
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
