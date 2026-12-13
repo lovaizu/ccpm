@@ -66,10 +66,10 @@ The install ends with `Successfully installed plugin: pair@ccpm (scope: user) (+
 rn)`, as it installs rn with pair.
 
 In Claude Code, `/pair:up` starts pair, and it tells you where each piece of your work stands. At
-its first start on a computer, it asks you for your private repository's name, as `<owner>/<name>`,
-and goes on with it. Claude Code keeps the name in `~/.claude/settings.json` and gives it to pair
-from then on, so you name it once on each computer. To name another private repository later, run
-`/plugin configure pair@ccpm` in Claude Code.
+its first start on a computer, it asks you which private repository of yours to keep your work in,
+as `<owner>/<name>`, and goes on with your answer. pair keeps the name on that computer, so you
+name it once on each computer. To keep your work in another private repository later, tell pair so
+in its conversation.
 
 `/pair:dn` stops pair and each piece's session, and keeps each piece where the next `/pair:up`, in
 a new conversation on any of your computers, picks it up.
@@ -88,13 +88,15 @@ You type:
 /pair:up
 ```
 
-At its first start, pair asks where to keep your work:
+At its first start on this computer, pair asks where to keep your work:
 
 ```text
-Which private GitHub repository of yours should I keep your work in? Name it as <owner>/<name>.
+I keep what you teach me and where each piece of your work stands in a private GitHub repository
+of yours, so that any of your computers picks the work up. Which repository is it? Name it as
+<owner>/<name>.
 ```
 
-You type `lovaizu/double`. pair keeps the name where Claude Code keeps your plugins' settings, and
+You type `lovaizu/double`. pair keeps the name on this computer, so it doesn't ask here again, and
 goes on. It brings in what you taught Claude Code before, as one list sorted by whom each holds
 for:
 
