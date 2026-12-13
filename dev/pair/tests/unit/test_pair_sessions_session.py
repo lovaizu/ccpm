@@ -71,9 +71,9 @@ def test_start_without_herdr_runs_a_background_session_in_a_worktree_in_pairs_da
     assert git(worktree, "branch", "--show-current") == BRANCH
 
 
-UNSET = (
-    "records: CLAUDE_PLUGIN_OPTION_REPOSITORY isn't set: ask the user for their private repository,"
-    " keep it by records repository name, and run records with it, as pair's skill gives it."
+ASK = (
+    "records: the user names their private repository on each computer where pair runs: ask them"
+    " for it, as <owner>/<name>, and keep their answer by records repository name <owner>/<name>."
 )
 
 
@@ -90,8 +90,7 @@ def test_start_keeps_the_piece_before_the_first_word_so_that_its_turn_reaches_pa
     start(shop, herdr=herdr)
     assert Waiting(environ(shop, herdr)).given() == (
         0,
-        json.dumps({"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": UNSET})
-        + "\n",
+        json.dumps({"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": ASK}) + "\n",
         "",
     )
 

@@ -123,9 +123,8 @@ def test_guard_lets_a_command_that_doesn_t_reach_the_private_repository_run(desk
     "command",
     [
         pytest.param(
-            "CLAUDE_PLUGIN_DATA={data} CLAUDE_PLUGIN_OPTION_REPOSITORY=lovaizu/double"
-            " python3 {records} repository sync",
-            id="with its settings",
+            "CLAUDE_PLUGIN_DATA={data} python3 {records} repository sync",
+            id="with its data folder",
         ),
         pytest.param(
             "python3 '{records}' lesson keep staging <<'EOF'\n---\nname: staging\n---\n"
@@ -138,7 +137,7 @@ def test_guard_lets_a_run_of_records_alone_reach_the_private_repository(
     desktop: Outside, command: str
 ):
     """Given a computer with its clone of the private repository
-    When Claude Code is to run records alone, after its settings, or with a here-document whose
+    When Claude Code is to run records alone, after its data folder, or with a here-document whose
     word is quoted, whose text names the clone, from within the clone
     Then the guard exits 0 saying nothing, so that the call goes on"""
     data = desktop.environ["CLAUDE_PLUGIN_DATA"]
@@ -181,17 +180,19 @@ def test_guard_refuses_a_run_of_records_with_more_than_records_in_it(
     assert _guard(desktop, call) == _denied(SHELL)
 
 
-def test_guard_without_the_repository_s_setting_still_refuses_a_command_in_the_clone(
-    desktop: Outside,
+def test_guard_before_the_user_named_a_repository_still_refuses_a_command_in_a_clone(
+    desktop: Outside, tmp_path: Any
 ):
-    """Given a computer with its clone, whose pair has no private repository set
+    """Given a computer with a clone in pair's data folder, where the user named no private
+    repository
     When Claude Code is to run a command that names the clone's folder
     Then the guard denies the call"""
-    environ = {k: v for k, v in desktop.environ.items() if k != "CLAUDE_PLUGIN_OPTION_REPOSITORY"}
-    command = f"cat {clone_of(desktop)}/knowledge/index.md"
-    assert _guard(desktop._replace(environ=environ), _call("Bash", "/", command=command)) == (
-        _denied(SHELL)
-    )
+    data = os.path.join(str(tmp_path), "first", "data")
+    clone = os.path.join(data, "private", *REPOSITORY.split("/"))
+    os.makedirs(clone)
+    first = desktop._replace(environ={**desktop.environ, "CLAUDE_PLUGIN_DATA": data})
+    command = f"cat {clone}/knowledge/index.md"
+    assert _guard(first, _call("Bash", "/", command=command)) == _denied(SHELL)
 
 
 @pytest.mark.parametrize("unset", ["CLAUDE_PLUGIN_DATA", "CLAUDE_PLUGIN_ROOT"])

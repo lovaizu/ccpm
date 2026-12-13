@@ -24,7 +24,7 @@ _SHELL = (
 )
 # A word that the shell takes as is, so that the here-document's text reaches records unexpanded.
 _HEREDOC = re.compile(r"\s<<\s*(['\"])(\w+)\1\s*\Z")
-_SETTING = re.compile(r"(CLAUDE_PLUGIN_DATA|CLAUDE_PLUGIN_OPTION_REPOSITORY)=")
+_SETTING = re.compile(r"CLAUDE_PLUGIN_DATA=")
 _OPERATOR = set("();<>|&")
 _EXPANDED = ("$", "`")
 

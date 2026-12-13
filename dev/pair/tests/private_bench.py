@@ -97,8 +97,10 @@ def github_asking_a_login(folder: str) -> tuple[str, str]:
 
 def computer(github: str, folder: str, name: str) -> Outside:
     data = os.path.join(folder, "computers", name, "data")
-    environ = {"CLAUDE_PLUGIN_DATA": data, "CLAUDE_PLUGIN_OPTION_REPOSITORY": REPOSITORY}
-    return Outside(environ, f"{name}.local", github)
+    """A computer whose user named their private repository there."""
+    outside = Outside({"CLAUDE_PLUGIN_DATA": data}, f"{name}.local", github)
+    records(outside, "repository", "name", REPOSITORY)
+    return outside
 
 
 def clone_of(outside: Outside) -> str:

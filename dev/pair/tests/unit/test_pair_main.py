@@ -69,7 +69,6 @@ def test_the_guard_hook_of_records_lets_a_write_outside_the_private_repository_g
     environ = {
         "CLAUDE_PLUGIN_DATA": os.path.join(str(tmp_path), "data"),
         "CLAUDE_PLUGIN_ROOT": os.path.join(TOP, "plugins", "pair"),
-        "CLAUDE_PLUGIN_OPTION_REPOSITORY": "lovaizu/double",
     }
     call = {
         "hook_event_name": "PreToolUse",

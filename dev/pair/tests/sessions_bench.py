@@ -13,7 +13,7 @@ import time
 from typing import Any, Callable, NamedTuple
 
 from outside_double import Double, record
-from private_bench import BRANCH, REPOSITORY, SHOP
+from private_bench import BRANCH, REPOSITORY, SHOP, records
 from records.command import Outside
 from sessions.command import main
 
@@ -97,8 +97,11 @@ def hook_input(event: str, cwd: str, **more: Any) -> str:
 
 
 def hooked(bench: Bench) -> dict[str, str]:
-    """What Claude Code gives pair's hook: pair's data folder and its private repository."""
-    return environ(bench, False, CLAUDE_PLUGIN_OPTION_REPOSITORY=REPOSITORY)
+    """What Claude Code gives pair's hook, pair's data folder, where the user named their private
+    repository."""
+    given = environ(bench, False)
+    records(Outside(given, "desktop.local", ""), "repository", "name", REPOSITORY)
+    return given
 
 
 def keep(bench: Bench, github: str, event: str, cwd: str, **more: Any) -> tuple[int, str, str]:

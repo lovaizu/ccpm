@@ -7,13 +7,5 @@
   },
   "homepage": "https://github.com/lovaizu/ccpm/blob/main/plugins/pair/README.md",
   "repository": "https://github.com/lovaizu/ccpm",
-  "dependencies": ["rn"],
-  "userConfig": {
-    "repository": {
-      "type": "string",
-      "title": "Private repository",
-      "description": "Your private GitHub repository, as owner/name, where pair keeps what you teach it and where each piece of your work stands.",
-      "required": false
-    }
-  }
+  "dependencies": ["rn"]
 }
