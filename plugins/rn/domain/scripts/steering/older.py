@@ -25,18 +25,20 @@ _WORDS = {
 
 
 def read(value: Any) -> Any:
-    """Reads a steering. Runs before the schema's check, so that check names what's wrong with a
-    value of another form, such as an older rn's work whose facts don't settle where it stands in
-    its course, which then takes a hand of the orchestrator's."""
+    """Runs before the schema's check, so that a value it can't bring into this rn's form, such as
+    an older rn's work with no one target, reaches the check as it was, and the check names what
+    the orchestrator brings into form."""
     renamed = closed(value)
+    # closed gives back a value of another form as the same object.
     if renamed is value or "flow" in renamed:
         return renamed
-    targets = [each for each in _solutions(renamed.get("ost")) if each.get("target") is True]
-    stage = targets[0].get("stage") if len(targets) == 1 else "unsettled"
-    if not isinstance(stage, (str, type(None))) or stage not in _WORDS:
+    opportunities = renamed.get("ost", {}).get("opportunities")
+    targets = [each for each in _solutions(opportunities) if each.get("target") is True]
+    if len(targets) != 1:
         return renamed
+    stage = targets[0].get("stage")
     flowed = copy.deepcopy(renamed)
-    for each in _solutions(flowed["ost"]):
+    for each in _solutions(flowed["ost"]["opportunities"]):
         each.pop("stage", None)
     for each in flowed["tasks"]:
         if isinstance(each, dict):
@@ -59,15 +61,10 @@ def _task(each: Any) -> Any:
     return {**each, "next": _RENAMED[each["next"]]}
 
 
-def _solutions(found: Any) -> list[dict[str, Any]]:
-    held = found.get("opportunities") if isinstance(found, dict) else None
+def _solutions(opportunities: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
     solutions: list[dict[str, Any]] = []
-    for each in held if isinstance(held, list) else []:
-        if not isinstance(each, dict):
-            continue
-        listed = each.get("solutions")
-        solutions += [s for s in listed if isinstance(s, dict)] if isinstance(listed, list) else []
-        solutions += _solutions({"opportunities": each.get("children")})
+    for each in opportunities or []:
+        solutions += each.get("solutions", []) + _solutions(each.get("children"))
     return solutions
 
 

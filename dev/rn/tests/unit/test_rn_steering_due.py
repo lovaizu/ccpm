@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 import rn_files
+from steering import where
 from steering.due import due
-from steering.where import told
 
 ARCHITECTURE = {**rn_files.ARCHITECTURE, "next": "generator"}
-SKELETON = {**rn_files.SKELETON, "next": "generator"}
+DESIGN = {**rn_files.DESIGN, "next": "generator"}
 
 
 def test_the_hearing_is_due_while_it_waits_on_the_users_agreement() -> None:
@@ -14,7 +14,7 @@ def test_the_hearing_is_due_while_it_waits_on_the_users_agreement() -> None:
     When what's due is asked.
     Then the hearing is due, then the line for the user that the flow builds."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
-    assert due(rn_files.flowing([], flow, with_ost=False)) == ["hear", told(flow)]
+    assert due(rn_files.flowing([], flow, with_ost=False)) == ["hear", where.line(flow)]
 
 
 def test_the_first_task_of_the_stage_where_the_work_stands_is_due_to_make() -> None:
@@ -24,8 +24,8 @@ def test_the_first_task_of_the_stage_where_the_work_stands_is_due_to_make() -> N
     Then the requirements' task is due to make, by its id, with its kind and its generator, as
     the design's waits on its stage, then the line."""
     flow = rn_files.standing_at("requirements")
-    held = rn_files.flowing([SKELETON, ARCHITECTURE], flow)
-    assert due(held) == ["make\t002\tarchitecture\tgenerator", told(flow)]
+    held = rn_files.flowing([DESIGN, ARCHITECTURE], flow)
+    assert due(held) == ["make\t002\tarchitecture\tgenerator", where.line(flow)]
 
 
 def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
@@ -36,7 +36,7 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     held = rn_files.steering()
     held["tasks"][0]["next"] = "orchestrator"
     line = f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator"
-    assert due(held) == [line, told(held["flow"])]
+    assert due(held) == [line, where.line(held["flow"])]
 
 
 @pytest.mark.parametrize(
@@ -59,4 +59,4 @@ def test_once_no_task_is_left_in_the_stage_its_word_says_whats_due(
     Then the stage's hand-over, the user's word on it, the inspection, or the flow's end is due,
     then the line."""
     flow = rn_files.standing_at(at, word)
-    assert due(rn_files.flowing([], flow)) == [line, told(flow)]
+    assert due(rn_files.flowing([], flow)) == [line, where.line(flow)]

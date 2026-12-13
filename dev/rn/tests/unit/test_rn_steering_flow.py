@@ -15,7 +15,7 @@ MEND = {
 }
 COMMAND = {**rn_files.TASKS[0], "stage": "development-and-tests", "next": "generator"}
 REFACTORING = {**rn_files.REFACTORING, "next": "refactorer"}
-SKELETON = {**rn_files.SKELETON, "next": "generator"}
+DESIGN = {**rn_files.DESIGN, "next": "generator"}
 
 
 def standing(
@@ -42,7 +42,7 @@ def test_a_mend_of_an_ended_stage_goes_in_the_stage_where_the_work_stands() -> N
 
 @pytest.mark.parametrize(
     ("at", "task"),
-    [("requirements", SKELETON), (None, MEND)],
+    [("requirements", DESIGN), (None, MEND)],
     ids=["a-stage-the-flow-skips", "the-flow-ended"],
 )
 def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
@@ -116,7 +116,7 @@ def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(
     ended.
     When the work is marked so.
     Then Wrong is raised, as a stage ends only on the word it waits on, given in its place."""
-    steering = standing(at, word, tasks=[SKELETON] if at == "design" else [])
+    steering = standing(at, word, tasks=[DESIGN] if at == "design" else [])
     with pytest.raises(Wrong):
         signed(steering, mark)
 

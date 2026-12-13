@@ -9,7 +9,7 @@ from steering.stages import Flow
 _BETWEEN = " › "
 
 
-def told(flow: Flow) -> str:
+def line(flow: Flow) -> str:
     names = flow["names"]
     at = flow.get("at")
     return _BETWEEN.join(

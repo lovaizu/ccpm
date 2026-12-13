@@ -142,7 +142,7 @@ ARCHITECTURE = {
     "kind": "architecture",
     "stage": "requirements",
 }
-SKELETON = {
+DESIGN = {
     "task": "Lay out the command's parts and their test cases.",
     "kind": "software-design",
     "stage": "design",

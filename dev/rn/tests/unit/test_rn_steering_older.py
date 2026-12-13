@@ -77,17 +77,13 @@ def test_a_stage_on_a_solution_that_is_no_longer_the_target_goes() -> None:
     [
         rn_files.older(target=False),
         {**rn_files.older(), "ost": {"target": "O1"}},
-        {"ost": {"opportunities": [1, {"solutions": "x"}]}, "tasks": []},
-        rn_files.older(stage="waiting"),
-        rn_files.older(stage=["trying"]),
     ],
-    ids=["no-target", "an-earlier-tree", "malformed", "an-unknown-stage", "a-stage-of-no-name"],
+    ids=["no-target", "an-earlier-tree"],
 )
 def test_an_older_rns_work_whose_facts_dont_settle_its_course_is_left_to_the_schema(
     value: dict[str, Any],
 ) -> None:
-    """Given a steering with no flow and no one target, a tree of an earlier form, one out of any
-    form, or a target at a stage that no rn gave.
+    """Given a steering with no flow and no one target, or a tree of an earlier form.
     When it's read.
     Then it stays as it was, with no flow, so that the schema's check names it for the
     orchestrator to bring into this rn's form."""

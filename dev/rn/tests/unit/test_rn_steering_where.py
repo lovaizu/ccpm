@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import pytest
 import rn_files
-from steering.where import told
+from steering.where import line
 
 
 def test_the_hearing_alone_shows_itself_as_where_the_work_stands() -> None:
     """Given a flow of the hearing alone, its agreement awaited.
     When the line is built.
     Then it's the hearing in brackets."""
-    assert told(rn_files.held_flow(rn_files.HEARING, "hearing")) == "[ヒアリング]"
+    assert line(rn_files.held_flow(rn_files.HEARING, "hearing")) == "[ヒアリング]"
 
 
 @pytest.mark.parametrize(
@@ -34,7 +34,7 @@ def test_the_line_names_the_stages_in_order_with_where_the_work_stands_in_bracke
     Then it's the six stages' names in their order, the one where the work stands in brackets,
     and none once the flow has ended, with no word of what waits on the user, as the message that
     carries the line says it."""
-    assert told(rn_files.standing_at(at, word)) == shown
+    assert line(rn_files.standing_at(at, word)) == shown
 
 
 def test_the_line_shows_only_the_stages_that_the_flow_takes() -> None:
@@ -48,7 +48,7 @@ def test_the_line_shows_only_the_stages_that_the_flow_takes() -> None:
         {"stage": "development-and-tests", "word": "awaited"},
     ]
     assert (
-        told(rn_files.standing_at("design", stages=stages)) == "ヒアリング › [設計] › 開発とテスト"
+        line(rn_files.standing_at("design", stages=stages)) == "ヒアリング › [設計] › 開発とテスト"
     )
 
 
@@ -60,4 +60,4 @@ def test_the_line_is_built_from_the_names_the_flow_holds() -> None:
     flow = rn_files.standing_at(
         "development-and-tests", stages=rn_files.COURSE, names=rn_files.STARTING_NAMES
     )
-    assert told(flow) == "hearing › [development and tests] › inspection"
+    assert line(flow) == "hearing › [development and tests] › inspection"

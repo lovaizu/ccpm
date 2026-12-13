@@ -8,11 +8,10 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
-import form
 from fault import Answer, Wrong
 from place import WorkPlace, of_folder
 from repository import trial
-from steering import closed, flow, kept, older, record, rounds
+from steering import closed, flow, kept, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as Claude Code names a plugin's agent in `agent_type`.
@@ -62,10 +61,10 @@ def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
 
 def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], schemas: str) -> None:
     with kept.alone(work):
-        held = _steering(work, schemas)
         # A work with no steering is before its first aim, with no task to move on.
-        if held is None:
+        if not os.path.isfile(work.steering):
             return
+        held = kept.held(work, schemas)
         steering, completed = record.moved(held, _by_task(held, entry, results))
         closed.added(work, completed, schemas)
         steering = flow.moved(steering)
@@ -82,11 +81,3 @@ def _by_task(
     # would move the task on from where it stands now.
     current = any(each["id"] == task and each.get("entry") == named for each in steering["tasks"])
     return {task: results} if current else {}
-
-
-def _steering(work: WorkPlace, schemas: str) -> dict[str, Any] | None:
-    if not os.path.isfile(work.steering):
-        return None
-    return form.held(
-        work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
-    )

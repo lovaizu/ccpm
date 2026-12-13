@@ -37,7 +37,7 @@ def started(
         return steering, _given(
             role, [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         )
-    paths = [_practice(work, plugin_root, kind) for kind in _made_by(steering, each)]
+    paths = [_practice(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
     practices = [("Best practice", path) for path in paths]
     if role == "refactorer":
         practices = [
@@ -81,10 +81,6 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
     return folder
 
 
-def _made_by(steering: Steering, each: dict[str, Any]) -> list[str]:
-    return kinds.given(steering["flow"], each)
-
-
 def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
     found = practice.kinds(plugin_root, work.worktree)
     if kind not in found:
@@ -98,7 +94,7 @@ def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
 def _judges_by(
     work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], folder: str
 ) -> str:
-    made_by = _made_by(steering, each)
+    made_by = kinds.given(steering["flow"], each)
     read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
     held: dict[str, Any] = {"goals": practice.judged_by(read)}
     solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}

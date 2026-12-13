@@ -1,4 +1,5 @@
-"""How the work's steering lands on disk: whole, and alone, so that no write undoes another's."""
+"""How the work's steering is kept on disk: read into this rn's form, and written whole and alone,
+so that no write undoes another's."""
 
 from __future__ import annotations
 
@@ -8,9 +9,17 @@ import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+import form
 from place import WorkPlace
 
+from steering import older
 from steering.record import Steering
+
+
+def held(work: WorkPlace, schemas: str) -> Steering:
+    return form.held(
+        work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
+    )
 
 
 @contextmanager

@@ -15,7 +15,7 @@ _WAITS = {"awaited": "hand-over", "handed": "waiting"}
 
 def due(steering: Steering) -> list[str]:
     # Each line's form is also in domain/orchestrator.md, whose steps build to it.
-    return [_now(steering), where.told(steering["flow"])]
+    return [_now(steering), where.line(steering["flow"])]
 
 
 def _now(steering: Steering) -> str:

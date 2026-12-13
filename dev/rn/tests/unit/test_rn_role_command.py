@@ -431,7 +431,7 @@ def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) 
         {"stage": "design"},
         {"stage": "development-and-tests", "word": "awaited"},
     ]
-    skeleton = {**rn_files.SKELETON, "next": "evaluator", "entry": "01-content"}
+    design = {**rn_files.DESIGN, "next": "evaluator", "entry": "01-content"}
     command = {
         "id": rn_files.GUIDE_ID,
         **rn_files.TASKS[0],
@@ -439,7 +439,7 @@ def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) 
         "next": "generator",
     }
     flow = rn_files.standing_at("design", stages=stages)
-    rn_files.write_json(made.steering, rn_files.flowing([skeleton, command], flow))
+    rn_files.write_json(made.steering, rn_files.flowing([design, command], flow))
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), GOOD)
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
@@ -448,6 +448,4 @@ def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) 
         assert json.load(f) == rn_files.flowing([command], moved)
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
-    assert closed == [
-        {"id": rn_files.COMMAND_ID, **skeleton, "evaluated": 1, "closed": "completed"}
-    ]
+    assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]
