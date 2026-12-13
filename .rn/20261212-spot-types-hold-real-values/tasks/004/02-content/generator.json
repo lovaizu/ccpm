@@ -1,0 +1,7 @@
+{
+  "result": "made",
+  "files": [
+    "dev/checks/check.sh",
+    "dev/spot/architecture.md"
+  ]
+}

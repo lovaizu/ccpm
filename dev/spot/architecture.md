@@ -224,15 +224,18 @@ Strategies:
   came before (issue #239).\
   Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
 - The server, the mod, the scripts, and the page check each piece of data from outside the code
-  where it comes in, by a valibot schema whose type the code takes, and Oxlint refuses `as`, `any`,
-  and `!` in that code. The page reads what the server keeps by the server's own checks. The plugin
-  carries only the part of valibot that the server, the mod, and the scripts name, bundled into
-  `plugins/spot/packages/`, and the page's build takes valibot from the page's packages in its
-  place. [P8.5]\
+  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,
+  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use
+  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by
+  the server's own checks. The plugin carries only the part of valibot that the server, the mod,
+  and the scripts name, bundled into `plugins/spot/packages/`, and the page's build takes valibot
+  from the page's packages in its place. [P8.5]\
   Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
   and whoever sent a wrong shape, Claude Code, the page, the server, or a file in `.spot/`, reads
   what to fix. A plugin installs no packages, and the page carries valibot once.\
-  Over: a type guard written by hand for each shape, which can drift from its type unseen.
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
+  Over: the type-aware rules in the mod, as Claude Code's declarations, which type what the engine
+  gives the mod, lie outside the repository, so each such value reads as untyped there.
 
 ### Sequences
 

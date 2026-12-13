@@ -67,11 +67,14 @@ done
 
 typescript=dev/checks/typescript
 tools=$typescript/node_modules/.bin
-if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
-  echo "check.sh: can't check the TypeScript, as bun or $tools is missing. Fix: install Bun," \
-    "then run \`bun install --frozen-lockfile\` in $typescript" >&2
-  exit 1
-fi
+# A checkout installed before a tool joined package.json lacks that tool alone.
+for tool in oxlint tsgolint oxfmt knip jscpd; do
+  if ! command -v bun >/dev/null 2>&1 || [ ! -x "$tools/$tool" ]; then
+    echo "check.sh: can't check the TypeScript, as bun or $tools/$tool is missing. Fix: install" \
+      "Bun, then run \`bun install --frozen-lockfile\` in $typescript" >&2
+    exit 1
+  fi
+done
 # What a tool writes, which no check reads: the page as built, the packages that the server, the mod,
 # and the scripts carry as built, and the routes' types that the build generates. Oxlint and oxfmt
 # take it here, as each reads a pattern of its settings only inside the settings' folder. Oxlint
