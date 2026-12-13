@@ -58,7 +58,7 @@ def test_the_first_aim_makes_the_steering_at_the_hearing_and_commits_nothing(
     flow = rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_WORDS)
     assert call(made, "aim", words=json.dumps(aim)) == (0, f"hear\n{told(flow)}\n", "")
     assert git(made.worktree, "rev-parse", "HEAD") == before
-    want = rn_files.flowing([], [flow], with_ost=False)
+    want = {**rn_files.flowing([], [flow], with_ost=False), "decisions": []}
     assert (held(made), os.path.exists(made.closed)) == (want, False)
 
 
@@ -623,7 +623,7 @@ def test_a_round_of_the_design_is_judged_by_each_of_its_kinds(made: WorkPlace) -
     ]
     want = "evaluator\n" + "".join(f"{name}: {value}\n" for name, value in lines)
     assert call(made, "start", rn_files.COMMAND_ID) == (0, want, "")
-    solution = rn_files.target_of(rn_files.ost())
+    solution = rn_files.target_of({"ost": rn_files.ost()})
     with open(judges, encoding="utf-8") as f:
         assert json.load(f) == {
             "goals": {

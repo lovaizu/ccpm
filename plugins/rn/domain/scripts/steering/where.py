@@ -3,8 +3,27 @@ that each message of the orchestrator's carries as given."""
 
 from __future__ import annotations
 
-from steering.stages import Flow
+from steering.stages import Flow, standing
+
+# The look of the line, which the user judges when they try the work (the architecture's S3).
+_BETWEEN = " › "
+_THEN = " — "
 
 
 def told(flow: Flow) -> str:
-    raise NotImplementedError("where.told")
+    words = flow["words"]
+    at = flow.get("at")
+    names = [
+        f"[{words['stages'][name]}]" if name == at else words["stages"][name]
+        for name in (each["stage"] for each in flow["stages"])
+    ]
+    return _BETWEEN.join(names) + _THEN + _waiting(flow)
+
+
+def _waiting(flow: Flow) -> str:
+    stage = standing(flow) or {}
+    word = stage.get("word")
+    # The hearing waits on the user's agreement from its start, as it hands nothing over first.
+    if word == "handed" or (stage.get("stage") == "hearing" and word == "awaited"):
+        return flow["words"]["waiting"][stage["stage"]]
+    return flow["words"]["none"]

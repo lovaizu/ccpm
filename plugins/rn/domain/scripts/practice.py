@@ -57,7 +57,7 @@ def judged(practice: Practice) -> dict[str, Any]:
 def judged_by(practices: dict[str, Practice]) -> dict[str, dict[str, Any]]:
     """Each kind's goal, as `judged` gives it, under its kind, as a Round made by several kinds is
     judged by each of their best practices, and each numbers its conditions from N1."""
-    raise NotImplementedError("practice.judged_by")
+    return {kind: judged(practice) for kind, practice in practices.items()}
 
 
 def conditions(goal: dict[str, Any]) -> list[dict[str, Any]]:

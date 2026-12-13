@@ -432,6 +432,16 @@ def test_a_round_past_the_limit_in_a_flow_is_refused() -> None:
         taken_in(held, aim, [])
 
 
+def test_a_made_round_in_a_flow_keeps_its_task_on_to_its_trial() -> None:
+    """Given a steering standing in the design, whose task waits on its generator in 01-content.
+    When the steering is moved on by the generator's result, its Round made.
+    Then the steering holds the task with its evaluator next in 01-content, and no task comes back
+    completed."""
+    held = in_the_design(next="generator")
+    made, completed = moved(held, results(generator=MADE))
+    assert (made["tasks"], completed) == ([{**held["tasks"][0], "next": "evaluator"}], [])
+
+
 def test_a_good_trial_in_a_flow_completes_its_task_with_the_round_counted() -> None:
     """Given a steering standing in the design, whose task waits on its evaluator in 01-content,
     once evaluated.
