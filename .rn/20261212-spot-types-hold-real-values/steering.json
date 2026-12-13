@@ -13,12 +13,12 @@
               "spot works for its users as before.",
               "A new `as`, `any`, or `!` in spot's code fails the repository's checks."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       },
       {
-        "opportunity": "A value that JSON.parse or a response's json() gives is `any` without the word `any` being written, so reading a property of it, as plugins/spot/server/index.ts:36 reads `.version` and dev/spot/tests/unit/server/index.test.ts reads an HTML file's `address`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
+        "opportunity": "A value that JSON.parse or a response's json() gives is `any` without the word `any` being written, so reading a property of it, as dev/spot/tests/unit/server/index.test.ts reads an HTML file's `address`, passes the type checker and the Oxlint rules that this work adds; only a type-aware rule, such as no-unsafe-member-access, would stop it.",
         "solutions": []
       }
     ]
@@ -40,7 +40,8 @@
     "A push goes whenever no role is writing files in the worktree, with no turn to wait for, as the user said on 2026-12-12 once #247 made the pre-push check take seconds.",
     "Only the cases that commonly happen are handled; no trivial many are added, as the user said on 2026-12-12.",
     "The page's unit tests under dev/spot/tests/unit/page go with the page's task, after #227, as #227's pull request rewrites them too.",
-    "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen."
+    "The mod's unit tests under dev/spot/tests/unit/hooks keep their stand-in engine's own type, with no `as`, though 11 of its calls don't fit Claude Code's whole EngineInterface: no check of the repository reads Claude Code's declarations there, and fitting them would change the mod's signatures and add a schema for each engine result, beyond the cases that commonly happen.",
+    "The tests of spot's server and scripts wait for no clock (commit 174687426) in this pull request, as the user asked on 2026-12-12."
   ],
   "rn": "0.16.0"
 }
