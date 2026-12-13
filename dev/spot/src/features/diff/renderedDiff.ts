@@ -177,7 +177,9 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
   const added = changedOn(hunks, "new");
   const newLeaves = leavesShownIn(sides.new);
   const all = runsOf(hunks, sides, newLeaves);
-  const rewrites = marksWords ? rewritesOf(hunks, all, newLeaves, sides) : new Map();
+  const rewrites = marksWords
+    ? rewritesOf(hunks, all, newLeaves, sides)
+    : new Map<number, PhrasingContent[]>();
   const runs = all.filter((run) => run.before === undefined || !rewrites.has(run.before));
   const itemColumns = itemColumnsIn(treeOf(sides.new));
   const removedBefore = (line: number | undefined) =>

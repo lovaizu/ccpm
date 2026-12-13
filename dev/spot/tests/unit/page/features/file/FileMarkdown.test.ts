@@ -1,4 +1,4 @@
-import { asked, commandIdAt, reply, replyTimes, settle } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, reply, replyTimes, settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -54,10 +54,6 @@ async function show(
   return mount(() => createComponent(Router, {}));
 }
 
-function askedCommands(): unknown[] {
-  return asked.map(({ body }) => JSON.parse(body ?? "{}"));
-}
-
 function translateCommand(text: string): unknown {
   return { command: "translate", params: { text, language: "en", form: "markdown" } };
 }
@@ -81,7 +77,7 @@ test("Given a Markdown file in Japanese on a page in English with translation of
 test("Given a Markdown file in Japanese on a page in English, when it opens, then its blocks show as written, and the page asks for the translation of its heading and its paragraph alone", async () => {
   const sheet = await show(fileOf("見出し", "`tidy` を**今**実行します。"));
   const shown = [shownBy(sheet, "h1"), shownBy(sheet, "p")];
-  const params = askedCommands();
+  const params = bodiesAsked();
   // So that no command waits into the next case.
   settleResult(commandIdAt(FIRST), { text: "Heading" });
   settleResult(commandIdAt(SECOND), { text: "Run `tidy` **now**." });
@@ -159,7 +155,7 @@ test("Given the translation of a paragraph with a reference link and the file's 
 
 test("Given the translation of an alert's first paragraph, when it comes, then the paragraph shows its translation, and the page asked for its words without the line that names the alert", async () => {
   const sheet = await show("> [!NOTE]\n> 先に読んでください。");
-  const params = askedCommands();
+  const params = bodiesAsked();
   settleResult(commandIdAt(FIRST), { text: "Read this first." });
   await settle();
   flush();
@@ -185,7 +181,7 @@ test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortco
   const sheet = await show(fileOf("お祝い", "できました :tada:"));
   await settle();
   flush();
-  const params = askedCommands();
+  const params = bodiesAsked();
   settleResult(commandIdAt(FIRST), { text: "Celebration" });
   settleResult(commandIdAt(SECOND), { text: "It's done :tada:" });
   await settle();
@@ -221,7 +217,7 @@ test("Given a Markdown file in Japanese with a code block, a diagram, a formula,
     ].join("\n"),
     1,
   );
-  const params = askedCommands();
+  const params = bodiesAsked();
   settleResult(commandIdAt(FIRST), { text: "A paragraph." });
   await settle();
   flush();
@@ -264,7 +260,7 @@ test("Given a Markdown file in Japanese whose translations have come, when one o
   setText(fileOf("編集", "書き直した段落です。"));
   flush();
   await settle();
-  const params = askedCommands();
+  const params = bodiesAsked();
   const shown = [shownBy(sheet, "h1"), shownBy(sheet, "p")];
   settleResult(commandIdAt(THIRD), { text: "The paragraph rewritten." });
   await settle();

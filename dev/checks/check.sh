@@ -74,8 +74,10 @@ if ! command -v bun >/dev/null 2>&1 || [ ! -d "$tools" ]; then
 fi
 # What a tool writes, which no check reads: the page as built, the packages that the server, the mod,
 # and the scripts carry as built, and the routes' types that the build generates. Oxlint and oxfmt
-# take it here, as each reads a pattern of its settings only inside the settings' folder.
-held design "$tools/oxlint" -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
+# take it here, as each reads a pattern of its settings only inside the settings' folder. Oxlint
+# looks for its type-aware linter, tsgolint, only in node_modules/.bin of the folder it runs in.
+held design env OXLINT_TSGOLINT_PATH="$tools/tsgolint" "$tools/oxlint" \
+  -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
   --ignore-pattern 'plugins/*/packages/**' --ignore-pattern dev/spot/file-routes.d.ts \
   --deny-warnings .
 "$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' '!plugins/*/dist/**' \

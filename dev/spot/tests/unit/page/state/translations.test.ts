@@ -1,6 +1,7 @@
-import { asked, commandIdAt, notices, reply, replyTimes, settle } from "../browser";
+import { asked, bodiesAsked, commandIdAt, notices, reply, replyTimes, settle } from "../browser";
 import { afterEach, expect, test } from "bun:test";
 import { createMemo, createRoot, flush } from "solid-js";
+import * as v from "valibot";
 import { setLanguage } from "../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { translationOf, translatorOf } from "../../../../src/state/translations";
@@ -8,6 +9,14 @@ import { translationOf, translatorOf } from "../../../../src/state/translations"
 // What the browser keeps for the page goes with each case, as a case that reads a block kept
 // before says so.
 afterEach(() => localStorage.clear());
+
+// The module anew, as each page loads it.
+async function translationsAnew(page: string) {
+  return v.parse(
+    v.object({ translationOf: v.function() }),
+    await import(`../../../../src/state/translations.ts?${page}`),
+  );
+}
 
 function inLanguage(name: "en" | "ja"): void {
   setLanguage(name);
@@ -25,7 +34,7 @@ async function read(sources: string[]): Promise<unknown[]> {
   replyTimes("POST /api/commands, tree", sources.length);
   for (const source of sources) translationOf(source, "markdown");
   await settle();
-  return asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  return bodiesAsked();
 }
 
 test("Given a block of prose read for the first time, when its translation comes, then the page asked for it into the language in use, and the block then reads in it, tracked", async () => {
@@ -101,7 +110,7 @@ test("Given a block translated as a block of Markdown, when the same text is rea
   reply("POST /api/commands, tree");
   const before = translationOf("同じ文です。", "text");
   await settle();
-  const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  const params = bodiesAsked();
   settleResult(commandIdAt(1), { text: "The same sentence, as plain text." });
   await settle();
   expect([before, params, translationOf("同じ文です。", "text")]).toEqual([
@@ -118,7 +127,7 @@ test("Given 9 blocks read at once, when the page asks for them, then 8 go first,
   asked.length = 0;
   answerEach(0, 1);
   await settle();
-  const then = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  const then = bodiesAsked();
   answerEach(1, 9);
   await settle();
   expect([first, then, translationOf("ブロック 9", "markdown")]).toEqual([
@@ -171,7 +180,7 @@ test("Given prose in the other language, when the page asks how to read it, then
   const translator = translatorOf(["Read it in Japanese."], "text");
   translator?.("Read it in Japanese.");
   await settle();
-  const params = asked.map(({ body }) => JSON.parse(body ?? "{}"));
+  const params = bodiesAsked();
   settleResult(commandIdAt(0), { text: "日本語で読みます。" });
   await settle();
   expect([params, translator?.("Read it in Japanese.")]).toEqual([
@@ -193,10 +202,7 @@ test("Given prose with no letter, when the page asks how to read it, then it rea
 
 test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {
   inLanguage("en");
-  // The module anew for the page before, as each page loads it.
-  const before: typeof import("../../../../src/state/translations") = await import(
-    `../../../../src/state/translations.ts?${"before"}`
-  );
+  const before = await translationsAnew("before");
   open();
   reply("POST /api/commands, tree");
   before.translationOf("前のページで訳しました。", "markdown");
@@ -224,8 +230,8 @@ test("Given the browser's room for the page full, when a translation comes, then
   const full = new Proxy(room, {
     get(target, name) {
       if (name !== "setItem" || refused) {
-        const value = Reflect.get(target, name);
-        return typeof value === "function" ? value.bind(target) : value;
+        const value: unknown = Reflect.get(target, name);
+        return v.is(v.function(), value) ? value.bind(target) : value;
       }
       return () => {
         refused = true;
@@ -239,9 +245,7 @@ test("Given the browser's room for the page full, when a translation comes, then
   settleResult(commandIdAt(1), { text: "It was translated later." });
   await settle();
   Object.defineProperty(globalThis, "localStorage", { value: room, configurable: true });
-  const again: typeof import("../../../../src/state/translations") = await import(
-    `../../../../src/state/translations.ts?${"full"}`
-  );
+  const again = await translationsAnew("full");
   reply("POST /api/commands, tree");
   const shown = [
     again.translationOf("先に訳しました。", "markdown"),

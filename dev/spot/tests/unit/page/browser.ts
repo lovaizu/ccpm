@@ -51,6 +51,10 @@ export type Asked = {
 
 export const asked: Asked[] = [];
 
+export function bodiesAsked(): unknown[] {
+  return asked.map(({ body }): unknown => JSON.parse(body ?? "{}"));
+}
+
 type Way =
   | {
       reply: ReplyName;
@@ -133,7 +137,7 @@ export function dataOf(name: ReplyName): unknown[] {
   return bodyOf(name)
     .split("\n\n")
     .filter((block) => block.startsWith("event: "))
-    .map((block) => JSON.parse(block.split("\n")[1]?.slice("data: ".length) ?? ""));
+    .map((block): unknown => JSON.parse(block.split("\n")[1]?.slice("data: ".length) ?? ""));
 }
 
 const ReadyData = v.object({

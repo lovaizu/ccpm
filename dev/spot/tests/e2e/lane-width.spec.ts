@@ -56,7 +56,7 @@ test(LANE_WIDTH.title, async ({ page, spot }) => {
   let dragged = 0;
 
   await openReadme(page, spot);
-  await spot.did("drag the file list's border right", async () => {
+  await spot.did("drag the file list's border right", async (): Promise<unknown> => {
     const border = await boxOf(page, '[role="separator"][aria-label="Resize file list"]');
     const keptFiles = page.waitForRequest((request) => request.url().endsWith("/api/preferences"));
     await pressAndMove(page, border, FILE_LIST_MOVE);

@@ -108,7 +108,7 @@ test("Given an HTML file of the repository, when the page asks for its address, 
   reply("GET /api/html, a deck");
   const address = await htmlAddressOf("docs/deck.html");
   expect([address, asked]).toEqual([
-    JSON.parse(bodyOf("GET /api/html, a deck")).address,
+    v.parse(v.object({ address: v.string() }), JSON.parse(bodyOf("GET /api/html, a deck"))).address,
     [
       {
         method: "GET",

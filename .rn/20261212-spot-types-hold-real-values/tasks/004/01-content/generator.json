@@ -1,0 +1,26 @@
+{
+  "result": "made",
+  "files": [
+    "tsconfig.json",
+    "dev/checks/check.sh",
+    "dev/checks/typescript/package.json",
+    "dev/checks/typescript/bun.lock",
+    "dev/checks/typescript/oxlint.config.ts",
+    "dev/spot/src/elements/Markdown.tsx",
+    "dev/spot/src/features/diff/renderedDiff.ts",
+    "dev/spot/tests/e2e/lane-width.spec.ts",
+    "dev/spot/tests/e2e/mod.ts",
+    "dev/spot/tests/unit/matchers.ts",
+    "dev/spot/tests/unit/page/api/server.test.ts",
+    "dev/spot/tests/unit/page/browser.ts",
+    "dev/spot/tests/unit/page/features/diff/DiffView.test.ts",
+    "dev/spot/tests/unit/page/features/feedback/ThreadChat.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileMarkdown.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileText.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-text.test.ts",
+    "dev/spot/tests/unit/page/i18n/language.test.ts",
+    "dev/spot/tests/unit/page/state/translations.test.ts",
+    "dev/spot/tests/unit/server/index.test.ts",
+    "dev/spot/tests/unit/server/threads.test.ts"
+  ]
+}

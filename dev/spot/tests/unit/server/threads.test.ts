@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import type { Thread } from "../../../../../plugins/spot/server/thread";
 import { Threads } from "../../../../../plugins/spot/server/threads";
+import { aString } from "../matchers";
 import { thrown } from "../thrown";
 
 type Told = [event: string, data: unknown];
@@ -435,7 +436,7 @@ test("Given a comment doing, when its worker writes its first word, then it hold
         id: "t1",
         comment: "Why?",
         state: "doing",
-        messages: [{ id: expect.any(String), text: "Looking at the lines." }],
+        messages: [{ id: aString, text: "Looking at the lines." }],
       },
     ],
   };
@@ -448,11 +449,11 @@ test("Given a comment with its worker's first word, when the worker writes its r
   threads.say("t1", { text: "Changed it." });
   threads.say("t1", { questions: [COLOR] });
   const messages = threads.all()[0]?.exchanges[0]?.messages ?? [];
-  expect([messages, new Set(messages.map((message) => message.id)).size]).toEqual([
+  expect<unknown>([messages, new Set(messages.map((message) => message.id)).size]).toEqual([
     [
-      { id: expect.any(String), text: "Looking." },
-      { id: expect.any(String), text: "Changed it." },
-      { id: expect.any(String), questions: [COLOR] },
+      { id: aString, text: "Looking." },
+      { id: aString, text: "Changed it." },
+      { id: aString, questions: [COLOR] },
     ],
     3,
   ]);

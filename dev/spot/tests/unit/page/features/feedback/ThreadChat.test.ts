@@ -214,7 +214,7 @@ test("Given a comment done whose worker wrote a first word and then a card, when
   await show(CARDED, true);
   const card = document.querySelector('section[aria-label="Claude Code\'s question"]');
   const options = [...(card?.querySelectorAll("label") ?? [])].map((each) => each.textContent);
-  expect([lineTexts(), options]).toEqual([
+  expect<unknown>([lineTexts(), options]).toEqual([
     ["Why?", "Looking at line 1.", expect.stringContaining("Which color do you prefer?"), "Done"],
     ["RedA warm, bold color.", "BlueRecommendedA cool, calm color.", "I don't know"],
   ]);
@@ -246,7 +246,7 @@ const PERMITTED: Thread = {
 
 test("Given a comment done whose worker asked a permission between its first word and its result, when its card opens, then the thread shows the comment, the word, the card, the result, and Done, in that order", async () => {
   await show(PERMITTED, true);
-  expect(lineTexts()).toEqual([
+  expect<unknown>(lineTexts()).toEqual([
     "Why?",
     "Looking at line 1.",
     expect.stringContaining("Edit"),

@@ -37,7 +37,9 @@
       "id": "004",
       "task": "Have Oxlint's type-aware no-unsafe-* rules refuse using an `any` value in spot's code and tests (plugins/spot's server, hooks, and scripts, dev/spot/src, and dev/spot/tests), check by a valibot schema each such value they find, and keep the check before a push in seconds; a new tool for the type-aware lint is checked for its license and upkeep first.",
       "kind": "code",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "evaluator"
     }
   ],
   "decisions": [

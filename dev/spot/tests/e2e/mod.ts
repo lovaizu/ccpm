@@ -111,7 +111,8 @@ export class ModDouble {
         encoding: "utf-8",
       });
       this.#keep({ kind: "ran", script: route.script, exitCode: ran.status ?? -1 });
-      const result = ran.status === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
+      const result: unknown =
+        ran.status === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
       await this.#post("/results", { id: command.id, result });
       return;
     }

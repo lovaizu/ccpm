@@ -433,7 +433,7 @@ export default function Markdown(props: {
             image: props.image,
             files: props.files,
             translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
-            prose: now.prose?.sources ?? new Map(),
+            prose: now.prose?.sources ?? new Map<Leaf, string>(),
             look: look(),
             path: props.path ?? "",
             marks: now.marks,
