@@ -115,7 +115,6 @@ def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
     if goes_to is None:
         return True
     if goes_to == "refactorer":
-        # Its refactorer starts a Round of its own.
         each.pop("entry")
     each["next"] = goes_to
     return False

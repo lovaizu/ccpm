@@ -8,8 +8,7 @@ from steering import where
 from steering.record import Steering
 from steering.stages import standing
 
-# What's due once no task is left in a stage, by the word it waits on: steering moves the work past
-# a stage whose word is given or that waits on none.
+# Only these two, as steering moves the work past a stage whose word is given or that waits on none.
 _WAITS = {"awaited": "hand-over", "handed": "waiting"}
 
 

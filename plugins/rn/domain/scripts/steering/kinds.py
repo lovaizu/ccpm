@@ -6,16 +6,15 @@ from typing import Any
 
 from steering.stages import Flow
 
-# The kinds that each stage makes in one task, as each of its deliverables is made by its own
-# kind's best practice. The requirements make code too where they keep a prototype.
+# Each kind apart, as each deliverable of a stage is made by its own kind's best practice.
 _MADE = {
     "requirements": ("architecture",),
     "design": ("software-design", "test-design"),
     "development-and-tests": ("code", "test-implementation"),
 }
 _PROTOTYPE = ("code",)
-# The kinds whose deliverables lay out, make, or test the code, in the order that the refactoring
-# takes their best practices, by each of which it refactors the code that the flow made by it.
+# In the order that the refactoring takes their best practices, as it refactors the code by each
+# that the flow made it by.
 _OF_CODE = ("software-design", "test-design", "code", "test-implementation")
 
 

@@ -135,8 +135,6 @@ def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
-# The marks that claim each part made, which a part still marked to make belies: the hand-over of
-# development and tests, and the inspection's pass.
+# The marks that claim each part made, which a part still marked to make belies.
 _MADE = {("handed", "development-and-tests"), ("signed", "inspection")}
-# How many arguments each subcommand takes, its own name and the work's folder among them.
 _ARGUMENTS = {"aim": 2, "start": 3, "mark": 3, "due": 2}

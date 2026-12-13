@@ -6,7 +6,7 @@
 
 - At the hearing, you choose the stages your work goes through, such as starting from a design you hold or trying a prototype first.
 - A prototype that rn makes for speed goes through the design and the refactoring, where your work takes them.
-- Each of rn's messages opens with where your work stands in its flow and what waits on you, in the language you talk in.
+- Each of rn's messages opens with the stages of your work's flow, marking the one it stands in, in the language you talk in.
 
 ### Changed
 

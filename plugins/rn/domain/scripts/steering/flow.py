@@ -10,8 +10,7 @@ from fault import Wrong
 from steering.record import Steering
 from steering.stages import Flow, standing
 
-# The word that each mark gives a stage, by the word it holds: the user's word follows the hand-over
-# of what they try or read.
+# The user's word follows the hand-over of what they try or read.
 _MARKS: dict[tuple[str | None, str], str] = {
     ("awaited", "handed"): "handed",
     ("handed", "signed"): "given",

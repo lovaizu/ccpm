@@ -10,12 +10,8 @@ from steering.stages import BASIC
 # An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
 # takes the task next.
 _RENAMED = {"weigh": "orchestrator"}
-# The course that an older rn, with no flow, led each work along once the user agreed to its target
-# (the architecture's P7.5) is named in English, each stage as its name reads, as its records hold
-# no language of the talk.
+# In English, as an older rn's records hold no language of the talk.
 _NAMES = {stage: stage.replace("-", " ") for stage in BASIC}
-# The words of development and tests, then of the inspection, by the stage that an older rn gave
-# the target: before its hand-over, in the user's hands, enough by their word, or inspected.
 _WORDS = {
     None: ("awaited", "awaited"),
     "trying": ("handed", "awaited"),
@@ -48,7 +44,6 @@ def read(value: Any) -> Any:
 
 
 def closed(value: Any) -> Any:
-    """Reads closed tasks, and the tasks of a steering."""
     if not isinstance(value, dict) or not isinstance(value.get("tasks"), list):
         return value
     tasks = [_task(each) for each in value["tasks"]]

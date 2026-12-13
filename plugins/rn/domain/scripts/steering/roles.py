@@ -6,8 +6,7 @@ from typing import Any
 
 from fault import Wrong
 
-# The roles that each stage runs, the first the one a new task starts at. A fixer's mend closes
-# its task in any stage, and the hearing is the orchestrator's alone.
+# A fixer's mend closes its task in any stage, and the hearing is the orchestrator's alone.
 _RUNS = {
     "requirements": ("generator", "fixer"),
     "design": ("generator", "fixer"),
@@ -15,7 +14,7 @@ _RUNS = {
     "refactoring": ("refactorer", "fixer"),
     "inspection": ("fixer",),
 }
-# The stages whose made Round goes on to a trial; in the requirements the user reads it first.
+# Not the requirements, whose made Round the user reads first.
 _TRIED = ("design", "development-and-tests")
 
 

@@ -8,11 +8,9 @@ from typing import Any
 
 from fault import Wrong
 
-# The work's flow, and the flow that an aim gives, each as `json.load` gives it in its schema's
-# form.
 Flow = dict[str, Any]
 
-# The basic flow, in its order (the architecture's P8.1).
+# As the architecture's P8.1 gives it.
 BASIC = (
     "hearing",
     "requirements",
@@ -21,7 +19,7 @@ BASIC = (
     "refactoring",
     "inspection",
 )
-# The stages that wait on no word of the user's (P9.2).
+# As the architecture's P9.2 gives them.
 _UNWAITED = ("design", "refactoring")
 
 

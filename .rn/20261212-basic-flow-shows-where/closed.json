@@ -184,6 +184,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Keep in the comments and docstrings that this work added to plugins/rn/domain/scripts only the reason, intent, or policy that the names and code can't say, as #199 decided, with no change to what the code does.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
