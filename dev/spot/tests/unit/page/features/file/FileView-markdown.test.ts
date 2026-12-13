@@ -1,4 +1,4 @@
-import { asked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -70,9 +70,9 @@ const Translate = v.object({
 });
 
 function translations(): string[] {
-  return asked
-    .map((each) => v.safeParse(Translate, JSON.parse(each.body ?? "{}")))
-    .flatMap((body) => (body.success ? [body.output.params.text] : []));
+  return bodiesAsked()
+    .map((body) => v.safeParse(Translate, body))
+    .flatMap((parsed) => (parsed.success ? [parsed.output.params.text] : []));
 }
 
 // So that no translation waits into the next case.
