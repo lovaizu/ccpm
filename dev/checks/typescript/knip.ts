@@ -29,10 +29,10 @@ export default {
     },
     // The page: the files of src/ that the routes and Solid's start mode reach; spot's unit
     // tests, with what bun test loads before them, by spot's bunfig.toml, what a case loads before a
-    // script it runs, and the report of their coverage, which tests.sh runs; and spot's E2E test, by its Playwright settings, with its
-    // report, which tests.sh runs, and the recording of the replies that it replays, which a
-    // developer runs; and the build of what spot's server, mod, and scripts carry of valibot, with
-    // the names it bundles, which a developer runs.
+    // script it runs, and the report of their coverage, which tests.sh runs; and spot's E2E test,
+    // by its Playwright settings, with its report, which tests.sh runs, and the recording of the
+    // replies that it replays, which a developer runs; and the build of what spot's server, mod,
+    // and scripts carry of valibot, with the names it bundles, which a developer runs.
     "../../spot": {
       entry: [
         "src/routes/**/*.tsx",
