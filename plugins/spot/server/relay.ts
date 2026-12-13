@@ -18,7 +18,6 @@ function eventText<E extends EventName>(event: E, data: ServerEvents[E]): string
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-// A message whose JSON is no object names what it must be.
 function fieldsOf<const TEntries extends v.ObjectEntries>(
   message: unknown,
   what: string,
@@ -116,7 +115,6 @@ export function permittedOf(text: string): { id: string; request: string; decisi
 
 const Refusal = JsonObject({ error: v.string() });
 
-/** Why the mod refused a command, where it did. */
 export function whyRefused(result: unknown): string | undefined {
   const refused = v.safeParse(Refusal, result);
   return refused.success ? refused.output.error : undefined;

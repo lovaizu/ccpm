@@ -1,12 +1,11 @@
-// How the page asks a command of the session and waits for its result, which comes as an event,
-// while the link to the events stands; and how it reads a field of a command's result.
+// When a command of the session goes, and when it settles.
 import { createSignal } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
 import * as v from "valibot";
 import { fieldOf, readAnswer, send } from "../api/server";
 import { t } from "../i18n/language";
 
-// How the mod tells why it refused a command, which spot's server reads too.
+// From spot's server, so that the page reads the mod's refusal as the server does.
 import { whyRefused } from "../../../../plugins/spot/server/relay";
 
 type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };

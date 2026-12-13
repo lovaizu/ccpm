@@ -38,6 +38,14 @@
       "next": "refactorer",
       "entry": "03-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Leave in the comments that this pull request adds only those that hold a reason, an intent, or a policy, as issue #199's rule asks; delete or rewrite as its reason each that says what the code does or what its names already say; change no behavior.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

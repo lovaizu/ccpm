@@ -17,7 +17,6 @@ export function restoreMessage(scrolls: unknown): { spot: "restore"; scrolls: un
 const Strings = v.array(v.string());
 const Coordinate = v.pipe(v.number(), v.finite());
 
-// The kinds that the picker's messages name by `spot`, which the page names by `kind`.
 const FromPicker = v.union([
   v.pipe(
     v.object({ spot: v.literal("picked"), marks: Strings, shown: v.string() }),

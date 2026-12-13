@@ -1,4 +1,4 @@
-// How the page talks to spot's server, and reads what it answers.
+// How the page talks to spot's server.
 import * as v from "valibot";
 import { shown, WrongMessage } from "../../../../plugins/spot/server/message";
 import { t } from "../i18n/language";

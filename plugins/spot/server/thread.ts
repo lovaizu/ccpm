@@ -191,5 +191,5 @@ const ExchangeOfSpot030 = v.pipe(
   })),
 );
 
-/** A thread as the server keeps it, which takes what spot 0.3.0 kept into this form. */
+/** Takes what spot 0.3.0 kept into this form too, so that the threads it kept still read. */
 export const KeptThread = threadOf(v.union([Exchange, ExchangeOfSpot030]));

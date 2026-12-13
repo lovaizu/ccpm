@@ -48,7 +48,6 @@ function linesOf(params: Params): string {
 
 type Kind = "comment" | "reply";
 
-// A comment on lines names their file.
 function placeOf(kind: Kind, params: Params): { path?: string; place: string } {
   const file = `a ${kind}'s "path" must be the path of a file from the repository's top`;
   const isOnLines = linesIn(params) !== undefined;

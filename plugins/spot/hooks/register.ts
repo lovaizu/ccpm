@@ -39,10 +39,8 @@ const Commands = v.array(JsonObject({ id: v.string(), command: v.string(), param
 
 type Command = v.InferOutput<typeof Commands>[number];
 
-// What the page sends to stop work: the ids of its comments and replies.
 const Stop = JsonObject({ exchanges: v.array(v.string()) });
 
-// What the server answers a permission request with, and the workers' model with.
 const Answer = JsonObject({ decision: v.optional(Decision) });
 const Model = JsonObject({ model: v.optional(v.string()) });
 
