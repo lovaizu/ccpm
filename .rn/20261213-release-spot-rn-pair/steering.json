@@ -1,0 +1,31 @@
+{
+  "ost": {
+    "outcome": "Users of spot, rn, and pair get the changes made since each plugin's last release, and pair for the first time, as an update they learn of from each plugin's release notes.",
+    "opportunities": [
+      {
+        "opportunity": "Users want spot's, rn's, and pair's changes since their last release, and pair itself, as an update.",
+        "solutions": [
+          {
+            "solution": "spot 0.4.0, rn 0.17.0, and pair 0.1.0 are ready to tag once this pull request merges, each plugin.json at its version and each CHANGELOG section headed with it and 2026-12-13.",
+            "target": true,
+            "assumptions": [
+              "Each version's raised part matches the largest change users see.",
+              "pair's first section lists only the main things it lets users do.",
+              "No other place holds a version that disagrees."
+            ],
+            "stage": "inspected"
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The user talks in Japanese; the deliverables are in English.",
+    "spot rises to 0.4.0 and rn to 0.17.0: each adds features, and before 1.0 the middle part rises for them.",
+    "pair stays at 0.1.0 for its first release, as no tag of it exists.",
+    "Tagging and the GitHub Releases happen after the merge, on pair's side, not in this pull request.",
+    "The user ran pair for real on 2026-12-13, through handing over three pieces of work from the relay, starting sessions and notifications, the evaluator's check, CI mending, saving lessons, and merge and cleanup, and found it works well enough to release; so the pair README says only that pair is in development, as spot's does, and no line says no run records its Walkthrough."
+  ],
+  "rn": "0.16.0"
+}

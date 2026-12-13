@@ -4,8 +4,7 @@ pair is a Claude Code plugin that stands in your place toward each rn session, b
 your own decisions, and keeps what you teach it and where each piece of your work stands in a
 private GitHub repository of yours.
 
-pair is in development, at version 0.1.0, and doesn't run your work yet. This README describes pair
-as its design draws it.
+pair is in development: what it does may still change.
 
 pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
 repositories, and you go on with that work across conversations and computers. With it, you give
@@ -78,8 +77,6 @@ a new conversation on any of your computers, picks it up.
 
 At the end, you go on with two pieces of your work on your laptop, in a new conversation, from
 where they stood on your desktop the evening before, with each lesson you agreed to.
-
-This run is the one that pair's design draws. No run of this version records it yet.
 
 On your desktop, you have taught Claude Code in earlier conversations, and it kept notes of that.
 You type:
