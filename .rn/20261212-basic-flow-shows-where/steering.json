@@ -24,7 +24,9 @@
       "id": "011",
       "task": "Make the tests of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, from their test cases.",
       "kind": "test-implementation",
-      "refactor": "refactor-code"
+      "refactor": "refactor-code",
+      "entry": "01-content",
+      "next": "orchestrator"
     },
     {
       "id": "012",
