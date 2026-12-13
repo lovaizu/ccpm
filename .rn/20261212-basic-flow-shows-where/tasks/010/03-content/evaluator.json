@@ -1,0 +1,22 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N5",
+   "lines": [
+    "from steering.flow import moved, signed, staged",
+    "def test_the_inspections_pass_ends_the_flow() -> None:",
+    "    \"\"\"Given a work standing in the inspection, its pass given, with no task left.",
+    "    When the work is moved.",
+    "    Then its flow has ended, standing in no stage.\"\"\"",
+    "    assert moved(standing(\"inspection\", \"given\")) == standing(None)"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N3",
+   "good_when": "A developer who builds what ends a role's turn in a stage sees what a fixer's mend gives in the requirements and in development and tests, where the user's try asks for a change: whether the task closes there, or goes on to a trial or to the refactorer. Today the cases show a fixer's mend only in the inspection, so the most frequent mend, the one made while the user tries the work, has no case to build to, and a body that sends it to the wrong role still passes every case."
+  }
+ ]
+}
