@@ -27,7 +27,7 @@
               "spot works for its users as before.",
               "The check before a push still takes seconds."
             ],
-            "stage": "enough"
+            "stage": "inspected"
           }
         ]
       }
