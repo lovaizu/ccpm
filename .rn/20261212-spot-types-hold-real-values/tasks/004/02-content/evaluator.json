@@ -1,0 +1,78 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "// What Oxlint holds the repository's TypeScript and JavaScript to, in dev/ and plugins/: no import",
+        "// page, and in spot's tests, no type that the type checker takes on someone's word; and, where the",
+        "// type checker reads them, no use of a value typed `any`, such as what JSON.parse gives.",
+        "// The matchers of bun that a case's expected value holds, typed `unknown`, as bun types each `any`,",
+        "// Type-aware linting and editors find a file's project from its folder upward, and the projects"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "export const aString: unknown = expect.any(String);",
+        "export function aStringMatching(pattern: RegExp): unknown {",
+        "export function bodiesAsked(): unknown[] {",
+        "const bodyOf = (response: Response): Promise<unknown> => response.json();"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,",
+        "  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use",
+        "  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by",
+        "        \"typescript/no-unsafe-argument\": \"error\",",
+        "        \"typescript/no-unsafe-assignment\": \"error\",",
+        "        \"typescript/no-unsafe-call\": \"error\",",
+        "        \"typescript/no-unsafe-member-access\": \"error\",",
+        "        \"typescript/no-unsafe-return\": \"error\","
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "// The mod and its unit tests rest on Claude Code's declarations, which no check of a push has, as",
+        "// dev/checks/typescript/tsconfig.json says, so a value that they take from Claude Code has no type",
+        "// that a rule could judge.",
+        "// The rules that Oxlint turns on by default once it reads types, which the repository hasn't",
+        "// chosen: of the rules that read types, it chooses only those that refuse using a value typed `any`.",
+        "# A checkout installed before a tool joined package.json lacks that tool alone."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "    sent = { status: response.status, body: await bodyOf(response) };",
+        "  const pulled = await bodyOf(await server.tell(\"/commands\"));",
+        "  return v.parse(v.array(Command), bodiesAsked());"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "  expect<unknown>(read).toEqual([",
+        "        date: aString,",
+        "        messages: [{ id: aString, text: \"Looking at the lines.\" }],"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "    \"oxlint-tsgolint\": \"7.0.2009\""
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "    echo \"check.sh: can't check the TypeScript, as bun or $tools/$tool is missing. Fix: install\" \\",
+        "      \"Bun, then run \\`bun install --frozen-lockfile\\` in $typescript\" >&2"
+      ]
+    }
+  ],
+  "more": []
+}
