@@ -17,8 +17,8 @@ const [keys, setKeys] = createSignal<{ submit: string[]; newline: string[] }>({
 });
 
 function keystrokesOf(result: unknown, field: string): string[] {
-  const noKeys = t("notice.noKeys", field);
-  return readAnswer(v.array(v.string(noKeys), noKeys), fieldOf(result, field, noKeys));
+  const notKeys = t("notice.notKeys", field);
+  return readAnswer(v.array(v.string(notKeys), notKeys), fieldOf(result, field, notKeys));
 }
 
 export async function readKeys(): Promise<void> {

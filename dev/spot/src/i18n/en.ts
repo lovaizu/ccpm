@@ -197,21 +197,26 @@ const en = {
       `spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: ${why}`,
     stay: (failed: number, all: number, why: string) =>
       `spot: couldn't delete ${failed} of ${all} threads: ${why}`,
-    badThread: "spot: the server sent a thread that the page can't read",
-    noThreads: "spot: the server sent no thread list",
+    notThread: "spot: each thread from the server must be of the form that spot's server writes",
+    notThreads: "spot: the server's threads must be a list",
     badView: (why: string) => `spot: the server sent a view state that the page can't read: ${why}`,
     badPreferences: (why: string) =>
       `spot: the server sent preferences that the page can't read: ${why}`,
     badSession: (why: string) => `spot: the server sent a session that the page can't read: ${why}`,
     unknownEvent: (event: string) =>
       `spot: the server sent the event ${event}, which this page doesn't know. Reload the page`,
-    noField: (event: string, field: string) => `spot: the event ${event} has no "${field}"`,
-    noKeys: (field: string) => `spot: the keys result has no "${field}" list of keystrokes`,
-    noStrings: (command: string, field: string) =>
-      `spot: the ${command} result has no "${field}" list of strings`,
-    noText: (command: string, field: string) =>
-      `spot: the ${command} result has no "${field}" text`,
-    noSides: 'spot: the diff result has no "sides" of null or of "old" and "new" text',
+    notEvent: (event: string) => `spot: the event ${event} must be a JSON object`,
+    notEventText: (event: string, field: string) =>
+      `spot: the event ${event}'s "${field}" must be text`,
+    notKeys: (field: string) => `spot: the keys result's "${field}" must be a list of keystrokes`,
+    notStrings: (command: string, field: string) =>
+      `spot: the ${command} result's "${field}" must be a list of strings`,
+    notText: (command: string, field: string) =>
+      `spot: the ${command} result's "${field}" must be text`,
+    notSides:
+      'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
+    came: (what: string, value: string, at: string | null) =>
+      at === null ? `${what}, not ${value}` : `${what}, not ${value} at ${at}`,
   },
 };
 

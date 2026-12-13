@@ -199,18 +199,25 @@ const ja: Messages = {
       `spot: Claude Code のキーバインドを読めません。直してページを再読み込みするまでは、入力欄の下のボタンで送信してください: ${why}`,
     stay: (failed, all, why) =>
       `spot: ${all} 件中 ${failed} 件のスレッドを削除できませんでした: ${why}`,
-    badThread: "spot: サーバーから読み取れないスレッドが届きました",
-    noThreads: "spot: サーバーからスレッドの一覧が届きませんでした",
+    notThread: "spot: サーバーからのスレッドは spot のサーバーが書く形でなければなりません",
+    notThreads: "spot: サーバーからのスレッドは一覧でなければなりません",
     badView: (why) => `spot: サーバーから読み取れない表示状態が届きました: ${why}`,
     badPreferences: (why) => `spot: サーバーから読み取れない設定が届きました: ${why}`,
     badSession: (why) => `spot: サーバーから読み取れないセッションが届きました: ${why}`,
     unknownEvent: (event) =>
       `spot: このページの知らないイベント ${event} がサーバーから届きました。ページを再読み込みしてください`,
-    noField: (event, field) => `spot: イベント ${event} に "${field}" がありません`,
-    noKeys: (field) => `spot: keys の結果にキー操作の "${field}" 一覧がありません`,
-    noStrings: (command, field) => `spot: ${command} の結果に文字列の "${field}" 一覧がありません`,
-    noText: (command, field) => `spot: ${command} の結果に文字列の "${field}" がありません`,
-    noSides: 'spot: diff の結果に null か文字列の "old" と "new" を持つ "sides" がありません',
+    notEvent: (event) => `spot: イベント ${event} は JSON オブジェクトでなければなりません`,
+    notEventText: (event, field) =>
+      `spot: イベント ${event} の "${field}" は文字列でなければなりません`,
+    notKeys: (field) => `spot: keys の結果の "${field}" はキー操作の一覧でなければなりません`,
+    notStrings: (command, field) =>
+      `spot: ${command} の結果の "${field}" は文字列の一覧でなければなりません`,
+    notText: (command, field) =>
+      `spot: ${command} の結果の "${field}" は文字列でなければなりません`,
+    notSides:
+      'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
+    came: (what, value, at) =>
+      at === null ? `${what}。届いたのは ${value}` : `${what}。${at} に届いたのは ${value}`,
   },
 };
 

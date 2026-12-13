@@ -45,20 +45,20 @@ test("Given keys that can't be read, when the page reads them, then the user is 
   });
 });
 
-test("Given a result with no newline list, when the page reads the keys, then the user is told the result has no list", async () => {
+test("Given a result with no newline list, when the page reads the keys, then the user is told the list is left out", async () => {
   await readWith({ submit: ["enter"] });
   expect((await notices()).at(-1)).toEqual({
     type: "error",
     title:
-      "spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: spot: the keys result has no \"newline\" list of keystrokes",
+      "spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: spot: the keys result's \"newline\" must be a list of keystrokes, not left out",
   });
 });
 
-test("Given a result of null, when the page reads the keys, then the user is told the result has no submit list", async () => {
+test("Given a result of null, when the page reads the keys, then the user is told the submit list must be a list and null came", async () => {
   await readWith(null);
   expect((await notices()).at(-1)).toEqual({
     type: "error",
     title:
-      "spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: spot: the keys result has no \"submit\" list of keystrokes",
+      "spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: spot: the keys result's \"submit\" must be a list of keystrokes, not null",
   });
 });

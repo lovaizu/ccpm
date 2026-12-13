@@ -44,6 +44,20 @@ test("Given a footnote referred to once and again, when the link back is named, 
   ]).toEqual(["Back to reference 2", "Back to reference 2-3", "参照 2 に戻る", "参照 2-3 に戻る"]);
 });
 
+test("Given what came at a place and with none, when a refusal names it, then the place follows what came", () => {
+  expect([
+    en.notice.came("must be text", "1", "id"),
+    en.notice.came("must be text", "null", null),
+    ja.notice.came("文字列でなければなりません", "1", "id"),
+    ja.notice.came("文字列でなければなりません", "null", null),
+  ]).toEqual([
+    "must be text, not 1 at id",
+    "must be text, not null",
+    "文字列でなければなりません。id に届いたのは 1",
+    "文字列でなければなりません。届いたのは null",
+  ]);
+});
+
 test("Given the context near full and not, when it's named, then near full adds that it's time to compact", () => {
   expect([
     en.context.said("1,000", 50, false),

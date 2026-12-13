@@ -34,11 +34,11 @@ hearChanges(() => {
 export type Diff = { diff: string; sides: { old: string; new: string } | null };
 
 function sidesOf(result: unknown): Diff["sides"] {
-  const noSides = t("notice.noSides");
-  const side = v.string(noSides);
+  const notSides = t("notice.notSides");
+  const side = v.string(notSides);
   return readAnswer(
-    v.nullable(v.object({ old: side, new: side }, noSides)),
-    fieldOf(result, "sides", noSides),
+    v.nullable(v.object({ old: side, new: side }, notSides)),
+    fieldOf(result, "sides", notSides),
   );
 }
 

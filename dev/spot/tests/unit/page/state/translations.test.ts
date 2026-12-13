@@ -146,14 +146,14 @@ test("Given two blocks whose translation fails for one reason, when their refusa
   ]);
 });
 
-test("Given a result with no text, when it comes, then the block stays as written, and the user is told that the result has no text", async () => {
+test("Given a result with no text, when it comes, then the block stays as written, and the user is told that the text is left out", async () => {
   inLanguage("en");
   await read(["結果に訳がありません。"]);
   settleResult(commandIdAt(0), { submitted: true });
   await settle();
   expect([translationOf("結果に訳がありません。", "markdown"), (await notices()).at(-1)]).toEqual([
     undefined,
-    { type: "error", title: 'spot: the translate result has no "text" text' },
+    { type: "error", title: 'spot: the translate result\'s "text" must be text, not left out' },
   ]);
 });
 

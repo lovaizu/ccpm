@@ -80,11 +80,11 @@ export function abandon(message: string): void {
 }
 
 export function textOf(result: unknown, field: string, command: string): string {
-  const noText = t("notice.noText", command, field);
-  return readAnswer(v.string(noText), fieldOf(result, field, noText));
+  const notText = t("notice.notText", command, field);
+  return readAnswer(v.string(notText), fieldOf(result, field, notText));
 }
 
 export function stringsOf(result: unknown, field: string, command: string): string[] {
-  const noStrings = t("notice.noStrings", command, field);
-  return readAnswer(v.array(v.string(noStrings), noStrings), fieldOf(result, field, noStrings));
+  const notStrings = t("notice.notStrings", command, field);
+  return readAnswer(v.array(v.string(notStrings), notStrings), fieldOf(result, field, notStrings));
 }

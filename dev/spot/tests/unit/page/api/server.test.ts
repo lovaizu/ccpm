@@ -159,10 +159,10 @@ test("Given an answer of the schema's form, when the page reads it, then it give
   expect(readAnswer(v.object({ id: v.string() }), { id: "t1", extra: 1 })).toEqual({ id: "t1" });
 });
 
-test("Given an answer of another form, when the page reads it, then it fails with the schema's message", () => {
+test("Given an answer of another form, when the page reads it, then it fails with the schema's message, what came, and where", () => {
   expect(thrown(() => readAnswer(v.object({ id: v.string("no id") }), { id: 1 }))).toEqual({
     type: Error,
-    message: "no id",
+    message: "no id, not 1 at id",
   });
 });
 
@@ -170,10 +170,10 @@ test("Given an object, when the page reads a field of it, then it gives the fiel
   expect(fieldOf({ id: "t1" }, "id", "no object")).toBe("t1");
 });
 
-test("Given null, when the page reads a field of it, then it fails with the message given", () => {
+test("Given null, when the page reads a field of it, then it fails with the message given and the null that came", () => {
   expect(thrown(() => fieldOf(null, "id", "no object"))).toEqual({
     type: Error,
-    message: "no object",
+    message: "no object, not null",
   });
 });
 

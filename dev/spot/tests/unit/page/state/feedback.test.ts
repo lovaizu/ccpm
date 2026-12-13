@@ -150,17 +150,18 @@ test("Given threads on the page, when the server tells the list again, then the 
   ]);
 });
 
-test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
+test("Given no list, when the page takes it as the threads, then it refuses, saying they must be a list and showing what came", () => {
   expect(thrown(() => threadsOf({}))).toEqual({
     type: Error,
-    message: "spot: the server sent no thread list",
+    message: "spot: the server's threads must be a list, not {}",
   });
 });
 
-test("Given a list holding what isn't a thread, when the page takes it, then it refuses, saying it can't read a thread", () => {
+test("Given a list holding a thread whose id is empty, when the page takes it, then it refuses, showing the empty id and where", () => {
   expect(thrown(() => threadsOf([{ id: "" }]))).toEqual({
     type: Error,
-    message: "spot: the server sent a thread that the page can't read",
+    message:
+      'spot: each thread from the server must be of the form that spot\'s server writes, not "" at id',
   });
 });
 
@@ -211,10 +212,11 @@ test("Given threads held, when the server tells one that the page doesn't hold r
   expect(threadsOn("README.md", false)).toEqual([ANSWERED, ON_FILE]);
 });
 
-test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {
+test("Given a thread told with no exchanges, when the page takes it, then it refuses, saying the exchanges are left out", () => {
   expect(thrown(() => threadOf({ id: "x", path: "a" }))).toEqual({
     type: Error,
-    message: "spot: the server sent a thread that the page can't read",
+    message:
+      "spot: each thread from the server must be of the form that spot's server writes, not left out at exchanges",
   });
 });
 

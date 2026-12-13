@@ -33,11 +33,11 @@ function readSession(value: unknown): Session {
 }
 
 function fieldIn(data: unknown, field: string, event: EventName): unknown {
-  return fieldOf(data, field, t("notice.noField", event, field));
+  return fieldOf(data, field, t("notice.notEvent", event));
 }
 
 function textIn(data: unknown, field: string, event: EventName): string {
-  return readAnswer(v.string(t("notice.noField", event, field)), fieldIn(data, field, event));
+  return readAnswer(v.string(t("notice.notEventText", event, field)), fieldIn(data, field, event));
 }
 
 function readyOf(data: unknown): Ready {

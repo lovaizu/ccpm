@@ -1,6 +1,6 @@
 // How the page talks to spot's server, and reads what it answers.
 import * as v from "valibot";
-import { WrongMessage } from "../../../../plugins/spot/server/message";
+import { shown, WrongMessage } from "../../../../plugins/spot/server/message";
 import { t } from "../i18n/language";
 import { tokenOf } from "./token";
 
@@ -81,8 +81,8 @@ export async function htmlAddressOf(path: string): Promise<string> {
   const response = await checked(
     await fetch(`/api/html?${new URLSearchParams({ path })}`, { headers: headers() }),
   );
-  const noAddress = t("notice.noText", "html", "address");
-  return readAnswer(v.object({ address: v.string(noAddress) }, noAddress), await response.json())
+  const notAddress = t("notice.notText", "html", "address");
+  return readAnswer(v.object({ address: v.string(notAddress) }, notAddress), await response.json())
     .address;
 }
 
@@ -110,14 +110,18 @@ async function put(path: string, value: unknown): Promise<void> {
   );
 }
 
-/** Each message of `schema` is in the page's language, as the page shows the refusal. */
+/**
+ * Each message of `schema` is in the page's language, as the page shows the refusal, and names what
+ * `value` must be, as the refusal goes on to show what came.
+ */
 export function readAnswer<const TSchema extends v.GenericSchema>(
   schema: TSchema,
   value: unknown,
 ): v.InferOutput<TSchema> {
   const result = v.safeParse(schema, value, { abortEarly: true });
   if (result.success) return result.output;
-  throw new Error(result.issues[0].message);
+  const [issue] = result.issues;
+  throw new Error(t("notice.came", issue.message, shown(issue.input), v.getDotPath(issue)));
 }
 
 /** For a check of spot's server, whose message `unreadable` gives in the page's language. */

@@ -24,10 +24,10 @@ test("Given the paths of the repository's files, when the page asks for them, th
   ]);
 });
 
-test("Given a result with no paths, when the page asks for the paths, then it fails, saying the result has no list", async () => {
+test("Given a result with no paths, when the page asks for the paths, then it fails, saying the paths are left out", async () => {
   expect(await rejected(withResult(pathsOfFiles, { lines: [] }))).toEqual({
     type: Error,
-    message: 'spot: the tree result has no "paths" list of strings',
+    message: 'spot: the tree result\'s "paths" must be a list of strings, not left out',
   });
 });
 
@@ -39,17 +39,17 @@ test("Given the lines of a file, when the page asks for them, then it asks by th
   ]);
 });
 
-test("Given a result whose lines aren't all text, when the page asks for the lines, then it fails, saying the result has no list", async () => {
+test("Given a result whose lines aren't all text, when the page asks for the lines, then it fails, showing the line that isn't text and where", async () => {
   expect(await rejected(withResult(() => linesOf("a"), { lines: ["a", 1] }))).toEqual({
     type: Error,
-    message: 'spot: the file result has no "lines" list of strings',
+    message: 'spot: the file result\'s "lines" must be a list of strings, not 1 at 1',
   });
 });
 
-test("Given a result of null, when the page asks for the lines, then it fails, saying the result has no list", async () => {
+test("Given a result of null, when the page asks for the lines, then it fails, saying the lines must be a list and null came", async () => {
   expect(await rejected(withResult(() => linesOf("a"), null))).toEqual({
     type: Error,
-    message: 'spot: the file result has no "lines" list of strings',
+    message: 'spot: the file result\'s "lines" must be a list of strings, not null',
   });
 });
 

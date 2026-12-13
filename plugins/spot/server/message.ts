@@ -9,7 +9,7 @@ export class WrongMessage extends Error {}
 // A kept file's list of threads may run long, and a refusal shows only enough to find it by.
 const SHOWN_CHARS = 100;
 
-function shown(value: unknown): string {
+export function shown(value: unknown): string {
   if (value === undefined) return "left out";
   // JSON writes a number past its bounds, such as Infinity, as null.
   const text = typeof value === "number" ? String(value) : JSON.stringify(value);
