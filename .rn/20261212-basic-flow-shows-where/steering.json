@@ -19,14 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "024",
-      "task": "Mend rn's orchestrator, plugins/rn/domain/orchestrator.md, to the mended architecture's S4: on /rn:up where the branch holds a work of its own, once the steering is read and before the first message to the user, where the flow hasn't ended and the line that `steering due` prints doesn't name the stages in the language of the talk, such as a work that an older rn wrote, whose names steering gives in English, the orchestrator gives `steering aim` its whole plan as the steering holds it with the flow's names alone in the language of the talk, as the line reaches the user in it. Keep it to the least words in the step that already says the work goes on from where it stopped; touch no script, as an aim with the names alone already renames the stages while the flow hasn't ended.",
-      "kind": "prompt",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",

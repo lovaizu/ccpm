@@ -89,11 +89,15 @@ Take the steps of what started you. Each says what holds once it's done and why;
   its pull request show, and where more than one fits, ask the user which. The run goes by what the
   branch holds:
   - The branch holds a work of its own: the work goes on from where it stopped. Read its steering
-    whole first, as each decision in it is what the user settled. Each role that the stop left
-    without a result starts again on what it left half made, so that a stop costs the work nothing
-    it made. Where the steering's `rn` isn't this rn's version, first bring the work up to this rn
-    as you read it whole, with the user where it's theirs, as the user updates rn for what the new
-    one does, and no version's number shows what changed.
+    whole first, as each decision in it is what the user settled. Where the flow hasn't ended and
+    the line that `steering due` prints names the stages in another language than the talk's, such
+    as in a work that an older rn wrote, give `steering aim` the whole plan as the steering holds
+    it, with the flow's names alone in the language of the talk, before your first word to the
+    user, as the line reaches them in it. Each role that the stop left without a result starts
+    again on what it left half made, so that a stop costs the work nothing it made. Where the
+    steering's `rn` isn't this rn's version, first bring the work up to this rn as you read it
+    whole, with the user where it's theirs, as the user updates rn for what the new one does, and no
+    version's number shows what changed.
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
