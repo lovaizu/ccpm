@@ -19,7 +19,21 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "017",
+      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the flow's least form that the user decided: one flow for each work, no choice of seeing a stage's deliverable, the flow's words being the stages' names alone, and a record of an older rn brought into a flow by steering's alignment rather than a way of going on without one; the principles, decisions, and text that only served what goes are taken out.",
+      "kind": "architecture",
+      "next": "fixer"
+    },
+    {
+      "id": "018",
+      "task": "Mend rn's code, prompts, schemas, and tests for the flow to its least form, as the mended architecture says: one flow for each work, no choice of seeing, the stages' names alone as the line's words, and an older record brought into a flow by steering's alignment; what only served what goes is taken out.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",
@@ -38,36 +52,30 @@
     "The design's user stories carry what the user gets from the flow, choosing the stages at the hearing and always knowing where the work stands, so that the flow's principle rests on a story.",
     "The refactoring starts once the stage before it in the work's flow ends, not only on the user's word that the work is enough, as a flow may skip development and tests.",
     "A mend in the requirements reaches both the architecture and the prototype, and the design's Fix says how without contradicting itself.",
-    "A target added to the same work after the inspection takes its own flow, decided at a hearing, and a principle says so; the user sees this point on spot.",
     "The design keeps rn's principle that the least that runs, through every kind of deliverable the need takes, reaches the user before more is made, as no decision drops it; the prototype the user chooses in the requirements is one case of it, and the walking skeleton of development and tests still rests on it.",
-    "A stage whose deliverable the user chose to see ends only once they give their word on it, so that the steering never shows the next stage while the user is still asked about one of this stage.",
     "The making, judging, and refactoring of the design, dev/rn/architecture.md and its figures, go by the architecture best practice with its template and the refactor-doc best practice that #240 brought to main, as the user decided.",
     "One part of rn moves the work to its flow's next stage, on one condition, stated alike in the text and in each sequence.",
     "While the user tries whether development and tests are enough, the work stands in one stage, stated alike in the principles, the strategies, and the sequences.",
     "The user's word that ends a stage is kept in the work's files, so that the scripts, not the orchestrator alone, hold the work in its stage until it comes.",
     "Each principle item holds one decision, and no term comes before what says what it is.",
-    "The design's test strategy gains no row for data compatibility, contracts, or configurations: the work reads no old record into the new form, as decided, and the other two lie outside what it changes.",
-    "The design keeps its test strategy without a data compatibility row even where an evaluation asks for one, as the work reads no old record into the new form.",
     "The design, dev/rn/architecture.md and its figures, is thrown away and written anew from a blank page, as the user decided: its maker works from the steering, the repository's code and settings, and the architecture best practice with its template, and may check a fact against an earlier version but takes none of its sentences or structure.",
     "A user story carries the want this work started for: what the work makes for speed, such as a prototype, still goes through the design and comes out free of trivial parts.",
     "Where the flow takes the design after a prototype, the prototype's code goes through the software design and the test design, as the solution's assumption says.",
-    "The stage the work stands in, and what waits for the user, come from a script's output that the orchestrator's message passes on, so that a unit test checks it rather than the prompt alone.",
+    "The stage the work stands in comes from a script's output that the orchestrator's message passes on, so that a unit test checks it rather than the prompt alone.",
     "The work's record, with its flow at the hearing, is made as the hearing starts, so that where the work stands is known and picked up from the first question on.",
-    "A work started by an rn with no flow is picked up without stages, as that rn left it, since the work reads no old record into the new form.",
     "The user agreed to the design, dev/rn/architecture.md and its figures, on spot on 2026-12-13, so the code is built on it: its software design, its test design, its tests, and its code, in that order.",
     "dev/rn/architecture.md keeps its name and its part, as the user decided: it holds the components, the sequences, the deployment, and the test strategy, the architecture itself, in the form of the architecture best practice.",
     "rn's best practices and prompts under plugins/rn name this document the architecture, where they now call it the design or the parts' design, as the user decided; the software design and the test design, which are other deliverables, keep their names.",
     "rn's rules say that rn, speaking Japanese, calls this document アーキテクチャ文書 and never 設計書, as the user decided, since rn's own words calling it the design led sessions to say 設計書, which the user corrected again and again.",
     "The rule to call the document アーキテクチャ文書 stays a sentence of the orchestrator, with no hook that holds it, as the user agreed to it as one of rn's rules, and a hook would be a part they didn't agree to.",
-    "The aim that gives the work's flow at hearing also gives the words of the line for the user in the language of the talk, each stage's name and what waits on the user, kept with the flow, and the steering script builds the line from them, as only this keeps both the line passed on as the script prints it and the language settled at hearing; the architecture's S3 and P2.5 are mended to it, and the skeleton with them.",
     "Where the flow takes the design after a prototype, the orchestrator reads the work's branch and writes in the design task's own words the prototype's files to take in, and no record is added, as each record keeps one writer and the orchestrator already writes each task's words; the architecture's S6 and P10.4 are mended to it, and the skeleton with them.",
-    "While the pre-push check fails on the tests that reach the skeleton's empty bodies, the work's commits stay on the computer and the work goes on, with no --no-verify and no change to the checks or to the order of the tasks; they are pushed as soon as stages.heard is built and the tests pass, and the relay is told if that takes long.",
-    "The line for the user joins the flow's stages in order with ' › ', puts the stage where the work stands in square brackets, and adds ' — ' and what waits on the user, with no brackets once the flow has ended; as its look is the user's to judge when they try the work, it may change on their word then.",
     "Each task of a stage gets the best practice of each kind of deliverable it makes, as the architecture's Task and S6 say: the requirements, architecture, and code too where the flow keeps a prototype; the design, software-design and test-design in one task; development and tests, code and test-implementation; the refactoring, as its decision says.",
-    "A new target's hearing opens the new target's own flow with the hearing alone, as the work's first aim does, so that the line and what's due show the hearing waiting on the user's agreement, whether the flow before it ended or not.",
-    "Where a new target is agreed while the flow of the target before it hasn't ended, such as during the user's try in development and tests, that flow stays as it stood, no longer the one the work stands in, and its tasks go as the aim leaves them out, as each target takes a flow of its own and each deliverable made on the old target is made anew.",
     "A fixer's mend closes its task in any stage, handed back to the user where they try or read the work, with no Round of evaluation and no refactoring after it, as the refactoring is a stage of its own that goes over the whole pull request.",
-    "The code this work changed is refactored again by the refactor-code best practice that #248 brought to main, merged into the branch at a1f101166, as the first refactoring ran on the branch's older copy and the user agreed to #248's refactoring purpose."
+    "The flow takes the least form that meets its purpose, as the user decided ('シンプルにして') before trying it: choosing the stages from the basic flow, always seeing the stage the work stands in, going on from the same stage after a stop, and a prototype going through the design and the refactoring.",
+    "A work holds one flow: a target added after the inspection chooses its flow anew at its own hearing, and that flow takes the place of the ended one in the record.",
+    "No stage asks whether the user sees what it makes: the design and the refactoring don't wait on the user, and the stages that wait on a word are the hearing (the user's agreement), the requirements (their word that what's asked is right), development and tests (their word that the work is enough), and the inspection (its pass).",
+    "The flow's words for the line are each stage's name in the language of the talk, given with the flow at the hearing; the line joins the stages in order with ' › ' and puts the stage where the work stands in square brackets, and the message that carries it says what waits on the user.",
+    "rn keeps no way of going on without a flow: a record that an older rn wrote is brought into this rn's form as rn already does when its version differs (P7.5, steering's alignment), a work with no flow taking the flow hearing › development and tests › inspection, which is the older rn's course, and standing where its facts put it: in the hearing where no target is agreed, in development and tests where tasks are left or the target is in the user's hands, in the inspection where the user said it's enough, and at the flow's end where it was inspected; a case that its facts don't settle goes to the relay."
   ],
   "rn": "0.16.0"
 }
