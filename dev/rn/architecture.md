@@ -201,8 +201,15 @@ Strategies:
   Over: the talk alone, which a stop loses, as does a compacted conversation.
 - Each task belongs to one stage of the flow. [P9.6]\
   Intent: whether a stage holds anything left to make or mend reads from the steering alone.
-- A new target comes with a flow of its own, which its hearing chooses. [P8.3]\
-  Intent: each target goes through the stages that its own hearing chose.
+- A new target comes with a flow of its own, which its hearing chooses, and its hearing opens that
+  flow with the hearing alone, as the work's first does, whether the flow before it ended or not.
+  [P8.3]\
+  Intent: each target goes through the stages that its own hearing chose, and where the work stands
+  shows the hearing waiting on the user's agreement.
+- Where a new target is agreed while the flow of the target before it hasn't ended, such as during
+  the user's try in development and tests, that flow stays as it stood, no longer the one where the
+  work stands, and its tasks go as the aim leaves them out. [P8.3]\
+  Intent: each deliverable made on the old target is made anew in the new target's own flow.
 - A steering that an rn without the flow wrote stays without one, and its work stands in no stage,
   going on as that rn led it. [P7.5]\
   Intent: the work goes on as the user left it, through nothing they didn't choose.\
@@ -260,6 +267,16 @@ Strategies:
   made Round; in the refactoring, the refactorer alone; and in the inspection, the fixer alone.
   [P10.1]\
   Intent: each stage runs only the roles that the user agreed for it.
+- steering gives each task's role the best practice of each kind of deliverable that the task
+  makes, by its stage: in the requirements, the architecture's, and code's too where the flow keeps
+  a prototype; in the design, the software design's and the test design's, in one task; in
+  development and tests, code's and the test implementation's; and in the refactoring, those that
+  the refactorer gets. [P3.1]\
+  Intent: each deliverable is made by its own kind's best practice, whichever task makes it.
+- In any stage, a Fix closes its task, with no Round of evaluation and no refactoring after it,
+  and the mend goes back to the user where they try or read the work. [P5.2]\
+  Intent: a mend lands at once, as the refactoring is a stage of its own that goes over the whole
+  pull request.
 - steering holds how many times a task is made again on its trials. [P4.3]\
   Intent: making again that brings no remedy comes to an end, and what's left is mended alone.
 - steering refuses the user's try of whether the work is enough, and the inspection's pass, while
@@ -394,6 +411,7 @@ sequenceDiagram
       O-->>U: answers with why, changing nothing (Decision) [P2.3]
     else the try shows that an assumption fails [P5.1]
       O->>U: proposes a new target, with why (Solution) [P5.1]
+      O->>S: gives the aim, opening the new target's flow with the hearing alone (Flow) [P8.3]
       U->>O: agrees, at a hearing of its flow, as S2 shows (Flow) [P8.3]
     else the user says that what's asked is right, or that the work is enough [P2.4]
       U->>O: gives their word (Sign-off) [P2.4]
@@ -450,6 +468,7 @@ sequenceDiagram
     alt kept [P1.4]
       O->>GH: opens its issue, linking the pull request (Opportunity) [P1.4]
     else made now [P8.3]
+      O->>S: gives the aim, opening the new target's flow with the hearing alone (Flow) [P8.3]
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
@@ -517,6 +536,11 @@ Strategies:
   in another in a language they didn't settle. Over: the orchestrator putting steering's line into
   the language of the talk, as the line would then reach the user in words that no unit test
   checks.
+- steering's line joins the flow's stages in order with ` › `, puts the stage where the work
+  stands in square brackets, and adds ` — ` and what waits on the user, with no brackets once the
+  flow has ended. [S3]\
+  Intent: the user sees the whole flow and where the work stands in it at a glance. The look is the
+  user's to judge when they try the work, and may change on their word then.
 
 #### S4: the work stopped, and picked up later
 

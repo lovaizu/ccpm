@@ -21,12 +21,6 @@
   },
   "tasks": [
     {
-      "id": "015",
-      "task": "Mend rn's architecture, dev/rn/architecture.md and its figures, to the steering's decisions made while building its skeleton and test cases that it doesn't state yet: the line's look, the best practices each task of a stage gets, a new target's hearing opening its own flow and the flow it leaves, and a fixer's mend closing its task.",
-      "kind": "architecture",
-      "next": "fixer"
-    },
-    {
       "id": "011",
       "task": "Make the tests of rn's changes, as dev/rn/architecture.md, which the user agreed to, designs rn's basic flow of six stages, where the work stands in it, and each stage's roles, from their test cases.",
       "kind": "test-implementation",
