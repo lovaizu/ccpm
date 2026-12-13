@@ -1,6 +1,7 @@
 // Which threads of feedback the page shows, and where what's in them stands, until the user resolves
 // the thread.
 import * as v from "../packages/valibot.js";
+import type { ServerEvents } from "./events";
 import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
 import type { Decision, PermissionRequest } from "./permission";
 import type { Command } from "./relay";
@@ -16,6 +17,8 @@ import {
   type State,
   type Thread,
 } from "./thread";
+
+type Tell = <E extends "thread" | "resolved">(event: E, data: ServerEvents[E]) => void;
 
 /** A command of the page, apart from its id. */
 type Asked = { command: string; params: Record<string, unknown> };
@@ -67,15 +70,11 @@ function waiting(id: string, comment: string): Exchange {
 export class Threads {
   #threads = new Map<string, Thread>();
   #sentAgain = new Set<string>();
-  #tell: (event: string, data: unknown) => void;
+  #tell: Tell;
 
   // No card that the last run left open reaches this run, nor does work that it left under way,
   // unless the mod still runs that work and tells this run how it goes on.
-  constructor(
-    kept: Thread[],
-    working: readonly string[],
-    tell: (event: string, data: unknown) => void,
-  ) {
+  constructor(kept: Thread[], working: readonly string[], tell: Tell) {
     for (const thread of kept) {
       for (const exchange of thread.exchanges) {
         if (isWorking(exchange) && !working.includes(exchange.id)) {

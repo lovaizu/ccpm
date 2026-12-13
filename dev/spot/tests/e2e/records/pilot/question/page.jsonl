@@ -1,7 +1,7 @@
-{"at":1796987508494,"kind":"did","name":"open the page","passed":true}
-{"at":1796987508564,"kind":"did","name":"press Ask Claude Code","passed":true}
-{"at":1796987508763,"kind":"did","name":"write the question and send it","passed":true}
-{"at":1796987515636,"kind":"then","name":"the question's first word and result show in its thread, and the question shows Done","passed":true,"saw":{"stand":"Done","messages":["Checking how tidy handles its inputs now.","No, tidy takes only files: given a folder, it stops with an error rather than trimming what's inside. You can still do a whole folder at once by letting the shell list the files, as in tidy notes/* (or tidy notes/**/*.txt for subfolders, with globstar on)."]}}
-{"at":1796987515660,"kind":"did","name":"write the reply and send it","passed":true}
-{"at":1796987515763,"kind":"then","name":"the reply goes to the worker of the question's thread","passed":true,"saw":{"worker":"ab611923546010a3f","agent":"ab611923546010a3f","work":"question's reply"}}
-{"at":1796987518580,"kind":"then","name":"the reply's first word and result show in the question's thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["Yes, tidy --check notes/* works the same way: it lists the files it would change, changes none, and exits with 1 if any would change. Passing the folder itself still stops with an error, with or without --check."]}}
+{"at":1797052722379,"kind":"did","name":"open the page","passed":true}
+{"at":1797052722560,"kind":"did","name":"press Ask Claude Code","passed":true}
+{"at":1797052722632,"kind":"did","name":"write the question and send it","passed":true}
+{"at":1797052729573,"kind":"then","name":"the question's first word and result show in its thread, and the question shows Done","passed":true,"saw":{"stand":"Done","messages":["Checking how tidy handles its inputs now.","No, tidy takes only files: given a folder, it stops with an error rather than trimming what's inside. You can still do a whole folder at once by letting the shell list the files, as in tidy notes/* (or tidy notes/**/*.txt for subfolders, with globstar on)."]}}
+{"at":1797052729617,"kind":"did","name":"write the reply and send it","passed":true}
+{"at":1797052729972,"kind":"then","name":"the reply goes to the worker of the question's thread","passed":true,"saw":{"worker":"ab611923546010a3f","agent":"ab611923546010a3f","work":"question's reply"}}
+{"at":1797052732799,"kind":"then","name":"the reply's first word and result show in the question's thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["Yes, tidy --check notes/* works the same way: it lists the files it would change, changes none, and exits with 1 if any would change. Passing the folder itself still stops with an error, with or without --check."]}}

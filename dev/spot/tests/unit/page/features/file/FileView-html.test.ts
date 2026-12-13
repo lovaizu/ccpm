@@ -1,18 +1,17 @@
 // The frame loads the file from spot's own server/html.ts, with the picker that it puts in, so
 // that the pick that the page hears is the one the browser would carry from the frame.
-import { asked, commandIdAt, notices, reply, settle, TOKEN } from "../../browser";
+import { asked, commandIdAt, notices, reply, TOKEN } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createComponent } from "@solidjs/web";
-import { flush } from "solid-js";
 import { htmlFileOf } from "../../../../../../../plugins/spot/server/html";
 import FileView from "../../../../../src/features/file/FileView";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
 import { keptView } from "../../../../../src/state/view";
 import { newFolder } from "../../../folders";
-import { choose as chooseIn, mount } from "./mount";
+import { after, choose as chooseIn, mount } from "../../mount";
 
 const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
@@ -56,13 +55,6 @@ const point = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? 
 const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
 
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
-}
-
 function replyAddress(): void {
   reply("GET /api/html, a deck");
 }
@@ -72,7 +64,7 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   replyAddress();
   reply("POST /api/commands, tree");
   page = await mount(() =>
-    createComponent(FileView, { path: "docs/deck.html", onDiff: false, onClose: () => {} }),
+    createComponent(FileView, { path: "docs/deck.html", onClose: () => {} }),
   );
   settleResult(commandIdAt(-1), { lines });
   await after(() => {});

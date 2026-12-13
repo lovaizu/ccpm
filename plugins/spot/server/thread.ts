@@ -165,7 +165,7 @@ const threadOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(exchange
  * on the file as it stands, its lines on no side. Its id is the id of the command of the comment
  * that opened it.
  */
-const Thread = threadOf(Exchange);
+export const Thread = threadOf(Exchange);
 
 export type Thread = v.InferOutput<typeof Thread>;
 

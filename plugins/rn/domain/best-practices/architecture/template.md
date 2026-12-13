@@ -45,10 +45,10 @@ Strategies:
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figure: the deliverable's own at images/concept-model.svg, the product named in its alt text.
->   It draws the concepts as a concept model in a class diagram of the Unified Modeling Language. Each
->   data is a class by its name alone. Each relation between two data has its name, and how many of
->   each it joins at both ends.
+> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
+>   each at once, the product named in each one's alt text. They draw the concepts as a concept
+>   model in class diagrams of the Unified Modeling Language. Each data is a class by its name
+>   alone. Each relation between two data has its name, and how many of each it joins at both ends.
 > - `<Concept>`, `<purpose>`: each concept by its name, and what it's for, in one or two sentences, with
 >   no role's name.
 > - `<strategy>`, `<tag>`, `<intent>`: each decision of the view, in one sentence, a decision that
@@ -74,11 +74,12 @@ Strategies:
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figure: the deliverable's own at images/components.svg, the product named in its alt text.
->   It draws the roles and how they act on one another and on the data, with no implementation's
->   name. Each box holds its name and its type. Each arrow says what one does to another, with the
->   data it hands on, named as in Concept model. A legend explains every symbol.
-> - `<component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as
+> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
+>   each at once, the product named in each one's alt text. They draw the roles and how they act on
+>   one another and on the data, with no implementation's name. Each box holds its name and its
+>   type. Each arrow says what one does to another, with the data it hands on, named as in Concept
+>   model. A legend on each explains every symbol it shows.
+> - `<component>`, `<type>`, `<role>`: each component, by its name in the figures; its type, such as
 >   prompt or script; and its expected role, what it answers for, not its tasks, in one sentence.
 > - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 
@@ -101,7 +102,8 @@ Strategies:
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - One section for each user story.
+> - One section for each user story, its sequence in as many figures as it takes for its reader to
+>   take in each at once.
 > - `<path>`: what the story does, in a few words.
 > - `U`, `A`: a short ID for each one that takes part, used in the messages.
 > - `<role>`, `<component>`: the role of the story, and each component and data it reaches, as Concept
@@ -125,10 +127,10 @@ Strategies:
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figure: the deliverable's own at images/deployment.svg, the product named in its alt text.
->   It holds each environment the product runs in, such as the user's computer or CI, what runs in
->   it, each store of data, and each service outside the product, with no process or other unit of
->   the implementation.
+> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
+>   each at once, the product named in each one's alt text. They hold each environment the product
+>   runs in, such as the user's computer or CI, what runs in it, each store of data, and each
+>   service outside the product. They show no process or other unit of the implementation.
 > - `<start>`: how the product starts, in one sentence.
 > - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
 

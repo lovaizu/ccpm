@@ -2,19 +2,16 @@
 // gemoji, fetched only once a text holds what may be a shortcode, as the list is larger than the
 // rest of the page's Markdown.
 import type { Nodes, Root } from "mdast";
-import { createSignal } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createLasting } from "../state/lasting";
 
 const SHORTCODE = /:([a-z0-9_+-]+):/g;
 
-const [emojiByName, setEmojiByName] = createSignal<Record<string, string>>();
-let fetching = false;
+let emojiByName: Accessor<Record<string, string> | undefined> | undefined;
 
 export function emojiOf(text: string): Record<string, string> | undefined {
   if (!new RegExp(SHORTCODE.source).test(text)) return undefined;
-  if (!fetching) {
-    fetching = true;
-    void import("gemoji").then((module) => setEmojiByName(module.nameToEmoji));
-  }
+  emojiByName ??= createLasting(() => import("gemoji").then((module) => module.nameToEmoji));
   return emojiByName();
 }
 

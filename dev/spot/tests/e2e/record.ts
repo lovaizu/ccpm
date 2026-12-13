@@ -1,10 +1,12 @@
 import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import * as v from "valibot";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
+import type { Question } from "../../../../plugins/spot/server/choice";
 import { parsed } from "../../../../plugins/spot/server/message";
+import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/spot/server/thread";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 
@@ -14,22 +16,7 @@ const POLL_MS = 500;
 // The mod adds the last handover note just after the last work shows done.
 const NOTE_MS = 5_000;
 
-const Said = v.union([
-  v.object({ text: v.string() }),
-  v.object({ questions: v.array(v.object({ question: v.string() })) }),
-]);
-// A message keeps each field that the server told, as a recorded post gives it to the page as told.
-const ThreadMessage = v.looseObject({ id: v.string() });
-const Exchange = v.object({
-  id: v.string(),
-  state: v.string(),
-  messages: v.optional(v.array(ThreadMessage)),
-  failed: v.optional(v.string()),
-  stopped: v.optional(v.literal(true)),
-});
-type Exchange = v.InferOutput<typeof Exchange>;
-const Thread = v.object({ id: v.string(), exchanges: v.array(Exchange) });
-type Seen = { at: number; thread: v.InferOutput<typeof Thread>; files: Map<string, string> };
+type Seen = { at: number; thread: Thread; files: Map<string, string> };
 
 const Block = v.object({
   type: v.string(),
@@ -37,15 +24,32 @@ const Block = v.object({
   name: v.optional(v.string()),
   input: v.optional(v.record(v.string(), v.unknown())),
 });
-const Row = v.object({
+type Block = v.InferOutput<typeof Block>;
+const Kept = v.object({
   agentId: v.optional(v.string()),
   door: v.string(),
   origin: v.object({ kind: v.string(), model: v.optional(v.string()) }),
   message: v.object({ content: v.union([v.string(), v.array(Block)]) }),
 });
-type Row = v.InferOutput<typeof Row>;
+type Row = v.InferOutput<typeof Kept> & { at: number };
 
-type Run = { claudeCode: string; model: string; works: Work[] };
+const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
+
+/** A block of a file's prose as the page's command `translate` takes it. */
+export type Translation = { text: string; language: "en" | "ja"; form: "markdown" | "text" };
+
+/** With `editsAsked`, the run allows each edit's card at once, as the user would. */
+export type Options = { editsAsked?: true; translations?: readonly Translation[] };
+
+export type Translated = Translation & { result: unknown };
+
+/**
+ * `sent` in milliseconds from the run's first message to the work's own, and `waited` from its own
+ * until it showed Doing.
+ */
+type Met = Work & { sent: number; waited: number };
+
+type Run = { claudeCode: string; model: string; works: Met[]; translated?: Translated[] };
 
 function git(project: string, ...args: string[]): string {
   const ran = Bun.spawnSync(["git", ...args], { cwd: project });
@@ -76,7 +80,7 @@ function putKeeper(plugin: string, rows: string): void {
     JSON.stringify({ name: "spot-record", version: "0.0.0" }),
   );
   writeFileSync(join(plugin, "hooks", "hooks.json"), JSON.stringify({ modules: ["./keep.ts"] }));
-  // One file for each row, named so that the names sort in the order the rows came.
+  // One file for each row, named by the time it came, so that the names sort in that order.
   writeFileSync(
     join(plugin, "hooks", "keep.ts"),
     `let count = 0;
@@ -106,7 +110,17 @@ async function* piecesOf(stream: ReadableStream<Uint8Array>, end: string): Async
   }
 }
 
-function startSession(project: string, keeper: string, done: string, log: string) {
+// The main loop's wait runs on Bash, and spot's start is the main loop's own call.
+const EDITS_ASKED = ["--permission-mode", "default", "--allowedTools", "Bash,mcp__spot__start"];
+const NONE_ASKED = ["--permission-mode", "bypassPermissions"];
+
+function startSession(
+  project: string,
+  keeper: string,
+  done: string,
+  log: string,
+  editsAsked: boolean,
+) {
   const ask = [
     "Call the tool mcp__spot__start.",
     "Then run this command with Bash, with a timeout of 600000 milliseconds, and run it again each time it exits with 1, until it exits with 0:",
@@ -131,8 +145,7 @@ function startSession(project: string, keeper: string, done: string, log: string
       PLUGIN,
       "--plugin-dir",
       keeper,
-      "--permission-mode",
-      "bypassPermissions",
+      ...(editsAsked ? EDITS_ASKED : NONE_ASKED),
       "--",
       ask,
     ],
@@ -152,9 +165,36 @@ function startSession(project: string, keeper: string, done: string, log: string
   return { session, page };
 }
 
-function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean) {
+type Page = {
+  send: (command: string, params: Record<string, unknown>) => Promise<string>;
+  results: Map<string, unknown>;
+};
+
+function pageOf(
+  url: URL,
+  project: string,
+  seen: Seen[],
+  isEnding: () => boolean,
+  editsAsked: boolean,
+): Page {
   const origin = `http://${url.host}`;
   const token = url.hash.slice("#token=".length);
+  const headers = { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" };
+  const results = new Map<string, unknown>();
+  const allowed = new Set<string>();
+  const allowOpenCards = (thread: Thread) => {
+    for (const { id, permissions } of thread.exchanges) {
+      for (const { request, ended } of permissions ?? []) {
+        if (ended === true || allowed.has(request)) continue;
+        allowed.add(request);
+        void fetch(`${origin}/api/permissions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ id, request, decision: "allow" }),
+        });
+      }
+    }
+  };
   void (async () => {
     const answer = await fetch(`${origin}/api/events`, { headers: { "X-Spot-Token": token } });
     try {
@@ -162,34 +202,44 @@ function pageOf(url: URL, project: string, seen: Seen[], isEnding: () => boolean
       for await (const block of piecesOf(answer.body, "\n\n")) {
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
-        if (event !== "thread" || data === undefined) continue;
+        if (data === undefined) continue;
+        if (event === "result") {
+          const { id, result } = v.parse(Result, JSON.parse(data));
+          results.set(id, result);
+        }
+        if (event !== "thread") continue;
         const thread = v.parse(Thread, JSON.parse(data));
         seen.push({ at: Date.now(), thread, files: filesOf(project) });
+        if (editsAsked) allowOpenCards(thread);
       }
     } catch (error) {
       // The server ends with the session, and its end ends the events.
       if (!isEnding()) console.error(`record.ts: the page's events ended: ${String(error)}`);
     }
   })();
-  return async (command: string, params: Record<string, unknown>): Promise<string> => {
+  const send = async (command: string, params: Record<string, unknown>): Promise<string> => {
     const sent = await fetch(`${origin}/api/commands`, {
       method: "POST",
-      headers: { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({ id: crypto.randomUUID(), command, params }),
     });
     if (sent.status !== 202) throw new Error(`the server refused ${command}: ${await sent.text()}`);
     return v.parse(v.object({ id: v.string() }), await sent.json()).id;
   };
+  return { send, results };
 }
 
-function exchangeIn(
-  seen: Seen[],
-  id: string,
-): { at: number; exchange: Exchange; files: Map<string, string> }[] {
+type Shown = { at: number; exchange: Exchange; files: Map<string, string> };
+
+function exchangeIn(seen: Seen[], id: string): Shown[] {
   return seen.flatMap(({ at, thread, files }) => {
     const exchange = thread.exchanges.find((each) => each.id === id);
     return exchange === undefined ? [] : [{ at, exchange, files }];
   });
+}
+
+function doingIn(shown: Shown[]): Shown | undefined {
+  return shown.find(({ exchange }) => exchange.state !== "waiting");
 }
 
 async function until(isMet: () => boolean, what: string): Promise<void> {
@@ -204,19 +254,28 @@ function changed(before: Map<string, string>, after: Map<string, string>): Recor
   return Object.fromEntries([...after].filter(([path, text]) => before.get(path) !== text));
 }
 
-function saidOf(message: v.InferOutput<typeof ThreadMessage>): Record<string, unknown> {
+function saidOf(message: Said & { id: string }): Said {
   const { id: _, ...said } = message;
   return said;
+}
+
+function standingOf(exchange: Exchange, after: number): Step {
+  if (exchange.failed !== undefined) {
+    return { after, post: "/endings", body: { failed: exchange.failed } };
+  }
+  if (exchange.stopped === true) return { after, post: "/endings", body: { stopped: true } };
+  return { after, post: "/states", body: { state: exchange.state } };
 }
 
 // A worker writes its result once the file holds it, so a file that changed comes before the post.
 function stepsOf(seen: Seen[], id: string): Step[] {
   const shown = exchangeIn(seen, id);
-  const start = shown.find(({ exchange }) => exchange.state !== "waiting");
+  const start = doingIn(shown);
   if (start === undefined) return [];
   const steps: Step[] = [];
   let state = "waiting";
   let said = 0;
+  let requested = 0;
   let files = seen[seen.findIndex((each) => each.at === start.at) - 1]?.files ?? start.files;
   for (const { at, exchange, files: now } of shown.filter((each) => each.at >= start.at)) {
     const after = at - start.at;
@@ -227,15 +286,13 @@ function stepsOf(seen: Seen[], id: string): Step[] {
       steps.push({ after, post: "/messages", body: saidOf(message) });
     }
     said = exchange.messages?.length ?? 0;
+    for (const { request, tool, input } of (exchange.permissions ?? []).slice(requested)) {
+      steps.push({ after, post: "/permissions", body: { request, tool, input } });
+    }
+    requested = exchange.permissions?.length ?? 0;
     if (exchange.state === state) continue;
     state = exchange.state;
-    if (exchange.failed !== undefined) {
-      steps.push({ after, post: "/endings", body: { failed: exchange.failed } });
-    } else if (exchange.stopped === true) {
-      steps.push({ after, post: "/endings", body: { stopped: true } });
-    } else {
-      steps.push({ after, post: "/states", body: { state } });
-    }
+    steps.push(standingOf(exchange, after));
     if (state === "done") break;
   }
   return steps;
@@ -248,21 +305,29 @@ function textsOf(row: Row): string[] {
   return [...texts, texts.join("\n")];
 }
 
-function threadCalls(rows: Row[]): { agent: string; said: Record<string, unknown> }[] {
-  return rows.flatMap(({ agentId, door, message }) => {
-    if (agentId === undefined || door !== "response" || typeof message.content === "string") {
-      return [];
-    }
-    return message.content
-      .filter((block) => block.type === "tool_use" && block.name === "mcp__spot__thread")
-      .map((block) => ({ agent: agentId, said: block.input ?? {} }));
+type Call = { at: number; agent: string; block: Block };
+
+function toolCallsOfWorkers(rows: Row[]): Call[] {
+  return rows.flatMap((row) => {
+    const { agentId: agent, door, at } = row;
+    const { content } = row.message;
+    if (agent === undefined || door !== "response" || typeof content === "string") return [];
+    return content
+      .filter((block) => block.type === "tool_use")
+      .map((block) => ({ at, agent, block }));
   });
+}
+
+function threadCalls(rows: Row[]): { agent: string; said: Record<string, unknown> }[] {
+  return toolCallsOfWorkers(rows)
+    .filter(({ block }) => block.name === "mcp__spot__thread")
+    .map(({ agent, block }) => ({ agent, said: block.input ?? {} }));
 }
 
 function writerOf(rows: Row[], steps: Step[]): string {
   const first = steps.find((step) => "post" in step && step.post === "/messages");
   if (first === undefined || !("body" in first)) return "";
-  const body = v.parse(Said, first.body);
+  const body = saidIn(first.body, "a recorded message must hold its text or its card");
   const call = threadCalls(rows).find(({ said }) =>
     "text" in body
       ? String(said.text ?? "").trim() === body.text
@@ -294,7 +359,8 @@ function rowsIn(folder: string): Row[] {
     .map((name) => {
       const path = join(folder, name);
       const message = `${path} must hold a row as the keeper writes it`;
-      return parsed(Row, JSON.parse(readFileSync(path, "utf-8")), message);
+      const kept = parsed(Kept, JSON.parse(readFileSync(path, "utf-8")), message);
+      return { ...kept, at: Number(name.split("-")[0]) };
     });
 }
 
@@ -303,8 +369,54 @@ function modelOf(rows: Row[]): string {
   return answered?.origin.model ?? "";
 }
 
-function idOf(messages: readonly Message[], ids: string[], name?: string): string | undefined {
-  return name === undefined ? undefined : ids[messages.findIndex((each) => each.name === name)];
+type Posted = { message: Message; id: string; at: number; comment: string };
+
+function idOf(messages: readonly Message[], posted: Posted[], name?: string): string | undefined {
+  return name === undefined
+    ? undefined
+    : posted[messages.findIndex((each) => each.name === name)]?.id;
+}
+
+function cardIn(seen: Seen[], thread: string): Question[] {
+  const said = seen
+    .findLast((each) => each.thread.id === thread)
+    ?.thread.exchanges.flatMap((exchange) => exchange.messages ?? []);
+  const card = said?.findLast((message) => "questions" in message);
+  if (card === undefined || !("questions" in card)) {
+    throw new Error(`the thread ${thread} shows no card to pick on`);
+  }
+  return card.questions;
+}
+
+const EDITS: ReadonlySet<unknown> = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
+
+// A worker may write a file by Bash, as where Bash goes on unasked, and then names it in the
+// command, as another worker may in one that only reads it.
+function lastWriterOf(
+  rows: Row[],
+  project: string,
+): (path: string, at: number) => string | undefined {
+  const calls = toolCallsOfWorkers(rows);
+  const names = (block: Block, path: string) =>
+    EDITS.has(block.name)
+      ? relative(resolve(project), String(block.input?.file_path ?? "")) === path
+      : block.name === "Bash" && String(block.input?.command ?? "").includes(path);
+  return (path, at) => calls.findLast((call) => call.at <= at && names(call.block, path))?.agent;
+}
+
+// Workers on other files change the working tree at the same time, and a worker's checks may leave
+// files of their own, such as Python's caches, so a work's files are those its worker wrote.
+function ownSteps(steps: Step[], isOwn: (path: string, after: number) => boolean): Step[] {
+  return steps.flatMap((step): Step[] => {
+    if (!("files" in step)) return [step];
+    const files = Object.entries(step.files).filter(([path]) => isOwn(path, step.after));
+    return files.length === 0 ? [] : [{ after: step.after, files: Object.fromEntries(files) }];
+  });
+}
+
+function commentIn(rows: Row[], steps: Step[]): { agent: string; asked: string } {
+  const agent = writerOf(rows, steps);
+  return { agent, asked: promptsTo(rows, agent)[0] ?? "" };
 }
 
 function replyIn(
@@ -323,57 +435,78 @@ function replyIn(
   return { agent, asked };
 }
 
-function worksOf(messages: readonly Message[], ids: string[], seen: Seen[], rows: Row[]): Work[] {
-  const works: Work[] = [];
-  const agents = new Map<string, string>();
+function worksOf(
+  messages: readonly Message[],
+  posted: Posted[],
+  seen: Seen[],
+  rows: Row[],
+  project: string,
+): Met[] {
+  const works: Met[] = [];
   const notes = new Map<string, string[]>();
-  for (const [index, message] of messages.entries()) {
-    const id = ids[index];
-    if (id === undefined) throw new Error(`the server gave ${message.name} no id`);
+  const writer = lastWriterOf(rows, project);
+  const first = posted[0]?.at ?? 0;
+  for (const { message, id, at, comment } of posted) {
     const steps = stepsOf(seen, id);
-    let agent: string;
-    let asked: string;
-    if (message.command === "comment") {
-      agent = writerOf(rows, steps);
-      asked = promptsTo(rows, agent)[0] ?? "";
-    } else {
-      const thread = idOf(messages, ids, message.to);
-      if (thread === undefined) throw new Error(`the reply ${message.name} names no thread`);
-      ({ agent, asked } = replyIn(rows, { thread, comment: message.params.comment }, id));
-    }
-    agents.set(message.name, agent);
+    const { agent, asked } =
+      message.command === "comment"
+        ? commentIn(rows, steps)
+        : replyIn(rows, { thread: idOf(messages, posted, message.to), comment }, id);
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));
     const ended = steps.some((step) => "post" in step && step.post === "/endings");
     const note = ended ? "" : (notes.get(agent)?.shift() ?? "");
-    works.push({ name: message.name, agent, asked, steps, note });
+    const doing = doingIn(exchangeIn(seen, id))?.at;
+    if (doing === undefined) throw new Error(`${message.name} never showed Doing`);
+    const own = ownSteps(steps, (path, after) => writer(path, doing + after) === agent);
+    const sent = at - first;
+    const waited = doing - at;
+    works.push({ name: message.name, agent, asked, steps: own, note, sent, waited });
   }
   return works;
 }
 
-async function recordRun(project: string, messages: readonly Message[]): Promise<Run> {
+/**
+ * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository.
+ * `project` gets an origin of its own where it has none, so that the workers' pushes land.
+ */
+export async function recordRun(
+  project: string,
+  messages: readonly Message[],
+  options: Options = {},
+): Promise<Run> {
   const scratch = mkdtempSync(join(tmpdir(), "spot-record-"));
   const keeper = join(scratch, "keeper");
   const rows = join(scratch, "rows");
   const done = join(scratch, "done");
   mkdirSync(rows);
+  let session: ReturnType<typeof startSession>["session"] | undefined;
   try {
     giveOrigin(project, scratch);
     putKeeper(keeper, rows);
-    const { session, page } = startSession(project, keeper, done, join(scratch, "session.jsonl"));
+    const editsAsked = options.editsAsked === true;
+    const log = join(scratch, "session.jsonl");
+    const started = startSession(project, keeper, done, log, editsAsked);
+    session = started.session;
     const seen: Seen[] = [];
     let isEnding = false;
-    const send = pageOf(await page, project, seen, () => isEnding);
-    const ids: string[] = [];
-    const isDone = () => ids.every((id) => exchangeIn(seen, id).at(-1)?.exchange.state === "done");
+    const { send, results } = pageOf(await started.page, project, seen, () => isEnding, editsAsked);
+    const translations = options.translations ?? [];
+    const translating = await Promise.all(
+      translations.map(async (block) => ({ block, id: await send("translate", block) })),
+    );
+    const posted: Posted[] = [];
+    const isDone = () =>
+      posted.every(({ id }) => exchangeIn(seen, id).at(-1)?.exchange.state === "done") &&
+      translating.every(({ id }) => results.has(id));
     for (const message of messages) {
       if (message.sent === "once done") await until(isDone, "end of the work before");
-      const to = idOf(messages, ids, message.to);
-      ids.push(
-        await send(
-          message.command,
-          to === undefined ? message.params : { thread: to, comment: message.params.comment },
-        ),
-      );
+      const to = idOf(messages, posted, message.to);
+      const { comment } = message.params;
+      const text = typeof comment === "string" ? comment : comment(cardIn(seen, to ?? ""));
+      const params = to === undefined ? message.params : { thread: to };
+      const at = Date.now();
+      const id = await send(message.command, { ...params, comment: text });
+      posted.push({ message, id, at, comment: text });
     }
     await until(isDone, "end of the last work");
     await Bun.sleep(NOTE_MS);
@@ -382,8 +515,17 @@ async function recordRun(project: string, messages: readonly Message[]): Promise
     await session.exited;
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
-    return { claudeCode: version, model: modelOf(kept), works: worksOf(messages, ids, seen, kept) };
+    const works = worksOf(messages, posted, seen, kept, project);
+    const translated = translating.map(({ block, id }) => ({ ...block, result: results.get(id) }));
+    return {
+      claudeCode: version,
+      model: modelOf(kept),
+      works,
+      ...(options.translations !== undefined && { translated }),
+    };
   } finally {
+    // A run that fails leaves no session waiting on the file that would end it.
+    session?.kill();
     rmSync(scratch, { recursive: true, force: true });
   }
 }
@@ -402,7 +544,7 @@ if (import.meta.main) {
   const repository = join(import.meta.dirname, "..", "..", "..", "..");
   const recording: Recording = {
     ...run,
-    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
+    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
   };
   writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);
 }

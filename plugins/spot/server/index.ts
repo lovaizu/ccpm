@@ -3,6 +3,7 @@
 // working folder, with the settings that settings.ts reads from the environment.
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
+import * as v from "../packages/valibot.js";
 import { watchFiles } from "./changes";
 import { refusalOf } from "./guard";
 import { addressOf, HTML_PATH, htmlFileOf } from "./html";
@@ -10,7 +11,7 @@ import { IMAGE_PATH, imageOf } from "./image";
 import { servedOnFirstFree } from "./ports";
 import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
-import { jsonOf, WrongMessage } from "./message";
+import { jsonOf, parsed, WrongMessage } from "./message";
 import type { Decision } from "./permission";
 import { readPreferences, preferencesOf, writePreferences, type Preferences } from "./preferences";
 import {
@@ -34,9 +35,11 @@ import { readWork, viewOf, writeWork, type View, type Work } from "./work";
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
 // spot's version, as its manifest holds it once, which the page shows in its About.
-const VERSION: unknown = JSON.parse(
-  readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8"),
-).version;
+const { version: VERSION } = parsed(
+  v.object({ version: v.string() }),
+  JSON.parse(readFileSync(join(import.meta.dir, "..", ".claude-plugin", "plugin.json"), "utf-8")),
+  "spot's manifest must name its version",
+);
 // The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
 // server alone, and no other site may frame it.
 // It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it

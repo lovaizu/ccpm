@@ -1,6 +1,6 @@
 import { asked, commandIdAt, dataOf, reply, settle } from "../browser";
 import { expect, test } from "bun:test";
-import { flush } from "solid-js";
+import { createMemo, createRoot, flush, snapshot } from "solid-js";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import {
   permit,
@@ -18,6 +18,8 @@ import {
   setAll,
   stateOfThread,
   stop,
+  threadOf,
+  threadsOf,
   threadsOn,
   type State,
   type Thread,
@@ -145,14 +147,14 @@ test("Given threads on the page, when the server tells the list again, then the 
 });
 
 test("Given no list, when the page takes it as the threads, then it refuses, saying the server sent no list", () => {
-  expect(thrown(() => setAll({}))).toEqual({
+  expect(thrown(() => threadsOf({}))).toEqual({
     type: Error,
     message: "spot: the server sent no thread list",
   });
 });
 
 test("Given a list holding what isn't a thread, when the page takes it, then it refuses, saying it can't read a thread", () => {
-  expect(thrown(() => setAll([{ id: "" }]))).toEqual({
+  expect(thrown(() => threadsOf([{ id: "" }]))).toEqual({
     type: Error,
     message: "spot: the server sent a thread that the page can't read",
   });
@@ -162,7 +164,8 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   setAll([]);
   put(ON_FILE);
   flush();
-  const opened = threadsOn("README.md", false);
+  // As it showed then, as the page changes the thread it holds in place.
+  const opened = threadsOn("README.md", false).map((thread) => snapshot(thread));
   put({
     ...ON_FILE,
     exchanges: [...ON_FILE.exchanges, { id: "r2", comment: "More", state: "waiting" }],
@@ -178,8 +181,34 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   ]);
 });
 
+test("Given a thread told and shown, then told changed, when the server tells the same thread as first told, then it shows as first told", () => {
+  const told = structuredClone(ON_FILE);
+  setAll([told]);
+  flush();
+  // Shown, as the page reads the thread's state.
+  const dispose = createRoot((done) => {
+    createMemo(() =>
+      threadsOn("README.md", false).map((thread) => thread.exchanges.map((each) => each.state)),
+    )();
+    return done;
+  });
+  put({ ...ON_FILE, exchanges: [{ ...ON_FILE.exchanges[0]!, state: "done" }] });
+  flush();
+  setAll([told]);
+  flush();
+  dispose();
+  expect(threadsOn("README.md", false)).toEqual([ON_FILE]);
+});
+
+test("Given threads held, when the server tells one that the page doesn't hold resolved, then each held stays", () => {
+  setAll([ANSWERED, ON_FILE]);
+  drop("gone");
+  flush();
+  expect(threadsOn("README.md", false)).toEqual([ANSWERED, ON_FILE]);
+});
+
 test("Given what isn't a thread told, when the page takes it, then it refuses, saying it can't read a thread", () => {
-  expect(thrown(() => put({ id: "x", path: "a" }))).toEqual({
+  expect(thrown(() => threadOf({ id: "x", path: "a" }))).toEqual({
     type: Error,
     message: "spot: the server sent a thread that the page can't read",
   });

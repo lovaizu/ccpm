@@ -204,6 +204,8 @@ const ja: Messages = {
     badView: "spot: サーバーから読み取れない表示状態が届きました",
     badPreferences: "spot: サーバーから読み取れない設定が届きました",
     badSession: (why) => `spot: サーバーから読み取れないセッションが届きました: ${why}`,
+    unknownEvent: (event) =>
+      `spot: このページの知らないイベント ${event} がサーバーから届きました。ページを再読み込みしてください`,
     noField: (event, field) => `spot: イベント ${event} に "${field}" がありません`,
     noKeys: (field) => `spot: keys の結果にキー操作の "${field}" 一覧がありません`,
     noStrings: (command, field) => `spot: ${command} の結果に文字列の "${field}" 一覧がありません`,

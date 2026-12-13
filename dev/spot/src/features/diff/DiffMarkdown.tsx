@@ -3,7 +3,7 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import type { LineRange } from "../../state/feedback";
-import { MarkdownSheet, PickedMarkdown } from "../file/FileMarkdown";
+import { MarkdownSheet, PickedMarkdown } from "../sheet/PickedMarkdown";
 import type { RenderedDiff } from "./renderedDiff";
 
 // The look of a block that the diff adds, removes, or rewrites: a bar at its left, in the sheet's

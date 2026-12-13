@@ -5,9 +5,9 @@ import Hint from "../../elements/Hint";
 import Pickable from "../../elements/Pickable";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
-import ColoredLine from "./ColoredLine";
-import { useRuns } from "./highlight";
-import { linePicker } from "./linePick";
+import ColoredLine from "../sheet/ColoredLine";
+import { useRuns } from "../sheet/highlight";
+import { linePicker } from "../sheet/linePick";
 
 export default function FileLines(props: {
   path: string;

@@ -2,7 +2,7 @@
 // made or ended, and nothing while it stands, as the page then shows the session itself.
 import { Match, Switch } from "solid-js";
 import { t } from "../../i18n/language";
-import { link } from "../../state/session";
+import { link } from "../../state/commands";
 
 export default function SessionLink() {
   return (

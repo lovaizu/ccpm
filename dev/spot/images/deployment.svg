@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700">
+  <title>spot&#x27;s deployment</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1000" height="700"/>
+  <rect class="frame" x="20" y="20" width="620" height="420" rx="8"/>
+  <text class="frame-name start" x="34" y="42" text-anchor="start">the user&#x27;s computer, or a Docker Sandbox on it</text>
+  <text class="kind start" x="34" y="60" text-anchor="start">[macOS or Linux, with Bun and git]</text>
+  <rect class="unit" x="50" y="80" width="560" height="120" rx="6"/>
+  <text class="name mid" x="330" y="110" text-anchor="middle">Claude Code session</text>
+  <text class="kind mid" x="330" y="130" text-anchor="middle">[Claude Code, the plugin spot]</text>
+  <text class="label mid" x="330" y="152" text-anchor="middle">/spot:up, /spot:dn, mod, worker, main loop, scripts</text>
+  <rect class="unit" x="50" y="250" width="250" height="90" rx="6"/>
+  <text class="name mid" x="175" y="285" text-anchor="middle">server</text>
+  <text class="kind mid" x="175" y="305" text-anchor="middle">[Bun process]</text>
+  <rect class="store" x="340" y="240" width="270" height="70" rx="6"/>
+  <text class="name mid" x="475" y="268" text-anchor="middle">the repository&#x27;s .spot/</text>
+  <text class="data mid" x="475" y="290" text-anchor="middle">Thread, View</text>
+  <rect class="store" x="340" y="340" width="270" height="70" rx="6"/>
+  <text class="name mid" x="475" y="368" text-anchor="middle">spot&#x27;s data folder</text>
+  <text class="data mid" x="475" y="390" text-anchor="middle">Preferences</text>
+  <rect class="frame" x="20" y="480" width="620" height="150" rx="8"/>
+  <text class="frame-name start" x="34" y="502" text-anchor="start">the browser, on the user&#x27;s computer or the sandbox&#x27;s host</text>
+  <rect class="unit" x="50" y="520" width="300" height="90" rx="6"/>
+  <text class="name mid" x="200" y="550" text-anchor="middle">page</text>
+  <text class="kind mid" x="200" y="570" text-anchor="middle">[built in the plugin&#x27;s dist/]</text>
+  <text class="label mid" x="200" y="590" text-anchor="middle">page, picker in an HTML file&#x27;s frame</text>
+  <rect class="store" x="390" y="530" width="220" height="70" rx="6"/>
+  <text class="name mid" x="500" y="558" text-anchor="middle">localStorage</text>
+  <text class="data mid" x="500" y="580" text-anchor="middle">Translation</text>
+  <rect class="ext" x="740" y="80" width="230" height="80" rx="6"/>
+  <text class="name mid" x="855.0" y="115.0" text-anchor="middle">Anthropic&#x27;s API</text>
+  <text class="kind mid" x="855.0" y="135.0" text-anchor="middle">[through Claude Code]</text>
+  <rect class="ext" x="740" y="250" width="230" height="80" rx="6"/>
+  <text class="name mid" x="855.0" y="285.0" text-anchor="middle">GitHub</text>
+  <text class="kind mid" x="855.0" y="305.0" text-anchor="middle">[through gh]</text>
+  <rect class="ext" x="740" y="520" width="230" height="80" rx="6"/>
+  <text class="name mid" x="855.0" y="555.0" text-anchor="middle">other sites</text>
+  <text class="kind mid" x="855.0" y="575.0" text-anchor="middle">[a file&#x27;s images, a deck&#x27;s scripts]</text>
+  <path class="line" d="M175,200 L175,246" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="185" y="228" text-anchor="start">starts, pulls by a Unix socket</text>
+  <path class="line" d="M300,280 L336,280" marker-end="url(#arrow)"/>
+  <path class="line" d="M300,320 L330,320 L330,375 L336,375" marker-end="url(#arrow)"/>
+  <path class="line" d="M610,120 L736,120" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="672" y="110" text-anchor="middle">worker, Haiku</text>
+  <path class="line" d="M610,180 L690,180 L690,290 L736,290" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="700" y="240" text-anchor="start">pull request&#x27;s base</text>
+  <path class="line" d="M150,520 L150,344" marker-end="url(#arrow)"/>
+  <text class="label halo start" x="160" y="455" text-anchor="start">HTTP on a loopback port,</text>
+  <text class="label halo start" x="160" y="471" text-anchor="start">or one published to the host</text>
+  <path class="line" d="M350,600 L370,600 L370,650 L700,650 L700,580 L736,580" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="540" y="642" text-anchor="middle">loads</text>
+  <path class="line" d="M350,560 L386,560" marker-end="url(#arrow)"/>
+  <text class="frame-name start" x="40" y="685" text-anchor="start">Legend</text>
+  <rect class="frame" x="110" y="670" width="36" height="22" rx="4"/>
+  <text class="label start" x="154" y="685" text-anchor="start">environment</text>
+  <rect class="unit" x="260" y="670" width="36" height="22" rx="4"/>
+  <text class="label start" x="304" y="685" text-anchor="start">what runs [technology]</text>
+  <rect class="store" x="470" y="670" width="36" height="22" rx="4"/>
+  <text class="label start" x="514" y="685" text-anchor="start">a store: its data</text>
+  <rect class="ext" x="650" y="670" width="36" height="22" rx="4"/>
+  <text class="label start" x="694" y="685" text-anchor="start">a service outside spot</text>
+</svg>

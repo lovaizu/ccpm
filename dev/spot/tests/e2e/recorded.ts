@@ -7,7 +7,7 @@ import { parsed } from "../../../../plugins/spot/server/message";
 const Step = v.union([
   v.object({
     after: v.number(),
-    post: v.picklist(["/states", "/messages", "/endings"]),
+    post: v.picklist(["/states", "/messages", "/endings", "/permissions"]),
     body: v.record(v.string(), v.unknown()),
   }),
   v.object({ after: v.number(), files: v.record(v.string(), v.string()) }),

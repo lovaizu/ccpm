@@ -10,7 +10,7 @@ import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import Segments from "../elements/Segments";
 import About from "../features/about/About";
-import FileTree from "../features/file/FileTree";
+import FileTree from "../features/tree/FileTree";
 import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionLink from "../features/session/SessionLink";
@@ -49,9 +49,7 @@ function nameOf(name: SchemeName | ModelName): string {
 export default function SpotLayout(props: ParentProps) {
   const [picked, pick] = usePicked();
   const [mode, chooseMode] = useMode();
-  const paths = createMemo(async () =>
-    mode() === "pr" ? (await pullRequest()).paths : pathsOfFiles(),
-  );
+  const paths = createMemo(() => (mode() === "pr" ? pullRequest().paths : pathsOfFiles()));
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
   const [model, turnModel] = useModel();

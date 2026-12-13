@@ -1,22 +1,13 @@
-import { asked, commandIdAt, replyTimes, settle } from "../../browser";
+import { asked, commandIdAt, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { createSignal, flush } from "solid-js";
-import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
-import { choose, mount } from "./mount";
+import FilePage from "../../../../../src/routes/index";
+import { after, choose, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
-
-async function after(act: () => void): Promise<void> {
-  act();
-  flush();
-  await settle();
-  flush();
-}
 
 // The page asks for the translations of the heading and the paragraph last, in turn.
 const FIRST = -2;
@@ -27,7 +18,10 @@ const SECOND = -1;
 const TEXT = "# 見出し\n\n段落です。\n";
 const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
-// The page mounts under a router, as the rendered file reads the address for its links.
+const FILE = "/?path=docs%2Fa.md";
+
+// On the page's route, as it shows the file or its diff by the mode that the address names, and the
+// rendered file reads the address for its links.
 async function show(
   onDiff: boolean,
   results: unknown[],
@@ -36,33 +30,11 @@ async function show(
   setLanguage("en");
   open();
   replyTimes("POST /api/commands, tree", results.length + translations);
-  const [diffShown, setDiffShown] = createSignal(onDiff);
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () =>
-          createComponent(FileView, {
-            path: "docs/a.md",
-            get onDiff() {
-              return diffShown();
-            },
-            onClose: () => {},
-          }),
-      },
-    ],
-    history: memoryHistory("/"),
-  });
+  const history = memoryHistory(onDiff ? `${FILE}&mode=pr` : FILE);
+  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
   page = await mount(() => createComponent(Router, {}));
   await settleEach(results);
-  return setDiffShown;
-}
-
-async function settleEach(results: unknown[]): Promise<void> {
-  for (const result of results) {
-    settleResult(commandIdAt(-1), result);
-    await after(() => {});
-  }
+  return (toDiff) => history.set({ value: toDiff ? `${FILE}&mode=pr` : FILE });
 }
 
 async function switchTo(
@@ -76,11 +48,8 @@ async function switchTo(
 }
 
 const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
-// The page keeps the pull request that it asked for until the server tells a change, so each case
-// has it told one, and the page asks for the pull request again.
-const showDiff = () => {
-  markChanged("docs/a.md");
-  return show(
+const showDiff = () =>
+  show(
     true,
     [
       { base: "abc123", paths: ["docs/a.md"] },
@@ -91,7 +60,6 @@ const showDiff = () => {
     ],
     2,
   );
-};
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
@@ -125,15 +93,6 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   expect(now).toEqual(["見出し", "段落です。"]);
 });
 
-test("Given the diff of a Markdown file in Japanese shown rendered, when the user turns translation on, then its heading and its paragraph go to be translated, and none did before", async () => {
-  await showDiff();
-  const before = translations();
-  await after(() => toggle()?.click());
-  const now = translations();
-  answer();
-  expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
-});
-
 test.each([
   ["a Markdown file", showFile],
   ["the diff of a Markdown file", showDiff],
@@ -148,9 +107,6 @@ test.each([
 );
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
-  // The page asks for the pull request again only as the server tells a change, which another
-  // file's leaves the file's own lines alone.
-  markChanged("docs/b.md");
   const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
   await after(() => toggle()?.click());
   answer();
@@ -170,7 +126,6 @@ test("Given a Markdown file translated, when the user switches to its diff, then
 });
 
 test("Given the diff of a Markdown file translated, when the user switches to the file, then the file shows rendered as written with translation off, and none of it goes to be translated", async () => {
-  markChanged("docs/a.md");
   const toDiff = await show(
     true,
     [
@@ -193,9 +148,8 @@ test("Given the diff of a Markdown file translated, when the user switches to th
   ]).toEqual(["ファイルの表題", ["Translate", "false"], []]);
 });
 
-const showRewritten = () => {
-  markChanged("docs/a.md");
-  return show(
+const showRewritten = () =>
+  show(
     true,
     [
       { base: "abc123", paths: ["docs/a.md"] },
@@ -206,7 +160,6 @@ const showRewritten = () => {
     ],
     2,
   );
-};
 
 const textsOf = (selector: string) =>
   [...(page?.querySelectorAll(selector) ?? [])].map((element) => element.textContent);

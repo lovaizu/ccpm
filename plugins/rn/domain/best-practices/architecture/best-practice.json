@@ -70,9 +70,9 @@
       "items": [
        "Walk each story and each principle item, and list each concept that the product keeps or hands on, by the name the users know it by where they have one, such as the work's record.",
        "For each pair that relates, name the relation, and give how many of each it joins at both ends, such as a piece of work that holds one or more rounds.",
-       "Draw each once, as a class by its name alone.",
+       "Draw each as a class by its name alone.",
        "Leave the fields to where the developer builds the data.",
-       "Below the figure, say for each concept what it's for, in one or two sentences, with no role's name, such as `holds what to make, why, and how far the work got`."
+       "Below the figures, say for each concept what it's for, in one or two sentences, with no role's name, such as `holds what to make, why, and how far the work got`."
       ]
      },
      {
@@ -85,10 +85,10 @@
        "Take from the stories the decisions that are hard to make or likely to change, such as where the product keeps the work's state, or the form of a file that two parts share.",
        "Give each decision to the one component that holds what it decides on, such as the form of the work's state to the component that writes the state. Where no component holds it, make a component for it.",
        "Where another component needs the same decision, leave it with the component that holds it, and draw an arrow by which the other asks it, such as a hook that asks a script whether a step is done instead of reading the state itself.",
-       "Copy the template's skeleton of the figure to the deliverable's own.",
-       "Write under the figure each component with its expected role in one sentence: what it answers for toward the users' aim, not its tasks, such as `leads the work to the people's aim`, so that a developer knows what to build and what to leave to the others.",
+       "Copy the template's skeleton of the figure to each of the deliverable's own figures.",
+       "Write under the figures each component with its expected role in one sentence: what it answers for toward the users' aim, not its tasks, such as `leads the work to the people's aim`, so that a developer knows what to build and what to leave to the others.",
        "Draw the roles and how they act on one another and on the data, and label each arrow with what one does to another and the data it hands on, as a word such as `uses` names no act.",
-       "Give the figure a legend for every symbol."
+       "Give each figure a legend for every symbol it shows."
       ]
      },
      {
@@ -104,7 +104,7 @@
       "id": "N8",
       "about": "User stories, Components, Concept model, Sequences",
       "what": "Does each user story have a sequence that shows, one action on each arrow, which component hands what to which and where the story branches, with each arrow and each branch condition tagged with the story or principle item that it carries out?",
-      "why": "A developer building a step must know who hands them what, and what they hand on. A [UML](https://www.omg.org/spec/UML) sequence diagram draws a story's handoffs in order, from the role's first request to what the story gives them, while a step that stays inside one component belongs to its role, as a diagram that draws each such step buries the handoffs.",
+      "why": "A developer building a step must know who hands them what, and what they hand on. [UML](https://www.omg.org/spec/UML) sequence diagrams draw a story's handoffs in order, from the role's first request to what the story gives them, while a step that stays inside one component belongs to its role, as a diagram that draws each such step buries the handoffs.",
       "items": [
        "For each story, draw each handoff from one component to another as an arrow with one action, the data it hands on in parentheses, named as in Concept model, and write each step that stays inside one component in that component's role in place of an arrow.",
        "At each handoff, ask what can go otherwise there that changes what the role meets or gets, from the users' use as agreed and from what each component alone decides: an input that a component refuses, a check that fails, or a choice that only the role can make, such as a question that the role answers in that use.",
@@ -147,9 +147,9 @@
       "items": [
        "List each environment the product runs in, such as the user's computer or CI, with its technology.",
        "Place in its environment each component and each store of data by what runs there and where the data is kept, such as the work's folder in the user's repository.",
-       "Add each service outside the product that the components depend on, with what they use of it, so that the figure holds what a developer sets up for the components.",
+       "Add each service outside the product that the components depend on, with what they use of it, so that the figures hold what a developer sets up for the components.",
        "Write in one sentence how the product starts.",
-       "Check that a developer could set the product up from nothing by the figure and that sentence."
+       "Check that a developer could set the product up from nothing by the figures and that sentence."
       ]
      },
      {

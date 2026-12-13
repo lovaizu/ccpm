@@ -1,554 +1,683 @@
 # spot architecture
 
-spot has three parts:
+## User stories
 
-- A mod that runs inside Claude Code, in `plugins/spot/hooks`.
-- A server that runs on Bun, in `plugins/spot/server`.
-- A Solid page, built from `dev/spot/src` into `plugins/spot/dist`.
+- S1: the user wants their feedback on the exact lines or words that they mean, or on no file,
+  answered and fixed beside where they meant it, while they read on and send more.
+- S2: the user wants to review what their branch's pull request changes, with each fix in it the
+  moment that it's made.
+- S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
+  feedback on what they see.
+- S4: the user wants to read a file's prose in their own language, English or Japanese, and give
+  feedback on what they read.
+- S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where
+  they left off.
+- S6: the user wants their code to reach no one else, and no site that a file they review loads
+  from.
 
-This document is for anyone, human or Claude, who maintains spot. It shows how the parts connect
-and the reasons behind their shape, so that a change keeps what each choice protects.
+## Solution strategy
 
-## Components
+### Principles
 
-```mermaid
-flowchart LR
-  subgraph CC["Claude Code session"]
-    SK["/spot:up and /spot:dn skills"]
-    M["Mod"]
-    S["Main loop"]
-    A["Workers: subagents in the background"]
-  end
-  B["Bun server"]
-  subgraph BR["The user's browser"]
-    P["Page"]
-    H["HTML file in a sandboxed frame, with the picker first in it"]
-    L["The browser's localStorage: each translation"]
-  end
-  O["Other sites, such as a content delivery network (CDN)"]
-  HK["Claude Haiku, through Claude Code's own client"]
-  W[".spot/ at the repository's top"]
-  D["spot's data folder: the preferences and the socket"]
-  SK -->|"call the tools that start and stop the server"| M
-  M -->|"starts one for each comment, and sends each reply to its thread's worker, one at a time on each file"| A
-  A -->|"writes to its thread by spot's tool, then ends"| M
-  M -->|"adds a record of each exchange to the conversation"| S
-  M -->|"starts and stops it for the session, with what the page and the mod reach it by"| B
-  M -->|"over a Unix socket: takes what the page asks of the session, and gives back what comes of it"| B
-  M -->|"has a block of a file's prose put into the page's language"| HK
-  P -->|"with the token: sends what the user asks of the session, and what the page keeps"| B
-  B -->|"events: each change that the page shows, as it comes"| P
-  P -->|"shows the file, and turns Point on and off and reloads it"| H
-  P <-->|"reads a block's translation before asking for it, writes each that comes"| L
-  H -->|"says what the user picked or selected and where they were"| P
-  H -->|"reads the file and what it loads from its folder, with no token"| B
-  H -->|"loads what the file names, as a browser does"| O
-  B <-->|reads at start, writes at each change| W
-  B <-->|reads at start, writes at each change| D
-```
+spot hands each comment, with the exact place that it's on, to a Claude Code worker of its own,
+and keeps the talk and the fix beside that place on the page, so that the user reviews on without
+waiting or leaving the page.
 
-Each box is a part of spot, a store of its data, or a party outside it, and each arrow says what
-one does for another. A subgraph holds what runs in one place.
+- P1: the exact place
+  - P1.1: each comment carries the lines that it's on, in the version of the file that the user
+    saw, with the words that they selected there.
+  - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
+    translated paragraph, names the source lines that it comes from.
+  - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
+- P2: no waiting
+  - P2.1: each comment and reply starts the moment it's sent, whatever the terminal's session is
+    doing.
+  - P2.2: the work on one file goes one at a time, in the order sent, and the work on other files,
+    or on no file, goes alongside it.
+  - P2.3: a choice or a permission that a work needs is asked in its thread, and nothing else waits
+    on the answer.
+  - P2.4: a fix shows on the page the moment that the file changes: the page draws that file anew
+    wherever it shows it, and draws no other file anew.
+  - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what each work
+    changed.
+- P3: what the user sees and types, kept
+  - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
+    drawn: the threads and each message in them, with the user's selection, images, and diagrams.
+  - P3.2: when the file changes, what the user types, its caret, and the text that an input method
+    still converts stay as the user left them.
+  - P3.3: a file shown again after a change opens where the user was in it.
+  - P3.4: a reload, a stop and a start, or a resumed session brings back the open threads, the file
+    and the mode, and the works that still run.
+- P4: a thread read at a glance
+  - P4.1: each message gives its conclusion and its reason in a few plain sentences, in the
+    comment's language.
+  - P4.2: each comment shows whether its work waits, runs, or is done.
+  - P4.3: a work that fails, or that the user stops, says so in its thread, and the comment goes
+    again as it is.
+- P5: the code stays the user's
+  - P5.1: only the page that the user opened, on their machine, reaches spot.
+  - P5.2: a file shown as it looks runs apart from the page, and reaches only its own folder of the
+    repository.
+  - P5.3: the repository's text leaves the machine only to Claude Code.
+- P6: spending only on the user's word
+  - P6.1: a file's prose is translated only once the user asks, and each block once for each
+    language.
+- P7: the way the user already works
+  - P7.1: a comment or a reply goes by the keys that send in the user's Claude Code prompt.
+  - P7.2: the works run on the session's model until the user picks another on the page.
+  - P7.3: spot asks nothing as it installs, and finds by itself where it runs.
+- P8: code that its developer changes by what they know
+  - P8.1: the page does each thing that its framework has a way for by that way, and by no way
+    written by hand.
+  - P8.2: each piece of what the page holds lies in one place, and what was kept of it for a later
+    visit is read only when the page first links.
+  - P8.3: each thing that the page hears from the session goes to the one place that holds what it
+    says, and a check finds one that no place takes.
+  - P8.4: how a file shows and how its diff shows each change without the other, and what both show
+    lies in one place.
+  - P8.5: each value's type holds what the value is, and data from outside the code that comes in
+    a wrong shape fails where it comes in, saying what came.
 
-The mod answers for which worker works on each comment and reply, when it starts, and where each
-comment stands: waiting, doing, or done. Each worker answers for its comment's work and for what
-its thread says. The main loop talks with the user in the terminal and takes no part in the page's
-comments. The server answers for the threads, and the page for what the user sees of them.
+### Concept model
 
-The page has two modes. Local shows the repository's files as they stand, and PR shows the files
-that the branch's pull request changes, as their diff from where the branch left its base branch.
+![spot's concepts of a comment and its work](images/concept-model-review.svg)
 
-The page shows an HTML file as it looks, in a frame. The server answers for which files of the
-repository the frame may load, and for where each element starts in the file's source. The picker is
-a script that the server puts first into each HTML file that it sends. The picker answers for
-telling the page what the user picked or selected and where in the file the user was. The page
-answers for which source lines a pick or a selection stands for, and for when to show the file
-again.
+![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)
 
-On any view of a file, the page answers for which lines a mouse selection of text names and what
-text it carries. The server keeps the text with the comment's lines, and the mod gives it in the
-prompt.
+- Pick\
+  The lines that the user points at or selects, with the words selected, named in the version of
+  the file that they saw.
+- Comment\
+  What the user asks about a pick, or with no file at all.
+- Reply\
+  What the user says next in a thread, an answer on a card among them.
+- Thread\
+  Holds the talk on one comment, and where its work stands.
+- Message\
+  What a work says in its thread, a card that asks the user to choose or to allow among them.
+- Work\
+  One run of Claude Code on a comment or a reply.
+- Handover note\
+  What a work tells the terminal's session as it ends: what it changed, and what it left open.
+- File\
+  A file of the repository as the working tree holds it.
+- Diff\
+  What the branch's pull request changes in one file, with the fixes not yet pushed.
+- Command\
+  What the page asks of the session, such as a comment to work on, a file to read, or a block to
+  translate.
+- Event\
+  What the session tells the page as it happens: a thread or a file that changed, the answer to a
+  command, or what the page starts from.
+- Session status\
+  What the session does beside the page: whether a turn runs, its branch and that branch's pull
+  request, and how much of its conversation it has used.
+- View\
+  The file and the mode that the user stands in, kept for the next visit.
+- Preferences\
+  What the user sets on the page, alike in every repository.
+- Translation\
+  One block of a file's prose in the page's language.
 
-Where the user turns on Translate on a Markdown file or a text file whose prose is in the other of
-English and Japanese, the page shows that prose in the page's language. The page answers for which
-files are text, which language the file's prose is in, which of its blocks are prose, and where each
-translation shows. A block's form says whether the block is Markdown or plain text. The mod answers
-for what it asks Haiku of a block, and Haiku puts the block's words into the page's language. A
-selection on a translation carries the translated words as the page shows them, as those are the
-words that the user asks about, and the block's source lines lead Claude Code to the words as
-written.
+Strategies:
 
-## A comment's way through the session
+- A pick on a diff lies on one side of it: a removed line counts in the file where the branch left
+  its base branch, and an added or unchanged line in the working tree. A selection over both sides
+  takes the side where it starts, with the words of both. [P1.1]\
+  Intent: a line's number names a line only in its version of the file, and Claude Code reads every
+  word that the user selected.\
+  Over: one range across both sides, as no range of line numbers names it.
+- The view keeps the file and the mode for the next visit, and the page's address holds them during
+  a visit. [P3.4]\
+  Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
+  the user left off.\
+  Over: the address alone, as each `/spot:up` then opened in Local mode.
+- A translation is found by its language, the block's form, and the block's text. [P6.1]\
+  Intent: a file opened again, or changed by Claude Code, sends only the blocks not yet translated.
 
-```mermaid
-sequenceDiagram
-  participant P as Page
-  participant B as Bun server
-  participant M as Mod
-  participant W as Worker
-  participant S as Main loop
-  P->>B: a comment on a file's lines or on one side of its diff, with the text selected on them where the user selected some
-  M->>B: pull the page's commands
-  B-->>M: the comment
-  opt a worker works on the comment's file
-    Note over M: The comment waits in the file's queue until the worker before it ends
-  end
-  M->>W: start spot's agent worker, in the background, with the comment and its file and lines
-  W->>M: spot's tool: a first word on what it does, then the result once the file is changed
-  Note over W: The worker checks, commits, and pushes its change, and writes to the thread only where that fails
-  W->>M: it ends, with its handover note for the main loop
-  M->>S: the handover note, with no turn
-  M->>B: each message as it comes, and where the comment stands
-  B-->>P: the thread, with each message and where the comment stands
-  opt the worker fails, or the user stops it
-    M->>B: how the work ended, with why it failed
-    B-->>P: the thread, with the failure and a way to send the comment again
-  end
-```
+### Components
 
-## A question to choose, from the worker to the user's answer
+![spot's components in the user's browser](images/components-browser.svg)
 
-```mermaid
-sequenceDiagram
-  participant P as Page
-  participant B as Bun server
-  participant M as Mod
-  participant W as Worker
-  W->>M: spot's tool: the question, with its options and the one it recommends, then it ends
-  M->>B: the question
-  B-->>P: the thread, with the card in it
-  P->>B: the options picked, or an answer of the user's own, as a reply
-  Note over P,W: The reply goes as any reply does, to the worker of the thread, which goes on
-```
+![spot's components in the Claude Code session](images/components-session.svg)
 
-## An HTML file's pick, selection, and reload
+- page (Solid web app)\
+  Answers for what the user sees and types, and for the lines that each pick names.
+- picker (script)\
+  Tells the page what the user picked in an HTML file, and where they were in it.
+- server (Bun server)\
+  Answers for the threads that the page shows, and for what of the repository the page and a shown
+  HTML file reach.
+- /spot:up, /spot:dn (skill)\
+  Let the user start spot for the session and stop it.
+- mod (mod)\
+  Answers for which work takes each comment and reply, and when, as the one part that reaches
+  Claude Code's engine.
+- worker (agent)\
+  Answers for one comment's work, and for all that its thread says.
+- main loop (prompt)\
+  Keeps the user's talk in the terminal apart from the page's comments, and takes in what each work
+  changed.
+- scripts (script)\
+  Read the repository's files, its tree, and its pull request's diffs from git and GitHub.
 
-```mermaid
-sequenceDiagram
-  actor U as User
-  participant P as Page
-  participant H as Frame of the HTML file
-  participant B as Bun server
-  participant O as Other sites
-  U->>P: open an HTML file
-  P->>B: ask the file's address
-  B-->>P: the file's address, which holds a key of its folder
-  P->>H: open the frame at the address
-  H->>B: read the file
-  B-->>H: the file, sandboxed, each start tag marked with where it starts, the picker first
-  H->>B: read each file of the repository that it names
-  alt the file lies outside the HTML file's folder
-    B-->>H: refused
-  else
-    B-->>H: the file, sandboxed
-  end
-  H->>O: read what it names from other sites
-  H->>P: used, each address it loaded from the server
-  U->>P: press Point
-  P->>H: point, on
-  U->>H: click an element of the file
-  H->>P: picked, the marks of the element and of each element that holds it, and the source shown
-  Note over P,H: Point turns off. Esc in the page or the frame also turns it off
-  alt the file's lines differ from the source shown
-    Note over P: a note says the file changed, and no form opens
-  else no mark starts an element of the source
-    Note over P: a note says the element lies outside the source, and no form opens
-  else
-    Note over P: the comment form opens on the lines of the nearest marked element
-  end
-  U->>H: select text with the mouse, while Point is off
-  H->>P: selected, the marks of the elements that hold its first and its last text, the text, the source shown, and where the click let go
-  Note over P: as for a pick, but the comment form opens on the lines from the first element to the last, with the text
-  Note over P,B: The comment goes on as in a comment's way through the session
-  B-->>P: changed, a path that the frame shows or loaded
-  P->>H: reload
-  H->>P: place, the address's # and how far each scrolled element is scrolled
-  P->>H: open a new frame at the address and that #, and restore how far each element was scrolled
-  Note over H: The picker scrolls each element back while the file lays out, until the user acts
-```
+Strategies:
 
-## A file's prose in the page's language
-
-```mermaid
-sequenceDiagram
-  actor U as User
-  participant P as Page
-  participant L as Browser's localStorage
-  participant B as Bun server
-  participant M as Mod
-  participant K as Claude Haiku
-  U->>P: open a Markdown file or a text file, or switch between a file and its diff
-  Note over P: the file shows as written, and no block goes to Haiku
-  U->>P: turn on Translate, in the header of a Markdown file in its rendered view or rendered diff, or of a text file
-  alt its prose is written in the page's language, or holds no letter
-    Note over P: the file shows as written, and no block goes to Haiku
-  else its prose is written in the other language
-    Note over P: a text file shows by its paragraphs, on the sheet of a document
-    loop each paragraph and heading of a Markdown file, or each paragraph of a text file, down the file
-      P->>L: read the block's translation into the page's language
-      alt the browser keeps it
-        L-->>P: the translation
-      else the browser keeps none
-        Note over P: the block shows as written, and waits its turn among the few asked at once
-        alt the link to the session stands until the block's result comes
-          P->>B: the block to translate, the page's language, and the block's form
-          M->>B: pull the page's commands
-          B-->>M: the block to translate, with its id
-          Note over M: The mod asks Haiku at once, even while a turn runs
-          M->>K: one completion, with no tools
-          K-->>M: the block in the page's language, or the reason it gives none
-          M->>B: the translation, or why it gives none
-          B-->>P: the result
-          alt Haiku gave the translation
-            P->>L: keep the translation
-          else Haiku gave none
-            Note over P: the block stays as written, and a notice says why, once for each reason
-          end
-        else the link to the session ends before the block goes or its result comes
-          Note over P: The page finds the event stream ended, and fails the block itself, as no result comes. The block stays as written, and one notice says that the link ended
-        end
-      end
-      Note over P: the translation shows in place of the block's words, in the element that names the block's source lines
-    end
-  end
-  U->>P: press a translated block
-  Note over P,B: The comment names the block's source lines, and goes on as in a comment's way through the session
-  U->>P: turn off Translate
-  Note over P: the file shows as written again, and a text file shows by its lines
-```
-
-## Decisions
-
-- **The mod starts a worker, a subagent, for each comment and reply, in the background.** Each
-  comment starts as it comes, whatever the main loop is doing, and each step reads little and
-  answers soon.\
-  Over: each comment as a prompt of the main loop, as spot 0.3.0 submitted it. Comments then waited
-  in one line behind the main loop's turns, and Claude Code 2.1.345 runs no hook of a mod's own on a
-  prompt that the mod submits, so spot's note never reached the session (issue #209). Over a fork
-  of the main loop too, which reads the main loop's whole conversation at each step of its work,
-  so it costs more and answers later.
-- **One worker at a time works on each file, and the comments on a file wait in the order they
-  came.** Two workers that change one file at once may write over each other's change. Comments on
-  different files, and comments on no file, start at once. The queue lies in the mod, which a test
-  can run. A worker may change a file other than its comment's, and the queue holds only its
-  comment's.\
-  Over: one change at a time across the repository, as spot 0.3.0 held each by refusing the main
-  loop's Agent call, which Claude Code showed as an error (issue #207).
-- **spot's agent `worker` holds what each worker needs to know: what spot is, what the user
-  expects of the page, and why, and the mod starts each worker as that agent.** Claude Code makes
-  the agent's body the worker's system prompt, so it reaches every worker on every version of
-  Claude Code.
-- **The page's choice decides the workers' model, the session's by default, and the mod starts each
-  worker after the choice in that model.** Where a worker's work falls short, or speed comes first,
-  the user switches on the spot, and the main loop goes on in its own model.
-- **The main loop learns from `/spot:up` what spot's workers do beside it.** The main loop then
-  neither takes on a comment again nor writes over a worker's change, and answers the user's
-  questions on the page from the workers' handover notes.
-- **A worker writes to its thread only by spot's tool, and the mod finds the thread by the worker
-  that calls it.** Each message lands in the thread of the comment that the worker works on, with
-  nothing to match by words, and stays there in the order it came.\
-  Over: the report that Claude Code delivers as the worker ends, which comes once, after all the
-  work.
-- **A worker writes the conclusion and one reason, in one to three plain sentences, in the language
-  of the comment, with paths and code only where the user asks.** The user reads the thread beside
-  the file that the page shows, and issue #184 found a long answer full of names hard to follow.
-- **A worker gives the result as soon as the file is changed, then checks, commits, and pushes its
-  change, and writes to the thread again only where that fails.** The user waits for the result,
-  not for the push, and takes the result as checked unless the thread says otherwise.
-- **A worker that needs the user's choice asks it on a card by spot's tool, then ends, and the
-  user's pick goes as a reply.** Subagents can't use AskUserQuestion, as
-  [Claude Code's documentation on subagents](https://code.claude.com/docs/en/sub-agents) says. A
-  worker that ends holds nothing while the user decides, so no comment on its file waits on the
-  answer.
-- **Each comment shows where it stands, waiting, doing, or done, in its thread and on its folded
-  row.** The user sees which comments are still to come without opening each thread.
-- **Each worker ends with a handover note for the main loop, and the mod adds it to the main
-  loop's conversation as it stands, with no turn.** The main loop then knows what the page said
-  and what changed when the user next talks in the terminal, and its own work goes on undisturbed.
-  The worker writes the note, as only it knows what it left open.
-- **A permission request of a worker shows as a card in its comment's thread, the terminal's
-  dialog stays open beside it where Claude Code shows one, and the first answer counts.** The user
-  answers where they work, and a worker, whose request shows no dialog while a hook may still
-  answer it, would otherwise wait on the terminal. The card ends once the request no longer waits,
-  as when the terminal answered first, so it never asks what no longer waits.
-- **The mod waits for the page's decision as the answer to its request to the server, which the
-  server holds until the user decides.** Claude Code counts a hook's own waiting against a budget
-  of seconds, but none of a call of the hook's that is in flight, and the user may take minutes. A
-  request waits no longer than Claude Code lets one wait, and then goes to the terminal's dialog.\
-  Over: the decision through the mod's pull of the page's commands, as the hook would wait on its
-  own and run out its budget.
-- **A worker that fails, or that the user stops, shows in its thread, and the page sends the
-  comment again under its own id.** The user sees that the work stopped and why, and goes on
-  without writing the comment again. As the comment keeps its own id, the thread shows one comment
-  where the user sent one.
-- **Stop and Resolve end a thread's work through the mod, from the moment the mod takes the
-  comment or reply.** Only the mod reaches Claude Code's engine. The user often stops a comment
-  right after sending it, and trusts that no worker changes the file after that. A comment or reply
-  that waits on its file leaves the queue, and one whose worker the mod hasn't asked for yet gets
-  none. The thread's worker stops at once, or, if it's still starting, once Claude Code gives its
-  agent ID. Claude Code gives the ID once the worker has started, before its first tool call, which
-  waits on the model's first answer.\
-  Over: stopping only a worker whose agent ID Claude Code had given, as spot did before issue #242.
-  A stop given while the worker started found no worker, and the worker went on to change the file.
-- **A mouse selection of text on any view opens the comment form at once, on the lines from the
-  first that it selects text of to the last, and the comment carries the selected text.** The user
-  selects text on the page only to comment on it, and Claude Code answers about those words alone
-  once the prompt gives them with their lines.\
-  Over: leaving a drag's text to copy, as spot 0.3.0 did, where issue #203 found the user writing
-  out which words of a line or a block they meant.
-- **A selection that opens the form copies its text to the clipboard, and the page writes it, the
-  frame's selection too, at the click that ends it.** The form takes the focus, so the keys that copy
-  no longer reach the selection, and a terminal such as iTerm2 copies on selection alike. The
-  user's click in the frame activates the page as well, by the HTML Standard's user activation, so
-  the page writes on the picker's message in Chromium, Safari, and Firefox.\
-  Over: writing in the frame, which Chromium allows a frame of another origin only by the iframe's
-  `allow="clipboard-write"`, which the file's own scripts would get too.
-- **A reply goes to the worker of its thread by a message, which the worker takes in the
-  conversation that it ended with.** The worker goes on with what it already read and found, and
-  a short reply such as "yes" answers what it last asked. The reply waits in its file's queue as a
-  comment does.\
-  Over: a new worker with the thread so far, which reads again each file that the first one read.
-- **The token sits after `#` in the address, and the page sends it in a header.** A browser never
-  sends the part after `#` in a request, so the token stays out of request lines and logs. A header
-  goes only with requests that the page's own code makes. The server also takes a request only from
-  what it serves: a `Host` and an `Origin` of the exact address that `/spot:up` gave, or, for a read
-  of a shown HTML file's folder, the `null` origin that the file's sandbox gives it.\
-  Over: a query string, which goes with every request. Over a cookie too, as the browser sends
-  a cookie with requests that other sites start.
-- **The mod reaches the server over a Unix socket that only the user who started the session can
-  open.** The mod's side, which starts workers in the session and stops the server, stays off the
-  network, even where the page listens on every address inside a Docker Sandbox.\
-  Over: the mod's requests on the page's port, which anyone who reaches that port could try.
-- **The server is a Bun process of its own, and the mod pulls from it.** The mod's engine can fetch
-  but has nothing that listens, so the mod can't take a request from the browser or the server.
-- **The server keeps the work in `.spot/` at the repository's top, and the preferences in spot's
-  data folder.** The threads and the view, the mode among them, belong to one repository, so the
-  next `/spot:up` there goes on where the user left off. The preferences hold in every repository
-  alike. `.spot/` holds a `.gitignore` of its own.\
-  Over: a line in the user's `.gitignore`, which changes the user's repository.
-- **`claude --resume` starts the server again on the same address and port, with the same
-  token.** A page left open links to the server again.\
-  Over: a new token, which the open page would carry no longer.
-- **While no server runs, the mod keeps each message, state, and ending that goes to the page, and
-  passes the next server of the session the ids of the works that still run, as
-  `SPOT_WORKING`.** A comment's work goes on across `/spot:dn` and `/spot:up`, and the page shows
-  what the work wrote meanwhile and how it ended, so the user doesn't send the comment again. A
-  work that the session lost, as by `claude --resume`, still shows as failed, as nothing runs it.\
-  Over: failing each work that the last server left under way, which showed a work that succeeded
-  as failed.
-- **The server listens on the loopback address, and on every address only where the session's
-  environment says that it runs inside a Docker Sandbox.** Only there does port publishing need
-  it. To learn whether the user published the port, the server answers the mod's probe with a
-  digest of the token, so the token itself goes nowhere.
-- **The user sets another address as `SPOT_ADDRESS` in Claude Code's environment, and no
-  port.** spot finds the address without the user, so the install asks nothing. A user whose
-  environment spot misreads, as inside a Docker Sandbox or not, sets the address under `env` in a
-  settings file.\
-  Over: options in the manifest's `userConfig`, which Claude Code asks for at each install, even
-  an option with a default.
-- **Inside a Docker Sandbox, `/spot:up` gives the `sbx port publish` command only where the server
-  listens on every address.** sbx forwards a published port to the sandbox's network interface, so
-  a server on the sandbox's loopback never gets the connection. The host's browser reaches the port
-  at the host's loopback address, and a server on one address refuses that `Host`. On any other
-  address, `/spot:up` says why the host's browser can't open the page and how to set the address.\
-  Over: the command on every address, as spot 0.1.0 gave it, which the user ran to no end.
-- **The server listens on the first free port of 7531 to 7540, and on a free port that the system
-  gives only where all ten are in use.** The user publishes the ten ports to the host of a sandbox
-  once, and then opens each page that they run there at once, as of other repositories, with no
-  other command. Ten ports cover the pages that a user runs at once in one sandbox. The port that
-  the system gives keeps one more server from failing. The server started again by
-  `claude --resume` takes the kept port alone, so a page left open links to it again.\
-  Over: one port of spot's own, and a free port where another program uses it, which needs a new
-  `sbx port publish` for each page after the first. Over a port that the user sets, which asks the
-  user what spot can pick. Over a free port on each start too, which needs a new
-  `sbx port publish` each time.
-- **An HTML file shows in a frame, sandboxed by the policy that it's sent with, with its scripts
-  and pop-ups allowed but no origin of its own, and only spot's page may frame it.** The file's own
-  styles and scripts run, so the file shows as it looks and works as in a browser. The frame keeps
-  the file's styles off the page's. With no origin of its own, what the file runs reads neither the
-  page, which holds the token, nor spot's API. Each file that it loads from the server goes out
-  with the same policy, so a module, a page that it opens, or the file opened in a tab of its own
-  runs sandboxed too. A pop-up leaves the sandbox, so that a link to another site in a new tab
-  works as in a browser.\
-  Over: the frame's `sandbox` attribute alone, as the file opened at its address in a tab of its
-  own would then run with the page's origin.
-- **The server lets in a read of a shown HTML file's folder from the `null` origin, readable by any
-  origin.** The requests that a sandboxed file makes for what it loads come from the `null` origin,
-  and a browser lets the file read a module or a font only where any origin may read it. Such a
-  request reads a file and changes nothing, and the API still asks for the token.
-- **An HTML file loads from the repository only the files of its own folder and the folders under
-  it, at an address that holds a key of that folder, made from the token.** A script that the file
-  loads from another site reads only that folder, so the rest of the repository's code stays out of
-  its reach, as a browser long kept a local HTML file to its folder. The only key that the file's
-  scripts can read opens that folder alone. A request for a file outside the folder gets no message
-  of its own in the browser, because the README already names the limit for the user.\
-  Over: the whole repository, as a script from another site could then read any of its code. Over
-  the token in the address too, as the file's scripts read their address and could hand it to the
-  sites they load from.
-- **An HTML file loads what it names from other sites, as the user's browser would, while spot's
-  own page still loads its code and styles from the server alone.** An HTML file that Claude
-  Code writes may take a slide framework, a Mermaid script, or a web font from a content delivery
-  network, and shows as it looks only with what it takes. The isolation keeps the file from the
-  page and the repository, not from the web, and the sites never get the token.
-- **The server marks each start tag of an HTML file with where it starts in the source, and puts
-  the picker first, after the doctype where one leads.** An element picked in the frame then names
-  its place in the source. The picker hears each event before the file's own scripts do. With the
-  picker after the doctype, the browser keeps the mode that the doctype sets. An element that a
-  script draws, such as a node of a Mermaid diagram, carries no mark, so a pick on it names the
-  nearest element that the source holds, as the source holds nothing finer.
-- **The page finds a pick's lines from its marks in the source that the frame shows, read as the
-  HTML standard's parser reads it, and opens no form where the file's lines are no longer that
-  source.** The comment thus lands on the lines that the user saw, and the thread and the fix go as
-  on lines of text.\
-  Over: the marks alone, read against the file's current lines, as a trial showed a pick in a
-  frame older than the file opening the form on another element's line while Claude Code edited
-  the file.
-- **A click works as in a browser, and only while Point in the file's header is on does it pick
-  the element under it, and the file's own handlers don't get that click. A pick or Esc turns Point
-  off.** The user uses what reacts to a click as usual, such as a deck's slides or a link, and
-  picks as with a browser's element picker.\
-  Over: a pick on each click, as the user could then neither turn a slide nor use a link or a
-  button of the file.
-- **A mouse selection of text in the frame needs no Point, and only the click that ends it sends the
-  selection to the page.** The click still goes on to the file's own handlers, so selecting text
-  costs the user no click of the file.\
-  Over: telling the page on each click while text stays selected, as a later click, such as on a
-  deck's Next, would then open the form again on the old words.
-- **The page and the picker talk by messages sent to any origin, and each side hears only the
-  other's window and only a message of the form it knows.** The frame has no origin to name. The
-  file's scripts share the frame's window with the picker, so the page takes a message of the
-  picker's form from a script of the file as the picker's. Such a message opens at most the comment
-  form, as a pick or a selection does, and puts its text on the clipboard as a selection does, and
-  reaches nothing else outside the frame.
-- **The page shows the file again in a new frame once the server reports a change to the file or
-  to any file that the frame loaded from the server, at the `#` that the frame's address had, with
-  each scrolled element back where it was.** A change to the file's styles or scripts shows too.
-  The user stays where the file keeps its place after `#`, such as a deck's slide. While the file
-  lays out, the picker keeps scrolling each element back, because a diagram that a script draws
-  makes the file longer a moment after the file loads. The picker stops at the user's first act, so
-  it pulls the user nowhere they didn't go.\
-  Over: code for each slide framework, as no general way brings back a slide that a deck keeps in
-  its script alone. Such a deck starts again at its first slide.
-- **PR mode's diff runs from where the branch left the pull request's base branch to the working
-  tree, read by git on the user's machine.** GitHub's Files changed starts at the same place, and a
-  fix shows the moment Claude Code writes it, before its push. The base branch stands where the
-  remote's stood at the last fetch, as its local branch may lag behind it.\
-  Over: `gh pr diff`, which gives what GitHub holds, so a fix would show only after its push.
-- **PR mode lists and diffs a file that git doesn't track yet, as Local mode lists it.** A new file
-  that a fix makes shows the moment Claude Code makes it, before its commit.
-- **The scripts give each path unchanged, with none of git's quoting.** The page reads each path of
-  a diff as the file list gives it.\
-  Over: git's quoted paths, which name a path with an unusual character otherwise than the file
-  list does.
-- **The page shows no diff of a binary file, nor one too large to draw at once.** A larger diff
-  would make the page slow to draw.
-- **A library of diffs, at a pinned version, draws the unified diff that Source and every file
-  that isn't Markdown show.** It highlights with the highlighter that the page already uses, takes
-  a unified patch as git gives it, and shows the unchanged lines around a change on the user's
-  press, so the user reads a change in its context. The threads lie in the page's own lane beside
-  their lines, as in Local mode. An update of the library may change the CSS variables and the
-  kinds of lines that the page relies on. The unified diff is the least that serves the review of a
-  file with no rendered view.
-- **PR mode opens a Markdown file rendered with its diff on it, as Local mode opens it rendered.**
-  The user reviews a Markdown file as they read it. A removed item of a list shows among the items
-  of its list, as a list such as the CHANGELOG is what a pull request changes most.\
-  Over: the unified diff alone, which shows a Markdown file's source, not how it reads.
-- **A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
-  rendered diff, with the bar of a change at its left and each added and removed word marked where
-  it stands.** The user reads each changed word in its sentence, with no second copy of the
-  paragraph to compare. The page splits the text into words as the browser segments its language,
-  so Japanese text, which puts no space between its words, compares word by word. A block shows
-  once only where one block of the file where the branch left the base branch pairs with one block
-  of the working tree, both of these kinds. A table, a code block, a diagram, a block only added or
-  only removed, and a paragraph rewritten for the most part still show as a removed block and an
-  added block, as marks over most of a paragraph read worse than two copies. While Translate is on,
-  a rewritten block shows as a removed block and an added block, each translated alone, as the
-  words that the pull request added and removed have no place in a translation. A comment on a
-  block shown once names its lines in the working tree, where Claude Code makes the fix.\
-  Over: a removed block and an added block for every change, where the user finds a one-word change
-  only by comparing the two copies by eye.
-- **A comment's lines lie on one side of the diff: removed lines counted in the file where the
-  branch left the base branch, and added and unchanged lines in the working tree.** A line's number
-  names a line only in its version of the file, and the prompt names the side, so Claude Code counts
-  the lines in that version.\
-  Over: a selection across both sides, which no single range of line numbers names.
-- **A mouse selection of text over removed and added lines names the lines of the side that the
-  drag starts on, and the prompt gives the selected text of both sides.** A line's number names a
-  line only in its version of the file, so the comment's lines still lie on one side, and Claude
-  Code still reads every word that the user selected.
-- **A comment in PR mode says that it's on the pull request's diff, whether it names lines or the
-  file alone.** Claude Code then commits and pushes its fix to the pull request, so the fix
-  reaches the pull request with no word from the user beyond the talk.
-- **The page keeps the mode in the address and in the view in `.spot/`.** A reload or a step back
-  shows the same mode. The address that `/spot:up` gives names no mode, so the page that it opens
-  takes the mode from the view, as it takes the file picked.\
-  Over: the address alone, which opens each `/spot:up` in Local, though the user asked that the next
-  `/spot:up` open where they left off, the mode included.
-- **The page asks for the pull request's files no more than once at a time, and the changes that
-  come during a run share the next run.** Each run asks gh over the network. A fix writes many files
-  at once, and each file would otherwise start a run of its own.
-- **The mod asks Haiku to translate a file's prose in one completion with no tools, on Claude Code's
-  own credentials.** The call starts sooner and costs less than a
-  subagent, and shows neither in the session's conversation nor in its list of agents, so the
-  user's talk with Claude Code holds none of it. The file's text goes only to Claude Code, which
-  already holds the user's work. Each call counts toward the session's cost, which spot's README
-  states for the user.\
-  Over: a subagent, which starts later, costs more, and shows in the conversation and the list of
-  agents. Over the browser's own translator too, whose result the user found reading poorly.
-- **The mod asks Haiku for a translation on taking the command, even while a turn runs.** A
-  completion isn't a prompt of the session, so it waits for no turn, and the file reads in the
-  page's language while Claude Code is still busy with a turn.
-- **Each file opens as written, and its prose goes to Haiku only once the user turns on Translate
-  in the file's header.** The user sometimes reviews a file by its words as written, and a file
-  that they never translate costs nothing. A text file's diff has no Translate, as no one has asked
-  to translate one.\
-  Over: translating each file in the other language as it opens, which left the user no way to read
-  a rendered file as written.
-- **The page takes a file as Markdown or HTML by its extension, as code where it colors the file's
-  language, and as text otherwise, such as a `.txt` or `.log` file or one with no extension.** The
-  one choice decides both whether the page colors a file and whether its prose translates. A file
-  colored as code stays as written. Each file in plain ink, which the user reads as text, has
-  Translate. So a file in a language whose grammar the page doesn't carry counts as text too.\
-  Over: `.txt` files alone, which left a `.log` file and a file with no extension as written, though
-  the user reads them as text.
-- **Only prose goes to Haiku: each paragraph and heading of a Markdown file, and each paragraph of
-  a text file, between its blank lines.** Code, diagrams, formulas, tables, and raw HTML stay
-  as written, as do code files, HTML files, and the Source view, so what the user reviews of them is
-  exactly what the file holds. Each block goes alone, and its translation shows in place of its
-  words within the element of the block, so a comment on it names the source lines that the block
-  comes from, and Claude Code finds what the user read. While Translate is on, a text file shows by
-  its paragraphs, as Haiku takes a paragraph whole.
-- **The page judges the language of a file over all its prose, counting each Japanese character
-  as much as an English word, and sends no block of a file written in the page's language.** A
-  sentence in Japanese holds about as many characters as the same sentence in English holds words.
-  So a word of the other language among the prose doesn't change the file's language, and a file
-  that the user already reads costs nothing.
-- **The page asks Haiku for a few blocks at a time, in the order that the file reads.** The top
-  of the file reads in the page's language first, and a long file sends no burst of requests that
-  the API's rate limit turns away.
-- **The browser's localStorage keeps each translation, by the page's language, the block's form,
-  and the block's text, beyond the page's life.** A translation is the page's alone: the page asks
-  for it and reads it, and it rests on the block's text and the page's language, not on the work
-  that `.spot/` keeps. So the browser keeps it with no route of the server and no file of its own.
-  Each block goes to Haiku once in each language, and a file opened again, or edited by Claude
-  Code, sends only the blocks whose text Haiku hasn't translated yet. Where the browser's storage
-  for the page is full, the page clears the translations that it kept, as a block read again only
-  goes to Haiku once more.
-- **A block whose translation fails stays as written, and a notice gives the reason, once for each
-  reason.** The file still reads whole. When the link to the session ends, every waiting block
-  fails for that one reason, so one notice says it.
-- **The server, the mod, and the scripts check each piece of data from outside the code where it
-  comes in, by a valibot schema whose type the code takes, and a wrong shape fails there, saying
-  what it must be and what came.** A type then holds the value that it names, so a developer of
-  spot trusts each type in its code, and whoever sent the wrong shape, Claude Code, the page, or a
-  file in `.spot/`, reads what to fix. Oxlint refuses `as`, `any`, and `!` in that code, as each
-  makes the type checker take a type on someone's word. The plugin carries only the part of
-  valibot that the code names, bundled into `plugins/spot/packages/`, as the plugin installs no
-  packages.\
+- The mod starts a worker of its own for each comment, a subagent in the background, and resumes it
+  for each reply. [P2.1]\
+  Intent: a comment starts at once, whatever the main loop does, and each step reads only what its
+  comment needs.\
+  Over: the comment as a prompt of the main loop, as it waited behind the main loop's turns, and
+  Claude Code ran no hook of a mod's own on it (issue #209).\
+  Over: a fork of the main loop, as it reads the main loop's whole conversation at each step, so it
+  costs more and answers later.
+- The worker's agent holds what each worker must know of spot and of what the user expects of the
+  page. [P4.1]\
+  Intent: Claude Code makes an agent's body the subagent's system prompt, so it reaches each worker.
+- `/spot:up` tells the main loop of the workers, and the mod adds each worker's handover note to the
+  main loop's conversation with no turn. [P2.5]\
+  Intent: the main loop neither takes a comment on again nor writes over a worker's change, and
+  only the worker knows what it left open.
+- The model that the page picks runs the workers, the session's by default. [P7.2]\
+  Intent: where a result falls short or speed comes first, the user switches on the page, and the
+  main loop keeps its own model.
+- The page shows its words in English or Japanese, the one that the user picks or else the
+  browser's, and translates a file into that language. [S4]\
+  Intent: the user reads the page and the file's prose in one language.
+- The page meets each kind of case that Solid 2 has a way for by that way. For a value that comes
+  later, it takes a deferred value. For a change of what a holder keeps, it takes a setter given a
+  function. For what loads again when the server says that something changed, it takes an async
+  computation and its refresh. For what loads once a part first needs it, it takes an async
+  computation of its own. For a step that acts on what the page drew, it waits for the page to
+  settle. [P8.1]\
+  Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
+  holds the cases that a hand-written way had to check, such as an answer that comes after a newer
+  one was asked for.\
+  Over: the hand-written ways that issue #227 names, as each did by hand what one call of Solid 2
+  does.\
+  Over: the router's query for what loads again on a change, as it loads data for a navigation, and
+  a change comes with no navigation.
+- The page takes each thread that the server sends into what it holds, matched by id. [P3.1]\
+  Intent: a message that didn't change keeps what shows it, so the user's selection, an image, and
+  a diagram in it stay while a worker writes on.\
+  Over: the thread put whole in place of the one held, as each worker's message then drew every
+  message of the open thread anew (issue #227).
+- The comment form stays the same one while it's open, and a change to the file's lines moves only
+  where it lies. [P3.2]\
+  Intent: Claude Code may change the file while the user writes a comment on it.\
+  Over: the form made again with its place, as each change of the file then moved the caret to the
+  end and committed the input method's text again (issue #227).
+- Each piece of the page's state has one holder, which alone writes it and the record that the
+  server or the browser keeps of it. The page reads the record only when it first links. When the
+  page links again after it lost the link, it sends the server what it holds. [P8.2, P3.4]\
+  Intent: a developer finds each piece in one place, and a change made while the link was down
+  stays.\
+  Over: two holders kept in step by hand, as one written alone then showed a value that the server
+  didn't keep.\
+  Over: the record read at each link, as it took back each change made while the link was down.
+- The server holds the one list of its events, each event's name with the form of its data. The
+  page hands each event to the holder of what it says, by one table made from that list. Each holder
+  exists from the page's start. [P8.3]\
+  Intent: a developer follows each event to its holder in one line, the type check finds an event
+  that one side alone changed, and no event comes before what takes it.\
+  Over: a listener of each holder on the stream, as a holder that began to listen late lost what
+  came before (issue #239).\
+  Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
+- The server, the mod, and the scripts check each piece of data from outside the code where it
+  comes in, by a valibot schema whose type the code takes, and Oxlint refuses `as`, `any`, and `!`
+  in that code. The plugin carries only the part of valibot that the code names, bundled into
+  `plugins/spot/packages/`. [P8.5]\
+  Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
+  and whoever sent a wrong shape, Claude Code, the page, or a file in `.spot/`, reads what to fix.
+  A plugin installs no packages.\
   Over: a type guard written by hand for each shape, which can drift from its type unseen.
 
-## Related documents
+### Sequences
 
-- [DESIGN.md](DESIGN.md): the page's look.
-- [README.md](README.md): how to build the page.
-- [spot's README](../../plugins/spot/README.md): how to install and use spot.
+#### S1: a comment answered and fixed beside its place
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  participant S as scripts
+  participant L as main loop
+  P->>B: asks for the keys that send in the user's prompt, as it asks for the file below (Command) [P7.1]
+  U->>P: picks lines or words, or none, and writes a comment (Pick, Comment) [S1]
+  P->>B: sends it by those keys (Command) [P1.1]
+  M->>B: pulls it (Command) [P2.1]
+  opt a work on the same file still runs [P2.2]
+    Note over M: holds the comment until that work ends [P2.2]
+  end
+  M->>W: starts a worker in the background (Comment) [P2.1]
+  Note over W: runs on the model that the page picked [P7.2]
+  M->>B: says that the comment runs (Thread) [P4.2]
+  B-->>P: streams the thread (Event) [P3.1]
+  W->>M: writes a first word, then its result (Message) [P4.1]
+  M->>B: hands each message on (Message) [P4.1]
+  B-->>P: streams the thread, and that the file changed (Event) [P2.4]
+  P->>B: asks for the file again (Command) [P2.4]
+  M->>S: runs the command (Command) [P2.4]
+  S-->>M: the file as it stands (File) [P2.4]
+  M->>B: answers with it (File) [P2.4]
+  B-->>P: streams the answer, and the open comment form keeps its text (Event) [P3.2]
+  alt the work needs the user's choice [P2.3]
+    W->>M: asks on a card, then ends (Message) [P2.3]
+    U->>P: picks an option, or writes an answer [P2.3]
+    P->>B: sends it as a reply (Command, Reply) [P2.3]
+    M->>W: resumes the worker in its file's turn (Reply) [P2.2]
+  else the work asks to use a tool [P2.3]
+    M->>B: asks, and waits for the answer (Message) [P2.3]
+    B-->>P: streams the card (Event) [P2.3]
+    U->>P: allows or denies, unless the terminal answered first [P2.3]
+    P->>B: sends the answer (Command) [P2.3]
+    B-->>M: answers its request [P2.3]
+  else the user stops the work, or it fails [P4.3]
+    U->>P: stops the work [P4.3]
+    P->>B: stops the thread's work (Thread) [P4.3]
+    M->>W: stops it, or starts none [P4.3]
+    M->>B: says how the work ended, and why (Thread) [P4.3]
+  end
+  W->>M: ends, with its handover note (Handover note) [P2.5]
+  M->>L: adds the note, with no turn (Handover note) [P2.5]
+  U->>P: resolves the thread [S1]
+  P->>B: resolves it (Thread) [S1]
+```
+
+Strategies:
+
+- The mod runs one work at a time on each file, in the order that its comments and replies came.
+  [P2.2]\
+  Intent: two works that change one file at once may write over each other's change, and a unit
+  test runs the order where the mod holds it.\
+  Over: one work at a time across the repository, as spot then refused the main loop's call to
+  start an agent, which Claude Code showed as an error (issue #207).
+- A worker writes to its thread only by spot's tool, and the mod finds the thread by the worker that
+  calls it. [P4.1]\
+  Intent: each message lands in its comment's thread, in order, with nothing matched by words.\
+  Over: the report that Claude Code hands on as the worker ends, as it comes once, after all the
+  work.
+- A worker that needs the user's choice asks it on a card by spot's tool, and ends. [P2.3]\
+  Intent: a subagent can't use Claude Code's own question, and a worker that has ended holds back
+  no other comment on its file.
+- A permission request shows as a card in its thread. Where the terminal shows it too, the first
+  answer counts. The mod waits for the answer as the response to its own request to the server.
+  [P2.3]\
+  Intent: the user answers where they work, and may take minutes. Claude Code counts a hook's own
+  waiting against a budget of seconds, but not a request that the hook has in flight.
+- Stop and Resolve end a thread's work from the moment the mod takes its comment or reply. [P4.3]\
+  Intent: the user often stops a comment right after sending it, and trusts that no worker changes
+  the file after that.\
+  Over: stopping only a worker that Claude Code had named, as a worker still starting then went on
+  to change the file (issue #242).
+- A mouse selection of text opens the comment form on its lines at once, and copies its words.
+  [P1.1]\
+  Intent: the user selects text on the page to comment on it, and the open form takes the keys
+  that would copy the text.
+
+#### S2: the pull request's changes reviewed
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  participant G as git, GitHub
+  U->>P: turns to PR [S2]
+  P->>B: asks for the pull request's files (Command) [S2]
+  M->>B: pulls it (Command) [S2]
+  M->>S: runs it (Command) [S2]
+  S->>G: asks the pull request's base branch, and what changed since it [S2]
+  alt no pull request, or GitHub can't be asked [S2]
+    S-->>M: why not [S2]
+  else
+    S-->>M: each file changed, untracked ones among them (Diff) [S2]
+  end
+  M->>B: answers with it (Diff) [S2]
+  B-->>P: streams the answer, which the page lists or says why not (Event) [S2]
+  U->>P: opens a file [S2]
+  P->>B: asks for its diff, which goes as the files did (Command, Diff) [S2]
+  U->>P: comments on lines of one side, or on a rendered block (Pick, Comment) [P1.1]
+  P->>B: sends the comment, on the pull request, which goes on as in S1 (Command) [S2]
+  loop each change of a file [P2.4]
+    B-->>P: streams the change (Event) [P2.4]
+    P->>B: asks for the files again, one request at a time (Command, Diff) [P8.1]
+  end
+```
+
+Strategies:
+
+- The diff runs from where the branch left the pull request's base branch to the working tree,
+  files not yet tracked included, as git on the user's machine reads it. [S2]\
+  Intent: the diff starts where GitHub's Files changed starts, and a fix shows the moment Claude
+  Code writes it. Neither its commit nor its push needs to come first.\
+  Over: the diff that GitHub gives, as a fix would show only after its push.
+- A Markdown file shows rendered with its changes marked on it, and any other file as a unified
+  diff. [S2]\
+  Intent: the user reviews a Markdown file as it reads.\
+  Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
+- A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
+  rendered diff, each added and removed word marked where it stands, as the browser segments the
+  text's language into words. A table, a code block, a diagram, a block only added or only removed,
+  a block rewritten for the most part, and any block while Translate is on show as a removed block
+  and an added block. A comment on a block shown once names its lines in the working tree. [S2]\
+  Intent: the user reads each changed word in its sentence, Japanese text among them, which puts no
+  space between its words. Marks over most of a paragraph read worse than two copies, a translation
+  has no place for the words that the pull request changed, and Claude Code makes the fix in the
+  working tree.\
+  Over: a removed block and an added block for every change, as the user then found a one-word
+  change only by comparing the two copies by eye.
+- A comment in PR mode says that it's on the pull request. [S2]\
+  Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
+- The page asks for the pull request's files one request at a time, and the changes that come
+  meanwhile share the next request, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
+  Intent: each request reaches GitHub over the network, and one fix writes many files at once.
+
+#### S3: an HTML file reviewed as it looks
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant H as HTML file, with the picker
+  participant B as server
+  participant O as other sites
+  U->>P: opens an HTML file [S3]
+  P->>B: asks for the file's address [P5.2]
+  B-->>P: an address that holds a key of the file's folder [P5.2]
+  P->>H: opens a sandboxed frame at it [P5.2]
+  H->>B: loads the file, each start tag marked with its line, the picker first (File) [P1.2]
+  H->>B: loads each file of the repository that it names (File) [S3]
+  alt the file lies outside the HTML file's folder [P5.2]
+    B-->>H: refuses [P5.2]
+  else
+    B-->>H: the file, sandboxed too (File) [P5.2]
+  end
+  H->>O: loads what it names there [S3]
+  U->>P: turns Point on [S3]
+  P->>H: turns Point on [S3]
+  U->>H: clicks an element with Point on, or selects text (Pick) [S3]
+  H->>P: tells what was picked, with the source that it shows (Pick) [P1.2]
+  alt the file's lines changed since [P1.3]
+    Note over P: says that the file changed, and opens no form [P1.3]
+  else
+    Note over P: opens the comment form on the lines of the nearest marked element, as in S1 [P1.2]
+  end
+  B-->>P: streams a change of the file, or of a file that it loaded (Event) [P3.3]
+  P->>H: asks where the user is [P3.3]
+  H-->>P: the address's fragment, and how far each element is scrolled [P3.3]
+  P->>H: opens a new frame there [P3.3]
+```
+
+Strategies:
+
+- An HTML file, and each file that it loads from the server, goes out with a policy that sandboxes
+  it with no origin of its own, and that lets only spot's page frame it. [P5.2]\
+  Intent: the file works as in a browser, its styles stay off the page's, and its scripts reach
+  neither the page, which holds the token, nor spot's API.\
+  Over: the frame's own sandbox alone, as the file opened in a tab of its own would then run with
+  the page's origin.
+- An HTML file reads the repository only in its own folder and the folders under it, at an address
+  that holds a key of that folder made from the token. [P5.2]\
+  Intent: a script that the file loads from another site reaches only that folder, as a browser
+  long kept a local HTML file to its folder.\
+  Over: the whole repository, as such a script could then read any of its code.\
+  Over: the token in the address, as the file's scripts read their address and could hand it on.
+- The server marks each start tag with its line in the source, and puts the picker first, so a pick
+  on an element that a script drew names the nearest element that the source holds. [P1.2]\
+  Intent: a pick names its place in the source, and the picker hears each event before the file's
+  own scripts do.
+- The page finds a pick's lines in the source that the frame shows, not in the file as it now
+  stands. [P1.3]\
+  Intent: the comment lands on the lines that the user saw.
+- A click works as in a browser, and picks only while Point is on. A selection needs no Point.
+  [S3]\
+  Intent: the user turns a deck's slides and follows a link as usual, and picks as with a browser's
+  element picker.\
+  Over: a pick on each click, as the user could then use nothing of the file that a click works.
+- The page and the picker talk by messages to any origin, and each takes only the other's messages
+  of the form that it knows. [P5.2]\
+  Intent: the frame has no origin to name, and a message of the file's own scripts opens at most
+  the comment form.
+- A change of the file, or of a file that it loaded, shows in a new frame at the old frame's
+  fragment and scroll. [P3.3]\
+  Intent: a change of the file's styles or scripts shows too, and the user stays where the file
+  keeps its place, such as a deck's slide in its fragment.\
+  Over: code for each slide framework, as no general way brings back a slide that a deck keeps in
+  its script alone.
+
+#### S4: a file's prose read in the user's language
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant T as browser's storage
+  participant B as server
+  participant M as mod
+  participant K as Claude Haiku
+  U->>P: turns on Translate on a Markdown or a text file [S4]
+  alt the file's prose is in the page's language already [P6.1]
+    Note over P: shows the file as written [P6.1]
+  else
+    loop each paragraph and heading, a few at a time, down the file [S4]
+      P->>T: reads the block's translation (Translation) [P6.1]
+      opt the browser keeps none [P6.1]
+        P->>B: sends the block, with the page's language (Command) [S4]
+        M->>B: pulls it (Command) [S4]
+        M->>K: asks for one completion, with no tools (Translation) [P5.3]
+        K-->>M: the block in the page's language, or why not (Translation) [S4]
+        M->>B: answers with it (Translation) [S4]
+        B-->>P: streams the answer (Event) [S4]
+        alt a translation came [P6.1]
+          P->>T: keeps it (Translation) [P6.1]
+        else none came [S4]
+          Note over P: leaves the block as written, and says why [S4]
+        end
+      end
+    end
+  end
+  U->>P: picks a translated block, or selects its words (Pick) [P1.2]
+  Note over P: the comment names the block's source lines, and goes on as in S1 [P1.2]
+```
+
+Strategies:
+
+- The mod asks Claude Haiku in one completion with no tools, on Claude Code's own credentials, as
+  soon as it takes the command. [P5.3, P6.1]\
+  Intent: the translation comes soon, even while a turn runs, costs little, and stays out of the
+  session's conversation.\
+  Over: a subagent, as it starts later, costs more, and shows in the conversation.\
+  Over: the browser's own translator, as the user found that it read poorly.
+- A file opens as written, and its prose goes to Haiku only once the user turns on Translate.
+  [P6.1]\
+  Intent: a file that the user never translates costs nothing, and they can always read it as
+  written.\
+  Over: translating each file in the other language as it opens, as the user then couldn't read it
+  as written.
+- Only prose goes to Haiku, each block alone, from a Markdown file or any file that the page doesn't
+  color as code, and a few blocks at a time down the file. [P1.2, S4]\
+  Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
+  block names the lines that it comes from, and the top of the file reads first.
+- The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
+  Intent: a translation rests on the block's text and the language, not on the review, so it needs
+  no route of the server.
+
+#### S5: the review stopped and picked up later
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant D as /spot:up, /spot:dn
+  participant M as mod
+  participant B as server
+  participant P as page
+  U->>D: /spot:dn [S5]
+  D->>M: stops the server [S5]
+  M->>B: stops it [S5]
+  Note over M: keeps each message and ending of the works that still run [P3.4]
+  U->>D: /spot:up, in this session or a later one [S5]
+  D->>M: starts the server [S5]
+  alt the session was resumed [P3.4]
+    M->>B: starts it on the same address, with the same token (Message) [P3.4]
+  else
+    M->>B: starts it with a new token, and what it kept of the works (Message) [P3.4]
+  end
+  M-->>D: the page's address [S5]
+  D-->>U: the page's address [S5]
+  U->>P: opens it, or keeps the page left open [S5]
+  P->>B: follows the server's events [S5]
+  B-->>P: what the page starts from (Event, Thread, View, Preferences, Session status) [P3.4]
+  Note over P: hands each event to the one holder of what it says [P8.3]
+  alt the page's first link [P8.2]
+    Note over P: takes the view and the preferences from the record [P8.2]
+  else a link again [P8.2]
+    P->>B: keeps the view and the preferences that it holds (View, Preferences) [P8.2]
+  end
+```
+
+Strategies:
+
+- While no server runs, the mod keeps what the works say and how they end, and hands the next
+  server the works that still run. [P3.4]\
+  Intent: a work goes on across `/spot:dn` and `/spot:up`, and the page shows what it wrote and
+  how it ended, so the user doesn't send the comment again.\
+  Over: failing each work that the last server left under way, as a work that succeeded then showed
+  as failed.
+- A resumed session starts the server again on the same address, with the same token. [P3.4]\
+  Intent: a page left open links to it again.
+
+#### S6: the code kept from others
+
+```mermaid
+sequenceDiagram
+  participant X as someone else, or another site
+  participant B as server
+  participant H as HTML file, with the picker
+  participant P as page
+  X->>B: sends a request [S6]
+  alt from another machine [P5.1]
+    Note over B: never gets it, as it listens on loopback, or behind a port published to it [P5.1]
+  else without the token, or from another address or origin [P5.1]
+    B-->>X: refuses it [P5.1]
+  end
+  H->>B: sends a request to spot's API [S6]
+  B-->>H: refuses it, as the frame holds no token [P5.2]
+  H->>P: sends a message of the picker's form [P5.2]
+  Note over P: opens at most the comment form [P5.2]
+```
+
+### Deployment
+
+![spot's deployment](images/deployment.svg)
+
+The user runs `/spot:up` in a Claude Code session in their repository, and opens the address that
+it gives in their browser.
+
+Strategies:
+
+- The server is a Bun process of its own, which the mod starts and pulls from. [P2.1]\
+  Intent: the mod's engine fetches but listens on nothing, so only a server of its own takes the
+  browser's requests.
+- The mod reaches the server over a Unix socket that only the user who started the session opens.
+  [P5.1]\
+  Intent: the side that starts workers and stops the server stays off the network, even where the
+  page's port listens on every address of a sandbox.\
+  Over: the mod's requests on the page's port, as anyone who reaches that port could send them.
+- The token lies after `#` in the page's address, and the page sends it in a header. The server
+  takes a request only where it carries the token, with the host and the origin of the address that
+  `/spot:up` gave. The one other request that it takes is a shown HTML file's read of its folder.
+  [P5.1]\
+  Intent: a browser never sends what follows `#`, and sends a header only with the page's own
+  requests.\
+  Over: a query string, as it goes with every request and into logs.\
+  Over: a cookie, as the browser sends it with requests that other sites start.
+- The server listens on the loopback address. Inside a Docker Sandbox, it listens on every address,
+  and where the user sets an address in Claude Code's environment, it listens on that one.
+  [P5.1, P7.3]\
+  Intent: only a port published to a sandbox's host needs every address, and spot learns that it
+  runs in a sandbox from the environment, with no word from the user.\
+  Over: an option in the plugin's manifest, as Claude Code asks for it at each install.
+- The server listens on the first free port of ten, and on a port that the system gives only where
+  all ten are in use. [P7.3]\
+  Intent: the user publishes the ten ports to a sandbox's host once, then opens each page that
+  they run there with no other command.\
+  Over: one port, as each page after the first would need its own publishing.
+- The server keeps the threads and the view in `.spot/` at the repository's top, which ignores
+  itself in git, and the preferences in spot's data folder. [P3.4]\
+  Intent: the threads and the view belong to one repository, the preferences hold alike in every
+  one, and the user's own `.gitignore` stays untouched.
+- The page is built ahead into the plugin, and the server hands it to the browser. [S1]\
+  Intent: the user gets the page by installing spot, as a plugin installs no packages.
+
+### Directory structure
+
+```text
+plugins/spot/                what Claude Code installs for the user
+├── skills/                  /spot:up and /spot:dn
+├── agents/worker.md         the worker
+├── domain/main-loop.md      the main loop
+├── hooks/                   the mod
+├── scripts/                 the scripts
+├── packages/                what the server, the mod, and the scripts carry of valibot
+├── server/                  the server
+│   ├── events.ts            the list of the server's events
+│   └── picker.ts            the picker
+└── dist/                    the page, as built from dev/spot/src/
+dev/spot/                    what only spot's developers use
+├── packages/                the build of plugins/spot/packages/
+├── src/                     the page's source
+│   ├── layouts/
+│   ├── routes/
+│   ├── features/
+│   │   ├── sheet/           what a file and its diff both show
+│   │   ├── file/            a file
+│   │   ├── diff/            a diff of the pull request
+│   │   ├── feedback/        the threads and the comment form
+│   │   ├── tree/
+│   │   ├── session/
+│   │   └── about/
+│   ├── elements/
+│   ├── state/               each piece of the page's state in its holder, but the language
+│   │   └── session.ts       the table from each event to its holder
+│   ├── api/                 the page's requests to the server
+│   └── i18n/                the page's words, and the language that it shows
+├── tests/                   the unit and E2E tests
+└── images/                  this document's figures
+```
+
+Strategies:
+
+- The page's folders of what it draws import only from those below them, in the order `layouts/`,
+  `routes/`, `features/`, `elements/`, and `state/` and `api/` import none of them. [P8.2, P8.4]\
+  Intent: a change to a part reaches only the folders that come before its own in that order, and
+  what the page holds and asks of the server stays in one place, apart from each part that draws it.
+- `features/file/` and `features/diff/` import neither the other, and what both show lies in
+  `features/sheet/`. [P8.4]\
+  Intent: a developer changes how a file shows, or how its diff shows, without reading the other.\
+  Over: `features/diff/` importing `features/file/`, as a change of a file's view then reached the
+  diff unseen.\
+  Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and
+  `elements/` imports no feature.
+
+## Test strategy
+
+| Check | Test target | Kind | When | Exit criteria or measure |
+|---|---|---|---|---|
+| Lint | Parts | Quality | During the work | 0 findings. |
+| Static analysis | Parts | Quality | During the work | 0 findings. |
+| Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
+| Unit testing | Parts | Quality | During the work | Every case passes. |
+| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |
+| Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
+| Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
+| Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |
+| Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
+| Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets. |
+| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

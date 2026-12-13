@@ -6,7 +6,7 @@ import FileText from "../../../../../src/features/file/FileText";
 import { setLanguage } from "../../../../../src/i18n/language";
 import type { LineRange } from "../../../../../src/state/feedback";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { mount } from "./mount";
+import { mount } from "../../mount";
 
 // The page asks for the translation of each paragraph in turn.
 const FIRST = 0;
