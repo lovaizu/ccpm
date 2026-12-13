@@ -1,0 +1,11 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/spot/.claude-plugin/plugin.json",
+    "plugins/rn/.claude-plugin/plugin.json",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/rn/CHANGELOG.md",
+    "plugins/pair/CHANGELOG.md",
+    "plugins/pair/README.md"
+  ]
+}
