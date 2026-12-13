@@ -217,6 +217,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "Bring dev/pair/architecture.md to it: pair asks the user for the private repository's name at its first /pair:up on a computer as the natural first step, keeps the answer in pair's data folder, where the records script reads it at each start so the next /pair:up there doesn't ask, and the user changes it by telling pair; no userConfig, no ${user_config.repository}, no CLAUDE_PLUGIN_OPTION_REPOSITORY, no ~/.claude/settings.json write, no /plugin configure, and no word that speaks of an unset name as a fault or of the name as passed in; with only the decision and why.",
+      "kind": "architecture",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
