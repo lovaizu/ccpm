@@ -144,7 +144,6 @@ const ReadyData = v.object({
   version: v.string(),
 });
 
-/** The data of the ready event that the reply `name` starts with. */
 export function readyIn(name: ReplyName): Ready {
   const ready = v.parse(ReadyData, dataOf(name)[0]);
   return {

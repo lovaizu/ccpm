@@ -1,3 +1,5 @@
+// How the page asks a command of the session and waits for its result, which comes as an event,
+// while the link to the events stands; and how it reads a field of a command's result.
 import { createSignal } from "solid-js";
 import { v4 as uuidv4 } from "uuid";
 import * as v from "valibot";

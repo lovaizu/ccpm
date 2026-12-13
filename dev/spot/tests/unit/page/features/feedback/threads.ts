@@ -9,7 +9,6 @@ export function askedOn(line: number, id: string, comment: string): Thread {
   };
 }
 
-/** Each exchange of `thread` with the worker's message `id` after those it held. */
 export function toldMore(thread: Thread, id: string, text: string): Thread {
   return {
     ...thread,

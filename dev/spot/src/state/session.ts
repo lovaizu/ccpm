@@ -1,3 +1,6 @@
+// How the page hears the events that the session tells it: how it reads each event's fields and
+// hands the event to the part that holds what it tells, the session status and spot's version kept
+// here, and how it follows the stream again once the link ends.
 import { createSignal } from "solid-js";
 import * as v from "valibot";
 import { events, fieldOf, readAnswer, readByServer } from "../api/server";

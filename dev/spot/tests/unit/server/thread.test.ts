@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import * as v from "../../../../../plugins/spot/packages/valibot.js";
 import {
-  isThread,
   KeptThread,
   Lines,
   linesIn,
   onDiffIn,
+  Thread,
 } from "../../../../../plugins/spot/server/thread";
 import { thrown } from "../thrown";
 
@@ -275,72 +275,77 @@ const THREAD = {
   ],
 };
 
-test("Given a thread with every field of an exchange, when isThread reads it, then it is a thread", () => {
-  expect(isThread(THREAD)).toBe(true);
+test("Given a thread with every field of an exchange, when it is read as a thread, then it is a thread", () => {
+  expect(v.is(Thread, THREAD)).toBe(true);
 });
 
-test("Given a thread on the whole file whose exchange holds only its id, its comment, and where it stands, when isThread reads it, then it is a thread", () => {
+test("Given a thread on the whole file whose exchange holds only its id, its comment, and where it stands, when it is read as a thread, then it is a thread", () => {
   expect(
-    isThread({ id: "t1", path: "a", exchanges: [{ id: "t1", comment: "", state: "waiting" }] }),
+    v.is(Thread, { id: "t1", path: "a", exchanges: [{ id: "t1", comment: "", state: "waiting" }] }),
   ).toBe(true);
 });
 
-test("Given a thread with no exchanges, when isThread reads it, then it is a thread", () => {
-  expect(isThread({ id: "t1", path: "a", exchanges: [] })).toBe(true);
+test("Given a thread with no exchanges, when it is read as a thread, then it is a thread", () => {
+  expect(v.is(Thread, { id: "t1", path: "a", exchanges: [] })).toBe(true);
 });
 
-test("Given a thread whose id is empty, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, id: "" })).toBe(false);
+test("Given a thread whose id is empty, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, id: "" })).toBe(false);
 });
 
-test("Given a thread whose path is empty, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, path: "" })).toBe(false);
+test("Given a thread whose path is empty, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, path: "" })).toBe(false);
 });
 
-test("Given a question on no file, when isThread reads it, then it is a thread", () => {
+test("Given a question on no file, when it is read as a thread, then it is a thread", () => {
   expect(
-    isThread({ id: "q1", exchanges: [{ id: "q1", comment: "Where to start?", state: "doing" }] }),
+    v.is(Thread, {
+      id: "q1",
+      exchanges: [{ id: "q1", comment: "Where to start?", state: "doing" }],
+    }),
   ).toBe(true);
 });
 
-test("Given a thread with lines and no path, when isThread reads it, then it is no thread, as lines lie in a file", () => {
-  expect(isThread({ ...THREAD, path: undefined })).toBe(false);
+test("Given a thread with lines and no path, when it is read as a thread, then it is no thread, as lines lie in a file", () => {
+  expect(v.is(Thread, { ...THREAD, path: undefined })).toBe(false);
 });
 
-test("Given a thread whose lines aren't lines, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, lines: { start: 2, end: 1 } })).toBe(false);
+test("Given a thread whose lines aren't lines, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, lines: { start: 2, end: 1 } })).toBe(false);
 });
 
-test("Given a thread on lines of the old side of the pull request's diff, when isThread reads it, then it is a thread", () => {
-  expect(isThread({ ...THREAD, diff: true, lines: { start: 1, end: 2, side: "old" } })).toBe(true);
+test("Given a thread on lines of the old side of the pull request's diff, when it is read as a thread, then it is a thread", () => {
+  expect(v.is(Thread, { ...THREAD, diff: true, lines: { start: 1, end: 2, side: "old" } })).toBe(
+    true,
+  );
 });
 
-test("Given a thread on the pull request's diff of a whole file, when isThread reads it, then it is a thread", () => {
-  expect(isThread({ id: "t1", path: "a", diff: true, exchanges: [] })).toBe(true);
+test("Given a thread on the pull request's diff of a whole file, when it is read as a thread, then it is a thread", () => {
+  expect(v.is(Thread, { id: "t1", path: "a", diff: true, exchanges: [] })).toBe(true);
 });
 
-test("Given a thread on lines of a side of the diff with no diff, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, lines: { start: 1, end: 2, side: "new" } })).toBe(false);
+test("Given a thread on lines of a side of the diff with no diff, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, lines: { start: 1, end: 2, side: "new" } })).toBe(false);
 });
 
-test("Given a thread on the pull request's diff whose lines lie on no side, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, diff: true })).toBe(false);
+test("Given a thread on the pull request's diff whose lines lie on no side, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, diff: true })).toBe(false);
 });
 
-test("Given a thread whose diff is false, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ id: "t1", path: "a", diff: false, exchanges: [] })).toBe(false);
+test("Given a thread whose diff is false, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { id: "t1", path: "a", diff: false, exchanges: [] })).toBe(false);
 });
 
-test("Given a question on no file that is on the pull request's diff, when isThread reads it, then it is no thread, as a diff is of a file", () => {
-  expect(isThread({ id: "q1", diff: true, exchanges: [] })).toBe(false);
+test("Given a question on no file that is on the pull request's diff, when it is read as a thread, then it is no thread, as a diff is of a file", () => {
+  expect(v.is(Thread, { id: "q1", diff: true, exchanges: [] })).toBe(false);
 });
 
-test("Given a thread whose exchanges aren't a list, when isThread reads it, then it is no thread", () => {
-  expect(isThread({ ...THREAD, exchanges: {} })).toBe(false);
+test("Given a thread whose exchanges aren't a list, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, exchanges: {} })).toBe(false);
 });
 
-test("Given a list, when isThread reads it, then it is no thread", () => {
-  expect(isThread([])).toBe(false);
+test("Given a list, when it is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, [])).toBe(false);
 });
 
 const EXCHANGE = THREAD.exchanges[0];
@@ -349,20 +354,20 @@ const withExchange = (change: Record<string, unknown>) => ({
   exchanges: [{ ...EXCHANGE, ...change }],
 });
 
-test("Given an exchange that is no object, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread({ ...THREAD, exchanges: ["x"] })).toBe(false);
+test("Given an exchange that is no object, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, { ...THREAD, exchanges: ["x"] })).toBe(false);
 });
 
-test("Given an exchange whose id is empty, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ id: "" }))).toBe(false);
+test("Given an exchange whose id is empty, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ id: "" }))).toBe(false);
 });
 
-test("Given an exchange whose comment is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ comment: 1 }))).toBe(false);
+test("Given an exchange whose comment is no text, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ comment: 1 }))).toBe(false);
 });
 
-test("Given an exchange whose state is no state, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ state: "running" }))).toBe(false);
+test("Given an exchange whose state is no state, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ state: "running" }))).toBe(false);
 });
 
 test("Given a thread that spot 0.3.0 kept, its comment answered and its reply interrupted, when it is read as kept, then it is a thread whose comment is done with its answer as its message under its own id, and whose reply is done and stopped", () => {
@@ -410,73 +415,78 @@ test("Given a comment that spot 0.3.0 kept while its work went on, when its thre
   });
 });
 
-test("Given an exchange whose failed is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ failed: true }))).toBe(false);
+test("Given an exchange whose failed is no text, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ failed: true }))).toBe(false);
 });
 
-test("Given an exchange whose stopped is false, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ stopped: false }))).toBe(false);
+test("Given an exchange whose stopped is false, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ stopped: false }))).toBe(false);
 });
 
-test("Given an exchange whose messages aren't a list, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ messages: {} }))).toBe(false);
+test("Given an exchange whose messages aren't a list, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ messages: {} }))).toBe(false);
 });
 
-test("Given a message that is no object, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ messages: ["Looking."] }))).toBe(false);
+test("Given a message that is no object, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ messages: ["Looking."] }))).toBe(false);
 });
 
-test("Given a message whose id is empty, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ messages: [{ id: "", text: "Looking." }] }))).toBe(false);
+test("Given a message whose id is empty, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ messages: [{ id: "", text: "Looking." }] }))).toBe(false);
 });
 
-test("Given a message whose text is no text, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ messages: [{ id: "m1", text: 1 }] }))).toBe(false);
+test("Given a message whose text is no text, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ messages: [{ id: "m1", text: 1 }] }))).toBe(false);
 });
 
-test("Given a message with both text and questions, when isThread reads its thread, then it is no thread", () => {
+test("Given a message with both text and questions, when its thread is read as a thread, then it is no thread", () => {
   expect(
-    isThread(withExchange({ messages: [{ id: "m1", text: "Which?", questions: [COLOR] }] })),
+    v.is(Thread, withExchange({ messages: [{ id: "m1", text: "Which?", questions: [COLOR] }] })),
   ).toBe(false);
 });
 
-test("Given a card of no question, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ messages: [{ id: "m1", questions: [] }] }))).toBe(false);
+test("Given a card of no question, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ messages: [{ id: "m1", questions: [] }] }))).toBe(false);
 });
 
-test("Given an exchange whose permissions aren't a list, when isThread reads its thread, then it is no thread", () => {
-  expect(isThread(withExchange({ permissions: {} }))).toBe(false);
+test("Given an exchange whose permissions aren't a list, when its thread is read as a thread, then it is no thread", () => {
+  expect(v.is(Thread, withExchange({ permissions: {} }))).toBe(false);
 });
 
-test("Given an exchange with a permission request of no tool, when isThread reads its thread, then it is no thread", () => {
+test("Given an exchange with a permission request of no tool, when its thread is read as a thread, then it is no thread", () => {
   expect(
-    isThread(withExchange({ permissions: [{ request: "p1", tool: "", input: {}, after: 0 }] })),
+    v.is(Thread, withExchange({ permissions: [{ request: "p1", tool: "", input: {}, after: 0 }] })),
   ).toBe(false);
 });
 
-test("Given a card of a permission request that came before any message, when isThread reads its thread, then it is a thread", () => {
+test("Given a card of a permission request that came before any message, when its thread is read as a thread, then it is a thread", () => {
   expect(
-    isThread(withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: 0 }] })),
+    v.is(
+      Thread,
+      withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: 0 }] }),
+    ),
   ).toBe(true);
 });
 
-test("Given a card of a permission request with no count of the messages before it, when isThread reads its thread, then it is no thread", () => {
+test("Given a card of a permission request with no count of the messages before it, when its thread is read as a thread, then it is no thread", () => {
   expect(
-    isThread(withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {} }] })),
+    v.is(Thread, withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {} }] })),
   ).toBe(false);
 });
 
-test("Given a card of a permission request after -1 messages, when isThread reads its thread, then it is no thread", () => {
+test("Given a card of a permission request after -1 messages, when its thread is read as a thread, then it is no thread", () => {
   expect(
-    isThread(
+    v.is(
+      Thread,
       withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: -1 }] }),
     ),
   ).toBe(false);
 });
 
-test("Given a card of a permission request after 0.5 messages, when isThread reads its thread, then it is no thread", () => {
+test("Given a card of a permission request after 0.5 messages, when its thread is read as a thread, then it is no thread", () => {
   expect(
-    isThread(
+    v.is(
+      Thread,
       withExchange({ permissions: [{ request: "p1", tool: "Bash", input: {}, after: 0.5 }] }),
     ),
   ).toBe(false);

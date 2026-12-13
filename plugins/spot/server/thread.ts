@@ -169,10 +169,6 @@ export const Thread = threadOf(Exchange);
 
 export type Thread = v.InferOutput<typeof Thread>;
 
-export function isThread(value: unknown): value is Thread {
-  return v.is(Thread, value);
-}
-
 // The answer that spot 0.3.0 kept takes the exchange's id, so that the view's ids of what the user
 // had seen still name it.
 const ExchangeOfSpot030 = v.pipe(
