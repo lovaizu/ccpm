@@ -72,10 +72,10 @@ def test_a_task_of_the_flow_a_new_target_left_is_refused() -> None:
     the user's hands, and whose second holds the hearing alone, and a task kept in development and
     tests.
     When the tasks are staged.
-    Then Wrong is raised, as the tasks of the flow left go as the aim leaves them out, and no stage
-    of the flow where the work stands holds the task."""
+    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as the
+    tasks of the flow left go as the aim leaves them out, and no stage of the hearing holds one."""
     steering = rn_files.flowing([COMMAND], [LEFT, rn_files.held_flow(rn_files.HEARING, "hearing")])
-    with pytest.raises(Wrong):
+    with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
         staged(steering)
 
 

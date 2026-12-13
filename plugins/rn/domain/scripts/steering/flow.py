@@ -32,6 +32,13 @@ def staged(steering: Steering) -> None:
     names = [each["stage"] for each in flow["stages"]]
     for each in steering["tasks"]:
         stage = each.get("stage")
+        if names == ["hearing"]:
+            raise Wrong(
+                f"task {each['id']} is given while the work stands in a hearing whose stages the"
+                " user hasn't agreed to yet, so no stage takes it; leave each task out of the aim"
+                " that opens the hearing, as a task left out closes as canceled, and give the"
+                " target's tasks with the stages that the user agrees to"
+            )
         if stage not in names:
             raise Wrong(
                 f"task {each['id']} names the stage {stage!r}, which the flow where the work stands"

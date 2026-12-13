@@ -1,0 +1,17 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/scripts/steering/stages.py",
+  "plugins/rn/domain/scripts/steering/where.py",
+  "plugins/rn/domain/scripts/steering/flow.py",
+  "plugins/rn/domain/scripts/steering/roles.py",
+  "plugins/rn/domain/scripts/steering/kinds.py",
+  "plugins/rn/domain/scripts/steering/due.py",
+  "plugins/rn/domain/scripts/practice.py",
+  "plugins/rn/domain/orchestrator.md",
+  "plugins/rn/CHANGELOG.md",
+  "dev/rn/tests/unit/test_rn_steering_command.py",
+  "dev/rn/tests/unit/test_rn_steering_record.py",
+  "dev/rn/tests/unit/test_rn_steering_flow.py"
+ ]
+}
