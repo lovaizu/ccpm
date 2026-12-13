@@ -11,7 +11,7 @@ import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import kinds, rounds
+from steering import kinds, rounds, stages
 from steering.record import Steering, aimed
 
 _STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
@@ -82,7 +82,9 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
 
 
 def _made_by(steering: Steering, each: dict[str, Any]) -> list[str]:
-    return kinds.given(steering["flows"][-1], each) if "flows" in steering else [each["kind"]]
+    if "flows" not in steering:
+        return [each["kind"]]
+    return kinds.given(stages.current_flow(steering), each)
 
 
 def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:

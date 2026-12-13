@@ -6,7 +6,7 @@ from typing import Any
 
 from steering import where
 from steering.record import Steering, aimed
-from steering.stages import standing
+from steering.stages import current_flow, standing
 
 _AFTER = {None: "hand-over", "trying": "trying", "enough": "inspect", "inspected": "ended"}
 # In a flow, what's due once no task is left in a stage, by the word it waits on: steering moves the
@@ -17,7 +17,7 @@ _WAITS = {"awaited": "hand-over", "handed": "waiting"}
 def due(steering: Steering) -> list[str]:
     # Each line's form is also in domain/orchestrator.md, whose steps build to it.
     if "flows" in steering:
-        return [*_in_flow(steering), where.told(steering["flows"][-1])]
+        return [*_in_flow(steering), where.told(current_flow(steering))]
     found = aimed(steering["ost"]["opportunities"])
     if found is None:
         return ["weigh"]
@@ -28,7 +28,7 @@ def due(steering: Steering) -> list[str]:
 
 
 def _in_flow(steering: Steering) -> list[str]:
-    flow = steering["flows"][-1]
+    flow = current_flow(steering)
     stage = standing(flow)
     if stage is None:
         return ["ended"]

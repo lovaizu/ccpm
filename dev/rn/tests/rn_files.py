@@ -211,7 +211,8 @@ def standing_at(
     walkthrough's flow where no stages are given."""
     held = copy.deepcopy(HELD if stages is None else stages)
     names = [each["stage"] for each in held]
-    for each in held[: names.index(at)] if at is not None else held:
+    passed = held if at is None else held[: names.index(at)]
+    for each in passed:
         if "word" in each:
             each["word"] = "given"
     if at is not None and word is not None:

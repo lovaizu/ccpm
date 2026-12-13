@@ -19,15 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "016",
-      "task": "Refactor the code that this work changed for rn's basic flow, under plugins/rn/domain/scripts with its tests in dev/rn/tests, by the refactor-code best practice that #248 brought to main.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The work answers issue #230.",

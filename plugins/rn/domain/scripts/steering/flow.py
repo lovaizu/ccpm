@@ -8,7 +8,7 @@ import copy
 from fault import Wrong
 
 from steering.record import Steering
-from steering.stages import Flow, standing
+from steering.stages import Flow, current_flow, standing
 
 # The word that each mark gives a stage, by the word it holds: the user's word follows the hand-over
 # of what they try or read.
@@ -22,7 +22,7 @@ def staged(steering: Steering) -> Steering:
     """A mend found after its stage ended goes in the stage where the work stands, as the work
     never moves back."""
     marked = copy.deepcopy(steering)
-    flow = marked["flows"][-1]
+    flow = current_flow(marked)
     at = flow.get("at")
     if at is None:
         raise Wrong(
@@ -50,14 +50,14 @@ def staged(steering: Steering) -> Steering:
     return marked
 
 
-def signed(steering: Steering, word: str) -> Steering:
+def signed(steering: Steering, mark: str) -> Steering:
     marked = copy.deepcopy(steering)
-    stage = standing(marked["flows"][-1]) or {}
+    stage = standing(current_flow(marked)) or {}
     name, held = stage.get("stage"), stage.get("word")
-    after = _after(name, held, word)
+    after = _after(name, held, mark)
     if after is None:
         raise Wrong(
-            f"the work stands where {word!r} isn't the word it waits on ({_described(name, held)});"
+            f"the work stands where {mark!r} isn't the word it waits on ({_described(name, held)});"
             " mark handed once a stage's deliverables reach the user, signed on their word on"
             " them or on the inspection's pass, and give the hearing's agreement by the aim that"
             " gives the chosen flow"
@@ -70,7 +70,7 @@ def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
     the work, and no part but steering decides where the work stands."""
     marked = copy.deepcopy(steering)
-    flow = marked["flows"][-1]
+    flow = current_flow(marked)
     names = [each["stage"] for each in flow["stages"]]
     while _done(marked, flow):
         after = names.index(flow["at"]) + 1
@@ -81,14 +81,14 @@ def moved(steering: Steering) -> Steering:
     return marked
 
 
-def _after(name: str | None, held: str | None, word: str) -> str | None:
+def _after(name: str | None, held: str | None, mark: str) -> str | None:
     # The hearing's agreement comes with the aim that gives its stages, and the inspection hands
     # nothing over, so its pass follows its word awaited.
     if name == "hearing":
         return None
     if name == "inspection":
-        return "given" if (held, word) == ("awaited", "signed") else None
-    return _MARKS.get((held, word))
+        return "given" if (held, mark) == ("awaited", "signed") else None
+    return _MARKS.get((held, mark))
 
 
 def _done(steering: Steering, flow: Flow) -> bool:

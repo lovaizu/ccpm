@@ -22,14 +22,17 @@ _OF_CODE = ("software-design", "test-design", "code", "test-implementation")
 def given(flow: Flow, task: dict[str, Any]) -> list[str]:
     kind = task["kind"]
     if task["stage"] == "refactoring":
-        part_of = _OF_CODE if kind == "code" else (kind,)
-        made_in_flow: set[str] = set()
-        for stage in flow["stages"]:
-            made_in_flow.update(_made(stage))
-        return [each for each in part_of if each in made_in_flow or each == kind]
+        return _refactored_by(flow, kind)
     stage = next(each for each in flow["stages"] if each["stage"] == task["stage"])
     made = _made(stage)
     return list(made) if kind in made else [kind]
+
+
+def _refactored_by(flow: Flow, kind: str) -> list[str]:
+    if kind != "code":
+        return [kind]
+    made_in_flow = {each for stage in flow["stages"] for each in _made(stage)}
+    return [each for each in _OF_CODE if each in made_in_flow or each == kind]
 
 
 def _made(stage: dict[str, Any]) -> tuple[str, ...]:

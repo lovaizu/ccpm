@@ -14,7 +14,7 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, flow, kept, older, record, rounds, start
+from steering import closed, due, flow, kept, older, record, rounds, stages, start
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
@@ -110,14 +110,14 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     return 0, _lines(due.due(steering)), ""
 
 
-def _mark(work: WorkPlace, word: str, plugin_root: str, host: Host) -> Answer:
+def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
     schemas = os.path.join(plugin_root, "domain", "schemas")
     held = _steering(work, schemas)
     if "flows" in held:
-        steering = flow.moved(flow.signed(held, word))
+        steering = flow.moved(flow.signed(held, mark))
     else:
-        steering = record.marked(held, word)
-    left = todo.left(work.worktree, host) if _claims_made(held, word) else []
+        steering = record.marked(held, mark)
+    left = todo.left(work.worktree, host) if _claims_made(held, mark) else []
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
@@ -152,10 +152,10 @@ def _steering(work: WorkPlace, schemas: str) -> dict[str, Any]:
     )
 
 
-def _claims_made(steering: dict[str, Any], word: str) -> bool:
+def _claims_made(steering: dict[str, Any], mark: str) -> bool:
     if "flows" not in steering:
-        return word in _MADE
-    return (word, steering["flows"][-1].get("at")) in _MADE_IN_FLOW
+        return mark in _MADE
+    return (mark, stages.current_flow(steering).get("at")) in _MADE_IN_FLOW
 
 
 def _lines(lines: list[str]) -> str:

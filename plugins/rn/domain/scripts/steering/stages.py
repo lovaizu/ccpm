@@ -39,9 +39,13 @@ def heard(flows: list[Flow], told: dict[str, Any] | None) -> list[Flow]:
         return flows
     hearing_open = bool(flows) and _hearing_open(flows[-1])
     if "stages" not in told:
-        opened = {"stages": [{"stage": "hearing", "word": "awaited"}], "at": "hearing"}
+        opened = {
+            "stages": [{"stage": "hearing", "word": "awaited"}],
+            "at": "hearing",
+            "words": copy.deepcopy(told["words"]),
+        }
         kept = flows[:-1] if hearing_open else flows
-        return [*kept, {**opened, "words": copy.deepcopy(told["words"])}]
+        return [*kept, opened]
     if not hearing_open:
         raise Wrong(
             "no hearing is open to take the flow's stages; open the new target's hearing first,"
@@ -51,6 +55,11 @@ def heard(flows: list[Flow], told: dict[str, Any] | None) -> list[Flow]:
     chosen = [{"stage": "hearing", "word": "given"}, *(_held(each) for each in _checked(told))]
     agreed = {"stages": chosen, "at": "hearing", "words": copy.deepcopy(told["words"])}
     return [*flows[:-1], agreed]
+
+
+def current_flow(steering: dict[str, Any]) -> Flow:
+    # A new target's flow comes after the one it left, which stays as it stood.
+    return steering["flows"][-1]
 
 
 def standing(flow: Flow) -> dict[str, Any] | None:
@@ -88,10 +97,10 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
     return told["stages"]
 
 
-def _held(told: dict[str, Any]) -> dict[str, Any]:
-    held: dict[str, Any] = {"stage": told["stage"]}
-    if told["stage"] not in _SEEN_ONLY or told.get("seen"):
+def _held(chosen: dict[str, Any]) -> dict[str, Any]:
+    held: dict[str, Any] = {"stage": chosen["stage"]}
+    if chosen["stage"] not in _SEEN_ONLY or chosen.get("seen"):
         held["word"] = "awaited"
-    if told.get("prototype"):
+    if chosen.get("prototype"):
         held["prototype"] = True
     return held
