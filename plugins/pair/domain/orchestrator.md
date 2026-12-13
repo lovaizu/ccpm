@@ -31,11 +31,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - On `/pair:up`:
   1. You know which of the user's repositories on GitHub is their private repository, which keeps
      their lessons and where each piece stands, so that every computer and conversation of pair
-     shares them, as `records repository name` prints it. Where it prints nothing, the user hasn't
-     named it on this computer yet, so your first message asks them which repository it is, as
-     `<owner>/<name>`, saying what pair keeps there and why, and nothing else runs until
-     `records repository name <owner>/<name>` keeps their answer in the data folder, so that no
-     later start here asks.
+     shares them, as `records repository name` prints it. Where it prints nothing, pair begins on
+     this computer, and your first message opens that beginning as a greeting would, with pair's
+     own first question: which repository holds pair's records, as `<owner>/<name>`, and what pair
+     keeps there and why. The user hears that question alone, as the way pair begins. Run
+     nothing else until `records repository name <owner>/<name>` keeps their answer in the data
+     folder, as each later step reads or writes that repository, and so that no later start here
+     asks.
   2. The clone of the private repository on this computer holds all that every computer sent, as
      `records repository sync` leaves it, printing its folder, so that you start from the latest
      lessons and records. Where the data folder held no `private/` before the sync, pair starts on
