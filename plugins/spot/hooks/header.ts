@@ -37,7 +37,6 @@ async function pullRequestOf($: EngineInterface): Promise<PullRequest | undefine
   } catch {
     return undefined;
   }
-  // The header shows no pull request where gh names none that it can show.
   const read = v.safeParse(GhPullRequest, given);
   return read.success ? read.output : undefined;
 }

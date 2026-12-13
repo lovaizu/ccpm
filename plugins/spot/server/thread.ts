@@ -105,7 +105,6 @@ export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefin
   return onDiff;
 }
 
-// A message holds its text or its card, never both.
 const Message = v.union([
   v.strictObject({ id: Text(), text: v.string() }),
   v.strictObject({ id: Text(), questions: Questions }),
@@ -149,7 +148,6 @@ const threadOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(exchange
       lines: v.optional(Lines),
       exchanges: v.array(exchange),
     }),
-    // Lines lie in a file.
     v.check(({ path, lines }) => path !== undefined || lines === undefined),
     // A diff is of a file, and lines on it lie on a side of it, as lines of a file lie on none.
     v.check(({ path, diff }) => diff === undefined || path !== undefined),
