@@ -15,6 +15,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make the comment above _ROLES in plugins/rn/domain/scripts/role/command.py agree with the code, where the rn: prefix, not the set, tells rn's own agents.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

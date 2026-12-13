@@ -15,8 +15,7 @@ from repository import trial
 from steering import closed, flow, kept, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
-# The roles of rn that write a result, named as rn's own, so that another plugin's agent or the
-# user's own may share a role's name and still end as its own plugin says.
+# The roles of rn that write a result, as the inspector gives its findings in its reply alone.
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
