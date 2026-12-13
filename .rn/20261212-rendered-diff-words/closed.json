@@ -1,0 +1,39 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Add to dev/spot/architecture.md the decision that PR mode's rendered diff shows a rewritten paragraph, heading, or list item's text once with its added and removed words marked in place, with what stays a removed block and an added block, why, and what it was chosen over.",
+      "kind": "architecture",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make dev/spot's rendered diff of a Markdown file show a rewritten paragraph, heading, or list item's text once, with its added and removed words marked in place, by jsdiff's word diff with Intl.Segmenter, with its unit tests, and add a line on it to plugins/spot/CHANGELOG.md under Unreleased.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "evaluated": 2,
+      "next": "refactorer",
+      "entry": "04-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend the rendered diff so that a removed word and the added word right after it read as two words in English text, not run together as one.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend the rendered diff so that added inline code in a rewritten block shows on the added words ground, as removed inline code shows struck.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

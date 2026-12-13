@@ -6,6 +6,7 @@ import {
   renderedDiffOf,
   sidesOfDiff,
 } from "../../../../../src/features/diff/renderedDiff";
+import { treeOf } from "../../../../../src/elements/leaves";
 
 const OLD = [
   "# tidy",
@@ -45,8 +46,8 @@ const DIFF = [
 
 const after = (count: number, text: string) => "\n".repeat(count) + text;
 
-test("Given a README whose paragraph and code changed, when its rendered diff is laid out, then each removed block shows before the new block that takes its place, by its lines of the old side", () => {
-  const shown = renderedDiffOf(DIFF, { old: OLD, new: NEW });
+test("Given a README whose paragraph and code changed, with no word marked, when its rendered diff is laid out, then each removed block shows before the new block that takes its place, by its lines of the old side", () => {
+  const shown = renderedDiffOf(DIFF, { old: OLD, new: NEW }, false);
   expect([shown.removedAt(7), shown.removedAt(9), shown.removedAt(5)]).toEqual([
     [after(6, "Install tidy with pip:")],
     [after(8, "```console\npip install tidy\n```")],
@@ -55,11 +56,11 @@ test("Given a README whose paragraph and code changed, when its rendered diff is
 });
 
 test("Given a README whose paragraph and code changed, when its rendered diff is laid out, then nothing shows after its last block", () => {
-  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).removedAt(undefined)).toEqual([]);
+  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }, true).removedAt(undefined)).toEqual([]);
 });
 
 test("Given a README whose paragraph and code changed, when its blocks are asked whether they're added, then each that holds an added line is, and each other isn't", () => {
-  const { isAdded } = renderedDiffOf(DIFF, { old: OLD, new: NEW });
+  const { isAdded } = renderedDiffOf(DIFF, { old: OLD, new: NEW }, true);
   expect([
     isAdded({ start: 7, end: 7 }),
     isAdded({ start: 9, end: 11 }),
@@ -67,8 +68,8 @@ test("Given a README whose paragraph and code changed, when its blocks are asked
   ]).toEqual([true, true, false]);
 });
 
-test("Given a README whose paragraph and code changed, when its rendered diff's elements are listed, then each removed one comes before the new one that takes its place, each with its side, in order down the page", () => {
-  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements).toEqual([
+test("Given a README whose paragraph and code changed, with no word marked, when its rendered diff's elements are listed, then each removed one comes before the new one that takes its place, each with its side, in order down the page", () => {
+  expect(renderedDiffOf(DIFF, { old: OLD, new: NEW }, false).elements).toEqual([
     { side: "new", lines: { start: 1, end: 1 }, atFrom1: 1 },
     { side: "new", lines: { start: 3, end: 3 }, atFrom1: 3 },
     { side: "new", lines: { start: 5, end: 5 }, atFrom1: 5 },
@@ -80,21 +81,234 @@ test("Given a README whose paragraph and code changed, when its rendered diff's 
   ]);
 });
 
+test("Given a README whose paragraph changed a word, with words marked, when its rendered diff is laid out, then the paragraph shows once, rewritten, and its old copy nowhere", () => {
+  const shown = renderedDiffOf(DIFF, { old: OLD, new: NEW }, true);
+  expect([
+    shown.removedAt(7),
+    shown.isRewritten({ start: 7, end: 7 }),
+    shown.isRewritten({ start: 9, end: 11 }),
+    shown.elements.filter((element) => element.side === "old"),
+  ]).toEqual([[], true, false, [{ side: "old", lines: { start: 9, end: 11 }, atFrom1: 10 }]]);
+});
+
+test("Given a README whose paragraph changed a word, with words marked, when the words are marked in the tree of the new side, then the paragraph holds its words with the old word removed and the new one added", () => {
+  const tree = treeOf(NEW);
+  renderedDiffOf(DIFF, { old: OLD, new: NEW }, true).markWordsIn(tree);
+  expect(tree.children[3]).toMatchObject({
+    type: "paragraph",
+    children: [
+      { type: "text", value: "Install tidy with " },
+      { type: "change", change: "removed", children: [{ type: "text", value: "pip" }] },
+      { type: "change", change: "added", children: [{ type: "text", value: "pipx" }] },
+      { type: "text", value: ":" },
+    ],
+  });
+});
+
+test("Given a paragraph of two lines whose second line alone changed a word, with words marked, when the rendered diff is laid out, then it shows once, rewritten", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,2 +1,2 @@\n Install tidy with pipx.\n-Run it on each file now.\n+Run it on each file today.\n",
+    {
+      old: "Install tidy with pipx.\nRun it on each file now.\n",
+      new: "Install tidy with pipx.\nRun it on each file today.\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 2 })]).toEqual([[], true]);
+});
+
+test("Given an item of a list whose text changed a word, with words marked, when the rendered diff is laid out, then the item shows once, rewritten, with no removed item before it", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,2 +1,2 @@\n - a\n-- one two three\n+- one two four\n",
+    {
+      old: "- a\n- one two three\n",
+      new: "- a\n- one two four\n",
+    },
+    true,
+  );
+  expect([
+    shown.removedBeforeItem({ line: 2, column: 1 }),
+    shown.isRewritten({ start: 2, end: 2 }),
+  ]).toEqual([[], true]);
+});
+
+test("Given a heading that changed its depth and a word, with words marked, when the rendered diff is laid out, then the old heading shows before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1 +1 @@\n-## Use tidy now\n+### Use tidy today\n",
+    {
+      old: "## Use tidy now\n",
+      new: "### Use tidy today\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([
+    ["## Use tidy now"],
+    false,
+  ]);
+});
+
+test("Given a heading of one depth that changed a word, with words marked, when the rendered diff is laid out, then it shows once, rewritten", () => {
+  const shown = renderedDiffOf(
+    "@@ -1 +1 @@\n-## Use tidy now\n+## Use tidy today\n",
+    {
+      old: "## Use tidy now\n",
+      new: "## Use tidy today\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([[], true]);
+});
+
+test("Given a paragraph that became an item of a list, with words marked, when the rendered diff is laid out, then the old paragraph shows before the new item", () => {
+  const shown = renderedDiffOf(
+    "@@ -1 +1 @@\n-one two three\n+- one two four\n",
+    {
+      old: "one two three\n",
+      new: "- one two four\n",
+    },
+    true,
+  );
+  expect([
+    shown.removedBeforeItem({ line: 1, column: 1 }),
+    shown.isRewritten({ start: 1, end: 1 }),
+  ]).toEqual([["one two three"], false]);
+});
+
+test("Given two paragraphs that became one, with words marked, when the rendered diff is laid out, then both old paragraphs show before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1 @@\n-one two\n-\n-three four\n+one two three four\n",
+    {
+      old: "one two\n\nthree four\n",
+      new: "one two three four\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([
+    ["one two\n\nthree four"],
+    false,
+  ]);
+});
+
+test("Given a removed paragraph before one that keeps its lines and gains a line, with words marked, when the rendered diff is laid out, then the removed paragraph shows before the new one, which isn't rewritten", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1,2 @@\n-Keep this paragraph as it is.\n-\n Keep this paragraph as it is now.\n+And more.\n",
+    {
+      old: "Keep this paragraph as it is.\n\nKeep this paragraph as it is now.\n",
+      new: "Keep this paragraph as it is now.\nAnd more.\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 2 })]).toEqual([
+    ["Keep this paragraph as it is."],
+    false,
+  ]);
+});
+
+test("Given a paragraph joined to the unchanged one before it that changed a word, with words marked, when the rendered diff is laid out, then the old paragraph shows before the new one, which isn't rewritten", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1,2 @@\n Keep it.\n-\n-Run tidy on each file of the repository before each commit now.\n+Run tidy on each file of the repository before each commit today.\n",
+    {
+      old: "Keep it.\n\nRun tidy on each file of the repository before each commit now.\n",
+      new: "Keep it.\nRun tidy on each file of the repository before each commit today.\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 2 })]).toEqual([
+    [after(2, "Run tidy on each file of the repository before each commit now.")],
+    false,
+  ]);
+});
+
+test("Given a paragraph split in two that changed a word of its first line, with words marked, when the rendered diff is laid out, then the old paragraph shows before the first new one, which isn't rewritten", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,2 +1,3 @@\n-Install tidy with pip now, then set it up as its README says.\n+Install tidy with pipx now, then set it up as its README says.\n+\n Run it.\n",
+    {
+      old: "Install tidy with pip now, then set it up as its README says.\nRun it.\n",
+      new: "Install tidy with pipx now, then set it up as its README says.\n\nRun it.\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([
+    ["Install tidy with pip now, then set it up as its README says.\nRun it."],
+    false,
+  ]);
+});
+
+test("Given a table whose cell changed a word, with words marked, when the rendered diff is laid out, then the old table shows before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1,3 @@\n | Tool | Use |\n | ---- | --- |\n-| tidy | Trims spaces in each file |\n+| tidy | Trims tabs in each file |\n",
+    {
+      old: "| Tool | Use |\n| ---- | --- |\n| tidy | Trims spaces in each file |\n",
+      new: "| Tool | Use |\n| ---- | --- |\n| tidy | Trims tabs in each file |\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 3 })]).toEqual([
+    ["| Tool | Use |\n| ---- | --- |\n| tidy | Trims spaces in each file |"],
+    false,
+  ]);
+});
+
+test("Given a code block whose line changed a word, with words marked, when the rendered diff is laid out, then the old code block shows before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1,3 @@\n ```console\n-pip install tidy now\n+pipx install tidy now\n ```\n",
+    {
+      old: "```console\npip install tidy now\n```\n",
+      new: "```console\npipx install tidy now\n```\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 3 })]).toEqual([
+    ["```console\npip install tidy now\n```"],
+    false,
+  ]);
+});
+
+test("Given a diagram whose line changed a word, with words marked, when the rendered diff is laid out, then the old diagram shows before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1,4 +1,4 @@\n ```mermaid\n flowchart LR\n-  read --> write\n+  read --> check\n ```\n",
+    {
+      old: "```mermaid\nflowchart LR\n  read --> write\n```\n",
+      new: "```mermaid\nflowchart LR\n  read --> check\n```\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 4 })]).toEqual([
+    ["```mermaid\nflowchart LR\n  read --> write\n```"],
+    false,
+  ]);
+});
+
+test("Given a paragraph rewritten for the most part, with words marked, when the rendered diff is laid out, then the old paragraph shows before the new one", () => {
+  const shown = renderedDiffOf(
+    "@@ -1 +1 @@\n-aa bb cc dd\n+aa xx yy zz\n",
+    {
+      old: "aa bb cc dd\n",
+      new: "aa xx yy zz\n",
+    },
+    true,
+  );
+  expect([shown.removedAt(1), shown.isRewritten({ start: 1, end: 1 })]).toEqual([
+    ["aa bb cc dd"],
+    false,
+  ]);
+});
+
 test("Given two removed paragraphs in a row before the same block, when the rendered diff is laid out, then they show as one text, the blank line between them kept", () => {
   const diff = "@@ -1,5 +1 @@\n-a\n-\n-b\n-\n c\n";
-  expect(renderedDiffOf(diff, { old: "a\n\nb\n\nc\n", new: "c\n" }).removedAt(1)).toEqual([
+  expect(renderedDiffOf(diff, { old: "a\n\nb\n\nc\n", new: "c\n" }, true).removedAt(1)).toEqual([
     "a\n\nb",
   ]);
 });
 
 test("Given a removed paragraph between two unchanged ones, when the rendered diff is laid out, then the paragraphs on each side of it break it from the removed ones before and after", () => {
   const diff = "@@ -1,5 +1 @@\n-a\n-\n b\n-\n-c\n";
-  const shown = renderedDiffOf(diff, { old: "a\n\nb\n\nc\n", new: "b\n" });
+  const shown = renderedDiffOf(diff, { old: "a\n\nb\n\nc\n", new: "b\n" }, true);
   expect([shown.removedAt(1), shown.removedAt(undefined)]).toEqual([["a"], [after(4, "c")]]);
 });
 
 test("Given a removed paragraph after the last block of the new side, when the rendered diff is laid out, then it shows after the last block, and its element comes last", () => {
-  const shown = renderedDiffOf("@@ -1,3 +1 @@\n a\n-\n-b\n", { old: "a\n\nb\n", new: "a\n" });
+  const shown = renderedDiffOf("@@ -1,3 +1 @@\n a\n-\n-b\n", { old: "a\n\nb\n", new: "a\n" }, true);
   expect([shown.removedAt(undefined), shown.elements]).toEqual([
     [after(2, "b")],
     [
@@ -105,18 +319,26 @@ test("Given a removed paragraph after the last block of the new side, when the r
 });
 
 test("Given a removed item of a list nested deep enough to read alone as code, when the rendered diff is laid out, then its text loses the indent that its lines share", () => {
-  const shown = renderedDiffOf("@@ -1,2 +1 @@\n - a\n-    - b\n", {
-    old: "- a\n    - b\n",
-    new: "- a\n",
-  });
+  const shown = renderedDiffOf(
+    "@@ -1,2 +1 @@\n - a\n-    - b\n",
+    {
+      old: "- a\n    - b\n",
+      new: "- a\n",
+    },
+    true,
+  );
   expect(shown.removedAt(undefined)).toEqual([after(1, "- b")]);
 });
 
 test("Given an item removed from between two items of a list, when the rendered diff is laid out, then it shows before the item that follows it, not inside it before its paragraph", () => {
-  const shown = renderedDiffOf("@@ -1,3 +1,2 @@\n - a\n-- b\n - c\n", {
-    old: "- a\n- b\n- c\n",
-    new: "- a\n- c\n",
-  });
+  const shown = renderedDiffOf(
+    "@@ -1,3 +1,2 @@\n - a\n-- b\n - c\n",
+    {
+      old: "- a\n- b\n- c\n",
+      new: "- a\n- c\n",
+    },
+    true,
+  );
   expect([shown.removedBeforeItem({ line: 2, column: 1 }), shown.removedAt(2)]).toEqual([
     [after(1, "- b")],
     [],
@@ -124,31 +346,35 @@ test("Given an item removed from between two items of a list, when the rendered 
 });
 
 test("Given a removed item before an item whose own first line starts a nested list, when the rendered diff is laid out, then it shows before the outer item alone", () => {
-  const shown = renderedDiffOf("@@ -1,2 +1 @@\n-- b\n - - c\n", {
-    old: "- b\n- - c\n",
-    new: "- - c\n",
-  });
+  const shown = renderedDiffOf(
+    "@@ -1,2 +1 @@\n-- b\n - - c\n",
+    {
+      old: "- b\n- - c\n",
+      new: "- - c\n",
+    },
+    true,
+  );
   expect([
     shown.removedBeforeItem({ line: 1, column: 1 }),
     shown.removedBeforeItem({ line: 1, column: 3 }),
   ]).toEqual([["- b"], []]);
 });
 
-test("Given a paragraph whose last line alone the diff changes, with no context, when the rendered diff is laid out, then the old paragraph shows before the new one from its first line, which lies before the hunk", () => {
+test("Given a paragraph whose last line alone the diff changes, with no context and no word marked, when the rendered diff is laid out, then the old paragraph shows before the new one from its first line, which lies before the hunk", () => {
   const diff = "@@ -3 +3 @@\n-c\n+C\n";
-  expect(renderedDiffOf(diff, { old: "a\nb\nc\n", new: "a\nb\nC\n" }).removedAt(1)).toEqual([
+  expect(renderedDiffOf(diff, { old: "a\nb\nc\n", new: "a\nb\nC\n" }, false).removedAt(1)).toEqual([
     "a\nb\nc",
   ]);
 });
 
-test("Given lines added above a paragraph whose line the diff changes after, when the rendered diff is laid out, then the old paragraph shows before the new one, its first line moved down by the lines added", () => {
+test("Given lines added above a paragraph whose line the diff changes after, with no word marked, when the rendered diff is laid out, then the old paragraph shows before the new one, its first line moved down by the lines added", () => {
   const diff = "@@ -0,0 +1,2 @@\n+w\n+\n@@ -4 +6 @@\n-q\n+Q\n";
-  const shown = renderedDiffOf(diff, { old: "x\n\np\nq\n", new: "w\n\nx\n\np\nQ\n" });
+  const shown = renderedDiffOf(diff, { old: "x\n\np\nq\n", new: "w\n\nx\n\np\nQ\n" }, false);
   expect(shown.removedAt(5)).toEqual([after(2, "p\nq")]);
 });
 
 test("Given a file added whole, when its rendered diff is laid out, then each block is added and none removed", () => {
-  const shown = renderedDiffOf("@@ -0,0 +1 @@\n+a\n", { old: "", new: "a\n" });
+  const shown = renderedDiffOf("@@ -0,0 +1 @@\n+a\n", { old: "", new: "a\n" }, true);
   expect([
     shown.isAdded({ start: 1, end: 1 }),
     shown.removedAt(1),
@@ -170,7 +396,8 @@ test("Given a diff that gives no sides and holds neither whole, as for a diff to
   expect(sidesOfDiff({ diff: "@@ -1 +1 @@\n-a\n+b\n", sides: null })).toBeUndefined();
 });
 
-const ELEMENTS = renderedDiffOf(DIFF, { old: OLD, new: NEW }).elements;
+// With no word marked, so that the changed paragraph shows as a removed block and an added block.
+const ELEMENTS = renderedDiffOf(DIFF, { old: OLD, new: NEW }, false).elements;
 
 test("Given a line of a removed code block, when the element it lies beside is asked, then it's that line's element on the old side, counted from 1", () => {
   expect(elementFrom1OnDiff(ELEMENTS, { start: 10, end: 10, side: "old" })).toBe(6);
@@ -189,15 +416,19 @@ test("Given a blank line of the new side, when the element it lies beside is ask
 });
 
 test("Given a line of the new side above every element, when the element it lies beside is asked, then it's the new side's first element", () => {
-  const { elements } = renderedDiffOf("@@ -1 +1,3 @@\n-a\n+\n+\n+b\n", {
-    old: "a\n",
-    new: "\n\nb\n",
-  });
+  const { elements } = renderedDiffOf(
+    "@@ -1 +1,3 @@\n-a\n+\n+\n+b\n",
+    {
+      old: "a\n",
+      new: "\n\nb\n",
+    },
+    true,
+  );
   expect(elementFrom1OnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(2);
 });
 
 test("Given a file removed whole, when the element that a line of the new side lies beside is asked, then it's the file's header, 0", () => {
-  const { elements } = renderedDiffOf("@@ -1 +0,0 @@\n-a\n", { old: "a\n", new: "" });
+  const { elements } = renderedDiffOf("@@ -1 +0,0 @@\n-a\n", { old: "a\n", new: "" }, true);
   expect(elementFrom1OnDiff(elements, { start: 1, end: 1, side: "new" })).toBe(0);
 });
 
