@@ -8,16 +8,15 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
+from agent import RN_AGENT
 from fault import Answer, Wrong
 from place import WorkPlace, of_folder
 from repository import trial
 from steering import closed, flow, kept, record, rounds
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
-# Claude Code names a plugin's agent in `agent_type` as `<plugin>:<agent>`, so another plugin's
-# agent or the user's own may share a role's name and still end as its own plugin says.
-_RN = "rn"
-# The roles of rn that write a result.
+# The roles of rn that write a result, named as rn's own, so that another plugin's agent or the
+# user's own may share a role's name and still end as its own plugin says.
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
@@ -26,8 +25,9 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
-    plugin, _, role = str(hook.get("agent_type") or "").partition(":")
-    if plugin != _RN or role not in _ROLES:
+    agent = str(hook.get("agent_type") or "")
+    role = agent[len(RN_AGENT) :]
+    if not agent.startswith(RN_AGENT) or role not in _ROLES:
         return 0, "", ""
     name = rounds.RESULTS[role][0]
     # Claude Code tells the hook of the work that the role served only by the role's reply.

@@ -8,11 +8,10 @@ import os
 from collections.abc import Sequence
 from typing import Any
 
+from agent import RN_AGENT
 from fault import Answer
 
 USAGE = "usage: permission requested   (Claude Code's input of PermissionRequest on stdin)\n"
-# Claude Code names a plugin's agent in `agent_type` as `<plugin>:<agent>`.
-_RN_AGENT = "rn:"
 # In any other mode the prompt is how the user decides, so the hook acts in this one alone.
 _UNASKED = "bypassPermissions"
 # The tools whose prompt is itself a question to the user.
@@ -44,7 +43,7 @@ def main(argv: Sequence[str], given: str) -> Answer:
 
 def _in_rn(hook: dict[str, Any]) -> bool:
     agent = str(hook.get("agent_type") or "")
-    return agent.startswith(_RN_AGENT) or _runs_rn(hook.get("transcript_path"))
+    return agent.startswith(RN_AGENT) or _runs_rn(hook.get("transcript_path"))
 
 
 def _runs_rn(transcript: object) -> bool:

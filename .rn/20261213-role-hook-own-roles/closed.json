@@ -7,6 +7,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Tell rn's agents in plugins/rn/domain/scripts/role/command.py the same way as plugins/rn/domain/scripts/permission/command.py does, with the fact of how Claude Code names a plugin's agent written once.",
+      "kind": "code",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
