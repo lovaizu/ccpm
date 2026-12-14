@@ -643,7 +643,7 @@ dev/spot/                    what only spot's developers use
 │   ├── layouts/
 │   ├── routes/
 │   ├── features/
-│   │   ├── sheet/           what a file and its diff both show, of every kind
+│   │   ├── sheet/           what more than one view or kind shows
 │   │   ├── file/            a file, as every kind shows it
 │   │   ├── diff/            a diff of the pull request, as every kind shows it
 │   │   ├── kinds/           what the page does for one kind of file alone
@@ -660,7 +660,7 @@ dev/spot/                    what only spot's developers use
 │   ├── state/               each piece of the page's state in its holder, but the language
 │   │   └── session.ts       the table from each event to its holder
 │   ├── api/                 the page's requests to the server
-│   └── i18n/                the page's words, and the language that it shows
+│   └── i18n/                the page's words but each kind's own, and the language
 ├── tests/                   the unit and E2E tests
 └── images/                  this document's figures
 ```
@@ -707,9 +707,27 @@ Strategies:
   Markdown renderer already take what differs as functions and props, so a base would bring a
   second way of sharing into the page.
 - `features/kinds/` imports `features/sheet/` and the folders below `features/`, and neither
-  `features/file/` nor `features/diff/`. What both the kinds and the views use lies in
-  `features/sheet/`, or the views hand it to the kind. [P8.6, P8.4]\
-  Intent: the views reach the kinds by the list, and no import runs back from a kind to a view.
+  `features/file/` nor `features/diff/`. What a kind uses that a view or another kind uses too,
+  such as the prose that both a Markdown file and a text file's Translate show, lies in
+  `features/sheet/`, or the views hand it to the kind. A pull request that first gives a second
+  kind a part of one kind's folder moves that part there. [P8.6, P8.4]\
+  Intent: the views reach the kinds by the list, no import runs back from a kind to a view, and a
+  change to one kind's folder reaches no other kind.\
+  Over: the second kind importing the first kind's folder, as a change to the first then reached
+  the second unseen, and pull requests for the two kinds both changed one folder.\
+  Over: a copy of the part in each kind's folder, as the two copies drift apart.\
+  Over: a folder in `features/kinds/` for what kinds share, as what more than one part shows then
+  lay in two places, and a developer would choose between them.
+- The words that only one kind shows, such as Point's label or the notice that a pick lies outside
+  the source, lie in that kind's folder, in each language that the page shows, each language's
+  words checked against the English as `i18n/` checks the rest. `i18n/` holds the page's other
+  words, picks the language, and gives each kind the way to show its words in it. [P8.6, P8.2]\
+  Intent: a pull request for one kind's words holds only that kind's folder, and the language
+  still lies in one place.\
+  Over: every word of the page in `i18n/`, as a pull request for one kind's words then changed the
+  dictionaries that every other kind's pull request changes too, where they clash (issue #258).\
+  Over: the list gathering each kind's words into the dictionaries of `i18n/`, as `i18n/`, which
+  the folders of what the page draws import, would then import `features/`.
 
 ## Test strategy
 

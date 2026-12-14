@@ -1,0 +1,78 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N3",
+   "lines": [
+    "- P8: code that its developer changes by what they know",
+    "  - P8.6: what the page does for one kind of file, such as a Markdown file, lies in one place of its",
+    "    own, which holds only what that kind does otherwise than every file, so a kind is added or",
+    "    changed without touching another."
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "  `features/kinds/registry.ts` lists the kinds, and `features/file/` and `features/diff/` reach a",
+    "  kind only through that list. [P8.6]\\",
+    "- The page asks the kinds in the list's order, and the first that takes the file's name holds the",
+    "  file, each kind before any that takes a wider set of files. [P8.6]\\",
+    "  Translate, or Point. For each part that it leaves out, the views do what they do for every file:",
+    "  as a unified diff. The views hand each kind, as values and functions, what every kind shares:",
+    "- `features/kinds/` imports `features/sheet/` and the folders below `features/`, and neither",
+    "  Intent: the views reach the kinds by the list, and no import runs back from a kind to a view."
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "│   │   ├── kinds/           what the page does for one kind of file alone",
+    "│   │   │   ├── registry.ts  the kinds, in the order that the page asks them",
+    "- Each kind of file has a folder of its own in `features/kinds/`, which holds all that the page",
+    "- Only prose goes to Haiku, each block alone, from a Markdown file or any file that the page doesn't",
+    "  color as code, and a few blocks at a time down the file. [P1.2, S4]\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "│   │   ├── sheet/           what a file and its diff both show, of every kind",
+    "│   │   ├── file/            a file, as every kind shows it",
+    "│   │   ├── diff/            a diff of the pull request, as every kind shows it",
+    "│   │   ├── kinds/           what the page does for one kind of file alone",
+    "│   │   │   ├── registry.ts  the kinds, in the order that the page asks them"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "  Intent: a pull request that adds or changes what the page does for one kind holds that kind's",
+    "  folder and its line in the list, and no other kind's code.\\",
+    "  Over: each view branching on the kind, as a pull request for one kind then changed the list of",
+    "  kinds and the branches of both views, where two such pull requests clash (issue #258).\\",
+    "  Over: the kinds' folders found by the build with no list, as which kind holds a file that two",
+    "  Over: a base that each kind extends, as the page's parts are functions, and `Sheet` and the",
+    "  Markdown renderer already take what differs as functions and props, so a base would bring a",
+    "  second way of sharing into the page."
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "  - P8.6: what the page does for one kind of file, such as a Markdown file, lies in one place of its",
+    "    own, which holds only what that kind does otherwise than every file, so a kind is added or",
+    "    changed without touching another."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A developer who moves the page's code into the kinds' folders knows, from the document alone, where a part goes that two kinds use but no view does, such as the prose sheet that both a Markdown file and a text file show while Translate is on. Today P8.6 and the Directory structure strategies place what one kind does in its folder, what the views and kinds share in features/sheet/, and forbid one kind importing another, yet name no place for what two kinds share, so two developers put it in different places, or one copies it into both kinds."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A contributor who gives one kind a new toggle or message, such as Point's label or the notice that a pick lies outside the source, knows where that kind's words in English and Japanese lie, and their pull request still holds only that kind's folder and its line in the list, or the document says plainly which shared places, such as the page's words, such a pull request also touches. Today the page's words all lie in i18n/, which the document gives no rule for kinds, so a pull request for one kind's words touches the same shared files as every other kind's, where the side-by-side pull requests of issue #258 clash."
+  }
+ ]
+}
