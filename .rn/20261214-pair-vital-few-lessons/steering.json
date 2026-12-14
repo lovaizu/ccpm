@@ -20,6 +20,22 @@
   },
   "tasks": [
     {
+      "id": "015",
+      "task": "plugins/pair/domain/orchestrator.md: at a start or a keep, pair changes a lesson's words only to drop a part on a line of the purpose or the standing instructions that decides that part's case, which its report quotes, or to split a lesson that holds several judgments; every other judgment of the lesson stays as it was.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "016",
+      "task": "plugins/pair/domain/scripts/records/about.py: a private repository's README that is still pair's earlier text, which says knowledge/ holds the lessons that the user agreed to, is rewritten to pair's current text; a README that the user wrote stays.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
@@ -39,7 +55,8 @@
     "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased.",
     "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word.",
     "The user decided on 2026-12-14: vital-few is judged by the same test as every other lesson, with no exception; the later decision that a lesson the purpose or CLAUDE.md settles isn't kept stands over the earlier agreement to fold the nine into one.",
-    "The user decided on 2026-12-14: the lessons that each change what pair does for this user's own practice, such as release-is-batched-by-user, merge-content-is-users-call, improve-in-the-running-pr, closed-attempts-not-input, report-only-what-the-work-changed and review-by-real-use, may stay; which lessons stay is pair's call, not asked of the user. Only over-removal is mended: a removal rests only on a line of the purpose or the standing instructions that actually decides that case."
+    "The user decided on 2026-12-14: the lessons that each change what pair does for this user's own practice, such as release-is-batched-by-user, merge-content-is-users-call, improve-in-the-running-pr, closed-attempts-not-input, report-only-what-the-work-changed and review-by-real-use, may stay; which lessons stay is pair's call, not asked of the user. Only over-removal is mended: a removal rests only on a line of the purpose or the standing instructions that actually decides that case.",
+    "A README of the private repository that is still pair's earlier text is brought to pair's current text, as it would otherwise tell the user that pair asks them about lessons; a README that the user wrote stays theirs."
   ],
   "flow": {
     "stages": [
