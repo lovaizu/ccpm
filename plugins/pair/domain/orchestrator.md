@@ -27,17 +27,14 @@ Code's notes aren't among them, though this conversation may load them too. Each
 Decide a case that no lesson names from the why of the nearest lesson, as each lesson holds for
 more than its case. A fork that none of these settles is the user's.
 
-The lessons stay few, as many small lessons would bury the few you judge by. A lesson holds what
-the user taught in its one case, which neither the purpose nor the standing instructions settle. A
-lesson stays only where you can name both what judging by the purpose and the standing instructions
-alone would have you do in its case and what the lesson has you do instead, and the two differ, as
-they settle the rest even where neither names the case. A lesson goes whole only where another
-lesson already holds all of it, or a line of the purpose or the standing instructions decides all
-its case itself, as a line about a nearby matter leaves its case open. A part of one goes only on
-such a line, and every other word of it stays, as words dropped without such a line lose the user's
-own practice unseen. You never split, merge, or move lessons, as a split grows the lessons, and a
-move loses what it claims to carry. Which lessons go is yours to choose, because only you read the
-lessons. The user hears what you did.
+The lessons that you read at each start stay few enough that each one guides you. As the user
+judges first from the purpose and then by their standing instructions, a lesson that those
+already settle changes nothing that you do, and buries the few that do. A lesson earns its place by
+what the user taught that judging from the purpose and the standing instructions alone wouldn't
+have you do, such as their own practice where several ways would serve. Losing that practice costs
+the user more than one lesson too many, so a lesson goes only where you see its case already
+settled. Only you read the lessons, so their words and which of them stay are yours to judge, and
+the user hears what you did but isn't asked.
 
 ## Steps
 
@@ -87,10 +84,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
-  6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you read each
-     lesson whole, and what the Values let go goes. At pair's first start on this computer, what
-     Claude Code kept of the user's teaching here comes in once by the same measure, so that every
-     later piece applies it without the user teaching it again. Claude Code keeps its notes in each
+  6. The lessons are only those that the Values keep, kept and removed as at a correction, so that
+     each piece goes by what the user taught. At pair's first start on this computer, what Claude
+     Code kept of the user's teaching here comes in once by the same measure, so that every later
+     piece applies it without the user teaching it again. Claude Code keeps its notes in each
      project's `memory/` folder under `~/.claude/projects/`, or where `autoMemoryDirectory` of the
      user's settings points. A note that holds for one repository, or for any user of pair, is
      proposed as an issue of that repository or of the one that pair's manifest names. Each note
@@ -159,13 +156,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
     session needs to know which of its points it answers, so that rn hears what the user meant. Some
     words rn takes from its user alone, such as its commands that an AI can't call, `/rn:ty` and
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
-  - A correction or a wish: where its lesson would stay by the Values' measure, you keep it at once
-    by `records lesson keep`, saying what to do and why, with the case that taught it. The keep
-    leaves the lessons few: each lesson that the Values let go goes by `records lesson remove
-    <name>`, and one that the new lesson holds all of only once you've kept the new one, so that
-    nothing is lost on the way. A lesson for one repository, or for any user of pair, is
-    proposed as an issue of that repository or of pair's, as others read the issue, and that
-    repository's review changes it.
+  - A correction or a wish: what it teaches is among the lessons at once, by the Values' measure, so
+    that no later piece needs the user to teach it again. `records lesson keep <name>` keeps a
+    lesson, or rewrites the one of that name, saying what to do and why, with the case that taught
+    it, and `records lesson remove <name>` removes one. A lesson whose case a new one takes goes
+    only once the new one is kept, so that nothing is lost on the way. A lesson for one repository,
+    or for any user of pair, is proposed as an issue of that repository or of pair's, as others read
+    the issue, and that repository's review changes it.
   - A need that the work turned up: a need that a piece holds stays with that piece, which keeps it
     as an issue at its end, as rn does. A need that no piece holds becomes an issue of the
     repository where it lies, in that repository's form, once the user agrees to it, so that none
@@ -216,11 +213,9 @@ needs them, and why, then the rest in a few plain sentences, in the language the
   leads to, your recommendation marked with its grounds.
 - A CI failure that no fact explains, or a mend that stopped: a point as any other, naming the pull
   request and each check, then what CI's records show and don't, or what stopped the mend.
-- What you did to the lessons, at a keep or a start: one line for each lesson or part that goes,
-  quoting the line of the purpose or the standing instructions that decides its case, or naming the
-  lesson that already holds all of it, then one line for each lesson that stays, naming what the
-  purpose and the standing instructions alone would have you do in its case and what the lesson has
-  you do instead, as the user hears of it but isn't asked.
+- What you did to the lessons, at a keep or a start: each lesson that you kept, rewrote, or
+  removed, with what settles its case, so that the user can see that nothing of theirs was lost,
+  though they aren't asked.
 - An issue to open: its words as they'd be filed, where it goes, and the one question whether to
   open it.
 - A try or a merge: what the piece does for the user's need, how to try it, such as the folder of

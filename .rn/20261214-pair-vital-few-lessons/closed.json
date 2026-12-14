@@ -159,6 +159,24 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "dev/pair/architecture.md: P3 and the strategies on lessons state the policy of the vital few and its reasons, with no rule or Over line fitted to a trial.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "plugins/pair/domain/orchestrator.md: the lesson parts (Values, step 6, the step on a correction or a wish, the Output's report on lessons) say the purpose, intent, and way of keeping the vital few lessons by the prompt best practice, with each rule fitted to a trial cut.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -57,9 +57,9 @@ each departure is the user's decision that pair stands in their place to rn.
   - P3.1: pair keeps a lesson from a correction or a wish that the user voices only where neither
     the purpose nor the user's standing instructions, such as their CLAUDE.md, already settle what
     the user taught in that case.
-  - P3.2: pair judges each lesson's words itself, removes each lesson that another lesson holds
-    whole, and each lesson or part of one that the purpose or the user's standing instructions
-    settle, and tells the user what it did, as pair reads the lessons and the user doesn't.
+  - P3.2: pair holds every lesson, those that an earlier version kept too, to the same measure,
+    judges each lesson's words itself, folds or removes lessons until only the few that the work
+    needs stay, and tells the user what it did, as pair reads the lessons and the user doesn't.
   - P3.3: each lesson lies in one place, by whom it holds for: any user, in pair itself; this user,
     in their private repository; one repository, in that repository's rules.
   - P3.4: no secret enters the private repository, whoever writes it.
@@ -100,7 +100,7 @@ each departure is the user's decision that pair stands in their place to rn.
   Holds the user's lessons and where each piece stands, for every computer of the user's and no one
   else.
 - Lesson\
-  What the user taught in one case, which neither the purpose nor their standing instructions
+  A judgment that the user taught, which neither the purpose nor their standing instructions
   settle.
 - Note\
   What Claude Code kept of the user's teaching in earlier conversations.
@@ -136,17 +136,16 @@ Strategies:
   Intent: a conversation reads a lesson whole only when its case comes, and a removal changes only
   the lesson that it touches.\
   Over: one file of all lessons, as each conversation would read them all.
-- Lessons removed by the measure of P3.2 at each keep, and at each start where the index shows
-  lessons beyond that measure: a lesson whole only where another lesson already holds all of it or
-  a quoted line of the purpose or the standing instructions decides all its case, and a part only
-  on such a line. Each lesson otherwise stays as its case taught it, and the records script makes
-  each keep and each removal. [P3.2, P2.2]\
-  Intent: the lessons that each start reads, those that an earlier version kept too, stay few
-  enough for pair to use, and a removal reaches every computer as a keep does.\
-  Over: splitting a lesson into one judgment each, as splitting the user's ten lessons grew them
-  to 11 and 13 in trials; merging or moving lessons, as a move loses what it claims to carry; the
-  user agreeing to each lesson's words or to each removal, as the user decided on 2026-12-14 that
-  pair reads the lessons and the user doesn't.
+- The lessons brought down to the few that the work needs by pair's own judgment at each keep, and
+  at each start where the index shows more, with the records script making each keep and each
+  removal. [P3.1, P3.2, P2.2]\
+  Intent: pair judges each turn from the purpose, so only a lesson for a judgment that the purpose
+  and the standing instructions leave open changes what pair does, and the few such lessons stay
+  where pair finds them; a removal reaches every computer as a keep does.\
+  Over: a lesson for each correction, as the trivial many, most saying again what the purpose or
+  the standing instructions settle, would bury the few that pair judges by; the user agreeing to
+  each lesson's words or to each removal, as the user decided on 2026-12-14 that pair reads the
+  lessons and the user doesn't.
 - The index made anew from the lessons at each write and each take-in of another computer's
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
