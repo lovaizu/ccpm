@@ -32,17 +32,9 @@
       "task": "plugins/pair/domain/evaluator.md, with its entry plugins/pair/agents/evaluator.md: made anew by the prompt best practice, saying the evaluator's purpose, intent, and way, with no rule fitted to a case.",
       "kind": "prompt",
       "stage": "development-and-tests",
+      "next": "evaluator",
       "evaluated": 1,
-      "next": "evaluator",
       "entry": "02-content"
-    },
-    {
-      "id": "028",
-      "task": "plugins/pair/domain/ci-agent.md, with its entry plugins/pair/agents/ci-agent.md: made anew by the prompt best practice, saying the CI agent's purpose, intent, and way, with no rule fitted to a case.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
     },
     {
       "id": "008",
