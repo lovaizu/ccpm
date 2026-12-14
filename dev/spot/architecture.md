@@ -77,8 +77,9 @@ waiting or leaving the page.
     lies in one place.
   - P8.5: each value's type holds what the value is, and data from outside the code that comes in
     a wrong shape fails where it comes in, saying what came.
-  - P8.6: what the page does for one kind of file, such as a Markdown file, is added or changed
-    without touching what it does for another kind.
+  - P8.6: what the page does for one kind of file, such as a Markdown file, lies in one place of its
+    own, which holds only what that kind does otherwise than every file, so a kind is added or
+    changed without touching another.
 
 ### Concept model
 
@@ -124,8 +125,10 @@ waiting or leaving the page.
 Strategies:
 
 - A pick on a diff lies on one side of it: a removed line counts in the file where the branch left
-  its base branch, and an added or unchanged line in the working tree. [P1.1]\
-  Intent: a line's number names a line only in its version of the file.\
+  its base branch, and an added or unchanged line in the working tree. A selection over both sides
+  takes the side where it starts, with the words of both. [P1.1]\
+  Intent: a line's number names a line only in its version of the file, and Claude Code reads every
+  word that the user selected.\
   Over: one range across both sides, as no range of line numbers names it.
 - The view keeps the file and the mode for the next visit, and the page's address holds them during
   a visit. [P3.4]\
@@ -184,29 +187,58 @@ Strategies:
 - The page shows its words in English or Japanese, the one that the user picks or else the
   browser's, and translates a file into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
-- The page meets each case that Solid 2 has a way for by that way. [P8.1]\
+- The page meets each kind of case that Solid 2 has a way for by that way. For a value that comes
+  later, it takes a deferred value. For a change of what a holder keeps, it takes a setter given a
+  function. For what loads again when the server says that something changed, it takes an async
+  computation and its refresh. For what loads once a part first needs it, it takes an async
+  computation of its own. For a step that acts on what the page drew, it waits for the page to
+  settle. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
-  holds the cases that a hand-written way had to check.\
+  holds the cases that a hand-written way had to check, such as an answer that comes after a newer
+  one was asked for.\
   Over: the hand-written ways that issue #227 names, as each did by hand what one call of Solid 2
-  does.
+  does.\
+  Over: the router's query for what loads again on a change, as it loads data for a navigation, and
+  a change comes with no navigation.
+- The page takes each thread that the server sends into what it holds, matched by id. [P3.1]\
+  Intent: a message that didn't change keeps what shows it, so the user's selection, an image, and
+  a diagram in it stay while a worker writes on.\
+  Over: the thread put whole in place of the one held, as each worker's message then drew every
+  message of the open thread anew (issue #227).
+- The comment form stays the same one while it's open, and a change to the file's lines moves only
+  where it lies. [P3.2]\
+  Intent: Claude Code may change the file while the user writes a comment on it.\
+  Over: the form made again with its place, as each change of the file then moved the caret to the
+  end and committed the input method's text again (issue #227).
 - Each piece of the page's state has one holder, which alone writes it and the record that the
   server or the browser keeps of it. The page reads the record only when it first links. When the
   page links again after it lost the link, it sends the server what it holds. [P8.2, P3.4]\
   Intent: a developer finds each piece in one place, and a change made while the link was down
   stays.\
+  Over: two holders kept in step by hand, as one written alone then showed a value that the server
+  didn't keep.\
   Over: the record read at each link, as it took back each change made while the link was down.
-- The server holds the one list of its events, each with the form of its data, and the page hands
-  each event to the holder of what it says by one table made from that list. [P8.3]\
-  Intent: a developer follows each event to its holder in one place, and a check finds an event
-  that one side alone changed.\
+- The server holds the one list of its events, each event's name with the form of its data. The
+  page hands each event to the holder of what it says, by one table made from that list. Each holder
+  exists from the page's start. [P8.3]\
+  Intent: a developer follows each event to its holder in one line, the type check finds an event
+  that one side alone changed, and no event comes before what takes it.\
   Over: a listener of each holder on the stream, as a holder that began to listen late lost what
-  came before (issue #239).
+  came before (issue #239).\
+  Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
 - The server, the mod, the scripts, and the page check each piece of data from outside the code
-  where it comes in, by a schema whose type the code takes, and the code takes no type on someone's
-  word. [P8.5]\
-  Intent: a developer of spot trusts each type in its code, and whoever sent a wrong shape reads
-  what to fix.\
-  Over: a type guard written by hand for each shape, which can drift from its type unseen.
+  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,
+  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use
+  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by
+  the server's own checks. The plugin carries only the part of valibot that the server, the mod,
+  and the scripts name, bundled into `plugins/spot/packages/`, and the page's build takes valibot
+  from the page's packages in its place. [P8.5]\
+  Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
+  and whoever sent a wrong shape, Claude Code, the page, the server, or a file in `.spot/`, reads
+  what to fix. A plugin installs no packages, and the page carries valibot once.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
+  Over: the type-aware rules in the mod, as Claude Code's declarations, which type what the engine
+  gives the mod, lie outside the repository, so each such value reads as untyped there.
 
 ### Sequences
 
@@ -289,6 +321,10 @@ Strategies:
   the file after that.\
   Over: stopping only a worker that Claude Code had named, as a worker still starting then went on
   to change the file (issue #242).
+- A mouse selection of text opens the comment form on its lines at once, and copies its words.
+  [P1.1]\
+  Intent: the user selects text on the page to comment on it, and the open form takes the keys
+  that would copy the text.
 
 #### S2: the pull request's changes reviewed
 
@@ -318,7 +354,7 @@ sequenceDiagram
   P->>B: sends the comment, on the pull request, which goes on as in S1 (Command) [S2]
   loop each change of a file [P2.4]
     B-->>P: streams the change (Event) [P2.4]
-    P->>B: asks for the files again (Command, Diff) [P2.4]
+    P->>B: asks for the files again, one request at a time (Command, Diff) [P8.1]
   end
 ```
 
@@ -333,8 +369,22 @@ Strategies:
   diff. [S2]\
   Intent: the user reviews a Markdown file as it reads.\
   Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
+- A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
+  rendered diff, each added and removed word marked where it stands, as the browser segments the
+  text's language into words. A table, a code block, a diagram, a block only added or only removed,
+  a block rewritten for the most part, and any block while Translate is on show as a removed block
+  and an added block. A comment on a block shown once names its lines in the working tree. [S2]\
+  Intent: the user reads each changed word in its sentence, Japanese text among them, which puts no
+  space between its words. Marks over most of a paragraph read worse than two copies, a translation
+  has no place for the words that the pull request changed, and Claude Code makes the fix in the
+  working tree.\
+  Over: a removed block and an added block for every change, as the user then found a one-word
+  change only by comparing the two copies by eye.
 - A comment in PR mode says that it's on the pull request. [S2]\
   Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
+- The page asks for the pull request's files one request at a time, and the changes that come
+  meanwhile share the next request, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
+  Intent: each request reaches GitHub over the network, and one fix writes many files at once.
 
 #### S3: an HTML file reviewed as it looks
 
@@ -393,6 +443,11 @@ Strategies:
 - The page finds a pick's lines in the source that the frame shows, not in the file as it now
   stands. [P1.3]\
   Intent: the comment lands on the lines that the user saw.
+- A click works as in a browser, and picks only while Point is on. A selection needs no Point.
+  [S3]\
+  Intent: the user turns a deck's slides and follows a link as usual, and picks as with a browser's
+  element picker.\
+  Over: a pick on each click, as the user could then use nothing of the file that a click works.
 - The page and the picker talk by messages to any origin, and each takes only the other's messages
   of the form that it knows. [P5.2]\
   Intent: the frame has no origin to name, and a message of the file's own scripts opens at most
@@ -400,7 +455,9 @@ Strategies:
 - A change of the file, or of a file that it loaded, shows in a new frame at the old frame's
   fragment and scroll. [P3.3]\
   Intent: a change of the file's styles or scripts shows too, and the user stays where the file
-  keeps its place, such as a deck's slide in its fragment.
+  keeps its place, such as a deck's slide in its fragment.\
+  Over: code for each slide framework, as no general way brings back a slide that a deck keeps in
+  its script alone.
 
 #### S4: a file's prose read in the user's language
 
@@ -451,10 +508,11 @@ Strategies:
   written.\
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
-- Only prose goes to Haiku, each block alone. [P1.2, S4]\
-  Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, and a comment
-  on a block names the lines that it comes from.
-- The browser keeps each translation. [P6.1]\
+- Only prose goes to Haiku, each block alone, from a Markdown file or any file that the page doesn't
+  color as code, and a few blocks at a time down the file. [P1.2, S4]\
+  Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
+  block names the lines that it comes from, and the top of the file reads first.
+- The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
   no route of the server.
 
@@ -574,21 +632,102 @@ plugins/spot/                what Claude Code installs for the user
 ├── domain/main-loop.md      the main loop
 ├── hooks/                   the mod
 ├── scripts/                 the scripts
-├── packages/                what the server, the mod, and the scripts carry of their libraries
-├── server/                  the server and the picker
+├── packages/                what the server, the mod, and the scripts carry of valibot
+├── server/                  the server
+│   ├── events.ts            the list of the server's events
+│   └── picker.ts            the picker
 └── dist/                    the page, as built from dev/spot/src/
 dev/spot/                    what only spot's developers use
+├── packages/                the build of plugins/spot/packages/
 ├── src/                     the page's source
+│   ├── layouts/
+│   ├── routes/
+│   ├── features/
+│   │   ├── sheet/           what more than one view or kind shows
+│   │   ├── file/            a file, as every kind shows it
+│   │   ├── diff/            a diff of the pull request, as every kind shows it
+│   │   ├── kinds/           what the page does for one kind of file alone
+│   │   │   ├── registry.ts  the kinds, in the order that the page asks them
+│   │   │   ├── markdown/
+│   │   │   ├── html/
+│   │   │   ├── code/
+│   │   │   └── text/
+│   │   ├── feedback/        the threads and the comment form
+│   │   ├── tree/
+│   │   ├── session/
+│   │   └── about/
+│   ├── elements/
+│   ├── state/               each piece of the page's state in its holder, but the language
+│   │   └── session.ts       the table from each event to its holder
+│   ├── api/                 the page's requests to the server
+│   └── i18n/                the page's words but each kind's own, and the language
 ├── tests/                   the unit and E2E tests
 └── images/                  this document's figures
 ```
 
 Strategies:
 
-- The page's parts that draw form layers, each importing only from the layers below it, and what
-  the page holds and asks of the server imports none of them. [P8.2, P8.4]\
-  Intent: a change to a part reaches only the layers that rest on its own, and what the page holds
-  stays in one place, apart from each part that draws it.
+- The page's folders of what it draws import only from those below them, in the order `layouts/`,
+  `routes/`, `features/`, `elements/`, and `state/` and `api/` import none of them. [P8.2, P8.4]\
+  Intent: a change to a part reaches only the folders that come before its own in that order, and
+  what the page holds and asks of the server stays in one place, apart from each part that draws it.
+- `features/file/` and `features/diff/` import neither the other, and what both show lies in
+  `features/sheet/`, or, where only one kind shows it, in that kind's folder, in which a file's
+  part and a diff's part import neither the other either. [P8.4]\
+  Intent: a developer changes how a file shows, or how its diff shows, without reading the other.\
+  Over: `features/diff/` importing `features/file/`, as a change of a file's view then reached the
+  diff unseen.\
+  Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and
+  `elements/` imports no feature.
+- Each kind of file has a folder of its own in `features/kinds/`, which holds all that the page
+  does for that kind alone, for its file and its diff alike, and imports no other kind's folder.
+  `features/kinds/registry.ts` lists the kinds, and `features/file/` and `features/diff/` reach a
+  kind only through that list. [P8.6]\
+  Intent: a pull request that adds or changes what the page does for one kind holds that kind's
+  folder and its line in the list, and no other kind's code.\
+  Over: each view branching on the kind, as a pull request for one kind then changed the list of
+  kinds and the branches of both views, where two such pull requests clash (issue #258).\
+  Over: a folder for the kind in both `features/file/` and `features/diff/`, as a change to one
+  kind then spans two folders and two lists.
+- The page asks the kinds in the list's order, and the first that takes the file's name holds the
+  file, each kind before any that takes a wider set of files. [P8.6]\
+  Intent: a kind takes a file by more than its extension, such as code by a language whose grammar
+  the page carries, which a Markdown file has too.\
+  Over: the kinds' folders found by the build with no list, as which kind holds a file that two
+  kinds take would then lie in no one place.
+- A kind gives only the parts that it does otherwise than every file, such as a rendered view,
+  Translate, or Point. For each part that it leaves out, the views do what they do for every file:
+  they show the file's lines as written, colored where the page knows the language, and its diff
+  as a unified diff. The views hand each kind, as values and functions, what every kind shares:
+  the file's lines, the user's selection, and the opening of the comment form on lines, among
+  others. [P8.6, P8.4]\
+  Intent: a kind's folder holds only what sets the kind apart, and a change to what every file
+  does reaches each kind through what the views hand it.\
+  Over: a base that each kind extends, as the page's parts are functions, and `Sheet` and the
+  Markdown renderer already take what differs as functions and props, so a base would bring a
+  second way of sharing into the page.
+- `features/kinds/` imports `features/sheet/` and the folders below `features/`, and neither
+  `features/file/` nor `features/diff/`. What a kind uses that a view or another kind uses too,
+  such as the prose that both a Markdown file and a text file's Translate show, lies in
+  `features/sheet/`, or the views hand it to the kind. A pull request that first gives a second
+  kind a part of one kind's folder moves that part there. [P8.6, P8.4]\
+  Intent: the views reach the kinds by the list, no import runs back from a kind to a view, and a
+  change to one kind's folder reaches no other kind.\
+  Over: the second kind importing the first kind's folder, as a change to the first then reached
+  the second unseen, and pull requests for the two kinds both changed one folder.\
+  Over: a copy of the part in each kind's folder, as the two copies drift apart.\
+  Over: a folder in `features/kinds/` for what kinds share, as what more than one part shows then
+  lay in two places, and a developer would choose between them.
+- The words that only one kind shows, such as Point's label or the notice that a pick lies outside
+  the source, lie in that kind's folder, in each language that the page shows, each language's
+  words checked against the English as `i18n/` checks the rest. `i18n/` holds the page's other
+  words, picks the language, and gives each kind the way to show its words in it. [P8.6, P8.2]\
+  Intent: a pull request for one kind's words holds only that kind's folder, and the language
+  still lies in one place.\
+  Over: every word of the page in `i18n/`, as a pull request for one kind's words then changed the
+  dictionaries that every other kind's pull request changes too, where they clash (issue #258).\
+  Over: the list gathering each kind's words into the dictionaries of `i18n/`, as `i18n/`, which
+  the folders of what the page draws import, would then import `features/`.
 
 ## Test strategy
 
