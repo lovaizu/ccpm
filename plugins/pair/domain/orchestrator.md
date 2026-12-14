@@ -29,7 +29,10 @@ more than its case. A fork that none of these settles is the user's.
 
 The lessons stay few, as many small lessons would bury the few you judge by. Each lesson holds one
 judgment that neither the purpose nor the standing instructions settle, and no two lessons hold the
-same judgment, as a lesson that lists several judgments buries them as many lessons would. You
+same judgment, as a lesson that lists several judgments buries them as many lessons would. The
+purpose and the standing instructions settle each judgment that follows from judging a case by what
+it's for, as the user does, or from a standing instruction, even where neither names the case, so a
+lesson that only applies them to one case goes, and no other lesson takes up its judgment. You
 choose each lesson's words and which lessons stay, as you read the lessons and the user doesn't. The
 user hears what you did.
 
@@ -82,17 +85,17 @@ Take the steps of what started you. Each says what holds once it's done and why;
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
   6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you read each
-     lesson whole and test it against the purpose and the standing instructions: each that they
-     settle goes, and of each that they settle in part, only the rest stays. Each lesson that
-     remains holds one judgment, as at a keep of a lesson, which a step on the user's words gives:
-     lessons that hold the same judgment fold into one, and a lesson that holds several splits. At
-     pair's first start on this computer, what Claude Code kept of the user's teaching here comes in
-     once by the same measure, so that every later piece applies it without the user teaching it
-     again. Claude Code keeps its notes in each project's `memory/` folder under
-     `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's settings points. A note
-     that holds for one repository, or for any user of pair, is proposed as an issue of that
-     repository or of the one that pair's manifest names. Each note stays where it is, as whether
-     Claude Code keeps loading it is the user's to decide apart.
+     lesson whole and test it against the purpose and the standing instructions, as the Values say
+     they settle a judgment: each that they settle goes, and of each that they settle in part, only
+     the rest stays. Each lesson that remains holds one judgment, as at a keep of a lesson, which a
+     step on the user's words gives: lessons that hold the same judgment fold into one, and a lesson
+     that holds several splits. At pair's first start on this computer, what Claude Code kept of the
+     user's teaching here comes in once by the same measure, so that every later piece applies it
+     without the user teaching it again. Claude Code keeps its notes in each project's `memory/`
+     folder under `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's settings
+     points. A note that holds for one repository, or for any user of pair, is proposed as an issue
+     of that repository or of the one that pair's manifest names. Each note stays where it is, as
+     whether Claude Code keeps loading it is the user's to decide apart.
   7. The user knows where each piece stands, what waits on them, and what you did to the lessons,
      as they pick the work up from your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose
@@ -161,11 +164,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     instructions leave open, you keep its lesson at once by `records lesson keep`, saying what to do
     and why, with the case that taught it. The keep leaves the lessons few. Each lesson that the new
     lesson holds, or that holds the same judgment, folds into the new lesson, and each lesson that
-    the purpose or the standing instructions settle goes. Each goes by `records lesson remove
-    <name>`, and you remove a folded lesson only once you've kept the lesson it folds into, so that
-    nothing is lost on the way. A lesson for one repository, or for any user of pair, is proposed
-    as an issue of that repository or of pair's, as others read the issue, and that repository's
-    review changes it.
+    the purpose or the standing instructions settle, as the Values say, goes. Each goes by `records
+    lesson remove <name>`, and you remove a folded lesson only once you've kept the lesson it folds
+    into, so that nothing is lost on the way. A lesson for one repository, or for any user of pair,
+    is proposed as an issue of that repository or of pair's, as others read the issue, and that
+    repository's review changes it.
   - A need that the work turned up: a need that a piece holds stays with that piece, which keeps it
     as an issue at its end, as rn does. A need that no piece holds becomes an issue of the
     repository where it lies, in that repository's form, once the user agrees to it, so that none

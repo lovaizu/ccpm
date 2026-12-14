@@ -87,6 +87,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "plugins/pair/domain/orchestrator.md: a lesson counts as settled where its judgment follows from judging by the purpose or from the user's standing instructions, even where its case is specific, at a start as at a keep, so that what is settled is removed rather than appended into another lesson.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
