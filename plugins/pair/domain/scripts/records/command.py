@@ -15,6 +15,7 @@ USAGE = (
     "usage: records repository sync\n"
     "       records repository name [<owner>/<name>]\n"
     "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
+    "       records lesson remove <name>\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
     "       records piece list\n"
@@ -110,6 +111,15 @@ def _keep(args: list[str], given: TextIO, outside: Outside) -> Answer:
         lesson.write(folder, path, text)
 
     return _kept(_private_of(outside), path, f"Keep the lesson {args[0]}", write)
+
+
+def _remove(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    path = lesson.path_of(args[0])
+
+    def write(folder: str) -> None:
+        lesson.remove(folder, path)
+
+    return _kept(_private_of(outside), path, f"Remove the lesson {args[0]}", write)
 
 
 def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
@@ -273,6 +283,7 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("repository", "name", 2): _kept_name,
     ("repository", "name", 3): _name,
     ("lesson", "keep", 3): _keep,
+    ("lesson", "remove", 3): _remove,
     ("piece", "take", 4): _take,
     ("piece", "run", 4): _run,
     ("piece", "wait", 5): _wait,

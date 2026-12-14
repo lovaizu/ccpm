@@ -16,6 +16,7 @@ from records.command import USAGE
         pytest.param([], id="no subcommand"),
         pytest.param(["repository", "clone"], id="a subcommand that records hasn't"),
         pytest.param(["lesson", "keep"], id="a lesson without its name"),
+        pytest.param(["lesson", "remove"], id="a removal without the lesson's name"),
         pytest.param(["piece", "take", "lovaizu/shop"], id="a piece without its branch"),
         pytest.param(
             ["piece", "wait", "lovaizu/shop", "12-invoice-csv", "done"],

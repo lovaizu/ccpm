@@ -1,8 +1,10 @@
-"""The unit cases of records' `lesson keep`, by which each lesson the user agreed to reaches every
-computer of theirs in their words, with no secret in it."""
+"""The unit cases of records' `lesson keep` and `lesson remove`, by which each lesson that pair
+keeps reaches every computer of the user's word for word, with no secret in it, and each lesson
+that pair removes leaves them all."""
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import pytest
@@ -11,6 +13,7 @@ from private_bench import (
     LESSON_LINE,
     YEN,
     YEN_LINE,
+    clone_of,
     computer,
     on_github,
     records,
@@ -146,3 +149,105 @@ def test_keep_refuses_a_name_that_isn_t_a_lesson_s_file_name(github: str, tmp_pa
             " design-before-building.\n"
         ),
     )
+
+
+def test_remove_takes_the_lesson_off_github_and_out_of_the_index(github: str, tmp_path: Any):
+    """Given a computer that kept the lessons design-before-building and yen-without-decimals
+    When records removes design-before-building
+    Then it exits 0 printing that knowledge/design-before-building.md was sent, and GitHub holds
+    no such lesson and an index that lists yen-without-decimals alone"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    removed = records(desktop, "lesson", "remove", "design-before-building")
+    assert removed == (0, "sent: knowledge/design-before-building.md\n", "")
+    assert on_github(github, "knowledge/design-before-building.md") is None
+    assert on_github(github, "knowledge/README.md") == YEN_LINE
+
+
+def test_remove_leaves_another_computer_whose_next_write_doesn_t_bring_the_lesson_back(
+    github: str, tmp_path: Any
+):
+    """Given a laptop whose clone holds the lesson design-before-building, and a desktop that
+    removed it since
+    When the laptop keeps the lesson yen-without-decimals
+    Then the laptop's clone and GitHub hold no design-before-building, and GitHub's index lists
+    yen-without-decimals alone"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(laptop, "repository", "sync")
+    records(desktop, "lesson", "remove", "design-before-building")
+    records(laptop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    on_laptop = os.path.join(clone_of(laptop), "knowledge", "design-before-building.md")
+    assert os.path.exists(on_laptop) is False
+    assert on_github(github, "knowledge/design-before-building.md") is None
+    assert on_github(github, "knowledge/README.md") == YEN_LINE
+
+
+def test_remove_out_of_github_s_reach_commits_the_removal_and_the_next_write_sends_it(
+    github: str, tmp_path: Any
+):
+    """Given a computer that kept the lesson design-before-building, and GitHub out of its reach
+    When records removes it, and then keeps yen-without-decimals once GitHub is in reach
+    Then the removal exits 0 saying it is kept but not sent, and after the keep GitHub holds no
+    design-before-building and an index that lists yen-without-decimals alone"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    with unreachable(github):
+        code, printed, said = records(desktop, "lesson", "remove", "design-before-building")
+    assert (code, said) == (0, "")
+    assert printed.startswith(
+        "kept, not sent: knowledge/design-before-building.md, as GitHub can't be reached: "
+    )
+    assert printed.endswith(". The next write sends it.\n")
+    records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    assert on_github(github, "knowledge/design-before-building.md") is None
+    assert on_github(github, "knowledge/README.md") == YEN_LINE
+
+
+def test_remove_refuses_a_lesson_that_isn_t_kept(github: str, tmp_path: Any):
+    """Given a computer that kept the lesson yen-without-decimals alone
+    When records removes design-before-building
+    Then it exits 1 saying that no such lesson is kept and where the kept ones are listed, and
+    GitHub still holds yen-without-decimals and its index"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    assert records(desktop, "lesson", "remove", "design-before-building") == (
+        1,
+        "",
+        (
+            "records: no lesson 'design-before-building' is kept: give the name of one that"
+            " knowledge/README.md lists, without .md.\n"
+        ),
+    )
+    assert on_github(github, "knowledge/yen-without-decimals.md") == YEN
+    assert on_github(github, "knowledge/README.md") == YEN_LINE
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param("README", id="the index's own name"),
+        pytest.param("../work/x", id="a path out of knowledge/"),
+    ],
+)
+def test_remove_refuses_a_name_that_isn_t_a_lesson_s_file_name(
+    github: str, tmp_path: Any, name: str
+):
+    """Given a computer that kept the lesson yen-without-decimals, and a name that isn't a
+    lesson's file name: the index's own, or a path
+    When records removes a lesson by it
+    Then it exits 1 saying what a lesson's name takes, and GitHub still holds the index"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    assert records(desktop, "lesson", "remove", name) == (
+        1,
+        "",
+        (
+            f"records: {name!r} isn't a lesson's name: give its file name without .md, of letters,"
+            " digits, '.', '_', and '-', other than README and index, such as"
+            " design-before-building.\n"
+        ),
+    )
+    assert on_github(github, "knowledge/README.md") == YEN_LINE

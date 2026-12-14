@@ -1,0 +1,10 @@
+{
+  "result": "point",
+  "point": "`records lesson remove <name>` is made, tested, and passes the checks; one case is left open. Suppose a computer that is offline rewrites a lesson, such as when it folds lessons at its own /pair:up, while another computer removes that lesson. The next take-in on the first computer then stops at a git conflict (modify/delete). Its clone stays in the middle of a rebase, so every later records write there fails until someone fixes the clone by hand with git. I saw this in a probe of two computers. Before, no write of records deleted a lesson, so this case is new. When one computer rewrote a lesson that another removed, which should win: the rewrite, or the removal? Either way, the clone must never stay stuck. I recommend letting this computer's rewrite win, as the rule that clone.take_in already follows says each computer's own change wins as the user's later word (plugins/pair/domain/scripts/records/clone.py:60 \"This computer's commits on GitHub's, each winning where both changed a file, as the later word of the user's.\"). That case would get its own unit test and code in records.",
+  "files": [
+    "plugins/pair/domain/scripts/records/command.py",
+    "plugins/pair/domain/scripts/records/lesson.py",
+    "dev/pair/tests/unit/test_pair_records_lesson.py",
+    "dev/pair/tests/unit/test_pair_records_command.py"
+  ]
+}

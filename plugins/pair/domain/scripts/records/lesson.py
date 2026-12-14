@@ -52,6 +52,18 @@ def write(clone: str, path: str, text: str) -> None:
     remake_index(clone)
 
 
+def remove(clone: str, path: str) -> None:
+    file = os.path.join(clone, path)
+    if not os.path.isfile(file):
+        name = os.path.splitext(os.path.basename(path))[0]
+        raise Refused(
+            f"no lesson {name!r} is kept: give the name of one that {FOLDER}/{_INDEX}.md lists,"
+            " without .md."
+        )
+    os.remove(file)
+    remake_index(clone)
+
+
 def remake_index(clone: str) -> None:
     folder = os.path.join(clone, FOLDER)
     os.makedirs(folder, exist_ok=True)
