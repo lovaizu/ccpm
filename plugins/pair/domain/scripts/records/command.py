@@ -226,7 +226,7 @@ def _take_in(folder: str) -> str | None:
     once never clash, and the README written after it, so that it never covers one on GitHub."""
     unreached = clone.take_in(folder)
     lesson.remake_index(folder)
-    about.write_unless_the_users(folder)
+    about.write_where_missing(folder)
     clone.commit(folder, "Make the index of the lessons anew")
     return unreached
 

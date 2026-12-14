@@ -20,30 +20,6 @@
   },
   "tasks": [
     {
-      "id": "022",
-      "task": "plugins/pair/domain/orchestrator.md: the two line-break-only changes (the /pair:dn paragraph and the scripts rule's Exit 2 sentence) go back to main's text; the Values' paragraph on lessons is three or four sentences saying the three points of the user's decision, without the sentence that losing a practice costs more than one lesson too many.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
-      "id": "023",
-      "task": "plugins/pair/README.md: each rewrite unrelated to lessons goes back to main's text, and the FAQ on lessons points to pair's policy briefly without saying it again.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
-      "id": "024",
-      "task": "plugins/pair/domain/scripts/records/about.py and command.py: the rewrite of an earlier pair's README at each sync goes, with its test in dev/pair/tests/unit/test_pair_records_repository.py, so that a README is written only where none exists.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
