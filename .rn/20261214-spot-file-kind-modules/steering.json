@@ -24,8 +24,9 @@
       "task": "Build the designed kind modules, registry, and delegation, move each kind's branches out of FileView.tsx, DiffView.tsx, and kinds.ts into its module, and implement the designed tests, with every existing test and E2E passing unchanged in what it checks.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "004",
