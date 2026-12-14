@@ -105,8 +105,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - Session\
   One conversation of Claude Code that runs rn on a piece, with pair as its user.
 - Notice\
-  That a session waits on its user, or that its context runs large, so that pair hears of it
-  without looking.
+  That a session waits on its user, that its context runs large, or what stopped its piece, so that
+  pair hears of it without looking.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -167,8 +167,9 @@ Strategies:
   Holds the notices that pair's conversation waits on, and how each session and each worktree, a
   mend's among them, runs on this computer with herdr or with Claude Code alone.
 - notice (hook)\
-  Makes known, on every run, each turn's start and end in a piece's session and each clear of its
-  context. Each end comes with whether it waits and with the context that the session uses.
+  Hands the sessions script, on every run, each turn's start and end in a piece's session and each
+  clear of its context. Each end comes with whether it waits and with the context that the
+  session uses.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -209,13 +210,24 @@ Strategies:
   Over: a message from pair's conversation, as Claude Code gives a session such a message as one
   from another session, from which rn takes no decision.
 - Each turn's start and end in a piece's session made known by the notice hook, and pair's
-  conversation woken by the first notice while its talk goes on. This departs from the steering,
-  which had each session tell pair by SendMessage. [P4.2, P4.3]\
+  conversation woken by the first notice kept for it while its talk goes on. This departs from the
+  steering, which had each session tell pair by SendMessage. [P4.2, P4.3]\
   Intent: pair hears of each piece the moment it needs the user, every time, and spends no turn
   looking.\
   Over: an instruction to each session to tell pair, as a long session can lose it to compaction;
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
+- A notice of a piece's session kept by the sessions script for pair's conversation only where the
+  orchestrator acts on it: a turn's end that waits, and a notice of what stopped the piece. While
+  the session restarts, each notice of it kept for the restart, which hands on to the conversation
+  each of what stopped the piece. [P4.5, P4.2, P2.6]\
+  Intent: pair's conversation wakes only for what the orchestrator acts on, as each notice kept for
+  it ends the conversation's wait, which wakes it and leaves a line in it. A restart still learns
+  when the stop's turn ends and when the clear does.\
+  Over: every turn's start and end kept, as with two pieces under way it woke the conversation
+  dozens of times in a few hours, mostly for notices that needed nothing; each kept and passed over
+  in silence by the orchestrator, as Claude Code shows its own line for each ended wait, which pair
+  can't remove.
 - A session's context taken at each turn's end from Claude Code's transcript of the session, as
   its last reply records it, and carried to pair with the notice of that end. [P2.6, P4.2]\
   Intent: pair knows each session's context at the moment it could restart it, with herdr or
