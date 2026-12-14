@@ -96,6 +96,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "plugins/pair/domain/orchestrator.md: a lesson stays only where pair can name what it would do in the lesson's case that judging by the purpose and the standing instructions alone wouldn't, and the report says that for each lesson kept; each other lesson goes, with nothing of it appended to another lesson.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
