@@ -24,8 +24,8 @@
       "task": "plugins/pair/README.md and CHANGELOG.md: pair keeps the vital few lessons by its own judgment and tells the user what it did; the example's \"Keep this lesson? ... yes\" and the FAQ on a lesson's words change to that, and CHANGELOG's Unreleased says so.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
+      "next": "orchestrator",
+      "evaluated": 2,
       "entry": "02-content"
     },
     {
