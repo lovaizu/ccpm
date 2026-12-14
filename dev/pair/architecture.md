@@ -334,8 +334,8 @@ Strategies:
   Intent: a failure that the work waits for, such as one that another pull request's merge clears,
   costs no mend.
 - The CI agent makes each mend in a worktree of its own, with a branch cut from the failing branch
-  and a pull request into it. This departs from rn's pull request into main. It holds to P5.2, as the user gave
-  each mend to pair, and the piece's session makes none. [P6.4, P6.5, P5.2]\
+  and a pull request into it. This departs from rn's pull request into main. It holds to P5.2, as
+  the user gave each mend to pair, and the piece's session makes none. [P6.4, P6.5, P5.2]\
   Intent: the mend reaches the work only by a merge that pair checked, and main's ruleset, which
   asks for an approving review, doesn't apply to it.\
   Over: the session that drives the failing pull request, as the user had the mend made apart; a
