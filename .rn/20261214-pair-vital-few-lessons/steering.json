@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "025",
-      "task": "plugins/pair/domain/scripts/records/clone.py goes back to main's text, with the tests of a removal meeting another computer's rewrite of the same lesson.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
