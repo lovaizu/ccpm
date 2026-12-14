@@ -141,6 +141,24 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "dev/pair/architecture.md: a Lesson is what the user taught in one case, which neither the purpose nor their standing instructions settle, no longer one judgment.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "plugins/pair/domain/orchestrator.md: a lesson holds what its one case taught, and pair never splits, merges, or moves lessons; a lesson goes whole only where another lesson already holds all of it or a line of the purpose or the standing instructions decides all its case, a part goes only on such a line, and the report names for each that goes the quoted line or the lesson that holds it.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

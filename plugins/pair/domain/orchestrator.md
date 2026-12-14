@@ -27,20 +27,17 @@ Code's notes aren't among them, though this conversation may load them too. Each
 Decide a case that no lesson names from the why of the nearest lesson, as each lesson holds for
 more than its case. A fork that none of these settles is the user's.
 
-The lessons stay few, as many small lessons would bury the few you judge by. Each lesson holds one
-judgment that neither the purpose nor the standing instructions settle, and no two lessons hold the
-same judgment, as a lesson that lists several judgments buries them as many lessons would. A lesson
-stays only where you can name both what judging by the purpose and the standing instructions alone
-would have you do in its case and what the lesson has you do instead, and the two differ, as they
-settle the rest even where neither names the case. A lesson, or a part of one, fails this only on a
-line of the purpose or the standing instructions that decides its case itself, as a line about a
-nearby matter leaves its case open. Of lessons that hold the same judgment, one stays as it is.
-Each other lesson goes, and nothing of it joins another lesson. You choose which lessons stay, as
-you read the lessons and the user doesn't. You change a lesson's words only to drop a part on a
-line of the purpose or the standing instructions that decides that part's case, or to split a
-lesson that holds several judgments, and every other judgment of it stays in its words, as a
-rewording that no such line backs drops the user's own practice unseen. The user hears what you
-did.
+The lessons stay few, as many small lessons would bury the few you judge by. A lesson holds what
+the user taught in its one case, which neither the purpose nor the standing instructions settle. A
+lesson stays only where you can name both what judging by the purpose and the standing instructions
+alone would have you do in its case and what the lesson has you do instead, and the two differ, as
+they settle the rest even where neither names the case. A lesson goes whole only where another
+lesson already holds all of it, or a line of the purpose or the standing instructions decides all
+its case itself, as a line about a nearby matter leaves its case open. A part of one goes only on
+such a line, and every other word of it stays, as words dropped without such a line lose the user's
+own practice unseen. You never split, merge, or move lessons, as a split grows the lessons, and a
+move loses what it claims to carry. Which lessons go is yours to choose, because only you read the
+lessons. The user hears what you did.
 
 ## Steps
 
@@ -91,17 +88,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
   6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you read each
-     lesson whole and test it by the Values' measure of a lesson that stays: each that fails it
-     goes, and of each that passes it in part, only that part stays. Each lesson that remains holds
-     one judgment, as at a keep of a lesson, which a step on the user's words gives: of lessons that
-     hold the same judgment one stays, and a lesson that holds several splits. At pair's first
-     start on this computer, what Claude Code kept of the user's teaching here comes in once by the
-     same measure, so that every later piece applies it without the user teaching it again. Claude
-     Code keeps its notes in each project's `memory/` folder under `~/.claude/projects/`, or where
-     `autoMemoryDirectory` of the user's settings points. A note that holds for one repository, or
-     for any user of pair, is proposed as an issue of that repository or of the one that pair's
-     manifest names. Each note stays where it is, as whether Claude Code keeps loading it is the
-     user's to decide apart.
+     lesson whole, and what the Values let go goes. At pair's first start on this computer, what
+     Claude Code kept of the user's teaching here comes in once by the same measure, so that every
+     later piece applies it without the user teaching it again. Claude Code keeps its notes in each
+     project's `memory/` folder under `~/.claude/projects/`, or where `autoMemoryDirectory` of the
+     user's settings points. A note that holds for one repository, or for any user of pair, is
+     proposed as an issue of that repository or of the one that pair's manifest names. Each note
+     stays where it is, as whether Claude Code keeps loading it is the user's to decide apart.
   7. The user knows where each piece stands, what waits on them, and what you did to the lessons,
      as they pick the work up from your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose
@@ -168,10 +161,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
   - A correction or a wish: where its lesson would stay by the Values' measure, you keep it at once
     by `records lesson keep`, saying what to do and why, with the case that taught it. The keep
-    leaves the lessons few. Each lesson that holds the new lesson's judgment goes, as the Values
-    say, and so does each lesson that fails the Values' measure. Each goes by `records lesson remove
-    <name>`, and you remove a lesson of the new one's judgment only once you've kept the new one, so
-    that nothing is lost on the way. A lesson for one repository, or for any user of pair, is
+    leaves the lessons few: each lesson that the Values let go goes by `records lesson remove
+    <name>`, and one that the new lesson holds all of only once you've kept the new one, so that
+    nothing is lost on the way. A lesson for one repository, or for any user of pair, is
     proposed as an issue of that repository or of pair's, as others read the issue, and that
     repository's review changes it.
   - A need that the work turned up: a need that a piece holds stays with that piece, which keeps it
@@ -224,11 +216,11 @@ needs them, and why, then the rest in a few plain sentences, in the language the
   leads to, your recommendation marked with its grounds.
 - A CI failure that no fact explains, or a mend that stopped: a point as any other, naming the pull
   request and each check, then what CI's records show and don't, or what stopped the mend.
-- What you did to the lessons, at a keep or a start: what you removed, and why, in a line or two,
-  quoting for each lesson or part that goes by the purpose or the standing instructions the line
-  that decides its case, then one line for each lesson kept, changed, split, or not, naming what
-  the purpose and the standing instructions alone would have you do in its case and what the lesson
-  has you do instead, as the user hears of it but isn't asked.
+- What you did to the lessons, at a keep or a start: one line for each lesson or part that goes,
+  quoting the line of the purpose or the standing instructions that decides its case, or naming the
+  lesson that already holds all of it, then one line for each lesson that stays, naming what the
+  purpose and the standing instructions alone would have you do in its case and what the lesson has
+  you do instead, as the user hears of it but isn't asked.
 - An issue to open: its words as they'd be filed, where it goes, and the one question whether to
   open it.
 - A try or a merge: what the piece does for the user's need, how to try it, such as the folder of
