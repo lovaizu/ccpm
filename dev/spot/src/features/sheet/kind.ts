@@ -29,7 +29,7 @@ export type Body = (
  * An accessor that gives undefined falls back, as a part left out does, so that a kind shows its
  * own part only in some states, such as a text file's paragraphs only while translated.
  */
-type Parts = {
+export type Parts = {
   /** The views offer the switch between Source and Rendered only for a kind that gives this. */
   renders?: true;
   translates?: Accessor<boolean>;

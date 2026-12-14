@@ -6,6 +6,7 @@ import {
   Loading,
   onSettled,
   Show,
+  untrack,
   type Accessor,
 } from "solid-js";
 import Failure from "../../elements/Failure";
@@ -24,6 +25,7 @@ import { keepWidthPx, widthPxOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
+import type { Body, Parts } from "./kind";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
@@ -156,6 +158,62 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
 
 // The file's header sticks at the top of the sheet, and the lane's header beside it is as tall, so
 // the threads on the whole file start below both.
+// What a view shows around a file's kind, each part that the kind leaves out falling back to what
+// the view shows for every file. The kind's parts are made anew for each file alone, as they keep
+// their own state while the file is open.
+export function kindSheet<P extends Parts>(
+  path: () => string,
+  partsOf: (
+    path: string,
+    shared: { rendered: Accessor<boolean>; translated: Accessor<boolean> },
+  ) => P,
+  ownHeader?: (parts: P) => JSX.Element,
+) {
+  const [translated, setTranslated] = createSignal(false);
+  const rendered = () => keptView().rendered !== false;
+  const parts = createMemo(() => {
+    const shown = path();
+    return untrack(() => partsOf(shown, { rendered, translated }));
+  });
+  const look = () => parts().look?.() ?? "written";
+  const header = () => (
+    <>
+      <TranslateToggle
+        when={parts().translates?.() === true}
+        pressed={translated()}
+        onPressed={setTranslated}
+      />
+      {ownHeader?.(parts())}
+      <ViewSwitch
+        when={parts().renders === true}
+        rendered={parts().renders === true && rendered()}
+      />
+    </>
+  );
+  return {
+    parts,
+    sheet: {
+      get rendered() {
+        return look() !== "written";
+      },
+      get fill() {
+        return look() === "filled";
+      },
+      get header() {
+        return header();
+      },
+    },
+  };
+}
+
+export function kindBody(parts: Accessor<Parts>, fallback: Body): Body {
+  return (selected, onPick) => (
+    <Show when={parts().body?.()} keyed fallback={fallback(selected, onPick)}>
+      {(body) => body(selected, onPick)}
+    </Show>
+  );
+}
+
 export function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
   if (element === 0) return line.offsetHeight + CARD_GAP_PX;
   return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;

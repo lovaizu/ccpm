@@ -1,27 +1,21 @@
-import { createMemo, createSignal, Show, untrack } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 import { t } from "../../i18n/language";
 import { useRefreshOnChange } from "../../state/files";
 import { diffOf, pullRequest } from "../../state/pullRequest";
-import { keptView } from "../../state/view";
 import { kindOf } from "../kinds/registry";
 import type { DiffParts } from "../sheet/kind";
-import Sheet, { topIn, TranslateToggle, ViewSwitch } from "../sheet/Sheet";
+import Sheet, { kindBody, kindSheet, topIn } from "../sheet/Sheet";
 import DiffLines from "./DiffLines";
 import { rowFrom1Of, rowsOf, type Row } from "./rows";
 
 export default function DiffView(props: { path: string; onClose: () => void }) {
-  const [translated, setTranslated] = createSignal(false);
   const base = createMemo(() => pullRequest().base);
   const diff = createMemo(() => diffOf(base(), props.path));
   useRefreshOnChange(diff, () => props.path);
-  const keptRendered = () => keptView().rendered !== false;
-  const parts = createMemo<DiffParts>(() => {
-    const path = props.path;
-    return untrack(
-      () => kindOf(path).diff?.({ path, diff, rendered: keptRendered, translated }) ?? {},
-    );
-  });
-  const look = () => parts().look?.() ?? "written";
+  const { parts, sheet } = kindSheet<DiffParts>(
+    () => props.path,
+    (path, shared) => kindOf(path).diff?.({ path, diff, ...shared }) ?? {},
+  );
   const places = () => parts().places?.();
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
@@ -40,42 +34,22 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
       onDiff
       onClose={() => props.onClose()}
       loading={t("diff.loading")}
-      rendered={look() !== "written"}
-      fill={look() === "filled"}
-      header={
-        <>
-          <TranslateToggle
-            when={parts().translates?.() === true}
-            pressed={translated()}
-            onPressed={setTranslated}
-          />
-          <ViewSwitch
-            when={parts().renders === true}
-            rendered={parts().renders === true && keptRendered()}
-          />
-        </>
-      }
-      body={(selected, onPick) => (
-        <Show
-          when={parts().body?.()}
-          keyed
-          fallback={
-            <DiffLines
-              path={props.path}
-              diff={diff()}
-              selected={selected()}
-              onPick={onPick}
-              onSelect={onPick}
-              onRows={(find) => {
-                rowAt = find;
-                setShown((count) => count + 1);
-              }}
-            />
-          }
-        >
-          {(body) => body(selected, onPick)}
-        </Show>
-      )}
+      rendered={sheet.rendered}
+      fill={sheet.fill}
+      header={sheet.header}
+      body={kindBody(parts, (selected, onPick) => (
+        <DiffLines
+          path={props.path}
+          diff={diff()}
+          selected={selected()}
+          onPick={onPick}
+          onSelect={onPick}
+          onRows={(find) => {
+            rowAt = find;
+            setShown((count) => count + 1);
+          }}
+        />
+      ))}
       elementOn={(range) => places()?.elementOn(range) ?? rowFrom1Of(rows(), range)}
       topPxOf={(sheet, element) => {
         const line = frameOf(sheet, element);
