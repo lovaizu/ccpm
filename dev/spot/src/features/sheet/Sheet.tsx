@@ -156,8 +156,6 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
   return { observe: (element) => observer.observe(element), resized };
 }
 
-// The file's header sticks at the top of the sheet, and the lane's header beside it is as tall, so
-// the threads on the whole file start below both.
 // What a view shows around a file's kind, each part that the kind leaves out falling back to what
 // the view shows for every file. The kind's parts are made anew for each file alone, as they keep
 // their own state while the file is open.
@@ -214,6 +212,8 @@ export function kindBody(parts: Accessor<Parts>, fallback: Body): Body {
   );
 }
 
+// The file's header sticks at the top of the sheet, and the lane's header beside it is as tall, so
+// the threads on the whole file start below both.
 export function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
   if (element === 0) return line.offsetHeight + CARD_GAP_PX;
   return line.getBoundingClientRect().top - sheet.getBoundingClientRect().top;

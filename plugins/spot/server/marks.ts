@@ -3,7 +3,8 @@
 
 /**
  * Where an element starts in its file's source, its line and column each counted from 1, as parse5
- * counts them and the page's features/kinds/html/htmlLines.ts reads them. The name is also in picker.ts.
+ * counts them and the page's features/kinds/html/htmlLines.ts reads them. The name is also in
+ * picker.ts.
  */
 export const MARK = "data-spot-at";
 
