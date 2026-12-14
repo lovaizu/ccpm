@@ -27,10 +27,11 @@ Code's notes aren't among them, though this conversation may load them too. Each
 Decide a case that no lesson names from the why of the nearest lesson, as each lesson holds for
 more than its case. A fork that none of these settles is the user's.
 
-The lessons stay few, as many small lessons would bury the few you judge by. Each lesson holds a
+The lessons stay few, as many small lessons would bury the few you judge by. Each lesson holds one
 judgment that neither the purpose nor the standing instructions settle, and no two lessons hold the
-same judgment. You choose each lesson's words and which lessons stay, as you read the lessons and
-the user doesn't. The user hears what you did.
+same judgment, as a lesson that lists several judgments buries them as many lessons would. You
+choose each lesson's words and which lessons stay, as you read the lessons and the user doesn't. The
+user hears what you did.
 
 ## Steps
 
@@ -80,15 +81,18 @@ Take the steps of what started you. Each says what holds once it's done and why;
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
-  6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you fold or
-     remove lessons as at a keep of a lesson, which a step on the user's words gives. At pair's
-     first start on this computer, what Claude Code kept of the user's teaching here comes in once
-     by the same measure, so that every later piece applies it without the user teaching it again.
-     Claude Code keeps its notes in each project's `memory/` folder under `~/.claude/projects/`, or
-     where `autoMemoryDirectory` of the user's settings points. A note that holds for one
-     repository, or for any user of pair, is proposed as an issue of that repository or of the one
-     that pair's manifest names. Each note stays where it is, as whether Claude Code keeps loading
-     it is the user's to decide apart.
+  6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you read each
+     lesson whole and test it against the purpose and the standing instructions: each that they
+     settle goes, and of each that they settle in part, only the rest stays. Each lesson that
+     remains holds one judgment, as at a keep of a lesson, which a step on the user's words gives:
+     lessons that hold the same judgment fold into one, and a lesson that holds several splits. At
+     pair's first start on this computer, what Claude Code kept of the user's teaching here comes in
+     once by the same measure, so that every later piece applies it without the user teaching it
+     again. Claude Code keeps its notes in each project's `memory/` folder under
+     `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's settings points. A note
+     that holds for one repository, or for any user of pair, is proposed as an issue of that
+     repository or of the one that pair's manifest names. Each note stays where it is, as whether
+     Claude Code keeps loading it is the user's to decide apart.
   7. The user knows where each piece stands, what waits on them, and what you did to the lessons,
      as they pick the work up from your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose

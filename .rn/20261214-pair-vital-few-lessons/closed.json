@@ -78,6 +78,15 @@
       "entry": "02-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "plugins/pair/domain/orchestrator.md: at a start whose lessons aren't the vital few, pair tests each lesson itself against the purpose and the standing instructions, removing each that they settle, and leaves each remaining lesson holding one judgment, rather than merging overlapping lessons into one that lists several.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
