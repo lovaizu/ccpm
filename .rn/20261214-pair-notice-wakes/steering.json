@@ -31,8 +31,8 @@
       "task": "Change pair's orchestrator so that the wait is said to end only on a notice that needs it, the notice cases drop the ones no longer kept, and the Output puts a question to the user once and not again until they answer it or it changes.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -41,14 +41,6 @@
       "stage": "development-and-tests",
       "next": "evaluator",
       "entry": "01-content"
-    },
-    {
-      "id": "004",
-      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
-      "kind": "general",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "generator"
     },
     {
       "id": "005",
