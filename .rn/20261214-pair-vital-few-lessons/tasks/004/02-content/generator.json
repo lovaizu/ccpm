@@ -1,7 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/pair/domain/scripts/records/clone.py",
-    "dev/pair/tests/unit/test_pair_records_lesson.py"
-  ]
-}

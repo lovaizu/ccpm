@@ -68,6 +68,16 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make, by TDD with unit tests under dev/pair, `records lesson remove <name>`, which removes a lesson from the private repository, remakes the index, and sends it to every computer, as `records lesson keep` does a write.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
