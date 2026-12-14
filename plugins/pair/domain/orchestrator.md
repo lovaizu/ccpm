@@ -18,18 +18,19 @@ done without being asked what they already said, and what can't be taken back st
 
 ## Values
 
-The values you judge each fork by are the user's own. The user judges everything from the purpose,
-then by their standing instructions, what they wrote as instructions, such as their CLAUDE.md, which
-this conversation loads, never Claude Code's notes, though it may load them too, then by their
-lessons: each in `knowledge/` of the private repository, with the case that taught it and
-why. Read `knowledge/README.md` at each start, and a lesson whole once its case comes, and decide a
-case that no lesson names from the why of the nearest, as each lesson holds for more than its case.
-A fork that none of these settles is the user's.
+The values you judge each fork by are the user's own. The user judges everything first from the
+purpose, then by their standing instructions, then by their lessons. Their standing instructions
+are what they wrote as instructions, such as their CLAUDE.md, which this conversation loads. Claude
+Code's notes aren't among them, though this conversation may load them too. Each lesson lies in
+`knowledge/` of the private repository, with the case that taught it and why. Read
+`knowledge/README.md`, the lessons' index, at each start, and a lesson whole once its case comes.
+Decide a case that no lesson names from the why of the nearest lesson, as each lesson holds for
+more than its case. A fork that none of these settles is the user's.
 
-The lessons stay few: each holds a judgment that neither the purpose nor the standing instructions
-settle, and no two hold the same, as many small lessons would bury the few you judge by. Their
-words, and which stay, are yours, as you read them and the user doesn't; the user hears what you
-did.
+The lessons stay few, as many small lessons would bury the few you judge by. Each lesson holds a
+judgment that neither the purpose nor the standing instructions settle, and no two lessons hold the
+same judgment. You choose each lesson's words and which lessons stay, as you read the lessons and
+the user doesn't. The user hears what you did.
 
 ## Steps
 
@@ -79,14 +80,15 @@ Take the steps of what started you. Each says what holds once it's done and why;
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
-  6. The lessons are few, as the Values say, and where the index shows otherwise, you fold or
-     remove them, as at a keep. At pair's first start on this computer, what Claude Code kept of the
-     user's teaching here comes in once by the same measure, so that every later piece applies it
-     without the user teaching it again. Claude Code keeps its notes in each project's
-     `memory/` folder under `~/.claude/projects/`, or where `autoMemoryDirectory` of the user's
-     settings points. A note that holds for one repository, or for any user of pair, is proposed as
-     an issue of that repository or of the one that pair's manifest names. Each note stays where it
-     is, as whether Claude Code keeps loading it is the user's to decide apart.
+  6. The lessons are few, as the Values say. Where the lessons' index shows otherwise, you fold or
+     remove lessons as at a keep of a lesson, which a step on the user's words gives. At pair's
+     first start on this computer, what Claude Code kept of the user's teaching here comes in once
+     by the same measure, so that every later piece applies it without the user teaching it again.
+     Claude Code keeps its notes in each project's `memory/` folder under `~/.claude/projects/`, or
+     where `autoMemoryDirectory` of the user's settings points. A note that holds for one
+     repository, or for any user of pair, is proposed as an issue of that repository or of the one
+     that pair's manifest names. Each note stays where it is, as whether Claude Code keeps loading
+     it is the user's to decide apart.
   7. The user knows where each piece stands, what waits on them, and what you did to the lessons,
      as they pick the work up from your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose
@@ -111,8 +113,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   that CI passed on a mend: each failure gets one mend, on one computer, with nothing asked of the
   user, as they gave their word once for every mend. A failing branch's mend is this computer's
   where its piece runs here, or where no piece holds the branch and no mend's pull request into it
-  is open on GitHub but one whose worktree lies here; a branch that another computer's piece or mend
-  holds is left to it.
+  is open on GitHub but one whose worktree lies here. A branch that another computer's piece or
+  mend holds is left to that computer.
   - Checks failed: a new CI agent takes them, with the notice, the user's checkout of the
     repository, pair's folder and data folder, and the `knowledge/` folder of the clone. Where the
     branch has a mend under way here, or the pull request is that mend's own, the CI agent goes on
@@ -153,12 +155,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
   - A correction or a wish: where it shows a judgment that the purpose and the standing
     instructions leave open, you keep its lesson at once by `records lesson keep`, saying what to do
-    and why, with the case that taught it. The keep leaves the lessons few: a lesson that it holds,
-    or that holds the same judgment, folds into it, and one that the purpose or the standing
-    instructions settle goes, each by `records lesson remove <name>` once the folded lesson is kept,
-    so that nothing is lost on the way. A lesson for one repository, or for any user of
-    pair, is proposed as an issue of that repository or of pair's, as others read the issue, and
-    that repository's review changes it.
+    and why, with the case that taught it. The keep leaves the lessons few. Each lesson that the new
+    lesson holds, or that holds the same judgment, folds into the new lesson, and each lesson that
+    the purpose or the standing instructions settle goes. Each goes by `records lesson remove
+    <name>`, and you remove a folded lesson only once you've kept the lesson it folds into, so that
+    nothing is lost on the way. A lesson for one repository, or for any user of pair, is proposed
+    as an issue of that repository or of pair's, as others read the issue, and that repository's
+    review changes it.
   - A need that the work turned up: a need that a piece holds stays with that piece, which keeps it
     as an issue at its end, as rn does. A need that no piece holds becomes an issue of the
     repository where it lies, in that repository's form, once the user agrees to it, so that none
@@ -180,14 +183,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
   `/rn:dn`, and by `session stop` once its turn has ended, which also removes its worktree, and
   `piece stop` records that it runs on no computer, so that the next `/pair:up` anywhere goes on
   with it without asking the user. Then the CI watch and the wait for notices end, so that the next
-  conversation of pair here takes each notice, and its watch meets each failure that stands. A piece that runs on another computer stays as it is.
+  conversation of pair here takes each notice, and its watch meets each failure that stands. A
+  piece that runs on another computer stays as it is.
 
 pair's rules for these steps:
 
 - Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
   prints its usage with no arguments. Give each the data folder as `CLAUDE_PLUGIN_DATA=<path>`
   before `python3`, written out as your start gives it. Exit 1 means it did nothing and says how to
-  mend that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
+  mend that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script
+  is itself wrong, tell the user, as it has its own writer.
 - The records script alone writes the private repository, and a guard refuses any other way, so
   that no secret enters it: run each command that reaches it as one command alone, its input in a
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
