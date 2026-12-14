@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Keep a session's notice only where the orchestrator acts on it: a turn end that waits, any notice with a trouble, and every notice that a restart holds; drop a turn start, a clear, and a turn end that doesn't wait otherwise; with the unit tests of notice keep and wait changed to match.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
       "task": "Refactor the sessions scripts and their tests whole.",
       "kind": "code",
