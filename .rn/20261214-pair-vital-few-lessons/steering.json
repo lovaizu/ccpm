@@ -25,30 +25,33 @@
       "kind": "readme",
       "stage": "development-and-tests",
       "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "entry": "02-content"
     },
     {
       "id": "002",
       "task": "dev/pair/architecture.md: P3 and the strategies on lessons say that pair keeps only the vital few lessons, by its own judgment, folds or removes the rest, and tells the user what it did, with the records command that removes a lesson; cut each lesson-related line that is the trivial many.",
       "kind": "architecture",
       "stage": "development-and-tests",
+      "evaluated": 1,
       "next": "generator",
-      "entry": "01-content"
+      "entry": "02-content"
     },
     {
       "id": "003",
       "task": "plugins/pair/domain/orchestrator.md: pair keeps a lesson only for a judgment that the purpose and the user's standing instructions don't settle, judges its words itself, folds or removes lessons at each keep and at a start whose lessons are the trivial many, and tells the user what it did; the notes brought in at the first start go the same way, while an issue for another repository still waits for the user's word; the Output on lessons changes to the report; cut each lesson-related line that is the trivial many.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator",
-      "entry": "01-content"
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1
     },
     {
       "id": "004",
       "task": "Make, by TDD with unit tests under dev/pair, `records lesson remove <name>`, which removes a lesson from the private repository, remakes the index, and sends it to every computer, as `records lesson keep` does a write.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "orchestrator",
       "entry": "01-content"
     },
     {
