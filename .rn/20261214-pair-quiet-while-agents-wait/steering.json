@@ -1,21 +1,113 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user's conversation with pair holds only what they act on or asked for, so that they follow their pieces of work without reading lines that need nothing.",
+    "opportunities": [
+      {
+        "opportunity": "pairで3つIssueあげた、そして再発した: the CI agents and evaluators that pair starts in the background wake its conversation each time they stop to wait on their own work, and the wait for the sessions to stop at /pair:dn wakes it too, each wake leaving a line though nothing needs the user.",
+        "solutions": [
+          {
+            "solution": "The CI agent and the evaluator run outside pair's conversation, as the pieces' sessions do, run to their end by a script that sorts their results and wakes the conversation only for a final result that pair acts on; a mend waiting for CI wakes nothing. The wait for the sessions to stop at /pair:dn lies in a script too, which wakes the conversation once, when all have stopped.",
+            "target": true,
+            "assumptions": [
+              "A role run outside the conversation by a script reaches its final result while it waits on its own long checks, and wakes the conversation for nothing before it.",
+              "While CI agents mend failures, the user's conversation shows nothing until a result needs them, and /pair:dn leaves one message once all sessions have stopped."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Design in pair's architecture document how the sessions script runs the CI agent and the evaluator outside pair's conversation to their final result, which results it keeps as notices that wake the conversation, how /pair:dn waits for the sessions to stop in a script that wakes the conversation once, and how the unit tests check each.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Make the sessions script run a CI agent or an evaluator outside pair's conversation to its final result, keep only a result that pair acts on as a notice, and wait for the sessions to stop at /pair:dn, waking the conversation once, with unit tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Change pair's orchestrator, the CI agent's and the evaluator's parts, and their agents' entries, so that each role is started through the sessions script, and the /pair:dn stop waits through it.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Change pair's README where it says how a CI failure is mended, as far as the user meets a change.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Refactor pair's architecture document whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor pair's orchestrator, CI agent's, and evaluator's parts whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the sessions script and its tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the repository is.",
     "pair keeps a wake that needs nothing out of the conversation only by not waking it: on Claude Code 2.1.346, tried on 2026-12-14 with `claude -p`, every turn that ends with no text, a tool call included, draws 'Your previous response had no visible output', and a background subagent that stops while its own background Bash runs wakes its starter with an interim result, which neither CLAUDE_CODE_DISABLE_QUIET_BACKGROUND_WAIT nor CLAUDE_CODE_DISABLE_SUBAGENT_HANDBACK stops, and no hook can filter.",
-    "The user chose the target: the CI agent and the evaluator run outside pair's conversation, as the pieces' sessions do, run to their end by a script that sorts their results and wakes the conversation only for a final result that pair acts on; a mend waiting for CI wakes nothing. The wait for the sessions to stop at /pair:dn lies in a script too, which wakes the conversation once, when all have stopped.",
-    "The user chose the stages: design, development and tests, the refactoring, and the inspection, as the change alters how pair's roles run and its design is agreed before it's built.",
     "The deliverables: dev/pair/architecture.md; plugins/pair/domain/orchestrator.md, ci-agent.md, evaluator.md; plugins/pair/agents/ci-agent.md, evaluator.md; plugins/pair/domain/scripts/sessions/; dev/pair/tests/unit/; plugins/pair/README.md; plugins/pair/CHANGELOG.md under Unreleased.",
-    "The user sees the architecture document once its design is made, on a spot page, and development starts only on their word."
+    "The user sees the architecture document once its design is made, on a spot page, and development starts only on their word.",
+    "Before the hand-over, the orchestrator runs this branch's pair in real Claude Code and sees that a CI agent waiting on its own checks wakes nothing and only its final result arrives; the user then checks it in ordinary use after the release by /pair:up: nothing is left in the conversation while CI is mended, and /pair:dn wakes it once.",
+    "No plugin.json version is raised: the user releases pair."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
