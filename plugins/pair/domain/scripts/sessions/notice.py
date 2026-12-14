@@ -1,7 +1,8 @@
 """How each notice lies on this computer until pair's conversation takes it, or the restart of the
 session that it tells of, each in a file of its own, so that notices that sessions keep at once
 never clash, each is taken once, in the order they came, whether pair's conversation runs or
-starts later, and a restart alone hears of its session's turns while it runs."""
+starts later, a restart alone hears of its session's turns while it runs, and pair's conversation
+hears only of the turns that it acts on, as each notice that it takes wakes it."""
 
 from __future__ import annotations
 
@@ -33,8 +34,10 @@ def keep(data: str, notice: dict[str, Any]) -> None:
 def keep_of_session(data: str, notice: dict[str, Any]) -> None:
     repository, branch = notice["repository"], notice["branch"]
     restart = _restart(data, repository, branch)
-    held = restarting(data, repository, branch)
-    _put(data, os.path.join(restart if held else data, FOLDER), notice)
+    if restarting(data, repository, branch):
+        _put(data, os.path.join(restart, FOLDER), notice)
+    elif _acted_on(notice):
+        _put(data, os.path.join(data, FOLDER), notice)
 
 
 def take(data: str) -> Taken:
@@ -60,6 +63,10 @@ def restarting(data: str, repository: str, branch: str) -> bool:
     except (FileNotFoundError, ProcessLookupError):
         return False
     return True
+
+
+def _acted_on(notice: dict[str, Any]) -> bool:
+    return "trouble" in notice or (notice["turn"] == "end" and notice["waits"])
 
 
 def _restart(data: str, repository: str, branch: str) -> str:

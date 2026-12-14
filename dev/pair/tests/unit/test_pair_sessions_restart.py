@@ -4,6 +4,7 @@ would give them, so that it goes on from where rn kept it."""
 
 from __future__ import annotations
 
+import json
 import os
 import signal
 import subprocess
@@ -22,6 +23,7 @@ from sessions_bench import (
     Running,
     Waiting,
     bench,
+    ended,
     environ,
     git,
     hooked,
@@ -166,8 +168,8 @@ def test_restart_gives_the_clear_only_after_a_turns_end_that_waits(shop: Bench, 
 
 def test_restart_keeps_the_notices_of_its_turns_and_the_clear_from_pair(shop: Bench, github: str):
     """Given pair's conversation that runs `notice wait`, and a restart that ended
-    When the turn of rn's start begins
-    Then the wait gives that turn's start alone, and nothing of rn's stop or the clear"""
+    When the turn of rn's start ends, waiting on its user
+    Then the wait gives that turn's end alone, and nothing of rn's stop or the clear"""
     worktree = _started(shop, github, herdr=True)
     restarting = _restarting(shop, herdr=True)
     _given(shop, STOP)
@@ -175,10 +177,8 @@ def test_restart_keeps_the_notices_of_its_turns_and_the_clear_from_pair(shop: Be
     _given(shop, STOP, CLEAR)
     keep(shop, github, "SessionStart", worktree)
     restarting.given()
-    keep(shop, github, "UserPromptSubmit", worktree)
-    assert Waiting(environ(shop, True)).given()[1] == (
-        f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "turn": "start"}}\n'
-    )
+    keep(shop, github, "Stop", worktree)
+    assert Waiting(environ(shop, True)).given()[1] == json.dumps(ended(waits=True)) + "\n"
 
 
 def test_restart_whose_rn_stop_another_computer_refused_ends_and_gives_pair_the_trouble(

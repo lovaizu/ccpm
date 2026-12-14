@@ -113,6 +113,23 @@ def keep(bench: Bench, github: str, event: str, cwd: str, **more: Any) -> tuple[
     return sessions(hooked(bench), "notice", "keep", given=given, github=github)
 
 
+# What the recorded reply used: 2 tokens of input, 52024 written to the cache, and 4 of output.
+RECORDED_TOKENS = 52030
+
+
+def ended(waits: bool) -> dict[str, Any]:
+    """The notice of a turn's end whose last reply is the recorded one."""
+    return {
+        "repository": SHOP,
+        "branch": BRANCH,
+        "turn": "end",
+        "waits": waits,
+        "message": "ready",
+        "context_tokens": RECORDED_TOKENS,
+        "large": False,
+    }
+
+
 def transcript(bench: Bench, name: str, *replies: dict[str, int]) -> str:
     """Claude Code's transcript of a session, a turn as recorded for each of `replies`, whose
     reply's use of the context takes the counts given, or one turn as recorded where none is."""

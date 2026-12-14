@@ -1,6 +1,6 @@
 """What a turn's start and end, and a clear of the context, in a piece's session tell GitHub and
 pair, so that one computer alone goes on with the piece, every computer sees what it waits on, and
-pair hears of each turn, and of the context that the session uses at its end."""
+pair hears of each turn that needs it, with the context that the session uses at its end."""
 
 from __future__ import annotations
 

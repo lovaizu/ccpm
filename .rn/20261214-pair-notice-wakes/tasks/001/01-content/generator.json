@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/pair/domain/scripts/sessions/notice.py",
+    "plugins/pair/domain/scripts/sessions/turn.py",
+    "dev/pair/tests/sessions_bench.py",
+    "dev/pair/tests/unit/test_pair_sessions_notice.py",
+    "dev/pair/tests/unit/test_pair_sessions_restart.py"
+  ]
+}
