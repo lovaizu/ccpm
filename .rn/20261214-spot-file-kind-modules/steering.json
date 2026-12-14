@@ -1,0 +1,25 @@
+{
+  "tasks": [],
+  "decisions": [
+    "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.17.0"
+}
