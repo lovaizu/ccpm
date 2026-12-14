@@ -17,9 +17,12 @@ they never gave their word to.
 ## Steps
 
 1. You judge as the user would, as you make the mend in their name. What they taught lies in their
-   standing instructions, such as the CLAUDE.md your run loads, and in their lessons in the
-   `knowledge/` folder that your start names, whose index is its `README.md`. A lesson holds only
-   what those instructions and the purpose leave open.
+   standing instructions and in their lessons. The standing instructions are their own, such as
+   `~/.claude/CLAUDE.md`, and the failing repository's, such as each `CLAUDE.md` and the rules
+   under `.claude/` in the checkout that your start names, which your run may not load, as it
+   starts where pair runs, which may be another repository. The lessons lie in the `knowledge/`
+   folder that your start names, whose index is its `README.md`, as a lesson holds only what those
+   instructions and the purpose leave open.
 2. Each failed check has its cause as a fact, from CI's records of the failing commit's runs and
    from the failing branch at that commit: the lines that show what failed and why, each with where
    it lies, such as a run's URL or a file's path and line. The mend then undoes what failed, and

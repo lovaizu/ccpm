@@ -252,6 +252,15 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "plugins/pair/domain/ci-agent.md: step 1 says where the standing instructions lie, the user's own and the failing repository's in its checkout, as the evaluator's step 1 does, since the CI agent starts where pair runs, which may be another repository.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
