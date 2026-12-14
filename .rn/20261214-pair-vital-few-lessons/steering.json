@@ -1,20 +1,114 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The lessons that pair reads at each start stay the vital few, so that pair can use them, and the user isn't asked about lessons, which pair reads and they don't.",
+    "opportunities": [
+      {
+        "opportunity": "「些末な多数が積み上がって結局使えないよね？」: lessons grow one per case, most restating what the purpose or the user's CLAUDE.md already settles, and none can be folded or removed (#260).",
+        "solutions": [
+          {
+            "solution": "pair keeps a lesson only for a judgment that neither the purpose nor the user's standing instructions settle, judges its words itself, folds or removes the trivial many, and tells the user what it did.",
+            "target": true,
+            "assumptions": [
+              "At the next /pair:up after the update, pair folds the user's ten lessons into the vital few and tells the user what it did, asking them nothing about the lessons.",
+              "pair proposes no lesson for a correction that the purpose or the user's CLAUDE.md already settles.",
+              "records removes a lesson from the private repository and its index, on every computer."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "plugins/pair/README.md and CHANGELOG.md: pair keeps the vital few lessons by its own judgment and tells the user what it did; the example's \"Keep this lesson? ... yes\" and the FAQ on a lesson's words change to that, and CHANGELOG's Unreleased says so.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "dev/pair/architecture.md: P3 and the strategies on lessons say that pair keeps only the vital few lessons, by its own judgment, folds or removes the rest, and tells the user what it did, with the records command that removes a lesson; cut each lesson-related line that is the trivial many.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "plugins/pair/domain/orchestrator.md: pair keeps a lesson only for a judgment that the purpose and the user's standing instructions don't settle, judges its words itself, folds or removes lessons at each keep and at a start whose lessons are the trivial many, and tells the user what it did; the notes brought in at the first start go the same way, while an issue for another repository still waits for the user's word; the Output on lessons changes to the report; cut each lesson-related line that is the trivial many.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make, by TDD with unit tests under dev/pair, `records lesson remove <name>`, which removes a lesson from the private repository, remakes the index, and sends it to every computer, as `records lesson keep` does a write.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Refactor plugins/pair/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/pair/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor plugins/pair/domain/orchestrator.md whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/domain/scripts/records whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the user's instructions say.",
     "The user decided on 2026-12-14: lessons are read by pair, not by the user, so pair itself judges each lesson's words, and folds or removes lessons, keeping only the vital few, and tells the user only what it did; a lesson no longer waits for the user's agreement to its words (architecture P3.2 changes).",
     "The user decided on 2026-12-14: the base is to judge everything from the purpose; pair keeps a lesson only for a judgment that neither the purpose nor the user's standing instructions, such as their CLAUDE.md, already settle.",
     "The user decided on 2026-12-14: pair reviews the existing lessons and folds them into the vital few, and the lesson-related text of pair's prompts and documents is reviewed by the same measure and cut where it is the trivial many.",
-    "The user decided on 2026-12-14: the flow is development and tests, the refactoring, and the inspection, with no requirements or design stage, as the policy is already settled; the architecture document is changed within development, to write that policy down."
+    "The user decided on 2026-12-14: the flow is development and tests, the refactoring, and the inspection, with no requirements or design stage, as the policy is already settled; the architecture document is changed within development, to write that policy down.",
+    "The user agreed on 2026-12-14: an issue proposed for another repository, or for pair, still waits for the user's word, as others see it.",
+    "The command that removes a lesson is `records lesson remove <name>`; folding is keeping the folded lesson, then removing each it replaces.",
+    "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
