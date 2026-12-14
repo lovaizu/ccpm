@@ -49,14 +49,17 @@ export type FileParts = Parts & {
   elements?: Accessor<SheetElement[] | undefined>;
 };
 
-/** Sheet's own functions, for a diff that the threads lie beside otherwise than by its rows. */
-type DiffPlaces = {
+/** Sheet's own functions, on the places that the threads lie beside in a diff. */
+export type DiffPlaces = {
   elementOn: (range: LineRange | undefined) => number;
   frameOf: (sheet: HTMLElement, element: number) => HTMLElement | undefined;
   selectedOf: (lines: LineRange | undefined) => LineRange | undefined;
 };
 
-export type DiffParts = Parts & { places?: Accessor<DiffPlaces | undefined> };
+export type DiffParts = Parts & {
+  /** For a diff that the threads lie beside otherwise than by its rows. */
+  places?: Accessor<DiffPlaces | undefined>;
+};
 
 /**
  * A view calls `file` or `diff` once, as it opens a file of the kind, in its own scope, so that a

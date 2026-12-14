@@ -1,3 +1,5 @@
+// How the page shows a file as it stands, with the threads on its lines beside them, or beside its
+// elements where the file's kind lays it out by elements.
 import { createMemo } from "solid-js";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";

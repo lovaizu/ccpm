@@ -1,3 +1,5 @@
+// How a pane shows a file or its diff with the lane of its threads beside it, and which of the
+// pane's parts a file's kind gives in place of the pane's own.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -51,17 +53,14 @@ function TranslateToggle(props: {
   );
 }
 
-function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
+function ViewSwitch(props: { when: boolean; rendered: boolean }) {
   return (
     <Show when={props.when}>
       <Segments
         label={t("file.view")}
         options={views()}
         value={props.rendered ? "rendered" : "source"}
-        onChoose={(view) => {
-          props.onChoose?.();
-          keepView({ rendered: view === "rendered" });
-        }}
+        onChoose={(view) => keepView({ rendered: view === "rendered" })}
       />
     </Show>
   );
@@ -182,10 +181,7 @@ export function useKindSheet<P extends Parts>(
         onPressed={setTranslated}
       />
       {ownHeader?.(parts())}
-      <ViewSwitch
-        when={parts().renders === true}
-        rendered={parts().renders === true && rendered()}
-      />
+      <ViewSwitch when={parts().renders === true} rendered={rendered()} />
     </>
   );
   return {
@@ -254,10 +250,7 @@ export default function Sheet(props: {
   rendered?: boolean;
   fill?: boolean;
   header?: JSX.Element;
-  body: (
-    selected: Accessor<LineRange | undefined>,
-    onPick: (range: LineRange) => void,
-  ) => JSX.Element;
+  body: Body;
   elementOn: (range: LineRange | undefined) => number;
   topPxOf: (sheet: HTMLElement, element: number) => number;
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;

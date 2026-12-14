@@ -1,9 +1,8 @@
 // What the page does for a Markdown file otherwise than for every file: it renders the file and its
 // diff as GitHub does, and translates the rendered prose.
 import { createMemo, Show } from "solid-js";
-import type { LineRange } from "../../../state/feedback";
 import { elementsOf } from "../../sheet/element";
-import type { Body, Kind } from "../../sheet/kind";
+import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import {
@@ -68,13 +67,15 @@ export const markdown: Kind = {
         )}
       </Show>
     );
-    const laid = () => shown()?.elements ?? [];
-    const onLaid = {
-      elementOn: (range: LineRange | undefined) => elementFrom1OnDiff(laid(), range),
-      frameOf: (sheet: HTMLElement, element: number) => shownIn(sheet, laid()[element - 1]),
-      selectedOf: (lines: LineRange | undefined) => markedOnDiff(laid(), lines),
-    };
-    const places = () => (shown() === undefined ? undefined : onLaid);
+    const onShown = (laid: DiffElement[]): DiffPlaces => ({
+      elementOn: (range) => elementFrom1OnDiff(laid, range),
+      frameOf: (sheet, element) => shownIn(sheet, laid[element - 1]),
+      selectedOf: (lines) => markedOnDiff(laid, lines),
+    });
+    const places = createMemo(() => {
+      const laid = shown()?.elements;
+      return laid === undefined ? undefined : onShown(laid);
+    });
     return {
       renders: true,
       translates: () => shown() !== undefined,

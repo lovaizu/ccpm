@@ -2,13 +2,13 @@ import "../../../browser";
 import { expect, test } from "bun:test";
 import { markdown } from "../../../../../../src/features/kinds/markdown/kind";
 
-test.each<[string, string, boolean]>([
-  ["docs/guide.md", "takes", true],
-  ["docs/GUIDE.MARKDOWN", "takes", true],
-  ["docs/deck.html", "leaves", false],
-])(
-  "Given a file named %s, when the page asks the Markdown kind, then it %s the file",
-  (path, _says, takes) => {
-    expect(markdown.takes(path)).toBe(takes);
+test.each(["docs/guide.md", "docs/GUIDE.MARKDOWN"])(
+  "Given a file named %s, of an extension that GitHub renders as Markdown, in upper or lower case, when the page asks the Markdown kind, then it takes the file",
+  (path) => {
+    expect(markdown.takes(path)).toBe(true);
   },
 );
+
+test("Given a file of another extension, when the page asks the Markdown kind, then it leaves the file", () => {
+  expect(markdown.takes("docs/deck.html")).toBe(false);
+});

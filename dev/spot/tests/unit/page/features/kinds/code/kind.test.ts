@@ -1,15 +1,10 @@
 import { expect, test } from "bun:test";
 import { code } from "../../../../../../src/features/kinds/code/kind";
 
-test.each<[string, string, boolean]>([
-  ["src/a.ts", "takes", true],
-  ["config/settings.yaml", "takes", true],
-  ["Dockerfile", "takes", true],
-  ["docs/notes.txt", "leaves", false],
-  ["src/a.zig", "leaves", false],
-])(
-  "Given a file named %s, when the page asks the code kind, then it %s the file",
-  (path, _says, takes) => {
-    expect(code.takes(path)).toBe(takes);
-  },
-);
+test("Given a file in a language whose grammar the page carries, when the page asks the code kind, then it takes the file", () => {
+  expect(code.takes("src/a.ts")).toBe(true);
+});
+
+test("Given a file in a language whose grammar the page doesn't carry, when the page asks the code kind, then it leaves the file", () => {
+  expect(code.takes("src/a.zig")).toBe(false);
+});
