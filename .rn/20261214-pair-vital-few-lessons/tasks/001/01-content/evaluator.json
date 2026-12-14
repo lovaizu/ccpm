@@ -1,0 +1,45 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "readme N1", "lines": [
+      "pair is a Claude Code plugin that stands in your place toward each rn session, brings you only",
+      "your own decisions, and keeps what you teach it and where each piece of your work stands in a",
+      "private GitHub repository of yours.",
+      "pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub"
+    ]},
+    {"condition": "readme N2", "lines": [
+      "- pair doesn't share what you teach it with anyone: your private repository holds it for you alone.",
+      "- pair doesn't move or delete what Claude Code kept of your teaching: it copies the few lessons it",
+      "  keeps, and leaves the notes where they were."
+    ]},
+    {"condition": "readme N3", "lines": ["pair is in development: what it does may still change."]},
+    {"condition": "readme N4", "lines": ["[MIT](LICENSE)"]},
+    {"condition": "readme N5", "lines": ["## Non-goals", "## Requirements", "## Installation", "## Walkthrough", "## How it works", "## Documentation", "## License"]},
+    {"condition": "readme N6", "lines": [
+      "goes on. It brings in what you taught Claude Code before, keeps only the few lessons it needs, and",
+      "writes what it did. Only the issue for another repository waits for your word, as others see it:",
+      "Claude Code kept 41 notes of what you taught it. I folded what your purpose and your CLAUDE.md",
+      "leave open into 5 lessons, in your private repository:",
+      "You type `1`, and pair gives it to the session as your word. Later you correct pair. Neither your",
+      "purpose nor your CLAUDE.md settles the correction, so pair keeps it as a lesson, and you read in",
+      "Kept a lesson: \"Each amount in yen shows no decimals.\" From: you corrected the invoice of #15,",
+      "You try #12 in its worktree, and pair goes on with #15 by the lessons it kept on your desktop."
+    ]},
+    {"condition": "readme N7", "lines": [
+      "pair talks with each rn session in your place, and writes what you teach it and where each piece",
+      "of your work stands to your private GitHub repository the moment either changes."
+    ]},
+    {"condition": "readme N9", "lines": [
+      "claude plugin marketplace add lovaizu/ccpm",
+      "claude plugin install pair@ccpm",
+      "In Claude Code, `/pair:up` starts pair, and it tells you where each piece of your work stands. At"
+    ]},
+    {"condition": "readme N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+    ]}
+  ],
+  "more": [
+    {"condition": "readme N8", "good_when": "A reader who taught Claude Code many notes and wonders whether pair drops one that mattered finds one answer in the README: \"Do you teach it again what you taught Claude Code?\" says pair lists what it left out, and \"Do lessons pile up ...\" says it reports each fold and removal, but the walkthrough's first-start message shows no list of what was left out, only \"I left the rest out\" with a reason. Once good, what the FAQ promises pair tells the user about the lessons it left out, folded, or removed is the same as what the walkthrough shows them reading, so the reader knows what they'll see and trusts that nothing they taught is lost unseen."}
+  ]
+}
