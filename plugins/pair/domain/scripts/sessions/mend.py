@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from records.fault import Refused
 
-from sessions import checkout, herdr
-from sessions.register import MENDS, Piece, Session, read, remove, write
+from sessions import checkout, herdr, register
+from sessions.register import MENDS, Piece, Session
 
 # A worktree that no tool runs a session in, made by git alone.
 _GIT = "git"
@@ -15,10 +15,10 @@ _GIT = "git"
 
 def make(data: str, mend: Piece, failing: str, own_worktree: str, in_herdr: bool) -> str:
     """`own_worktree` is where the sessions script makes it where the user has no herdr."""
-    held = read(data, mend.repository, mend.branch, MENDS)
+    held = register.read(data, mend.repository, mend.branch, MENDS)
     if held:
         raise Refused(
-            f"the mend {_named(mend)} has its worktree on this computer already, in"
+            f"the mend {mend.named} has its worktree on this computer already, in"
             f" {held.worktree}: go on with it there."
         )
     checkout.check(mend.checkout, mend.repository)
@@ -28,12 +28,12 @@ def make(data: str, mend: Piece, failing: str, own_worktree: str, in_herdr: bool
     else:
         checkout.add(mend.checkout, mend.branch, own_worktree)
         made = Session(mend, own_worktree, _GIT, {})
-    write(data, made, MENDS)
+    register.write(data, made, MENDS)
     return made.worktree
 
 
 def remove_merged(data: str, repository: str, branch: str) -> None:
-    made = read(data, repository, branch, MENDS)
+    made = register.read(data, repository, branch, MENDS)
     if made is None:
         raise Refused(f"no worktree of the mend {repository} {branch} lies on this computer.")
     if made.way == herdr.WAY:
@@ -41,8 +41,4 @@ def remove_merged(data: str, repository: str, branch: str) -> None:
     else:
         checkout.remove(made.piece.checkout, made.worktree)
     checkout.delete(made.piece.checkout, branch)
-    remove(data, made.piece, MENDS)
-
-
-def _named(mend: Piece) -> str:
-    return f"{mend.repository} {mend.branch}"
+    register.remove(data, made.piece, MENDS)

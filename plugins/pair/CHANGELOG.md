@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-12-14
+
+### Changed
+
+- pair writes to your conversation only when a piece waits on you, stops, moves to another computer, or has a CI failure that pair can't mend, and asks you each question once until you answer it or it changes.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

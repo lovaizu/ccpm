@@ -26,8 +26,8 @@ that any conversation on any of their computers goes on where the last one stopp
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
-are what pair adds. The user decided that pair stands in their place to rn, and that decision is
-the reason for each departure from the guide or rn, which the strategy that departs names.
+are what pair adds. The user decided that pair stands in their place to rn. That decision is the
+reason for each departure from the guide or from rn, and each strategy that departs says so.
 
 - P1: only the user's own decisions reach the user
   - P1.1: pair settles a point itself where the user's words, their lessons, the issue, or the
@@ -35,7 +35,7 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P1.2: the user meets one point at a time.
   - P1.3: each point reaches the user in their own terms, with pair's recommendation and its
     grounds.
-  - P1.4: each word that rn takes from its user alone reaches a piece only once the user has said it
+  - P1.4: each word that rn takes only from its user reaches a piece only once the user has said it
     for that piece.
   - P1.5: each act of pair's own that can't be undone or that others see waits for the user's word.
   - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
@@ -51,8 +51,7 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P2.5: a piece moves to another computer only on the user's word, and only once all it made lies
     where every computer reaches it.
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
-    end, and goes on from where it stood, with no other piece held up and nothing asked of the
-    user.
+    end. It goes on from where it stood, with no other piece held up and nothing asked of the user.
 - P3: the user's knowledge, in words they agreed to
   - P3.1: pair draws a lesson out of each correction and each wish that the user voices, and
     proposes it then, with the case that taught it and why.
@@ -64,8 +63,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
     that the user agrees to.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
-  - P4.2: pair hears of each piece's wait on the user at once while a conversation of pair runs,
-    and at the next start of one otherwise, without looking at any piece.
+  - P4.2: pair hears, without looking at any piece, of each piece that starts to wait on the user:
+    at once while a conversation of pair runs, and otherwise at the next start of one.
   - P4.3: a piece that waits on the user holds up only itself.
   - P4.4: pair works with the user the same way whatever they run their sessions in, and needs
     nothing beyond Claude Code.
@@ -86,8 +85,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P6.3: pair leaves alone each failure that the pull request's plan expects.
   - P6.4: pair makes each mend apart from the work that fails, and the mend reaches that work only
     once pair has checked it.
-  - P6.5: pair merges each mend that it has checked, as the user gave their word once for every
-    mend, and asks the user nothing for it.
+  - P6.5: pair merges each mend that it has checked and asks the user nothing for it, as the user
+    gave their word once for every mend.
 
 ### Concept model
 
@@ -105,8 +104,10 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - Session\
   One conversation of Claude Code that runs rn on a piece, with pair as its user.
 - Notice\
-  That a session waits on its user, or that its context runs large, so that pair hears of it
-  without looking.
+  A report that pair gets without looking: that a piece's session started or ended a turn or
+  cleared its context, or that CI failed anew on an open pull request or passed a mend. From the
+  notices, pair learns of each piece that waits on its user, runs large, or was stopped, and of
+  each failure to mend and each mend to merge.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -114,41 +115,44 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - Repository\
   A repository that pieces change. Its issues and its rules lie in it too.
 - CI failure\
-  A check of CI that failed on a commit of an open pull request, so that it's mended once.
+  A check of CI that failed on a commit of an open pull request, kept as one thing so that it's
+  mended once.
 - Mend\
-  A change that undoes the CI failures of one failing branch, made apart from the work that fails,
-  until that work takes it in.
+  A change that undoes the CI failures of one failing branch. It's made apart from the work that
+  fails, until that work takes it in.
 
 Strategies:
 
-- The private repository a private GitHub repository of the user's, written on one branch. [P2.1]\
+- The private repository is a private GitHub repository of the user's, written on one branch.
+  [P2.1]\
   Intent: every computer of the user's reaches the same lessons and pieces, and no one else does.\
   Over: Claude Code's auto memory, or a folder of pair's on the computer, as no other computer
   reads either; each piece's branch, as it holds no lesson, and a new conversation would have to
   know every branch first; a branch for each change, as each change is already the user's word, and
   a branch would hide it from the next conversation until a merge.
-- Each lesson a file of its own, with the case that taught it and why, listed in an index that each
-  conversation reads first, as Claude Code's auto memory keeps its notes. [P3.2, P3.5]\
+- Each lesson is a file of its own, with the case that taught it and why. An index that each
+  conversation reads first lists the lessons, as Claude Code's auto memory lists its notes. [P3.2,
+  P3.5]\
   Intent: a conversation reads a lesson whole only when its case comes, and the notes come in as
   they are.\
   Over: one file of all lessons, as each conversation would read them all; JSON, as the user reads
   and agrees to a lesson word for word.
-- The index made anew from the lessons at each write and each take-in of another computer's
-  changes. [P2.2]\
+- pair makes the index anew from the lessons at each write, and each time it takes in another
+  computer's changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
   Over: an index that each write adds a line to, as two such writes clash.
-- The index named README.md, and the private repository given a README.md that says what each
-  folder holds and why, written where it holds none. [P2.1]\
+- The index is named README.md. Where the private repository holds no README.md, pair writes one
+  that says what each folder holds and why. [P2.1]\
   Intent: the user reads their records on GitHub, which opens a folder on its README.\
   Over: index.md, as GitHub shows a folder's README alone; a README written over at each sync, as
   the sync would write over one the user wrote.
-- Each piece a record of its own, named by its repository and branch, and moved among the ended
-  once the piece ends. [P2.2, P4.1]\
+- Each piece has a record of its own, named by its repository and branch, and the record moves
+  among the ended once the piece ends. [P2.2, P4.1]\
   Intent: no two writers ever write the same file, a pick-up reads only the pieces under way, and
   the ended stay for the user to look back on.\
   Over: one file of all pieces, as two computers' writes would clash in it.
-- Each notice kept only on its computer, the piece's record keeping only whether the piece waits on
-  its user and whether all it made is pushed. [P4.2, P2.5, P3.4]\
+- Each notice stays on its computer. The piece's record keeps only whether the piece waits on its
+  user and whether all it made is pushed. [P4.2, P2.5, P3.4]\
   Intent: every computer sees what each piece waits on, and a session's words, which may hold a
   secret, never enter the private repository.
 
@@ -158,17 +162,21 @@ Strategies:
   Stands in the user's place toward every piece and every mend, as their one contact, and keeps
   what they teach.
 - evaluator (prompt)\
-  Meets what a piece hands over, its pull request whole, and each mend's pull request, as the user
-  would, before the user is asked to or the mend is merged.
+  Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
+  request, before the user is asked to try or merge it, or the mend is merged.
 - records (script)\
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds the notices that pair's conversation waits on, and how each session and each worktree, a
-  mend's among them, runs on this computer with herdr or with Claude Code alone.
+  Holds the notices that pair's conversation waits on and which of them reach it, and how each
+  session and each worktree, a mend's among them, runs on this computer with herdr or with Claude
+  Code alone. Through the records script, it records each turn's start and each end that waits.
+  Where the records script refuses that record, the sessions script carries the refusal on the
+  turn's notice as what stopped the piece.
 - notice (hook)\
-  Makes known, on every run, each turn's start and end in a piece's session and each clear of its
-  context. Each end comes with whether it waits and with the context that the session uses.
+  Hands the sessions script, on every run, each turn's start and end in a piece's session and each
+  clear of its context. Each end comes with whether it waits and how much context the session
+  uses.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -179,11 +187,11 @@ Strategies:
 
 Strategies:
 
-- The main conversation as the orchestrator, the user's one partner for every piece. [P1.2]\
+- The main conversation is the orchestrator, the user's one partner for every piece. [P1.2]\
   Intent: the user talks with one partner about all their work.\
   Over: the user talking with each session, as they found the sessions' questions hard to follow,
-  and had one session relay them all.
-- Each piece run in a session of its own, with pair as its user. This departs from the guide's
+  and had one session, the relay session, relay them all.
+- Each piece runs in a session of its own, with pair as its user. This departs from the guide's
   [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another),
   which has the orchestrator follow the other plugin's skill in its own conversation. [P4.1, P4.5,
   P5.1]\
@@ -191,190 +199,209 @@ Strategies:
   each with its own context.\
   Over: rn's skill in pair's conversation, as it runs one piece at a time and holds every piece's
   talk.
-- Each point of a session weighed by the orchestrator and put to the user in their own terms. This
+- The orchestrator weighs each point of a session and puts it to the user in their own terms. This
   departs from the guide's [Messages](../../.claude/rules/plugin-development.md#messages), which puts
   each point to the person as given. The user's answer still reaches the session word for word.
   [P1.1, P1.3]\
   Intent: the one who knows the user and holds the whole decides what's theirs.\
   Over: each point passed on as the session put it, as the user found such points hard to follow.
-- Each word that rn takes from its user alone, and each mark of a pull request ready and its merge,
-  done by pair only on the user's word in pair's conversation. This departs from the guide's
+- pair gives a piece each word that rn takes only from its user, and marks a pull request ready or
+  merges it, only on the user's word in pair's conversation. This departs from the guide's
   [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs),
   which takes such a point as approved only by the caller's own act, and from rn, whose user marks
   ready and merges themselves. [P1.4, P1.5]\
   Intent: the word stays the user's own while the user talks with one partner.\
   Over: the user giving each such word to each piece, as they would talk with every session again.
-- Each word given to a session as its user's own input, through the sessions script. [P5.1]\
+- pair gives each word to a session as its user's own input, through the sessions script. [P5.1]\
   Intent: rn takes it as its user's word, by its own steps.\
   Over: a message from pair's conversation, as Claude Code gives a session such a message as one
   from another session, from which rn takes no decision.
-- Each turn's start and end in a piece's session made known by the notice hook, and pair's
-  conversation woken by the first notice while its talk goes on. This departs from the steering,
-  which had each session tell pair by SendMessage. [P4.2, P4.3]\
+- The notice hook makes known each turn's start and end in a piece's session, and the first notice
+  kept for pair's conversation wakes it while its talk goes on. This departs from
+  [the steering of pair's first development](../../.rn/20261212-pair-plugin/steering.json), which
+  had each session tell pair by SendMessage. [P4.2, P4.3]\
   Intent: pair hears of each piece the moment it needs the user, every time, and spends no turn
   looking.\
   Over: an instruction to each session to tell pair, as a long session can lose it to compaction;
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
-- A session's context taken at each turn's end from Claude Code's transcript of the session, as
-  its last reply records it, and carried to pair with the notice of that end. [P2.6, P4.2]\
+- The sessions script keeps a notice of a piece's session for pair's conversation only where the
+  orchestrator acts on it: a turn's end that waits, and a turn's start or end that carries what
+  stopped the piece. While the session restarts, the script keeps each notice of it for the
+  restart instead, and the restart hands on to the conversation each notice that carries what
+  stopped the piece. [P4.5, P4.2, P2.6]\
+  Intent: pair's conversation wakes only for what the orchestrator acts on, as each notice kept for
+  it ends the conversation's wait, which wakes the conversation and leaves a line in it. A restart
+  still learns when the stop's turn ends and when the clear does.\
+  Over: keeping every turn's start and end, as with two pieces under way it woke the conversation
+  dozens of times in a few hours, mostly for notices that needed nothing; keeping each notice and
+  having the orchestrator pass it over in silence, as Claude Code shows its own line for each ended
+  wait, which pair can't remove.
+- At each turn's end, pair takes the session's context from Claude Code's transcript of the
+  session, as its last reply records it, and carries it to pair's conversation with the notice of
+  that end. [P2.6, P4.2]\
   Intent: pair knows each session's context at the moment it could restart it, with herdr or
   without, and spends no turn looking.\
-  Over: the status line that the relay read every five minutes, as it's the user's own setting,
-  shown only on a screen that only herdr lets pair read; the hook's own input, as Claude Code gives
-  it the context's size, not its use.
-- A context taken as large past 300k tokens, the line at which the relay restarted sessions, as
-  the sessions script judges it. [P2.6]\
+  Over: the status line that the relay session read every five minutes, as it's the user's own
+  setting, shown only on a screen that only herdr lets pair read; the hook's own input, as Claude
+  Code gives it the context's size, not its use.
+- The sessions script takes a context as large past 300k tokens, the line at which the relay
+  session restarted sessions. [P2.6]\
   Intent: the session starts anew at a pause, well before Claude Code compacts it of itself.\
   Over: Claude Code's own compaction, as it comes when the context fills, mid-turn too, and keeps
   only its summary of the talk, while rn's stop and start go on from what rn kept of where the
   piece stood.
-- A turn's end taken as one that waits only where Claude Code, as it tells the notice hook of the
-  end, holds no task of the session's still running and no wake-up of it set. [P2.6, P4.2]\
+- pair takes a turn's end as one that waits only where Claude Code, as it tells the notice hook of
+  the end, holds no task of the session's still running and no wake-up of it set. [P2.6, P4.2]\
   Intent: pair restarts a session, or gives it a word, only once no work of the session's own is
   left to wake it.
-- Each clear of a session's context made known by the notice hook from the new conversation that
-  Claude Code starts after it, found as the piece's by the worktree that it runs in, and kept by
-  the sessions script in place of the one cleared. [P2.6, P4.4]\
+- The notice hook makes known each clear of a session's context from the new conversation that
+  Claude Code starts after it, and finds that conversation as the piece's by the worktree that it
+  runs in. The sessions script keeps the new conversation in place of the one cleared. [P2.6,
+  P4.4]\
   Intent: rn's start reaches the session only once the clear has ended, and each turn after it is
   known as the same piece's, as the clear gives the session a new ID and transcript.\
   Over: rn's start given right after the clear, as Claude Code holds such a word until the clear
   ends only in a session in a terminal.
-- A session whose context runs large restarted by the orchestrator through the sessions script, on
-  the notice of a turn's end that waits, by rn's stop, a clear of its context once that stop's turn
-  has ended, then rn's start once the clear is made known, before any other word reaches the
-  session. [P2.6, P4.3, P5.1]\
+- The orchestrator restarts a session whose context runs large through the sessions script, on the
+  notice of a turn's end that waits. The sessions script gives rn's stop, clears the session's
+  context once that stop's turn has ended, then gives rn's start once the clear is made known,
+  before any other word reaches the session. [P2.6, P4.3, P5.1]\
   Intent: the session goes on from where rn kept it, the restart cuts no turn short, each word
   that pair has for it reaches the session that goes on, and pair's talk and the other pieces go
   on meanwhile.\
   Over: a restart at any turn's end, as a turn that ends with work in flight goes on once that
   work ends; the orchestrator giving each of the three words, as it would spend a turn on each and
   could give one mid-turn.
-- How sessions run held by the sessions script alone. [P4.4]\
+- The sessions script alone holds how sessions run. [P4.4]\
   Intent: pair works the same with herdr and without it, and a change to either touches one part.
-- Each try and each whole read of a pull request handed to a new evaluator. [P1.6, P4.5]\
+- The orchestrator hands each try and each whole read of a pull request to a new evaluator. [P1.6,
+  P4.5]\
   Intent: the user meets only what's ready, and pair's conversation keeps room for the talk.\
   Over: the orchestrator trying itself, as the tries would fill its conversation; the piece's own
   session, as it made what it would try.
-- The private repository written by the records script alone, one write at a time on a computer,
-  each committed at once, and one that can't be sent sent with the next. [P2.2, P2.3]\
+- The records script alone writes the private repository, one write at a time on a computer. It
+  commits each write at once, and sends a write that can't be sent with the next one. [P2.2,
+  P2.3]\
   Intent: each record has one writer, its form is checked before it's kept, and a write made
   offline reaches the other computers once it can.\
   Over: a write that fails when it can't be sent, as the change would live only in its
   conversation.
-- Each write that holds a secret refused by the records script, and each write by any other way
-  refused by the guard. [P3.4]\
+- The records script refuses each write that holds a secret, and the guard refuses each write by
+  any other way. [P3.4]\
   Intent: no secret reaches the private repository, as an instruction to use the script is only
   advice.\
   Over: the push protection of GitHub, as it covers a private repository only for an organization that
   pays for it; a secret scanner beside pair, as a plugin installs no packages.
-- Each lesson that holds for one repository or for any user of pair kept as an issue of that
-  repository or of pair's. [P3.3]\
+- pair keeps each lesson that holds for one repository, or for any user of pair, as an issue of
+  that repository or of pair's. [P3.3]\
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
-- CI failures found by a script that asks GitHub, with no model, and each finding handed to pair's
-  conversation as a notice through the sessions script. [P6.1, P4.2]\
+- The CI watch, a script that asks GitHub with no model, finds CI failures. It hands each finding
+  to pair's conversation as a notice through the sessions script, which keeps each, as the
+  orchestrator acts on each. [P6.1, P4.2]\
   Intent: watching costs the user nothing while nothing fails, and pair's conversation waits on
   one stream of notices, as two waits would split them.\
   Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
   they need a server that GitHub reaches, and the user's computers aren't one.
-- Each open pull request watched on every computer. A failing branch's failures are handled by the
-  pair of the computer that runs its piece, and those of a branch that no piece holds by the pair
-  that first opens a mend's pull request into it, as no pair cuts a mend for a branch whose mend's
-  pull request is open on GitHub. [P2.4, P6.1, P6.4]\
+- pair watches each open pull request on every computer. The pair of the computer that runs a
+  failing branch's piece handles that branch's failures. For a branch that no piece holds, the pair
+  that first opens a mend's pull request into it handles them, as no pair cuts a mend for a branch
+  whose mend's pull request is open on GitHub. [P2.4, P6.1, P6.4]\
   Intent: every open pull request's failure gets a mend, whoever opened it, and no two computers
   mend one branch. A piece's mend, its check, and the word to its session lie on one computer.\
   Over: each computer watching only the pull requests of the pieces that run there, as a pull
   request that the user or another session opened would never be watched.
-- Each watched pull request looked at every five minutes or so, the interval widened so that
-  GitHub's rate limit left lasts until it resets. [P6.1]\
+- The CI watch looks at each watched pull request every five minutes or so, and widens the interval
+  so that what's left of GitHub's rate limit lasts until it resets. [P6.1]\
   Intent: pair finds a failure within minutes, and the watch never takes from the user's other use of
   GitHub.\
   Over: a fixed interval, as every call made with the user's GitHub account, by rn's sessions too,
   shares the one limit.
-- A failure new when its check failed on a commit that the watch hasn't met failing. [P6.1]\
+- A failure is new when its check failed on a commit that the CI watch hasn't met failing. [P6.1]\
   Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
-- The CI agent a subagent of pair's conversation, started for one failure, with its role in its
+- The CI agent is a subagent of pair's conversation, started for one failure, with its role in its
   agent's definition. [S6]\
   Intent: it runs without anyone explaining it each time, as the user asked.\
   Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
-- Each cause taken from CI's records of the failing run and from the failing branch, with the words
-  that show it. [P6.2]\
+- The CI agent takes each cause from CI's records of the failing run and from the failing branch,
+  with the words that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
-- A cause that the records don't show brought to the user by the orchestrator, with what the
-  records do show. [P6.2, P1.1]\
+- The orchestrator brings the user a cause that the records don't show, with what the records do
+  show. [P6.2, P1.1]\
   Intent: a failure that no fact explains reaches the one who decides what to do with it.
-- What the failing pull request's plan expects read from rn's records on its branch. [P6.3]\
+- pair reads what the failing pull request's plan expects from rn's records on its branch. [P6.3]\
   Intent: a failure that the work waits for, such as one that another pull request's merge clears,
   costs no mend.
-- Each mend made in a worktree of its own, with a branch cut from the failing branch and a pull
-  request into it. This departs from rn's pull request into main. It holds to P5.2, as the user gave
-  each mend to pair, and the piece's session makes none. [P6.4, P6.5, P5.2]\
+- The CI agent makes each mend in a worktree of its own, with a branch cut from the failing branch
+  and a pull request into it. This departs from rn's pull request into main. It holds to P5.2, as
+  the user gave each mend to pair, and the piece's session makes none. [P6.4, P6.5, P5.2]\
   Intent: the mend reaches the work only by a merge that pair checked, and main's ruleset, which
   asks for an approving review, doesn't apply to it.\
-  Over: the rn session that drives the failing pull request, as the user had the mend made apart;
-  a commit on the failing branch, as it would clash with the session's own; a pull request into
+  Over: the session that drives the failing pull request, as the user had the mend made apart; a
+  commit on the failing branch, as it would clash with the session's own; a pull request into
   main, as it would wait on the user's approving review, and reach the failing branch only after
   main.
-- A failing branch mended by one mend at a time: a new failure of a branch whose mend is open, a
-  failure of the mend's own pull request, and each fault that the evaluator finds in it, each given
-  to a new CI agent that goes on with that mend's branch. [P6.4, P1.6]\
+- One mend at a time mends a failing branch. A new failure of a branch whose mend is open, a
+  failure of the mend's own pull request, and each fault that the evaluator finds in the mend each
+  go to a new CI agent, which goes on with that mend's branch. [P6.4, P1.6]\
   Intent: whatever comes before the merge goes on in the one mend, and no mend is cut into another.\
   Over: a mend for each failure, as two mends of one branch would clash, and a mend of a mend
   would reach the failing branch only through two merges.
-- A mend's pull request, known as one into another open pull request's branch, handed to the
-  evaluator once the watch finds that CI passed on it. [P6.4]\
+- pair knows a mend's pull request as one into another open pull request's branch, and hands it to
+  the evaluator once the CI watch finds that CI passed on it. [P6.4]\
   Intent: pair checks only a mend that passes, and learns of the pass without looking.
-- Each mend's pull request read whole by a new evaluator, and merged by the orchestrator once the
+- A new evaluator reads each mend's pull request whole, and the orchestrator merges it once the
   evaluator passes it, with no word asked of the user. This departs from pair's merge only on the
   user's word, as the user gave that word once for every mend. [P6.5, P1.6]\
   Intent: pair asks the user nothing for a mend, and a mend reaches the work only once met by one
   who didn't make it.\
   Over: the CI agent merging its own, as it made what it would check.
-- The rn session of the failing branch told, through the sessions script as its user's input, that
-  pair merged the mend, so that it takes it in. [P6.4, P5.1]\
+- pair tells the session of the failing branch, through the sessions script as its user's input,
+  that pair merged the mend, so that the session takes it in. [P6.4, P5.1]\
   Intent: the session goes on from the mended branch, and its next push carries the mend.
 
 ### Sequences
 
 Strategies:
 
-- `/pair:dn` stopping each session by rn's own stop and removing its worktree. A conversation that
-  ends without it leaves each session running, its notices kept for the next. [S1, P4.2]\
+- `/pair:dn` stops each session by rn's own stop and removes its worktree. A conversation that ends
+  without it leaves each session running, and keeps its notices for the next conversation. [S1,
+  P4.2]\
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
-- One conversation of pair on a computer at a time. [P2.4, P1.2]\
+- pair runs in one conversation on a computer at a time. [P2.4, P1.2]\
   Intent: each notice reaches one conversation, and no two start a session for the same piece.\
   Over: the notices shared among conversations, as the user would talk with two partners about the
   same pieces.
-- Each record that a piece runs on a computer, and each turn's start in a piece's session, sent to
-  GitHub at once, and refused when GitHub's record says another computer took the piece, or when
-  GitHub can't be reached. This departs from the records script's write sent with the next one.
-  [P2.4, P2.5]\
+- The records script sends to GitHub at once each record that a piece runs on a computer, and each
+  turn's start in a piece's session. It refuses the write when GitHub's record says that another
+  computer took the piece, or when GitHub can't be reached. This departs from the records script's
+  rule that a write that can't be sent goes with the next one. [P2.4, P2.5]\
   Intent: when a move and a word on the computer that the piece left come at once, one session
   alone goes on with the piece.\
   Over: the moving computer telling the first to stop, as the first may be off, and the move would
   wait on it.
-- A piece moved only while its record says that it waits on its user with all it made pushed, and
-  the session that it left stopped by the conversation of pair there, or by the next one to start.
-  [P2.5, P4.6]\
+- A piece moves only while its record says that it waits on its user with all it made pushed. The
+  conversation of pair on the computer that the piece left stops the session there, or the next
+  conversation of pair to start there does. [P2.5, P4.6]\
   Intent: the piece goes on from all it made, and the move needs nothing done on the computer that
   the user is away from.
-- Each need that a piece holds left to that piece, which opens its issue at its end, as
+- pair leaves each need that a piece holds to that piece, which opens its issue at its end, as
   [rn's P2.2](../rn/architecture.md#principles) has it. [P5.2, P5.3]\
   Intent: each need gets one issue, opened by the one that holds it.\
   Over: pair opening an issue for each need that a session names, as rn would open a second one.
-- Claude Code's notes read where it keeps them, and left there. [P3.5]\
+- pair reads Claude Code's notes where Claude Code keeps them, and leaves them there. [P3.5]\
   Intent: the notes come in as the user agreed to them, and the user decides apart whether Claude
   Code keeps loading them.
-- The CI watch run while a conversation of pair runs, keeping what it met for that conversation
+- The CI watch runs while a conversation of pair runs, and keeps what it met for that conversation
   alone, so that its first look at each start meets each failure that stands. [S1, P6.1]\
   Intent: pair takes up at its next start each failure that came while it was stopped, and each
   mend that a stop cut short, in that mend.\
   Over: what the watch met kept in pair's data folder, as a failure kept as met wakes no one after a
   stop, and the failing pull request stays broken until the user explains it.
-- A mend's worktree made, kept, and removed at its merge with its branch by the sessions script,
-  as a session's worktree is. [P4.6, P4.4]\
+- The sessions script makes and keeps a mend's worktree, as it does a session's, and removes it
+  with its branch at the mend's merge. [P4.6, P4.4]\
   Intent: a mend leaves nothing on the user's computers.
 
 ### Deployment
@@ -387,19 +414,21 @@ repository.
 
 Strategies:
 
-- The private repository's name asked of the user at pair's first start on a computer, kept in
-  pair's data folder there, and read by the records script at each start. [P2.1, P2.3]\
+- pair keeps the private repository's name, which it asks of the user at its first start on a
+  computer, in pair's data folder there, and the records script reads it at each start. [P2.1,
+  P2.3]\
   Intent: the user starts pair with nothing to set, names their private repository once on each
   computer in the talk where pair starts, and changes it by telling pair.\
   Over: a setting of pair's in Claude Code, as pair would do nothing until the user learned how to
   set it; a name built into pair, as pair works the same for anyone.
-- The clone of the private repository, and what holds for one computer alone, kept in pair's data
-  folder. [P2.1, P4.2, P2.3]\
+- pair keeps the clone of the private repository, and what holds for one computer alone, in pair's
+  data folder. [P2.1, P4.2, P2.3]\
   Intent: both outlast each conversation and each update, with nothing to set up, and what holds
   for one computer stays out of the private repository.\
   Over: a folder that the user picks, as it's one more thing to keep on each computer.
-- Each session and worktree in herdr where the user has it, and a background session of Claude
-  Code with a worktree of the sessions script's where they don't. [P4.4, P4.1]\
+- Each session and worktree runs in herdr where the user has it. Where they don't, a session runs
+  as a background session of Claude Code, in a worktree that the sessions script makes. [P4.4,
+  P4.1]\
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
   more without herdr.\
   Over: a session that runs only for pair, as the user couldn't look in on it.

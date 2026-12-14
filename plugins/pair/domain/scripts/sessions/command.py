@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from functools import partial
 from typing import Any, Callable, TextIO
 
-from records.command import Outside
+from records.command import Answer, Outside
 from records.fault import CantRun, Refused
 
 from sessions import background, checkout, herdr, mend, notice, register, restart, turn
@@ -45,8 +45,6 @@ _WORKTREES = "worktrees"
 # costs.
 _LOOK_SECONDS = 0.2
 
-Answer = tuple[int, str, str]
-
 
 def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
     run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
@@ -63,12 +61,12 @@ def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
 def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
     data = _data(outside)
     repository, branch, folder = args
+    piece = Piece(repository, branch, os.path.abspath(folder))
     if register.read(data, repository, branch):
         raise Refused(
-            f"{repository} {branch} has a session on this computer already: give it a word by"
-            " session say, or stop it by session stop first."
+            f"{piece.named} has a session on this computer already: give it a word by session say,"
+            " or stop it by session stop first."
         )
-    piece = Piece(repository, branch, os.path.abspath(folder))
     checkout.check(piece.checkout, repository)
     word = _word(given)
     checkout.prepare(piece.checkout, branch)
@@ -89,8 +87,8 @@ def _say(args: list[str], given: TextIO, outside: Outside) -> Answer:
     session = _session(data, args)
     if notice.restarting(data, *args):
         raise Refused(
-            f"the session of {args[0]} {args[1]} starts anew: give the word once rn's start reaches"
-            " it, as the notice of that turn tells."
+            f"the session of {session.piece.named} starts anew: give the word once rn's start"
+            " reaches it, as the notice of that turn tells."
         )
     _WAYS[session.way].say(session, _word(given))
     return 0, "", ""
