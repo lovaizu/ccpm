@@ -99,12 +99,8 @@ writes what it did. Only the issue for another repository waits for your word, a
 
 ```text
 Claude Code kept 41 notes of what you taught it. I folded what your purpose and your CLAUDE.md
-leave open into 5 lessons, in your private repository:
-- Design before building: a change to a flow gets its design agreed first.
-... (4 more)
-
-I left the rest out, as your CLAUDE.md or the purpose of your work already settles each, or it says
-what one finished piece of work did.
+leave open into 5 lessons in your private repository, and left the rest out, as each is settled
+already or only says what one finished piece of work did.
 
 One holds for lovaizu/shop alone: "Release notes stay under Unreleased until you release." Open it
 as an issue of lovaizu/shop? Type yes, or what to change.
@@ -236,16 +232,18 @@ and the other pieces go on meanwhile, and you're asked nothing.
 ### "Do you teach it again what you taught Claude Code?"
 
 No. At its first start, pair reads Claude Code's notes where Claude Code keeps them, brings in once
-the few lessons it needs from them, and lists what it kept and what it left out.
+the few lessons it needs from them, and writes in a line or two what it kept and why it left the
+rest out.
 
 ### "Do lessons pile up until pair can't use them, or wait on you to review?"
 
 No. pair judges each turn from your purpose, so it keeps a lesson only for a judgment that neither
 your purpose nor your standing instructions, such as your CLAUDE.md, already settle. pair reads its
 lessons and you don't, so it writes each lesson's words itself, folds lessons that say one thing
-into one, removes each that the purpose now settles, and reports each of these in its
-conversation. A lesson that holds for one repository goes to that repository as an issue once you
-say so, and each need that the work turns up becomes an issue too, so you lose none.
+into one, removes each that the purpose now settles, and writes in its conversation, in a line or
+two, what it kept, folded, or removed, and why. A lesson that holds for one repository goes
+to that repository as an issue once you say so, and each need that the work turns up becomes an
+issue too, so you lose none.
 
 ### "Could a secret end up in your private repository?"
 
