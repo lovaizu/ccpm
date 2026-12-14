@@ -40,7 +40,12 @@ export type Parts = {
 export type FileParts = Parts & {
   /** The kind's own controls, which the header shows between Translate and the switch. */
   header?: () => JSX.Element;
-  /** Undefined lays the threads beside the file's lines. */
+  /**
+   * The places that the threads lie beside, each the frame in `body` that carries its `atFrom1` as
+   * `data-line`, so that a body of the kind's own carries it on each frame, or its threads lie at the
+   * sheet's top. Undefined makes each line a place, its frame carrying the line's number, and an
+   * empty list lays every thread beside the file's header, as a rendered HTML file does.
+   */
   elements?: Accessor<SheetElement[] | undefined>;
 };
 
