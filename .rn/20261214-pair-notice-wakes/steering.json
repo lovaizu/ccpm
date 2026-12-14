@@ -31,8 +31,8 @@
       "task": "Change pair's orchestrator so that the wait is said to end only on a notice that needs it, the notice cases drop the ones no longer kept, and the Output puts a question to the user once and not again until they answer it or it changes.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "evaluated": 1,
       "next": "generator",
+      "evaluated": 1,
       "entry": "02-content"
     },
     {
@@ -40,8 +40,8 @@
       "task": "Change pair's architecture document where it says a notice is made of each turn's start and end, so that it says which notices are kept and why.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "005",
@@ -74,7 +74,8 @@
     "The fix of #262 is made in this conversation without pair, so that making it doesn't flood the conversation; #260 is finished through pair afterwards, and the two are released together on the user's word.",
     "The user checks it by running /pair:up after the release to resume #258 and #260: the conversation shows only their decisions, troubles, CI results, and the ends of stages.",
     "Claude Code's own line for an ended background command can't be removed by pair; the change removes the wakes that need nothing.",
-    "PR #261 also changes plugins/pair/domain/orchestrator.md, dev/pair/architecture.md, and CHANGELOG.md; whichever merges second resolves the overlap."
+    "PR #261 also changes plugins/pair/domain/orchestrator.md, dev/pair/architecture.md, and CHANGELOG.md; whichever merges second resolves the overlap.",
+    "The architecture gets no sequence figure for the notices: the document has none, and the change's few lines read without one."
   ],
   "flow": {
     "stages": [
