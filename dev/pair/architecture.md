@@ -105,9 +105,10 @@ reason for each departure from the guide or from rn, and each strategy that depa
   One conversation of Claude Code that runs rn on a piece, with pair as its user.
 - Notice\
   A report that pair gets without looking: that a piece's session started or ended a turn or
-  cleared its context, or that CI failed anew on an open pull request or passed a mend. From the
-  notices, pair learns of each piece that waits on its user, runs large, or was stopped, and of
-  each failure to mend and each mend to merge.
+  cleared its context, that CI failed anew on an open pull request or passed a mend, or that a role
+  that pair started ended with its result. From the notices, pair learns of each piece that waits
+  on its user, runs large, or was stopped, of each failure to mend and each mend to merge, and of
+  each role's result that it acts on.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -168,9 +169,10 @@ Strategies:
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds the notices that pair's conversation waits on and which of them reach it, and how each
-  session and each worktree, a mend's among them, runs on this computer with herdr or with Claude
-  Code alone. Through the records script, it records each turn's start and each end that waits.
+  Holds the notices that pair's conversation waits on and which of them reach it, how each session
+  and each worktree, a mend's among them, runs on this computer with herdr or with Claude Code
+  alone, and how each role that pair starts runs apart from pair's conversation. Through the
+  records script, it records each turn's start and each end that waits.
   Where the records script refuses that record, the sessions script carries the refusal on the
   turn's notice as what stopped the piece.
 - notice (hook)\
@@ -320,10 +322,63 @@ Strategies:
   shares the one limit.
 - A failure is new when its check failed on a commit that the CI watch hasn't met failing. [P6.1]\
   Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
-- The CI agent is a subagent of pair's conversation, started for one failure, with its role in its
-  agent's definition. [S6]\
-  Intent: it runs without anyone explaining it each time, as the user asked.\
-  Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
+- The CI agent and the evaluator each run for one job as a run of Claude Code of their own,
+  `claude -p --agent pair:<role>`, with the role in its agent's definition. The orchestrator starts
+  each by the sessions script's `role start`, which starts the run in a process apart from the
+  call and returns at once, and that process waits for the run's end. [S6, P4.5]\
+  Intent: a role runs without anyone explaining it each time, as the user asked, and a role that
+  waits on its own long checks wakes no one, as only its run's end reaches pair.\
+  Over: a background subagent of pair's conversation, as on Claude Code 2.1.346 one that ends its
+  turn while its own background command runs wakes the conversation with an interim result, which
+  no setting or hook stops; the orchestrator running the role's run as its own background command,
+  as each end of such a command wakes the conversation, for a result that needs nothing too; a
+  background session, `claude --bg`, as pair would learn of its end only from its turns' ends, and
+  would stop and remove each; a prompt written for each failure, as the relay session did, as the
+  user had to explain each.\
+  This rests on `claude --help` of Claude Code 2.1.346, which lists `--agent`, and on its
+  documentation of headless runs, which says that a run of `-p` stays open for its background work.
+  No run of pair has checked that `--agent` takes an agent of an installed plugin by its
+  `pair:<role>` name.
+- Once a role's run ends, the sessions script keeps a notice of its result only where the
+  orchestrator acts on it: each result of the evaluator, and the CI agent's `unknown` and
+  `stopped`. A result of `mended` or `expected` keeps nothing. [P4.5, P4.2, P6.3]\
+  Intent: a mend that waits for CI, and a failure that the work expects, leave nothing in the
+  conversation, as the CI watch's next notice of the mend is what pair acts on, while each result
+  that needs pair wakes it once, from the one stream of notices that it waits on.\
+  Over: each result kept, with the orchestrator passing over in silence those that need nothing,
+  as Claude Code shows its own line for each wait that a notice ends.
+- The sessions script names the file of the role's result in the role's start, and takes the result
+  from that file alone, in the form that the role's schema gives. A run that ends with no result in
+  that form keeps a notice of what stopped it, with what Claude Code said. [P4.2, P6.2]\
+  Intent: pair acts on a result only once the role has written it whole, and hears of each run that
+  ended without one, as a run that ended unheard would leave its failure or its hand-over unmet.\
+  Over: the run's last reply, as the script checks only a file against its schema.
+- The sessions script runs each role where its job lies, the CI agent in the user's checkout of the
+  repository and the evaluator in the worktree of what it meets, with the user's settings, as each
+  piece's session runs. It gives the run a session ID that it picks and keeps with the run, and the
+  notice hook leaves each turn of a session whose ID a role's run keeps. [P4.5, P4.2]\
+  Intent: the role works under the repository's own rules, which Claude Code loads by the folder
+  that a session runs in, and its turns, in a piece's worktree too, never pass for the piece's.\
+  Over: a folder of pair's own for the run, as the role would work without the repository's rules;
+  the agent's name in the hook's input, as no record of Claude Code's shows it there.
+- The sessions script lets a role's run wait up to an hour for its own background work, by
+  `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`. [P4.5]\
+  Intent: a role's own checks, which can take as long as a CI job's 6 to 12 minutes, end within its
+  run, past the 10 minutes that Claude Code waits by default. A run that the hour cuts short ends
+  with no result, which reaches pair as what stopped it.\
+  This rests on Claude Code's documentation of headless runs. No run of pair has checked a wait
+  past 10 minutes.
+- The sessions script keeps each decision of a role's run in one module: `role`, how Claude Code
+  runs a role apart from pair's conversation and where its result lies; `notice`, which notices
+  reach pair's conversation, a role's result among them; and `stop`, how pair's stop takes all that
+  runs on this computer to its end at once. `command` takes `role start <ci-agent|evaluator>
+  <owner>/<repository> <branch> <folder>`, with the role's start on stdin, and refuses a role that
+  pair lacks, an empty start, and a folder that isn't there. A role's notice holds the `role`,
+  `repository`, and `branch` that its start named, with its `result` whole, or `trouble` in its
+  place. `computer stop` prints one JSON object a line for each piece and each role's run that it
+  stopped, or for each piece, the `trouble` that kept it running. [P4.4]\
+  Intent: a change to how Claude Code runs a role touches `role` alone, and a change to what pair
+  acts on touches `notice` alone.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
   with the words that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
@@ -370,6 +425,25 @@ Strategies:
   P4.2]\
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
+- At `/pair:dn`, the orchestrator ends the CI watch and the wait for notices, then runs the sessions
+  script's `computer stop` within the turn that `/pair:dn` started. The script gives each session
+  of this computer rn's stop at once, and holds the session's notices from pair's conversation, as
+  a restart does. Once a session's turn ends waiting with all it made pushed, the script stops the
+  session, removes its worktree, and records that its piece runs on no computer. It answers once
+  each session has stopped, or the script has found what keeps it running. [S1, P4.5, P2.5]\
+  Intent: the stop leaves one message in the conversation, at its end, however many sessions stop,
+  and the sessions stop at once, so that the stop takes as long as the slowest of them.\
+  Over: the orchestrator giving each session rn's stop and stopping it on the notice of that turn's
+  end, as each such notice woke the conversation; the script run as a background command, as its
+  end would wake the conversation once more after the turn of `/pair:dn`.\
+  This rests on the conversation's end of a background command of its own waking nothing, which no
+  run has checked.
+- At `/pair:dn`, the sessions script ends each role's run, and keeps no notice of it. [S1, P6.1]\
+  Intent: nothing goes on in the user's name once they stopped pair. The next start's CI watch
+  meets each failure that stands and each mend that CI passed, and each piece's session says anew
+  at rn's start what it hands over, so that each role's job comes again.\
+  Over: each run left to its end, as its result would wake a later conversation about work that the
+  user stopped.
 - pair runs in one conversation on a computer at a time. [P2.4, P1.2]\
   Intent: each notice reaches one conversation, and no two start a session for the same piece.\
   Over: the notices shared among conversations, as the user would talk with two partners about the
@@ -476,3 +550,39 @@ dev/pair/                             what only pair's developers use
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
 | Migration testing | Product | Quality | At stages | Each note of the relay session that the user keeps as a lesson is in the private repository whole, and the notes stay where they were, as the move copies them, so nothing needs moving back. |
+
+Strategies:
+
+- The unit cases of a role's run start it by `role start` with the double of `claude`, which for a
+  run of `-p` writes the result that the case gives to the file that the start names, as the role
+  would, and take what reaches pair's conversation by `notice wait`. They show: the run of each role
+  by its agent, in the folder given, with the session ID that the run keeps, and `role start`
+  answering before the run ends; a notice of each result of the evaluator, and of the CI agent's
+  `unknown` and `stopped`, holding the result whole; no notice of `mended` or of `expected`; a
+  notice of what stopped a run that ended with no result, with one whose result breaks its schema;
+  each refusal of `role start`; and no notice and no record from a turn of a role's run in a piece's
+  worktree. [P4.5, P4.2]\
+  Intent: the cases show that each result wakes pair's conversation where the orchestrator acts on
+  it, and nowhere else.
+- The unit cases of `computer stop` show: rn's stop given to each session before any turn of them
+  ends; each session stopped once its turn ends waiting with all it made pushed, its worktree
+  removed and its piece recorded as run on no computer; a turn's end with work in flight waited
+  past; no notice of a stopping session reaching `notice wait`; a session with work not pushed, and
+  a turn that another computer refused, each left running with its `trouble`; each role's run ended
+  with no notice; and nothing to stop answered at once. [S1, P4.5, P2.5]\
+  Intent: the cases show that the stop leaves each piece whole on GitHub and answers once.
+- The double of `claude -p` has no record to give its results from, as the user had no run of
+  Claude Code made for this change. The next contract testing records a run, and the words of one
+  that can't start. [P4.4]\
+  Intent: until then, each case rests only on two things that pair reads of a run: the file of its
+  result and its end. The words of a run that can't start are the double's own until the record
+  replaces them.
+- The orchestrator of the run that makes a change checks the prompts of pair's orchestrator, the
+  CI agent, and the evaluator by tracing them through scenes of ordinary use. For each scene, it
+  follows how each role reads each sentence and acts on it, and tells the user what the scene
+  comes to: a CI agent waiting on its own checks; a mend waiting for CI; a CI failure whose cause
+  CI's records don't show; an evaluator's result on a hand-over and on a mend; and `/pair:dn` with
+  sessions and a role's run under way. The user meets the change in ordinary use after its
+  release. [P4.5, P1.6]\
+  Intent: the user learns how the roles read the prompts, with no run of Claude Code that they
+  haven't asked for.
