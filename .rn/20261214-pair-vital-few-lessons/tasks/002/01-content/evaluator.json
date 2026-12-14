@@ -1,0 +1,109 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- S3: the user wants what they know but haven't said drawn out as they work, and applied in every",
+        "  later piece of work, without being asked about it."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+        "to decide, keeping what they taught it and where each piece stands in a repository of their own, so",
+        "that any conversation on any of their computers goes on where the last one stopped."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- P3: of the user's knowledge, only the few lessons that the work needs, by pair's own judgment",
+        "  - P3.2: pair judges each lesson's words itself, folds or removes each lesson that is among the",
+        "    trivial many, and tells the user what it did, as pair reads the lessons and the user doesn't."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "- Lesson\\",
+        "  One judgment that the user taught, which neither the purpose nor their standing instructions",
+        "  settle."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  Stands in the user's place toward every piece and every mend, as their one contact, and keeps",
+        "  what they teach.",
+        "  Holds the private repository: the form of each record, no secret in it, and the same contents on",
+        "  every computer."
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- orchestrator (prompt)\\",
+        "- records (script)\\"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  - P3.1: pair keeps a lesson out of a correction or a wish that the user voices only for a judgment",
+        "    that neither the purpose nor the user's standing instructions already settle.",
+        "  One judgment that the user taught, which neither the purpose nor their standing instructions",
+        "| Migration testing | Product | Quality | At stages | At the first start after an update, pair folds the lessons that an earlier version kept into the few that the work needs, and Claude Code's notes stay where they were, as pair copies them, so nothing needs moving back. |"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "- The clone of the private repository, and what holds for one computer alone, kept in pair's data",
+        "  folder. [P2.1, P4.2, P2.3]\\"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "├── knowledge/                        the lessons, with their index as README.md"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, lessons kept few with what pair did told to the user, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "  a fold being a keep of the folded lesson, then a removal of each that it replaces, each by the",
+        "  records script. [P3.2, P2.2]\\"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- Lessons folded or removed at each keep, and at a start whose lessons are among the trivial many,",
+        "  Intent: the lessons that each start reads stay few enough for pair to use, those that an earlier",
+        "  version kept among them, and a removal reaches every computer as a keep does."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "A developer who writes or changes how pair prunes its lessons can tell from P3 alone which lessons are the trivial many, and two developers sort the same set the same way: whether a lesson that the purpose or the standing instructions settle goes, whether one that holds the same judgment as another, or that another holds, folds into it, and whether a distinct but narrow lesson stays. Today P3.2 says only 'among the trivial many', and the fold measure ('no two hold the same') appears nowhere in the document. Each P3 item also carries one decision, so that a developer who changes, say, telling the user what pair did can name the item that holds it apart from pair writing the lesson's words and from the fold."
+    },
+    {
+      "condition": "N16",
+      "good_when": "A developer who reads the strategy 'Lessons folded or removed at each keep, and at a start ...' learns at once when the start's fold runs (at every start whose lessons aren't the few, not only when all are trivial), reads an Intent that parses as one sentence, and finds the options the user weighed and turned down with the evidence against each, such as the user agreeing to each lesson's words or to each removal, so that no developer brings back the asking that the user stopped."
+    },
+    {
+      "condition": "N8",
+      "good_when": "A developer who builds S3 sees one flow, component to component, of a correction becoming a kept lesson or no lesson, of a fold at a keep and at a start, and of pair telling the user what it did, with each arrow and branch tagged by S3 or the P3 item it carries out, rather than piecing the flow together from strategies in two sections."
+    }
+  ]
+}
