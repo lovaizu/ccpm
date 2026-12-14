@@ -1,0 +1,49 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "software-design N1",
+      "lines": [
+        "- The sessions script keeps each decision of a role's run in one module: `role`, how Claude Code",
+        "  runs a role apart from pair's conversation and where its result lies; `notice`, which notices",
+        "  reach pair's conversation, a role's result among them; and `stop`, how pair's stop takes all that",
+        "  runs on this computer to its end at once. `command` takes `role start <ci-agent|evaluator>",
+        "  Intent: a change to how Claude Code runs a role touches `role` alone, and a change to what pair",
+        "  acts on touches `notice` alone."
+      ]
+    },
+    {
+      "condition": "software-design N3",
+      "lines": [
+        "- evaluator (prompt)\\",
+        "  Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull",
+        "- CI agent (prompt)\\",
+        "  Mends a failing branch's CI failures from what CI's records show, apart from the work that fails.",
+        "- The sessions script names the file of the role's result in the role's start, and takes the result",
+        "  from that file alone, in the form that the role's schema gives. A run that ends with no result in"
+      ]
+    },
+    {
+      "condition": "test-design N7",
+      "lines": [
+        "- The double of `claude -p` has no record to give its results from, as the user had no run of",
+        "  Claude Code made for this change. The next contract testing records a run, and the words of one",
+        "  that can't start. [P4.4]\\"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "software-design N2",
+      "good_when": "The developer building `role start` knows what it does when a run of the same role is still under way on the same branch, and the orchestrator knows which runs are under way. The case is common: a CI agent can now run for up to an hour, and the piece's session can push meanwhile, so the CI watch reports a new failure of that branch. Before this change, the orchestrator saw its own subagent still running. Now a `mended` result leaves nothing in the conversation and the run lies outside it, so nothing in the design stops a second CI agent from starting on the branch. That second agent would then clash with the first one's mend, which breaks 'One mend at a time mends a failing branch', and the user hears of a `stopped` mend they never needed to see. The same interface also says what `role start` prints, and what a `computer stop` line holds for a role's run, so the orchestrator can build on both."
+    },
+    {
+      "condition": "software-design N4",
+      "good_when": "The user, reading the design before any code, sees each place where it rests on a fact no run has checked, together with the strategy that depends on it. Two such places are not named yet. (1) A role's run under `claude -p` cannot ask for a permission. A piece's session runs in a herdr pane or as a `--bg` session, where a prompt reaches the user. So the line 'with the user's settings, as each piece's session runs' does not say how the CI agent gets to run git, gh, and its checks, or how the evaluator gets to run tests. Before this change, the roles were subagents that inherited the conversation's mode. If the user's settings don't allow these tools, every role ends `stopped` or with no result, which would wake the user every time. (2) At `/pair:dn`, `computer stop` runs as a foreground command within the turn. It waits for each session's current turn, then for rn's stop. That can outlast the time limit Claude Code puts on one command in a turn. Whatever Claude Code then does, cutting the command or moving it to the background, either leaves the stop half done or adds the wake that the design rules out. The existing note, 'This rests on the conversation's end of a background command of its own waking nothing', also reads plainly once it names the commands it means: the ended notice wait and CI watch."
+    },
+    {
+      "condition": "test-design N3",
+      "good_when": "The developer has a unit case that pins the hour a role's run may wait for its own background work. Without that case, a build that leaves Claude Code's 10-minute default passes every listed case. Yet the CI agent's own checks, which take 6 to 12 minutes, would then end the run with no result and wake the user with a `trouble`. If the design keeps the one-run-per-branch rule from software-design N2, a refusal case for a second run of a role on the same branch is also needed."
+    }
+  ]
+}
