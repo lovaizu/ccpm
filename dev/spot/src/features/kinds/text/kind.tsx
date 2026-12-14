@@ -10,12 +10,7 @@ export const text: Kind = {
   // paragraph goes to Haiku whole.
   file: (handed) => {
     const paragraphs: Body = (selected, onPick) => (
-      <FileText
-        path={handed.path}
-        lines={handed.lines()}
-        selected={selected()}
-        onPick={onPick}
-      />
+      <FileText path={handed.path} lines={handed.lines()} selected={selected()} onPick={onPick} />
     );
     return {
       translates: () => true,
