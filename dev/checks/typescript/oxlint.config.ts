@@ -1,8 +1,10 @@
 // What Oxlint holds the repository's TypeScript and JavaScript to, in dev/ and plugins/: no import
-// cycle and no function harder to follow than one reading allows; in spot's page, Solid 2's rules
-// and each layer importing only from the layers below it; in spot's server, mod, scripts, and
-// page, and in spot's tests, no type that the type checker takes on someone's word; and, where the
-// type checker reads them, no use of a value typed `any`, such as what JSON.parse gives.
+// cycle and no function harder to follow than one reading allows; in spot's page, Solid 2's rules,
+// each layer importing only from the layers below it, and each file kind's folder importing no
+// other kind and no view, which reach the kinds only through their registry; in spot's server, mod,
+// scripts, and page, and in spot's tests, no type that the type checker takes on someone's word;
+// and, where the type checker reads them, no use of a value typed `any`, such as what JSON.parse
+// gives.
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
@@ -10,6 +12,10 @@ import { defineConfig, type DummyRuleMap } from "oxlint";
 const PAGE = "**/dev/spot/src";
 // The page's layers of components, from the top.
 const LAYERS = ["layouts", "routes", "features", "elements"];
+// The folders of src/features/kinds/, one for each file kind, which a contributor adds or changes
+// with no other kind's code, and the views, which show any kind.
+const KINDS = ["markdown", "html", "code", "text"];
+const VIEWS = ["file", "diff"];
 // The parts of spot whose code holds no assertion, as dev/spot/architecture.md's Decisions say, and
 // the tests, whose types a developer trusts as they trust the code's.
 const ASSERTING_NOTHING = [
@@ -42,9 +48,21 @@ const TYPED_DEFAULTS = [
   "unbound-method",
 ];
 
-function refusing(folders: string[], message: string): DummyRuleMap {
-  const group = folders.map((folder) => `**/${folder}/**`);
-  return { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] };
+type Refusal = { group: string[]; message: string };
+
+function refusal(folders: string[], message: string): Refusal {
+  return { group: folders.map((folder) => `**/${folder}/**`), message };
+}
+
+// A file that two overrides match takes the rule of the later one alone, so an override of a folder
+// inside a layer refuses the layer's imports again.
+function refusing(...refusals: Refusal[]): DummyRuleMap {
+  return { "no-restricted-imports": ["error", { patterns: refusals }] };
+}
+
+function layerRefusal(layer: string): Refusal {
+  const above = LAYERS.slice(0, LAYERS.indexOf(layer));
+  return refusal(above, `src/${layer}/ imports from no layer above it: ${above.join(", ")}`);
 }
 
 export default defineConfig({
@@ -88,16 +106,33 @@ export default defineConfig({
         "solid/reactivity": ["warn", { customReactiveFunctions: ["translator"] }],
       },
     },
-    ...LAYERS.slice(1).map((layer, above) => ({
+    ...LAYERS.slice(1).map((layer) => ({
       files: [`${PAGE}/${layer}/**`],
+      rules: refusing(layerRefusal(layer)),
+    })),
+    ...KINDS.map((kind) => ({
+      files: [`${PAGE}/features/kinds/${kind}/**`],
       rules: refusing(
-        LAYERS.slice(0, above + 1),
-        `src/${layer}/ imports from no layer above it: ${LAYERS.slice(0, above + 1).join(", ")}`,
+        layerRefusal("features"),
+        refusal(
+          [...KINDS.filter((other) => other !== kind), ...VIEWS],
+          `src/features/kinds/${kind}/ imports no other kind and no view: ${VIEWS.join(", ")}`,
+        ),
       ),
     })),
     {
+      files: VIEWS.map((view) => `${PAGE}/features/${view}/**`),
+      rules: refusing(
+        layerRefusal("features"),
+        refusal(
+          KINDS.map((kind) => `kinds/${kind}`),
+          "src/features/file/ and diff/ reach a kind only through src/features/kinds/registry.ts",
+        ),
+      ),
+    },
+    {
       files: [`${PAGE}/state/**`, `${PAGE}/api/**`],
-      rules: refusing(LAYERS, "src/state/ and src/api/ hold no component and import none"),
+      rules: refusing(refusal(LAYERS, "src/state/ and src/api/ hold no component and import none")),
     },
   ],
 });
