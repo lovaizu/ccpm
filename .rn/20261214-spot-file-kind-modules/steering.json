@@ -24,7 +24,8 @@
       "task": "Decide, in dev/spot/architecture.md, where the file kind modules live and the rule that a kind's behavior lies in its own module, registered in one place, sharing what all kinds share by delegation, with the directory structure and each section that names the kinds kept in step; behavior stays as it is.",
       "kind": "architecture",
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",

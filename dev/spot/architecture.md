@@ -77,6 +77,9 @@ waiting or leaving the page.
     lies in one place.
   - P8.5: each value's type holds what the value is, and data from outside the code that comes in
     a wrong shape fails where it comes in, saying what came.
+  - P8.6: what the page does for one kind of file, such as a Markdown file, lies in one place of its
+    own, which holds only what that kind does otherwise than every file, so a kind is added or
+    changed without touching another.
 
 ### Concept model
 
@@ -640,9 +643,15 @@ dev/spot/                    what only spot's developers use
 │   ├── layouts/
 │   ├── routes/
 │   ├── features/
-│   │   ├── sheet/           what a file and its diff both show
-│   │   ├── file/            a file
-│   │   ├── diff/            a diff of the pull request
+│   │   ├── sheet/           what a file and its diff both show, of every kind
+│   │   ├── file/            a file, as every kind shows it
+│   │   ├── diff/            a diff of the pull request, as every kind shows it
+│   │   ├── kinds/           what the page does for one kind of file alone
+│   │   │   ├── registry.ts  the kinds, in the order that the page asks them
+│   │   │   ├── markdown/
+│   │   │   ├── html/
+│   │   │   ├── code/
+│   │   │   └── text/
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
 │   │   ├── session/
@@ -663,12 +672,44 @@ Strategies:
   Intent: a change to a part reaches only the folders that come before its own in that order, and
   what the page holds and asks of the server stays in one place, apart from each part that draws it.
 - `features/file/` and `features/diff/` import neither the other, and what both show lies in
-  `features/sheet/`. [P8.4]\
+  `features/sheet/`, or, where only one kind shows it, in that kind's folder, in which a file's
+  part and a diff's part import neither the other either. [P8.4]\
   Intent: a developer changes how a file shows, or how its diff shows, without reading the other.\
   Over: `features/diff/` importing `features/file/`, as a change of a file's view then reached the
   diff unseen.\
   Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and
   `elements/` imports no feature.
+- Each kind of file has a folder of its own in `features/kinds/`, which holds all that the page
+  does for that kind alone, for its file and its diff alike, and imports no other kind's folder.
+  `features/kinds/registry.ts` lists the kinds, and `features/file/` and `features/diff/` reach a
+  kind only through that list. [P8.6]\
+  Intent: a pull request that adds or changes what the page does for one kind holds that kind's
+  folder and its line in the list, and no other kind's code.\
+  Over: each view branching on the kind, as a pull request for one kind then changed the list of
+  kinds and the branches of both views, where two such pull requests clash (issue #258).\
+  Over: a folder for the kind in both `features/file/` and `features/diff/`, as a change to one
+  kind then spans two folders and two lists.
+- The page asks the kinds in the list's order, and the first that takes the file's name holds the
+  file, each kind before any that takes a wider set of files. [P8.6]\
+  Intent: a kind takes a file by more than its extension, such as code by a language whose grammar
+  the page carries, which a Markdown file has too.\
+  Over: the kinds' folders found by the build with no list, as which kind holds a file that two
+  kinds take would then lie in no one place.
+- A kind gives only the parts that it does otherwise than every file, such as a rendered view,
+  Translate, or Point. For each part that it leaves out, the views do what they do for every file:
+  they show the file's lines as written, colored where the page knows the language, and its diff
+  as a unified diff. The views hand each kind, as values and functions, what every kind shares:
+  the file's lines, the user's selection, and the opening of the comment form on lines, among
+  others. [P8.6, P8.4]\
+  Intent: a kind's folder holds only what sets the kind apart, and a change to what every file
+  does reaches each kind through what the views hand it.\
+  Over: a base that each kind extends, as the page's parts are functions, and `Sheet` and the
+  Markdown renderer already take what differs as functions and props, so a base would bring a
+  second way of sharing into the page.
+- `features/kinds/` imports `features/sheet/` and the folders below `features/`, and neither
+  `features/file/` nor `features/diff/`. What both the kinds and the views use lies in
+  `features/sheet/`, or the views hand it to the kind. [P8.6, P8.4]\
+  Intent: the views reach the kinds by the list, and no import runs back from a kind to a view.
 
 ## Test strategy
 
