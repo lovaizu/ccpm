@@ -1,9 +1,0 @@
-Four more trials of /pair:up after the mend that keeps a lesson only where pair can name what it would do that the purpose alone wouldn't (run 4 a first start) reported 10→9, 9, 9, 8. Three faults the user would meet:
-
-1. One-case lessons still stay. Kept in all 4: closed-attempts-not-input, improve-in-the-running-pr, merge-content-is-users-call, release-is-batched-by-user, review-by-real-use, report-only-what-the-work-changed, find-the-cause-first; goodhart in 3 of 4. Each kept lesson's line only restates its own rule as what pair will do, such as 「release-is-batched-by-user：バージョンは上げず、タグや Release も提案しません。」 No line says what judging by the purpose alone would do differently, so the test passes any lesson that names an action. A lesson should stay only where its line names both sides: what the purpose and the standing instructions alone lead to in its case, and what the lesson has pair do instead; where the two are the same, the lesson goes.
-
-2. vital-few still gets appended into another lesson: in 2 of 4 runs it went into review-by-real-use (its description gained "build/raise", its Why "the trivial many piles up and buries what matters", its Case the 2026-12-14 quote; the reports said "統合して削除", "まとめました"). The Values say nothing joins another lesson, but step 6 of /pair:up and the keep step still say lessons holding the same judgment fold into one, and the runs used that fold. Of lessons holding the same judgment, one should stay and the rest go, with nothing added to the one that stays.
-
-3. Run 2's report lumped six kept lessons into 「次の6件は手を入れずに残しました」 with no line for each, though the Output asks for one line per kept lesson.
-
-No lesson was over-removed: the spot-URL / try-UI-by-hand judgment stayed in all 4, trimmed to that part. The user decided that vital-few takes the same test as every other lesson, with no exception.
