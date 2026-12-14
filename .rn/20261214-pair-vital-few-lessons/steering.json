@@ -20,30 +20,19 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "plugins/pair/README.md and CHANGELOG.md: pair keeps the vital few lessons by its own judgment and tells the user what it did; the example's \"Keep this lesson? ... yes\" and the FAQ on a lesson's words change to that, and CHANGELOG's Unreleased says so.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "evaluated": 2,
-      "entry": "03-fix"
-    },
-    {
-      "id": "003",
-      "task": "plugins/pair/domain/orchestrator.md: pair keeps a lesson only for a judgment that the purpose and the user's standing instructions don't settle, judges its words itself, folds or removes lessons at each keep and at a start whose lessons are the trivial many, and tells the user what it did; the notes brought in at the first start go the same way, while an issue for another repository still waits for the user's word; the Output on lessons changes to the report; cut each lesson-related line that is the trivial many.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "004",
       "task": "Make, by TDD with unit tests under dev/pair, `records lesson remove <name>`, which removes a lesson from the private repository, remakes the index, and sends it to every computer, as `records lesson keep` does a write.",
       "kind": "code",
       "stage": "development-and-tests",
       "next": "generator",
       "entry": "02-content"
+    },
+    {
+      "id": "009",
+      "task": "plugins/pair/domain/scripts/records/about.py: the private repository's README describes knowledge/ as the few lessons that pair keeps, no longer as the lessons that the user agreed to.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
     },
     {
       "id": "005",

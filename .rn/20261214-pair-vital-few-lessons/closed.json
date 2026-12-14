@@ -9,6 +9,26 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "plugins/pair/README.md and CHANGELOG.md: pair keeps the vital few lessons by its own judgment and tells the user what it did; the example's \"Keep this lesson? ... yes\" and the FAQ on a lesson's words change to that, and CHANGELOG's Unreleased says so.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "evaluated": 2,
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "plugins/pair/domain/orchestrator.md: pair keeps a lesson only for a judgment that the purpose and the user's standing instructions don't settle, judges its words itself, folds or removes lessons at each keep and at a start whose lessons are the trivial many, and tells the user what it did; the notes brought in at the first start go the same way, while an issue for another repository still waits for the user's word; the Output on lessons changes to the report; cut each lesson-related line that is the trivial many.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
