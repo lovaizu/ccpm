@@ -33,8 +33,8 @@
       "task": "dev/pair/architecture.md: P3 and the strategies on lessons say that pair keeps only the vital few lessons, by its own judgment, folds or removes the rest, and tells the user what it did, with the records command that removes a lesson; cut each lesson-related line that is the trivial many.",
       "kind": "architecture",
       "stage": "development-and-tests",
+      "next": "evaluator",
       "evaluated": 1,
-      "next": "generator",
       "entry": "02-content"
     },
     {
@@ -42,17 +42,17 @@
       "task": "plugins/pair/domain/orchestrator.md: pair keeps a lesson only for a judgment that the purpose and the user's standing instructions don't settle, judges its words itself, folds or removes lessons at each keep and at a start whose lessons are the trivial many, and tells the user what it did; the notes brought in at the first start go the same way, while an issue for another repository still waits for the user's word; the Output on lessons changes to the report; cut each lesson-related line that is the trivial many.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "004",
       "task": "Make, by TDD with unit tests under dev/pair, `records lesson remove <name>`, which removes a lesson from the private repository, remakes the index, and sends it to every computer, as `records lesson keep` does a write.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "005",
@@ -95,7 +95,8 @@
     "The user decided on 2026-12-14: the flow is development and tests, the refactoring, and the inspection, with no requirements or design stage, as the policy is already settled; the architecture document is changed within development, to write that policy down.",
     "The user agreed on 2026-12-14: an issue proposed for another repository, or for pair, still waits for the user's word, as others see it.",
     "The command that removes a lesson is `records lesson remove <name>`; folding is keeping the folded lesson, then removing each it replaces.",
-    "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased."
+    "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased.",
+    "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word."
   ],
   "flow": {
     "stages": [

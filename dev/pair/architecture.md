@@ -56,8 +56,9 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - P3: of the user's knowledge, only the few lessons that the work needs, by pair's own judgment
   - P3.1: pair keeps a lesson out of a correction or a wish that the user voices only for a judgment
     that neither the purpose nor the user's standing instructions already settle.
-  - P3.2: pair judges each lesson's words itself, folds or removes each lesson that is among the
-    trivial many, and tells the user what it did, as pair reads the lessons and the user doesn't.
+  - P3.2: pair judges each lesson's words itself, folds two lessons that hold the same judgment into
+    one, removes each lesson that the purpose or the user's standing instructions settle, and tells
+    the user what it did, as pair reads the lessons and the user doesn't.
   - P3.3: each lesson lies in one place, by whom it holds for: any user, in pair itself; this user,
     in their private repository; one repository, in that repository's rules.
   - P3.4: no secret enters the private repository, whoever writes it.
@@ -134,11 +135,13 @@ Strategies:
   Intent: a conversation reads a lesson whole only when its case comes, and a fold or a removal
   changes only the lessons that it touches.\
   Over: one file of all lessons, as each conversation would read them all.
-- Lessons folded or removed at each keep, and at a start whose lessons are among the trivial many,
-  a fold being a keep of the folded lesson, then a removal of each that it replaces, each by the
-  records script. [P3.2, P2.2]\
-  Intent: the lessons that each start reads stay few enough for pair to use, those that an earlier
-  version kept among them, and a removal reaches every computer as a keep does.
+- Lessons folded and removed by the measure of P3.2 at each keep, and at each start where the index
+  shows lessons beyond that measure, a fold being a keep of the folded lesson, then a removal of
+  each that it replaces, each by the records script. [P3.2, P2.2]\
+  Intent: the lessons that each start reads, those that an earlier version kept too, stay few
+  enough for pair to use, and a removal reaches every computer as a keep does.\
+  Over: the user agreeing to each lesson's words or to each removal, as pair reads the lessons and
+  the user doesn't, which the user decided on 2026-12-14.
 - The index made anew from the lessons at each write and each take-in of another computer's
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
