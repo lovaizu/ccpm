@@ -642,10 +642,9 @@ dev/spot/                    what only spot's developers use
 │   ├── layouts/
 │   ├── routes/
 │   ├── features/
-│   │   ├── sheet/           what more than one view or kind shows
-│   │   ├── file/            a file, as every kind shows it
-│   │   ├── diff/            a diff of the pull request, as every kind shows it
-│   │   ├── kinds/           what the page does for one kind of file alone, and their list
+│   │   ├── sheet/           what a file and its diff both show
+│   │   ├── file/            a file
+│   │   ├── diff/            a diff of the pull request
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
 │   │   ├── session/
@@ -654,7 +653,7 @@ dev/spot/                    what only spot's developers use
 │   ├── state/               each piece of the page's state in its holder, but the language
 │   │   └── session.ts       the table from each event to its holder
 │   ├── api/                 the page's requests to the server
-│   └── i18n/                the page's words but each kind's own, and the language
+│   └── i18n/                the page's words, and the language that it shows
 ├── tests/                   the unit and E2E tests
 └── images/                  this document's figures
 ```
@@ -672,16 +671,6 @@ Strategies:
   diff unseen.\
   Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and
   `elements/` imports no feature.
-- Each kind of file has a folder of its own in `features/kinds/`, which holds what the page does
-  for that kind alone, for its file and its diff alike, with the words that only it shows. The
-  views reach a kind only through one list of the kinds, a kind's folder imports neither a view nor
-  another kind's folder, and what more than one kind uses lies in `features/sheet/`. [P8.6]\
-  Intent: a pull request for one kind holds that kind's folder and its line in the list, and no
-  other kind's code.\
-  Over: each view branching on the kind, as two pull requests for two kinds then clashed in both
-  views and in the page's dictionaries (issue #258).\
-  Over: a folder for the kind in both `features/file/` and `features/diff/`, as a change to one
-  kind then spans two folders.
 
 ## Test strategy
 
