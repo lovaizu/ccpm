@@ -14,10 +14,6 @@
             ]
           }
         ]
-      },
-      {
-        "opportunity": "なんでそのコマンドが必要なの？CCならそれなくてもメッセージのやりとりできるよね？: each notice that wakes pair's conversation comes with Claude Code's line 'Background command \"… sessions notice wait\" completed (exit code 0)', and the user asks whether pair can hear its sessions by Claude Code's own messaging instead.",
-        "solutions": []
       }
     ]
   },
@@ -30,7 +26,8 @@
     "PR #261 also changes plugins/pair/domain/orchestrator.md, dev/pair/architecture.md, and CHANGELOG.md; whichever merges second resolves the overlap.",
     "The architecture gets no sequence figure for the notices: the document has none, and the change's few lines read without one.",
     "The orchestrator's remaining repeats after #262 come only from a piece that stops or moves and a failed restart, which ordinary use rarely meets; they're left as they are.",
-    "The user decided to release pair 0.1.1 in PR #263, which also takes whatever #262's new hearing settles; the tag pair--v0.1.1 and its GitHub Release follow the merge, as #255 did."
+    "The user decided to release pair 0.1.1 in PR #263, which also takes whatever #262's new hearing settles; the tag pair--v0.1.1 and its GitHub Release follow the merge, as #255 did.",
+    "The user decided to keep the background `sessions notice wait` as it is: Claude Code's messaging (SendMessage's notify_when_idle) or Monitor would still leave one line in the conversation for each notice and carry less, so nothing more is made, and #263 goes to merge with the pair 0.1.1 release added."
   ],
   "flow": {
     "stages": [
