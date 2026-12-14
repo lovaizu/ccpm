@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "002",
+      "task": "dev/pair/architecture.md: P3 and the strategies on lessons say that pair keeps only the vital few lessons, by its own judgment, folds or removes the rest, and tells the user what it did, with the records command that removes a lesson; cut each lesson-related line that is the trivial many.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}
