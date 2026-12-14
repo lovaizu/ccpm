@@ -23,7 +23,8 @@
       "task": "Design in pair's architecture document how the sessions script runs the CI agent and the evaluator outside pair's conversation to their final result, which results it keeps as notices that wake the conversation, how /pair:dn waits for the sessions to stop in a script that wakes the conversation once, and how the unit tests check each.",
       "kind": "software-design",
       "stage": "design",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -83,7 +84,7 @@
     "pair keeps a wake that needs nothing out of the conversation only by not waking it: on Claude Code 2.1.346, tried on 2026-12-14 with `claude -p`, every turn that ends with no text, a tool call included, draws 'Your previous response had no visible output', and a background subagent that stops while its own background Bash runs wakes its starter with an interim result, which neither CLAUDE_CODE_DISABLE_QUIET_BACKGROUND_WAIT nor CLAUDE_CODE_DISABLE_SUBAGENT_HANDBACK stops, and no hook can filter.",
     "The deliverables: dev/pair/architecture.md; plugins/pair/domain/orchestrator.md, ci-agent.md, evaluator.md; plugins/pair/agents/ci-agent.md, evaluator.md; plugins/pair/domain/scripts/sessions/; dev/pair/tests/unit/; plugins/pair/README.md; plugins/pair/CHANGELOG.md under Unreleased.",
     "The user sees the architecture document once its design is made, on a spot page, and development starts only on their word.",
-    "Before the hand-over, the orchestrator runs this branch's pair in real Claude Code and sees that a CI agent waiting on its own checks wakes nothing and only its final result arrives; the user then checks it in ordinary use after the release by /pair:up: nothing is left in the conversation while CI is mended, and /pair:dn wakes it once.",
+    "The user decided that no one runs Claude Code to try pair before the hand-over, as in #260 fitting the prompts to `claude -p` trials piled up trivia and was called off: the checks are the scripts' unit tests and the user reading the design and the prompts; after the release the user checks it in ordinary use by /pair:up, that nothing is left in the conversation while CI is mended and that /pair:dn wakes it once.",
     "No plugin.json version is raised: the user releases pair."
   ],
   "flow": {
