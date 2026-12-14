@@ -27,15 +27,6 @@
       "entry": "01-content"
     },
     {
-      "id": "003",
-      "task": "Change pair's architecture document where it says a notice is made of each turn's start and end, so that it says which notices are kept and why.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "005",
       "task": "Refactor the sessions scripts and their tests whole.",
       "kind": "code",

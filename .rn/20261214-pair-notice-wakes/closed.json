@@ -19,6 +19,16 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Change pair's architecture document where it says a notice is made of each turn's start and end, so that it says which notices are kept and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
