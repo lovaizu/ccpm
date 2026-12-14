@@ -48,6 +48,15 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Add to dev/checks/typescript/oxlint.config.ts the rule that a kind folder under dev/spot/src/features/kinds/ imports no other kind folder and no view (file/, diff/), and that the views reach the kinds only through kinds/registry.ts.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

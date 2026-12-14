@@ -20,8 +20,8 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Add to dev/checks/typescript/oxlint.config.ts the rule that a kind folder under dev/spot/src/features/kinds/ imports no other kind folder and no view (file/, diff/), and that the views reach the kinds only through kinds/registry.ts.",
+      "id": "007",
+      "task": "Let the kinds boundary rule in dev/checks/typescript/oxlint.config.ts take the kind folders from what dev/spot/src/features/kinds/ holds, so that a new kind needs no change to the config.",
       "kind": "code",
       "stage": "inspection",
       "next": "fixer",
