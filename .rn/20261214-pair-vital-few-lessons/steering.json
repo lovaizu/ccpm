@@ -20,6 +20,14 @@
   },
   "tasks": [
     {
+      "id": "013",
+      "task": "plugins/pair/domain/orchestrator.md: a lesson stays only where pair names both what judging by the purpose and the standing instructions alone would do in its case and what the lesson has it do instead; of lessons holding the same judgment one stays and the rest go with nothing added to it; the report gives that two-sided line for each lesson kept.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
