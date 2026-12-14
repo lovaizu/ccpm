@@ -1,5 +1,5 @@
-// TODO(rn@ccpm): features/kinds/registry.ts takes this module's place, and each kind's test of
-// tests/unit/page/features/sheet/kinds.test.ts lies in registry.test.ts beside it.
+// TODO(rn@ccpm): features/kinds/registry.ts takes this module's place, and the cases of
+// tests/unit/page/features/sheet/kinds.test.ts lie in tests/unit/page/features/kinds/<kind>/.
 // What the page makes of a file by its name: a Markdown or an HTML file, which it renders; code,
 // which it colors and leaves as written; or text, whose prose the developer can read translated.
 import { languageIdOf } from "./highlight";

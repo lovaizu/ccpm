@@ -120,14 +120,3 @@ test("Given a text file translated, when the user picks another text file, then 
     asked: [{ command: "file", params: { path: "logs/run.log" } }],
   });
 });
-
-test("Given a code file, whose kind gives nothing of its own, when the page shows it, then its lines show as written, with no switch of the view and no toggle, and none goes to be translated", async () => {
-  await show("src/a.ts", ["// 日本語のコメントです。"]);
-  expect(shown()).toEqual({
-    lines: ["1// 日本語のコメントです。"],
-    paragraphs: [],
-    toggle: [undefined, undefined],
-    switch: false,
-    asked: [{ command: "file", params: { path: "src/a.ts" } }],
-  });
-});

@@ -1,0 +1,13 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/sheet/kinds.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-text.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/registry.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/markdown/kind.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/html/kind.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/code/kind.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/text/kind.test.ts",
+    "dev/spot/tests/unit/page/i18n/language.test.ts"
+  ]
+}
