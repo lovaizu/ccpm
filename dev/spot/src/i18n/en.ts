@@ -60,19 +60,13 @@ const en = {
     clearing: "Clearing",
   },
   file: {
-    // TODO(rn@ccpm): point, pickedChanged, and pickedOutside go, as features/kinds/html/words.ts holds them.
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
     close: "Close file",
     source: "Source",
     rendered: "Rendered",
-    point: "Point",
     translate: "Translate",
-    pickedChanged:
-      "spot: this file changed after the page showed it, so the part you picked may be on other lines now. Pick again once the page shows the file as it is now.",
-    pickedOutside:
-      "spot: the part you picked lies in no element that the file's source writes, so it has no lines to comment on. Pick a part inside one, or press + for the whole file.",
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,

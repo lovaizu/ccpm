@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { countOn, hunksOf, isOn, wholeSidesOf } from "../../../../../src/features/diff/patch";
+import { countOn, hunksOf, isOn, wholeSidesOf } from "../../../../../src/features/sheet/patch";
 
 test("Given a hunk that changes a line between two unchanged ones, when its hunks are read, then each line has its kind, its text, and its number on each side, the side it isn't on giving the line that comes next there", () => {
   const diff = "--- a/a.md\n+++ b/a.md\n@@ -4,3 +4,3 @@ title\n one\n-two\n+2\n three\n";

@@ -7,7 +7,7 @@ import { join, posix } from "node:path";
 import { markedHtml } from "./marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
 
-/** Also in the page's features/file/FileHtml.tsx. */
+/** Also in the page's features/kinds/html/FileHtml.tsx. */
 export const HTML_PATH = "/html/";
 
 // Every file that the HTML file loads is sent sandboxed, wherever the browser opens it, in the

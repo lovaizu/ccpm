@@ -20,7 +20,7 @@ type DiffHanded = Handed & { diff: Accessor<Diff> };
 /** `filled` is a frame that fills the pane on a rendered file's ground, as an HTML file shows. */
 type SheetLook = "written" | "rendered" | "filled";
 
-type Body = (
+export type Body = (
   selected: Accessor<LineRange | undefined>,
   onPick: (range: LineRange) => void,
 ) => JSX.Element;
@@ -37,7 +37,7 @@ type Parts = {
   body?: Accessor<Body | undefined>;
 };
 
-type FileParts = Parts & {
+export type FileParts = Parts & {
   /** The kind's own controls, which the header shows between Translate and the switch. */
   header?: () => JSX.Element;
   /** Undefined lays the threads beside the file's lines. */
@@ -51,7 +51,7 @@ type DiffPlaces = {
   selectedOf: (lines: LineRange | undefined) => LineRange | undefined;
 };
 
-type DiffParts = Parts & { places?: Accessor<DiffPlaces | undefined> };
+export type DiffParts = Parts & { places?: Accessor<DiffPlaces | undefined> };
 
 /**
  * A view calls `file` or `diff` once, as it opens a file of the kind, in its own scope, so that a

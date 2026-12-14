@@ -1,9 +1,9 @@
-import "../../browser";
+import "../../../browser";
 import { expect, test } from "bun:test";
 import type { PhrasingContent, Text } from "mdast";
-import type { Change } from "../../../../../src/elements/rendered";
-import { leavesShownIn } from "../../../../../src/features/sheet/element";
-import { markedWordsOf } from "../../../../../src/features/diff/words";
+import type { Change } from "../../../../../../src/elements/rendered";
+import { leavesShownIn } from "../../../../../../src/features/sheet/element";
+import { markedWordsOf } from "../../../../../../src/features/kinds/markdown/markedWords";
 
 const sideOf = (text: string) => {
   const [block] = leavesShownIn(text);

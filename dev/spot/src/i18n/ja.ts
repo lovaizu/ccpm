@@ -64,19 +64,13 @@ const ja: Messages = {
     clearing: "クリア中",
   },
   file: {
-    // TODO(rn@ccpm): point, pickedChanged, and pickedOutside go, as features/kinds/html/words.ts holds them.
     loading: "ファイルを読み込み中",
     empty: "このファイルは空です。",
     view: "ファイルの表示",
     close: "ファイルを閉じる",
     source: "ソース",
     rendered: "プレビュー",
-    point: "ポイント",
     translate: "翻訳",
-    pickedChanged:
-      "spot: ページが表示したあとにこのファイルが変わったため、選んだ部分は今は別の行にあるかもしれません。ページが今のファイルを表示してから、もう一度選んでください。",
-    pickedOutside:
-      "spot: 選んだ部分は、ファイルのソースが書くどの要素にも入っていないため、コメントする行がありません。要素の中の部分を選ぶか、+ でファイル全体にコメントしてください。",
     resizeThreads: "スレッド欄の幅を変更",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { markdown } from "../../../../../../src/features/kinds/markdown/kind";
 
-test.todo.each<[string, string, boolean]>([
+test.each<[string, string, boolean]>([
   ["docs/guide.md", "takes", true],
   ["docs/GUIDE.MARKDOWN", "takes", true],
   ["docs/deck.html", "leaves", false],

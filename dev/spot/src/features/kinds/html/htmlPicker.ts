@@ -1,4 +1,3 @@
-// TODO(rn@ccpm): moves to features/kinds/html/.
 // What the page and the picker in the frame of an HTML file, spot's server/picker.ts, say to each
 // other.
 import * as v from "valibot";

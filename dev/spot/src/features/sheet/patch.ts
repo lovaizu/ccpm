@@ -1,5 +1,3 @@
-// TODO(rn@ccpm): moves to features/sheet/, as the diff's rows and the Markdown kind's rendered diff
-// both read its hunks.
 // How the page reads the unified diff of a file as git writes it.
 
 /** `old` and `new` count lines from 1 on each side. */

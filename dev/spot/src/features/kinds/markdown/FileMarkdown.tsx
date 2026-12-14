@@ -1,9 +1,8 @@
-// TODO(rn@ccpm): moves to features/kinds/markdown/.
 import { Show } from "solid-js";
-import Hint from "../../elements/Hint";
-import { t } from "../../i18n/language";
-import type { LineRange } from "../../state/feedback";
-import { MarkdownSheet, PickedMarkdown } from "../sheet/PickedMarkdown";
+import Hint from "../../../elements/Hint";
+import { t } from "../../../i18n/language";
+import type { LineRange } from "../../../state/feedback";
+import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
 
 export default function FileMarkdown(props: {
   path: string;

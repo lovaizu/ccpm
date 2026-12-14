@@ -1,10 +1,9 @@
-// TODO(rn@ccpm): moves to features/kinds/markdown/, as only renderedDiff.ts reads it.
 // Which words of a block that a pull request rewrote it added and removed, and whether the block
 // reads better with its words marked than as a removed block and an added block.
 import { type ChangeObject, diffWords } from "diff";
 import type { PhrasingContent } from "mdast";
 import { toString } from "mdast-util-to-string";
-import type { Change } from "../../elements/rendered";
+import type { Change } from "../../../elements/rendered";
 
 /** `text` is the whole file that `block` lies in. */
 export type BlockInFile = { block: { children: PhrasingContent[] }; text: string };

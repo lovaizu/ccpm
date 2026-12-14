@@ -1,14 +1,13 @@
-// TODO(rn@ccpm): moves to features/kinds/markdown/.
 // Which blocks the diff of a Markdown file shows rendered, in their order down the page, which of
 // them show once with their words marked, and which of them a comment or a thread on lines of a side
 // lies beside.
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
-import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../elements/leaves";
-import type { LineRange } from "../../state/feedback";
-import type { Diff } from "../../state/pullRequest";
-import { elementsOf, leavesShownIn, markedOf } from "../sheet/element";
-import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "./patch";
-import { markedWordsOf } from "./words";
+import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
+import type { LineRange } from "../../../state/feedback";
+import type { Diff } from "../../../state/pullRequest";
+import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
+import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "../../sheet/patch";
+import { markedWordsOf } from "./markedWords";
 
 type Sides = { old: string; new: string };
 

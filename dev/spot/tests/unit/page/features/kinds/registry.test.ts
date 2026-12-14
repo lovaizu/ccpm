@@ -8,7 +8,7 @@ import type { Kind } from "../../../../../src/features/sheet/kind";
 
 // A Markdown and an HTML file each have a language whose grammar the page carries too, so code
 // would take them where it came first, and text takes every file.
-test.todo.each<[string, string, Kind]>([
+test.each<[string, string, Kind]>([
   ["docs/guide.md", "Markdown", markdown],
   ["docs/deck.html", "HTML", html],
   ["src/a.ts", "code", code],

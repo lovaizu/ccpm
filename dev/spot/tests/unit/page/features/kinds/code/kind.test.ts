@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { code } from "../../../../../../src/features/kinds/code/kind";
 
-test.todo.each<[string, string, boolean]>([
+test.each<[string, string, boolean]>([
   ["src/a.ts", "takes", true],
   ["config/settings.yaml", "takes", true],
   ["Dockerfile", "takes", true],

@@ -1,10 +1,9 @@
-// TODO(rn@ccpm): moves to features/kinds/html/.
 // How the page shows an HTML file of the repository as a browser does, apart from the page, as
 // spot's server/html.ts keeps it, and shows it again where the user was as it or a file it loads
 // changes.
 import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
-import { copySelected } from "../../state/copied";
-import { hearChanges, htmlAddressOf } from "../../state/files";
+import { copySelected } from "../../../state/copied";
+import { hearChanges, htmlAddressOf } from "../../../state/files";
 import { type Heard, heardOf, pointMessage, reloadMessage, restoreMessage } from "./htmlPicker";
 
 // The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key

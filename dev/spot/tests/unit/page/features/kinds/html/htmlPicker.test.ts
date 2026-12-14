@@ -4,7 +4,7 @@ import {
   pointMessage,
   reloadMessage,
   restoreMessage,
-} from "../../../../../src/features/file/htmlPicker";
+} from "../../../../../../src/features/kinds/html/htmlPicker";
 
 test("Given Point turned on, when the page tells the picker, then the message says point, on", () => {
   expect(pointMessage(true)).toEqual({ spot: "point", on: true });

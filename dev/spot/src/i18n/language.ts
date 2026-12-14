@@ -60,7 +60,7 @@ export const t = translator(() => DICTIONARIES[language()]);
 
 /** So that a kind's own words lie in its folder, which the dictionaries here import none of. */
 export function wordsOf<W extends BaseRecordDict>(
-  _words: Readonly<Record<LanguageName, W>>,
+  words: Readonly<Record<LanguageName, W>>,
 ): Translator<W> {
-  throw new Error("TODO(rn@ccpm): wordsOf, the kind's words in the page's language");
+  return translator(() => words[language()]);
 }

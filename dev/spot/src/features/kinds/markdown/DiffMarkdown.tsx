@@ -1,10 +1,9 @@
-// TODO(rn@ccpm): moves to features/kinds/markdown/.
 // How the page shows the diff of a Markdown file rendered, each block picked for a comment on its
 // lines of its side, as a line of the unified diff is.
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
-import type { LineRange } from "../../state/feedback";
-import { MarkdownSheet, PickedMarkdown } from "../sheet/PickedMarkdown";
+import type { LineRange } from "../../../state/feedback";
+import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
 import type { RenderedDiff } from "./renderedDiff";
 
 // The look of a block that the diff adds, removes, or rewrites: a bar at its left, in the sheet's
