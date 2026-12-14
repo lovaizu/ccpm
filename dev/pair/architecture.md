@@ -105,8 +105,10 @@ the reason for each departure from the guide or rn, which the strategy that depa
 - Session\
   One conversation of Claude Code that runs rn on a piece, with pair as its user.
 - Notice\
-  That a session waits on its user, that its context runs large, or what stopped its piece, so that
-  pair hears of it without looking.
+  That a piece's session started or ended a turn or cleared its context, or that CI failed anew on
+  an open pull request or passed a mend, so that pair hears without looking of each piece that
+  waits on its user, runs large, or was stopped, and of each failure to mend and each mend to
+  merge.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -164,8 +166,10 @@ Strategies:
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds the notices that pair's conversation waits on, and how each session and each worktree, a
-  mend's among them, runs on this computer with herdr or with Claude Code alone.
+  Holds the notices that pair's conversation waits on, which of them reach it, and how each
+  session and each worktree, a mend's among them, runs on this computer with herdr or with Claude
+  Code alone. It records each turn's start, and each end that waits, through the records script,
+  and carries each refusal of that record on the turn's notice, as what stopped the piece.
 - notice (hook)\
   Hands the sessions script, on every run, each turn's start and end in a piece's session and each
   clear of its context. Each end comes with whether it waits and with the context that the
@@ -218,9 +222,9 @@ Strategies:
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
 - A notice of a piece's session kept by the sessions script for pair's conversation only where the
-  orchestrator acts on it: a turn's end that waits, and a notice of what stopped the piece. While
-  the session restarts, each notice of it kept for the restart, which hands on to the conversation
-  each of what stopped the piece. [P4.5, P4.2, P2.6]\
+  orchestrator acts on it: a turn's end that waits, and a turn's start or end that carries what
+  stopped the piece. While the session restarts, each notice of it kept for the restart, which
+  hands on to the conversation each that carries what stopped the piece. [P4.5, P4.2, P2.6]\
   Intent: pair's conversation wakes only for what the orchestrator acts on, as each notice kept for
   it ends the conversation's wait, which wakes it and leaves a line in it. A restart still learns
   when the stop's turn ends and when the clear does.\
@@ -285,7 +289,8 @@ Strategies:
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
 - CI failures found by a script that asks GitHub, with no model, and each finding handed to pair's
-  conversation as a notice through the sessions script. [P6.1, P4.2]\
+  conversation as a notice through the sessions script, which keeps each, as the orchestrator acts
+  on each. [P6.1, P4.2]\
   Intent: watching costs the user nothing while nothing fails, and pair's conversation waits on
   one stream of notices, as two waits would split them.\
   Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
