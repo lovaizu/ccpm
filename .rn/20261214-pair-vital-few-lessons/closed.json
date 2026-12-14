@@ -261,6 +261,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/domain/scripts/records whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }
