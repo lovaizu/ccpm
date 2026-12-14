@@ -1,0 +1,55 @@
+{
+ "goals": {
+  "general": {
+   "what": "The people that a deliverable is made for use it toward their aim, where no best practice of its kind exists, as it holds what their aim needs and nothing more.",
+   "critical_success_factors": [
+    {
+     "what": "The people get from the deliverable what their aim needs, and nothing more.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "the whole",
+       "what": "Does the deliverable give each of its people what they need for their aim, as agreed?"
+      },
+      {
+       "id": "N2",
+       "about": "the whole",
+       "what": "Does each part of the deliverable give its people something they need for their aim?"
+      }
+     ]
+    },
+    {
+     "what": "The deliverable fits where it lies.",
+     "necessary_conditions": [
+      {
+       "id": "N3",
+       "about": "the whole",
+       "what": "Is the deliverable in the form that the program or the person who reads it takes?"
+      },
+      {
+       "id": "N4",
+       "about": "the whole",
+       "what": "Does the deliverable say what the repository already holds, wherever it carries it?"
+      }
+     ]
+    },
+    {
+     "what": "The people can tell that the deliverable is right.",
+     "necessary_conditions": [
+      {
+       "id": "N5",
+       "about": "the whole",
+       "what": "Does the deliverable pass the check agreed for it, run as its people meet it?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "The user's conversation with pair holds only what they act on or asked for, so that they follow their pieces of work without wading through a stream of lines.",
+ "solution": "pair wakes its conversation only for a notice that needs the orchestrator (a session that waits on its user, a trouble, or a CI result), and the orchestrator puts a question to the user once, not again until they answer it or it changes.",
+ "assumptions": [
+  "Dropping the notices of a turn start, a clear, and a turn end that doesn't wait, none with a trouble, leaves the orchestrator every notice it acts on, and a restart still gets the notices it holds.",
+  "With two pieces under way, the conversation then shows only the user's decisions, troubles, CI results, and the ends of stages."
+ ]
+}

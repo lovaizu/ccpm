@@ -23,27 +23,31 @@
       "task": "Keep a session's notice only where the orchestrator acts on it: a turn end that waits, any notice with a trouble, and every notice that a restart holds; drop a turn start, a clear, and a turn end that doesn't wait otherwise; with the unit tests of notice keep and wait changed to match.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
       "task": "Change pair's orchestrator so that the wait is said to end only on a notice that needs it, the notice cases drop the ones no longer kept, and the Output puts a question to the user once and not again until they answer it or it changes.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "003",
       "task": "Change pair's architecture document where it says a notice is made of each turn's start and end, so that it says which notices are kept and why.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "004",
       "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
       "kind": "general",
       "stage": "development-and-tests",
+      "evaluated": 1,
       "next": "generator"
     },
     {
