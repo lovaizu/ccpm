@@ -1,3 +1,4 @@
+import "../../../browser";
 import { expect, test } from "bun:test";
 import { html } from "../../../../../../src/features/kinds/html/kind";
 
