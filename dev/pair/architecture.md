@@ -323,11 +323,15 @@ Strategies:
 - A failure is new when its check failed on a commit that the CI watch hasn't met failing. [P6.1]\
   Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
 - The CI agent and the evaluator each run for one job as a run of Claude Code of their own,
-  `claude -p --agent pair:<role>`, with the role in its agent's definition. The orchestrator starts
-  each by the sessions script's `role start`, which starts the run in a process apart from the
-  call and returns at once, and that process waits for the run's end. [S6, P4.5]\
+  `claude -p --agent pair:<role>`, with the role in its agent's definition, and with what the
+  sessions script gives a piece's session beyond each way's options, such as `--plugin-dir` where
+  pair's conversation loads pair from a folder. The orchestrator starts each by the sessions
+  script's `role start`, which starts the run in a process apart from the call and returns at once,
+  and that process waits for the run's end. [S6, P4.5]\
   Intent: a role runs without anyone explaining it each time, as the user asked, and a role that
-  waits on its own long checks wakes no one, as only its run's end reaches pair.\
+  waits on its own long checks wakes no one, as only its run's end reaches pair. The run loads
+  pair as pair's conversation does, so that it finds the role's agent, and its notice hook reads
+  the data folder that holds the run's session ID.\
   Over: a background subagent of pair's conversation, as on Claude Code 2.1.346 one that ends its
   turn while its own background command runs wakes the conversation with an interim result, which
   no setting or hook stops; the orchestrator running the role's run as its own background command,
@@ -371,12 +375,14 @@ Strategies:
   repository and the evaluator in the worktree of what it meets, with the user's settings, in the
   permission mode that a piece's session starts in there: the mode that a settings file sets, and
   auto mode where none sets one. It gives the run a session ID that it picks and keeps with the
-  run, and the notice hook leaves each turn of a session whose ID a role's run keeps. [P4.5, P4.2,
-  P1.5]\
+  run. The notice hook leaves each turn of a session whose ID a role's run keeps, before it
+  records the turn on GitHub or keeps a notice of it. [P4.5, P4.2, P1.5]\
   Intent: the role works under the repository's own rules, which Claude Code loads by the folder
-  that a session runs in, and its turns, in a piece's worktree too, never pass for the piece's. It
-  runs git, gh, and the repository's checks wherever a piece's session would, with no one asked, as
-  a run of `-p` has no one to ask and denies each call that would ask. A call that its mode still
+  that a session runs in, and its turns, in a piece's worktree too, never pass for the piece's, in
+  the piece's record or in pair's conversation, though the hook finds a piece's session by the
+  folder that a turn runs in. It runs git, gh, and the repository's checks wherever a piece's
+  session would, with no one asked, as a run of `-p` has no one to ask and denies each call that
+  would ask. A call that its mode still
   denies ends the run with what stopped it, the CI agent's `stopped` or the evaluator's `untried`,
   which the orchestrator brings to the user as a rule they may add to their own settings, as a
   permission rule is theirs alone.\
@@ -407,26 +413,32 @@ Strategies:
   in a run of `-p` a background command stops after 10 minutes unless `BASH_DEFAULT_TIMEOUT_MS`
   gives a longer one. No run of pair has checked a wait past 10 minutes.
 - The sessions script keeps each decision of a role's run in one module: `role`, how Claude Code
-  runs a role apart from pair's conversation, one at a time on a branch, and where its result lies;
-  `mode`, which permission mode a piece's session starts in for a folder, from the user's settings
-  and the folder's project and local settings; `notice`, which notices reach pair's conversation, a
-  role's result among them; and `stop`, how pair's stop takes all that runs on this computer to its
-  end at once. `command` takes `role start <ci-agent|evaluator> <owner>/<repository> <branch>
-  <folder>`, with the role's start on stdin, and refuses a role that pair lacks, an empty start, and
-  a folder that isn't there. It prints one JSON object with the `role`, `repository`, and `branch`
-  that its start named, and `run`: `started` where the run starts, or `queued` where it waits for
-  that role's run on that branch. A role's notice holds the `role`, `repository`, and `branch` that
-  its start named, with its `result` whole, or `trouble` in its place. `computer stop` takes nothing
-  and answers within 9 minutes. It prints one JSON object a line: for each piece that the stop
-  ended, its `repository` and `branch`, with `trouble` where the piece runs on; for each role's run
-  that it ended, its `role`, `repository`, `branch`, and `queued`, the number of starts that waited
-  on the run and won't run; and, where sessions still stop as it answers, a last line whose
-  `stopping` lists each by `repository` and `branch`. [P4.4]\
+  runs a role apart from pair's conversation, one at a time on a branch, where its result lies, and
+  which session IDs are its runs'; `mode`, which permission mode a piece's session starts in for a
+  folder, from the user's settings and the folder's project and local settings; `notice`, which
+  notices reach pair's conversation, a role's result among them; and `stop`, how pair's stop takes
+  all that runs on this computer to its end at once. `command` holds what Claude Code takes beyond
+  each way's options to load pair as pair's conversation loaded it, and gives the same to a piece's
+  session and to a role's run. Its `notice keep` first asks `role` whether a role's run keeps the
+  hook's session ID, and ends there for such a turn, with nothing recorded and nothing kept, as
+  `register` would find a piece's session by the turn's folder. `command` takes `role start
+  <ci-agent|evaluator> <owner>/<repository> <branch> <folder>`, with the role's start on stdin, and
+  refuses a role that pair lacks, an empty start, and a folder that isn't there. It prints one JSON
+  object with the `role`, `repository`, and `branch` that its start named, and `run`: `started`
+  where the run starts, or `queued` where it waits for that role's run on that branch. A role's
+  notice holds the `role`, `repository`, and `branch` that its start named, with its `result` whole,
+  or `trouble` in its place. `computer stop` takes nothing and answers within 9 minutes. It prints
+  one JSON object a line: for each piece that the stop ended, its `repository` and `branch`, with
+  `trouble` where the piece runs on; for each role's run that it ended, its `role`, `repository`,
+  `branch`, and `queued`, the number of starts that waited on the run and won't run; and, where
+  sessions still stop as it answers, a last line whose `stopping` lists each by `repository` and
+  `branch`. [P4.4]\
   Intent: a change to how Claude Code runs a role touches `role` alone, a change to how Claude Code
-  picks a session's mode touches `mode` alone, and a change to what pair acts on touches `notice`
-  alone. `mode` gives `--permission-mode auto` only where no file it reads sets a mode, and leaves
-  the order among the files to Claude Code. It takes a file that isn't JSON as setting none, as a
-  run of `-p` passes over a settings file that fails its check.\
+  picks a session's mode touches `mode` alone, a change to what pair acts on touches `notice` alone,
+  and a change to how Claude Code loads pair touches `command` alone and reaches a piece's session
+  and a role's run alike. `mode` gives `--permission-mode auto` only where no file it reads sets a
+  mode, and leaves the order among the files to Claude Code. It takes a file that isn't JSON as
+  setting none, as a run of `-p` passes over a settings file that fails its check.\
   Over: `mode` reading the managed settings too, as their place differs by system and server-managed
   settings have no file. An organization's `disableAutoMode` still starts the run in Manual mode.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
@@ -624,7 +636,9 @@ Strategies:
   run of `-p` writes the result that the case gives to the file that the start names, as the role
   would, and take what reaches pair's conversation by `notice wait`. They show: the run of each role
   by its agent, in the folder given, with the session ID that the run keeps, and `role start`
-  printing `started` before the run ends; the run's environment holding
+  printing `started` before the run ends; the run given `--plugin-dir` with pair's folder where
+  pair's data folder is that of pair loaded from a folder, as a piece's session gets it, and
+  neither of them given it otherwise; the run's environment holding
   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` and `BASH_DEFAULT_TIMEOUT_MS` at an hour, 3,600,000;
   `--permission-mode auto` given where no settings file that `mode` reads sets
   `permissions.defaultMode`, and where the one that sets it isn't JSON, and no `--permission-mode`
@@ -634,8 +648,10 @@ Strategies:
   another branch, printing `started` while that run goes on; a notice of each result of the
   evaluator, and of the CI agent's `unknown` and `stopped`, holding the result whole; no notice of
   `mended` or of `expected`; a notice of what stopped a run that ended with no result, with one
-  whose result breaks its schema; each refusal of `role start`; and no notice and no record from a
-  turn of a role's run in a piece's worktree. [P4.5, P4.2, P6.4]\
+  whose result breaks its schema; each refusal of `role start`; and a turn's start and end of a
+  role's run in a piece's worktree, by the session ID that the run keeps, recording nothing through
+  the records script and keeping no notice, while a turn of the piece's own session there records
+  and keeps its notice. [P4.5, P4.2, P6.4]\
   Intent: the cases show that each result wakes pair's conversation where the orchestrator acts on
   it, and nowhere else, that a role's own checks get their hour, as a build that leaves Claude
   Code's 10 minutes fails no other case, and that one run at a time mends a branch.
