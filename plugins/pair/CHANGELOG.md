@@ -4,7 +4,7 @@
 
 ### Changed
 
-- pair writes to your conversation only when a piece waits on you, meets a trouble, or gets a CI result, and asks you each question once until you answer it or it changes.
+- pair writes to your conversation only when a piece waits on you, meets a trouble, or has a CI failure that pair can't mend, and asks you each question once until you answer it or it changes.
 
 ## [0.1.0] - 2026-12-13
 
