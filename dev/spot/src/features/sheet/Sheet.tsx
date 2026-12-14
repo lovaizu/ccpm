@@ -161,7 +161,7 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
 // What a view shows around a file's kind, each part that the kind leaves out falling back to what
 // the view shows for every file. The kind's parts are made anew for each file alone, as they keep
 // their own state while the file is open.
-export function kindSheet<P extends Parts>(
+export function useKindSheet<P extends Parts>(
   path: () => string,
   partsOf: (
     path: string,

@@ -5,14 +5,14 @@ import { linesOf, useRefreshOnChange } from "../../state/files";
 import { kindOf } from "../kinds/registry";
 import { elementLineFrom1Of, markedOf } from "../sheet/element";
 import type { FileParts } from "../sheet/kind";
-import Sheet, { kindBody, kindSheet, topIn } from "../sheet/Sheet";
+import Sheet, { kindBody, useKindSheet, topIn } from "../sheet/Sheet";
 import FileLines from "./FileLines";
 
 export default function FileView(props: { path: string; onClose: () => void }) {
   // Read again on each change to the file that the server tells, as Claude Code edits it.
   const lines = createMemo(() => linesOf(props.path));
   useRefreshOnChange(lines, () => props.path);
-  const { parts, sheet } = kindSheet<FileParts>(
+  const { parts, sheet } = useKindSheet<FileParts>(
     () => props.path,
     (path, shared) => kindOf(path).file?.({ path, lines, ...shared }) ?? {},
     (own) => own.header?.(),

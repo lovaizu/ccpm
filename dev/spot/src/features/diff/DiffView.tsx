@@ -4,7 +4,7 @@ import { useRefreshOnChange } from "../../state/files";
 import { diffOf, pullRequest } from "../../state/pullRequest";
 import { kindOf } from "../kinds/registry";
 import type { DiffParts } from "../sheet/kind";
-import Sheet, { kindBody, kindSheet, topIn } from "../sheet/Sheet";
+import Sheet, { kindBody, useKindSheet, topIn } from "../sheet/Sheet";
 import DiffLines from "./DiffLines";
 import { rowFrom1Of, rowsOf, type Row } from "./rows";
 
@@ -12,7 +12,7 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
   const base = createMemo(() => pullRequest().base);
   const diff = createMemo(() => diffOf(base(), props.path));
   useRefreshOnChange(diff, () => props.path);
-  const { parts, sheet } = kindSheet<DiffParts>(
+  const { parts, sheet } = useKindSheet<DiffParts>(
     () => props.path,
     (path, shared) => kindOf(path).diff?.({ path, diff, ...shared }) ?? {},
   );
