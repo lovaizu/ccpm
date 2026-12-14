@@ -45,7 +45,8 @@
     "The user agreed on 2026-12-14: an issue proposed for another repository, or for pair, still waits for the user's word, as others see it.",
     "The command that removes a lesson is `records lesson remove <name>`; folding is keeping the folded lesson, then removing each it replaces.",
     "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased.",
-    "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word."
+    "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word.",
+    "The user decided on 2026-12-14: vital-few is judged by the same test as every other lesson, with no exception; the later decision that a lesson the purpose or CLAUDE.md settles isn't kept stands over the earlier agreement to fold the nine into one."
   ],
   "flow": {
     "stages": [
