@@ -6,11 +6,12 @@ private GitHub repository of yours.
 
 pair is in development: what it does may still change.
 
-pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
-repositories, and you go on with that work across conversations and computers. With it, you give
-only the purpose and your own decisions, pair mends without you each CI failure of the open pull
-requests in the repositories where your work runs, and a new conversation on any of your computers
-picks the work up where it stopped, knowing what you taught it.
+pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md)
+make several things at once in your GitHub repositories, and you go on with that work across
+conversations and computers. With it, you give only the purpose and your own decisions. Without
+you, pair mends each CI failure of the open pull requests in the repositories where your work runs,
+and a new conversation on any of your computers picks the work up where it stopped, knowing what
+you taught it.
 
 ## Non-goals
 
@@ -25,7 +26,8 @@ picks the work up where it stopped, knowing what you taught it.
 - pair doesn't watch CI while no conversation of pair runs: the next `/pair:up` meets each failure
   that stands.
 - pair doesn't share what you teach it with anyone: your private repository holds it for you alone.
-  A lesson that holds for one repository becomes an issue of that repository, for its own review.
+  A lesson that holds for one repository becomes an issue of that repository once you say so, for
+  its own review.
 - pair doesn't keep a secret, such as a token, a key, or a password: it refuses to write one to
   your private repository.
 - pair doesn't run one piece of work on two computers at once. `/pair:dn` stops each piece's
@@ -48,7 +50,8 @@ picks the work up where it stopped, knowing what you taught it.
   such as one made by `gh repo create double --private`:
   `gh repo view <owner>/<name> --json visibility,viewerPermission` shows `PRIVATE`, and `WRITE`,
   `MAINTAIN`, or `ADMIN`.
-- What [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#requirements) needs, for each repository that you have rn work in.
+- What [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#requirements) needs,
+  for each repository that you have rn work in.
 - Optionally, herdr, for each piece's session to run in herdr, where you can open it:
   `herdr --version` shows it. Without herdr, each runs as a background session of Claude Code.
 
@@ -112,9 +115,10 @@ You type `yes`, and pair opens the issue. You give it two pieces of work:
 Start lovaizu/shop#12 and lovaizu/shop#15.
 ```
 
-pair starts an rn session for each in herdr, in a worktree of its own, and answers each session's points
-that your words, your lessons, the issue, or the repository's rules settle. When the session of #15
-stops on a point that only you can settle, pair brings it to you at once, in your terms:
+pair starts an rn session for each in herdr, in a worktree of its own, and answers each session's
+points that your words, your lessons, the issue, or the repository's rules settle. When the
+session of #15 stops on a point that only you can settle, pair brings it to you at once, in your
+terms:
 
 ```text
 #15 waits on you. An invoice in a foreign currency: print the amount in that currency alone, or
@@ -134,10 +138,10 @@ Kept a lesson: "Each amount in yen shows no decimals." From: you corrected the i
 which showed ¥1,200.00.
 ```
 
-In the afternoon, CI fails on the pull request of #15, and you hear nothing of it: pair finds the
-cause in CI's records, mends it in a pull request of its own into #15's branch, checks the mend
-once CI passes on it, merges it, and has #15's session take it in. Later, the session of #12 has
-used much of its context, and pair starts it anew while it waits, from where it stood.
+In the afternoon, CI fails on the pull request of #15, and you hear nothing of it. pair finds the
+cause in CI's records and mends it in a pull request of its own into #15's branch. Once CI passes
+on the mend, pair checks it, merges it, and has #15's session take it in. Later, the session of #12
+has used much of its context, and pair starts it anew while it waits, from where it stood.
 
 That evening, #12 waits for you to try it, and rn still makes #15. You type:
 
@@ -173,8 +177,8 @@ of your work stands to your private GitHub repository the moment either changes.
 
 Yes. pair keeps each lesson and each piece's state as a file in your private repository, commits
 each change at once, and pushes it. On GitHub, the repository's README says what each folder holds,
-and `knowledge/` opens on the list of your lessons. `/pair:up`, in any conversation on any computer of yours, reads
-them there, and asks you only what they don't show.
+and `knowledge/` opens on the list of your lessons. `/pair:up`, in any conversation on any
+computer of yours, reads the files there, and asks you only what they don't show.
 
 ### "Does the work go on from another computer, or offline?"
 
@@ -182,12 +186,16 @@ Yes. On another computer, you install pair and give the same private repository'
 `/pair:up` asks for it, and you clone nothing yourself: pair clones your private repository into
 its own data folder, and makes each piece's worktree when it picks the piece up, from all the piece
 pushed, in herdr where you have it. pair's request to try a piece names the folder of its
-worktree. pair commits a change made offline on the computer, and pushes it with the first push
-that the network lets through. A piece runs on one computer at a time, so two sessions never make
-it at once. Where you left a computer without `/pair:dn`, `/pair:up` on another computer lists the
-pieces that still run there. Once such a piece waits on you with all it made pushed, tell pair to
-move it, and pair picks it up where you are. pair's conversation on the computer that the piece
-left stops its session there, or the next one to start there does.
+worktree.
+
+pair commits a change made offline on the computer, and pushes it with the first push that the
+network lets through.
+
+A piece runs on one computer at a time, so two sessions never make it at once. Where you left a
+computer without `/pair:dn`, `/pair:up` on another computer lists the pieces that still run there.
+Once such a piece waits on you with all it made pushed, tell pair to move it, and pair picks it up
+where you are. pair's conversation on the computer that the piece left stops its session there, or
+the next one to start there does.
 
 ### "Does every session's question come to you?"
 
@@ -203,8 +211,8 @@ pair hears what each waits on at its next start.
 
 ### "Do you still explain each CI failure to an agent?"
 
-No. Every five minutes or so, pair asks GitHub how CI went on each open pull request of the
-repositories where your pieces run, whoever opened it, with no model, and looks less often when
+No. Every five minutes or so, pair asks GitHub, with no model, how CI went on each open pull
+request of the repositories where your pieces run, whoever opened it. pair looks less often when
 GitHub's rate limit runs low, so that enough stays for your other use of GitHub. On a new failure,
 pair's CI agent finds the cause in CI's own records and mends it in a pull request of its own into
 the failing branch, naming each failed check and the lines that show its cause. Once CI passes on
@@ -225,7 +233,7 @@ No. Once a piece's session has used more than 300,000 tokens of its context, pai
 the end of a turn where it waits with no work of its own still running: rn's stop, `/rn:dn`, a
 clear of its context, then rn's start, `/rn:up`, so that the session goes on from where rn kept the
 piece. With a model whose context holds well over 300,000 tokens, this comes before Claude Code
-compacts the context of itself, which can come mid-turn and keeps only a summary of the talk. With
+compacts the context on its own, which can come mid-turn and keeps only a summary of the talk. With
 a smaller one, Claude Code compacts it first, and pair never starts it anew. Your talk with pair
 and the other pieces go on meanwhile, and you're asked nothing.
 
@@ -240,9 +248,9 @@ rest out.
 No. pair judges each turn from your purpose, so it keeps a lesson only for a judgment that neither
 your purpose nor your standing instructions, such as your CLAUDE.md, already settle. pair reads its
 lessons and you don't, so it writes each lesson's words itself, folds lessons that say one thing
-into one, removes each that the purpose now settles, and writes in its conversation, in a line or
-two, what it kept, folded, or removed, and why. A lesson that holds for one repository goes
-to that repository as an issue once you say so, and each need that the work turns up becomes an
+into one, and removes each that the purpose now settles. In its conversation, it writes in a line
+or two what it kept, folded, or removed, and why. A lesson that holds for one repository goes to
+that repository as an issue once you say so, and each need that the work turns up becomes an
 issue too, so you lose none.
 
 ### "Could a secret end up in your private repository?"
