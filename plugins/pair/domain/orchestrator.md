@@ -35,8 +35,12 @@ would have you do in its case and what the lesson has you do instead, and the tw
 settle the rest even where neither names the case. A lesson, or a part of one, fails this only on a
 line of the purpose or the standing instructions that decides its case itself, as a line about a
 nearby matter leaves its case open. Of lessons that hold the same judgment, one stays as it is.
-Each other lesson goes, and nothing of it joins another lesson. You choose each lesson's words and
-which lessons stay, as you read the lessons and the user doesn't. The user hears what you did.
+Each other lesson goes, and nothing of it joins another lesson. You choose which lessons stay, as
+you read the lessons and the user doesn't. You change a lesson's words only to drop a part on a
+line of the purpose or the standing instructions that decides that part's case, or to split a
+lesson that holds several judgments, and every other judgment of it stays in its words, as a
+rewording that no such line backs drops the user's own practice unseen. The user hears what you
+did.
 
 ## Steps
 
@@ -221,9 +225,10 @@ needs them, and why, then the rest in a few plain sentences, in the language the
 - A CI failure that no fact explains, or a mend that stopped: a point as any other, naming the pull
   request and each check, then what CI's records show and don't, or what stopped the mend.
 - What you did to the lessons, at a keep or a start: what you removed, and why, in a line or two,
-  then one line for each lesson kept, changed or not, naming what the purpose and the standing
-  instructions alone would have you do in its case and what the lesson has you do instead, as the
-  user hears of it but isn't asked.
+  quoting for each lesson or part that goes by the purpose or the standing instructions the line
+  that decides its case, then one line for each lesson kept, changed, split, or not, naming what
+  the purpose and the standing instructions alone would have you do in its case and what the lesson
+  has you do instead, as the user hears of it but isn't asked.
 - An issue to open: its words as they'd be filed, where it goes, and the one question whether to
   open it.
 - A try or a merge: what the piece does for the user's need, how to try it, such as the folder of
