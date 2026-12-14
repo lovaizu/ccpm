@@ -23,6 +23,20 @@ from private_bench import (
 )
 from records import about
 
+_EARLIER_README = """# pair's records
+
+This private repository holds what [pair](https://github.com/lovaizu/ccpm/tree/main/plugins/pair)
+keeps for its user, so that each of their computers picks up the same lessons and work.
+
+- `knowledge/`: the lessons that the user agreed to, a file each, listed in `knowledge/README.md`,
+  so that a conversation reads the list at its start and a lesson whole only when its case comes.
+- `work/`: a record of each piece of work under way, by its repository and branch, so that every
+  computer knows where the piece stands and which computer runs it.
+- `archive/`: the record of each piece once it ends, for the user to look back on.
+
+Only pair's records script writes here, so that each record keeps its form and holds no secret.
+"""
+
 
 def _read(path: str) -> str:
     with open(path, encoding="utf-8") as f:
@@ -53,6 +67,19 @@ def test_sync_leaves_the_readme_that_github_holds_as_it_is(github: str, tmp_path
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "repository", "sync")
     assert on_github(github, "README.md") == "# Mine\n"
+
+
+def test_sync_rewrites_the_readme_that_an_earlier_pair_wrote_to_pair_s_current_one(
+    github: str, tmp_path: Any
+):
+    """Given GitHub holding the README.md that an earlier pair wrote, which says the user agreed to
+    each lesson
+    When records runs `repository sync`
+    Then GitHub's README.md is pair's current one"""
+    pushed_by_hand(github, str(tmp_path), "README.md", _EARLIER_README)
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "repository", "sync")
+    assert on_github(github, "README.md") == about.TEXT
 
 
 def test_sync_moves_the_index_of_an_earlier_pair_to_knowledge_s_readme(github: str, tmp_path: Any):

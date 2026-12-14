@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "016",
-      "task": "plugins/pair/domain/scripts/records/about.py: a private repository's README that is still pair's earlier text, which says knowledge/ holds the lessons that the user agreed to, is rewritten to pair's current text; a README that the user wrote stays.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
