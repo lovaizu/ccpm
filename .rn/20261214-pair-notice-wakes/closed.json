@@ -69,6 +69,24 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "In plugins/pair/CHANGELOG.md under Unreleased, say what the user meets in place of pair's inner word \"meets a trouble\": a piece that stops or moves to another computer, as plugins/pair/domain/orchestrator.md's Output says.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "In dev/pair/architecture.md, wrap the strategy line that begins \"and a pull request into it. This departs from rn's pull request into main.\" (111 characters) at 100 columns, as the rest of the file's prose wraps.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
