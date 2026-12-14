@@ -20,6 +20,22 @@
   },
   "tasks": [
     {
+      "id": "017",
+      "task": "plugins/pair/domain/orchestrator.md: a lesson holds what its one case taught, and pair never splits, merges, or moves lessons; a lesson goes whole only where another lesson already holds all of it or a line of the purpose or the standing instructions decides all its case, a part goes only on such a line, and the report names for each that goes the quoted line or the lesson that holds it.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "018",
+      "task": "dev/pair/architecture.md: a Lesson is what the user taught in one case, which neither the purpose nor their standing instructions settle, no longer one judgment.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
@@ -40,7 +56,8 @@
     "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word.",
     "The user decided on 2026-12-14: vital-few is judged by the same test as every other lesson, with no exception; the later decision that a lesson the purpose or CLAUDE.md settles isn't kept stands over the earlier agreement to fold the nine into one.",
     "The user decided on 2026-12-14: the lessons that each change what pair does for this user's own practice, such as release-is-batched-by-user, merge-content-is-users-call, improve-in-the-running-pr, closed-attempts-not-input, report-only-what-the-work-changed and review-by-real-use, may stay; which lessons stay is pair's call, not asked of the user. Only over-removal is mended: a removal rests only on a line of the purpose or the standing instructions that actually decides that case.",
-    "A README of the private repository that is still pair's earlier text is brought to pair's current text, as it would otherwise tell the user that pair asks them about lessons; a README that the user wrote stays theirs."
+    "A README of the private repository that is still pair's earlier text is brought to pair's current text, as it would otherwise tell the user that pair asks them about lessons; a README that the user wrote stays theirs.",
+    "A lesson holds what the user taught in its one case, which may be more than one judgment; pair never splits, merges, or moves lessons, as splitting grows the lessons the work aims to keep few, and a move loses what it claims to carry. A lesson goes whole only where another lesson already holds all of it or a quoted line decides all its case, and a part goes only on a quoted line."
   ],
   "flow": {
     "stages": [
