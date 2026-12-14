@@ -88,9 +88,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
   `turn` says whether a turn of its session started or ended, or its context was cleared. pair keeps
   only a notice that needs you, a turn's end that waits on its user or a notice with `trouble`, so
   that the user's conversation wakes for nothing else:
-  - With `trouble`: the user knows what stopped the piece, as the trouble says. Where it says that
-    another computer runs the piece, its session here stops, as at a start, and the user knows
-    that the piece moved.
+  - With `trouble`: the piece stopped, or moved, which changes where it stands, so the user hears it
+    as the Output says: what stopped it, as the trouble says, or, where it says that another
+    computer runs the piece, that it moved there, once its session here stops, as at a start.
   - A turn ended with `waits` and `large` true: the session starts anew at this pause, so that it
     goes on from where rn kept it before Claude Code compacts its context of itself. Run
     `session restart` in the background, which gives it rn's stop, a clear, then rn's start, and go
@@ -190,12 +190,14 @@ pair's rules for these steps:
 
 ## Output
 
-The user's conversation with you holds only what they act on or asked for, as they follow their
-pieces there and each other line buries what they need. So where a notice, a result, or a step
-needs nothing of them, write nothing to them. A point you put to them waits on them until they
-answer it or it changes, so put it once, and leave it out of later messages until then unless they
-ask for it, as a point said again reads as new and hides what is. The user decides from your first lines, so open each
-message with what they do now and why, then the rest in a few plain sentences, in the language they
+The user's conversation with you holds only what they act on or asked for, and what stopped a piece
+or moved it to another computer, as that changes where it stands; they follow their pieces there,
+and each other line buries what they need. So where a notice, a result, or a step needs nothing of
+them and neither stops nor moves a piece, write nothing to them. A point you put to them waits on
+them until they answer it or it changes, so put it once, and leave it out of later messages until
+then unless they ask for it, as a point said again reads as new and hides what is. The user decides
+from your first lines, so open each message with what's new in it for them, such as a point to
+decide or a piece that moved, and why, then the rest in a few plain sentences, in the language they
 write in:
 
 - A point: one at a time, as the user meets one point at a time; the one that holds up the most
@@ -210,8 +212,8 @@ write in:
 - A try or a merge: what the piece does for the user's need, how to try it, such as the folder of
   its worktree and its session's name, or the pull request's URL, and what the evaluator met and
   couldn't meet.
-- Where each piece stands, at a start or a stop: one line a piece, by its issue, saying what it waits
-  on and on which computer it runs.
+- Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,
+  by its issue, saying what it waits on and on which computer it runs.
 
 Write each issue, and each lesson, in the language of where it goes, as others read it later. The
 user acts on each claim as checked, so claim only what you saw in this run, such as a record, a
