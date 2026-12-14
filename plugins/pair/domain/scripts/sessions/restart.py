@@ -31,15 +31,13 @@ def restart(data: str, session: Session, say: Say) -> None:
     try:
         with notice.held_for_restart(data, piece.repository, piece.branch) as take:
             _give(say, session, STOP)
-            _wait_for(take, _waits)
+            _wait_for(take, notice.waits)
             _give(say, session, CLEAR)
             _wait_for(take, _cleared)
     except _Troubled as troubled:
         # Outside the restart, so that pair hears what stopped the piece, as at any turn.
         notice.keep_of_session(data, troubled.told)
-        raise CantRun(
-            f"the session of {piece.repository} {piece.branch} didn't start anew: {troubled}"
-        ) from None
+        raise CantRun(f"the session of {piece.named} didn't start anew: {troubled}") from None
     _give(say, session, START)
 
 
@@ -62,10 +60,6 @@ def _wait_for(take: Callable[[], notice.Taken], awaited: Callable[[dict[str, Any
             if awaited(told):
                 return
         time.sleep(_LOOK_SECONDS)
-
-
-def _waits(told: dict[str, Any]) -> bool:
-    return told["turn"] == "end" and told["waits"]
 
 
 def _cleared(told: dict[str, Any]) -> bool:

@@ -12,12 +12,19 @@ import threading
 import time
 from typing import Any, Callable, NamedTuple
 
-from outside_double import Double, record
+import pytest
+from outside_double import FOLDER, Double, record
 from private_bench import BRANCH, REPOSITORY, SHOP, records
 from records.command import Outside
 from sessions.command import main
 
 WORD = "/rn:up #12"
+# What records says to the desktop's session of a piece that the laptop took meanwhile.
+TAKEN_BY_LAPTOP = f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop."
+# What Claude Code tells the notice hook of a turn that ends with a background subagent running.
+SUBAGENT_RUNNING = [
+    {"id": "a1", "type": "subagent", "status": "running", "description": "generator"}
+]
 
 
 class Bench(NamedTuple):
@@ -28,7 +35,7 @@ class Bench(NamedTuple):
     double: Double
 
 
-def bench(folder: str) -> Bench:
+def bench(folder: str, monkeypatch: pytest.MonkeyPatch) -> Bench:
     github = os.path.join(folder, "github")
     bare = os.path.join(github, f"{SHOP}.git")
     os.makedirs(bare)
@@ -39,7 +46,23 @@ def bench(folder: str) -> Bench:
     git(checkout, "push", "--quiet", "origin", "main")
     git(checkout, "remote", "set-head", "origin", "main")
     data = os.path.join(folder, "data", "pair-ccpm")
-    return Bench(folder, github, checkout, data, Double(os.path.join(folder, "double")))
+    double = Double(os.path.join(folder, "double"))
+    monkeypatch.setenv("PATH", double.path + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv(FOLDER, double.folder)
+    return Bench(folder, github, checkout, data, double)
+
+
+def own_worktree(bench: Bench, branch: str) -> str:
+    """Where sessions makes the worktree of lovaizu/shop's branch, where no tool makes it."""
+    return os.path.join(bench.data, "worktrees", "lovaizu", "shop", branch)
+
+
+def herdr_worktree(bench: Bench, branch: str) -> str:
+    return os.path.join(bench.double.folder, "herdr-worktrees", branch)
+
+
+def calls(bench: Bench) -> list[tuple[str, list[str]]]:
+    return [(call["program"], call["args"]) for call in bench.double.calls()]
 
 
 def environ(bench: Bench, herdr: bool, **more: str) -> dict[str, str]:
@@ -111,6 +134,23 @@ def keep(bench: Bench, github: str, event: str, cwd: str, **more: Any) -> tuple[
         more["transcript_path"] = transcript(bench, "transcript.jsonl")
     given = hook_input(event, cwd, **more)
     return sessions(hooked(bench), "notice", "keep", given=given, github=github)
+
+
+# What the recorded reply used: 2 tokens of input, 52024 written to the cache, and 4 of output.
+RECORDED_TOKENS = 52030
+
+
+def ended(waits: bool) -> dict[str, Any]:
+    """The notice of a turn's end whose last reply is the recorded one."""
+    return {
+        "repository": SHOP,
+        "branch": BRANCH,
+        "turn": "end",
+        "waits": waits,
+        "message": "ready",
+        "context_tokens": RECORDED_TOKENS,
+        "large": False,
+    }
 
 
 def transcript(bench: Bench, name: str, *replies: dict[str, int]) -> str:

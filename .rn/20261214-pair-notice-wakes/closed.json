@@ -1,0 +1,92 @@
+{
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Change pair's orchestrator so that the wait is said to end only on a notice that needs it, the notice cases drop the ones no longer kept, and the Output puts a question to the user once and not again until they answer it or it changes.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Change pair's architecture document where it says a notice is made of each turn's start and end, so that it says which notices are kept and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Keep a session's notice only where the orchestrator acts on it: a turn end that waits, any notice with a trouble, and every notice that a restart holds; drop a turn start, a clear, and a turn end that doesn't wait otherwise; with the unit tests of notice keep and wait changed to match.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor pair's orchestrator whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Refactor pair's architecture document whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Refactor the sessions scripts and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "In plugins/pair/CHANGELOG.md under Unreleased, say what the user meets in place of pair's inner word \"meets a trouble\": a piece that stops or moves to another computer, as plugins/pair/domain/orchestrator.md's Output says.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "In dev/pair/architecture.md, wrap the strategy line that begins \"and a pull request into it. This departs from rn's pull request into main.\" (111 characters) at 100 columns, as the rest of the file's prose wraps.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

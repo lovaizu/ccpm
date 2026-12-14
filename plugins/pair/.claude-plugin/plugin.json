@@ -1,7 +1,7 @@
 {
   "name": "pair",
   "description": "pair is your partner for your work through rn: it runs several pieces of your work at once, brings you only your own decisions, and keeps what you teach it and where each piece stands in a private repository of yours, so that a new conversation on any of your computers picks the work up where it stopped.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "lovaizu"
   },

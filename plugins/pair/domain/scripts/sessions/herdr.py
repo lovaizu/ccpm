@@ -39,7 +39,7 @@ def start(launch: Launch, keep: Keep) -> Session:
     except _Failed as failed:
         _herdr("worktree", "remove", "--workspace", ids["workspace"])
         said = launch.at_a_question() if failed.code == _NOT_READY else str(failed)
-        raise CantRun(f"herdr didn't start the session of {_named(session)}: {said}") from None
+        raise CantRun(f"herdr didn't start the session of {session.piece.named}: {said}") from None
     return session
 
 
@@ -58,7 +58,7 @@ def say(session: Session, word: str) -> None:
         _herdr("agent", "prompt", session.ids["pane"], word)
     except _Failed as failed:
         raise CantRun(
-            f"herdr didn't give the word to the session of {_named(session)}, in its workspace"
+            f"herdr didn't give the word to the session of {session.piece.named}, in its workspace"
             f" {session.piece.branch}: {failed}"
         ) from None
 
@@ -78,7 +78,3 @@ def _herdr(*args: str) -> dict[str, Any]:
         error = json.loads(ran.said)["error"]
         raise _Failed(error["code"], error["message"])
     return json.loads(ran.out)["result"]
-
-
-def _named(session: Session) -> str:
-    return f"{session.piece.repository} {session.piece.branch}"

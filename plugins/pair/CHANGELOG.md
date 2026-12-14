@@ -7,6 +7,12 @@
 - pair keeps only the lessons that your purpose and your standing instructions, such as your CLAUDE.md, leave open, and asks you nothing about them.
 - At its next start, pair weighs the lessons it already has by the same measure, and removes each whose case is already settled.
 
+## [0.1.1] - 2026-12-14
+
+### Changed
+
+- pair writes to your conversation only when a piece waits on you, stops, moves to another computer, or has a CI failure that pair can't mend, and asks you each question once until you answer it or it changes.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
