@@ -20,6 +20,14 @@
   },
   "tasks": [
     {
+      "id": "029",
+      "task": "plugins/pair/domain/ci-agent.md: step 1 says where the standing instructions lie, the user's own and the failing repository's in its checkout, as the evaluator's step 1 does, since the CI agent starts where pair runs, which may be another repository.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
