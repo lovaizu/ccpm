@@ -17,17 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Refactor the sessions scripts and their tests whole.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the repository is.",
     "The stages are development and tests, the refactoring, and the inspection: issue #262's desired state is the requirement, and the change is small.",
@@ -56,7 +46,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
