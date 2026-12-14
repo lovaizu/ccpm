@@ -9,6 +9,16 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the file kind module's interface, the registry, the common behavior handed to each module by delegation with its fallback, one module each for Markdown, HTML, code, and text as stubs, FileView and DiffView asking the module instead of branching on the kind, and the test cases that show each kind keeps today's behavior and that a kind leaving a part out gets the common behavior.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }

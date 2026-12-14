@@ -20,15 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Design, on that architecture, the file kind module's interface, the registry, the common behavior handed to each module by delegation with its fallback, one module each for Markdown, HTML, code, and text as stubs, FileView and DiffView asking the module instead of branching on the kind, and the test cases that show each kind keeps today's behavior and that a kind leaving a part out gets the common behavior.",
-      "kind": "software-design",
-      "stage": "design",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "003",
       "task": "Build the designed kind modules, registry, and delegation, move each kind's branches out of FileView.tsx, DiffView.tsx, and kinds.ts into its module, and implement the designed tests, with every existing test and E2E passing unchanged in what it checks.",
       "kind": "code",
@@ -82,7 +73,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
