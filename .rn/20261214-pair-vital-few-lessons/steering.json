@@ -20,15 +20,6 @@
   },
   "tasks": [
     {
-      "id": "026",
-      "task": "plugins/pair/domain/orchestrator.md whole, with its entries plugins/pair/skills/up/SKILL.md and plugins/pair/skills/dn/SKILL.md: made anew by the prompt best practice, saying the orchestrator's purpose, intent, and way, keeping the lesson policy the user decided, with no rule fitted to a case.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
