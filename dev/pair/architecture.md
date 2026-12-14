@@ -8,8 +8,8 @@
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
   moment it starts to wait.
-- S3: the user wants what they know but haven't said drawn out as they work, put into words they
-  agree to, and kept for every later piece of work.
+- S3: the user wants what they know but haven't said drawn out as they work, and applied in every
+  later piece of work, without being asked about it.
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
 - S5: the user wants what they already taught Claude Code in earlier conversations brought in once,
   so that every later piece of work applies it.
@@ -53,15 +53,16 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
     end, and goes on from where it stood, with no other piece held up and nothing asked of the
     user.
-- P3: the user's knowledge, in words they agreed to
-  - P3.1: pair draws a lesson out of each correction and each wish that the user voices, and
-    proposes it then, with the case that taught it and why.
-  - P3.2: a lesson is kept only in words that the user agreed to.
+- P3: of the user's knowledge, only the few lessons that the work needs, by pair's own judgment
+  - P3.1: pair keeps a lesson out of a correction or a wish that the user voices only for a judgment
+    that neither the purpose nor the user's standing instructions already settle.
+  - P3.2: pair judges each lesson's words itself, folds or removes each lesson that is among the
+    trivial many, and tells the user what it did, as pair reads the lessons and the user doesn't.
   - P3.3: each lesson lies in one place, by whom it holds for: any user, in pair itself; this user,
     in their private repository; one repository, in that repository's rules.
   - P3.4: no secret enters the private repository, whoever writes it.
-  - P3.5: what the user taught before pair comes in once, sorted by whom it holds for, as one list
-    that the user agrees to.
+  - P3.5: what the user taught before pair comes in once, by the same measure, sorted by whom it
+    holds for.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
   - P4.2: pair hears of each piece's wait on the user at once while a conversation of pair runs,
@@ -97,7 +98,8 @@ the reason for each departure from the guide or rn, which the strategy that depa
   Holds the user's lessons and where each piece stands, for every computer of the user's and no one
   else.
 - Lesson\
-  One thing that the user taught, in words they agreed to.
+  One judgment that the user taught, which neither the purpose nor their standing instructions
+  settle.
 - Note\
   What Claude Code kept of the user's teaching in earlier conversations.
 - Piece of work\
@@ -129,10 +131,14 @@ Strategies:
   a branch would hide it from the next conversation until a merge.
 - Each lesson a file of its own, with the case that taught it and why, listed in an index that each
   conversation reads first, as Claude Code's auto memory keeps its notes. [P3.2, P3.5]\
-  Intent: a conversation reads a lesson whole only when its case comes, and the notes come in as
-  they are.\
-  Over: one file of all lessons, as each conversation would read them all; JSON, as the user reads
-  and agrees to a lesson word for word.
+  Intent: a conversation reads a lesson whole only when its case comes, and a fold or a removal
+  changes only the lessons that it touches.\
+  Over: one file of all lessons, as each conversation would read them all.
+- Lessons folded or removed at each keep, and at a start whose lessons are among the trivial many,
+  a fold being a keep of the folded lesson, then a removal of each that it replaces, each by the
+  records script. [P3.2, P2.2]\
+  Intent: the lessons that each start reads stay few enough for pair to use, those that an earlier
+  version kept among them, and a removal reaches every computer as a keep does.
 - The index made anew from the lessons at each write and each take-in of another computer's
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
@@ -365,8 +371,7 @@ Strategies:
   Intent: each need gets one issue, opened by the one that holds it.\
   Over: pair opening an issue for each need that a session names, as rn would open a second one.
 - Claude Code's notes read where it keeps them, and left there. [P3.5]\
-  Intent: the notes come in as the user agreed to them, and the user decides apart whether Claude
-  Code keeps loading them.
+  Intent: the user decides apart whether Claude Code keeps loading them.
 - The CI watch run while a conversation of pair runs, keeping what it met for that conversation
   alone, so that its first look at each start meets each failure that stands. [S1, P6.1]\
   Intent: pair takes up at its next start each failure that came while it was stopped, and each
@@ -442,8 +447,8 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, lessons kept few with what pair did told to the user, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
-| Migration testing | Product | Quality | At stages | Each note of the relay session that the user keeps as a lesson is in the private repository whole, and the notes stay where they were, as the move copies them, so nothing needs moving back. |
+| Migration testing | Product | Quality | At stages | At the first start after an update, pair folds the lessons that an earlier version kept into the few that the work needs, and Claude Code's notes stay where they were, as pair copies them, so nothing needs moving back. |
