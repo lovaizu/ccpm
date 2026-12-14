@@ -4,7 +4,7 @@
 
 ### Changed
 
-- pair keeps a lesson only for what you taught that your purpose and your standing instructions, such as your CLAUDE.md, leave open, judges its words and which lessons stay itself, removes each whose case those settle, and reports what it did in its conversation, asking you nothing about lessons.
+- pair keeps only the lessons that your purpose and your standing instructions, such as your CLAUDE.md, leave open, and asks you nothing about them.
 - At its next start, pair weighs the lessons it already has by the same measure, and removes each whose case is already settled.
 
 ## [0.1.0] - 2026-12-13
