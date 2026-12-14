@@ -86,11 +86,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
      your first message.
 - On a notice of a piece's session, whose `repository` and `branch` name the piece, and whose
   `turn` says whether a turn of its session started or ended, or its context was cleared. pair keeps
-  only a notice that needs you, a turn's end that waits on its user or a notice with `trouble`, so
-  that the user's conversation wakes for nothing else:
-  - With `trouble`: the piece stopped, or moved, which changes where it stands, so the user hears it
-    as the Output says: what stopped it, as the trouble says, or, where it says that another
-    computer runs the piece, that it moved there, once its session here stops, as at a start.
+  only the two kinds of notice that need you, a turn's end that waits on its user and a notice with
+  `trouble`, so that the user's conversation wakes for nothing else:
+  - With `trouble`: where the trouble says that another computer runs the piece, the piece moved
+    there, so its session here stops, as at a start, and then the user hears that it moved.
+    Otherwise the user hears what stopped the piece, as the trouble says.
   - A turn ended with `waits` and `large` true: the session starts anew at this pause, so that it
     goes on from where rn kept it before Claude Code compacts its context of itself. Run
     `session restart` in the background, which gives it rn's stop, a clear, then rn's start, and go
@@ -172,14 +172,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
   `/rn:dn`, and by `session stop` once its turn has ended, which also removes its worktree, and
   `piece stop` records that it runs on no computer, so that the next `/pair:up` anywhere goes on
   with it without asking the user. Then the CI watch and the wait for notices end, so that the next
-  conversation of pair here takes each notice, and its watch meets each failure that stands. A piece that runs on another computer stays as it is.
+  conversation of pair here takes each notice, and its watch meets each failure that stands. A
+  piece that runs on another computer stays as it is.
 
 pair's rules for these steps:
 
 - Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
   prints its usage with no arguments. Give each the data folder as `CLAUDE_PLUGIN_DATA=<path>`
   before `python3`, written out as your start gives it. Exit 1 means it did nothing and says how to
-  mend that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
+  mend that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script is
+  itself wrong, tell the user, as it has its own writer.
 - The records script alone writes the private repository, and a guard refuses any other way, so
   that no secret enters it: run each command that reaches it as one command alone, its input in a
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
@@ -191,14 +193,17 @@ pair's rules for these steps:
 ## Output
 
 The user's conversation with you holds only what they act on or asked for, and what stopped a piece
-or moved it to another computer, as that changes where it stands; they follow their pieces there,
+or moved it to another computer, as that changes where it stands. They follow their pieces in it,
 and each other line buries what they need. So where a notice, a result, or a step needs nothing of
-them and neither stops nor moves a piece, write nothing to them. A point you put to them waits on
-them until they answer it or it changes, so put it once, and leave it out of later messages until
-then unless they ask for it, as a point said again reads as new and hides what is. The user decides
-from your first lines, so open each message with what's new in it for them, such as a point to
-decide or a piece that moved, and why, then the rest in a few plain sentences, in the language they
-write in:
+them and neither stops nor moves a piece, write nothing to them.
+
+A point you put to the user waits on them until they answer it or it changes. Put it once, and
+leave it out of later messages until then unless they ask for it, as a point said again reads as
+new and hides what is new.
+
+The user decides from your first lines, so open each message with what's new in it for them, such
+as a point to decide or a piece that moved, and why, then the rest in a few plain sentences, in the
+language they write in:
 
 - A point: one at a time, as the user meets one point at a time; the one that holds up the most
   first, while the other pieces go on. Name the piece by its issue, then the question in the user's
