@@ -20,6 +20,14 @@
   },
   "tasks": [
     {
+      "id": "025",
+      "task": "plugins/pair/domain/scripts/records/clone.py goes back to main's text, with the tests of a removal meeting another computer's rewrite of the same lesson.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
@@ -37,11 +45,11 @@
     "The user agreed on 2026-12-14: an issue proposed for another repository, or for pair, still waits for the user's word, as others see it.",
     "The command that removes a lesson is `records lesson remove <name>`.",
     "The user decided on 2026-12-14: the user judges the change by reading the text of pair's prompt, and the unit tests show the removal; pair no longer passes on trial results. No version is raised; the change goes under CHANGELOG's Unreleased.",
-    "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word.",
     "The user decided on 2026-12-14: vital-few is judged by the same test as every other lesson, with no exception; the later decision that a lesson the purpose or CLAUDE.md settles isn't kept stands over the earlier agreement to fold the nine into one.",
     "The user decided on 2026-12-14: which lessons stay is pair's call, not asked of the user.",
     "The user decided on 2026-12-14 (「出来レースになってない？目的と意図、やり方あるならそれを伝えるだけだよね？プロンプトのBP見てる？」): pair's prompt on lessons says their purpose, intent, and way by the prompt best practice, and holds no rule fitted to a trial's behavior, such as the ones on splitting, merging, moving, or quoting that the last fixes added; the architecture and the README say the same policy and no more.",
-    "The user decided on 2026-12-14, after reading the diff: (1) rewrites that the purpose doesn't need go back to main's text: in pair's README each paragraph unrelated to lessons (the CI FAQ, the offline paragraph, \"of itself\" made \"on its own\", the opening paragraph, Requirements, the Walkthrough's line breaks and the like), and in orchestrator.md the two line-break-only changes (the /pair:dn paragraph and the scripts rule's Exit 2 sentence); (2) the paragraph on lessons in the Values is three or four sentences saying three things: what the purpose and the standing instructions such as CLAUDE.md settle isn't made a lesson; what stays is the user's own practice that those alone don't show; pair decides each lesson's words and which stay, and reports to the user only what it did; the README's FAQ points to that policy briefly without saying it again; (3) the sentence that losing a practice costs more than one lesson too many, so a lesson goes only where its case is seen settled, goes, as it was added for pair's mistaken report and leans toward keeping lessons; (4) the rewriting of the private repository's README at each sync goes, with its test, and a README is written only where none exists, as before."
+    "The user decided on 2026-12-14, after reading the diff: (1) rewrites that the purpose doesn't need go back to main's text: in pair's README each paragraph unrelated to lessons (the CI FAQ, the offline paragraph, \"of itself\" made \"on its own\", the opening paragraph, Requirements, the Walkthrough's line breaks and the like), and in orchestrator.md the two line-break-only changes (the /pair:dn paragraph and the scripts rule's Exit 2 sentence); (2) the paragraph on lessons in the Values is three or four sentences saying three things: what the purpose and the standing instructions such as CLAUDE.md settle isn't made a lesson; what stays is the user's own practice that those alone don't show; pair decides each lesson's words and which stay, and reports to the user only what it did; the README's FAQ points to that policy briefly without saying it again; (3) the sentence that losing a practice costs more than one lesson too many, so a lesson goes only where its case is seen settled, goes, as it was added for pair's mistaken report and leans toward keeping lessons; (4) the rewriting of the private repository's README at each sync goes, with its test, and a README is written only where none exists, as before.",
+    "The user decided on 2026-12-14: clone.py's change for one computer removing a lesson that another, not yet synced, rewrote goes back to main, with its tests, as that combination doesn't happen in ordinary use (review-by-real-use)."
   ],
   "flow": {
     "stages": [
