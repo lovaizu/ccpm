@@ -1,17 +1,93 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A contributor who wants spot to do more for one file extension opens a pull request that holds only that extension's own module and its registration, so that such pull requests are easy to write, review, and merge side by side, while spot shows and does for each file kind just what it does today.",
+    "opportunities": [
+      {
+        "opportunity": "Adding or changing what spot does for one extension means finding and editing every place that knows the kinds, such as the kind union in kinds.ts and the branches in FileView.tsx and DiffView.tsx, which every such pull request touches, so two in flight clash.",
+        "solutions": [
+          {
+            "solution": "Each file kind of spot, Markdown, HTML, code, and text, lives in a module of its own that says what spot does for that kind, registered in one place; the file and diff views ask the kind's module instead of branching on the kind; what all kinds share is handed to each module by delegation, not inheritance, and what a module leaves out falls back to the common behavior.",
+            "target": true,
+            "assumptions": [
+              "A pull request that adds or changes one extension's behavior touches only that extension's module and its registration, and no other kind's code.",
+              "A kind module gets the shared behavior handed to it and leaves out what it doesn't change, which then works as common behavior.",
+              "spot shows and does for each kind just what it does today."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Decide, in dev/spot/architecture.md, where the file kind modules live and the rule that a kind's behavior lies in its own module, registered in one place, sharing what all kinds share by delegation, with the directory structure and each section that names the kinds kept in step; behavior stays as it is.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the file kind module's interface, the registry, the common behavior handed to each module by delegation with its fallback, one module each for Markdown, HTML, code, and text as stubs, FileView and DiffView asking the module instead of branching on the kind, and the test cases that show each kind keeps today's behavior and that a kind leaving a part out gets the common behavior.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed kind modules, registry, and delegation, move each kind's branches out of FileView.tsx, DiffView.tsx, and kinds.ts into its module, and implement the designed tests, with every existing test and E2E passing unchanged in what it checks.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "005",
+      "task": "Refactor dev/spot/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
-    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。"
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。",
+    "段階は 設計 → 開発とテスト → リファクタリング → 検査。要件は Issue #258 の Desired state とユーザーの言葉で決まっている。",
+    "種類ごとのモジュールの口・登録の仕組み・委譲で渡す共通処理といった構成は、設計の段階で決める。",
+    "設計(architecture.md の変更、ソフトウェア設計、テスト設計)は、コードに入る前に spot のページでユーザーに見せ、その言葉を待ってから開発に入る。",
+    "振る舞いが変わらないことは、既存のユニットテストと E2E がそのまま通ることで示す。ユーザーの見た目の変化はない。",
+    "内部の構成替えなので、plugins/spot/CHANGELOG.md と plugins/spot/README.md は変えない。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
