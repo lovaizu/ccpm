@@ -26,8 +26,8 @@ that any conversation on any of their computers goes on where the last one stopp
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
-are what pair adds. The user decided that pair stands in their place to rn, and that decision is
-the reason for each departure from the guide or rn, which the strategy that departs names.
+are what pair adds. Each strategy that departs from the guide or rn says so, and the reason for
+each departure is the user's decision that pair stands in their place to rn.
 
 - P1: only the user's own decisions reach the user
   - P1.1: pair settles a point itself where the user's words, their lessons, the issue, or the
@@ -53,9 +53,10 @@ the reason for each departure from the guide or rn, which the strategy that depa
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
     end, and goes on from where it stood, with no other piece held up and nothing asked of the
     user.
-- P3: of the user's knowledge, only the few lessons that the work needs, by pair's own judgment
-  - P3.1: pair keeps a lesson out of a correction or a wish that the user voices only for a judgment
-    that neither the purpose nor the user's standing instructions already settle.
+- P3: only the few lessons of the user's knowledge that the work needs, judged by pair itself
+  - P3.1: pair keeps a lesson from a correction or a wish that the user voices only where the lesson
+    holds a judgment that neither the purpose nor the user's standing instructions, such as their
+    CLAUDE.md, already settle.
   - P3.2: pair judges each lesson's words itself, folds two lessons that hold the same judgment into
     one, removes each lesson that the purpose or the user's standing instructions settle, and tells
     the user what it did, as pair reads the lessons and the user doesn't.
@@ -136,12 +137,12 @@ Strategies:
   changes only the lessons that it touches.\
   Over: one file of all lessons, as each conversation would read them all.
 - Lessons folded and removed by the measure of P3.2 at each keep, and at each start where the index
-  shows lessons beyond that measure, a fold being a keep of the folded lesson, then a removal of
-  each that it replaces, each by the records script. [P3.2, P2.2]\
+  shows lessons beyond that measure. A fold is a keep of the folded lesson, then a removal of each
+  lesson that it replaces, and the records script makes each keep and each removal. [P3.2, P2.2]\
   Intent: the lessons that each start reads, those that an earlier version kept too, stay few
   enough for pair to use, and a removal reaches every computer as a keep does.\
-  Over: the user agreeing to each lesson's words or to each removal, as pair reads the lessons and
-  the user doesn't, which the user decided on 2026-12-14.
+  Over: the user agreeing to each lesson's words or to each removal, as the user decided on
+  2026-12-14 that pair reads the lessons and the user doesn't.
 - The index made anew from the lessons at each write and each take-in of another computer's
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
@@ -191,7 +192,7 @@ Strategies:
 - The main conversation as the orchestrator, the user's one partner for every piece. [P1.2]\
   Intent: the user talks with one partner about all their work.\
   Over: the user talking with each session, as they found the sessions' questions hard to follow,
-  and had one session relay them all.
+  and had one session, the relay session, relay them all.
 - Each piece run in a session of its own, with pair as its user. This departs from the guide's
   [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another),
   which has the orchestrator follow the other plugin's skill in its own conversation. [P4.1, P4.5,
@@ -229,11 +230,11 @@ Strategies:
   its last reply records it, and carried to pair with the notice of that end. [P2.6, P4.2]\
   Intent: pair knows each session's context at the moment it could restart it, with herdr or
   without, and spends no turn looking.\
-  Over: the status line that the relay read every five minutes, as it's the user's own setting,
-  shown only on a screen that only herdr lets pair read; the hook's own input, as Claude Code gives
-  it the context's size, not its use.
-- A context taken as large past 300k tokens, the line at which the relay restarted sessions, as
-  the sessions script judges it. [P2.6]\
+  Over: the status line that the relay session read every five minutes, as it's the user's own
+  setting, shown only on a screen that only herdr lets pair read; the hook's own input, as Claude
+  Code gives it the context's size, not its use.
+- A context taken as large past 300k tokens, the line at which the relay session restarted
+  sessions, as the sessions script judges it. [P2.6]\
   Intent: the session starts anew at a pause, well before Claude Code compacts it of itself.\
   Over: Claude Code's own compaction, as it comes when the context fills, mid-turn too, and keeps
   only its summary of the talk, while rn's stop and start go on from what rn kept of where the
@@ -306,7 +307,8 @@ Strategies:
 - The CI agent a subagent of pair's conversation, started for one failure, with its role in its
   agent's definition. [S6]\
   Intent: it runs without anyone explaining it each time, as the user asked.\
-  Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
+  Over: a prompt written for each failure, the way the relay session worked, as the user had to
+  explain each.
 - Each cause taken from CI's records of the failing run and from the failing branch, with the words
   that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
