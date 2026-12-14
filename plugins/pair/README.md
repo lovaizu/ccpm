@@ -101,9 +101,9 @@ goes on. It brings in what you taught Claude Code before, keeps only the few les
 writes what it did. Only the issue for another repository waits for your word, as others see it:
 
 ```text
-Claude Code kept 41 notes of what you taught it. I folded what your purpose and your CLAUDE.md
-leave open into 5 lessons in your private repository, and left the rest out, as each is settled
-already or only says what one finished piece of work did.
+Claude Code kept 41 notes of what you taught it. I kept 5 of them as lessons in your private
+repository, each a practice of yours that your purpose and your CLAUDE.md leave open, and left the
+rest out, as your purpose or your CLAUDE.md already settles each.
 
 One holds for lovaizu/shop alone: "Release notes stay under Unreleased until you release." Open it
 as an issue of lovaizu/shop? Type yes, or what to change.
@@ -240,16 +240,17 @@ and the other pieces go on meanwhile, and you're asked nothing.
 ### "Do you teach it again what you taught Claude Code?"
 
 No. At its first start, pair reads Claude Code's notes where Claude Code keeps them, brings in once
-the few lessons it needs from them, and writes in a line or two what it kept and why it left the
-rest out.
+the few lessons it needs from them, and tells you what it kept and why it left the rest out.
 
 ### "Do lessons pile up until pair can't use them, or wait on you to review?"
 
-No. pair judges each turn from your purpose, so it keeps a lesson only for a judgment that neither
-your purpose nor your standing instructions, such as your CLAUDE.md, already settle. pair reads its
-lessons and you don't, so it writes each lesson's words itself, folds lessons that say one thing
-into one, and removes each that the purpose now settles. In its conversation, it writes in a line
-or two what it kept, folded, or removed, and why. A lesson that holds for one repository goes to
+No. pair judges each turn first from your purpose, then by your standing instructions, such as
+your CLAUDE.md, so a lesson that those already settle changes nothing it does. It keeps a lesson
+only for what you taught that those alone wouldn't have it do, such as your own practice where
+several ways would serve, and removes one only where it sees the lesson's case already settled.
+pair reads its lessons and you don't, so their words and which of them stay are its to judge: in
+its conversation, it tells you each lesson it kept, rewrote, or removed, with what settles its
+case, and asks you nothing. A lesson that holds for one repository goes to
 that repository as an issue once you say so, and each need that the work turns up becomes an
 issue too, so you lose none.
 

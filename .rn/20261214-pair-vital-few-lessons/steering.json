@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "021",
-      "task": "plugins/pair/README.md and CHANGELOG.md: what they say of lessons matches pair's prompt as it now stands, such as no folding where the prompt no longer folds.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",

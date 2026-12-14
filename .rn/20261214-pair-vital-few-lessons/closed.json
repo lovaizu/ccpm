@@ -177,6 +177,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "plugins/pair/README.md and CHANGELOG.md: what they say of lessons matches pair's prompt as it now stands, such as no folding where the prompt no longer folds.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
