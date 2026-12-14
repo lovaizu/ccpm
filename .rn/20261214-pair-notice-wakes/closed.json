@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}
