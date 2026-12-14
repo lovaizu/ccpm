@@ -23,9 +23,9 @@
       "task": "Design in pair's architecture document how the sessions script runs the CI agent and the evaluator outside pair's conversation to their final result, which results it keeps as notices that wake the conversation, how /pair:dn waits for the sessions to stop in a script that wakes the conversation once, and how the unit tests check each.",
       "kind": "software-design",
       "stage": "design",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "002",
