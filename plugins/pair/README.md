@@ -34,8 +34,8 @@ picks the work up where it stopped, knowing what you taught it.
   another computer only when you say so, and only once it waits on you with all it made pushed.
 - pair doesn't run in two conversations on one computer at once: start it in one, and talk with it
   there about all your work.
-- pair doesn't move or delete what Claude Code kept of your teaching: it copies the few lessons it
-  keeps, and leaves the notes where they were.
+- pair doesn't move or delete the notes that Claude Code kept of your teaching: it draws its few
+  lessons from them in its own words, and leaves the notes where they were.
 
 ## Requirements
 
