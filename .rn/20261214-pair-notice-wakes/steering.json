@@ -24,7 +24,8 @@
       "kind": "code",
       "refactor": "refactor-code",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "006",
@@ -32,7 +33,8 @@
       "kind": "prompt",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "007",
@@ -40,7 +42,8 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     }
   ],
   "decisions": [
@@ -61,7 +64,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "refactoring"
