@@ -123,6 +123,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "plugins/pair/domain/orchestrator.md: at a start or a keep, pair changes a lesson's words only to drop a part on a line of the purpose or the standing instructions that decides that part's case, which its report quotes, or to split a lesson that holds several judgments; every other judgment of the lesson stays as it was.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
