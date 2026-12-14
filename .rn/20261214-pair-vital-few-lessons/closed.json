@@ -29,6 +29,15 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "plugins/pair/domain/scripts/records/about.py: the private repository's README describes knowledge/ as the few lessons that pair keeps, no longer as the lessons that the user agreed to.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

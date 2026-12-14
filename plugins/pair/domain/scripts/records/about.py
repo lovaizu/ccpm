@@ -11,8 +11,10 @@ TEXT = """# pair's records
 This private repository holds what [pair](https://github.com/lovaizu/ccpm/tree/main/plugins/pair)
 keeps for its user, so that each of their computers picks up the same lessons and work.
 
-- `knowledge/`: the lessons that the user agreed to, a file each, listed in `knowledge/README.md`,
-  so that a conversation reads the list at its start and a lesson whole only when its case comes.
+- `knowledge/`: the few lessons that pair keeps, in its own words, a file each, listed in
+  `knowledge/README.md`, so that a conversation reads the list at its start and a lesson whole
+  only when its case comes. pair folds or removes the rest, so that the list stays short enough
+  to use.
 - `work/`: a record of each piece of work under way, by its repository and branch, so that every
   computer knows where the piece stands and which computer runs it.
 - `archive/`: the record of each piece once it ends, for the user to look back on.
