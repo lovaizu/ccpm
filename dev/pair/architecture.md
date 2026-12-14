@@ -54,12 +54,12 @@ each departure is the user's decision that pair stands in their place to rn.
     end, and goes on from where it stood, with no other piece held up and nothing asked of the
     user.
 - P3: only the few lessons of the user's knowledge that the work needs, judged by pair itself
-  - P3.1: pair keeps a lesson from a correction or a wish that the user voices only where the lesson
-    holds a judgment that neither the purpose nor the user's standing instructions, such as their
-    CLAUDE.md, already settle.
-  - P3.2: pair judges each lesson's words itself, folds two lessons that hold the same judgment into
-    one, removes each lesson that the purpose or the user's standing instructions settle, and tells
-    the user what it did, as pair reads the lessons and the user doesn't.
+  - P3.1: pair keeps a lesson from a correction or a wish that the user voices only where neither
+    the purpose nor the user's standing instructions, such as their CLAUDE.md, already settle what
+    the user taught in that case.
+  - P3.2: pair judges each lesson's words itself, removes each lesson that another lesson holds
+    whole, and each lesson or part of one that the purpose or the user's standing instructions
+    settle, and tells the user what it did, as pair reads the lessons and the user doesn't.
   - P3.3: each lesson lies in one place, by whom it holds for: any user, in pair itself; this user,
     in their private repository; one repository, in that repository's rules.
   - P3.4: no secret enters the private repository, whoever writes it.
@@ -100,7 +100,7 @@ each departure is the user's decision that pair stands in their place to rn.
   Holds the user's lessons and where each piece stands, for every computer of the user's and no one
   else.
 - Lesson\
-  One judgment that the user taught, which neither the purpose nor their standing instructions
+  What the user taught in one case, which neither the purpose nor their standing instructions
   settle.
 - Note\
   What Claude Code kept of the user's teaching in earlier conversations.
@@ -133,16 +133,20 @@ Strategies:
   a branch would hide it from the next conversation until a merge.
 - Each lesson a file of its own, with the case that taught it and why, listed in an index that each
   conversation reads first, as Claude Code's auto memory keeps its notes. [P3.2, P3.5]\
-  Intent: a conversation reads a lesson whole only when its case comes, and a fold or a removal
-  changes only the lessons that it touches.\
+  Intent: a conversation reads a lesson whole only when its case comes, and a removal changes only
+  the lesson that it touches.\
   Over: one file of all lessons, as each conversation would read them all.
-- Lessons folded and removed by the measure of P3.2 at each keep, and at each start where the index
-  shows lessons beyond that measure. A fold is a keep of the folded lesson, then a removal of each
-  lesson that it replaces, and the records script makes each keep and each removal. [P3.2, P2.2]\
+- Lessons removed by the measure of P3.2 at each keep, and at each start where the index shows
+  lessons beyond that measure: a lesson whole only where another lesson already holds all of it or
+  a quoted line of the purpose or the standing instructions decides all its case, and a part only
+  on such a line. Each lesson otherwise stays as its case taught it, and the records script makes
+  each keep and each removal. [P3.2, P2.2]\
   Intent: the lessons that each start reads, those that an earlier version kept too, stay few
   enough for pair to use, and a removal reaches every computer as a keep does.\
-  Over: the user agreeing to each lesson's words or to each removal, as the user decided on
-  2026-12-14 that pair reads the lessons and the user doesn't.
+  Over: splitting a lesson into one judgment each, as splitting the user's ten lessons grew them
+  to 11 and 13 in trials; merging or moving lessons, as a move loses what it claims to carry; the
+  user agreeing to each lesson's words or to each removal, as the user decided on 2026-12-14 that
+  pair reads the lessons and the user doesn't.
 - The index made anew from the lessons at each write and each take-in of another computer's
   changes. [P2.2]\
   Intent: two computers that each keep a lesson at once never clash.\
@@ -456,4 +460,4 @@ dev/pair/                             what only pair's developers use
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
-| Migration testing | Product | Quality | At stages | At the first start after an update, pair folds the lessons that an earlier version kept into the few that the work needs, and Claude Code's notes stay where they were, as pair copies them, so nothing needs moving back. |
+| Migration testing | Product | Quality | At stages | At the first start after an update, pair brings the lessons that an earlier version kept down to the few that the work needs, by the measure of P3.2, and Claude Code's notes stay where they were, as pair copies them, so nothing needs moving back. |
