@@ -9,6 +9,16 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Change pair's orchestrator so that the wait is said to end only on a notice that needs it, the notice cases drop the ones no longer kept, and the Output puts a question to the user once and not again until they answer it or it changes.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
