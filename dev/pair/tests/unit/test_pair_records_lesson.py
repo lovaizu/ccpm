@@ -185,6 +185,50 @@ def test_remove_leaves_another_computer_whose_next_write_doesn_t_bring_the_lesso
     assert on_github(github, "knowledge/README.md") == YEN_LINE
 
 
+def test_keep_of_a_lesson_that_another_computer_removed_since_puts_this_computer_s_back(
+    github: str, tmp_path: Any
+):
+    """Given a laptop whose clone holds the lesson design-before-building, and a desktop that
+    removed it since
+    When the laptop keeps design-before-building rewritten, and then yen-without-decimals
+    Then each exits 0 saying it was sent, and GitHub holds the laptop's rewrite and an index that
+    lists both lessons"""
+    rewritten = LESSON + "\n**How to apply:** agree the design on a page before the plan.\n"
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(laptop, "repository", "sync")
+    records(desktop, "lesson", "remove", "design-before-building")
+    kept = records(laptop, "lesson", "keep", "design-before-building", given=rewritten)
+    assert kept == (0, "sent: knowledge/design-before-building.md\n", "")
+    kept = records(laptop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    assert kept == (0, "sent: knowledge/yen-without-decimals.md\n", "")
+    assert on_github(github, "knowledge/design-before-building.md") == rewritten
+    assert on_github(github, "knowledge/README.md") == LESSON_LINE + YEN_LINE
+
+
+def test_remove_of_a_lesson_that_another_computer_rewrote_since_takes_it_off_github(
+    github: str, tmp_path: Any
+):
+    """Given a laptop whose clone holds the lesson design-before-building, and a desktop that
+    rewrote it since
+    When the laptop removes design-before-building, and then keeps yen-without-decimals
+    Then each exits 0 saying it was sent, and GitHub holds no design-before-building and an index
+    that lists yen-without-decimals alone"""
+    rewritten = LESSON + "\n**How to apply:** agree the design on a page before the plan.\n"
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(laptop, "repository", "sync")
+    records(desktop, "lesson", "keep", "design-before-building", given=rewritten)
+    removed = records(laptop, "lesson", "remove", "design-before-building")
+    assert removed == (0, "sent: knowledge/design-before-building.md\n", "")
+    kept = records(laptop, "lesson", "keep", "yen-without-decimals", given=YEN)
+    assert kept == (0, "sent: knowledge/yen-without-decimals.md\n", "")
+    assert on_github(github, "knowledge/design-before-building.md") is None
+    assert on_github(github, "knowledge/README.md") == YEN_LINE
+
+
 def test_remove_out_of_github_s_reach_commits_the_removal_and_the_next_write_sends_it(
     github: str, tmp_path: Any
 ):

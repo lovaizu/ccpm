@@ -65,13 +65,34 @@ def take_in(folder: str) -> str | None:
         return fetched.said
     upstream = f"origin/{_BRANCH}"
     if _git(folder, "rev-parse", "--verify", "--quiet", upstream).code == 0:
-        _must(folder, "rebase", "--quiet", "--strategy-option=theirs", upstream)
+        rebase = ("rebase", "--quiet", "--strategy-option=theirs", upstream)
+        rebased = _git(folder, *rebase)
+        while _unmerged(folder):
+            _let_this_computer_s_win(folder)
+            rebased = _git(folder, "-c", "core.editor=true", "rebase", "--continue")
+        _checked(folder, rebase, rebased)
     return None
 
 
 def send(folder: str) -> str | None:
     pushed = _git(folder, "push", "--quiet", "origin", f"HEAD:{_BRANCH}")
     return pushed.said if pushed.code else None
+
+
+def _unmerged(folder: str) -> list[str]:
+    return _must(folder, "diff", "--name-only", "--diff-filter=U").splitlines()
+
+
+def _let_this_computer_s_win(folder: str) -> None:
+    """Where one computer removed a file that the other changed, which the strategy of theirs
+    leaves to the user, as the same later word of the user's."""
+    for path in _unmerged(folder):
+        # Stage 3 is the side of the commit that the rebase applies, this computer's.
+        if _git(folder, "cat-file", "-e", f":3:{path}").code == 0:
+            _must(folder, "checkout", "--theirs", "--", path)
+            _must(folder, "add", "--", path)
+        else:
+            _must(folder, "rm", "--quiet", "--", path)
 
 
 def _clone(url: str, folder: str) -> None:
@@ -83,7 +104,10 @@ def _clone(url: str, folder: str) -> None:
 
 
 def _must(folder: str, *args: str) -> str:
-    ran = _git(folder, *args)
+    return _checked(folder, args, _git(folder, *args))
+
+
+def _checked(folder: str, args: tuple[str, ...], ran: _Ran) -> str:
     if ran.code:
         raise CantRun(f"git {' '.join(args)} in {folder} failed: {ran.said}")
     return ran.said
