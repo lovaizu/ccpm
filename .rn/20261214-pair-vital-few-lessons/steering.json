@@ -20,6 +20,29 @@
   },
   "tasks": [
     {
+      "id": "019",
+      "task": "plugins/pair/domain/orchestrator.md: the lesson parts (Values, step 6, the step on a correction or a wish, the Output's report on lessons) say the purpose, intent, and way of keeping the vital few lessons by the prompt best practice, with each rule fitted to a trial cut.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "020",
+      "task": "dev/pair/architecture.md: P3 and the strategies on lessons state the policy of the vital few and its reasons, with no rule or Over line fitted to a trial.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "021",
+      "task": "plugins/pair/README.md and CHANGELOG.md: what they say of lessons matches pair's prompt as it now stands, such as no folding where the prompt no longer folds.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
@@ -35,13 +58,13 @@
     "The user decided on 2026-12-14: pair reviews the existing lessons and folds them into the vital few, and the lesson-related text of pair's prompts and documents is reviewed by the same measure and cut where it is the trivial many.",
     "The user decided on 2026-12-14: the flow is development and tests, the refactoring, and the inspection, with no requirements or design stage, as the policy is already settled; the architecture document is changed within development, to write that policy down.",
     "The user agreed on 2026-12-14: an issue proposed for another repository, or for pair, still waits for the user's word, as others see it.",
-    "The command that removes a lesson is `records lesson remove <name>`; of lessons that hold the same judgment one stays and the rest go by it, with nothing added to the one that stays.",
-    "The user checks it so: the unit tests show the removal; the user runs /pair:up after the update and sees pair fold the ten lessons into the vital few and report what it did. No version is raised; the change goes under CHANGELOG's Unreleased.",
+    "The command that removes a lesson is `records lesson remove <name>`.",
+    "The user decided on 2026-12-14: the user judges the change by reading the text of pair's prompt, and the unit tests show the removal; pair no longer passes on trial results. No version is raised; the change goes under CHANGELOG's Unreleased.",
     "Where one computer rewrote a lesson that another removed, the take-in never leaves the clone stuck, and this computer's change wins, as clone.take_in already lets this computer's commits win as the user's later word.",
     "The user decided on 2026-12-14: vital-few is judged by the same test as every other lesson, with no exception; the later decision that a lesson the purpose or CLAUDE.md settles isn't kept stands over the earlier agreement to fold the nine into one.",
     "The user decided on 2026-12-14: the lessons that each change what pair does for this user's own practice, such as release-is-batched-by-user, merge-content-is-users-call, improve-in-the-running-pr, closed-attempts-not-input, report-only-what-the-work-changed and review-by-real-use, may stay; which lessons stay is pair's call, not asked of the user. Only over-removal is mended: a removal rests only on a line of the purpose or the standing instructions that actually decides that case.",
     "A README of the private repository that is still pair's earlier text is brought to pair's current text, as it would otherwise tell the user that pair asks them about lessons; a README that the user wrote stays theirs.",
-    "A lesson holds what the user taught in its one case, which may be more than one judgment; pair never splits, merges, or moves lessons, as splitting grows the lessons the work aims to keep few, and a move loses what it claims to carry. A lesson goes whole only where another lesson already holds all of it or a quoted line decides all its case, and a part goes only on a quoted line."
+    "The user decided on 2026-12-14 (「出来レースになってない？目的と意図、やり方あるならそれを伝えるだけだよね？プロンプトのBP見てる？」): pair's prompt on lessons says their purpose, intent, and way by the prompt best practice, and holds no rule fitted to a trial's behavior, such as the ones on splitting, merging, moving, or quoting that the last fixes added; the architecture and the README say the same policy and no more."
   ],
   "flow": {
     "stages": [
