@@ -23,6 +23,10 @@ class Piece(NamedTuple):
     checkout: str
     """The user's checkout of the repository on this computer, from which the worktree is made."""
 
+    @property
+    def named(self) -> str:
+        return f"{self.repository} {self.branch}"
+
 
 class Session(NamedTuple):
     piece: Piece
@@ -65,8 +69,12 @@ def path_of(data: str, repository: str, branch: str, kept: str = FOLDER) -> str:
 def write(data: str, session: Session, kept: str = FOLDER) -> None:
     path = path_of(data, session.piece.repository, session.piece.branch, kept)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    held = {**session.piece._asdict(), "worktree": session.worktree, "way": session.way}
-    held["ids"] = session.ids
+    held = {
+        **session.piece._asdict(),
+        "worktree": session.worktree,
+        "way": session.way,
+        "ids": session.ids,
+    }
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(held, indent=2) + "\n")
 

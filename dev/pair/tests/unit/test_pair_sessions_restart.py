@@ -13,11 +13,13 @@ import time
 from typing import Any
 
 import pytest
-from outside_double import FOLDER, PANE, SESSION_ID, SHORT_ID
+from outside_double import PANE, SESSION_ID, SHORT_ID
 from pair_files import SCRIPTS
 from private_bench import BRANCH, SHOP, computer, records
 from records.command import Outside
 from sessions_bench import (
+    SUBAGENT_RUNNING,
+    TAKEN_BY_LAPTOP,
     WORD,
     Bench,
     Running,
@@ -38,10 +40,7 @@ STOP, CLEAR, START = "/rn:dn", "/clear", "/rn:up"
 
 @pytest.fixture
 def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
-    made = bench(str(tmp_path))
-    monkeypatch.setenv("PATH", made.double.path + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv(FOLDER, made.double.folder)
-    return made
+    return bench(str(tmp_path), monkeypatch)
 
 
 def _started(shop: Bench, github: str, herdr: bool) -> str:
@@ -156,8 +155,7 @@ def test_restart_gives_the_clear_only_after_a_turns_end_that_waits(shop: Bench, 
     worktree = _started(shop, github, herdr=True)
     restarting = _restarting(shop, herdr=True)
     _given(shop, STOP)
-    running = [{"id": "a1", "type": "subagent", "status": "running", "description": "generator"}]
-    _turn(shop, github, worktree, background_tasks=running)
+    _turn(shop, github, worktree, background_tasks=SUBAGENT_RUNNING)
     time.sleep(1)
     assert _words(shop) == [WORD, STOP]
     keep(shop, github, "Stop", worktree)
@@ -196,15 +194,16 @@ def test_restart_whose_rn_stop_another_computer_refused_ends_and_gives_pair_the_
     _given(shop, STOP)
     records(computer(github, str(tmp_path), "laptop"), "piece", "take", SHOP, BRANCH)
     keep(shop, github, "UserPromptSubmit", worktree)
-    refused = f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop."
     assert restarting.given() == (
         2,
         "",
-        f"sessions: the session of {SHOP} {BRANCH} didn't start anew: {refused}\n",
+        f"sessions: the session of {SHOP} {BRANCH} didn't start anew: {TAKEN_BY_LAPTOP}\n",
     )
     assert _words(shop) == [WORD, STOP]
     assert Waiting(environ(shop, True)).given()[1].splitlines()[1:] == [
-        f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "turn": "start", "trouble": "{refused}"}}'
+        json.dumps(
+            {"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": TAKEN_BY_LAPTOP}
+        )
     ]
 
 

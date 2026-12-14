@@ -33,9 +33,8 @@ def keep(data: str, notice: dict[str, Any]) -> None:
 
 def keep_of_session(data: str, notice: dict[str, Any]) -> None:
     repository, branch = notice["repository"], notice["branch"]
-    restart = _restart(data, repository, branch)
     if restarting(data, repository, branch):
-        _put(data, os.path.join(restart, FOLDER), notice)
+        _put(data, os.path.join(_restart(data, repository, branch), FOLDER), notice)
     elif _acted_on(notice):
         _put(data, os.path.join(data, FOLDER), notice)
 
@@ -65,8 +64,12 @@ def restarting(data: str, repository: str, branch: str) -> bool:
     return True
 
 
+def waits(notice: dict[str, Any]) -> bool:
+    return notice["turn"] == "end" and notice["waits"]
+
+
 def _acted_on(notice: dict[str, Any]) -> bool:
-    return "trouble" in notice or (notice["turn"] == "end" and notice["waits"])
+    return "trouble" in notice or waits(notice)
 
 
 def _restart(data: str, repository: str, branch: str) -> str:

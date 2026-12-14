@@ -8,32 +8,27 @@ import os
 from typing import Any
 
 import pytest
-from outside_double import FOLDER, PANE, SESSION_ID, SHORT_ID, WORKSPACE
+from outside_double import PANE, SESSION_ID, SHORT_ID, WORKSPACE
 from pair_files import TOP
 from private_bench import BRANCH, SHOP
-from sessions_bench import WORD, Bench, Waiting, bench, environ, git, sessions, start
-
-BACKGROUND_WORKTREE = ("worktrees", "lovaizu", "shop", BRANCH)
+from sessions_bench import (
+    WORD,
+    Bench,
+    Waiting,
+    bench,
+    calls,
+    environ,
+    git,
+    herdr_worktree,
+    own_worktree,
+    sessions,
+    start,
+)
 
 
 @pytest.fixture
 def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
-    made = bench(str(tmp_path))
-    monkeypatch.setenv("PATH", made.double.path + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv(FOLDER, made.double.folder)
-    return made
-
-
-def _herdr_worktree(shop: Bench) -> str:
-    return os.path.join(shop.double.folder, "herdr-worktrees", BRANCH)
-
-
-def _background_worktree(shop: Bench) -> str:
-    return os.path.join(shop.data, *BACKGROUND_WORKTREE)
-
-
-def _calls(shop: Bench) -> list[tuple[str, list[str]]]:
-    return [(call["program"], call["args"]) for call in shop.double.calls()]
+    return bench(str(tmp_path), monkeypatch)
 
 
 def test_start_with_herdr_runs_claude_in_herdrs_worktree_of_the_branch_with_the_first_word(
@@ -44,9 +39,9 @@ def test_start_with_herdr_runs_claude_in_herdrs_worktree_of_the_branch_with_the_
     When sessions runs `session start` for lovaizu/shop 12-invoice-csv with the first word
     Then it exits 0 printing herdr's worktree, made on a new branch from GitHub's main, with claude
     started in its pane and given the first word"""
-    worktree = _herdr_worktree(shop)
+    worktree = herdr_worktree(shop, BRANCH)
     assert start(shop, herdr=True) == (0, worktree + "\n", "")
-    assert _calls(shop) == [
+    assert calls(shop) == [
         ("herdr", ["worktree", "create", "--cwd", shop.checkout, "--branch", BRANCH, "--no-focus"]),
         ("herdr", ["agent", "start", "pair-w8-p1", "--kind", "claude", "--pane", PANE]),
         ("herdr", ["agent", "prompt", PANE, WORD]),
@@ -61,7 +56,7 @@ def test_start_without_herdr_runs_a_background_session_in_a_worktree_in_pairs_da
     When sessions runs `session start` for lovaizu/shop 12-invoice-csv with the first word
     Then it exits 0 printing the worktree that it made in pair's data folder, where Claude Code
     runs a background session named after the piece, whose first word is the word"""
-    worktree = _background_worktree(shop)
+    worktree = own_worktree(shop, BRANCH)
     assert start(shop, herdr=False) == (0, worktree + "\n", "")
     named = f"{SHOP} {BRANCH}"
     assert shop.double.calls() == [
@@ -106,7 +101,7 @@ def test_start_of_a_branch_on_github_begins_from_all_it_pushed(shop: Bench, tmp_
     git(other, "commit", "--quiet", "--allow-empty", "--message", "made on the laptop")
     git(other, "push", "--quiet", "origin", BRANCH)
     start(shop, herdr=False)
-    worktree = _background_worktree(shop)
+    worktree = own_worktree(shop, BRANCH)
     assert git(worktree, "rev-parse", "HEAD") == git(other, "rev-parse", "HEAD")
     assert git(worktree, "rev-parse", "--abbrev-ref", "@{upstream}") == f"origin/{BRANCH}"
 
@@ -119,12 +114,12 @@ def test_start_of_a_piece_stopped_before_it_pushed_its_branch_goes_on_with_its_b
     When sessions runs `session start` for it again
     Then the worktree holds the branch where it stood, not GitHub's main"""
     start(shop, herdr=False)
-    stood = git(_background_worktree(shop), "rev-parse", "HEAD")
+    stood = git(own_worktree(shop, BRANCH), "rev-parse", "HEAD")
     sessions(environ(shop, False), "session", "stop", SHOP, BRANCH)
     git(shop.checkout, "commit", "--quiet", "--allow-empty", "--message", "later")
     git(shop.checkout, "push", "--quiet", "origin", "main")
     assert start(shop, herdr=False)[0] == 0
-    assert git(_background_worktree(shop), "rev-parse", "HEAD") == stood
+    assert git(own_worktree(shop, BRANCH), "rev-parse", "HEAD") == stood
 
 
 def test_start_of_a_branch_whose_commits_here_github_lacks_gives_gits_words(
@@ -160,7 +155,7 @@ def test_start_loads_pair_by_its_folder_where_pair_runs_from_its_folder(shop: Be
     environment = {"CLAUDE_PLUGIN_DATA": inline}
     sessions(environment, "session", "start", SHOP, BRANCH, shop.checkout, given=WORD)
     pair = os.path.join(TOP, "plugins", "pair")
-    assert _calls(shop)[0] == (
+    assert calls(shop)[0] == (
         "claude",
         ["--bg", "--name", f"{SHOP} {BRANCH}", "--plugin-dir", pair, "--", WORD],
     )
@@ -187,8 +182,8 @@ def test_start_with_herdr_where_claude_asks_a_question_first_leaves_nothing_and_
             f" {shop.checkout} once, answer it, and start the session again\n"
         ),
     )
-    assert _calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
-    assert not os.path.exists(_herdr_worktree(shop))
+    assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
+    assert not os.path.exists(herdr_worktree(shop, BRANCH))
     assert sessions(environ(shop, True), "session", "stop", SHOP, BRANCH)[0] == 1
 
 
@@ -205,7 +200,7 @@ def test_start_with_herdr_where_claude_doesnt_come_up_gives_herdrs_words(shop: B
             " agent startup\n"
         ),
     )
-    assert not os.path.exists(_herdr_worktree(shop))
+    assert not os.path.exists(herdr_worktree(shop, BRANCH))
 
 
 def test_start_without_herdr_in_a_repository_not_trusted_leaves_nothing_and_says_what_to_do(
@@ -226,7 +221,7 @@ def test_start_without_herdr_in_a_repository_not_trusted_leaves_nothing_and_says
         " such as whether to trust the repository: run claude in"
         f" {shop.checkout} once, answer it, and start the session again\n"
     )
-    assert not os.path.exists(_background_worktree(shop))
+    assert not os.path.exists(own_worktree(shop, BRANCH))
 
 
 def test_start_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
@@ -303,7 +298,7 @@ def test_say_with_herdr_gives_the_word_to_the_sessions_pane(shop: Bench):
         "",
         "",
     )
-    assert _calls(shop)[-1] == ("herdr", ["agent", "prompt", PANE, "1"])
+    assert calls(shop)[-1] == ("herdr", ["agent", "prompt", PANE, "1"])
 
 
 def test_say_with_herdr_to_a_session_at_a_question_of_its_interface_gives_herdrs_words(
@@ -331,7 +326,7 @@ def test_say_without_herdr_wakes_the_session_with_the_word(shop: Bench):
     When sessions runs `session say` with the word 1, even outside herdr's pane
     Then it exits 0, having stopped the session and woken it with the word, in its worktree"""
     start(shop, herdr=False)
-    worktree = _background_worktree(shop)
+    worktree = own_worktree(shop, BRANCH)
     assert sessions(environ(shop, True), "session", "say", SHOP, BRANCH, given="1") == (0, "", "")
     assert shop.double.calls()[2:] == [
         {"program": "claude", "args": ["agents", "--json", "--all"], "cwd": worktree},
@@ -363,7 +358,7 @@ def test_say_without_herdr_as_the_session_still_ends_its_turn_removes_the_copy_a
             f" copy as afadc0dd. `claude attach {SHORT_ID}` opens the original.\n"
         ),
     )
-    assert _calls(shop)[-2:] == [("claude", ["stop", "afadc0dd"]), ("claude", ["rm", "afadc0dd"])]
+    assert calls(shop)[-2:] == [("claude", ["stop", "afadc0dd"]), ("claude", ["rm", "afadc0dd"])]
 
 
 def test_say_without_herdr_while_the_turn_runs_is_refused_leaving_the_turn(shop: Bench):
@@ -380,7 +375,7 @@ def test_say_without_herdr_while_the_turn_runs_is_refused_leaving_the_turn(shop:
             " give the word once the turn ends, as its notice tells.\n"
         ),
     )
-    assert _calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])
+    assert calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])
 
 
 def test_say_without_herdr_to_a_session_deleted_in_agent_view_gives_claudes_words(shop: Bench):
@@ -434,8 +429,8 @@ def test_stop_with_herdr_removes_the_workspace_and_its_worktree(shop: Bench):
     piece runs"""
     start(shop, herdr=True)
     assert sessions(environ(shop, True), "session", "stop", SHOP, BRANCH) == (0, "", "")
-    assert _calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
-    assert not os.path.exists(_herdr_worktree(shop))
+    assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
+    assert not os.path.exists(herdr_worktree(shop, BRANCH))
     assert sessions(environ(shop, True), "session", "say", SHOP, BRANCH, given="1")[0] == 1
 
 
@@ -446,7 +441,7 @@ def test_stop_with_herdr_of_a_workspace_the_user_closed_removes_its_worktree(sho
     start(shop, herdr=True)
     shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
     assert sessions(environ(shop, True), "session", "stop", SHOP, BRANCH) == (0, "", "")
-    assert not os.path.exists(_herdr_worktree(shop))
+    assert not os.path.exists(herdr_worktree(shop, BRANCH))
 
 
 def test_stop_without_herdr_stops_and_removes_the_session_and_its_worktree(shop: Bench):
@@ -455,12 +450,12 @@ def test_stop_without_herdr_stops_and_removes_the_session_and_its_worktree(shop:
     Then it exits 0, having stopped and removed the session, and removed its worktree"""
     start(shop, herdr=False)
     assert sessions(environ(shop, False), "session", "stop", SHOP, BRANCH) == (0, "", "")
-    assert _calls(shop)[-3:] == [
+    assert calls(shop)[-3:] == [
         ("claude", ["agents", "--json", "--all"]),
         ("claude", ["stop", SHORT_ID]),
         ("claude", ["rm", SHORT_ID]),
     ]
-    assert not os.path.exists(_background_worktree(shop))
+    assert not os.path.exists(own_worktree(shop, BRANCH))
 
 
 def test_stop_without_herdr_of_a_session_deleted_in_agent_view_removes_its_worktree(
@@ -472,8 +467,8 @@ def test_stop_without_herdr_of_a_session_deleted_in_agent_view_removes_its_workt
     start(shop, herdr=False)
     shop.double.answer("claude agents", "agents --json --all, with no background session")
     assert sessions(environ(shop, False), "session", "stop", SHOP, BRANCH) == (0, "", "")
-    assert _calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])
-    assert not os.path.exists(_background_worktree(shop))
+    assert calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])
+    assert not os.path.exists(own_worktree(shop, BRANCH))
 
 
 def test_stop_of_a_piece_with_changes_not_committed_is_refused_leaving_it_running(shop: Bench):
@@ -481,7 +476,7 @@ def test_stop_of_a_piece_with_changes_not_committed_is_refused_leaving_it_runnin
     When sessions runs `session stop`
     Then it exits 1 saying to have the session push all it made, and the worktree stays"""
     start(shop, herdr=False)
-    worktree = _background_worktree(shop)
+    worktree = own_worktree(shop, BRANCH)
     with open(os.path.join(worktree, "invoice.py"), "w", encoding="utf-8") as f:
         f.write("print('invoice')\n")
     assert sessions(environ(shop, False), "session", "stop", SHOP, BRANCH) == (
@@ -500,7 +495,7 @@ def test_stop_of_a_piece_with_commits_not_on_github_is_refused(shop: Bench):
     When sessions runs `session stop`
     Then it exits 1 saying how many commits aren't on GitHub"""
     start(shop, herdr=False)
-    worktree = _background_worktree(shop)
+    worktree = own_worktree(shop, BRANCH)
     for message in ("one", "two"):
         git(worktree, "commit", "--quiet", "--allow-empty", "--message", message)
     assert sessions(environ(shop, False), "session", "stop", SHOP, BRANCH) == (

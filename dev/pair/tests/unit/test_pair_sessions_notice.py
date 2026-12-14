@@ -10,11 +10,12 @@ import time
 from typing import Any
 
 import pytest
-from outside_double import FOLDER
 from private_bench import BRANCH, RECORD, SHOP, computer, on_github, record_of, records
 from records.command import Outside
 from sessions_bench import (
     RECORDED_TOKENS,
+    SUBAGENT_RUNNING,
+    TAKEN_BY_LAPTOP,
     Bench,
     Waiting,
     bench,
@@ -24,6 +25,7 @@ from sessions_bench import (
     hook_input,
     hooked,
     keep,
+    own_worktree,
     sessions,
     start,
     transcript,
@@ -32,9 +34,7 @@ from sessions_bench import (
 
 @pytest.fixture
 def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
-    made = bench(str(tmp_path))
-    monkeypatch.setenv("PATH", made.double.path + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv(FOLDER, made.double.folder)
+    made = bench(str(tmp_path), monkeypatch)
     start(made, herdr=False)
     return made
 
@@ -43,12 +43,8 @@ def _desktop(shop: Bench, github: str) -> Outside:
     return Outside(hooked(shop), "desktop.local", github)
 
 
-def _worktree(shop: Bench) -> str:
-    return os.path.join(shop.data, "worktrees", "lovaizu", "shop", BRANCH)
-
-
 def _keep(shop: Bench, github: str, event: str, **more: Any) -> tuple[int, str, str]:
-    return keep(shop, github, event, _worktree(shop), **more)
+    return keep(shop, github, event, own_worktree(shop, BRANCH), **more)
 
 
 def _wait(shop: Bench) -> list[dict[str, Any]]:
@@ -69,7 +65,7 @@ def _waiting(shop: Bench) -> Waiting:
 
 
 def _pushed(shop: Bench) -> None:
-    git(_worktree(shop), "push", "--quiet", "--set-upstream", "origin", BRANCH)
+    git(own_worktree(shop, BRANCH), "push", "--quiet", "--set-upstream", "origin", BRANCH)
 
 
 def test_a_turns_start_sends_that_the_piece_runs_and_keeps_no_notice(shop: Bench, github: str):
@@ -93,14 +89,13 @@ def test_a_turns_start_that_github_refuses_blocks_the_prompt_and_keeps_why(
     them"""
     laptop = computer(github, str(tmp_path), "laptop")
     records(laptop, "piece", "take", SHOP, BRANCH)
-    refused = f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop."
     assert _keep(shop, github, "UserPromptSubmit") == (
         0,
-        json.dumps({"decision": "block", "reason": refused}) + "\n",
+        json.dumps({"decision": "block", "reason": TAKEN_BY_LAPTOP}) + "\n",
         "",
     )
     assert _wait(shop) == [
-        {"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": refused}
+        {"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": TAKEN_BY_LAPTOP}
     ]
 
 
@@ -128,7 +123,7 @@ def test_a_turns_end_with_a_change_not_committed_records_that_the_piece_waits_un
     something unpushed, and a wait gives the turn's end with the session's last message"""
     records(_desktop(shop, github), "piece", "take", SHOP, BRANCH)
     _pushed(shop)
-    with open(os.path.join(_worktree(shop), "invoice.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(own_worktree(shop, BRANCH), "invoice.py"), "w", encoding="utf-8") as f:
         f.write("print('invoice')\n")
     assert _keep(shop, github, "Stop") == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=False)
@@ -141,8 +136,7 @@ def test_a_turns_end_with_background_work_in_flight_keeps_no_notice(shop: Bench,
     Then the hook exits 0 saying nothing, GitHub's record stays as it was, and a wait gives nothing
     of that end, only the turn's end with nothing in flight that follows"""
     records(_desktop(shop, github), "piece", "take", SHOP, BRANCH)
-    running = [{"id": "a1", "type": "subagent", "status": "running", "description": "generator"}]
-    assert _keep(shop, github, "Stop", background_tasks=running) == (0, "", "")
+    assert _keep(shop, github, "Stop", background_tasks=SUBAGENT_RUNNING) == (0, "", "")
     assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
     _keep(shop, github, "Stop")
     assert _wait(shop) == [ended(waits=True)]
@@ -158,8 +152,7 @@ def test_a_turns_end_that_records_refuses_keeps_a_notice_of_why(
     laptop = computer(github, str(tmp_path), "laptop")
     records(laptop, "piece", "take", SHOP, BRANCH)
     assert _keep(shop, github, "Stop") == (0, "", "")
-    refused = f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop."
-    assert _wait(shop) == [{**ended(waits=True), "trouble": refused}]
+    assert _wait(shop) == [{**ended(waits=True), "trouble": TAKEN_BY_LAPTOP}]
 
 
 def test_a_turn_in_a_session_of_no_piece_keeps_nothing(shop: Bench, github: str, tmp_path: Any):
@@ -238,7 +231,7 @@ def test_the_notice_hook_with_another_event_is_refused(shop: Bench, github: str)
     the start of a conversation that resumes
     When the notice hook runs with it
     Then it exits 2 saying that it takes UserPromptSubmit, Stop, or SessionStart of a clear alone"""
-    given = hook_input("SessionStart", _worktree(shop), source="resume")
+    given = hook_input("SessionStart", own_worktree(shop, BRANCH), source="resume")
     assert sessions(hooked(shop), "notice", "keep", given=given, github=github) == (
         2,
         "",
@@ -264,8 +257,7 @@ def test_wait_gives_each_notice_kept_in_the_order_they_came_and_once(
     later = _waiting(shop)
     assert later.is_alive()
     _keep(shop, github, "Stop")
-    refused = f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop."
-    assert _notices(later) == [{**ended(waits=True), "trouble": refused}]
+    assert _notices(later) == [{**ended(waits=True), "trouble": TAKEN_BY_LAPTOP}]
 
 
 def test_wait_goes_on_past_each_turn_that_needs_nothing_until_a_turn_that_waits(
@@ -279,7 +271,7 @@ def test_wait_goes_on_past_each_turn_that_needs_nothing_until_a_turn_that_waits(
     waiting = _waiting(shop)
     assert waiting.is_alive()
     _keep(shop, github, "UserPromptSubmit")
-    _keep(shop, github, "Stop", background_tasks=[{"id": "a1"}])
+    _keep(shop, github, "Stop", background_tasks=SUBAGENT_RUNNING)
     _keep(shop, github, "SessionStart")
     _keep(shop, github, "Stop")
     assert _notices(waiting) == [ended(waits=True)]

@@ -8,9 +8,9 @@ import os
 from typing import Any
 
 import pytest
-from outside_double import FOLDER, WORKSPACE
+from outside_double import WORKSPACE
 from private_bench import BRANCH, SHOP
-from sessions_bench import Bench, bench, environ, git, sessions
+from sessions_bench import Bench, bench, calls, environ, git, herdr_worktree, own_worktree, sessions
 
 MEND = f"{BRANCH}-ci"
 
@@ -19,9 +19,7 @@ MEND = f"{BRANCH}-ci"
 def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
     """lovaizu/shop whose branch 12-invoice-csv, the one that fails, another computer pushed with a
     commit of its own, and that this checkout has yet to fetch."""
-    made = bench(str(tmp_path))
-    monkeypatch.setenv("PATH", made.double.path + os.pathsep + os.environ["PATH"])
-    monkeypatch.setenv(FOLDER, made.double.folder)
+    made = bench(str(tmp_path), monkeypatch)
     other = os.path.join(str(tmp_path), "other")
     git(str(tmp_path), "clone", "--quiet", os.path.join(made.github, f"{SHOP}.git"), other)
     git(other, "checkout", "--quiet", "-b", BRANCH)
@@ -48,18 +46,6 @@ def _branches(shop: Bench) -> list[str]:
     return git(shop.checkout, "branch", "--format=%(refname:short)").split("\n")
 
 
-def _herdr_worktree(shop: Bench) -> str:
-    return os.path.join(shop.double.folder, "herdr-worktrees", MEND)
-
-
-def _own_worktree(shop: Bench) -> str:
-    return os.path.join(shop.data, "worktrees", "lovaizu", "shop", MEND)
-
-
-def _calls(shop: Bench) -> list[tuple[str, list[str]]]:
-    return [(call["program"], call["args"]) for call in shop.double.calls()]
-
-
 def test_make_with_herdr_has_herdr_make_the_worktree_on_a_branch_cut_from_githubs_failing_branch(
     shop: Bench,
 ):
@@ -68,9 +54,9 @@ def test_make_with_herdr_has_herdr_make_the_worktree_on_a_branch_cut_from_github
     12-invoice-csv-ci
     Then it exits 0 printing herdr's worktree, made by herdr on 12-invoice-csv-ci, which starts at
     GitHub's 12-invoice-csv and tracks nothing"""
-    worktree = _herdr_worktree(shop)
+    worktree = herdr_worktree(shop, MEND)
     assert _make(shop, herdr=True) == (0, worktree + "\n", "")
-    assert _calls(shop) == [
+    assert calls(shop) == [
         ("herdr", ["worktree", "create", "--cwd", shop.checkout, "--branch", MEND, "--no-focus"]),
     ]
     assert git(worktree, "branch", "--show-current") == MEND
@@ -83,7 +69,7 @@ def test_make_without_herdr_makes_the_worktree_in_pairs_data_folder(shop: Bench)
     When sessions runs `mend make`
     Then it exits 0 printing the worktree that it made in pair's data folder, on 12-invoice-csv-ci
     at GitHub's 12-invoice-csv, having run no program but git"""
-    worktree = _own_worktree(shop)
+    worktree = own_worktree(shop, MEND)
     assert _make(shop, herdr=False) == (0, worktree + "\n", "")
     assert git(worktree, "branch", "--show-current") == MEND
     assert git(worktree, "rev-parse", "HEAD") == _failing(shop)
@@ -101,7 +87,7 @@ def test_make_of_a_mend_whose_worktree_lies_here_is_refused(shop: Bench):
         "",
         (
             f"sessions: the mend {SHOP} {MEND} has its worktree on this computer already, in"
-            f" {_herdr_worktree(shop)}: go on with it there.\n"
+            f" {herdr_worktree(shop, MEND)}: go on with it there.\n"
         ),
     )
     assert len(shop.double.calls()) == before
@@ -160,11 +146,11 @@ def test_remove_with_herdr_has_herdr_remove_the_workspace_then_deletes_the_branc
     Then it exits 0, having had herdr remove the workspace and its worktree, with the branch
     12-invoice-csv-ci gone from the checkout and the mend no longer known here"""
     _make(shop, herdr=True)
-    worktree = _herdr_worktree(shop)
+    worktree = herdr_worktree(shop, MEND)
     git(worktree, "commit", "--quiet", "--allow-empty", "--message", "mended")
     git(worktree, "push", "--quiet", "origin", MEND)
     assert _remove(shop, herdr=True) == (0, "", "")
-    assert _calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
+    assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
     assert not os.path.exists(worktree)
     assert _branches(shop) == ["main"]
     assert _remove(shop, herdr=True)[0] == 1
@@ -177,7 +163,7 @@ def test_remove_with_herdr_of_a_workspace_the_user_closed_removes_its_worktree(s
     _make(shop, herdr=True)
     shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
     assert _remove(shop, herdr=True) == (0, "", "")
-    assert not os.path.exists(_herdr_worktree(shop))
+    assert not os.path.exists(herdr_worktree(shop, MEND))
     assert _branches(shop) == ["main"]
 
 
@@ -187,7 +173,7 @@ def test_remove_without_herdr_removes_the_worktree_and_the_branch(shop: Bench):
     Then it exits 0, having removed the worktree and the branch, with no program run but git"""
     _make(shop, herdr=False)
     assert _remove(shop, herdr=True) == (0, "", "")
-    assert not os.path.exists(_own_worktree(shop))
+    assert not os.path.exists(own_worktree(shop, MEND))
     assert _branches(shop) == ["main"]
     assert shop.double.calls() == []
 
