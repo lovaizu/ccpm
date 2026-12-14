@@ -1,3 +1,5 @@
+// TODO(rn@ccpm): FileView asks the file's kind of features/kinds/registry.ts once for its file
+// parts, and does for each part that the kind leaves out what it does for every file.
 import { toast } from "@ui-sdk/solid/toast";
 import { createMemo, createSignal, Match, onSettled, Show, Switch } from "solid-js";
 import Toggle from "../../elements/Toggle";

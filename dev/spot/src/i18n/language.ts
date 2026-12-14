@@ -1,6 +1,6 @@
 // Which language the page shows its words in: the one the user picked, or else the browser's,
 // English where that's neither English nor Japanese.
-import { flatten, translator } from "@solid-primitives/i18n";
+import { type BaseRecordDict, flatten, translator, type Translator } from "@solid-primitives/i18n";
 import { createSignal } from "solid-js";
 import en from "./en";
 import ja from "./ja";
@@ -57,3 +57,10 @@ export function nextLanguage(name: LanguageName): LanguageName {
 }
 
 export const t = translator(() => DICTIONARIES[language()]);
+
+/** So that a kind's own words lie in its folder, which the dictionaries here import none of. */
+export function wordsOf<W extends BaseRecordDict>(
+  _words: Readonly<Record<LanguageName, W>>,
+): Translator<W> {
+  throw new Error("TODO(rn@ccpm): wordsOf, the kind's words in the page's language");
+}

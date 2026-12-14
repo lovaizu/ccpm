@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import en from "../../../../src/i18n/en";
 import ja from "../../../../src/i18n/ja";
+import { words } from "../../../../src/features/kinds/html/words";
 import {
   language,
   LANGUAGE_NAMES,
@@ -10,6 +11,7 @@ import {
   nextLanguage,
   setLanguage,
   t,
+  wordsOf,
 } from "../../../../src/i18n/language";
 
 test("Given a browser in English, when the page loads, then the document is named English and the page's language is English", () => {
@@ -53,4 +55,17 @@ test("Given the Japanese words, when their keys are listed, then they are the En
         : [key],
     );
   expect(keys(ja)).toEqual(keys(en));
+});
+
+test("Given a kind's own words, when the page shows one in Japanese and then in English, then it is the word of each language in turn", () => {
+  const say = wordsOf(words);
+  setLanguage("ja");
+  flush();
+  const inJapanese = say("point");
+  setLanguage("en");
+  flush();
+  const inEnglish = say("point");
+  setLanguage(undefined);
+  flush();
+  expect([inJapanese, inEnglish]).toEqual([words.ja.point, words.en.point]);
 });

@@ -64,6 +64,7 @@ const ja: Messages = {
     clearing: "クリア中",
   },
   file: {
+    // TODO(rn@ccpm): point, pickedChanged, and pickedOutside go, as features/kinds/html/words.ts holds them.
     loading: "ファイルを読み込み中",
     empty: "このファイルは空です。",
     view: "ファイルの表示",

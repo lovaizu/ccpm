@@ -1,3 +1,4 @@
+// TODO(rn@ccpm): moves to features/kinds/html/.
 // Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,
 // as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";

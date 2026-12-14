@@ -1,3 +1,5 @@
+// TODO(rn@ccpm): DiffView asks the file's kind of features/kinds/registry.ts once for its diff
+// parts, and does for each part that the kind leaves out what it does for every file.
 import { createMemo, createSignal, Show } from "solid-js";
 import { t } from "../../i18n/language";
 import { useRefreshOnChange } from "../../state/files";

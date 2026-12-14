@@ -120,3 +120,22 @@ test("Given the diff of a Markdown file shown, when the server tells a change to
   ]);
   expect([asking, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });
+
+test("Given the diff of an HTML file, whose kind gives a rendered view of the file alone, when the page shows it, then it shows the diff's lines, with no switch of the view and no toggle", async () => {
+  await show("docs/deck.html", [
+    { base: "abc123", paths: ["docs/deck.html"] },
+    {
+      diff: "diff --git a/docs/deck.html b/docs/deck.html\n--- a/docs/deck.html\n+++ b/docs/deck.html\n@@ -1 +1,2 @@\n <h1>Deck</h1>\n+<p>A slide.</p>\n",
+      sides: { old: "<h1>Deck</h1>\n", new: "<h1>Deck</h1>\n<p>A slide.</p>\n" },
+    },
+  ]);
+  const diff = page?.querySelector("diffs-container")?.shadowRoot;
+  expect([
+    [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
+      (each) => each.textContent,
+    ),
+    page?.querySelector('[role="radio"]') ?? null,
+    toggle(),
+    commands().map((body) => body.command),
+  ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, null, ["pr", "diff"]]);
+});

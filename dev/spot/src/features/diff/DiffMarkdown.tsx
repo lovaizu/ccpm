@@ -1,3 +1,4 @@
+// TODO(rn@ccpm): moves to features/kinds/markdown/.
 // How the page shows the diff of a Markdown file rendered, each block picked for a comment on its
 // lines of its side, as a line of the unified diff is.
 import type { JSX } from "@solidjs/web";

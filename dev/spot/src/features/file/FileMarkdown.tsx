@@ -1,3 +1,4 @@
+// TODO(rn@ccpm): moves to features/kinds/markdown/.
 import { Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import { t } from "../../i18n/language";

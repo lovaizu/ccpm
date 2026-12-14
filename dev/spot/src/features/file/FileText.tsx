@@ -1,3 +1,4 @@
+// TODO(rn@ccpm): moves to features/kinds/text/.
 // How the page shows a text file that isn't code by its paragraphs, as a document on a sheet of its
 // own, its prose in the page's language, each paragraph an element that the user picks for a comment
 // on the source lines it comes from.

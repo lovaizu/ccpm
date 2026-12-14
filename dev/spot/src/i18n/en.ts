@@ -60,6 +60,7 @@ const en = {
     clearing: "Clearing",
   },
   file: {
+    // TODO(rn@ccpm): point, pickedChanged, and pickedOutside go, as features/kinds/html/words.ts holds them.
     loading: "Loading file",
     empty: "This file is empty.",
     view: "File view",
