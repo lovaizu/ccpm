@@ -28,15 +28,6 @@
       "entry": "01-refactor"
     },
     {
-      "id": "006",
-      "task": "Refactor pair's orchestrator whole.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "007",
       "task": "Refactor pair's architecture document whole.",
       "kind": "architecture",
