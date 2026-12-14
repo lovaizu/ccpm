@@ -18,7 +18,16 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Add to dev/checks/typescript/oxlint.config.ts the rule that a kind folder under dev/spot/src/features/kinds/ imports no other kind folder and no view (file/, diff/), and that the views reach the kinds only through kinds/registry.ts.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。",
@@ -28,7 +37,7 @@
     "振る舞いが変わらないことは、既存のユニットテストと E2E がそのまま通ることで示す。ユーザーの見た目の変化はない。",
     "内部の構成替えなので、plugins/spot/CHANGELOG.md と plugins/spot/README.md は変えない。",
     "dev/spot/architecture.md は main のまま変えない(ユーザーの言葉: リファクタリングでアーキテクチャ文書は変えない)。設計(sheet/kind.ts、kinds/ の骨組みとテスト)はユーザーが「設計のまま開発に進めて」と受け入れた。",
-    "種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧を通してだけ種類に触れることを oxlint のルールに足すか、ユーザーに聞く(推奨: 足す)。チェックの設定はユーザーの同意が要る。003 はこの答えを待たずに進める。",
+    "種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧(kinds/registry.ts)を通してだけ種類に触れることを、oxlint のルールに足す(ユーザーの言葉: 1. oxlint のルールに足して)。",
     "dev/spot/architecture.md:664-665 の方針「features/sheet/ に file と diff の両方が出すものを置く」とフォルダ構成図は、両方が出す Markdown のコードを features/kinds/markdown/ に置いた今のコードと食い違う。main のまま変えないというユーザーの決定と食い違うので、文書を直すかをユーザーに聞く(oxlint の問いの答えのあとに)。"
   ],
   "flow": {
