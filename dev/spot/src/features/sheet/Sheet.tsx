@@ -37,7 +37,7 @@ function views() {
 
 // A file and its diff start as written, so that none of the prose goes to Haiku until the developer
 // asks.
-export function TranslateToggle(props: {
+function TranslateToggle(props: {
   when: boolean;
   pressed: boolean;
   onPressed: (on: boolean) => void;
@@ -51,7 +51,7 @@ export function TranslateToggle(props: {
   );
 }
 
-export function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
+function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
   return (
     <Show when={props.when}>
       <Segments
