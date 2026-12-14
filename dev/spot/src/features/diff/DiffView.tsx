@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show, untrack } from "solid-js";
 import { t } from "../../i18n/language";
 import { useRefreshOnChange } from "../../state/files";
 import { diffOf, pullRequest } from "../../state/pullRequest";
@@ -15,15 +15,14 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
   const diff = createMemo(() => diffOf(base(), props.path));
   useRefreshOnChange(diff, () => props.path);
   const keptRendered = () => keptView().rendered !== false;
-  const parts: DiffParts =
-    kindOf(props.path).diff?.({
-      path: props.path,
-      diff,
-      rendered: keptRendered,
-      translated,
-    }) ?? {};
-  const look = () => parts.look?.() ?? "written";
-  const places = () => parts.places?.();
+  const parts = createMemo<DiffParts>(() => {
+    const path = props.path;
+    return untrack(
+      () => kindOf(path).diff?.({ path, diff, rendered: keptRendered, translated }) ?? {},
+    );
+  });
+  const look = () => parts().look?.() ?? "written";
+  const places = () => parts().places?.();
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
   const [shown, setShown] = createSignal(0);
@@ -46,19 +45,19 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
       header={
         <>
           <TranslateToggle
-            when={parts.translates?.() === true}
+            when={parts().translates?.() === true}
             pressed={translated()}
             onPressed={setTranslated}
           />
           <ViewSwitch
-            when={parts.renders === true}
-            rendered={parts.renders === true && keptRendered()}
+            when={parts().renders === true}
+            rendered={parts().renders === true && keptRendered()}
           />
         </>
       }
       body={(selected, onPick) => (
         <Show
-          when={parts.body?.()}
+          when={parts().body?.()}
           keyed
           fallback={
             <DiffLines

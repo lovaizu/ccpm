@@ -68,15 +68,13 @@ export const markdown: Kind = {
         )}
       </Show>
     );
-    const places = createMemo(() => {
-      const laid = shown()?.elements;
-      if (laid === undefined) return undefined;
-      return {
-        elementOn: (range: LineRange | undefined) => elementFrom1OnDiff(laid, range),
-        frameOf: (sheet: HTMLElement, element: number) => shownIn(sheet, laid[element - 1]),
-        selectedOf: (lines: LineRange | undefined) => markedOnDiff(laid, lines),
-      };
-    });
+    const laid = () => shown()?.elements ?? [];
+    const onLaid = {
+      elementOn: (range: LineRange | undefined) => elementFrom1OnDiff(laid(), range),
+      frameOf: (sheet: HTMLElement, element: number) => shownIn(sheet, laid()[element - 1]),
+      selectedOf: (lines: LineRange | undefined) => markedOnDiff(laid(), lines),
+    };
+    const places = () => (shown() === undefined ? undefined : onLaid);
     return {
       renders: true,
       translates: () => shown() !== undefined,

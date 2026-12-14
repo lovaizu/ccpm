@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, Show, untrack } from "solid-js";
 import { t } from "../../i18n/language";
 import type { LineRange } from "../../state/feedback";
 import { linesOf, useRefreshOnChange } from "../../state/files";
@@ -15,15 +15,14 @@ export default function FileView(props: { path: string; onClose: () => void }) {
   useRefreshOnChange(lines, () => props.path);
   const [translated, setTranslated] = createSignal(false);
   const keptRendered = () => keptView().rendered !== false;
-  const parts: FileParts =
-    kindOf(props.path).file?.({
-      path: props.path,
-      lines,
-      rendered: keptRendered,
-      translated,
-    }) ?? {};
-  const look = () => parts.look?.() ?? "written";
-  const elements = createMemo(() => parts.elements?.());
+  const parts = createMemo<FileParts>(() => {
+    const path = props.path;
+    return untrack(
+      () => kindOf(path).file?.({ path, lines, rendered: keptRendered, translated }) ?? {},
+    );
+  });
+  const look = () => parts().look?.() ?? "written";
+  const elements = createMemo(() => parts().elements?.());
   const elementOn = (range: LineRange | undefined) =>
     elementLineFrom1Of(range, lines().length, elements());
   return (
@@ -37,20 +36,20 @@ export default function FileView(props: { path: string; onClose: () => void }) {
       header={
         <>
           <TranslateToggle
-            when={parts.translates?.() === true}
+            when={parts().translates?.() === true}
             pressed={translated()}
             onPressed={setTranslated}
           />
-          {parts.header?.()}
+          {parts().header?.()}
           <ViewSwitch
-            when={parts.renders === true}
-            rendered={parts.renders === true && keptRendered()}
+            when={parts().renders === true}
+            rendered={parts().renders === true && keptRendered()}
           />
         </>
       }
       body={(selected, onPick) => (
         <Show
-          when={parts.body?.()}
+          when={parts().body?.()}
           keyed
           fallback={
             <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
