@@ -34,8 +34,8 @@ picks the work up where it stopped, knowing what you taught it.
   another computer only when you say so, and only once it waits on you with all it made pushed.
 - pair doesn't run in two conversations on one computer at once: start it in one, and talk with it
   there about all your work.
-- pair doesn't move or delete what Claude Code kept of your teaching: it copies what you agree to,
-  and leaves the notes where they were.
+- pair doesn't move or delete what Claude Code kept of your teaching: it copies the few lessons it
+  keeps, and leaves the notes where they were.
 
 ## Requirements
 
@@ -76,7 +76,7 @@ a new conversation on any of your computers, picks it up.
 ## Walkthrough
 
 At the end, you go on with two pieces of your work on your laptop, in a new conversation, from
-where they stood on your desktop the evening before, with each lesson you agreed to.
+where they stood on your desktop the evening before, with the lessons pair kept there.
 
 On your desktop, you have taught Claude Code in earlier conversations, and it kept notes of that.
 You type:
@@ -94,27 +94,23 @@ of yours, so that any of your computers picks the work up. Which repository is i
 ```
 
 You type `lovaizu/double`. pair keeps the name on this computer, so it doesn't ask here again, and
-goes on. It brings in what you taught Claude Code before, as one list sorted by whom each holds
-for:
+goes on. It brings in what you taught Claude Code before, keeps only the few lessons it needs, and
+writes what it did. Only the issue for another repository waits for your word, as others see it:
 
 ```text
-Claude Code kept 41 notes of what you taught it. Of them, I'd keep these:
-
-For you, in your private repository:
+Claude Code kept 41 notes of what you taught it. I folded what your purpose and your CLAUDE.md
+leave open into 5 lessons, in your private repository:
 - Design before building: a change to a flow gets its design agreed first.
-- Ask only what the purpose leaves open.
-... (31 more)
+... (4 more)
 
-For lovaizu/shop alone, as an issue of that repository:
-- Release notes stay under Unreleased until you release.
+I left the rest out, as your CLAUDE.md or the purpose of your work already settles each, or it says
+what one finished piece of work did.
 
-I'd leave 7 out, as each says what one finished piece of work did.
-
-Keep these? Type yes, or what to change.
+One holds for lovaizu/shop alone: "Release notes stay under Unreleased until you release." Open it
+as an issue of lovaizu/shop? Type yes, or what to change.
 ```
 
-You type `yes`. pair keeps each lesson in your private repository, and opens the issue. You give it
-two pieces of work:
+You type `yes`, and pair opens the issue. You give it two pieces of work:
 
 ```text
 Start lovaizu/shop#12 and lovaizu/shop#15.
@@ -133,19 +129,19 @@ beside the amount in yen?
 2. In that currency alone
 ```
 
-You type `1`, and pair gives it to the session as your word. Later you correct pair, and it
-proposes the lesson with its case:
+You type `1`, and pair gives it to the session as your word. Later you correct pair. Neither your
+purpose nor your CLAUDE.md settles the correction, so pair keeps it as a lesson, and you read in
+its conversation:
 
 ```text
-Keep this lesson? "Each amount in yen shows no decimals." From: you corrected the invoice of #15,
+Kept a lesson: "Each amount in yen shows no decimals." From: you corrected the invoice of #15,
 which showed ¥1,200.00.
 ```
 
-You type `yes`. In the afternoon, CI fails on the pull request of #15, and you hear nothing of it:
-pair finds the cause in CI's records, mends it in a pull request of its own into #15's branch,
-checks the mend once CI passes on it, merges it, and has #15's session take it in. Later, the
-session of #12 has used much of its context, and pair starts it anew while it waits, from where it
-stood.
+In the afternoon, CI fails on the pull request of #15, and you hear nothing of it: pair finds the
+cause in CI's records, mends it in a pull request of its own into #15's branch, checks the mend
+once CI passes on it, merges it, and has #15's session take it in. Later, the session of #12 has
+used much of its context, and pair starts it anew while it waits, from where it stood.
 
 That evening, #12 waits for you to try it, and rn still makes #15. You type:
 
@@ -170,8 +166,7 @@ Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree
 herdr. #15 goes on.
 ```
 
-You try #12 in its worktree, and pair goes on with #15 by each lesson you agreed to on your
-desktop.
+You try #12 in its worktree, and pair goes on with #15 by the lessons it kept on your desktop.
 
 ## How it works
 
@@ -240,14 +235,17 @@ and the other pieces go on meanwhile, and you're asked nothing.
 
 ### "Do you teach it again what you taught Claude Code?"
 
-No. At its first start, pair reads Claude Code's notes where Claude Code keeps them, and brings
-them in once, as one list that you agree to.
+No. At its first start, pair reads Claude Code's notes where Claude Code keeps them, brings in once
+the few lessons it needs from them, and lists what it kept and what it left out.
 
-### "Does it keep a lesson in words you didn't mean, or lose one?"
+### "Do lessons pile up until pair can't use them, or wait on you to review?"
 
-No. pair proposes each lesson when you correct it or voice a wish, with the case that taught it and
-why, and keeps it only in words you agree to. A lesson that holds for one repository goes to that
-repository as an issue, and each need that the work turns up becomes an issue too, so you lose none.
+No. pair judges each turn from your purpose, so it keeps a lesson only for a judgment that neither
+your purpose nor your standing instructions, such as your CLAUDE.md, already settle. pair reads its
+lessons and you don't, so it writes each lesson's words itself, folds lessons that say one thing
+into one, removes each that the purpose now settles, and reports each of these in its
+conversation. A lesson that holds for one repository goes to that repository as an issue once you
+say so, and each need that the work turns up becomes an issue too, so you lose none.
 
 ### "Could a secret end up in your private repository?"
 
