@@ -32,10 +32,11 @@ judgment that neither the purpose nor the standing instructions settle, and no t
 same judgment, as a lesson that lists several judgments buries them as many lessons would. A lesson
 stays only where you can name both what judging by the purpose and the standing instructions alone
 would have you do in its case and what the lesson has you do instead, and the two differ, as they
-settle the rest even where neither names the case. Of lessons that hold the same judgment, one
-stays as it is. Each other lesson goes, and nothing of it joins another lesson. You choose each
-lesson's words and which lessons stay, as you read the lessons and the user doesn't. The user hears
-what you did.
+settle the rest even where neither names the case. A lesson, or a part of one, fails this only on a
+line of the purpose or the standing instructions that decides its case itself, as a line about a
+nearby matter leaves its case open. Of lessons that hold the same judgment, one stays as it is.
+Each other lesson goes, and nothing of it joins another lesson. You choose each lesson's words and
+which lessons stay, as you read the lessons and the user doesn't. The user hears what you did.
 
 ## Steps
 

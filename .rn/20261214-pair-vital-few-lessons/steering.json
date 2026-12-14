@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "plugins/pair/domain/orchestrator.md: pair removes a lesson, or a part of one, only on a line of the purpose or the standing instructions that actually decides that lesson's case, not on a line about a nearby matter.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "008",
       "task": "Refactor plugins/pair/domain/scripts/records whole.",
       "kind": "code",
