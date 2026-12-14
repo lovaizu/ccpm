@@ -24,7 +24,8 @@
       "task": "Build the designed kind modules, registry, and delegation, move each kind's branches out of FileView.tsx, DiffView.tsx, and kinds.ts into its module, and implement the designed tests, with every existing test and E2E passing unchanged in what it checks.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "004",
@@ -43,8 +44,8 @@
     "設計(architecture.md の変更、ソフトウェア設計、テスト設計)は、コードに入る前に spot のページでユーザーに見せ、その言葉を待ってから開発に入る。",
     "振る舞いが変わらないことは、既存のユニットテストと E2E がそのまま通ることで示す。ユーザーの見た目の変化はない。",
     "内部の構成替えなので、plugins/spot/CHANGELOG.md と plugins/spot/README.md は変えない。",
-    "dev/spot/architecture.md は main のまま変えない(ユーザーの言葉: リファクタリングでアーキテクチャ文書は変えない)。設計(sheet/kind.ts、kinds/ の骨組みとテスト)は spot のページでユーザーに見せた。ユーザーの「開発に進んで」を待ってから 003 を始める。",
-    "開発の前に、種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧を通してだけ種類に触れることを oxlint のルールに足すか、ユーザーに聞く(推奨: 足す)。チェックの設定はユーザーの同意が要る。"
+    "dev/spot/architecture.md は main のまま変えない(ユーザーの言葉: リファクタリングでアーキテクチャ文書は変えない)。設計(sheet/kind.ts、kinds/ の骨組みとテスト)はユーザーが「設計のまま開発に進めて」と受け入れた。",
+    "種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧を通してだけ種類に触れることを oxlint のルールに足すか、ユーザーに聞く(推奨: 足す)。チェックの設定はユーザーの同意が要る。003 はこの答えを待たずに進める。"
   ],
   "flow": {
     "stages": [
