@@ -4,7 +4,8 @@
     "The talk is in Japanese and the deliverables in English, as the user's CLAUDE.md and the repository say.",
     "Each role (generator, evaluator, fixer, refactorer, inspector) starts with the Agent tool's model set to sonnet; the orchestrator stays on Opus.",
     "Questions to the user go in the last words of the orchestrator's turn, never by a message between sessions.",
-    "The work is handed over only once the purpose of #279 is seen to hold in a real conversation of pair, as #275 was handed over unchecked and missed it."
+    "The work is handed over only once the purpose of #279 is seen to hold in a real conversation of pair: the user tries it on this computer, in Claude Code with the pair under work loaded by --plugin-dir, as #275 was handed over unchecked and missed it.",
+    "A question that reached the user's conversation without its options, as the relay of this work's own first question did, is a case of #279's fifth trouble."
   ],
   "flow": {
     "stages": [
