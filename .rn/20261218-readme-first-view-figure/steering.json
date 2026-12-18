@@ -1,5 +1,53 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A reader who opens the README of any of ccpm's four plugins, rn, spot, pair, and overnight, grasps from its first view what the plugin does, and decides whether to read on.",
+    "opportunities": [
+      {
+        "opportunity": "I can't grasp at a glance what the plugin does, as its README opens with text alone.",
+        "solutions": [
+          {
+            "solution": "Each plugin's README shows, right under its opening sentence, a picture of what the plugin does: spot's the article's GIF of a line clicked, commented on, answered beside it, and fixed on the page; rn, pair, and overnight's an SVG figure setting what the reader does beside what the plugin does. ccpm's rule keeps that each README opens so, with GIF allowed beside SVG.",
+            "target": true,
+            "assumptions": [
+              "A reader who sees the first view of each README grasps what the plugin does without reading on.",
+              "A figure of what the reader does beside what the plugin does shows rn, pair, and overnight's work, which runs for hours in the terminal, at a glance.",
+              "The article's GIF matches spot's page as it now stands."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place: in .claude/rules/plugin-development.md, the rule that each plugin's README shows in its first view a GIF or a figure of what the plugin does, and the images/ line allowing GIF beside SVG; spot's GIF, click-feedback.en.gif from lovaizu/articles en/images/spot-claude-code-feedback/, copied to plugins/spot/images/ and shown under spot's opening sentence with its alt text; and under rn, pair, and overnight's opening sentences, each a figure in plugins/<plugin>/images/ that stands marked TODO(rn@ccpm): for its later task.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's first-view figure, plugins/rn/images/, setting what the reader does beside what rn does, styled by dev/images/figures.css, with its alt text in rn's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Make pair's first-view figure, plugins/pair/images/, setting what the reader does beside what pair does, styled by dev/images/figures.css, with its alt text in pair's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make overnight's first-view figure, plugins/overnight/images/, setting what the reader does beside what overnight does, styled by dev/images/figures.css, with its alt text in overnight's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The talk with the user is in Japanese and the deliverables are written in English, the repository's language, as the user's standing instructions say (2026-12-18).",
     "The user wants each of rn, spot, pair, and overnight's README to show in its first view a GIF or a figure of what the plugin does, as a reader can't grasp the product at a glance without one; the four READMEs change and the rules are updated to keep it, with GIF allowed beside SVG (issue #285, 2026-12-18).",
@@ -7,16 +55,27 @@
     "rn, pair, and overnight's first views each take an SVG figure styled by dev/images/figures.css for light and dark, setting what the reader does beside what the plugin does, as their work runs for hours in the terminal and no one screen shows it (2026-12-18).",
     "spot's first view takes the spot article's existing click-feedback.en.gif from lovaizu/articles (en/images/spot-claude-code-feedback/, 21 s, 1440x900, 139 KB), copied into plugins/spot/images/, in place of a GIF cut anew, as making again what exists costs more: it shows spot's point whole, a line clicked on the page, the comment sent beside it, Claude Code's answer in the thread, and the fix showing on the page. The other GIFs show a side of it (rapid-feedback, resolve-threads) or the terminal (terminal). Its license allows it: lovaizu/articles is under CC BY 4.0 for all but code, and its holder, Lovaizu, is ccpm's (2026-12-18).",
     "Only .claude/rules/plugin-development.md, ccpm's rule, takes the first-view rule, with GIF allowed beside SVG in images/; rn's README best practice stays as it is, as READMEs in general don't all put a figure in their first view (2026-12-18).",
-    "The three SVG figures are made by the general best practice, their look by .claude/rules/figures.md, and no best practice of a first-view figure is made, as three figures that the user sees as each is made don't repay one (2026-12-18)."
+    "The three SVG figures are made by the general best practice, their look by .claude/rules/figures.md, and no best practice of a first-view figure is made, as three figures that the user sees as each is made don't repay one (2026-12-18).",
+    "Each README's first-view figure sits right under its opening sentence, which says what the plugin is, before the rest of the opening, as a reader meets the name, the one line, then the picture (2026-12-18).",
+    "No CHANGELOG changes, as no plugin does anything new; #202, which changed spot's README video, changed none (2026-12-18).",
+    "The user sees each figure and the README it opens on a spot page, and comments there to change it (2026-12-18)."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
