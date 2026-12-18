@@ -29,6 +29,13 @@ KNOWLEDGE_WRITTEN = """{
   ]
 }
 """
+# Arrangements and progress as pair's orchestrator notes them for a piece.
+ARRANGEMENTS = (
+    "Rebuilds pair itself, tried in the user's conversation of pair as it goes.",
+    "pair proposes how it's built and settles it with the user; the session only does the work.",
+)
+PROGRESS = "The CSV export is built and its unit tests pass; its README line comes next."
+LATER_PROGRESS = "The README line is written; the pull request waits for the user's review."
 LATER = '{"values": ["目的とあるべき姿から判断する"]}'
 LATER_WRITTEN = """{
   "values": [
@@ -112,7 +119,28 @@ def on_github(github: str, path: str) -> str | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def record_of(computer: str | None, waiting: bool, pushed: bool) -> str:
+def record_of(
+    computer: str | None,
+    waiting: bool,
+    pushed: bool,
+    arrangements: tuple[str, ...] = (),
+    progress: str | None = None,
+) -> str:
+    listed = ",\n".join(f"    {json.dumps(each)}" for each in arrangements)
+    held = f"[\n{listed}\n  ]" if arrangements else "[]"
+    return (
+        "{\n"
+        f'  "computer": {json.dumps(computer)},\n'
+        f'  "waiting": {str(waiting).lower()},\n'
+        f'  "pushed": {str(pushed).lower()},\n'
+        f'  "arrangements": {held},\n'
+        f'  "progress": {json.dumps(progress)}\n'
+        "}\n"
+    )
+
+
+def record_before_notes(computer: str | None, waiting: bool, pushed: bool) -> str:
+    """A piece's record as a pair before arrangements and progress wrote it."""
     return (
         "{\n"
         f'  "computer": {json.dumps(computer)},\n'

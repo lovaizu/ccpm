@@ -72,8 +72,9 @@ as `<owner>/<name>`, and goes on with your answer. pair keeps the name on that c
 name it once on each computer. To keep your work in another private repository later, tell pair so
 in its conversation.
 
-`/pair:dn` stops pair and each piece's session, and keeps each piece where the next `/pair:up`, in
-a new conversation on any of your computers, picks it up.
+`/pair:dn` stops pair and each piece's session, and keeps how pair handles each piece and where it
+stood. The next `/pair:up`, in a new conversation on any of your computers, lists the stopped pieces
+with where each stood, and starts each again only once you say so.
 
 ## Walkthrough
 
@@ -139,21 +140,31 @@ That evening, #12 waits for you to try it, and rn still makes #15. You type:
 pair stops each session once what it's writing is whole and pushed, and removes its worktree:
 
 ```text
-Stopped. #12 waits for you to try it. #15 is being made. /pair:up picks both up on any of your
-computers.
+Stopped. #12 waits for you to try it. #15 is being made. /pair:up on any of your computers lists
+both for you to start again.
 ```
 
 The next morning, on your laptop, where you installed pair, you open Claude Code and type
 `/pair:up`. pair asks for your private repository once more, as it's its first start there, and you
-type `lovaizu/double` again. pair reads your private repository, makes each piece's worktree again
-from what it pushed, and goes on:
+type `lovaizu/double` again. pair reads your private repository, lists the stopped pieces with
+where each stood, and starts neither yet:
 
 ```text
-Picked up. #12 waits for you to try it: run `invoice sample.csv` in its worktree, 12-invoice-csv in
-herdr. #15 goes on.
+Stopped, waiting for your word:
+- #12 waits for you to try it.
+- #15 is being made: a foreign amount prints beside the amount in yen; the totals come next.
+Which do I start again?
 ```
 
-You try #12 in its worktree, and pair goes on with #15 by the values you gave on your desktop.
+You type `Both`. pair makes each piece's worktree again from what it pushed, and goes on:
+
+```text
+Started again. #12 waits for you to try it: run `invoice sample.csv` in its worktree,
+12-invoice-csv in herdr. #15 goes on.
+```
+
+You try #12 in its worktree, and pair goes on with #15 as it did on your desktop, by the values you
+gave there, and you tell it nothing of #15 again.
 
 ## How it works
 
@@ -162,23 +173,24 @@ work stands to your private GitHub repository the moment either changes.
 
 ### "Do your values outlast the conversation?"
 
-Yes. pair keeps your values in `knowledge.json`, and each piece's state in a file of its own, in your
-private repository, commits each change at once, and pushes it. On GitHub, the repository's README
-says what each file holds. `/pair:up`, in any conversation on any computer of yours, reads them
-there, and asks you only what they don't show.
+Yes. pair keeps your values in `knowledge.json`, and in a file of its own for each piece, how pair
+handles it and where it stood, in your private repository, commits each change at once, and pushes
+it. On GitHub, the repository's README says what each file holds. `/pair:up`, in any conversation
+on any computer of yours, reads them there, and asks you only what they don't show.
 
 ### "Does the work go on from another computer, or offline?"
 
 Yes. On another computer, you install pair and give the same private repository's name when
 `/pair:up` asks for it, and you clone nothing yourself: pair clones your private repository into
-its own data folder, and makes each piece's worktree when it picks the piece up, from all the piece
-pushed, in herdr where you have it. pair's request to try a piece names the folder of its
-worktree. pair commits a change made offline on the computer, and pushes it with the first push
-that the network lets through. A piece runs on one computer at a time, so two sessions never make
-it at once. Where you left a computer without `/pair:dn`, `/pair:up` on another computer lists the
-pieces that still run there. Once such a piece waits on you with all it made pushed, tell pair to
-move it, and pair picks it up where you are. pair's conversation on the computer that the piece
-left stops its session there, or the next one to start there does.
+its own data folder, and lists each piece that runs on no computer with where it stood. pair starts
+such a piece again only once you say so, making its worktree from all the piece pushed, in herdr
+where you have it. pair's request to try a piece names the folder of its worktree. pair commits a
+change made offline on the computer, and pushes it with the first push that the network lets
+through. A piece runs on one computer at a time, so two sessions never make it at once. Where you
+left a computer without `/pair:dn`, `/pair:up` on another computer lists the pieces that still run
+there. Once such a piece waits on you with all it made pushed, tell pair to move it, and pair picks
+it up where you are. pair's conversation on the computer that the piece left stops its session
+there, or the next one to start there does.
 
 ### "Does every session's question come to you?"
 
