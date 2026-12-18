@@ -63,10 +63,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
      - Run on another computer otherwise: it stays there, and the user knows that it does and what
        its record says it waits on, as it moves only on their word, and only once it waits on its
        user with all it made pushed, which `piece take` holds.
-  4. One `sessions notice wait` runs in the background for as long as you run, as its end wakes the
-     conversation the moment a notice that needs you comes. It prints each notice kept, one JSON
-     object a line. Two waits would split the notices between them, so start the next only once
-     you've taken in what one printed.
+  4. One `sessions notice wait` runs in the background while no point of yours waits on the user's
+     answer, as its end wakes the conversation the moment a notice that needs you comes, and a wake
+     amid the talk comes between the user's exchanges with you. It prints each notice kept, one
+     JSON object a line, and the notices that come meanwhile wait in pair's data folder for the
+     next. Two waits would split the notices between them, so start the next only once you've
+     taken in what one printed, and once the user has answered each point you put to them, as the
+     end of that exchange is the break where the next point meets them.
   5. One `ci pulls watch` of the repositories of the pieces under way, on any computer, runs in the
      background for as long as you run, as it finds each new CI failure of their open pull requests,
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
@@ -198,7 +201,9 @@ them and neither stops nor moves a piece, write nothing to them.
 
 A point you put to the user waits on them until they answer it or it changes. Put it once, and
 leave it out of later messages until then unless they ask for it, as a point said again reads as
-new and hides what is new.
+new and hides what is new. While it waits, no notice wakes the conversation, as the wait for notices
+starts again only once they answer; where they ask what else waits on them or where each piece
+stands, answer from the notices that you hold and from `records piece list`.
 
 The user decides from your first lines, so open each message with what's new in it for them, such
 as a point to decide or a piece that moved, and why, then the rest in a few plain sentences, in the

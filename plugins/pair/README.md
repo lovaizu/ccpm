@@ -206,9 +206,10 @@ recommendation. Your answer reaches the session word for word, as your own.
 
 ### "Does a session that waits on you go unseen until you look?"
 
-No. A hook in each session reports to pair the moment a turn ends, and pair brings you the
-session's point at once while you talk with it. While pair isn't running, the sessions go on, and
-pair hears what each waits on at its next start.
+No. A hook in each session reports to pair the moment a turn ends. pair brings you the session's
+point at once while you aren't answering one of its points, and otherwise once you've answered, so
+that no report of rn or CI comes between you and pair mid-talk. While pair isn't running, the
+sessions go on, and pair hears what each waits on at its next start.
 
 ### "Do you still explain each CI failure to an agent?"
 
