@@ -187,7 +187,7 @@ def test_notice_raise_an_open_notice_of_a_piece_and(tmp_path: Path) -> None:
     assert (code, said) == (0, "")
     [waiting] = store.listing(str(tmp_path))
     assert printed == waiting["id"] + "\n"
-    assert waiting["text"].startswith("Merge?\n\n1. Yes: merged (recommended)")
+    assert waiting["text"].startswith("Merge?\n\n1. Yes: merged ★")
     assert (waiting["piece"], waiting["said"]) == (_PIECE, ["one", "two"])
     assert _state(tmp_path, "raised") == [f"{notice_id}.json"]
 

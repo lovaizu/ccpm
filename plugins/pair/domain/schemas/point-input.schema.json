@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "the notice agent's point",
-  "description": "What the notice agent gives `sessions notice raise` for a notice that needs the user. The script composes the text that the user reads from it, and refuses a point without options, without a recommendation, or without grounds, so that none reaches the user cut short.",
+  "description": "What the notice agent gives `sessions notice raise` for a notice that needs the user. The script composes the text that the user reads from it, adding a ★ mark to the recommended option and no word of any language, and refuses a point without options, without a recommendation, or without grounds, so that none reaches the user cut short.",
   "type": "object",
   "required": ["question", "options", "recommendedFrom1", "grounds"],
   "additionalProperties": false,
@@ -35,7 +35,7 @@
       "minimum": 1
     },
     "grounds": {
-      "description": "Why that option, in the user's terms.",
+      "description": "One sentence in the language the user writes in, which names the recommended option and says why, in the user's terms, such as `おすすめは2です。…`. The script shows it as written, as the last line.",
       "type": "string",
       "minLength": 1
     }

@@ -21,7 +21,7 @@ def _form(**more: object) -> dict[str, object]:
         "question": "Merge the pull request of feat-x?",
         "options": _OPTIONS,
         "recommendedFrom1": 2,
-        "grounds": "CI has not run on the last commit.",
+        "grounds": "おすすめは2です。最後のコミットでCIがまだ動いていません。",
         **more,
     }
 
@@ -30,8 +30,8 @@ def test_read_runs_a_whole_form_of_a_question_three() -> None:
     r"""Given a whole form of a question, three options, the recommendation 2, and grounds.
     When read runs, and then text_of on its result.
     Then read gives the form as given, and text_of gives a text that holds the question, the three
-        options numbered from 1 each with its label and what it leads to, the number 2 marked as
-        recommended, and the grounds, in this order.
+        options numbered from 1 each with its label and what it leads to, the number 2 marked
+        with ★, and the grounds as given, with no word added, in this order.
     """
     form = _form()
     read = point_input.read(json.dumps(form))
@@ -40,10 +40,10 @@ def test_read_runs_a_whole_form_of_a_question_three() -> None:
         "Merge the pull request of feat-x?\n"
         "\n"
         "1. Merge: feat-x goes to main\n"
-        "2. Wait: feat-x stays open (recommended)\n"
+        "2. Wait: feat-x stays open ★\n"
         "3. Close: feat-x is dropped\n"
         "\n"
-        "I recommend 2, as CI has not run on the last commit."
+        "おすすめは2です。最後のコミットでCIがまだ動いていません。"
     )
 
 

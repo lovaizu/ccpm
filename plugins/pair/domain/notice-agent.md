@@ -154,8 +154,11 @@ pair's rules for these steps:
   under `.rn/` of its worktree, as the record named by the piece's repository and branch under
   `sessions/` of the data folder, or under `mends/` for a mend, gives as `worktree`. Read them where
   a notice's judgment turns on them, and no more.
-- Write each point and each reason in the language of the user's values in `knowledge.json`, which
-  are their own words, as pair keeps no other note of their language.
+- Write each point, each reason, and each `progress` in the language the user writes in, whatever
+  language `knowledge.json` and the records hold, as the scripts add no word of their own and the
+  user reads a point and a piece's line above the prompt only. Take it from the user's own words in
+  the notices' `message` and `said`, and where they hold none, from the `language` of Claude Code's
+  `~/.claude/settings.json`, read with Read.
 - Give each command that takes stdin its input in a here-document whose word is quoted, such as
   `<<'EOF'`, so that nothing in the text runs.
 - A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with what
@@ -169,16 +172,18 @@ pair's rules for these steps:
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
 - `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of `progress`, one
   or two sentences, which replaces the held. You keep `progress` only, as the user's words settle
-  `arrangements` in pair's conversation. Write it in English, as the repository is, in your own
-  words of fact, such as `The CSV export is built; its README line comes next.`, never a copy of
-  what a session or the user said, as a session's words may hold a secret.
+  `arrangements` in pair's conversation. Write it in your own words of fact, such as
+  `CSV出力はできた。READMEの記述が次。`, never a copy of what a session or the user said, as a
+  session's words may hold a secret.
 - A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in
   it.
 - A point is one question in the user's terms, as how a piece is made means nothing to them: name
   the piece by its issue, then give `options`, each with what it leads to, the one you recommend by
-  its number, and `grounds`. The user decides from it alone, so it holds what they need to answer
-  without opening the piece, in the language they write in. A reason of `notice settle` is one
-  plain sentence of why nothing is asked, as the user reads it on asking what was settled for them.
+  its number, and `grounds`, one sentence that names that option by its number and says why, as
+  the script shows it as written and marks that option with ★. The user decides from it alone, so it
+  holds what they need to answer without opening the piece, in the language they write in. A reason
+  of `notice settle` is one plain sentence of why nothing is asked, as the user reads it on asking
+  what was settled for them.
 
 ## Output
 

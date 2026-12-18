@@ -18,7 +18,7 @@ const STOPPED_ON_NO_COMPUTER: PieceLine = {
 const POINT: Point = {
   id: "p1",
   piece: { repository: "o/r", branch: "feat-x" },
-  text: "Merge the pull request?\n1. Yes\n2. No\nI recommend 1, as it is ready.",
+  text: "Merge the pull request?\n1. Yes ★\n2. No\n1 is ready.",
   said: [],
 };
 
@@ -26,14 +26,12 @@ test("Given no piece, when linesOf reads none, then it gives []", () => {
   expect(linesOf([], undefined)).toEqual([]);
 });
 
-test('Given one piece "feat-x" working for 0 minutes, and then for 3, when linesOf reads it, then it gives ["feat-x · working · just now"] and ["feat-x · working · 3 min"]', () => {
-  expect(linesOf([piece("feat-x", "working", 0)], undefined)).toEqual([
-    "feat-x · working · just now",
-  ]);
-  expect(linesOf([piece("feat-x", "working", 3)], undefined)).toEqual(["feat-x · working · 3 min"]);
+test('Given one piece "feat-x" working for 0 minutes, and then for 3, when linesOf reads it, then it gives ["feat-x · ▶ · 0′"] and ["feat-x · ▶ · 3′"]', () => {
+  expect(linesOf([piece("feat-x", "working", 0)], undefined)).toEqual(["feat-x · ▶ · 0′"]);
+  expect(linesOf([piece("feat-x", "working", 3)], undefined)).toEqual(["feat-x · ▶ · 3′"]);
 });
 
-test('Given one piece in each of the five stages, when linesOf reads them, then the words are "working", "pair is on it", "asks you", "starting anew", and "stopped"', () => {
+test('Given one piece in each of the five stages, when linesOf reads them, then the marks are "▶", "⏳", "❓", "↻", and "■"', () => {
   const stages: Stage[] = ["working", "settling", "asks-you", "restarting", "stopped"];
   const lines = linesOf(
     stages.map((stage, index) => piece(`p${index}`, stage, 10 - index)),
@@ -42,38 +40,32 @@ test('Given one piece in each of the five stages, when linesOf reads them, then 
   const words = stages.map((stage) =>
     lines.find((line) => line.startsWith(`p${stages.indexOf(stage)} `)),
   );
-  expect(words.map((line) => line?.split(" · ")[1])).toEqual([
-    "working",
-    "pair is on it",
-    "asks you",
-    "starting anew",
-    "stopped",
-  ]);
+  expect(words.map((line) => line?.split(" · ")[1])).toEqual(["▶", "⏳", "❓", "↻", "■"]);
 });
 
-test('Given five pieces, when linesOf reads them, then it gives five lines and no "+N more"', () => {
+test('Given five pieces, when linesOf reads them, then it gives five lines and no "+N"', () => {
   const lines = linesOf(
     [1, 2, 3, 4, 5].map((index) => piece(`p${index}`)),
     undefined,
   );
   expect(lines).toHaveLength(5);
-  expect(lines.some((line) => line.includes("more"))).toBe(false);
+  expect(lines.some((line) => line.startsWith("+"))).toBe(false);
 });
 
-test('Given six pieces, and twelve pieces, when linesOf reads each, then it gives five lines and "+1 more", and five lines and "+7 more"', () => {
+test('Given six pieces, and twelve pieces, when linesOf reads each, then it gives five lines and "+1", and five lines and "+7"', () => {
   const six = linesOf(
     [1, 2, 3, 4, 5, 6].map((index) => piece(`p${index}`)),
     undefined,
   );
   expect(six).toHaveLength(6);
   expect(six.slice(0, 5).every((line) => line.includes(" · "))).toBe(true);
-  expect(six.at(-1)).toBe("+1 more");
+  expect(six.at(-1)).toBe("+1");
   const twelve = linesOf(
     Array.from({ length: 12 }, (_, index) => piece(`p${index}`)),
     undefined,
   );
   expect(twelve).toHaveLength(6);
-  expect(twelve.at(-1)).toBe("+7 more");
+  expect(twelve.at(-1)).toBe("+7");
 });
 
 test("Given pieces of which one asks, one has been 20 minutes in its stage, one 5, and two 5 in the order given, when linesOf reads them, then the asking one comes first, then the longest in its stage, and the ties in the order given", () => {
@@ -103,12 +95,12 @@ test("Given more than five pieces in which the newest asks nothing, when linesOf
   const lines = linesOf(pieces, undefined);
   expect(lines).toHaveLength(6);
   expect(lines.some((line) => line.startsWith("newest"))).toBe(false);
-  expect(lines.at(-1)).toBe("+1 more");
+  expect(lines.at(-1)).toBe("+1");
 });
 
-test('Given a piece that runs on no computer, with no age and the progress "The export is built; CI of #34 failed on lint.", when linesOf reads it, then its line is its name, "stopped", and the progress, with no age', () => {
+test('Given a piece that runs on no computer, with no age and the progress "The export is built; CI of #34 failed on lint.", when linesOf reads it, then its line is its name, "■", and the progress, with no age', () => {
   expect(linesOf([STOPPED_ON_NO_COMPUTER], undefined)).toEqual([
-    "12-csv · stopped · The export is built; CI of #34 failed on lint.",
+    "12-csv · ■ · The export is built; CI of #34 failed on lint.",
   ]);
 });
 
@@ -117,36 +109,32 @@ test("Given a piece that runs on no computer and has no age, and one working for
   expect(lines.map((line) => line.split(" · ")[0])).toEqual(["busy", "12-csv"]);
 });
 
-test('Given a piece that runs on no computer and asks you, with an age and no progress, when linesOf reads it, then its line is its name, "asks you", and its age', () => {
+test('Given a piece that runs on no computer and asks you, with an age and no progress, when linesOf reads it, then its line is its name, "❓", and its age', () => {
   const asking: PieceLine = {
     ...STOPPED_ON_NO_COMPUTER,
     stage: "asks-you",
     minutesInStage: 2,
     progress: null,
   };
-  expect(linesOf([asking], undefined)).toEqual(["12-csv · asks you · 2 min"]);
+  expect(linesOf([asking], undefined)).toEqual(["12-csv · ❓ · 2′"]);
 });
 
 test("Given an open point whose text has the question, two options, and the recommendation, and two pieces, when linesOf reads them, then the point's lines come first, each of its text's lines whole, none cut and none added, and the pieces' lines follow", () => {
   const lines = linesOf([piece("a"), piece("b")], POINT);
-  expect(lines).toEqual([
-    ...POINT.text.split("\n"),
-    "a · working · just now",
-    "b · working · just now",
-  ]);
+  expect(lines).toEqual([...POINT.text.split("\n"), "a · ▶ · 0′", "b · ▶ · 0′"]);
 });
 
-test('Given an open point with two said texts, one of three lines, and two pieces, when linesOf reads them, then one line "The piece said:" follows the point, then each text whole, then the pieces\' lines', () => {
+test('Given an open point with two said texts, one of three lines, and two pieces, when linesOf reads them, then one line "💬" follows the point, then each text whole, then the pieces\' lines', () => {
   const open = { ...POINT, said: ["It is ready.\nTests pass.\nNothing else.", "Done."] };
   const lines = linesOf([piece("a")], open);
   expect(lines).toEqual([
     ...open.text.split("\n"),
-    "The piece said:",
+    "💬",
     "It is ready.",
     "Tests pass.",
     "Nothing else.",
     "Done.",
-    "a · working · just now",
+    "a · ▶ · 0′",
   ]);
 });
 
@@ -155,12 +143,7 @@ test("Given an open point and two said texts of which the second would pass MAX_
   const second = Array.from({ length: 12 }, (_, index) => `second ${index}`);
   const open = { ...POINT, said: [first.join("\n"), second.join("\n")] };
   const lines = linesOf([piece("a")], open);
-  expect(lines).toEqual([
-    ...POINT.text.split("\n"),
-    "The piece said:",
-    ...first,
-    "a · working · just now",
-  ]);
+  expect(lines).toEqual([...POINT.text.split("\n"), "💬", ...first, "a · ▶ · 0′"]);
   expect(lines.length).toBeLessThanOrEqual(MAX_BAND_LINES);
 });
 
@@ -169,25 +152,22 @@ test("Given an open point and a said text that passes MAX_BAND_LINES alone, and 
     ...POINT,
     said: [Array.from({ length: 30 }, (_, index) => `long ${index}`).join("\n"), "short"],
   };
-  expect(linesOf([piece("a")], open)).toEqual([
-    ...POINT.text.split("\n"),
-    "a · working · just now",
-  ]);
+  expect(linesOf([piece("a")], open)).toEqual([...POINT.text.split("\n"), "a · ▶ · 0′"]);
 });
 
 test("Given an open point whose text has more lines than MAX_BAND_LINES, when linesOf reads it, then every line of the point shows, whole, ahead of the pieces", () => {
   const long = Array.from({ length: MAX_BAND_LINES + 10 }, (_, index) => `line ${index}`);
   const lines = linesOf([piece("a")], { ...POINT, text: long.join("\n"), said: ["x"] });
-  expect(lines).toEqual([...long, "a · working · just now"]);
+  expect(lines).toEqual([...long, "a · ▶ · 0′"]);
 });
 
-test("Given an open point and six pieces, and then no open point and six pieces, when linesOf reads each, then the first gives the point's lines, five pieces', and \"+1 more\", and the second gives six, the pieces' alone", () => {
+test("Given an open point and six pieces, and then no open point and six pieces, when linesOf reads each, then the first gives the point's lines, five pieces', and \"+1\", and the second gives six, the pieces' alone", () => {
   const pieces = [1, 2, 3, 4, 5, 6].map((index) => piece(`p${index}`));
   const withPoint = linesOf(pieces, POINT);
   const pointLines = POINT.text.split("\n").length;
   expect(withPoint).toHaveLength(pointLines + 6);
   expect(withPoint.slice(0, pointLines)).toEqual(POINT.text.split("\n"));
-  expect(withPoint.at(-1)).toBe("+1 more");
+  expect(withPoint.at(-1)).toBe("+1");
   expect(linesOf(pieces, undefined)).toHaveLength(6);
 });
 
@@ -195,7 +175,7 @@ const SIX = [1, 2, 3, 4, 5, 6].map((index) => piece(`p${index}`));
 const textOf = (count: number) =>
   Array.from({ length: count }, (_, index) => `text ${index}`).join("\n");
 
-test("Given a point of four lines, six pieces, and a said text of nine lines, when linesOf reads them, then the 20 lines, the point's four, the header, the nine, the five pieces', and \"+1 more\", all show", () => {
+test("Given a point of four lines, six pieces, and a said text of nine lines, when linesOf reads them, then the 20 lines, the point's four, the header, the nine, the five pieces', and \"+1\", all show", () => {
   const lines = linesOf(SIX, { ...POINT, said: [textOf(9)] });
   expect(lines).toHaveLength(MAX_BAND_LINES);
   expect(lines).toContain("text 8");

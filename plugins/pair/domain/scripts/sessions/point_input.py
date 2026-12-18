@@ -1,5 +1,6 @@
 """What makes a point whole, and the text that the user reads, so that no point reaches the user
-without its options, its recommendation, and the grounds of it."""
+without its options, its recommendation, and the grounds of it. Every word is the agent's, in the
+user's language, so this module adds a mark and no word."""
 
 from __future__ import annotations
 
@@ -68,9 +69,9 @@ def read(given: str) -> PointInput:
 def text_of(point: PointInput) -> str:
     lines = [point.question, ""]
     for number, option in enumerate(point.options, start=1):
-        mark = " (recommended)" if number == point.recommendedFrom1 else ""
+        mark = " ★" if number == point.recommendedFrom1 else ""
         lines.append(f"{number}. {option.label}: {option.leadsTo}{mark}")
-    lines += ["", f"I recommend {point.recommendedFrom1}, as {point.grounds}"]
+    lines += ["", point.grounds]
     return "\n".join(lines)
 
 

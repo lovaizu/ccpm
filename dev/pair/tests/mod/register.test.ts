@@ -134,10 +134,10 @@ test("Given a ui.render of AbovePrompt with a point open and a piece, when it is
     "Merge it?",
     "1. Yes",
     "2. No",
-    "The piece said:",
+    "💬",
     "It is ready.",
     "Nothing else is left.",
-    "feat-a · working · just now",
+    "feat-a · ▶ · 0′",
   ]);
 });
 

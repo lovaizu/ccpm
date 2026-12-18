@@ -11,24 +11,25 @@ export const MAX_PIECE_LINES = 5;
  * row past the band's limits draws nothing. The point's own lines never give way to it. */
 export const MAX_BAND_LINES = 20;
 
-const SAID = "The piece said:";
+// Marks and no word, so that what the user reads has no language but the one the notice agent wrote it in.
+const SAID = "💬";
 
-const WORDS: Record<Stage, string> = {
-  working: "working",
-  settling: "pair is on it",
-  "asks-you": "asks you",
-  restarting: "starting anew",
-  stopped: "stopped",
+const MARKS: Record<Stage, string> = {
+  working: "▶",
+  settling: "⏳",
+  "asks-you": "❓",
+  restarting: "↻",
+  stopped: "■",
 };
 
 function ageOf(minutes: number): string {
-  return minutes === 0 ? "just now" : `${minutes} min`;
+  return `${minutes}′`;
 }
 
 function lineOf(piece: PieceLine): string {
   const age = piece.minutesInStage === null ? [] : [ageOf(piece.minutesInStage)];
   const stood = piece.progress === null ? [] : [piece.progress];
-  return [piece.name, WORDS[piece.stage], ...age, ...stood].join(" · ");
+  return [piece.name, MARKS[piece.stage], ...age, ...stood].join(" · ");
 }
 
 export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] {
@@ -44,7 +45,7 @@ export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] 
     .map(({ piece }) => piece);
   const shown = ordered.slice(0, MAX_PIECE_LINES).map(lineOf);
   const left = ordered.length - shown.length;
-  const after = [...shown, ...(left > 0 ? [`+${left} more`] : [])];
+  const after = [...shown, ...(left > 0 ? [`+${left}`] : [])];
   const point = open === undefined ? [] : open.text.split("\n");
   return [
     ...point,

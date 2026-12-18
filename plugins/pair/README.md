@@ -119,7 +119,7 @@ stops on a point that only you can settle, pair shows it over your prompt at onc
 #15 waits on you. An invoice in a foreign currency: print the amount in that currency alone, or
 beside the amount in yen?
 
-1. Beside the amount in yen (recommended)
+1. Beside the amount in yen ★
    Your accountant files the yen amount, and your customer reads their own.
 2. In that currency alone
 ```

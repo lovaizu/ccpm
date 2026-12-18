@@ -251,6 +251,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "033",
+      "task": "Mend the points and piece lines above the prompt so that they show in the language the user writes in (Japanese here), with no English that the scripts add: the notice agent writes each point in the user's language whatever language knowledge.json holds, and point_input.py and band.ts add no English words of their own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

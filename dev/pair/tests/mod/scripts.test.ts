@@ -100,7 +100,7 @@ test("Given the sessions script prints two glance lines, when glance runs, then 
   await world.up();
   await world.clock.advance(5000);
   const band = await bandOf($);
-  expect(textsOf(band)).toEqual(["feat-b · asks you · 3 min", "feat-a · working · just now"]);
+  expect(textsOf(band)).toEqual(["feat-b · ❓ · 3′", "feat-a · ▶ · 0′"]);
 });
 
 test("Given records piece list prints two pieces of one repository and one of another, when repositories runs, then it resolves the two repositories, each once, in the order they first came", async ($, on) => {

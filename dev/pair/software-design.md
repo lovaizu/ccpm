@@ -68,18 +68,20 @@ Each was left open by the architecture or the mod API.
   settled or the wait is out. A crash that leaves it is no harm: the next `give` wakes it, or starts a
   new one where Claude Code's list has none.
 - **How many lines the band holds.** The open point whole comes first, then one line for each
-  piece, at most five, then one line `+N more` where pieces are left out. The point is its text's
+  piece, at most five, then one line `+N` where pieces are left out. The point is its text's
   lines, the question, each option with what it leads to, and the recommendation with its grounds,
-  as `point_input.text_of` composed them, never cut. What the piece said in that turn follows the
-  point, each text whole under one line `The piece said:`, only while the lines of the point, the
+  as `point_input.text_of` composed them, the recommended option marked `★` and the grounds as
+  the notice agent wrote them in the user's language, never cut. What the piece said in that turn
+  follows the point, each text whole under one line `💬`, only while the lines of the point, the
   piece lines, and the said texts so far stay within `MAX_BAND_LINES` (20); the first text that
   doesn't fit ends the said, so that no text shows cut. The orchestrator's line holds all of it. The
   files give no number for the band's limits (`claude-code.d.ts:15886-15898`), and a row past them
   draws nothing, so 20 is a first value that the user's try confirms; the user's second trial showed
   six lines. Each piece line reads `<branch> · <stage> · <age>`, the branch being the piece's name as
-  the user knows it, the stage one of `working`, `pair is on it`, `asks you`, `starting anew`,
-  `stopped`, and the age `just now` or `N min` in the stage. A piece that runs on no computer reads
-  `<branch> · stopped · <progress>`, with no age while no point of it waits, as no stage clock runs
+  the user knows it, the stage the sign that `band.ts` gives it, and the age `N′`, the whole minutes
+  in the stage. The scripts add no word of any language, as the notice agent alone writes in the
+  user's language, which no script knows. A piece that runs on no computer reads
+  `<branch> · ■ · <progress>`, with no age while no point of it waits, as no stage clock runs
   for it: `glance.py` reads its record in the clone as it lies, with no sync, and the record's
   progress holds each CI failure that waits with it, which the notice agent noted. A piece that asks
   the user comes first, then the one longest in its stage, a piece with no age counting as 0, so that
@@ -200,7 +202,7 @@ Check by a change that users might ask for, reading only the first sentences:
 
 - A new field in what a notice carries: `ledger.py` (and the schema). The mod reads only `id`.
 - How many options a point needs at least: `point_input.py`.
-- A different wording of a stage, which of the point's lines show, or how many lines show: `band.ts`.
+- A different mark of a stage, which of the point's lines show, or how many lines show: `band.ts`.
 - Which turns the mod refuses to end, or what lets one end: `hold.ts`.
 - When the next point shows: `point.ts`.
 - A new stage: `glance.py` produces it, `kinds.ts` names it, and `band.ts` words it. Three modules, as
@@ -1670,7 +1672,7 @@ case keeps its Given, When, and Then in the title or the docstring:
 - `band.test.ts`: the open point's text comes whole, line by line, before the pieces' lines, with no
   line cut and none added; what the piece said follows under one line, each text whole, while the
   lines so far stay within `MAX_BAND_LINES`, and the first text that doesn't fit ends it; the pieces'
-  lines keep their five and the `+N more` line whatever the point holds; no point leaves the pieces as
+  lines keep their five and the `+N` line whatever the point holds; no point leaves the pieces as
   they were.
 - `look.test.ts`: the band's lines draw as one text each in a column, none where there are none.
 - `running.test.ts`: no agent is registered at the start; the look at the agent runs each

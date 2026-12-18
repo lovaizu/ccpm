@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's record",
-  "description": "Where one piece of work stands, and how pair handles it, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends, so that each conversation of pair, on any computer, goes on with the piece as the last one left it. It holds no word of the piece's session or of the user's, only pair's own words of fact in English, as a session's words may hold a secret. A record that a pair before arrangements and progress wrote holds neither, and reads as one with none.",
+  "description": "Where one piece of work stands, and how pair handles it, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends, so that each conversation of pair, on any computer, goes on with the piece as the last one left it. It holds no word of the piece's session or of the user's, only pair's own words of fact, in the language the user writes in, as a session's words may hold a secret. A record that a pair before arrangements and progress wrote holds neither, and reads as one with none.",
   "type": "object",
   "required": ["computer", "waiting", "pushed"],
   "additionalProperties": false,
