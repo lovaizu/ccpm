@@ -15,7 +15,7 @@ import { blocksOf } from "./textBlocks";
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 /** `atFrom1` is the element's first line that shows, which its frame carries as `data-line`. */
-type Element = { lines: LineRange; atFrom1: number };
+export type Element = { lines: LineRange; atFrom1: number };
 
 // A code block that shows as code is picked line by line, its first and last elements holding its
 // fences, which show nothing of their own.

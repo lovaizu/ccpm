@@ -2,14 +2,14 @@
 // own, its prose in the page's language, each paragraph an element that the user picks for a comment
 // on the source lines it comes from.
 import { createMemo, For, Show } from "solid-js";
-import Hint from "../../elements/Hint";
-import Pickable from "../../elements/Pickable";
-import { classOf } from "../../elements/prose";
-import { t } from "../../i18n/language";
-import type { LineRange } from "../../state/feedback";
-import { translatorOf } from "../../state/translations";
-import { MarkdownSheet } from "../sheet/PickedMarkdown";
-import { blocksOf } from "../sheet/textBlocks";
+import Hint from "../../../elements/Hint";
+import Pickable from "../../../elements/Pickable";
+import { classOf } from "../../../elements/prose";
+import { t } from "../../../i18n/language";
+import type { LineRange } from "../../../state/feedback";
+import { translatorOf } from "../../../state/translations";
+import { MarkdownSheet } from "../../sheet/PickedMarkdown";
+import { blocksOf } from "../../sheet/textBlocks";
 
 export default function FileText(props: {
   path: string;

@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-Dk_e0LFP.js";

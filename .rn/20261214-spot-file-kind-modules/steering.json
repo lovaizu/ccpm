@@ -1,0 +1,66 @@
+{
+  "ost": {
+    "outcome": "A contributor who wants spot to do more for one file extension opens a pull request that holds only that extension's own module and its registration, so that such pull requests are easy to write, review, and merge side by side, while spot shows and does for each file kind just what it does today.",
+    "opportunities": [
+      {
+        "opportunity": "Adding or changing what spot does for one extension means finding and editing every place that knows the kinds, such as the kind union in kinds.ts and the branches in FileView.tsx and DiffView.tsx, which every such pull request touches, so two in flight clash.",
+        "solutions": [
+          {
+            "solution": "Each file kind of spot, Markdown, HTML, code, and text, lives in a module of its own that says what spot does for that kind, registered in one place; the file and diff views ask the kind's module instead of branching on the kind; what all kinds share is handed to each module by delegation, not inheritance, and what a module leaves out falls back to the common behavior.",
+            "target": true,
+            "assumptions": [
+              "A pull request that adds or changes one extension's behavior touches only that extension's module and its registration, and no other kind's code.",
+              "A kind module gets the shared behavior handed to it and leaves out what it doesn't change, which then works as common behavior.",
+              "spot shows and does for each kind just what it does today."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。",
+    "段階は 設計 → 開発とテスト → リファクタリング → 検査。要件は Issue #258 の Desired state とユーザーの言葉で決まっている。",
+    "種類ごとのモジュールの口・登録の仕組み・委譲で渡す共通処理といった構成は、設計の段階で決める。",
+    "設計(architecture.md の変更、ソフトウェア設計、テスト設計)は、コードに入る前に spot のページでユーザーに見せ、その言葉を待ってから開発に入る。",
+    "振る舞いが変わらないことは、既存のユニットテストと E2E がそのまま通ることで示す。ユーザーの見た目の変化はない。",
+    "内部の構成替えなので、plugins/spot/CHANGELOG.md と plugins/spot/README.md は変えない。",
+    "種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧(kinds/registry.ts)を通してだけ種類に触れることを、oxlint のルールに足す(ユーザーの言葉: 1. oxlint のルールに足して)。",
+    "設計(sheet/kind.ts、kinds/ の骨組みとテスト)はユーザーが「設計のまま開発に進めて」と受け入れた。",
+    "dev/spot/architecture.md は構成図に features/kinds/ を足し、:664-665 の方針を「種類ごとの処理は kinds/<種類>/ に置き、表示側は登録(kinds/registry.ts)を通してだけ触れる」に直す。それ以外は main のまま(ユーザーの言葉: 1 で進めて。新しい種類を足す人が文書から置き場所を知れるため)。",
+    "役割(generator・evaluator・fixer・refactorer・inspector)は Agent ツールの model に \"sonnet\" を渡して起動する。進行役は Opus のまま(ユーザーの言葉)。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.17.0"
+}

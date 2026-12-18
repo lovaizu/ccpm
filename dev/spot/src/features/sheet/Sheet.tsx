@@ -1,3 +1,5 @@
+// How a pane shows a file or its diff with the lane of its threads beside it, and which of the
+// pane's parts a file's kind gives in place of the pane's own.
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -6,6 +8,7 @@ import {
   Loading,
   onSettled,
   Show,
+  untrack,
   type Accessor,
 } from "solid-js";
 import Failure from "../../elements/Failure";
@@ -24,6 +27,7 @@ import { keepWidthPx, widthPxOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
+import type { Body, Parts } from "./kind";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
@@ -35,7 +39,7 @@ function views() {
 
 // A file and its diff start as written, so that none of the prose goes to Haiku until the developer
 // asks.
-export function TranslateToggle(props: {
+function TranslateToggle(props: {
   when: boolean;
   pressed: boolean;
   onPressed: (on: boolean) => void;
@@ -49,17 +53,14 @@ export function TranslateToggle(props: {
   );
 }
 
-export function ViewSwitch(props: { when: boolean; rendered: boolean; onChoose?: () => void }) {
+function ViewSwitch(props: { when: boolean; rendered: boolean }) {
   return (
     <Show when={props.when}>
       <Segments
         label={t("file.view")}
         options={views()}
         value={props.rendered ? "rendered" : "source"}
-        onChoose={(view) => {
-          props.onChoose?.();
-          keepView({ rendered: view === "rendered" });
-        }}
+        onChoose={(view) => keepView({ rendered: view === "rendered" })}
       />
     </Show>
   );
@@ -154,6 +155,59 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
   return { observe: (element) => observer.observe(element), resized };
 }
 
+// What a view shows around a file's kind, each part that the kind leaves out falling back to what
+// the view shows for every file. The kind's parts are made anew for each file alone, as they keep
+// their own state while the file is open.
+export function useKindSheet<P extends Parts>(
+  path: () => string,
+  partsOf: (
+    path: string,
+    shared: { rendered: Accessor<boolean>; translated: Accessor<boolean> },
+  ) => P,
+  ownHeader?: (parts: P) => JSX.Element,
+) {
+  const [translated, setTranslated] = createSignal(false);
+  const rendered = () => keptView().rendered !== false;
+  const parts = createMemo(() => {
+    const shown = path();
+    return untrack(() => partsOf(shown, { rendered, translated }));
+  });
+  const look = () => parts().look?.() ?? "written";
+  const header = () => (
+    <>
+      <TranslateToggle
+        when={parts().translates?.() === true}
+        pressed={translated()}
+        onPressed={setTranslated}
+      />
+      {ownHeader?.(parts())}
+      <ViewSwitch when={parts().renders === true} rendered={rendered()} />
+    </>
+  );
+  return {
+    parts,
+    sheet: {
+      get rendered() {
+        return look() !== "written";
+      },
+      get fill() {
+        return look() === "filled";
+      },
+      get header() {
+        return header();
+      },
+    },
+  };
+}
+
+export function kindBody(parts: Accessor<Parts>, fallback: Body): Body {
+  return (selected, onPick) => (
+    <Show when={parts().body?.()} keyed fallback={fallback(selected, onPick)}>
+      {(body) => body(selected, onPick)}
+    </Show>
+  );
+}
+
 // The file's header sticks at the top of the sheet, and the lane's header beside it is as tall, so
 // the threads on the whole file start below both.
 export function topIn(sheet: HTMLElement, element: number, line: HTMLElement): number {
@@ -196,10 +250,7 @@ export default function Sheet(props: {
   rendered?: boolean;
   fill?: boolean;
   header?: JSX.Element;
-  body: (
-    selected: Accessor<LineRange | undefined>,
-    onPick: (range: LineRange) => void,
-  ) => JSX.Element;
+  body: Body;
   elementOn: (range: LineRange | undefined) => number;
   topPxOf: (sheet: HTMLElement, element: number) => number;
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;

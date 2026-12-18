@@ -640,9 +640,11 @@ dev/spot/                    what only spot's developers use
 │   ├── layouts/
 │   ├── routes/
 │   ├── features/
-│   │   ├── sheet/           what a file and its diff both show
+│   │   ├── sheet/           what the views and the kinds share
 │   │   ├── file/            a file
 │   │   ├── diff/            a diff of the pull request
+│   │   ├── kinds/           each file kind's code, in a folder of its own
+│   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
 │   │   ├── session/
@@ -662,9 +664,12 @@ Strategies:
   `routes/`, `features/`, `elements/`, and `state/` and `api/` import none of them. [P8.2, P8.4]\
   Intent: a change to a part reaches only the folders that come before its own in that order, and
   what the page holds and asks of the server stays in one place, apart from each part that draws it.
-- `features/file/` and `features/diff/` import neither the other, and what both show lies in
-  `features/sheet/`. [P8.4]\
-  Intent: a developer changes how a file shows, or how its diff shows, without reading the other.\
+- `features/file/` and `features/diff/` import neither the other. Each file kind's code lies in
+  `features/kinds/<kind>/`, which imports no other kind and no view, and the views reach a kind only
+  through `features/kinds/registry.ts`. What the views and the kinds share lies in
+  `features/sheet/`. Oxlint refuses each import that crosses a kind's bounds. [P8.4]\
+  Intent: a developer changes how a file shows, or how its diff shows, without reading the other,
+  and a contributor adds or changes a kind with its folder and its line in the registry alone.\
   Over: `features/diff/` importing `features/file/`, as a change of a file's view then reached the
   diff unseen.\
   Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and

@@ -1,12 +1,12 @@
-import "../../browser";
+import "../../../browser";
 import { expect, test } from "bun:test";
 import {
   elementFrom1OnDiff,
   markedOnDiff,
   renderedDiffOf,
   sidesOfDiff,
-} from "../../../../../src/features/diff/renderedDiff";
-import { treeOf } from "../../../../../src/elements/leaves";
+} from "../../../../../../src/features/kinds/markdown/renderedDiff";
+import { treeOf } from "../../../../../../src/elements/leaves";
 
 const OLD = [
   "# tidy",
