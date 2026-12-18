@@ -23,18 +23,18 @@
       "task": "Change pair's orchestrator so that /pair:up reads each piece's arrangements and progress before it acts, the orchestrator writes arrangements by `records piece note` when an arrangement is settled or changes and progress at each turn end of a piece's session that reaches it, and a piece that runs on no computer starts again only on the user's word, its /pair:dn step saying so too.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "orchestrator",
       "evaluated": 1,
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "003",
       "task": "Change pair's architecture document so that a piece's record holds its arrangements and progress in pair's own words with why, still no word of a session, and a stopped piece starts again only on the user's word.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "orchestrator",
       "evaluated": 1,
-      "entry": "01-content"
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "006",
@@ -64,7 +64,8 @@
     "A record that an earlier pair wrote holds neither and reads as none held, as the architecture's data compatibility testing asks.",
     "The stages are development and tests, the refactoring, and the inspection, as the way is settled. The user checks it by /pair:up after the change: stopped pieces wait for their word, and each piece goes on by its arrangements and progress; the records script's logic is checked by unit tests.",
     "No plugin.json version raise; the CHANGELOG line goes under Unreleased, as the user batches releases.",
-    "How pair handles a stopped piece's CI failure is asked of pair's orchestrator (fork 2); tasks 002 and 003 make their next Round once it's answered, with the evaluators' other findings: a correction of how a piece is handled is kept as an arrangement, not dropped as a case; progress is also written at /pair:dn's last turn of each session; S1 says the user picks which stopped pieces go on."
+    "The user decided (fork 2): a CI failure on the pull request of a piece that runs on no computer is told to the user with that piece where /pair:up lists the stopped pieces, and is mended only once the user says to start the piece again, so that a stopped piece moves only on their word and no failure goes untold.",
+    "The next Round of 002 and 003 also takes the evaluators' findings weighed as vital: a correction of how a piece is handled is kept as an arrangement, not dropped as a case; progress is also written at /pair:dn's last turn of each session; S1 says the user picks which stopped pieces go on."
   ],
   "flow": {
     "stages": [
