@@ -242,6 +242,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "Make bell start whole on a first /pair:up where the user hasn't yet named their private repository, as the evaluator of the build met it failing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

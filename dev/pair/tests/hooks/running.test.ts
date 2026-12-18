@@ -20,13 +20,20 @@ const POINT = JSON.stringify({
   text: "Merge it?\n1. Yes\n2. No",
   said: [],
 });
+const watchedOf = (fake: { children: { argv: readonly string[] }[] }) =>
+  fake.children
+    .filter((child) => child.argv.includes("watch"))
+    .map((child) => child.argv.slice(-1));
 const turn = (state: string, ends = 0) => JSON.stringify({ state, ends });
 const glance = (name: string) =>
   JSON.stringify({ name, stage: "working", minutesInStage: 0, progress: null });
 
-async function started(pieces: string[] = []) {
+const NAMING = "the user names their private repository on each computer where pair runs";
+
+async function started(pieces: string[] = [], isNamed = true) {
   const fake = fakeEngine();
   fake.printAlways("sessions notice-agent turn", turn("none"));
+  if (!isNamed) fake.fail("records piece list", 1, NAMING);
   if (pieces.length > 0) fake.print("records piece list", pieces.join("\n"));
   const running = newRunning();
   await start(fake.engine, running);
@@ -170,9 +177,7 @@ test("Given no piece's repository, when start runs and then a piece appears and 
   expect(fake.children.filter((child) => child.argv.includes("watch"))).toEqual([]);
   fake.print("records piece list", piece("o/a", "x"));
   await fake.advance(WATCH_REPOSITORIES_MS);
-  const watches = fake.children.filter((child) => child.argv.includes("watch"));
-  expect(watches).toHaveLength(1);
-  expect(watches[0]?.argv.slice(-1)).toEqual(["o/a"]);
+  expect(watchedOf(fake)).toEqual([["o/a"]]);
 });
 
 test("Given a conversation that is up, when stopRunning runs and the clock advances an hour, then the feeds ended and no call of the engine happens", async () => {
@@ -193,4 +198,53 @@ test("Given a point that waits and no turn running, when the clock advances POIN
   const band = fake.writes.filter((write) => write.key === "band");
   expect(band).toHaveLength(1);
   expect(band[0]?.value).toEqual(["Merge it?", "1. Yes", "2. No"]);
+});
+
+test("Given the user has not named their private repository, when start runs, then it ends without throwing, the timers run, and no trouble is raised for it", async () => {
+  const { fake } = await started([], false);
+  await fake.advance(POINT_POLL_MS);
+  expect(fake.ranOf("points next").length).toBeGreaterThan(0);
+  await fake.advance(BAND_MS);
+  expect(fake.ranOf("sessions session glance")).toHaveLength(1);
+  expect(fake.ranOf("sessions notice trouble")).toEqual([]);
+});
+
+test("Given a start that ran before the user named the repository, when they name it and the clock advances WATCH_REPOSITORIES_MS, then the watch is spawned for it", async () => {
+  const { fake } = await started([], false);
+  fake.print("records piece list", piece("o/a", "x"));
+  await fake.advance(WATCH_REPOSITORIES_MS);
+  expect(watchedOf(fake)).toEqual([["o/a"]]);
+});
+
+test("Given a watch running, when a later look at the repositories is refused with exit 1, then the watch stays as it was and is not restarted", async () => {
+  const { fake } = await started([piece("o/a", "x")]);
+  fake.fail("records piece list", 1, NAMING);
+  await fake.advance(WATCH_REPOSITORIES_MS);
+  const watches = fake.children.filter((child) => child.argv.includes("watch"));
+  expect(watches).toHaveLength(1);
+  expect(watches[0]?.isEndedByMod()).toBe(false);
+});
+
+test("Given a watch running, when a later look at the repositories ends with exit 2, then a trouble is raised with its words and the watch stays as it was", async () => {
+  const { fake } = await started([piece("o/a", "x")]);
+  fake.fail("records piece list", 2, "the clone can't be read");
+  await fake.advance(WATCH_REPOSITORIES_MS);
+  expect(JSON.stringify(fake.ranOf("sessions notice trouble"))).toContain("the clone can't be read");
+  const watches = fake.children.filter((child) => child.argv.includes("watch"));
+  expect(watches).toHaveLength(1);
+  expect(watches[0]?.isEndedByMod()).toBe(false);
+});
+
+test("Given a start that throws partway, when the next start runs, then it starts whole, with the wait spawned once and the band refreshed", async () => {
+  const fake = fakeEngine();
+  fake.printAlways("sessions notice-agent turn", turn("none"));
+  const running = newRunning();
+  fake.fail("sessions notice reopen", 1, "reopen broke");
+  await expect(start(fake.engine, running)).rejects.toThrow("reopen broke");
+  expect(running.isUp).toBe(false);
+  fake.printAlways("sessions notice reopen", "");
+  await start(fake.engine, running);
+  await fake.advance(BAND_MS);
+  expect(fake.children.filter((child) => child.argv.includes("wait"))).toHaveLength(1);
+  expect(fake.ranOf("sessions session glance")).toHaveLength(1);
 });

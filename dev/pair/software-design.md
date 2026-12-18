@@ -91,6 +91,12 @@ Each was left open by the architecture or the mod API.
   a user who is away. The orchestrator's `session say --answers` closes a point inside a turn, and
   the next point waits for that turn's end. A reload of the mod loses no flag, as the flag lies in
   `$.state`, not in the module.
+- **A start without the private repository still starts whole.** On a first `/pair:up` the user names
+  their private repository only in the orchestrator's first steps, so `records piece list` refuses
+  at the start. `running.start` takes that as no repository yet, sets every timer, and the 60 s look
+  at the repositories spawns the CI watch once one is named; a look that fails later leaves the watch
+  as it is. A start that throws partway ends its timers and feeds and clears `isUp`, so that the
+  next `/pair:up` starts again.
 - **A reload gives the model no point again.** `running.start` asks the script for the open point
   with `--again` at its first poll, as a new conversation must show the one that the last left open.
   The band shows the open point from the script on each refresh, so a reload needs nothing for the

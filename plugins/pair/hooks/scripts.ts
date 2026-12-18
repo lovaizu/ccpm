@@ -13,7 +13,9 @@ export type Scripts = {
   nextPoint: (again: boolean) => Promise<Point | undefined>;
   openPoint: () => Promise<Point | undefined>;
   glance: () => Promise<PieceLine[]>;
-  repositories: () => Promise<string[]>;
+  /** Undefined where records refuses with exit 1, as before the user names their private
+   * repository, which a later look meets again. */
+  repositories: () => Promise<string[] | undefined>;
   open: () => Promise<Notice[]>;
   agentTurn: () => Promise<AgentTurn>;
   /** Starts the notice agent's session where none runs, or wakes it, with the notices' lines as
@@ -35,10 +37,7 @@ export function scriptsOf($: Engine): Scripts {
   ];
 
   async function run(argv: string[], input?: string): Promise<string> {
-    const ran = await $.process.run(argv, {
-      env: await $.process.hookEnv(),
-      ...(input === undefined ? {} : { stdin: input }),
-    });
+    const ran = await runOf(argv, input);
     if (ran.exitCode !== 0) {
       throw new Error(
         ran.stderr.trim() ||
@@ -46,6 +45,13 @@ export function scriptsOf($: Engine): Scripts {
       );
     }
     return ran.stdout;
+  }
+
+  async function runOf(argv: string[], input?: string) {
+    return $.process.run(argv, {
+      env: await $.process.hookEnv(),
+      ...(input === undefined ? {} : { stdin: input }),
+    });
   }
 
   async function pointOfRun(argv: string[]): Promise<Point | undefined> {
@@ -74,8 +80,15 @@ export function scriptsOf($: Engine): Scripts {
     openPoint: () => pointOfRun(argvOf("points", "open")),
     glance: async () =>
       valueOf(pieceLinesOf(await run(argvOf("sessions", "session", "glance"))), "a piece's line"),
-    repositories: async () =>
-      valueOf(repositoriesOf(await run(argvOf("records", "piece", "list"))), "a piece"),
+    repositories: async () => {
+      const argv = argvOf("records", "piece", "list");
+      const ran = await runOf(argv);
+      if (ran.exitCode === 1) return undefined;
+      if (ran.exitCode !== 0) {
+        throw new Error(ran.stderr.trim() || `records piece list ended with exit ${ran.exitCode}`);
+      }
+      return valueOf(repositoriesOf(ran.stdout), "a piece");
+    },
     open: async () => {
       const notices: Notice[] = [];
       for (const line of (await run(argvOf("sessions", "notice", "list"))).split("\n")) {

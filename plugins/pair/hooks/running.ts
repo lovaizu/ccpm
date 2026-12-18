@@ -52,6 +52,23 @@ function messageOf(error: unknown): string {
 export async function start($: Engine, running: Running): Promise<void> {
   if (running.isUp) return;
   running.isUp = true;
+  try {
+    await begin($, running);
+  } catch (error) {
+    // A start that fails partway must leave nothing that stops the next /pair:up from starting whole.
+    stopTimers(running);
+    running.parts = undefined;
+    running.isUp = false;
+    throw error;
+  }
+}
+
+function stopTimers(running: Running): void {
+  for (const stop of running.stops) stop();
+  running.stops = [];
+}
+
+async function begin($: Engine, running: Running): Promise<void> {
   await registerTools($);
   const scripts = scriptsOf($);
   const handover = handoverOf(scripts);
@@ -109,7 +126,9 @@ export async function start($: Engine, running: Running): Promise<void> {
   };
   track(feeding($, { command: scripts.wait, onLine: onNotice, onTrouble: trouble("wait") }));
 
-  let watched = await scripts.repositories();
+  // The user names their private repository in the orchestrator's first steps, after this start, so a
+  // look that finds none yet waits for the next look.
+  let watched = (await scripts.repositories()) ?? [];
   let watch: Feeding | undefined;
   function watchFeed(): Feeding {
     return track(
@@ -126,6 +145,7 @@ export async function start($: Engine, running: Running): Promise<void> {
 
   async function lookAtRepositories(): Promise<void> {
     const now = await scripts.repositories();
+    if (now === undefined) return;
     if (now.slice().sort().join("\n") === watched.slice().sort().join("\n")) return;
     watched = now;
     if (watch !== undefined) {
@@ -145,8 +165,7 @@ export async function start($: Engine, running: Running): Promise<void> {
 }
 
 export async function stopRunning($: Engine, running: Running): Promise<void> {
-  for (const stop of running.stops) stop();
-  running.stops = [];
+  stopTimers(running);
   running.isUp = false;
   await markUp($, false);
 }
