@@ -152,6 +152,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Make dev/pair/architecture.md say that the notice agent runs as a session of its own, which bell starts by claude --bg as sessions/role.py starts a role and gives each later notice as sessions/background.py says a word, and that the open point shows whole, its question, options, and recommendation, above the prompt and not as a row of the talk, as the user's two trials of 2026-12-18 in the steering's decisions show.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

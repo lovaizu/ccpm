@@ -58,8 +58,8 @@
   <text class="kind" x="132.0" y="178.0">and its mod]</text>
   <rect class="box" x="222" y="100" width="140" height="90" rx="6"/>
   <text class="name" x="292.0" y="124.0">notice agent</text>
-  <text class="kind" x="292.0" y="144.0">[background agent</text>
-  <text class="kind" x="292.0" y="160.0">of the conversation]</text>
+  <text class="kind" x="292.0" y="144.0">[background session</text>
+  <text class="kind" x="292.0" y="160.0">of Claude Code]</text>
   <rect class="box" x="372" y="100" width="176" height="90" rx="6"/>
   <text class="name" x="460.0" y="118.0">rn sessions,</text>
   <text class="name" x="460.0" y="136.0">evaluator, CI agent</text>

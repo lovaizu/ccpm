@@ -113,7 +113,7 @@ reason for each departure from the guide or from rn, and each strategy that depa
 - Point\
   A notice that needs the user's own decision, put in their terms with options and pair's
   recommendation, and holding all that its piece's session said in that turn. It waits on the user
-  from the moment it shows in their conversation, and stays open until their answer reaches its
+  from the moment it shows over their prompt, and stays open until their answer reaches its
   piece.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
@@ -166,18 +166,18 @@ Strategies:
   Is the user's one contact: it talks with them, takes in each point as the words it was given, and
   gives their answers to the pieces.
 - bell (mod)\
-  Stands between pair's own work and the user's conversation: it registers the notice agent, runs
-  the wait for notices and the CI watch, takes every notice and hands it to the notice agent, shows
-  only the points that the agent raises, one at a time, and gives each to the orchestrator as a
-  line the user doesn't see, ends the orchestrator's turn that needs no reply, and draws how each
-  piece goes beside the prompt.
+  Stands between pair's own work and the user's conversation: it starts the notice agent, runs
+  the wait for notices and the CI watch, takes every notice and gives it to the notice agent, shows
+  only the points that the agent raises, one at a time, whole over the prompt, and gives each to
+  the orchestrator as a line the user doesn't see, ends the orchestrator's turn that needs no
+  reply, and draws how each piece goes over the prompt.
 - notice agent (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
   purpose settles, and raising each other as a point in the user's terms, with its options. To
   settle one, it gives a piece the word, restarts a piece's session whose context runs large,
   starts the evaluator and the CI agent, and merges a mend that the evaluator passed. It runs as a
-  background agent of the user's conversation, which bell registers, keeps no state of notices
-  of its own, and shows nothing there.
+  session of its own, which bell starts, keeps no state of notices of its own, and shows nothing
+  in the user's conversation.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -210,9 +210,9 @@ Strategies:
 
 Facts below marked Read are in the mod API's files that Claude Code 2.1.352 ships with its
 plugin-authoring skill, cited as `reference.md:<line>` and `claude-code.d.ts:<line>`. Facts marked
-Seen are runs on 2026-12-18, the prototype pairbell's trial among them, as the steering's decision
-on that trial records it. That decision is in `.rn/20261218-pair-quiet-conversation/steering.json`
-and opens with the words A prototype mod, pairbell. A fact marked Not yet tried is neither.
+Seen are runs on 2026-12-18, the prototype pairbell's trial and the user's two trials of belltrial among
+them, as the steering's decisions on those trials record them. Those decisions are in `.rn/20261218-pair-quiet-conversation/steering.json`
+and open with the words A prototype mod, pairbell and The user's trial of belltrial. A fact marked Not yet tried is neither.
 
 - The main conversation is the orchestrator, the user's one partner for every piece. [P1.2]\
   Intent: the user talks with one partner about all their work.\
@@ -262,36 +262,32 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   instruction to the orchestrator to stay silent didn't hold.\
   Over: the orchestrator's own background wait for notices, as each end of it left a line in the
   conversation, during the user's exchange with pair too; a second conversation that the user
-  opens, as the user would have to start and watch it; a background session of Claude Code's as the
-  notice agent, which an earlier Round of this document chose, as the user chose the mod's agent
-  and the session needed its own start, watch, restart, and safety net.\
+  opens, as the user would have to start and watch it.\
   Read: a plugin's `hooks/hooks.json` names under `modules` a hooks module that exports `register`
   (`reference.md:11-13`).\
   Seen: in the prototype pairbell's trial, the mod held pair's notices and submitted them as a
   prompt, and they reached the conversation only so.
-- bell hands the notices to a background agent of pair, the notice agent: it starts one with
-  `$.agent.spawn`, the notices as its task, when none runs, and sends the notices that come while it
-  runs to it with `$.session.send`. bell registers the agent's definition with
-  `$.agent.register`, from `domain/notice-agent.md`. The definition withholds SendMessage, and its
-  permission mode asks the user nothing. [P1.1, P1.7]\
-  Intent: no notice waits for an agent that isn't there, and the agent settles at once whatever a
-  point holds open, as only points wait on the user.\
-  Over: a new agent for each notice, as two agents at once could answer one piece twice.\
-  Read: `$.agent.spawn` runs the agent in the background and resolves with `{ model, agentId }` once
-  it started (`claude-code.d.ts:573-577, 4531-4533`), so bell takes `agentId` from that answer
-  and learns of the agent's end from its report, below. `reference.md:474` says the answer is the
-  agent's `turn.complete`, and `claude-code.d.ts:4531-4533` puts both in one line; bell builds
-  on the types' statement that it resolves once the agent started, as `claude-code.d.ts:573-577`
-  says too, and the other reading is not tried here. A spawned agent's `name` makes it addressable by
-  SendMessage while it runs (`claude-code.d.ts:744, 25964`), and `$.session.send` takes
-  `{ agentId }` (`claude-code.d.ts:4107-4118`); `$.agent.register` takes an agent's `tools`,
-  `disallowedTools`, `model`, and `permissionMode` as an agent file does
-  (`claude-code.d.ts:818-865`, `reference.md:474`).\
-  Holds not: the files name an agent as addressable only while it runs, so bell never sends to
-  an agent that has ended and starts a new one. A `name` with no `cwd` may start a teammate, which
-  goes idle between turns and wakes on a message (`claude-code.d.ts:693, 757-759`): the software
-  design picks between an ordinary agent and a teammate. Not yet tried: whether the agent runs its
-  own commands with no dialog in the user's conversation.
+- The notice agent runs as a session of its own, which bell starts as a background session of
+  Claude Code's, as the sessions script starts a role. When none runs, bell starts one with the
+  notice as its task, and it gives each later notice once the session's turn has ended, as the
+  sessions script gives a background session a word. The agent's definition, from
+  `domain/notice-agent.md`, asks the user nothing, and the session withholds SendMessage as the
+  strategy on messaging says. [P1.1, P1.7]\
+  Intent: no notice waits for an agent that isn't there, the agent settles at once whatever a
+  point holds open, as only points wait on the user, and nothing of its work, nor any line that
+  waits for it, shows in the user's conversation.\
+  Over: a background agent of the user's conversation, started by `$.agent.spawn` and sent each
+  notice by `$.session.send`, as the user's first trial of belltrial on 2026-12-18 showed Claude
+  Code writing "Waiting for 1 background agent to finish" into the conversation after each turn
+  that ended while the agent ran; a new session for each notice, as two sessions at once could
+  answer one piece twice.\
+  Seen: in the user's second trial of belltrial, 2026-12-18, a session started by `claude --bg
+  --plugin-dir <plugin> --agent <plugin>:notice-agent --name "<name>" --permission-mode
+  bypassPermissions -- <notice line>`, each later notice given by `claude stop <id>` and `claude
+  --resume <sessionId> --bg -- <notice line>`, showed nothing in the conversation, neither its
+  name, its commands, its results, nor a waiting line, and all three notices were done.\
+  Holds not: a session that is in a turn is not stopped, as the stop would cut the turn short, so
+  a notice that comes meanwhile waits in bell's queue.
 - bell starts the wait for notices and the CI watch with `$.process.spawn` when pair's
   conversation starts, and starts each again at once when its process ends, so that no stretch of
   the conversation is left with no one waiting. A notice that comes while the process isn't there
@@ -307,32 +303,23 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Not yet tried: whether the process ends with the mod's reload or the conversation's close, which
   the files leave to `$.process.open` alone (`reference.md:333`); the sessions script's own checks
   make a second wait or CI watch on one computer end at once.
-- bell hands notices to the notice agent one hand-over at a time. A notice that it reads
-  while the agent is starting waits in bell's queue until the start answers with `agentId`, and
-  then goes with `$.session.send` to the agent, in order; a notice that it reads once the agent has
-  ended starts a new one. A notice lost from the queue, as with the mod's reload, stays open in the
-  sessions script and comes with the next wait. [P1.1, P4.2]\
-  Intent: one agent answers each piece, no notice is dropped or settled twice between the start and
-  the end of an agent, and what bell forgets the sessions script still holds.\
-  Over: starting an agent for each notice that comes during a start, as two agents could answer
+- bell gives notices to the notice agent one hand-over at a time. A notice that it reads while the
+  session is starting or in a turn waits in bell's queue until the turn has ended, and then goes
+  to the session, in order. A notice lost from the queue, as with the mod's reload, stays open in
+  the sessions script and comes with the next wait. [P1.1, P4.2]\
+  Intent: one session answers each piece, no notice is dropped or settled twice, and what bell
+  forgets the sessions script still holds.\
+  Over: starting a session for each notice that comes during a turn, as two sessions could answer
   one piece twice.\
-  Holds not: how long an agent takes to start isn't known from the files, so the queue has no limit
-  that the files give.
-- bell takes the notice agent's report, so that its end leaves no line and no wake, and at the
-  end hands each notice still open once to a new notice agent, and asks the sessions script to
-  raise as a point, as it came, each that's still open when that agent ends. Where an agent failed
-  or stopped, each notice still open becomes a point at once, with one more point that the
-  settling stopped. [P1.1, P1.7]\
-  Intent: no notice waits unseen on an agent that has ended, the agent's end is no notice to the
-  conversation, and no point that needs nothing of the user reaches them for want of a second
-  look.\
-  Read: an `agent.report` hook answering `{ consumed: reason }` takes the report, so that the
-  parent gets no notice and waits no longer, and the report says how the run ended: completed,
-  failed, or stopped (`claude-code.d.ts:454-520, 6149-6170`); the hook isn't raised for a teammate,
-  whose delivery `session.receive` takes alike (`claude-code.d.ts:6169-6170, 6792-6803`).\
-  Not yet tried: whether the agent's work shows anything in the user's conversation. The files say
-  only that an agent has a row in the tasks list, which a finished agent keeps, undrawn, until the
-  engine drops its task (`claude-code.d.ts:350-356`).
+  Holds not: how long a turn takes isn't known, so the queue has no limit.
+- bell hands each notice still open once the notice agent's turn has ended to the session once
+  more, and asks the sessions script to raise as a point, as it came, each that's still open
+  after that. Where the session failed or stopped, each notice still open becomes a point at once,
+  with one more point that the settling stopped. [P1.1, P1.7]\
+  Intent: no notice waits unseen on a session that has ended its turn, and no point that needs
+  nothing of the user reaches them for want of a second look.\
+  bell learns that the session's turn has ended as pair learns a role's: pair's Stop hook runs in
+  the session and keeps its end in the ledger (plugins/pair/domain/scripts/sessions/role.py:39).
 - The sessions script keeps a notice of a piece's session for the notice agent only where someone acts
   on it: a turn's end that waits, and a turn's start or end that carries what stopped the piece.
   While the session restarts, the script keeps each notice of it for the restart instead, and the
@@ -365,7 +352,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   notice that needs nothing waits behind it. A point still open when the user's conversation ends,
   by its close, `/pair:dn`, or a crash, stays open on the computer; at the next conversation's
   start the points script gives it again, as the one point, before any other, and bell shows it
-  and gives it to the orchestrator once, unless the conversation already holds its row, as after a
+  and gives it to the orchestrator once, unless the conversation already holds its line, as after a
   reload of the mod or a resume. The next point shows only once the turn has ended, and in an
   idle conversation by a timer, never by a poll while a turn runs. [P1.2, P1.7, P2.3]\
   Intent: whether a point waits on the user is known from the script's state, not from a call that
@@ -378,30 +365,29 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   delivery meets an exchange; a poll that runs inside a turn, as the point that the orchestrator's
   answer closes would be followed by the next one in that same turn, which the model reads before
   the user answers and may say again.
-- bell shows a point to the user as a system line of its own, named, with the point's options,
-  drawn by the mod's `ui.render`, and gives the same words to the orchestrator as a user line that
-  the user doesn't see. The line is shown by `$.session.append` when the points script gives it. The
-  orchestrator reads the point with the user's next send, as a user line waits for the next turn.
-  [P1.2, P1.3, P1.8]\
-  Intent: the point is one line of its own, whole with its options, and no prompt is submitted in
-  the user's name, so that nothing shows as the user's words and no empty turn's end makes Claude
-  Code ask for a visible reply.\
-  Over: a prompt that the mod submits, as the trial's prompt showed as the user's words three times,
-  twice for notices that needed nothing; a tool that the orchestrator calls after it puts the
-  point, as the trial showed the turn's end empty so that Claude Code asked for a visible reply and
-  the point was put twice, both times.\
-  Read: `$.session.append` takes a `system` row, a notice that the model never reads and the list
-  holds at once, or a `user` row, which the model reads and the person doesn't see as typed
-  (`reference.md:265`; `claude-code.d.ts:4122-4135, 16697-16730`); a `user` row waits for the next
-  request of its loop, on an idle main the next turn that calls the model (`reference.md:267`;
-  `claude-code.d.ts:16713-16716`); a row given a `name` of the plugin is drawn in the terminal by
-  the plugin's `ui.render` at `{ plugin, component }`, with `props` `{ text, data }`, and where no
-  hook answers it shows its first line, dim (`reference.md:269-271`; `claude-code.d.ts:16750-16765`).
-  A named `user` row is drawn too, so the user line carries no name.\
-  Not yet tried: whether a point shown as a system line stays in sight. The files say that outside
-  fullscreen a row whose first line has scrolled away keeps what it drew, and give no way to pin a
-  row (`reference.md:271`). Also not yet tried: whether the screen draws an unnamed user line at
-  all; the files say only that the person doesn't see it as typed.\
+- bell shows a point whole to the user over the prompt, its question, its options, and pair's
+  recommendation with its grounds, in the plugin's row of the band, and gives the same words to
+  the orchestrator as a user line that the user doesn't see. The line is shown by the `AbovePrompt` hook
+  from what the points script gives, and the user line by `$.session.append` once the points script
+  gives the point. The orchestrator reads the point with the user's next send, as a user line waits
+  for the next turn. [P1.2, P1.3, P1.8]\
+  Intent: the point stays in sight whole through every turn that follows while the user talks of
+  something else, and no prompt is submitted in the user's name, so that nothing shows as the
+  user's words and no empty turn's end makes Claude Code ask for a visible reply.\
+  Over: a point as a named system row of the talk, drawn by the mod's `ui.render`, as the user's
+  first trial of belltrial on 2026-12-18 showed it scrolled out of sight while the line over the
+  prompt stayed; a prompt that the mod submits, as the pairbell trial's prompt showed as the
+  user's words three times, twice for notices that needed nothing; a tool that the orchestrator
+  calls after it puts the point, as the trial showed the turn's end empty so that Claude Code asked
+  for a visible reply and the point was put twice, both times.\
+  Read: `$.session.append` takes a `user` row, which the model reads and the person doesn't see as
+  typed (`reference.md:265`; `claude-code.d.ts:4122-4135, 16697-16730`); a `user` row waits for the
+  next request of its loop, on an idle main the next turn that calls the model (`reference.md:267`;
+  `claude-code.d.ts:16713-16716`).\
+  Seen: in the user's two trials of belltrial, 2026-12-18, the unnamed user line reached the model
+  as a system-reminder and did not show on screen; in the second trial a point's four lines, its
+  question, two options, and its recommendation with its grounds, showed over the prompt and
+  stayed through every later turn.\
   Holds not: the line shows at once, while the user reads or writes too. The mod doesn't cut any
   reply of the model.
 - The orchestrator gives the user's answer to the piece by the sessions script's `session say`,
@@ -427,18 +413,17 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   no `isEnd`, left the turn's end empty, so Claude Code asked for a visible reply and the model put
   the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
 - bell draws how each piece goes as a line of its own, one for each piece, in its row of the band
-  over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row a line
-  of the point while one is open. [P1.9, P1.2]\
+  over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row
+  the open point's lines, as the strategy of showing a point says. [P1.9, P1.2]\
   Intent: the user sees where each piece stands at a glance with no line in the talk, and the open
-  point stays in sight while they talk of something else, as a row can't be pinned outside
-  fullscreen.\
+  point stays in sight, as a row of the talk can't be pinned outside fullscreen.\
   Over: the orchestrator printing where each piece stands, as each such line enters the talk and
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
   (`claude-code.d.ts:15886-15895`; `reference.md:211`).\
-  Seen: in the prototype's trial, a line showed over the prompt. Not yet tried: one line for each
-  piece in the plugin's row. The files give the band one row for each plugin (`reference.md:211`),
-  so one line for each piece rests on no run.\
+  Seen: in the prototype's trial, a line showed over the prompt; in the user's second trial of
+  belltrial, 2026-12-18, a point's four lines and two piece lines showed there, and stayed in sight
+  through every later turn.\
   Holds not: a row past the band's limits draws nothing, and the person may collapse the band
   (`claude-code.d.ts:15889-15898`), so the [software design](software-design.md) sets how many lines fit.
 - The sessions script alone gives a point the text of every reply that its session wrote in the
@@ -460,7 +445,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Over: the hook's last message alone, as a session that says its question in an earlier text and
   closes with a tool call would send only the close.
 - No piece's session can message the user's conversation: pair starts each session of a piece, of
-  the CI agent, and of the evaluator with `--settings` that denies `SendMessage` and
+  the CI agent, of the evaluator, and of the notice agent with `--settings` that denies `SendMessage` and
   `ListAgents`, in both ways that sessions run, with herdr and as a background session of Claude
   Code. [P1.8, P4.4]\
   Intent: the one way left for a piece's question to reach the user is a point, one at a time, by
@@ -495,8 +480,6 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   session that the user starts themselves, which pair doesn't hold; and a whole rn run under the
   deny. Denying `SendMessage` also removes messaging to subagents, and the files of rn 0.17.0 name
   no SendMessage (`grep -rn SendMessage` over them found nothing), so rn's own steps don't use it.\
-  The notice agent's definition withholds SendMessage by `disallowedTools`
-  (`claude-code.d.ts:818-865`).\
   Over: a PreToolUse hook that knows the sessions pair registered, as it needs a lookup of each
   call that can fail open, where a setting given at a session's start has none, and as the setting
   holds in both ways with one value; the user's own `crossSessionInbound` of `refuse`, as it's
@@ -589,16 +572,15 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
 - The CI agent and the evaluator each run as a background session of Claude Code's, started by the
   sessions script with the role's agent, and the end of the role's turn that has no work of its
-  own in flight reaches the notice agent as a notice. The restart of a piece's session runs
-  apart from the call that starts it, and what stops it comes as a notice. This departs from the
-  plugin guide's roles as subagents. [P1.7]\
+  own in flight reaches the notice agent as a notice. The notice agent runs so too, started by
+  bell. The restart of a piece's session runs apart from the call that starts it, and what stops
+  it comes as a notice. This departs from the plugin guide's roles as subagents. [P1.7]\
   Intent: no role's end, and none of its waits on its own work, comes between the user's exchanges
   with pair, as all that pair hears of its work comes to the notice agent.\
   Over: subagents of pair's conversation, as Claude Code wakes the conversation at the end of each
   background task, as issue #273's Situation says of the CI agent and the evaluator, each leaving
-  a line; a restart run in the background of the conversation, as its
-  end woke the conversation too. The notice agent is such a subagent, as the user chose; its
-  report is taken, as its strategy says, and whether its work shows anything is not yet tried.
+  a line, and as the user's first trial of belltrial showed of the notice agent; a restart run in
+  the background of the conversation, as its end woke the conversation too.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
   with the words that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
@@ -650,13 +632,12 @@ sequenceDiagram
   participant NA as notice agent
   participant PT as points script
   participant O as orchestrator
-  PB->>NA: at the conversation's start, registers its agent definition [P1.7]
   PB->>SS: starts the wait for notices and the CI watch, and again at each end of either (Notice) [P4.2, P6.1]
   PB->>PT: at the conversation's start, asks for the point left open (Point) [P1.2]
   PS->>N: ends a turn that waits (Notice) [P4.2]
   N->>SS: hands the end, with whether it waits, the context's use, and the turn's last text (Notice) [P4.2]
   SS->>PB: prints the notice kept, to bell's wait (Notice) [P1.7]
-  PB->>NA: starts it with the notice, or sends the notice to the one that runs, and holds one that comes while it starts (Notice) [P1.1, P1.7]
+  PB->>NA: starts its session with the notice, or gives the notice to the one that runs once its turn has ended, and holds one that comes meanwhile (Notice) [P1.1, P1.7]
   alt the piece's purpose and the user's values settle it
     NA->>SS: gives the piece the word, restarts it, or starts a role, and settles the notice with its reason (Notice) [P1.1]
     SS->>PS: the word as its user's own input [P5.1]
@@ -664,11 +645,11 @@ sequenceDiagram
     NA->>SS: raises it as a point in the user's terms, with its options (Notice) [P1.3]
     SS->>PT: hands the point on, with all the session said in the turn (Point) [P1.3, P1.8]
   end
-  PB->>NA: at the agent's end, hands each notice still open once to a new notice agent (Notice) [P1.1, P1.7]
-  PB->>SS: at that agent's end, raises each notice still open as a point as it came (Notice) [P1.1]
+  PB->>NA: at its turn's end, gives each notice still open once more (Notice) [P1.1, P1.7]
+  PB->>SS: at the next turn's end, raises each notice still open as a point as it came (Notice) [P1.1]
   PB->>PT: asks for the next point once the turn has ended, or on a timer while no turn runs (Point) [P1.2]
   PT-->>PB: the oldest point, when none is open (Point) [P1.2]
-  PB->>U: shows the point as a system line with its options (Point) [P1.2, P1.3]
+  PB->>U: shows the point whole over the prompt, its question, options, and recommendation (Point) [P1.2, P1.3]
   PB->>O: gives the same words as a user line the user doesn't see (Point) [P1.8]
   U->>O: sends the answer [P1.2]
   alt the send answers the point
@@ -691,7 +672,7 @@ sequenceDiagram
 
 Strategies:
 
-- `/pair:dn` stops each session by rn's own stop and removes its worktree, and stops the notice agent's work
+- `/pair:dn` stops each session by rn's own stop and removes its worktree, and stops the notice agent's session
   last, so that each notice that the stops make is taken. A conversation that ends
   without it leaves each session running, and keeps its notices, and the point that is open, for
   the next conversation. [S1,
@@ -763,13 +744,13 @@ Strategies:
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
   more without herdr.\
   Over: a session that runs only for pair, as the user couldn't look in on it.
-- bell and the notice agent run in the Claude Code of the user's conversation, the mod as the
-  plugin's hooks module and the agent as a background agent, on each computer where pair runs.
-  [P4.4, P1.7]\
+- bell runs in the Claude Code of the user's conversation, as the plugin's hooks module, and the
+  notice agent runs as a background session of Claude Code's that bell starts, on each computer
+  where pair runs. [P4.4, P1.7]\
   Intent: pair needs nothing beyond Claude Code for them, and they have no pane or worktree that
   the user would see among their own.\
-  Over: a background session of Claude Code's in the data folder, as the earlier Round chose, which
-  the sessions script had to start, watch, and restart.
+  Over: the notice agent as a background agent of the user's conversation, as the user's first
+  trial of belltrial showed a waiting line in the talk.
 
 ### Directory structure
 
@@ -777,10 +758,10 @@ Strategies:
 plugins/pair/                         what Claude Code installs for the user, with rn as its dependency
 ├── .claude-plugin/plugin.json
 ├── skills/
-├── agents/                           the evaluator's and the CI agent's agents
+├── agents/                           the agents of the evaluator, the CI agent, and the notice agent
 ├── hooks/
 │   ├── hooks.json                    the hooks and the hooks module that it names
-│   └── register.tsx                  bell, which registers the notice agent from domain/notice-agent.md
+│   └── register.tsx                  bell, the mod
 └── domain/
     ├── orchestrator.md
     ├── evaluator.md
@@ -812,7 +793,7 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that bell makes answers as the files' types say where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone as a line that stays in sight until they answer, and each piece's progress shown over the prompt, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone over the prompt, in sight until they answer, and each piece's progress shown there, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that bell makes. |
