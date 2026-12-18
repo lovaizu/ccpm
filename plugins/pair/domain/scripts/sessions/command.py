@@ -58,7 +58,8 @@ USAGE = (
     "       sessions notice raise-open <id>...\n"
     "       sessions notice trouble   (the text on stdin)\n"
     "       sessions notice settled [--since <epoch ns>]\n"
-    "       sessions notice-agent give <folder>   (the notices' lines on stdin, as the word)\n"
+    "       sessions notice-agent give <folder>   (the notices' lines on stdin, as the word with\n"
+    "         pair's folder and the data folder before them)\n"
     "       sessions notice-agent turn\n"
     "       sessions notice-agent stop\n"
     "       sessions notice keep   (Claude Code's input of UserPromptSubmit, Stop, or SessionStart"
@@ -220,7 +221,9 @@ def _role_stop(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> A
 
 def _agent_give(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
-    word = _word(given)
+    # The notice agent's Bash holds no CLAUDE_PLUGIN_DATA, which Claude Code gives to hooks alone,
+    # so each word names the two folders its scripts need.
+    word = f"pair's folder: {_PLUGIN}\ndata folder: {data}\n{_word(given)}"
     way = notice_agent.give(data, os.path.abspath(args[0]), word, _claude(data))
     return 0, f"{way}\n", ""
 

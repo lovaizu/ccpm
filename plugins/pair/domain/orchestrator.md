@@ -70,7 +70,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     points it answers, so that rn hears what the user meant and the point closes. Some words rn
     takes from its user alone, such as its commands that an AI can't call, `/rn:ty` and `/rn:gm`,
     and a cancel; give one only once the user has said it for that piece. A point of `Piece:` none
-    holds no piece: once the user has acknowledged it, `points close <id>` closes it.
+    holds no piece, so no session carries out the option that the user chose: do what the option
+    leads to, in this conversation where it's yours to do, or give it to whoever does it, such as
+    the user where it's theirs, and say so in a line. Then `points close <id>` closes it, so that
+    no chosen option stays undone.
   - It isn't the answer, such as a question or a word for another piece: call
     `mcp__pair__not_answer`, then do what the send asks. The point stays open, and no turn ends
     while it is open until you've done one or the other, as bell holds it.

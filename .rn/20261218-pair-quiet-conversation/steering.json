@@ -38,15 +38,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "015",
       "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
       "kind": "readme",

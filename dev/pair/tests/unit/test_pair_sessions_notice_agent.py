@@ -8,12 +8,18 @@ import os
 from typing import Any
 
 import pytest
+import sessions as sessions_package
 from outside_double import SESSION_ID, SHORT_ID
 from sessions.isolation import flags
 from sessions_bench import SUBAGENT_RUNNING, Bench, bench, calls, environ, keep, sessions
 
 NOTICES = '{"id":"1"}\n{"id":"2"}'
 LATER = '{"id":"3"}'
+PAIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(sessions_package.__file__))))
+
+
+def _word_of(shop: Bench, notices: str) -> str:
+    return f"pair's folder: {PAIR}\ndata folder: {shop.data}\n{notices}"
 
 
 @pytest.fixture
@@ -46,13 +52,20 @@ def test_the_first_give_starts_the_notice_agent_as_a_background_session(shop: Be
     """Given no session of the notice agent
     When sessions runs `notice-agent give` with two notices
     Then it exits 0 printing started, having started claude in the folder as pair's notice agent
-    in the background, that asks nothing and cannot message the conversation, with the notices as
-    the word after --, and has recorded the session as running"""
+    in the background, that asks nothing and cannot message the conversation, with the word after
+    -- naming pair's folder and the data folder, then the notices, and has recorded the session as
+    running"""
     assert _give(shop) == (0, "started\n", "")
     started = shop.double.calls()[0]
     args = started["args"]
     assert args[:5] == ["--bg", "--agent", "pair:notice-agent", "--name", "pair notice-agent"]
-    assert args[5:] == ["--permission-mode", "bypassPermissions", *flags(), "--", NOTICES]
+    assert args[5:] == [
+        "--permission-mode",
+        "bypassPermissions",
+        *flags(),
+        "--",
+        _word_of(shop, NOTICES),
+    ]
     assert started["cwd"] == os.path.realpath(shop.checkout)
     assert _record(shop) == {
         "id": SHORT_ID,
@@ -69,13 +82,13 @@ def test_a_give_once_the_turn_ended_stops_the_session_and_resumes_it_with_the_wo
     """Given a notice agent whose turn ended
     When sessions runs `notice-agent give` with a notice
     Then it exits 0 printing woken, having stopped the session and resumed it in the background
-    with the notice, and has recorded the session as running"""
+    with the same two folders and the notice, and has recorded the session as running"""
     _give(shop)
     _ended(shop, github)
     assert _give(shop, LATER) == (0, "woken\n", "")
     assert calls(shop)[-2:] == [
         ("claude", ["stop", SHORT_ID]),
-        ("claude", ["--resume", SESSION_ID, "--bg", "--", LATER]),
+        ("claude", ["--resume", SESSION_ID, "--bg", "--", _word_of(shop, LATER)]),
     ]
     assert _record(shop)["isRunning"] is True
 
@@ -111,7 +124,7 @@ def test_a_give_that_finds_the_session_gone_starts_a_new_one_and_goes_on_countin
     with open(os.path.join(shop.data, "notice-agent.json"), "w", encoding="utf-8") as f:
         json.dump(gone, f)
     assert _give(shop, LATER) == (0, "started\n", "")
-    assert [call for call in calls(shop) if "--bg" in call[1]][-1][1][-1] == LATER
+    assert [call for call in calls(shop) if "--bg" in call[1]][-1][1][-1] == _word_of(shop, LATER)
     assert (_record(shop)["id"], _record(shop)["ends"]) == (SHORT_ID, 1)
 
 

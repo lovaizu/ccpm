@@ -30,10 +30,11 @@ Each was left open by the architecture or the mod API.
   watch each refuse to run beside a live one on the computer (`single.py`), and a hook on `tool.call`
   denies the model running either, or the notice agent's commands (`reserved.ts`).
 - **The notice agent is a session of its own.** The sessions script starts it as `claude --bg --agent
-  pair:notice-agent --name "pair notice-agent" --permission-mode bypassPermissions -- <notices>`, as
-  `role.py` starts a role, and the mod asks the script (`sessions notice-agent give`) instead of
+  pair:notice-agent --name "pair notice-agent" --permission-mode bypassPermissions -- <word>`, as
+  `role.py` starts a role, the word being pair's folder and the data folder on two lines, then the
+  notices, as the session's Bash holds no `CLAUDE_PLUGIN_DATA` (Claude Code gives it to hooks), and the mod asks the script (`sessions notice-agent give`) instead of
   starting anything itself. Where the session's turn has ended, the script stops it, and resumes it with
-  the notices (`claude stop <id>`, `claude --resume <session> --bg -- <notices>`), as `background.say`
+  the notices (`claude stop <id>`, `claude --resume <session> --bg -- <word>`), as `background.say`
   gives a piece a word; a session that is in a turn is not stopped, so the script refuses and bell
   holds the notices until the turn has ended. The user's second trial saw this way show nothing in
   the conversation, and `$.agent.spawn` showed "Waiting for 1 background agent to finish" there in
@@ -1140,7 +1141,7 @@ Exit 0 did it, 1 refused with what to mend, 2 a rerun does no more.
 | `sessions session say <repository> <branch> [--answers <point id>]` (changed) | the word on stdin | | the point isn't open, or isn't this piece's: the word is not delivered |
 | `sessions session glance` | | `PieceLine` JSON lines | |
 | `sessions session start`, `sessions role start` (changed) | | | none new; each starts its session with `isolation.flags()`, through `background.begin` where it runs as a background session |
-| `sessions notice-agent give <folder>` (`<folder>`: the conversation's working folder, from `$.session.cwd()`) | the notices' JSON lines on stdin, as the word | `started` or `woken` | the word is empty; the session's turn runs: give again once `notice-agent turn` says `ended` (exit 1); Claude Code didn't start or resume it (exit 2) |
+| `sessions notice-agent give <folder>` (`<folder>`: the conversation's working folder, from `$.session.cwd()`) | the notices' JSON lines on stdin, which `_agent_give` gives after the lines `pair's folder: <path>` and `data folder: <path>` as the word | `started` or `woken` | the word is empty; the session's turn runs: give again once `notice-agent turn` says `ended` (exit 1); Claude Code didn't start or resume it (exit 2) |
 | `sessions notice-agent turn` | | one JSON line, `agent-turn.schema.json` | |
 | `sessions notice-agent stop` | | | |
 | `points next [--again]` | | the oldest waiting point as one JSON line, or nothing | |

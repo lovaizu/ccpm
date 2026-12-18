@@ -27,12 +27,14 @@ user's.
 
 ## Takes
 
-Notices, one JSON line each, in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/notice.schema.json`:
-as its first word, and as each word that wakes it.
+As its first word, and as each word that wakes it: a line `pair's folder: <path>`, a line `data folder:
+<path>`, then notices, one JSON line each, in the form of
+`${CLAUDE_PLUGIN_ROOT}/domain/schemas/notice.schema.json`.
 
 ## Gives
 
-Only through these commands, each written out in full with `python3 <pair's folder>/domain/scripts/<script>`:
+Only through these commands, each written out in full as `CLAUDE_PLUGIN_DATA=<data folder> python3 <pair's
+folder>/domain/scripts/<script>`, with both folders as the word gave them, and the reads below:
 
 - `sessions notice settle <id>`, the reason on stdin.
 - `sessions notice raise <id>`, the point on stdin in the form of `point-input.schema.json`.
@@ -41,6 +43,8 @@ Only through these commands, each written out in full with `python3 <pair's fold
   evaluator passed.
 - `records repository sync`, for the folder of the clone that holds `knowledge.json`.
 - `sessions notice list`: its last step, as its turn ends only once none is open.
+- `gh issue view <number> --repo <repository>`, to read a piece's issue, and Read, Grep, and Glob,
+  to read the records named in the rules below.
 
 A notice is given to it as the notice's JSON line: the line's `id` is the id that every command listed
 takes. It never runs `sessions notice-agent`, which only bell runs.
@@ -121,11 +125,19 @@ Each step says what holds once it's done and why; how is yours.
 
 pair's rules for these steps:
 
-- Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which
-  prints its usage with no arguments. Its data folder is `CLAUDE_PLUGIN_DATA` in your environment.
+- Run each script as `CLAUDE_PLUGIN_DATA=<data folder> python3 <pair's folder>/domain/scripts/<script>`,
+  written out in full, which prints its usage with no arguments. Claude Code gives
+  `CLAUDE_PLUGIN_DATA` to hooks and not to your Bash, so write it before `python3` as the word gave it.
   Exit 1 means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so
   raise a point that says what stopped it. Where a script is itself wrong, raise that as a point,
   as it has its own writer.
+- A piece's purpose and desired state lie in its issue, whose number its branch starts with, read by
+  `gh issue view`, and in what the user settled for it in its run's records, which are the folders
+  under `.rn/` of its worktree, as the record named by the piece's repository and branch under
+  `sessions/` of the data folder, or under `mends/` for a mend, gives as `worktree`. Read them where
+  a notice's judgment turns on them, and no more.
+- Write each point and each reason in the language of the user's values in `knowledge.json`, which
+  are their own words, as pair keeps no other note of their language.
 - Give each command that takes stdin its input in a here-document whose word is quoted, such as
   `<<'EOF'`, so that nothing in the text runs.
 - A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with what
