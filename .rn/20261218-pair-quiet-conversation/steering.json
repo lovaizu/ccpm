@@ -5,7 +5,13 @@
     "Each role (generator, evaluator, fixer, refactorer, inspector) starts with the Agent tool's model set to sonnet; the orchestrator stays on Opus.",
     "Questions to the user go in the last words of the orchestrator's turn, never by a message between sessions.",
     "The work is handed over only once the purpose of #279 is seen to hold in a real conversation of pair: the user tries it on this computer, in Claude Code with the pair under work loaded by --plugin-dir, as #275 was handed over unchecked and missed it.",
-    "A question that reached the user's conversation without its options, as the relay of this work's own first question did, is a case of #279's fifth trouble."
+    "A question that reached the user's conversation without its options, as the relay of this work's own first question did, is a case of #279's fifth trouble.",
+    "Each trouble of #279 is stopped by a mechanism, such as a script, a hook, or a setting, as far as one can, never by the orchestrator's care alone, as #275's instructions weren't kept: the user's words 「できるだけ全部仕組みで実現して欲しい」.",
+    "A line of pair's own work troubles the user only during their exchange with pair and while a point waits on their answer; then nothing wakes the conversation and the notices wait. With no exchange and no point waiting, a wake and its line are fine, as nothing scrolls away: 「何も会話してない時にあなたがプルしてイベントが出てもそれは流れるものがないよね？」.",
+    "The user never kicks pair, so pair can't wait for the user's next words to pass on what waits: 「私はキックしないよ」. Neither the UserPromptSubmit additionalContext way nor an asyncRewake trial is taken.",
+    "A piece's session can't message the user's conversation: its SendMessage is refused by a setting or a hook, or the conversation drops what it gets.",
+    "One point at a time reaches the user, and the next only once they answer it, held by a script.",
+    "A point reaches the orchestrator with all its session said in that turn, not only the turn's last message."
   ],
   "flow": {
     "stages": [
