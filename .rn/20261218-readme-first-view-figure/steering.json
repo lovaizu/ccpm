@@ -20,15 +20,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Make pair's first-view figure, plugins/pair/images/, setting what the reader does beside what pair does, styled by dev/images/figures.css, with its alt text in pair's README.",
-      "kind": "general",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "004",
       "task": "Make overnight's first-view figure, plugins/overnight/images/, setting what the reader does beside what overnight does, styled by dev/images/figures.css, with its alt text in overnight's README.",
       "kind": "general",

@@ -19,6 +19,16 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make pair's first-view figure, plugins/pair/images/, setting what the reader does beside what pair does, styled by dev/images/figures.css, with its alt text in pair's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
