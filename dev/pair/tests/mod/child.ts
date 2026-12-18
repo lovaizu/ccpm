@@ -1,8 +1,8 @@
-// One child that pairbell spawns, as a case drives it: it prints to the child's output, ends it, and
-// asks whether pairbell ended it before it ended itself.
+// One child that bell spawns, as a case drives it: it prints to the child's output, ends it, and
+// asks whether bell ended it before it ended itself.
 import type { ProcessSpawnChunk, ProcessSpawnResult } from "claude-code";
 
-/** One child that pairbell spawned, which the case prints to and ends, and asks whether pairbell ended. */
+/** One child that bell spawned, which the case prints to and ends, and asks whether bell ended. */
 export type Child = {
   argv: readonly string[];
   env: Record<string, string> | undefined;

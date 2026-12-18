@@ -1,5 +1,5 @@
-// What every case of pairbell shares: the engine beneath the mod as one conversation sees it. Each
-// script that pairbell runs prints what the case gave it, each child that pairbell spawns is
+// What every case of bell shares: the engine beneath the mod as one conversation sees it. Each
+// script that bell runs prints what the case gave it, each child that bell spawns is
 // driven by the case, and each call of the mod on the engine is kept for the case to read. Nothing
 // here waits in real time: the kit's clock moves only as a case moves it.
 import { mock } from "claude-code/testing";

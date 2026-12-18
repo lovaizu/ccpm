@@ -1,4 +1,4 @@
-// The engine as pairbell's modules meet it in a case that needs what Claude Code's test kit can't
+// The engine as bell's modules meet it in a case that needs what Claude Code's test kit can't
 // give, an agent's id: each call is kept for the case to read and answers what the case set, and
 // the clock moves only as the case moves it. Each member is what the modules call, no more.
 import { childOf, printing, type Child } from "../mod/child";

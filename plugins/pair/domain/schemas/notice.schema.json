@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a notice",
-  "description": "What the sessions script prints, one JSON line each, for each event of a piece, of the CI watch, or of a role that pair's conversation may have to act on, and what the notice agent reads. pairbell reads its id alone and hands the line on whole, so that a field added here changes the ledger and this schema, not the mod. A notice is kept, handed to pairbell, settled with a reason, or raised as a point, which the folder of the ledger it lies in says, and which the fields reason, settledAt, and point show once it leaves the first two.",
+  "description": "What the sessions script prints, one JSON line each, for each event of a piece, of the CI watch, or of a role that pair's conversation may have to act on, and what the notice agent reads. bell reads its id alone and hands the line on whole, so that a field added here changes the ledger and this schema, not the mod. A notice is kept, handed to bell, settled with a reason, or raised as a point, which the folder of the ledger it lies in says, and which the fields reason, settledAt, and point show once it leaves the first two.",
   "oneOf": [
     {
       "description": "A turn of a piece's session, as the notice hook tells it.",

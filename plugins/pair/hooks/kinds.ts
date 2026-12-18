@@ -1,4 +1,4 @@
-// The form of what pair's scripts print and pairbell reads, so that no other module reads a line.
+// The form of what pair's scripts print and bell reads, so that no other module reads a line.
 import type { EngineInterface } from "claude-code";
 import * as v from "../packages/valibot.js";
 
@@ -24,7 +24,7 @@ const PieceLineShape = v.object({
 });
 const PieceShape = v.object({ repository: v.pipe(v.string(), v.nonEmpty()) });
 
-/** A notice as the sessions script printed it: pairbell reads its `id` and hands the line on whole. */
+/** A notice as the sessions script printed it: bell reads its `id` and hands the line on whole. */
 export type Notice = { id: string; line: string };
 
 export type Point = v.InferOutput<typeof PointShape>;

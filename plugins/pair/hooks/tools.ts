@@ -1,4 +1,4 @@
-// The tools of pairbell that the orchestrator calls, and what each call does.
+// The tools of bell that the orchestrator calls, and what each call does.
 import type { ToolCallInput, ToolCallResult } from "claude-code";
 import type { Handover } from "./handover";
 import type { Hold } from "./hold";
@@ -69,7 +69,7 @@ export async function stop(
   return {
     result:
       open.length === 0
-        ? "pairbell stopped. No notice was left open."
-        : `pairbell stopped. ${open.length} notice(s) were left open for the next conversation.`,
+        ? "bell stopped. No notice was left open."
+        : `bell stopped. ${open.length} notice(s) were left open for the next conversation.`,
   };
 }

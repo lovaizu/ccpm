@@ -1,4 +1,4 @@
-# Software design: pairbell, the notice agent, and the scripts and records they change (#279)
+# Software design: bell, the notice agent, and the scripts and records they change (#279)
 
 This design rests on [dev/pair/architecture.md](architecture.md) as it stands on this
 branch and on the steering's decisions. It holds the skeleton, then the test cases, which lie as test
@@ -19,7 +19,7 @@ writes each skeleton file where its heading says, under `plugins/pair/`, and fil
 
 Each was left open by the architecture or the mod API.
 
-- **When pairbell's wait and CI watch start.** On `/pair:up`, not at `session.start`. A `skill.prompt`
+- **When bell's wait and CI watch start.** On `/pair:up`, not at `session.start`. A `skill.prompt`
   hook on pair's own `up` marks the conversation as pair's, with `$.state.set(..., { lasts:
   "transcript" })`, so that a resume or a reload of the mod, whose `session.start` then finds the
   mark, starts them again. A session that never saw `/pair:up` (a piece's session, the evaluator, the
@@ -32,9 +32,9 @@ Each was left open by the architecture or the mod API.
 - **An ordinary agent for the notice agent.** Started by `$.agent.spawn` with no `name`, so that it is
   no teammate, and addressed by the `agentId` that the spawn answers. Its report is taken by an
   `agent.report` hook answering `{ consumed }`. A teammate would go idle between turns and never end,
-  and its report isn't raised to `agent.report` (`claude-code.d.ts:6169-6170`), so pairbell would have
+  and its report isn't raised to `agent.report` (`claude-code.d.ts:6169-6170`), so bell would have
   no moment at which to raise what the agent left open.
-- **The notice agent's end.** The steering decides it: a notice that pairbell sent as the agent ended
+- **The notice agent's end.** The steering decides it: a notice that bell sent as the agent ended
   and that stays open goes once to a new notice agent (`handover.retry`), and becomes a point only if
   it is still open when that agent's report comes. So `report.takeReport` retries each sent notice
   that is open and was never retried, and raises as a point each sent notice that is open and was
@@ -78,12 +78,12 @@ Each was left open by the architecture or the mod API.
   watch repositories looked at again 60 s (`running.ts`, the one module that decides when things
   run), the feed's pause after an end that brought nothing 2 s (`feed.ts`), and the stop's wait for open
   notices 60 s (`tools.ts`).
-- **The kinds of data.** pairbell reads three kinds, each in `kinds.ts` by a valibot schema that the
+- **The kinds of data.** bell reads three kinds, each in `kinds.ts` by a valibot schema that the
   build bundles into `plugins/pair/packages/` as spot's build does, and each stated for the scripts in
   `plugins/pair/domain/schemas/`, shown in full under The schemas: `notice.schema.json`,
   `point.schema.json`, `glance.schema.json`, and the notice agent's `point-input.schema.json`. The
   scripts' Python types mirror them (`TypedDict`, as JSON is what crosses). A contract case checks
-  that one sample of each, as the script prints it, passes both. pairbell reads a
+  that one sample of each, as the script prints it, passes both. bell reads a
   notice's `id` alone and hands the line on whole, so that a new field of a notice changes the
   ledger and the schema, not the mod.
 - **How a point is made whole by a mechanism.** The notice agent gives `notice raise` a JSON of
@@ -112,8 +112,8 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 
 | Module | Decision it alone hides |
 | --- | --- |
-| `hooks/kinds.ts` | The form of what pair's scripts print and pairbell reads. |
-| `hooks/scripts.ts` | The command line of each of pair's scripts that pairbell runs, and what its output means. |
+| `hooks/kinds.ts` | The form of what pair's scripts print and bell reads. |
+| `hooks/scripts.ts` | The command line of each of pair's scripts that bell runs, and what its output means. |
 | `hooks/conversation.ts` | What makes a session pair's conversation, and that it stays one across a reload and a resume. |
 | `hooks/feed.ts` | How a script that runs as long as the conversation is kept running, and what its lines and its ends become. |
 | `hooks/handover.ts` | Which notices reach the notice agent how: one agent at a time, in the order they came. |
@@ -121,10 +121,10 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/report.ts` | What the end of the notice agent means for the notices that it left open. |
 | `hooks/point.ts` | When the next point shows to the user, and as which rows. |
 | `hooks/hold.ts` | Which turn may not end while a point is open, and what lets it end. |
-| `hooks/tools.ts` | The tools of pairbell that the orchestrator calls, and what each call does. |
-| `hooks/reserved.ts` | Which commands of pair's scripts only pairbell runs. |
+| `hooks/tools.ts` | The tools of bell that the orchestrator calls, and what each call does. |
+| `hooks/reserved.ts` | Which commands of pair's scripts only bell runs. |
 | `hooks/band.ts` | How many lines of the band show, the open point's and the pieces', and what each says. |
-| `hooks/look.tsx` | How pairbell's rows look. |
+| `hooks/look.tsx` | How bell's rows look. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
 | `hooks/register.ts` | Which event of Claude Code goes to which module. |
 | `sessions/ledger.py` | The state of each notice on this computer, and who may change it. |
@@ -160,7 +160,7 @@ Check by a change that users might ask for, reading only the first sentences:
 
 ### Interface
 
-Each handoff that reaches a part, by use. `plugins/pair/hooks/hooks.json` gains `"modules": ["./register.ts"]` beside its command hooks, which stay as they are. pairbell's modules are TypeScript, type-checked as the first part says, and every body returns, marked `TODO(rn@ccpm):` with its name. The comments that remain say a reason or a unit.
+Each handoff that reaches a part, by use. `plugins/pair/hooks/hooks.json` gains `"modules": ["./register.ts"]` beside its command hooks, which stay as they are. bell's modules are TypeScript, type-checked as the first part says, and every body returns, marked `TODO(rn@ccpm):` with its name. The comments that remain say a reason or a unit.
 
 Handoffs of S2's sequence, with the module that answers each:
 
@@ -168,7 +168,7 @@ Handoffs of S2's sequence, with the module that answers each:
 | --- | --- |
 | `/pair:up` typed (`skill.prompt`) | `conversation.calledOf`, `markUp`, then `running.start` |
 | conversation's start or resume (`session.start`) | `conversation.isUp`, then `running.start` |
-| pairbell starts the wait and the CI watch (`process.spawn`) | `feed.feeding` with `scripts.wait` and `scripts.watch` |
+| bell starts the wait and the CI watch (`process.spawn`) | `feed.feeding` with `scripts.wait` and `scripts.watch` |
 | a notice printed by the wait | `kinds.noticeOf`, then `handover.give` |
 | notice to the notice agent (`agent.spawn`, `session.send`) | `handover.give`, `notice-agent.taskOf` |
 | the agent's report (`agent.report`) | `report.takeReport` |
@@ -181,17 +181,17 @@ Handoffs of S2's sequence, with the module that answers each:
 | `/pair:dn`'s last step | `tools.stop`, `running.stopRunning` |
 | the model runs the wait itself (`tool.call`) | `reserved.deniedWhy` |
 
-#### pairbell (TypeScript)
+#### The modules of bell, in TypeScript
 
 `plugins/pair/hooks/kinds.ts`
 
 ```ts
-// The form of what pair's scripts print and pairbell reads, so that no other module reads a line.
+// The form of what pair's scripts print and bell reads, so that no other module reads a line.
 import type { EngineInterface } from "claude-code";
 
 export type Engine = EngineInterface;
 
-/** A notice as the sessions script printed it: pairbell reads its `id` and hands the line on whole. */
+/** A notice as the sessions script printed it: bell reads its `id` and hands the line on whole. */
 export type Notice = { id: string; line: string };
 
 export type Point = {
@@ -226,7 +226,7 @@ export function pieceLinesOf(_text: string): Read<PieceLine[]> {
 `plugins/pair/hooks/scripts.ts`
 
 ```ts
-// How pairbell asks pair's scripts: each command line and what its output means.
+// How bell asks pair's scripts: each command line and what its output means.
 import type { Engine, Notice, Point, PieceLine } from "./kinds";
 
 export type Command = { argv: string[]; env: Record<string, string> };
@@ -396,7 +396,7 @@ export function orchestratorLineOf(_point: Point): string {
 `plugins/pair/hooks/tools.ts`
 
 ```ts
-// The tools of pairbell that the orchestrator calls, and what each call does.
+// The tools of bell that the orchestrator calls, and what each call does.
 import type { ToolCallInput, ToolCallResult } from "claude-code";
 import type { Engine } from "./kinds";
 
@@ -456,7 +456,7 @@ export function holdOf(_$: Engine, _scripts: Scripts): Hold {
 `plugins/pair/hooks/reserved.ts`
 
 ```ts
-// Which commands of pair's scripts only pairbell runs.
+// Which commands of pair's scripts only bell runs.
 import type { ToolCallInput } from "claude-code";
 
 export function deniedWhy(_call: ToolCallInput): string | undefined {
@@ -483,7 +483,7 @@ export function linesOf(_pieces: PieceLine[], _open: Point | undefined): string[
 `plugins/pair/hooks/look.tsx`
 
 ```ts
-// How pairbell's rows look: the band's lines and the point's row.
+// How bell's rows look: the band's lines and the point's row.
 import type { RenderElement } from "claude-code";
 import type { Engine, Point } from "./kinds";
 
@@ -523,7 +523,7 @@ export async function stopRunning(_$: Engine): Promise<void> {
 `plugins/pair/hooks/register.ts`
 
 ```ts
-// Which event of Claude Code goes to which module of pairbell.
+// Which event of Claude Code goes to which module of bell.
 import type { Register } from "claude-code";
 
 export const register: Register = (_on) => {
@@ -540,7 +540,7 @@ and `stop` over `ToolCallInput` and `ToolCallResult`.
 
 #### The scripts of `domain/scripts`
 
-Every handoff of the scripts is typed, as JSON is what crosses between them and pairbell: a
+Every handoff of the scripts is typed, as JSON is what crosses between them and bell: a
 `TypedDict` for each kind of JSON that a script prints or reads, named for its schema (see The
 schemas), a `NamedTuple` for each value that only Python reads (`Clock`), and `Answer` for what each script's
 `main` gives. The records script already defines `Answer` and `Outside`; the shared types change
@@ -571,7 +571,7 @@ New modules, each body marked `TODO(rn@ccpm):` with its name:
 `plugins/pair/domain/scripts/sessions/ledger.py`
 
 ```python
-"""The state of each notice on this computer: kept, handed to pairbell, settled with a reason, or
+"""The state of each notice on this computer: kept, handed to bell, settled with a reason, or
 raised as a point, each state a folder, so that no two writers clash and a notice is never lost
 between them."""
 
@@ -894,7 +894,7 @@ def main(argv: Sequence[str], given: TextIO, outside: Outside, clock: Clock = SY
 `plugins/pair/domain/scripts/points/__main__.py`
 
 ```python
-"""points, as pairbell runs it to take the next point for the user:
+"""points, as bell runs it to take the next point for the user:
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/points next`. It runs the code of this folder, whose
 `command` module says what it takes and gives."""
 
@@ -1023,8 +1023,8 @@ Records that change, all in pair's data folder, on this computer alone:
 
 The orchestrator's steps that change (`domain/orchestrator.md`, written by task 014):
 
-- `/pair:up`: steps 4 and 5 (the wait and the CI watch) go, as pairbell runs them. A step says that
-  pairbell starts with `/pair:up` and that the model never runs either.
+- `/pair:up`: steps 4 and 5 (the wait and the CI watch) go, as bell runs them. A step says that
+  bell starts with `/pair:up` and that the model never runs either.
 - The notice steps (a session's notice, the CI watch's, a role's, the CI agent's result, what a piece
   hands over) move to the notice agent's part, as the agent now settles them. The orchestrator keeps
   the user's words, a piece's start, and the end of a piece.
@@ -1032,7 +1032,7 @@ The orchestrator's steps that change (`domain/orchestrator.md`, written by task 
   user's send answers it, it gives the answer word for word by `session say ... --answers <id>`, then
   ends the turn by `mcp__pair__end_turn` if nothing is left to tell. Where the send is something
   else, it calls `mcp__pair__not_answer` first, then answers that, and the point stays open. A turn
-  that has neither is sent back by pairbell with that reason (see A point never stays open by the
+  that has neither is sent back by bell with that reason (see A point never stays open by the
   model's silence).
 - A new step on what was settled: on the user's asking, `sessions notice settled`.
 - `/pair:dn`: after the sessions stop, the last step is `mcp__pair__stop`.
@@ -1049,7 +1049,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a notice",
-  "description": "What the sessions script prints, one JSON line each, for each event of a piece, of the CI watch, or of a role that pair's conversation may have to act on, and what the notice agent reads. pairbell reads its id alone and hands the line on whole, so that a field added here changes the ledger and this schema, not the mod. A notice is kept, handed to pairbell, settled with a reason, or raised as a point, which the folder of the ledger it lies in says, and which the fields reason, settledAt, and point show once it leaves the first two.",
+  "description": "What the sessions script prints, one JSON line each, for each event of a piece, of the CI watch, or of a role that pair's conversation may have to act on, and what the notice agent reads. bell reads its id alone and hands the line on whole, so that a field added here changes the ledger and this schema, not the mod. A notice is kept, handed to bell, settled with a reason, or raised as a point, which the folder of the ledger it lies in says, and which the fields reason, settledAt, and point show once it leaves the first two.",
   "oneOf": [
     {
       "description": "A turn of a piece's session, as the notice hook tells it.",
@@ -1196,7 +1196,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a point",
-  "description": "What the points script prints, one JSON line each, for a question that needs the user, and what pairbell shows them: at most one point is open on a computer, and the next waits until the user's answer reaches its piece. It holds what the user reads whole, so that no part of it is cut short on its way.",
+  "description": "What the points script prints, one JSON line each, for a question that needs the user, and what bell shows them: at most one point is open on a computer, and the next waits until the user's answer reaches its piece. It holds what the user reads whole, so that no part of it is cut short on its way.",
   "type": "object",
   "required": ["id", "piece", "text", "said"],
   "additionalProperties": false,
@@ -1246,7 +1246,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's line of the glance",
-  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer, which pairbell shows as a progress line above the prompt.",
+  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer, which bell shows as a progress line above the prompt.",
   "type": "object",
   "required": ["name", "stage", "minutesInStage"],
   "additionalProperties": false,
@@ -1290,7 +1290,7 @@ its steps left empty:
 ## Role
 
 <!-- TODO(rn@ccpm): written by task 014. -->
-Used when pairbell starts it with notices, or sends it more while it runs; never by the orchestrator.
+Used when bell starts it with notices, or sends it more while it runs; never by the orchestrator.
 It settles each notice by the user's values or raises it as a point, and ends once no notice is left
 open. Its final text is not read.
 
@@ -1317,7 +1317,7 @@ every command above takes.
 <!-- TODO(rn@ccpm): the steps, task 014. -->
 ```
 
-`description` of the definition: "pair's own, started by pairbell alone with notices: settles each by
+`description` of the definition: "pair's own, started by bell alone with notices: settles each by
 the user's values or raises it as a point in their terms, and ends once none is open."
 
 ### Gaps
@@ -1327,7 +1327,7 @@ the user's values or raises it as a point in their terms, and ends once none is 
   carries. The architecture's Notice and Point concepts have none. The design recommends adding it to
   the Point concept, as it raises it through `notice trouble`.
 - P6.1, the CI watch's repositories: the architecture says the watch takes the open pull requests of
-  the pieces' repositories but not who tells it which. The design has pairbell ask `records piece list`
+  the pieces' repositories but not who tells it which. The design has bell ask `records piece list`
   each 60 s and start the watch again where the set changed; a repository whose piece ended is dropped.
 - P4.2, `/pair:dn` and the notice agent: the architecture says the notice agent's work is stopped
   last, but not for how long a notice may be waited for. The design bounds it at 60 s and says in the
@@ -1457,7 +1457,7 @@ adds only the stage that a restart records.
 
 | Trouble | Cases that show it stopped |
 | --- | --- |
-| Each end of the wait leaves a line, during the exchange too | `register.test.ts`: a notice leaves no row, no prompt, no notification, and a piece's session starts nothing; `running.test.ts`: the wait is pairbell's; `reserved.test.ts`: the model can't run the wait |
+| Each end of the wait leaves a line, during the exchange too | `register.test.ts`: a notice leaves no row, no prompt, no notification, and a piece's session starts nothing; `running.test.ts`: the wait is bell's; `reserved.test.ts`: the model can't run the wait |
 | A piece's session sends its question straight to the user | `test_pair_sessions_isolation.py` and the starts in `test_pair_sessions_command.py`: each way a session starts denies `SendMessage` and `ListAgents`, the roles too |
 | More points come while one waits | `test_pair_points_store.py`: at most one open; `point.test.ts`: no second row while one is open, none while a turn runs, and none for a point whose row the conversation already holds (a reload); `test_pair_sessions_command.py`: the point closes only when its answer is delivered; `hold.test.ts`, `tools.test.ts`, and `register.test.ts`: a turn that begins with a point open ends only once it is closed or the model said the send isn't its answer, so that no point stays open and none is stuck |
 | pair tells what it settled for the user | `report.test.ts` and `handover.test.ts`: a settled notice leaves no row and no line, and a sent notice still open is retried once before it is a point; `test_pair_sessions_ledger.py` and `test_pair_sessions_command.py`: the reason is kept and listed on asking |

@@ -1,4 +1,4 @@
-// How pairbell asks pair's scripts: each command line and what its output means.
+// How bell asks pair's scripts: each command line and what its output means.
 import type { Engine, Notice, PieceLine, Point, Read } from "./kinds";
 import { noticeOf, pieceLinesOf, pointOf, repositoriesOf } from "./kinds";
 

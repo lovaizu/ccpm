@@ -1,4 +1,4 @@
-"""points, as pairbell runs it to take the next point for the user:
+"""points, as bell runs it to take the next point for the user:
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/points next`. It runs the code of this folder, whose
 `command` module says what it takes and gives."""
 

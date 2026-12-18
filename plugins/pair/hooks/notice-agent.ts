@@ -8,7 +8,7 @@ export async function registerNoticeAgent($: Engine): Promise<void> {
   await $.agent.register({
     name: "notice-agent",
     description:
-      "pair's own, started by pairbell alone with notices: settles each by the user's values or raises it as a point in their terms, and ends once none is open.",
+      "pair's own, started by bell alone with notices: settles each by the user's values or raises it as a point in their terms, and ends once none is open.",
     prompt: `pair's folder is ${root}. Your part is in ${root}/domain/notice-agent.md: read it whole with the Read tool first, then carry it out with what you're given.`,
     model: "sonnet",
     tools: ["Read", "Bash", "Grep", "Glob"],

@@ -35,7 +35,7 @@ export function pointsOf($: Engine, scripts: Scripts): Points {
   async function isShown(point: Point): Promise<boolean> {
     const rows = await $.session.messages({ name: POINT_ROW });
     if ("deny" in rows)
-      throw new Error(`pairbell couldn't read the conversation's rows: ${rows.deny}`);
+      throw new Error(`bell couldn't read the conversation's rows: ${rows.deny}`);
     return rows.some((row) => {
       const data: unknown = row.data;
       return typeof data === "object" && data !== null && "id" in data && data.id === point.id;

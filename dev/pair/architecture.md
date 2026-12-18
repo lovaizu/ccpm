@@ -165,7 +165,7 @@ Strategies:
 - orchestrator (prompt)\
   Is the user's one contact: it talks with them, takes in each point as the words it was given, and
   gives their answers to the pieces.
-- pairbell (mod)\
+- bell (mod)\
   Stands between pair's own work and the user's conversation: it registers the notice agent, runs
   the wait for notices and the CI watch, takes every notice and hands it to the notice agent, shows
   only the points that the agent raises, one at a time, and gives each to the orchestrator as a
@@ -176,7 +176,7 @@ Strategies:
   purpose settles, and raising each other as a point in the user's terms, with its options. To
   settle one, it gives a piece the word, restarts a piece's session whose context runs large,
   starts the evaluator and the CI agent, and merges a mend that the evaluator passed. It runs as a
-  background agent of the user's conversation, which pairbell registers, keeps no state of notices
+  background agent of the user's conversation, which bell registers, keeps no state of notices
   of its own, and shows nothing there.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
@@ -192,7 +192,7 @@ Strategies:
   its whole turn. Through the records script, it records each turn's start and each end that waits. Where the records script refuses that record,
   the sessions script carries the refusal on the turn's notice as what stopped the piece.
 - points (script)\
-  Holds each point, whole as the sessions script gave it, and which one is open, and gives pairbell
+  Holds each point, whole as the sessions script gave it, and which one is open, and gives bell
   the oldest only when none is open. It takes a point only from the sessions script, and holds no
   notice.
 - notice (hook)\
@@ -227,7 +227,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Over: rn's skill in pair's conversation, as it runs one piece at a time and holds every piece's
   talk.
 - The notice agent weighs each notice of a session and writes each point in the user's own terms,
-  and pairbell shows it and the orchestrator reads it as written. This departs from the guide's
+  and bell shows it and the orchestrator reads it as written. This departs from the guide's
   [Messages](../../.claude/rules/plugin-development.md#messages), which puts each point to the
   person as given. The user's answer still reaches the session word for word. [P1.1, P1.3]\
   Intent: the one who knows the user and holds the whole decides what's theirs, and the one the
@@ -255,7 +255,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Over: an instruction to each session to tell pair, as a long session can lose it to compaction;
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
-- pairbell is a Claude Code mod of pair, loaded with the plugin, and it takes each notice by
+- bell is a Claude Code mod of pair, loaded with the plugin, and it takes each notice by
   running the sessions script's wait for notices itself, so that no model step and no line of the
   user's conversation stands between a notice and the notice agent. [P1.7, P4.2]\
   Intent: a notice that needs nothing of the user never reaches their conversation, as an
@@ -269,30 +269,30 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   (`reference.md:11-13`).\
   Seen: in the prototype pairbell's trial, the mod held pair's notices and submitted them as a
   prompt, and they reached the conversation only so.
-- pairbell hands the notices to a background agent of pair, the notice agent: it starts one with
+- bell hands the notices to a background agent of pair, the notice agent: it starts one with
   `$.agent.spawn`, the notices as its task, when none runs, and sends the notices that come while it
-  runs to it with `$.session.send`. pairbell registers the agent's definition with
+  runs to it with `$.session.send`. bell registers the agent's definition with
   `$.agent.register`, from `domain/notice-agent.md`. The definition withholds SendMessage, and its
   permission mode asks the user nothing. [P1.1, P1.7]\
   Intent: no notice waits for an agent that isn't there, and the agent settles at once whatever a
   point holds open, as only points wait on the user.\
   Over: a new agent for each notice, as two agents at once could answer one piece twice.\
   Read: `$.agent.spawn` runs the agent in the background and resolves with `{ model, agentId }` once
-  it started (`claude-code.d.ts:573-577, 4531-4533`), so pairbell takes `agentId` from that answer
+  it started (`claude-code.d.ts:573-577, 4531-4533`), so bell takes `agentId` from that answer
   and learns of the agent's end from its report, below. `reference.md:474` says the answer is the
-  agent's `turn.complete`, and `claude-code.d.ts:4531-4533` puts both in one line; pairbell builds
+  agent's `turn.complete`, and `claude-code.d.ts:4531-4533` puts both in one line; bell builds
   on the types' statement that it resolves once the agent started, as `claude-code.d.ts:573-577`
   says too, and the other reading is not tried here. A spawned agent's `name` makes it addressable by
   SendMessage while it runs (`claude-code.d.ts:744, 25964`), and `$.session.send` takes
   `{ agentId }` (`claude-code.d.ts:4107-4118`); `$.agent.register` takes an agent's `tools`,
   `disallowedTools`, `model`, and `permissionMode` as an agent file does
   (`claude-code.d.ts:818-865`, `reference.md:474`).\
-  Holds not: the files name an agent as addressable only while it runs, so pairbell never sends to
+  Holds not: the files name an agent as addressable only while it runs, so bell never sends to
   an agent that has ended and starts a new one. A `name` with no `cwd` may start a teammate, which
   goes idle between turns and wakes on a message (`claude-code.d.ts:693, 757-759`): the software
   design picks between an ordinary agent and a teammate. Not yet tried: whether the agent runs its
   own commands with no dialog in the user's conversation.
-- pairbell starts the wait for notices and the CI watch with `$.process.spawn` when pair's
+- bell starts the wait for notices and the CI watch with `$.process.spawn` when pair's
   conversation starts, and starts each again at once when its process ends, so that no stretch of
   the conversation is left with no one waiting. A notice that comes while the process isn't there
   is kept by the sessions script as open, and the next wait prints each open notice first.
@@ -307,18 +307,18 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Not yet tried: whether the process ends with the mod's reload or the conversation's close, which
   the files leave to `$.process.open` alone (`reference.md:333`); the sessions script's own checks
   make a second wait or CI watch on one computer end at once.
-- pairbell hands notices to the notice agent one hand-over at a time. A notice that it reads
-  while the agent is starting waits in pairbell's queue until the start answers with `agentId`, and
+- bell hands notices to the notice agent one hand-over at a time. A notice that it reads
+  while the agent is starting waits in bell's queue until the start answers with `agentId`, and
   then goes with `$.session.send` to the agent, in order; a notice that it reads once the agent has
   ended starts a new one. A notice lost from the queue, as with the mod's reload, stays open in the
   sessions script and comes with the next wait. [P1.1, P4.2]\
   Intent: one agent answers each piece, no notice is dropped or settled twice between the start and
-  the end of an agent, and what pairbell forgets the sessions script still holds.\
+  the end of an agent, and what bell forgets the sessions script still holds.\
   Over: starting an agent for each notice that comes during a start, as two agents could answer
   one piece twice.\
   Holds not: how long an agent takes to start isn't known from the files, so the queue has no limit
   that the files give.
-- pairbell takes the notice agent's report, so that its end leaves no line and no wake, and at the
+- bell takes the notice agent's report, so that its end leaves no line and no wake, and at the
   end hands each notice still open once to a new notice agent, and asks the sessions script to
   raise as a point, as it came, each that's still open when that agent ends. Where an agent failed
   or stopped, each notice still open becomes a point at once, with one more point that the
@@ -360,11 +360,11 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   restarts, as it isn't kept in the notice agent's context.\
   Over: the reasons in the notice agent's context, as a restart would lose them; the private
   repository, as a notice and its reason may hold a secret and stay on the computer.
-- The points script gives pairbell one point at a time, the oldest first, and none while one is
+- The points script gives bell one point at a time, the oldest first, and none while one is
   open. A point stays open until its answer reaches its piece through the sessions script, and no
   notice that needs nothing waits behind it. A point still open when the user's conversation ends,
   by its close, `/pair:dn`, or a crash, stays open on the computer; at the next conversation's
-  start the points script gives it again, as the one point, before any other, and pairbell shows it
+  start the points script gives it again, as the one point, before any other, and bell shows it
   and gives it to the orchestrator once, unless the conversation already holds its row, as after a
   reload of the mod or a resume. The next point shows only once the turn has ended, and in an
   idle conversation by a timer, never by a poll while a turn runs. [P1.2, P1.7, P2.3]\
@@ -378,7 +378,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   delivery meets an exchange; a poll that runs inside a turn, as the point that the orchestrator's
   answer closes would be followed by the next one in that same turn, which the model reads before
   the user answers and may say again.
-- pairbell shows a point to the user as a system line of its own, named, with the point's options,
+- bell shows a point to the user as a system line of its own, named, with the point's options,
   drawn by the mod's `ui.render`, and gives the same words to the orchestrator as a user line that
   the user doesn't see. The line is shown by `$.session.append` when the points script gives it. The
   orchestrator reads the point with the user's next send, as a user line waits for the next turn.
@@ -405,11 +405,11 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Holds not: the line shows at once, while the user reads or writes too. The mod doesn't cut any
   reply of the model.
 - The orchestrator gives the user's answer to the piece by the sessions script's `session say`,
-  which closes the point, and ends a turn that needs no reply with pairbell's own tool, whose call
-  pairbell answers with `isEnd`. The next point shows once the turn has ended. At a send of the
-  user's that doesn't answer the open point, the orchestrator says so by pairbell's second tool,
+  which closes the point, and ends a turn that needs no reply with bell's own tool, whose call
+  bell answers with `isEnd`. The next point shows once the turn has ended. At a send of the
+  user's that doesn't answer the open point, the orchestrator says so by bell's second tool,
   answers it, and the point stays open. A turn that begins while a point is open ends only once the
-  point is closed or the orchestrator has said the send isn't the answer, held by pairbell: its tool
+  point is closed or the orchestrator has said the send isn't the answer, held by bell: its tool
   that ends the turn answers a held turn with no `isEnd`, and a turn that ends in text is sent back by
   the Stop hook. [P1.2, P1.7, P5.1]\
   Intent: a turn with nothing to tell the user ends with no text, so that the conversation holds no
@@ -426,7 +426,7 @@ and opens with the words A prototype mod, pairbell. A fact marked Not yet tried 
   Seen: in the prototype's trial, the model called its `point_open` tool, and the call, answered with
   no `isEnd`, left the turn's end empty, so Claude Code asked for a visible reply and the model put
   the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
-- pairbell draws how each piece goes as a line of its own, one for each piece, in its row of the band
+- bell draws how each piece goes as a line of its own, one for each piece, in its row of the band
   over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row a line
   of the point while one is open. [P1.9, P1.2]\
   Intent: the user sees where each piece stands at a glance with no line in the talk, and the open
@@ -646,7 +646,7 @@ sequenceDiagram
   participant PS as piece's session
   participant N as notice hook
   participant SS as sessions script
-  participant PB as pairbell
+  participant PB as bell
   participant NA as notice agent
   participant PT as points script
   participant O as orchestrator
@@ -655,7 +655,7 @@ sequenceDiagram
   PB->>PT: at the conversation's start, asks for the point left open (Point) [P1.2]
   PS->>N: ends a turn that waits (Notice) [P4.2]
   N->>SS: hands the end, with whether it waits, the context's use, and the turn's last text (Notice) [P4.2]
-  SS->>PB: prints the notice kept, to pairbell's wait (Notice) [P1.7]
+  SS->>PB: prints the notice kept, to bell's wait (Notice) [P1.7]
   PB->>NA: starts it with the notice, or sends the notice to the one that runs, and holds one that comes while it starts (Notice) [P1.1, P1.7]
   alt the piece's purpose and the user's values settle it
     NA->>SS: gives the piece the word, restarts it, or starts a role, and settles the notice with its reason (Notice) [P1.1]
@@ -675,11 +675,11 @@ sequenceDiagram
     O->>SS: gives the answer word for word (Point) [P5.1]
     SS->>PS: the answer as its user's own input [P5.1]
     SS->>PT: closes the point (Point) [P1.2]
-    O->>PB: ends the turn by pairbell's tool when nothing is left to tell [P1.7]
+    O->>PB: ends the turn by bell's tool when nothing is left to tell [P1.7]
     PB-->>O: answers the call with isEnd, and the turn ends with no text [P1.7]
     PB->>PT: asks for the next point once that turn has ended (Point) [P1.2]
   else the send is something else
-    O->>PB: says by pairbell's second tool that the send isn't the answer [P1.2]
+    O->>PB: says by bell's second tool that the send isn't the answer [P1.2]
     O->>U: answers it, and the point stays open [P1.2]
   end
   loop on a timer, whatever else goes on
@@ -739,7 +739,7 @@ Strategies:
 ![pair's deployment](images/deployment.svg)
 
 The user installs pair from ccpm's marketplace, which installs rn with it, and types `/pair:up` in
-Claude Code 2.1.352, the build whose mod API this document reads. pairbell starts with the
+Claude Code 2.1.352, the build whose mod API this document reads. bell starts with the
 conversation. At its first start on a computer, pair asks the user for the name of their private
 repository.
 
@@ -763,7 +763,7 @@ Strategies:
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
   more without herdr.\
   Over: a session that runs only for pair, as the user couldn't look in on it.
-- pairbell and the notice agent run in the Claude Code of the user's conversation, the mod as the
+- bell and the notice agent run in the Claude Code of the user's conversation, the mod as the
   plugin's hooks module and the agent as a background agent, on each computer where pair runs.
   [P4.4, P1.7]\
   Intent: pair needs nothing beyond Claude Code for them, and they have no pane or worktree that
@@ -780,7 +780,7 @@ plugins/pair/                         what Claude Code installs for the user, wi
 ├── agents/                           the evaluator's and the CI agent's agents
 ├── hooks/
 │   ├── hooks.json                    the hooks and the hooks module that it names
-│   └── register.tsx                  pairbell, which registers the notice agent from domain/notice-agent.md
+│   └── register.tsx                  bell, which registers the notice agent from domain/notice-agent.md
 └── domain/
     ├── orchestrator.md
     ├── evaluator.md
@@ -811,10 +811,10 @@ dev/pair/                             what only pair's developers use
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
-| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that pairbell makes answers as the files' types say where its double does. |
+| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that bell makes answers as the files' types say where its double does. |
 | Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone as a line that stays in sight until they answer, and each piece's progress shown over the prompt, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
-| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that pairbell makes. |
+| Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that bell makes. |
 | Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once and goes on with each piece. |
 

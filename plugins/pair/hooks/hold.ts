@@ -37,7 +37,7 @@ export function holdOf($: Engine, scripts: Scripts): Hold {
 
   async function trouble(error: unknown): Promise<void> {
     await scripts.raiseTrouble(
-      `pairbell couldn't tell whether a point is open: ${messageOf(error)}`,
+      `bell couldn't tell whether a point is open: ${messageOf(error)}`,
     );
   }
 

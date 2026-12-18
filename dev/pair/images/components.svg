@@ -55,7 +55,7 @@
 <text class="name" x="100.0" y="232">orchestrator</text>
 <text class="kind" x="100.0" y="252">[prompt]</text>
 <rect class="box" x="320" y="40" width="160" height="70" rx="6"/>
-<text class="name" x="400.0" y="72">pairbell</text>
+<text class="name" x="400.0" y="72">bell</text>
 <text class="kind" x="400.0" y="92">[mod]</text>
 <rect class="box" x="320" y="380" width="160" height="70" rx="6"/>
 <text class="name" x="400.0" y="412">notice agent</text>

@@ -13,7 +13,7 @@ COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile="$python" -m pytest -c 
 COVERAGE_FILE="$scratch/.coverage" coverage combine --rcfile="$python" -q
 COVERAGE_FILE="$scratch/.coverage" held tests coverage report --rcfile="$python"
 
-# pairbell's cases: Claude Code's own test kit runs those that the kit can, and bun runs those that need
+# bell's cases: Claude Code's own test kit runs those that the kit can, and bun runs those that need
 # an agent's id, which the kit gives no plugin.
 sh dev/pair/tests/mod/run.sh
 bun test ./dev/pair/tests/hooks

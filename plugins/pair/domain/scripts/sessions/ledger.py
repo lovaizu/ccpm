@@ -1,4 +1,4 @@
-"""The state of each notice on this computer: kept, handed to pairbell, settled with a reason, or
+"""The state of each notice on this computer: kept, handed to bell, settled with a reason, or
 raised as a point, each state a folder, so that no two writers clash and a notice is never lost
 between them."""
 

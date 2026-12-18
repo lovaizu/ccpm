@@ -105,7 +105,7 @@ test("Given an agent.report, when it is raised, then it goes to report.takeRepor
     status: "completed",
     text: "ended",
   });
-  expect(taken).toMatchObject({ consumed: expect.stringContaining("pairbell") });
+  expect(taken).toMatchObject({ consumed: expect.stringContaining("bell") });
   const other = await $.agent.report({
     agentId: "agent-2",
     subagentType: "Explore",
@@ -124,7 +124,7 @@ test("Given a Bash tool.call that runs the wait, when it is raised, then it is d
     tool_use_id: "t1",
     command: "python3 /p/domain/scripts/sessions notice wait",
   });
-  expect(String(denied.deny)).toContain("pairbell");
+  expect(String(denied.deny)).toContain("bell");
   const passed = await $.tool.call({ tool: "Bash", tool_use_id: "t2", command: "ls" });
   expect(passed.deny).toBeUndefined();
 });
@@ -134,7 +134,7 @@ test("Given a tool.run of mcp__pair__end_turn, of mcp__pair__not_answer, of mcp_
   await world.up();
   expect(await $.tool.run(CALL("mcp__pair__end_turn"))).toMatchObject({ isEnd: true });
   expect(String((await $.tool.run(CALL("mcp__pair__not_answer"))).result)).toContain("Noted");
-  expect(String((await $.tool.run(CALL("mcp__pair__stop"))).result)).toContain("pairbell stopped");
+  expect(String((await $.tool.run(CALL("mcp__pair__stop"))).result)).toContain("bell stopped");
   expect((await $.tool.run(CALL("Read"))).result).toBe("bottom");
 });
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # `claude plugin test` runs the cases under the mod's own folder, and loads no module through a link
-# out of it, so it runs a copy of pairbell with these cases laid where their imports reach pairbell
+# out of it, so it runs a copy of bell with these cases laid where their imports reach bell
 # as they do in the repository. The claude of dev/checks/claude-code is the one that the checks run.
 set -e
 . dev/checks/scripts/scratch.sh

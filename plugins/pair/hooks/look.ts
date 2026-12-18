@@ -1,4 +1,4 @@
-// How pairbell's rows look: the band's lines and the point's row.
+// How bell's rows look: the band's lines and the point's row.
 import type { RenderElement } from "claude-code";
 import type { Point } from "./kinds";
 

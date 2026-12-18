@@ -1,4 +1,4 @@
-// Which event of Claude Code goes to which module of pairbell.
+// Which event of Claude Code goes to which module of bell.
 import type { Register } from "claude-code";
 import { calledOf, isUp, markUp } from "./conversation";
 import { pointOf } from "./kinds";

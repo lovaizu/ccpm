@@ -5,17 +5,17 @@ import { deniedWhy } from "../../../../plugins/pair/hooks/reserved";
 const ROOT = "/home/user/.claude/plugins/cache/ccpm/pair/0.2.0";
 const bash = (command: string) => ({ tool: "Bash", tool_use_id: "t1", command });
 
-test('Given a Bash call that runs "python3 <root>/domain/scripts/sessions notice wait", when deniedWhy reads it, then it gives a reason that names pairbell', () => {
+test('Given a Bash call that runs "python3 <root>/domain/scripts/sessions notice wait", when deniedWhy reads it, then it gives a reason that names bell', () => {
   const why = deniedWhy(bash(`python3 ${ROOT}/domain/scripts/sessions notice wait`));
-  expect(why).toContain("pairbell");
+  expect(why).toContain("bell");
 });
 
-test('Given a Bash call whose command quotes the path of "sessions notice wait" or of "ci pulls watch", when deniedWhy reads it, then it gives a reason that names pairbell', () => {
+test('Given a Bash call whose command quotes the path of "sessions notice wait" or of "ci pulls watch", when deniedWhy reads it, then it gives a reason that names bell', () => {
   expect(deniedWhy(bash(`python3 "${ROOT}/domain/scripts/sessions" notice wait`))).toContain(
-    "pairbell",
+    "bell",
   );
   expect(deniedWhy(bash(`python3 '${ROOT}/domain/scripts/ci' pulls watch o/r`))).toContain(
-    "pairbell",
+    "bell",
   );
 });
 

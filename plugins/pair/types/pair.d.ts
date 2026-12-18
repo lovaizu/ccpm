@@ -1,4 +1,4 @@
-// What pairbell keeps in `$.state`, so that a reload of the mod loses none of it.
+// What bell keeps in `$.state`, so that a reload of the mod loses none of it.
 export type PairBand = string[];
 
 declare module "claude-code" {

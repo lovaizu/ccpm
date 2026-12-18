@@ -70,11 +70,11 @@ test("Given a report of an agent that is not the notice agent, when takeReport r
   expect(fake.runs).toEqual([]);
 });
 
-test("Given a completed report, no sent notice open, when takeReport reads it, then it gives { consumed } with a reason naming pairbell, ended was called, and nothing was retried or raised", async () => {
+test("Given a completed report, no sent notice open, when takeReport reads it, then it gives { consumed } with a reason naming bell, ended was called, and nothing was retried or raised", async () => {
   const fake = fakeEngine();
   const parts = partsOf(["a"], [], []);
   const taken = await takeReport(fake.engine, reportOf("completed"), parts.handover, parts.scripts);
-  expect(taken?.consumed).toContain("pairbell");
+  expect(taken?.consumed).toContain("bell");
   expect(parts.calls).toEqual(["ended"]);
   expect(parts.retries).toEqual([]);
   expect(parts.raised).toEqual([]);
