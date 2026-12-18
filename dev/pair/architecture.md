@@ -3,17 +3,15 @@
 ## User stories
 
 - S1: the user wants to stop their work for now and pick it up later, in a new conversation on any
-  of their computers, where each piece of it stood, without teaching pair again what they taught it.
+  of their computers, where each piece of it stood, without telling pair again what they value.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
   moment it starts to wait.
-- S3: the user wants what they know but haven't said drawn out as they work, put into words they
-  agree to, and kept for every later piece of work.
+- S3: the user wants each point judged by the few things they value, as they judge it, without a
+  rule for each case piling up.
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
-- S5: the user wants what they already taught Claude Code in earlier conversations brought in once,
-  so that every later piece of work applies it.
-- S6: the user wants each failure of CI on their open pull requests mended up to its merge, without
+- S5: the user wants each failure of CI on their open pull requests mended up to its merge, without
   explaining to anyone how to look into it.
 
 ## Solution strategy
@@ -21,7 +19,7 @@
 ### Principles
 
 pair stands in the user's place toward each piece of work and brings the user only what's theirs
-to decide, keeping what they taught it and where each piece stands in a repository of their own, so
+to decide, keeping their values and where each piece stands in a repository of their own, so
 that any conversation on any of their computers goes on where the last one stopped.
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
@@ -30,8 +28,8 @@ are what pair adds. The user decided that pair stands in their place to rn. That
 reason for each departure from the guide or from rn, and each strategy that departs says so.
 
 - P1: only the user's own decisions reach the user
-  - P1.1: pair settles a point itself where the user's words, their lessons, the issue, or the
-    repository's rules give its answer, and brings the user each other point.
+  - P1.1: pair settles a point itself where the piece's purpose and desired state settle it, judged
+    by the user's values, and brings the user each other point.
   - P1.2: the user meets one point at a time.
   - P1.3: each point reaches the user in their own terms, with pair's recommendation and its
     grounds.
@@ -41,7 +39,7 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
     as they would meet it and each fault has gone back to the piece.
 - P2: nothing lost between conversations and computers
-  - P2.1: what the user taught and where each piece stands live in a private repository of the
+  - P2.1: the user's values and where each piece stands live in a private repository of the
     user's own, which outlasts every conversation and every computer.
   - P2.2: each change to them is kept on the computer at once, and reaches every other computer
     with the first send that the network lets through.
@@ -52,15 +50,13 @@ reason for each departure from the guide or from rn, and each strategy that depa
     where every computer reaches it.
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
     end. It goes on from where it stood, with no other piece held up and nothing asked of the user.
-- P3: the user's knowledge, in words they agreed to
-  - P3.1: pair draws a lesson out of each correction and each wish that the user voices, and
-    proposes it then, with the case that taught it and why.
-  - P3.2: a lesson is kept only in words that the user agreed to.
-  - P3.3: each lesson lies in one place, by whom it holds for: any user, in pair itself; this user,
-    in their private repository; one repository, in that repository's rules.
+- P3: the user's few values, in their own words
+  - P3.1: pair judges each point by the user's few values, and keeps no rule for each case, as such
+    rules pile up into the trivial many that no one can use.
+  - P3.2: the values change only on the user's word, and are kept only in words they agreed to.
+  - P3.3: a wish that holds for one repository, or for any user of pair, lies in that repository's
+    or pair's own review, as an issue.
   - P3.4: no secret enters the private repository, whoever writes it.
-  - P3.5: what the user taught before pair comes in once, sorted by whom it holds for, as one list
-    that the user agrees to.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
   - P4.2: pair hears, without looking at any piece, of each piece that starts to wait on the user:
@@ -93,12 +89,10 @@ reason for each departure from the guide or from rn, and each strategy that depa
 ![pair's concepts](images/concept-model.svg)
 
 - Private repository\
-  Holds the user's lessons and where each piece stands, for every computer of the user's and no one
+  Holds the user's values and where each piece stands, for every computer of the user's and no one
   else.
-- Lesson\
-  One thing that the user taught, in words they agreed to.
-- Note\
-  What Claude Code kept of the user's teaching in earlier conversations.
+- Value\
+  One thing that the user values in their work, in their own words, by which pair judges each point.
 - Piece of work\
   One request run through rn, from its start to its merge or its cancel.
 - Session\
@@ -125,27 +119,22 @@ Strategies:
 
 - The private repository is a private GitHub repository of the user's, written on one branch.
   [P2.1]\
-  Intent: every computer of the user's reaches the same lessons and pieces, and no one else does.\
+  Intent: every computer of the user's reaches the same values and pieces, and no one else does.\
   Over: Claude Code's auto memory, or a folder of pair's on the computer, as no other computer
-  reads either; each piece's branch, as it holds no lesson, and a new conversation would have to
+  reads either; each piece's branch, as it holds no value, and a new conversation would have to
   know every branch first; a branch for each change, as each change is already the user's word, and
   a branch would hide it from the next conversation until a merge.
-- Each lesson is a file of its own, with the case that taught it and why. An index that each
-  conversation reads first lists the lessons, as Claude Code's auto memory lists its notes. [P3.2,
-  P3.5]\
-  Intent: a conversation reads a lesson whole only when its case comes, and the notes come in as
-  they are.\
-  Over: one file of all lessons, as each conversation would read them all; JSON, as the user reads
-  and agrees to a lesson word for word.
-- pair makes the index anew from the lessons at each write, and each time it takes in another
-  computer's changes. [P2.2]\
-  Intent: two computers that each keep a lesson at once never clash.\
-  Over: an index that each write adds a line to, as two such writes clash.
-- The index is named README.md. Where the private repository holds no README.md, pair writes one
-  that says what each folder holds and why. [P2.1]\
-  Intent: the user reads their records on GitHub, which opens a folder on its README.\
-  Over: index.md, as GitHub shows a folder's README alone; a README written over at each sync, as
-  the sync would write over one the user wrote.
+- The values lie in one JSON file, `knowledge.json`, as the field `values`, checked by a schema,
+  and each keep replaces the file whole. [P3.1, P3.2]\
+  Intent: pair reads all the values at each start, as it judges each point by all of them; the
+  file is named for what pair knows of its user, so that it can hold more than the values later.\
+  Over: a file for each lesson with an index, as the lessons piled up a rule for each case, nine on
+  one user's first day, most restating one value; Markdown, as only JSON lets a script check the
+  form.
+- Where the private repository holds no README.md, pair writes one that says what each file holds
+  and why. [P2.1]\
+  Intent: the user reads their records on GitHub, which opens the repository on its README.\
+  Over: a README written over at each sync, as the sync would write over one the user wrote.
 - Each piece has a record of its own, named by its repository and branch, and the record moves
   among the ended once the piece ends. [P2.2, P4.1]\
   Intent: no two writers ever write the same file, a pick-up reads only the pieces under way, and
@@ -159,8 +148,8 @@ Strategies:
 ### Components
 
 - orchestrator (prompt)\
-  Stands in the user's place toward every piece and every mend, as their one contact, and keeps
-  what they teach.
+  Stands in the user's place toward every piece and every mend, as their one contact, and judges
+  by their values.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -293,8 +282,8 @@ Strategies:
   advice.\
   Over: the push protection of GitHub, as it covers a private repository only for an organization that
   pays for it; a secret scanner beside pair, as a plugin installs no packages.
-- pair keeps each lesson that holds for one repository, or for any user of pair, as an issue of
-  that repository or of pair's. [P3.3]\
+- pair keeps each wish that holds for one repository, or for any user of pair, as an issue of that
+  repository or of pair's. [P3.3]\
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
 - The CI watch, a script that asks GitHub with no model, finds CI failures. It hands each finding
@@ -321,7 +310,7 @@ Strategies:
 - A failure is new when its check failed on a commit that the CI watch hasn't met failing. [P6.1]\
   Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
 - The CI agent is a subagent of pair's conversation, started for one failure, with its role in its
-  agent's definition. [S6]\
+  agent's definition. [S5]\
   Intent: it runs without anyone explaining it each time, as the user asked.\
   Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
@@ -391,9 +380,11 @@ Strategies:
   [rn's P2.2](../rn/architecture.md#principles) has it. [P5.2, P5.3]\
   Intent: each need gets one issue, opened by the one that holds it.\
   Over: pair opening an issue for each need that a session names, as rn would open a second one.
-- pair reads Claude Code's notes where Claude Code keeps them, and leaves them there. [P3.5]\
-  Intent: the notes come in as the user agreed to them, and the user decides apart whether Claude
-  Code keeps loading them.
+- pair asks the user for their values where the private repository holds none, and draws none from
+  elsewhere. [P3.2]\
+  Intent: pair judges in the user's name only by what they said.\
+  Over: bringing in Claude Code's notes, as each note holds a case, and the notes piled up into the
+  trivial many.
 - The CI watch runs while a conversation of pair runs, and keeps what it met for that conversation
   alone, so that its first look at each start meets each failure that stands. [S1, P6.1]\
   Intent: pair takes up at its next start each failure that came while it was stopped, and each
@@ -454,7 +445,7 @@ dev/pair/                             what only pair's developers use
 
 <private repository>/                 the user's own, private, on GitHub
 ├── README.md                         what the repository holds and why, where the user made none
-├── knowledge/                        the lessons, with their index as README.md
+├── knowledge.json                    the user's values
 ├── work/<owner>/<repository>/        each piece under way
 └── archive/<owner>/<repository>/     each piece ended
 ```
@@ -468,11 +459,11 @@ dev/pair/                             what only pair's developers use
 | Complexity analysis | Parts | Quality | During the work | Per function, McCabe 10, cognitive 15, 6 returns, 12 branches, 5 arguments, 50 statements at most. |
 | Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
-| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each note that Claude Code keeps, and each lesson and each piece's record that each earlier version of pair wrote. |
+| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, a lesson kept, a need kept as an issue, earlier notes brought in, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
-| Migration testing | Product | Quality | At stages | Each note of the relay session that the user keeps as a lesson is in the private repository whole, and the notes stay where they were, as the move copies them, so nothing needs moving back. |
+| Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once and goes on with each piece. |

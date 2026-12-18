@@ -11,7 +11,7 @@ import pytest
 from private_bench import (
     BRANCH,
     ENDED,
-    LESSON,
+    KNOWLEDGE,
     RECORD,
     SHOP,
     clone_of,
@@ -411,7 +411,7 @@ def test_a_file_in_work_named_by_no_repository_and_branch_stops_the_list(
 
 
 def test_a_write_waits_for_the_one_under_way_on_the_same_computer(github: str, tmp_path: Any):
-    """Given a computer whose keep of a lesson is under way, held in its push to GitHub
+    """Given a computer whose keep of the knowledge is under way, held in its push to GitHub
     When records runs `piece take` there meanwhile
     Then the take waits until the keep ends, and then exits 0 too"""
     desktop = computer(github, str(tmp_path), "desktop")
@@ -419,9 +419,7 @@ def test_a_write_waits_for_the_one_under_way_on_the_same_computer(github: str, t
     answers: list[tuple[int, str, str]] = []
     with holding_pushes(github) as release:
         keep = threading.Thread(
-            target=lambda: answers.append(
-                records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
-            )
+            target=lambda: answers.append(records(desktop, "knowledge", "keep", given=KNOWLEDGE))
         )
         keep.start()
         release.wait_for_push()
@@ -435,6 +433,6 @@ def test_a_write_waits_for_the_one_under_way_on_the_same_computer(github: str, t
         keep.join()
         take.join()
     assert answers == [
-        (0, "sent: knowledge/design-before-building.md\n", ""),
+        (0, "sent: knowledge.json\n", ""),
         (0, f"sent: {RECORD}\n", ""),
     ]

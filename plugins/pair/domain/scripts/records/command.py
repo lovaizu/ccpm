@@ -8,13 +8,13 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, NamedTuple, TextIO
 
-from records import about, clone, computer, guard, lesson, name, piece
+from records import about, clone, computer, guard, knowledge, name, piece
 from records.fault import CantRun, Refused
 
 USAGE = (
     "usage: records repository sync\n"
     "       records repository name [<owner>/<name>]\n"
-    "       records lesson keep <name>   (the lesson's Markdown on stdin)\n"
+    "       records knowledge keep       (the knowledge's JSON on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
     "       records piece list\n"
@@ -101,15 +101,13 @@ def _name(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, f"named: {repository} as the private repository on this computer\n", ""
 
 
-def _keep(args: list[str], given: TextIO, outside: Outside) -> Answer:
-    path = lesson.path_of(args[0])
-    text = given.read()
-    lesson.check(text)
+def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
+    held = knowledge.check(given.read())
 
     def write(folder: str) -> None:
-        lesson.write(folder, path, text)
+        knowledge.write(folder, held)
 
-    return _kept(_private_of(outside), path, f"Keep the lesson {args[0]}", write)
+    return _kept(_private_of(outside), knowledge.FILE, "Keep the user's knowledge", write)
 
 
 def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
@@ -212,12 +210,10 @@ def _kept(private: _Private, path: str, message: str, write: Callable[[str], Non
 
 
 def _take_in(folder: str) -> str | None:
-    """The index made anew after each take-in, so that two computers that each keep a lesson at
-    once never clash, and the README written after it, so that it never covers one on GitHub."""
+    """The README written after each take-in, so that it never covers one on GitHub."""
     unreached = clone.take_in(folder)
-    lesson.remake_index(folder)
     about.write_where_missing(folder)
-    clone.commit(folder, "Make the index of the lessons anew")
+    clone.commit(folder, "Write the README of pair's records")
     return unreached
 
 
@@ -272,7 +268,7 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("repository", "sync", 2): _sync,
     ("repository", "name", 2): _kept_name,
     ("repository", "name", 3): _name,
-    ("lesson", "keep", 3): _keep,
+    ("knowledge", "keep", 2): _keep,
     ("piece", "take", 4): _take,
     ("piece", "run", 4): _run,
     ("piece", "wait", 5): _wait,
