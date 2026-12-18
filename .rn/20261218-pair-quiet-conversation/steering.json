@@ -38,14 +38,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change, the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
-      "kind": "software-design",
-      "stage": "design",
-      "evaluated": 1,
-      "next": "fixer"
-    },
-    {
       "id": "020",
       "task": "Make dev/pair/architecture.md say, where it now says a notice still open at the notice agent's end becomes a point (around :321 and :648), what the steering decided: it goes once to a new notice agent, and becomes a point only if still open then.",
       "kind": "architecture",

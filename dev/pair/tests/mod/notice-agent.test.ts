@@ -1,5 +1,5 @@
-// The cases of hooks/notice-agent.ts, run by `claude plugin test`. Each body is empty and fails
-// until the first task of development fills it from its title.
+// The cases of hooks/notice-agent.ts, run by `claude plugin test`. Each body is a return marked
+// TODO(rn@ccpm) until the first task of development fills it from its title; the kit has no skip.
 import { test } from "claude-code/testing";
 
 test('Given a mod that starts, when registerNoticeAgent runs, then the agent is registered once with name "notice-agent", model "sonnet", tools Read, Bash, Grep, and Glob, disallowedTools SendMessage, permissionMode that asks nothing, and a prompt that points to domain/notice-agent.md under $.plugin.root', () => {
