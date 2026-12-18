@@ -20,7 +20,7 @@ const POINT = JSON.stringify({
   text: "Merge it?\n1. Yes\n2. No",
   said: [],
 });
-const turn = (state: string, ends = 0) => JSON.stringify({ state, ends, said: "" });
+const turn = (state: string, ends = 0) => JSON.stringify({ state, ends });
 const glance = (name: string) => JSON.stringify({ name, stage: "working", minutesInStage: 0 });
 
 async function started(pieces: string[] = []) {

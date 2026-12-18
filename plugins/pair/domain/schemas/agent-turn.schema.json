@@ -3,7 +3,7 @@
   "title": "the notice agent's turn",
   "description": "What `sessions notice-agent turn` prints, one JSON line, so that bell knows when it may give the notice agent a word and when a turn of it has ended.",
   "type": "object",
-  "required": ["state", "ends", "said"],
+  "required": ["state", "ends"],
   "additionalProperties": false,
   "properties": {
     "state": {
@@ -14,10 +14,6 @@
       "description": "How many turns have ended, from 0, so that bell meets each end once.",
       "type": "integer",
       "minimum": 0
-    },
-    "said": {
-      "description": "The last text of the last turn that ended, or empty where none did.",
-      "type": "string"
     }
   }
 }

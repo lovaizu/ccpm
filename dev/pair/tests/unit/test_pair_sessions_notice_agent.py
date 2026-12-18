@@ -38,7 +38,7 @@ def _record(shop: Bench) -> dict[str, Any]:
 
 def _ended(shop: Bench, github: str, **more: Any) -> None:
     """The notice hook at the end of a turn of the notice agent's session."""
-    given = {"session_id": SESSION_ID, "last_assistant_message": "settled", **more}
+    given = {"session_id": SESSION_ID, **more}
     keep(shop, github, "Stop", shop.checkout, **given)
 
 
@@ -60,7 +60,6 @@ def test_the_first_give_starts_the_notice_agent_as_a_background_session(shop: Be
         "folder": os.path.abspath(shop.checkout),
         "isRunning": True,
         "ends": 0,
-        "said": "",
     }
 
 
@@ -142,12 +141,12 @@ def test_a_give_that_claude_refuses_exits_2_and_records_nothing(shop: Bench):
 def test_the_end_of_the_turn_is_recorded_and_keeps_no_notice(shop: Bench, github: str):
     """Given a notice agent whose turn runs
     When its turn ends with no work in flight
-    Then the record holds the session as not running, one end, and the last text, and the ledger
+    Then the record holds the session as not running and one end, and the ledger
     holds no notice of it, so that no end comes back"""
     _give(shop)
     _ended(shop, github)
     held = _record(shop)
-    assert (held["isRunning"], held["ends"], held["said"]) == (False, 1, "settled")
+    assert (held["isRunning"], held["ends"]) == (False, 1)
     assert sessions(environ(shop, False), "notice", "list") == (0, "", "")
     assert not os.path.exists(os.path.join(shop.data, "notices", "kept"))
 
@@ -178,7 +177,7 @@ def test_turn_with_no_session_says_none(shop: Bench):
     """Given no session of the notice agent
     When sessions runs `notice-agent turn`
     Then it prints state none, no end, and no text"""
-    assert _turn(shop) == {"state": "none", "ends": 0, "said": ""}
+    assert _turn(shop) == {"state": "none", "ends": 0}
 
 
 def test_turn_while_the_turn_runs_says_running(shop: Bench):
@@ -186,7 +185,7 @@ def test_turn_while_the_turn_runs_says_running(shop: Bench):
     When sessions runs `notice-agent turn`
     Then it prints state running"""
     _give(shop)
-    assert _turn(shop) == {"state": "running", "ends": 0, "said": ""}
+    assert _turn(shop) == {"state": "running", "ends": 0}
 
 
 def test_turn_once_the_turn_ended_says_ended_with_the_end_and_the_text(shop: Bench, github: str):
@@ -195,7 +194,7 @@ def test_turn_once_the_turn_ended_says_ended_with_the_end_and_the_text(shop: Ben
     Then it prints state ended, one end, and the last text"""
     _give(shop)
     _ended(shop, github)
-    assert _turn(shop) == {"state": "ended", "ends": 1, "said": "settled"}
+    assert _turn(shop) == {"state": "ended", "ends": 1}
 
 
 def test_turn_of_a_session_that_claude_code_no_longer_lists_says_gone(shop: Bench):

@@ -4,7 +4,7 @@ import { handoverOf } from "../../../../plugins/pair/hooks/handover";
 import type { AgentTurn } from "../../../../plugins/pair/hooks/kinds";
 
 const notice = (id: string) => ({ id, line: `{"id":"${id}"}` });
-const turn = (state: AgentTurn["state"], ends = 0): AgentTurn => ({ state, ends, said: "" });
+const turn = (state: AgentTurn["state"], ends = 0): AgentTurn => ({ state, ends });
 
 function handoverWith(fails?: () => Error | undefined) {
   const words: string[][] = [];
@@ -98,10 +98,9 @@ test("Given notices sent into a turn that ended, when endedOf reads the end, the
   handover.give(notice("a"));
   handover.give(notice("b"));
   await handover.flush(turn("none"));
-  expect(handover.endedOf({ state: "ended", ends: 1, said: "settled" })).toEqual({
+  expect(handover.endedOf({ state: "ended", ends: 1 })).toEqual({
     sentIds: ["a", "b"],
     isGone: false,
-    said: "settled",
   });
   expect(handover.endedOf(turn("ended", 1))).toBeUndefined();
 });
@@ -118,7 +117,7 @@ test("Given notices sent into a session that is gone, when endedOf reads it, the
   const { handover } = handoverWith();
   handover.give(notice("a"));
   await handover.flush(turn("none"));
-  expect(handover.endedOf(turn("gone"))).toEqual({ sentIds: ["a"], isGone: true, said: "" });
+  expect(handover.endedOf(turn("gone"))).toEqual({ sentIds: ["a"], isGone: true });
   expect(handover.endedOf(turn("gone"))).toBeUndefined();
   expect(handover.isBusy()).toBe(false);
 });

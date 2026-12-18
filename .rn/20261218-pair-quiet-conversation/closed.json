@@ -195,6 +195,15 @@
       "stage": "development-and-tests",
       "next": "fixer",
       "closed": "canceled"
+    },
+    {
+      "id": "027",
+      "task": "Remove each part of bell, the scripts, and their tests that served only the old way and serves nothing now that the notice agent is a claude --bg session and the point shows whole above the prompt, such as hold.ts, feed.ts, or running.ts where that holds, with dev/pair/software-design.md and dev/pair/architecture.md in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

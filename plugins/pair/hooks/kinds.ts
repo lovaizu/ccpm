@@ -25,7 +25,6 @@ const PieceLineShape = v.object({
 const AgentTurnShape = v.object({
   state: v.picklist(["none", "running", "ended", "gone"]),
   ends: v.pipe(v.number(), v.integer(), v.minValue(0)),
-  said: v.string(),
 });
 const PieceShape = v.object({ repository: v.pipe(v.string(), v.nonEmpty()) });
 
@@ -40,7 +39,7 @@ export type Stage = (typeof STAGES)[number];
 export type PieceLine = v.InferOutput<typeof PieceLineShape>;
 
 /** What `sessions notice-agent turn` prints: `ends` counts the turns that ended, from 0, so that
- * each end is met once; `said` is the last text of the last turn, empty where none. */
+ * each end is met once. */
 export type AgentTurn = v.InferOutput<typeof AgentTurnShape>;
 
 export type Read<T> = { isRead: true; value: T } | { isRead: false; line: string };

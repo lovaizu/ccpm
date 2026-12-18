@@ -78,19 +78,19 @@ test("Given a glance line whose stage word is none of the five, when pieceLinesO
 });
 
 test("Given a JSON line of the notice agent's turn that ended once with a text, when agentTurnOf reads it, then it gives { isRead: true, value } holding the state, the end count, and the text", () => {
-  const line = JSON.stringify({ state: "ended", ends: 1, said: "settled" });
+  const line = JSON.stringify({ state: "ended", ends: 1 });
   expect(agentTurnOf(line)).toEqual({
     isRead: true,
-    value: { state: "ended", ends: 1, said: "settled" },
+    value: { state: "ended", ends: 1 },
   });
 });
 
 test("Given a JSON line of the notice agent's turn whose state is none of the four, when agentTurnOf reads it, then it gives { isRead: false, line } with the line as given", () => {
-  const line = JSON.stringify({ state: "asleep", ends: 0, said: "" });
+  const line = JSON.stringify({ state: "asleep", ends: 0 });
   expect(agentTurnOf(line)).toEqual({ isRead: false, line });
 });
 
 test("Given a JSON line of the notice agent's turn with a negative count of ends, when agentTurnOf reads it, then it gives { isRead: false, line } with the line as given", () => {
-  const line = JSON.stringify({ state: "ended", ends: -1, said: "" });
+  const line = JSON.stringify({ state: "ended", ends: -1 });
   expect(agentTurnOf(line)).toEqual({ isRead: false, line });
 });

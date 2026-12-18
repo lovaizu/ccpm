@@ -43,13 +43,13 @@ Each was left open by the architecture or the mod API.
 - **The notice agent's turn end is known as a role's is, and comes back to no one.** pair's Stop hook
   (`sessions notice keep`) finds the session by its id in the notice agent's record, as `role.is_role`
   and `role.ended` do (`role.py:39`), and writes into the record that the turn ended, with the turn's
-  last text and a count of ends. It keeps no notice: a role's end is a notice for the notice agent,
+  a count of ends. It keeps no notice: a role's end is a notice for the notice agent,
   and the notice agent's own end as one would wake it for each of its ends, without end. As a role's
   end is, a turn that ends with work in flight (`background_tasks`, `session_crons`) is no end, as
   that work wakes it. The hook's other events in that session (the word's `UserPromptSubmit`, a
   clear) change nothing.
 - **How bell learns the end.** By a look each second at `sessions notice-agent turn`, which prints
-  `{ state, ends, said }`: `none` (no session), `running` (a turn runs), `ended`, `gone` (the record
+  `{ state, ends }`: `none` (no session), `running` (a turn runs), `ended`, `gone` (the record
   holds a session that Claude Code's list no longer has, because the user stopped or removed it, or it
   failed). A process of the script that waits for the end would be one more loop to keep running; the
   look runs only while a notice is held or sent and not yet ended (`handover.isBusy`), so that an idle
@@ -249,11 +249,10 @@ export type Point = {
 export type Stage = "working" | "settling" | "asks-you" | "restarting" | "stopped";
 
 /** What `sessions notice-agent turn` prints: `ends` counts the turns that ended, from 0, so that
- * each end is met once; `said` is the last text of the last turn, empty where none. */
+ * each end is met once. */
 export type AgentTurn = {
   state: "none" | "running" | "ended" | "gone";
   ends: number;
-  said: string;
 };
 
 /** One piece's line of the glance, its age counted in whole minutes from 0. */
@@ -373,7 +372,7 @@ import type { Scripts } from "./scripts";
 export type Given = { isGiven: true } | { isGiven: false; why: string; leftIds: string[] };
 
 /** What a turn that ended left: the ids sent into it, and whether its session is gone. */
-export type Ended = { sentIds: string[]; isGone: boolean; said: string };
+export type Ended = { sentIds: string[]; isGone: boolean };
 
 export type Handover = {
   /** Holds the notice for the next word. Nothing is sent here. */
@@ -899,7 +898,6 @@ class AgentTurn(TypedDict):
     state: Literal["none", "running", "ended", "gone"]
     ends: int
     """The turns that ended, from 0."""
-    said: str
 
 
 def give(data: str, folder: str, word: str, claude: tuple[str, ...]) -> None:
@@ -1164,9 +1162,9 @@ Records that change, all in pair's data folder, on this computer alone:
 - `stages/<owner>/<repository>/<branch>.json`: `{ stage, since }`, `since` in epoch nanoseconds, written by
   `glance.stage_to` and kept as it is where the stage does not change.
 - `locks/<kind>.pid` for `wait` and `watch`.
-- `notice-agent.json`: `{ id, session, folder, isRunning, ends, said }`, `id` Claude Code's short id and `session`
+- `notice-agent.json`: `{ id, session, folder, isRunning, ends }`, `id` Claude Code's short id and `session`
   its session id, written by `give` (`isRunning` true), by the Stop hook (`isRunning` false, `ends`
-  and `said` set), and removed by `stop` or by a `give` that finds the session gone. A piece's
+  counted up), and removed by `stop` or by a `give` that finds the session gone. A piece's
   session and a role's keep their own records, as they do.
 - Schemas added to `domain/schemas/`: the five under The schemas (the notice agent's turn is new). No record of the private repository changes, so the data compatibility check
   needs only the notices and points folders.
@@ -1427,7 +1425,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
   "title": "the notice agent's turn",
   "description": "What `sessions notice-agent turn` prints, one JSON line, so that bell knows when it may give the notice agent a word and when a turn of it has ended.",
   "type": "object",
-  "required": ["state", "ends", "said"],
+  "required": ["state", "ends"],
   "additionalProperties": false,
   "properties": {
     "state": {
@@ -1438,10 +1436,6 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
       "description": "How many turns have ended, from 0, so that bell meets each end once.",
       "type": "integer",
       "minimum": 0
-    },
-    "said": {
-      "description": "The last text of the last turn that ended, or empty where none did.",
-      "type": "string"
     }
   }
 }

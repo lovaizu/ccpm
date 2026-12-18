@@ -7,7 +7,7 @@ import type { Scripts } from "./scripts";
 export type Given = { isGiven: true } | { isGiven: false; why: string; leftIds: string[] };
 
 /** What a turn that ended left: the ids sent into it, and whether its session is gone. */
-export type Ended = { sentIds: string[]; isGone: boolean; said: string };
+export type Ended = { sentIds: string[]; isGone: boolean };
 
 export type Handover = {
   /** Holds the notice for the next word. Nothing is sent here. */
@@ -30,8 +30,8 @@ export function handoverOf(scripts: Pick<Scripts, "agentGive">): Handover {
   let metEnds = 0;
   const retried = new Set<string>();
 
-  function endOf(turn: AgentTurn, isGone: boolean): Ended {
-    const ended = { sentIds: sent, isGone, said: turn.said };
+  function endOf(isGone: boolean): Ended {
+    const ended = { sentIds: sent, isGone };
     sent = [];
     return ended;
   }
@@ -61,10 +61,10 @@ export function handoverOf(scripts: Pick<Scripts, "agentGive">): Handover {
       return { isGiven: true };
     },
     endedOf: (turn) => {
-      if (turn.state === "gone") return sent.length === 0 ? undefined : endOf(turn, true);
+      if (turn.state === "gone") return sent.length === 0 ? undefined : endOf(true);
       if (turn.ends <= metEnds) return undefined;
       metEnds = turn.ends;
-      return endOf(turn, false);
+      return endOf(false);
     },
     retriedIds: () => [...retried],
     isBusy: () => held.length > 0 || sent.length > 0,

@@ -15,7 +15,7 @@ export const POINT_LINE = (id: string, text = "Merge the pull request?\n1. Yes\n
     said: ["It is ready.", "Nothing else is left."],
   });
 export const NOTICE_LINE = (id: string) => JSON.stringify({ id, kind: "turn", trouble: false });
-export const TURN_LINE = (state: string, ends = 0) => JSON.stringify({ state, ends, said: "" });
+export const TURN_LINE = (state: string, ends = 0) => JSON.stringify({ state, ends });
 export const GLANCE_LINE = (name: string, stage: string, minutesInStage: number) =>
   JSON.stringify({ name, stage, minutesInStage });
 export const PIECE_LINE = (repository: string, branch: string) =>

@@ -24,13 +24,17 @@ const builtBy = `// valibot ${version}, the part of it that ${PLUGIN} uses, as d
 const names = readFileSync(ENTRY, "utf8");
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "valibot.js"), builtBy + bundle);
-// valibot's own types, which valibot.d.ts takes the names of the bundle from.
-writeFileSync(join(OUT, "valibot.d.mts"), readFileSync(join(FOLDER, types), "utf8"));
-writeFileSync(
-  join(OUT, "valibot.d.ts"),
-  builtBy +
-    names.slice(names.indexOf("export")).replace(/from "[^"]*valibot"/, 'from "./valibot.mjs"'),
-);
+// valibot's own types, which valibot.d.ts takes the names of the bundle from. Only spot's are
+// read: the type check finds them only beside valibot.js, and nothing checks pair's mod, which
+// `claude plugin validate` leaves unchecked as pair names a dependency.
+if (PLUGIN === "spot") {
+  writeFileSync(join(OUT, "valibot.d.mts"), readFileSync(join(FOLDER, types), "utf8"));
+  writeFileSync(
+    join(OUT, "valibot.d.ts"),
+    builtBy +
+      names.slice(names.indexOf("export")).replace(/from "[^"]*valibot"/, 'from "./valibot.mjs"'),
+  );
+}
 // In the form of the page's plugins/spot/dist/LICENSES.md.
 writeFileSync(
   join(OUT, "LICENSES.md"),

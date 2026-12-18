@@ -27,14 +27,10 @@ test("Given the script refusing with exit 1 saying the turn runs, when agentGive
 
 test("Given the script printing the notice agent's turn, when agentTurn runs, then it resolves that turn", async () => {
   const fake = fakeEngine();
-  fake.print(
-    "sessions notice-agent turn",
-    JSON.stringify({ state: "ended", ends: 2, said: "settled" }),
-  );
+  fake.print("sessions notice-agent turn", JSON.stringify({ state: "ended", ends: 2 }));
   expect(await scriptsOf(fake.engine).agentTurn()).toEqual({
     state: "ended",
     ends: 2,
-    said: "settled",
   });
 });
 

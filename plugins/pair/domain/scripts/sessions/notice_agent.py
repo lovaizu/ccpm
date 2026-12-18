@@ -31,7 +31,6 @@ class AgentTurn(TypedDict):
     state: Literal["none", "running", "ended", "gone"]
     ends: int
     """The turns that ended, from 0."""
-    said: str
 
 
 def give(data: str, folder: str, word: str, claude: tuple[str, ...]) -> Literal["started", "woken"]:
@@ -47,7 +46,6 @@ def give(data: str, folder: str, word: str, claude: tuple[str, ...]) -> Literal[
     begun = background.begin(folder, (*_AGENT, *claude), word, _WHOSE)
     # A new session goes on counting the ends, so that bell meets each end once.
     ends = held["ends"] if held is not None else 0
-    said = held["said"] if held is not None else ""
     _write(
         data,
         {
@@ -56,7 +54,6 @@ def give(data: str, folder: str, word: str, claude: tuple[str, ...]) -> Literal[
             "folder": folder,
             "isRunning": True,
             "ends": ends,
-            "said": said,
         },
     )
     return "started"
@@ -65,12 +62,12 @@ def give(data: str, folder: str, word: str, claude: tuple[str, ...]) -> Literal[
 def turn(data: str) -> AgentTurn:
     held = _read(data)
     if held is None:
-        return {"state": "none", "ends": 0, "said": ""}
+        return {"state": "none", "ends": 0}
     if not background.entry(held["folder"], held["id"]):
         state: Literal["running", "ended", "gone"] = "gone"
     else:
         state = "running" if held["isRunning"] else "ended"
-    return {"state": state, "ends": held["ends"], "said": held["said"]}
+    return {"state": state, "ends": held["ends"]}
 
 
 def is_agent(data: str, hook: dict[str, Any]) -> bool:
@@ -84,8 +81,7 @@ def ended(data: str, hook: dict[str, Any]) -> None:
     held = _read(data)
     if held is None or hook.get("background_tasks") or hook.get("session_crons"):
         return
-    said = hook.get("last_assistant_message") or ""
-    _write(data, {**held, "isRunning": False, "ends": held["ends"] + 1, "said": said})
+    _write(data, {**held, "isRunning": False, "ends": held["ends"] + 1})
 
 
 def stop(data: str) -> None:

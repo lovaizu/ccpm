@@ -6,7 +6,7 @@ import type { AgentTurn } from "../../../../plugins/pair/hooks/kinds";
 import { fakeEngine } from "./fake";
 
 const notice = (id: string) => ({ id, line: `{"id":"${id}"}` });
-const SETTLED: Ended = { sentIds: ["a", "b"], isGone: false, said: "settled" };
+const SETTLED: Ended = { sentIds: ["a", "b"], isGone: false };
 
 function partsOf(options: {
   retried?: string[];
@@ -21,7 +21,7 @@ function partsOf(options: {
   const state = {
     given: { isGiven: true } as Given,
     open: options.open ?? [],
-    turn: options.turn ?? { state: "ended", ends: 1, said: "" },
+    turn: options.turn ?? { state: "ended", ends: 1 },
   };
   const handover = {
     give: () => undefined,
@@ -83,7 +83,7 @@ test("Given an open notice that was never sent to the agent, when takeEnd reads 
 
 test("Given a gone session with two sent notices, one of them open, when takeEnd reads it, then raiseOpen gets that id at once and one trouble point is raised, and nothing is retried", async () => {
   const parts = partsOf({ open: ["a"], retried: [] });
-  await takeOf(parts, { sentIds: ["a", "b"], isGone: true, said: "" });
+  await takeOf(parts, { sentIds: ["a", "b"], isGone: true });
   expect(parts.raised).toEqual([["a"]]);
   expect(parts.retries).toEqual([]);
   expect(parts.troubles).toHaveLength(1);
@@ -92,7 +92,7 @@ test("Given a gone session with two sent notices, one of them open, when takeEnd
 
 test("Given a gone session whose sent notices are all settled, when takeEnd reads it, then no trouble point is raised", async () => {
   const parts = partsOf({ open: [] });
-  await takeOf(parts, { sentIds: ["a"], isGone: true, said: "" });
+  await takeOf(parts, { sentIds: ["a"], isGone: true });
   expect(parts.raised).toEqual([]);
   expect(parts.troubles).toEqual([]);
 });
@@ -117,7 +117,7 @@ test("Given scripts.open and raiseTrouble both rejecting, when takeEnd reads an 
 
 test("Given a turn with no new end, when lookAtAgent runs, then handover.flush gets that turn and no end is taken", async () => {
   const fake = fakeEngine();
-  const turn: AgentTurn = { state: "running", ends: 0, said: "" };
+  const turn: AgentTurn = { state: "running", ends: 0 };
   const parts = partsOf({ turn });
   await lookAtAgent(fake.engine, parts.handover, parts.scripts);
   expect(parts.flushed).toEqual([turn]);
@@ -159,7 +159,7 @@ test("Given a look that is still running, when lookAtAgent is called again, then
   parts.scripts.agentTurn = () => {
     asked += 1;
     return new Promise((resolve) => {
-      release = () => resolve({ state: "running", ends: 0, said: "" });
+      release = () => resolve({ state: "running", ends: 0 });
     });
   };
   const first = lookAtAgent(fake.engine, parts.handover, parts.scripts);
