@@ -166,14 +166,18 @@ Strategies:
   Is the user's one contact: it talks with them, takes in each point as the words it was given, and
   gives their answers to the pieces.
 - pairbell (mod)\
-  Stands between pair's own work and the user's conversation: it takes every notice, hands it to the
-  notice agent, shows only the points that the agent raises, one at a time, and draws how each piece
-  goes beside the prompt.
+  Stands between pair's own work and the user's conversation: it registers the notice agent, runs
+  the wait for notices and the CI watch, takes every notice and hands it to the notice agent, shows
+  only the points that the agent raises, one at a time, and gives each to the orchestrator as a
+  line the user doesn't see, ends the orchestrator's turn that needs no reply, and draws how each
+  piece goes beside the prompt.
 - notice agent (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
-  purpose settles, and raising each other as a point in the user's terms, with its options. It runs
-  as a background agent of the user's conversation, which pairbell registers, keeps no state of
-  notices of its own, and shows nothing there.
+  purpose settles, and raising each other as a point in the user's terms, with its options. To
+  settle one, it gives a piece the word, restarts a piece's session whose context runs large,
+  starts the evaluator and the CI agent, and merges a mend that the evaluator passed. It runs as a
+  background agent of the user's conversation, which pairbell registers, keeps no state of notices
+  of its own, and shows nothing there.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -272,8 +276,12 @@ is neither.
   Intent: no notice waits for an agent that isn't there, and the agent settles at once whatever a
   point holds open, as only points wait on the user.\
   Over: a new agent for each notice, as two agents at once could answer one piece twice.\
-  Read: `$.agent.spawn` runs the agent in the background and resolves once it started
-  (`claude-code.d.ts:573-577, 4528-4531`); a spawned agent's `name` makes it addressable by
+  Read: `$.agent.spawn` runs the agent in the background and resolves with `{ model, agentId }` once
+  it started (`claude-code.d.ts:573-577, 4531-4533`), so pairbell takes `agentId` from that answer
+  and learns of the agent's end from its report, below. `reference.md:474` says the answer is the
+  agent's `turn.complete`, and `claude-code.d.ts:4531-4533` puts both in one line; pairbell builds
+  on the types' statement that it resolves once the agent started, as `claude-code.d.ts:573-577`
+  says too, and the other reading is not tried here. A spawned agent's `name` makes it addressable by
   SendMessage while it runs (`claude-code.d.ts:744, 25964`), and `$.session.send` takes
   `{ agentId }` (`claude-code.d.ts:4107-4118`); `$.agent.register` takes an agent's `tools`,
   `disallowedTools`, `model`, and `permissionMode` as an agent file does
@@ -283,6 +291,32 @@ is neither.
   goes idle between turns and wakes on a message (`claude-code.d.ts:693, 757-759`): the software
   design picks between an ordinary agent and a teammate. Not yet tried: whether the agent runs its
   own commands with no dialog in the user's conversation.
+- pairbell starts the wait for notices and the CI watch with `$.process.spawn` when pair's
+  conversation starts, and starts each again at once when its process ends, so that no stretch of
+  the conversation is left with no one waiting. A notice that comes while the process isn't there
+  is kept by the sessions script as open, and the next wait prints each open notice first.
+  [P4.2, P6.1]\
+  Intent: pair hears of each piece and each failure whenever it happens, with no model step, and a
+  process that ends, by a crash or by a reload of the mod, loses no notice.\
+  Over: starting them from the orchestrator, as each start would be a line in the conversation and
+  would depend on the model; one wait for both, as the CI watch looks every few minutes and the
+  wait returns at once.\
+  Read: `$.process.spawn` is a stream of the child's output pieces, and its loop ends at the child's
+  exit (`reference.md:29`; `claude-code.d.ts:1790-1794`).\
+  Not yet tried: whether the process ends with the mod's reload or the conversation's close, which
+  the files leave to `$.process.open` alone (`reference.md:333`); the sessions script's own checks
+  make a second wait or CI watch on one computer end at once.
+- pairbell hands notices to the notice agent one hand-over at a time. A notice that it reads
+  while the agent is starting waits in pairbell's queue until the start answers with `agentId`, and
+  then goes with `$.session.send` to the agent, in order; a notice that it reads once the agent has
+  ended starts a new one. A notice lost from the queue, as with the mod's reload, stays open in the
+  sessions script and comes with the next wait. [P1.1, P4.2]\
+  Intent: one agent answers each piece, no notice is dropped or settled twice between the start and
+  the end of an agent, and what pairbell forgets the sessions script still holds.\
+  Over: starting an agent for each notice that comes during a start, as two agents could answer
+  one piece twice.\
+  Holds not: how long an agent takes to start isn't known from the files, so the queue has no limit
+  that the files give.
 - pairbell takes the notice agent's report, so that its end leaves no line and no wake, and at the
   end asks the sessions script to raise as a point each notice still open, as it came, and one more
   point that the settling stopped where the agent failed. [P1.1, P1.7]\
@@ -290,8 +324,8 @@ is neither.
   conversation.\
   Read: an `agent.report` hook answering `{ consumed: reason }` takes the report, so that the
   parent gets no notice and waits no longer, and the report says how the run ended: completed,
-  failed, or stopped (`claude-code.d.ts:454-520, 6149-6166`); the hook isn't raised for a teammate,
-  whose delivery `session.receive` takes alike (`claude-code.d.ts:6166, 6798-6803`).\
+  failed, or stopped (`claude-code.d.ts:454-520, 6149-6170`); the hook isn't raised for a teammate,
+  whose delivery `session.receive` takes alike (`claude-code.d.ts:6169-6170, 6792-6803`).\
   Not yet tried: whether the agent's work shows anything in the user's conversation. The files say
   only that an agent has a row in the tasks list, which a finished agent keeps, undrawn, until the
   engine drops its task (`claude-code.d.ts:350-356`).
@@ -372,7 +406,7 @@ is neither.
   nothing with progress lines, against its instruction.\
   Read: a `tool.run` answer of `{ result, isEnd: true }` ends the turn once the reply's calls have
   their results, and the Stop hooks run and cannot send the model back
-  (`claude-code.d.ts:20926-20931`; `reference.md:471`).\
+  (`claude-code.d.ts:20922-20927`; `reference.md:471`).\
   Seen: in the prototype's trial, the model called the tools that it registered with
   `$.tool.register` at `session.start`.\
   Read in the prototype's code, not seen in a run: its answer to such a call carried `isEnd`.
@@ -597,11 +631,13 @@ sequenceDiagram
   participant NA as notice agent
   participant PT as points script
   participant O as orchestrator
+  PB->>NA: at the conversation's start, registers its agent definition [P1.7]
+  PB->>SS: starts the wait for notices and the CI watch, and again at each end of either (Notice) [P4.2, P6.1]
   PB->>PT: at the conversation's start, asks for the point left open (Point) [P1.2]
   PS->>N: ends a turn that waits (Notice) [P4.2]
   N->>SS: hands the end, with whether it waits, the context's use, and the turn's last text (Notice) [P4.2]
   SS->>PB: prints the notice kept, to pairbell's wait (Notice) [P1.7]
-  PB->>NA: starts it with the notice, or sends the notice to the one that runs (Notice) [P1.1, P1.7]
+  PB->>NA: starts it with the notice, or sends the notice to the one that runs, and holds one that comes while it starts (Notice) [P1.1, P1.7]
   alt the piece's purpose and the user's values settle it
     NA->>SS: gives the piece the word, restarts it, or starts a role, and settles the notice with its reason (Notice) [P1.1]
     SS->>PS: the word as its user's own input [P5.1]
