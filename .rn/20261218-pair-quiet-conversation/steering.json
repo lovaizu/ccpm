@@ -23,11 +23,11 @@
         ],
         "solutions": [
           {
-            "solution": "pairbell, a Claude Code mod in pair, takes every notice and hands it to a background agent of pair, which answers sessions and starts or restarts the evaluator and the CI agent, so that no line of it enters the user's conversation. Only a point that the agent judges the user's shows, one at a time with its options, as a named system line that the mod draws, and goes to the conversation's model as a user line the user doesn't see; pairbell holds the next until the user answers. The model gives the answer to the session by session say and ends a turn that needs no reply by tool.run's isEnd. Each piece's progress shows as a line above the prompt, never in the talk, and the conversation answers when the user asks.",
+            "solution": "bell, a Claude Code mod in pair, takes every notice and hands it to pair's notice agent, a session of its own that bell starts by claude --bg, which answers sessions and starts or restarts the evaluator and the CI agent, so that no line of it enters the user's conversation. Only a point that the agent judges the user's shows, one at a time, whole with its options and recommendation above the prompt, and goes to the conversation's model as a user line the user doesn't see; bell holds the next until the user answers. The model gives the answer to the session by session say and ends a turn that needs no reply by tool.run's isEnd. Each piece's progress shows as a line above the prompt, never in the talk, and the conversation answers when the user asks.",
             "target": true,
             "assumptions": [
-              "The background agent's work shows nothing in the user's conversation (read in the docs: it shows in the task list only; not yet tried).",
-              "A point shown as a system line stays in sight and doesn't scroll away (not yet tried).",
+              "The notice agent's claude --bg session shows nothing in the user's conversation (seen in the user's second trial, 2026-12-18).",
+              "Several lines above the prompt show and stay in sight through later turns (seen in the user's second trial, 2026-12-18).",
               "With pieces under way, the user's conversation shows no line of pair's own work, and each point reaches them whole and alone, the next only after their answer.",
               "The pieces go on while the user is away, without their kicking pair."
             ]
