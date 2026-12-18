@@ -42,8 +42,9 @@
       "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "014",
