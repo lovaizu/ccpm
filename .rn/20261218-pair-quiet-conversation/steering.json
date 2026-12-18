@@ -38,13 +38,6 @@
   },
   "tasks": [
     {
-      "id": "035",
-      "task": "Mend a point about a piece, such as one from an evaluator's or CI agent's result or from a CI notice of its pull request, so that it names that piece and the band shows the piece as waiting for the user's answer while the point is open, never as pair handling it.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "036",
       "task": "Show each point in the user's conversation, whole and alone, instead of above the prompt, so that above the prompt holds only each piece's line of its state, and keep the README, dev/pair/architecture.md, and dev/pair/software-design.md in step.",
       "kind": "code",

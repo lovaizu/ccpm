@@ -269,6 +269,14 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "035",
+      "task": "Mend a point about a piece, such as one from an evaluator's or CI agent's result or from a CI notice of its pull request, so that it names that piece and the band shows the piece as waiting for the user's answer while the point is open, never as pair handling it.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "completed"
     }
   ]
 }
