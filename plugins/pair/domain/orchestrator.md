@@ -95,9 +95,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     Otherwise the user hears what stopped the piece, as the trouble says.
   - A turn ended with `waits` and `large` true: the session starts anew at this pause, so that it
     goes on from where rn kept it before Claude Code compacts its context of itself. Run
-    `session restart` in the background, which gives it rn's stop, a clear, then rn's start, and go
-    on with the talk, as the restart holds up nothing else. Its `message` waits for the end of the
-    turn that rn's start runs, which says anew where the piece stands.
+    `session restart`, which gives it rn's stop, a clear, then rn's start apart from you and ends
+    at once, so that its end wakes no one, and go on with the talk, as the restart holds up nothing
+    else. Its `message` waits for the end of the turn that rn's start runs, which says anew where
+    the piece stands, and what stops the restart comes as a notice with `trouble`.
   - A turn ended otherwise: the session waits on its user, and `message` is its last word.
     You settle each point in it, or bring it to the user, as the Role says, and answer it by
     `session say`, which gives the session your word as its user's own input, as rn takes a
@@ -125,6 +126,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     branch off this computer, as a mend leaves nothing there. Where the failing branch's session
     runs here, it takes the mend in from your word by `session say`, which names the mend's pull
     request, so that its next push carries the mend.
+- On a notice of a role: its `role` and `session` name the CI agent or the evaluator that ended,
+  and its `message` is its last word, whose last line is its result's path. `role stop` with its
+  `session` takes the role's session away, as the role ended with its result, and the result goes
+  as the step on that role's result says.
 - On the CI agent's result: `mended` waits for the watch to tell whether CI passed on the mend;
   `expected` needs nothing, as the work waits for it; `unknown` is the user's to decide, as no fact
   explains the failure; and `stopped` tells the user what stopped the mend.
@@ -189,6 +194,11 @@ pair's rules for these steps:
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
 - A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in
   it.
+- A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with
+  what it's started with as its word on stdin, never as a subagent of yours, as a subagent's end,
+  and each of its waits on its own work, wakes the conversation. Its folder is where it works: the
+  user's checkout of the repository for a CI agent, and the worktree it meets for an evaluator.
+  Its result reaches you as a notice of a role.
 - Keep your conversation to the talk and where each piece stands, as it runs for as long as the
   work does: give each search, and each read longer than a look, to a subagent.
 

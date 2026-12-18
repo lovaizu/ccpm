@@ -219,7 +219,9 @@ GitHub's rate limit runs low, so that enough stays for your other use of GitHub.
 pair's CI agent finds the cause in CI's own records and mends it in a pull request of its own into
 the failing branch, naming each failed check and the lines that show its cause. Once CI passes on
 the mend, a new evaluator reads it whole as you would, pair merges it, and the piece's session
-takes it in, so that its next push carries it. You're asked nothing for a mend.
+takes it in, so that its next push carries it. You're asked nothing for a mend. The CI agent and
+the evaluator each run as a background session of Claude Code's, which you can open in its agent
+view, and only their results reach pair, never your talk with it.
 
 ### "Could a mend undo what the work meant, or hide what failed?"
 

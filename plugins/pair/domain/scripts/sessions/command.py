@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 import time
 from collections.abc import Sequence
 from functools import partial
@@ -15,14 +17,17 @@ from typing import Any, Callable, TextIO
 from records.command import Answer, Outside
 from records.fault import CantRun, Refused
 
-from sessions import background, checkout, herdr, mend, notice, register, restart, turn
+from sessions import background, checkout, herdr, mend, notice, register, restart, role, turn
 from sessions.register import Launch, Piece, Session
 
 USAGE = (
     "usage: sessions session start <owner>/<repository> <branch> <checkout>"
     "   (the first word on stdin)\n"
     "       sessions session say <owner>/<repository> <branch>   (the word on stdin)\n"
-    "       sessions session restart <owner>/<repository> <branch>\n"
+    "       sessions session restart <owner>/<repository> <branch>   (apart, at once)\n"
+    "       sessions session restarting <owner>/<repository> <branch>   (run by session restart)\n"
+    "       sessions role start ci-agent|evaluator <folder>   (the word on stdin)\n"
+    "       sessions role stop <session>   (once its result has come)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
     "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
     "       sessions mend remove <owner>/<repository> <mend's branch>   (once the mend is merged)\n"
@@ -41,6 +46,8 @@ _PLUGIN = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
 _WORKTREES = "worktrees"
+# The script itself, which a restart runs apart from the call.
+_MAIN = os.path.dirname(os.path.abspath(__file__))
 # How often a wait looks for a notice: far below what the user notices, far above what a look
 # costs.
 _LOOK_SECONDS = 0.2
@@ -71,7 +78,7 @@ def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
     word = _word(given)
     checkout.prepare(piece.checkout, branch)
     worktree = _own_worktree(data, repository, branch)
-    claude = ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
+    claude = _claude(data)
     way = herdr if _in_herdr(outside) else background
     try:
         session = way.start(Launch(piece, word, claude, worktree), partial(register.write, data))
@@ -95,9 +102,33 @@ def _say(args: list[str], given: TextIO, outside: Outside) -> Answer:
 
 
 def _restart(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    """The restart run apart from the call, so that its end wakes no one: pair hears of the
+    session's next turn, or of what stopped the restart, by a notice."""
     data = _data(outside)
     session = _session(data, args)
-    restart.restart(data, session, _WAYS[session.way].say)
+    argv = [sys.executable, _MAIN, "session", "restarting", *args]
+    subprocess.Popen(
+        argv,
+        env={**os.environ, **outside.environ},
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    return 0, f"restarting: {session.piece.named}\n", ""
+
+
+def _restarting(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    session = _session(data, args)
+    try:
+        restart.restart(data, session, _WAYS[session.way].say)
+    except restart.Told:
+        raise
+    except (CantRun, Refused) as stopped:
+        told = {"repository": args[0], "branch": args[1], "turn": "restart"}
+        notice.keep(data, {**told, "trouble": str(stopped)})
+        raise
     return 0, "", ""
 
 
@@ -112,6 +143,17 @@ def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
         )
     _WAYS[session.way].stop(session)
     register.remove(data, session.piece)
+    return 0, "", ""
+
+
+def _role_start(args: list[str], given: TextIO, outside: Outside) -> Answer:
+    data = _data(outside)
+    session = role.start(data, args[0], os.path.abspath(args[1]), _word(given), _claude(data))
+    return 0, session + "\n", ""
+
+
+def _role_stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    role.stop(_data(outside), args[0])
     return 0, "", ""
 
 
@@ -150,6 +192,10 @@ def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
             "notice keep takes Claude Code's input of UserPromptSubmit, Stop, or SessionStart of a"
             f" clear, not {named}: run it by pair's notice hook alone."
         )
+    if role.is_role(data, hook):
+        if event == "Stop":
+            role.ended(data, hook)
+        return 0, "", ""
     session = register.find(data, hook["cwd"])
     if session is None:
         return 0, "", ""
@@ -165,6 +211,10 @@ def _data(outside: Outside) -> str:
 
 def _own_worktree(data: str, repository: str, branch: str) -> str:
     return os.path.join(data, _WORKTREES, *repository.split("/"), *branch.split("/"))
+
+
+def _claude(data: str) -> tuple[str, ...]:
+    return ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
 
 
 def _in_herdr(outside: Outside) -> bool:
@@ -199,6 +249,9 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("session", "start", 5): _start,
     ("session", "say", 4): _say,
     ("session", "restart", 4): _restart,
+    ("session", "restarting", 4): _restarting,
+    ("role", "start", 4): _role_start,
+    ("role", "stop", 3): _role_stop,
     ("session", "stop", 4): _stop,
     ("mend", "make", 6): _make,
     ("mend", "remove", 4): _remove,

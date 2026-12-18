@@ -51,7 +51,8 @@ def _started(shop: Bench, github: str, herdr: bool) -> str:
 
 
 def _restarting(shop: Bench, herdr: bool) -> Running:
-    return Running(environ(shop, herdr), "session", "restart", SHOP, BRANCH)
+    """The restart as `session restart` runs it apart, in the background."""
+    return Running(environ(shop, herdr), "session", "restarting", SHOP, BRANCH)
 
 
 def _words(shop: Bench) -> list[str]:
@@ -238,10 +239,40 @@ def test_a_restart_cut_short_leaves_each_later_notice_of_the_piece_to_pair(
     When a turn of the session ends
     Then a wait gives that turn's end"""
     worktree = _started(shop, github, herdr=True)
-    script = [sys.executable, os.path.join(SCRIPTS, "sessions"), "session", "restart", SHOP, BRANCH]
+    sessions_script = os.path.join(SCRIPTS, "sessions")
+    script = [sys.executable, sessions_script, "session", "restarting", SHOP, BRANCH]
     cut = subprocess.Popen(script, env={**os.environ, **environ(shop, True)})
     _given(shop, STOP)
     cut.send_signal(signal.SIGKILL)
     cut.wait()
     keep(shop, github, "Stop", worktree)
     assert '"turn": "end"' in Waiting(environ(shop, True)).given()[1]
+
+
+def test_restart_runs_apart_and_ends_at_once_saying_so(shop: Bench, github: str):
+    """Given a piece's session that herdr runs, waiting at its turn's end
+    When sessions runs `session restart`
+    Then it exits 0 at once saying that the piece restarts, and a run of its own, apart from the
+    call, gives the session rn's stop"""
+    _started(shop, github, herdr=True)
+    given = sessions(environ(shop, True), "session", "restart", SHOP, BRANCH)
+    assert given == (0, f"restarting: {SHOP} {BRANCH}\n", "")
+    _given(shop, STOP)
+    # The run apart waits for the turn of rn's stop, which no session here ends.
+    pid = os.path.join(shop.data, "restarts", "lovaizu", "shop", BRANCH, "pid")
+    with open(pid, encoding="utf-8") as f:
+        os.kill(int(f.read()), signal.SIGKILL)
+
+
+def test_restart_that_claude_stops_gives_pair_the_trouble(shop: Bench, github: str):
+    """Given a background session waiting at its turn's end, which Claude Code no longer has
+    When the restart runs and claude's stop of the session fails
+    Then it exits 2 saying so, and pair's wait gets a notice of the piece with that trouble"""
+    _started(shop, github, herdr=False)
+    shop.double.answer("claude stop", "stop, of a session that isn't there")
+    code, _, said = _restarting(shop, herdr=False).given()
+    assert (code, said.startswith("sessions: claude stop failed")) == (2, True)
+    taken = Waiting(environ(shop, False)).given()
+    told = json.loads(taken[1])
+    assert (told["repository"], told["branch"], told["turn"]) == (SHOP, BRANCH, "restart")
+    assert told["trouble"] == said.removeprefix("sessions: ").strip()

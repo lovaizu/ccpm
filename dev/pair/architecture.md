@@ -275,7 +275,7 @@ Strategies:
   Over: rn's start given right after the clear, as Claude Code holds such a word until the clear
   ends only in a session in a terminal.
 - The orchestrator restarts a session whose context runs large through the sessions script, on the
-  notice of a turn's end that waits. The sessions script gives rn's stop, clears the session's
+  notice of a turn's end that waits, and the restart runs apart from the call. The sessions script gives rn's stop, clears the session's
   context once that stop's turn has ended, then gives rn's start once the clear is made known,
   before any other word reaches the session. [P2.6, P4.3, P5.1]\
   Intent: the session goes on from where rn kept it, the restart cuts no turn short, each word
@@ -331,10 +331,20 @@ Strategies:
   shares the one limit.
 - A failure is new when its check failed on a commit that the CI watch hasn't met failing. [P6.1]\
   Intent: a failure wakes the CI agent once in a conversation, and fails anew only after a push.
-- The CI agent is a subagent of pair's conversation, started for one failure, with its role in its
-  agent's definition. [S6]\
+- The CI agent is started for one failure, with its role in its agent's definition. [S6]\
   Intent: it runs without anyone explaining it each time, as the user asked.\
   Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
+- The CI agent and the evaluator each run as a background session of Claude Code's, started by the
+  sessions script with the role's agent, and the end of the role's turn that has no work of its
+  own in flight reaches pair's conversation as a notice. The restart of a piece's session runs
+  apart from the call that starts it, and what stops it comes as a notice. This departs from the
+  plugin guide's roles as subagents. [P1.2]\
+  Intent: no role's end, and none of its waits on its own work, comes between the user's exchanges
+  with pair, as all that pair hears of its work comes by the one wait for notices.\
+  Over: subagents of pair's conversation, as Claude Code wakes the conversation at each subagent's
+  end and at each of its waits on its own work, which with four CI agents woke it about 15 times in
+  one afternoon, each leaving a line; a restart run in the background of the conversation, as its
+  end woke the conversation too.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
   with the words that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
