@@ -24,8 +24,8 @@
       "task": "Make rn's first-view figure, plugins/rn/images/, setting what the reader does beside what rn does, styled by dev/images/figures.css, with its alt text in rn's README.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",

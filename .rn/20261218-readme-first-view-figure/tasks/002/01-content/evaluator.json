@@ -1,0 +1,51 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "general N2",
+      "lines": [
+        "<text class=\"name\" x=\"52\" y=\"68\">You</text>",
+        "<text class=\"name\" x=\"52\" y=\"198\">rn</text>",
+        "<text class=\"name\" x=\"193\" y=\"58\">Ask for it</text>",
+        "<text class=\"name\" x=\"383\" y=\"188\">Makes what runs</text>",
+        "<text class=\"kind\" x=\"383\" y=\"208\">AI evaluators try it first</text>",
+        "<text class=\"label small halo mid\" x=\"478\" y=\"280\">your next need, one at a time</text>"
+      ]
+    },
+    {
+      "condition": "general N3",
+      "lines": [
+        "![You ask for what you want with /rn:up, and rn asks you only what's left open, one question at a time. rn makes what runs, and AI evaluators try it before you do. You try it and say what's off, and once it's enough, rn refactors and reviews the whole pull request. rn grows it by your next need, one at a time, and proposes the merge, which you make.](images/overview.svg)",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 860 300\">",
+        "<rect class=\"bg\" x=\"0\" y=\"0\" width=\"860\" height=\"300\"/>",
+        "@media (prefers-color-scheme: dark) {"
+      ]
+    },
+    {
+      "condition": "general N4",
+      "lines": [
+        "<text class=\"kind\" x=\"193\" y=\"78\">in a line, with /rn:up</text>",
+        "<text class=\"kind\" x=\"193\" y=\"208\">one question at a time</text>",
+        "<text class=\"label small halo start\" x=\"482\" y=\"131\">ready to try</text>",
+        "<text class=\"name\" x=\"573\" y=\"188\">Refactors, reviews</text>",
+        "<text class=\"kind\" x=\"573\" y=\"208\">the whole pull request</text>",
+        "<text class=\"label small halo start\" x=\"672\" y=\"131\">proposes the merge</text>",
+        "<text class=\"name\" x=\"763\" y=\"58\">Merge it</text>"
+      ]
+    },
+    {
+      "condition": "general N5",
+      "lines": [
+        "<title>What you do beside what rn does: you ask, try what runs, and merge, while rn settles what's open, makes what runs, and reviews it</title>",
+        "svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }",
+        ".halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "general N1",
+      "good_when": "A reader who glances at the figure sees where \"say what's off\" goes: that what they say back after trying reaches rn and rn mends it before it hands it to them again, as the README's opening promises (\"say how it works for you once you try it\"). Now only \"enough\" leaves \"Try it\", so the reader's half of the try loop, the part that answers \"it builds the wrong thing\", ends in the box with nothing on rn's side taking it, in the figure and in its alt text alike."
+    }
+  ]
+}
