@@ -50,7 +50,6 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
     tools,
     agents,
     states,
-    /** The rows that the conversation holds under a name, as `$.session.messages({ name })` lists them. */
     rows: [] as { name: string; data: unknown; uuid: string }[],
     spawnAnswer: (): Promise<AgentSpawnResult> | AgentSpawnResult => ({
       model: "sonnet",
@@ -135,7 +134,6 @@ export function skillOf(skill: string, pluginName = "pair") {
   return { skill, pluginName, text: "" };
 }
 
-/** Each text of a drawing, in order, whole. */
 export function textsOf(element: unknown): string[] {
   if (typeof element === "string") return [element];
   const children =
@@ -145,7 +143,6 @@ export function textsOf(element: unknown): string[] {
   return Array.isArray(children) ? children.flatMap(textsOf) : [];
 }
 
-/** The band over the prompt as the terminal draws it. */
 export function bandOf($: Engine) {
   return $.ui.render({
     surface: "terminal",

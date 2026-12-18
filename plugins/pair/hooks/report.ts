@@ -5,8 +5,7 @@ import type { Engine, Notice } from "./kinds";
 import { NOTICE_AGENT } from "./notice-agent";
 import type { Scripts } from "./scripts";
 
-const CONSUMED =
-  "bell took the notice agent's report, which holds nothing for the conversation";
+const CONSUMED = "bell took the notice agent's report, which holds nothing for the conversation";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -65,9 +64,7 @@ export async function takeReport(
     await scripts
       .raiseTrouble(`bell couldn't settle after the notice agent ended: ${messageOf(error)}`)
       .catch((again: unknown) =>
-        $.ui.toast(
-          `pair: the notice agent ended and bell couldn't say so: ${messageOf(again)}`,
-        ),
+        $.ui.toast(`pair: the notice agent ended and bell couldn't say so: ${messageOf(again)}`),
       );
   }
   return { consumed: CONSUMED };

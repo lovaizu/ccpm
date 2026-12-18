@@ -8,12 +8,8 @@ export const POINT_ROW = "pair.point";
 const IS_TURN_RUNNING = { plugin: "pair", key: "isTurnRunning" } as const;
 
 export type Points = {
-  /** The idle timer's and the start's ask. `again` is true at the first poll after the mod starts. Where a
-   * main turn runs it asks nothing, and where the conversation already holds the point's row it
-   * appends nothing and resolves undefined. */
   poll: (again: boolean) => Promise<Point | undefined>;
   turnStarted: () => Promise<void>;
-  /** Clears the flag of a running turn, then polls once. */
   turnEnded: () => Promise<Point | undefined>;
 };
 
@@ -34,8 +30,7 @@ export function pointsOf($: Engine, scripts: Scripts): Points {
 
   async function isShown(point: Point): Promise<boolean> {
     const rows = await $.session.messages({ name: POINT_ROW });
-    if ("deny" in rows)
-      throw new Error(`bell couldn't read the conversation's rows: ${rows.deny}`);
+    if ("deny" in rows) throw new Error(`bell couldn't read the conversation's rows: ${rows.deny}`);
     return rows.some((row) => {
       const data: unknown = row.data;
       return typeof data === "object" && data !== null && "id" in data && data.id === point.id;

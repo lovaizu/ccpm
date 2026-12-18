@@ -11,7 +11,6 @@ export type Scripts = {
   raiseOpen: (ids: string[]) => Promise<void>;
   raiseTrouble: (text: string) => Promise<void>;
   nextPoint: (again: boolean) => Promise<Point | undefined>;
-  /** The point that is open, or undefined: what `points open` prints. */
   openPoint: () => Promise<Point | undefined>;
   glance: () => Promise<PieceLine[]>;
   repositories: () => Promise<string[]>;

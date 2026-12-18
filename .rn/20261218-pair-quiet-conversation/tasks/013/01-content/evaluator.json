@@ -1,0 +1,52 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N1",
+   "lines": [
+    "// What runs while pair's conversation is up: the loops and the timers, started and stopped together.",
+    "// How pairbell asks pair's scripts: each command line and what its output means.",
+    "// Which notices reach the notice agent, and how: one agent at a time, in the order they came."
+   ]
+  },
+  {
+   "condition": "code N3",
+   "lines": [
+    "    \"\"\"A flat file that an earlier pair left in notices/ is a kept notice, its name its id.\"\"\"",
+    "def _migrate(data: str) -> None:"
+   ]
+  },
+  {
+   "condition": "code N5",
+   "lines": [
+    "def test_next_runs_two_waiting_points_and_none_open(tmp_path: Path) -> None:",
+    "def test_hand_runs_a_flat_file_noticesnamejson_left_by_an(tmp_path: Path) -> None:"
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "COVERAGE_FILE=\"$scratch/.coverage\" coverage run --rcfile=\"$python\" -m pytest -c \"$python\" \\",
+    "bun test ./dev/pair/tests/hooks"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N1",
+   "good_when": "The folder-per-state JSON store (path, names, read, write by rename) lies in one place, so a maintainer who changes how a state is stored changes one module, not points/store.py:99-114 and sessions/ledger.py:132-147 in step; lefthook pre-push passes with no R0801."
+  },
+  {
+   "condition": "code N2",
+   "good_when": "A name's doc comment says only a purpose, reason, policy, or unit; now `hold.ts` (\"At a main turn's start: keeps the id of the point that is open, if one is.\", \"Says whether the turn may end...\", \"At the turn's end: drops what the turn held.\"), `scripts.ts` (\"The point that is open, or undefined: what `points open` prints.\"), and `tools.ts` (\"Says that the user's send isn't the answer to the open point\") restate what the name and types already tell."
+  },
+  {
+   "condition": "code N4",
+   "good_when": "Comments in the code hold only purpose, reason, policy, or a unit; the same restating doc comments in hold.ts, scripts.ts, tools.ts, point.ts (\"Clears the flag of a running turn, then polls once.\") go, so they cannot go stale as the code changes."
+  },
+  {
+   "condition": "code N9",
+   "good_when": "A wrong input from outside gets a message the runner can act on, never a Python traceback: `sessions notice settled --since x` ends in `ValueError: invalid literal for int() with base 10: 'x'` (command.py:277 `since = int(args[1]) if args else None`), and `sessions notice keep` with a non-JSON stdin ends in `json.JSONDecodeError` (command.py `json.loads(given.read())`); each says what is wrong and how to give it right, as `points` and the other verbs already do."
+  }
+ ]
+}

@@ -33,7 +33,6 @@ def held(data: str, kind: Kind) -> Iterator[None]:
 
 
 def _holder(path: str) -> int | None:
-    """The process that holds the file, or none where there is no file or its process is gone."""
     try:
         with open(path, encoding="utf-8") as f:
             pid = int(f.read())

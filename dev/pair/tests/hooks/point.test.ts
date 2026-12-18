@@ -11,7 +11,6 @@ const POINT: Point = {
   said: ["It is ready.", "Nothing else is left."],
 };
 
-/** The scripts as point meets them: each ask of the next point, and the point that waits. */
 function scriptsOf(waiting: { point: Point | undefined }) {
   const asked: boolean[] = [];
   const scripts = {

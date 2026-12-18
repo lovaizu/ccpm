@@ -4,7 +4,6 @@ import { POINT_LINE, worldOf } from "./world";
 
 const CALL = (tool: string) => ({ tool, tool_use_id: "t1" });
 
-/** A world whose turn has begun with a point open. */
 async function heldWorld($: Parameters<typeof worldOf>[0], on: Parameters<typeof worldOf>[1]) {
   const world = worldOf($, on);
   world.always("points open", POINT_LINE("p1"));

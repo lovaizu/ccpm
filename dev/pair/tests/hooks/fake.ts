@@ -23,7 +23,6 @@ export function fakeEngine() {
   const state = new Map<string, unknown>();
   const printed = printing();
   const fake = {
-    /** Each call that the modules made on the engine, in order. */
     log: [] as string[],
     runs: [] as Run[],
     children: [] as Child[],

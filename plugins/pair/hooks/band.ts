@@ -24,8 +24,6 @@ function firstLineOf(text: string): string {
   return text.split("\n")[0] ?? "";
 }
 
-/** The open point's line first, where one is open: the first line of its text, which the script
- * composes as the question, with the words that it waits on the user. Then the pieces' lines. */
 export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] {
   const asking = (piece: PieceLine) => (piece.stage === "asks-you" ? 0 : 1);
   const ordered = pieces

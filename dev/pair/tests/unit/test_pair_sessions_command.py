@@ -257,6 +257,27 @@ def test_notice_settled_settled_notices_at_the_nanoseconds_100_and(tmp_path: Pat
     assert [each["reason"] for each in late] == ["reason 300"]
 
 
+def test_notice_settled_since_that_is_no_number_refuses(tmp_path: Path) -> None:
+    r"""Given no settled notice.
+    When notice settled runs with --since x.
+    Then it exits 1 and says to give the nanoseconds as digits, with no traceback.
+    """
+    code, out, said = _run(tmp_path, "notice", "settled", "--since", "x")
+    assert (code, out) == (1, "")
+    assert "--since takes the nanoseconds as digits" in said
+
+
+def test_notice_keep_a_stdin_that_is_not_json_refuses(tmp_path: Path) -> None:
+    r"""Given a stdin that is not JSON.
+    When notice keep runs.
+    Then it exits 1 and says that it takes the hook input as JSON, and keeps nothing.
+    """
+    code, out, said = _run(tmp_path, "notice", "keep", given="not json")
+    assert (code, out) == (1, "")
+    assert "takes Claude Code's hook input as JSON" in said
+    assert ledger.open_ones(str(tmp_path)) == []
+
+
 def test_notice_keep_a_hook_input_of_a_turns_end(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

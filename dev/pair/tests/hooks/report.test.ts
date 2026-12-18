@@ -21,7 +21,6 @@ function reportOf(
   return report;
 }
 
-/** The handover and the scripts as takeReport meets them, with what each was asked kept. */
 function partsOf(sent: string[], retried: string[], open: string[]) {
   const calls: string[] = [];
   const retries: string[][] = [];

@@ -5,7 +5,6 @@ import { fakeEngine } from "./fake";
 
 const CALL = { tool: "mcp__pair__stop", tool_use_id: "t1" };
 
-/** What stop meets: whether an agent is busy, the notices that are open, and each stop of the feeds. */
 function stoppingOf(state: { isBusy: boolean; open: string[] }) {
   const stops: string[] = [];
   const stopping = {

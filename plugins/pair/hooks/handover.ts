@@ -8,7 +8,6 @@ export type Given = { isGiven: true } | { isGiven: false; why: string; leftIds: 
 
 export type Handover = {
   give: (notice: Notice) => Promise<Given>;
-  /** Gives notices that an agent that ended left open after they were sent to a new agent, once. */
   retry: (notices: Notice[]) => Promise<Given>;
   sentIds: () => string[];
   /** The ids retried, which stay until the notice is settled, so that none is retried twice. */

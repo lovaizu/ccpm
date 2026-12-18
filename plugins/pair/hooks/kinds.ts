@@ -73,7 +73,6 @@ export function pieceLinesOf(text: string): Read<PieceLine[]> {
   return readEach(text, PieceLineShape);
 }
 
-/** Each repository of the pieces under way, once, in the order it first came. */
 export function repositoriesOf(text: string): Read<string[]> {
   const pieces = readEach(text, PieceShape);
   if (!pieces.isRead) return pieces;

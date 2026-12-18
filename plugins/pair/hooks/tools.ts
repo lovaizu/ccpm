@@ -34,14 +34,11 @@ export async function registerTools($: Engine): Promise<void> {
   });
 }
 
-/** Gives `isEnd` only where `hold` lets the turn end; otherwise a result that says what to do. */
 export async function endTurn(_call: ToolCallInput, hold: Hold): Promise<ToolCallResult> {
   const may = await hold.mayEnd();
   return may.mayEnd ? { result: "The turn ends.", isEnd: true } : { result: may.why };
 }
 
-/** Says that the user's send isn't the answer to the open point; gives no `isEnd`, as the model
- * answers the user next. */
 export async function notAnswer(_call: ToolCallInput, hold: Hold): Promise<ToolCallResult> {
   await hold.notAnswer();
   return { result: "Noted: the point stays open. Answer the user now." };

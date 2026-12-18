@@ -29,7 +29,7 @@ FAILING_250 = {
 }
 
 
-def _kept(data: str) -> list[dict[str, Any]]:
+def kept(data: str) -> list[dict[str, Any]]:
     """What the watch kept, as the ledger hands it, less the ids that the ledger gives."""
     return [
         {key: value for key, value in each.items() if key != "id"} for each in ledger.hand(data)
@@ -37,7 +37,7 @@ def _kept(data: str) -> list[dict[str, Any]]:
 
 
 class Enough(Exception):
-    """Ends a watch, which runs until it's stopped, once the case's looks are made."""
+    """Ends a watch, which runs until it's stopped."""
 
 
 class Looks:
@@ -77,7 +77,6 @@ def watch(
     later: list[dict[str, str]] | None = None,
     now: float = RESET - 3600,
 ) -> Looks:
-    """`ci pulls watch` as pair's conversation runs it, through each look that the case gives."""
     for call, recorded in (first or {}).items():
         bench.double.answer(call, recorded)
     looks = Looks(bench.double, now, list(later or []))
@@ -105,7 +104,7 @@ def test_a_first_look_keeps_a_notice_of_each_failing_pull_request(bench: Bench):
     Then pair's notices hold #250's failure alone, with its branch, its commit, and the checks that
     failed"""
     watch(bench, CCPM)
-    assert _kept(bench.data) == [FAILING_250]
+    assert kept(bench.data) == [FAILING_250]
 
 
 def test_a_failure_met_at_a_look_keeps_no_notice_at_the_next(bench: Bench):
@@ -113,7 +112,7 @@ def test_a_failure_met_at_a_look_keeps_no_notice_at_the_next(bench: Bench):
     When its next look finds #250 failing on the same commit
     Then pair's notices hold #250's failure once"""
     watch(bench, CCPM, later=[{"gh pr list": "pr list"}])
-    assert _kept(bench.data) == [FAILING_250]
+    assert kept(bench.data) == [FAILING_250]
 
 
 def test_a_failure_on_a_commit_pushed_since_keeps_a_notice_again(bench: Bench):
@@ -127,11 +126,4 @@ def test_a_failure_on_a_commit_pushed_since_keeps_a_notice_again(bench: Bench):
         later=[{"gh pr list": "pr list"}],
     )
     before = {**FAILING_250, "commit": "a1ae869f2026a4f1d21e141b40e2163f0d6a81c2"}
-    assert _kept(bench.data) == [before, FAILING_250]
-
-
-def kept(data: str) -> list[dict[str, Any]]:
-    """What the watch kept, as the ledger hands it, less the ids that the ledger gives."""
-    return [
-        {key: value for key, value in each.items() if key != "id"} for each in ledger.hand(data)
-    ]
+    assert kept(bench.data) == [before, FAILING_250]

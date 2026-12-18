@@ -11,7 +11,6 @@ const POINT: Point = {
   said: [],
 };
 
-/** The scripts as hold meets them: the point that is open now, and each trouble raised. */
 function scriptsOf(open: { point: Point | undefined }) {
   const troubles: string[] = [];
   const scripts = {
@@ -24,7 +23,6 @@ function scriptsOf(open: { point: Point | undefined }) {
   return { scripts, troubles };
 }
 
-/** A hold whose turn has begun with a point open. */
 async function begunHold() {
   const fake = fakeEngine();
   const open = { point: POINT as Point | undefined };

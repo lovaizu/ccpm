@@ -3,10 +3,10 @@ at most one is open."""
 
 from __future__ import annotations
 
-import json
 import os
 from typing import Any, TypedDict
 
+from folder_store import FolderStore
 from records.fault import Refused
 
 
@@ -29,6 +29,8 @@ added, and, once closed, `closedAt` in epoch nanoseconds."""
 
 FOLDER = "points"
 _WAITING, _OPEN, _CLOSED = "waiting", "open", "closed"
+_store = FolderStore(FOLDER)
+_path, _names, _read, _write = _store.path, _store.names, _store.read, _store.write
 
 
 def add(data: str, point: NewPoint, now_ns: int) -> str:
@@ -52,7 +54,6 @@ def next_(data: str, again: bool) -> Point | None:
 
 
 def held(data: str, point_id: str, answered_to: PieceRef | None) -> Point:
-    """The open point that an answer to `answered_to` closes, or a refusal saying why none."""
     point = opened(data)
     if point is None or point["id"] != point_id:
         raise Refused(f"point {point_id} isn't open: only the open point closes.")
@@ -86,31 +87,3 @@ def _whose(point_id: str, piece: PieceRef | None) -> str:
         f"point {point_id} holds the piece {piece['repository']} {piece['branch']}: it closes when"
         f" its answer reaches that piece, by sessions session say ... --answers {point_id}."
     )
-
-
-def _write(data: str, state: str, point: Point) -> None:
-    path = _path(data, state, point["id"], make=True)
-    writing = f"{path}.writing"
-    with open(writing, "w", encoding="utf-8") as f:
-        f.write(json.dumps(point) + "\n")
-    os.replace(writing, path)
-
-
-def _path(data: str, state: str, name: str, make: bool = False) -> str:
-    folder = os.path.join(data, FOLDER, state)
-    if make:
-        os.makedirs(folder, exist_ok=True)
-    return os.path.join(folder, f"{name}.json")
-
-
-def _names(data: str, state: str) -> list[str]:
-    folder = os.path.join(data, FOLDER, state)
-    if not os.path.isdir(folder):
-        return []
-    return sorted(name[: -len(".json")] for name in os.listdir(folder) if name.endswith(".json"))
-
-
-def _read(data: str, state: str, name: str) -> Point:
-    with open(_path(data, state, name), encoding="utf-8") as f:
-        point: Point = json.load(f)
-    return point

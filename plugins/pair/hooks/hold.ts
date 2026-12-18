@@ -9,13 +9,9 @@ const IS_NOT_ANSWERED = { plugin: "pair", key: "isNotAnswered" } as const;
 export type MayEnd = { mayEnd: true } | { mayEnd: false; why: string };
 
 export type Hold = {
-  /** At a main turn's start: keeps the id of the point that is open, if one is. */
   begin: () => Promise<void>;
-  /** The model's word that the send isn't the answer; lets this turn end. */
   notAnswer: () => Promise<void>;
-  /** Says whether the turn may end: the held point is closed, or `notAnswer` was said, or none was held. */
   mayEnd: () => Promise<MayEnd>;
-  /** At the turn's end: drops what the turn held. */
   finish: () => Promise<void>;
 };
 
@@ -36,9 +32,7 @@ export function holdOf($: Engine, scripts: Scripts): Hold {
   }
 
   async function trouble(error: unknown): Promise<void> {
-    await scripts.raiseTrouble(
-      `bell couldn't tell whether a point is open: ${messageOf(error)}`,
-    );
+    await scripts.raiseTrouble(`bell couldn't tell whether a point is open: ${messageOf(error)}`);
   }
 
   return {

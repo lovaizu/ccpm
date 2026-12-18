@@ -14,7 +14,6 @@ function later<T>() {
   return { promise, resolve };
 }
 
-/** A first notice given while the engine is yet to answer the spawn. */
 async function lateSpawn() {
   const fake = fakeEngine();
   const answer = later<unknown>();

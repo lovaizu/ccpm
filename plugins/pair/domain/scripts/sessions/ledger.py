@@ -8,6 +8,7 @@ import json
 import os
 from typing import Any
 
+from folder_store import FolderStore
 from records.fault import Refused
 
 Told = dict[str, Any]
@@ -24,9 +25,8 @@ id of the point that it became."""
 FOLDER = "notices"
 _KEPT, _HANDED, _SETTLED, _RAISED = "kept", "handed", "settled", "raised"
 _OPEN = (_KEPT, _HANDED)
-# Where a notice is written before it moves into its state whole, so that no reader sees one half
-# written.
-_WRITING = "notices.writing"
+_store = FolderStore(FOLDER)
+_path, _names, _read, _write = _store.path, _store.names, _store.read, _store.write
 
 
 def keep(data: str, told: Told, now_ns: int) -> str:
@@ -72,7 +72,6 @@ def open_ones(data: str) -> list[Notice]:
 
 
 def open_notice(data: str, notice_id: str) -> Notice:
-    """The open notice, or a refusal saying why the notice isn't open."""
     return _read(data, _open_state(data, notice_id), notice_id)
 
 
@@ -97,7 +96,6 @@ def settled(data: str, since_ns: int | None) -> list[Notice]:
 
 
 def _open_state(data: str, notice_id: str) -> str:
-    """Where the open notice lies, or a refusal saying why the notice isn't open."""
     _migrate(data)
     state = next((s for s in (*_OPEN, _SETTLED, _RAISED) if _exists_in(data, s, notice_id)), None)
     if state is None:
@@ -118,35 +116,6 @@ def _exists_in(data: str, state: str, notice_id: str) -> bool:
 def _move(data: str, source: str, target: str, notice: Notice) -> None:
     _write(data, target, notice)
     os.remove(_path(data, source, notice["id"]))
-
-
-def _write(data: str, state: str, notice: Notice) -> None:
-    name = notice["id"]
-    writing = os.path.join(data, _WRITING, f"{state}-{name}.json")
-    os.makedirs(os.path.dirname(writing), exist_ok=True)
-    with open(writing, "w", encoding="utf-8") as f:
-        f.write(json.dumps(notice) + "\n")
-    os.replace(writing, _path(data, state, name, make=True))
-
-
-def _path(data: str, state: str, name: str, make: bool = False) -> str:
-    folder = os.path.join(data, FOLDER, state)
-    if make:
-        os.makedirs(folder, exist_ok=True)
-    return os.path.join(folder, f"{name}.json")
-
-
-def _names(data: str, state: str) -> list[str]:
-    folder = os.path.join(data, FOLDER, state)
-    if not os.path.isdir(folder):
-        return []
-    return sorted(name[: -len(".json")] for name in os.listdir(folder) if name.endswith(".json"))
-
-
-def _read(data: str, state: str, name: str) -> Notice:
-    with open(_path(data, state, name), encoding="utf-8") as f:
-        notice: Notice = json.load(f)
-    return notice
 
 
 def _migrate(data: str) -> None:

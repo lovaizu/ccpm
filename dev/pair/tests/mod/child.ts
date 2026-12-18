@@ -2,7 +2,6 @@
 // asks whether bell ended it before it ended itself.
 import type { ProcessSpawnChunk, ProcessSpawnResult } from "claude-code";
 
-/** One child that bell spawned, which the case prints to and ends, and asks whether bell ended. */
 export type Child = {
   argv: readonly string[];
   env: Record<string, string> | undefined;
@@ -70,7 +69,6 @@ export function childOf(argv: readonly string[], env: Record<string, string> | u
 
 export type Answer = { exitCode: number; stdout: string; stderr: string };
 
-/** What each script prints in a case: the ones queued for its next runs, then the one for every run. */
 export function printing() {
   const queued = new Map<string, Answer[]>();
   const always = new Map<string, Answer>();

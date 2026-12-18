@@ -14,9 +14,7 @@ test('Given a Bash call whose command quotes the path of "sessions notice wait" 
   expect(deniedWhy(bash(`python3 "${ROOT}/domain/scripts/sessions" notice wait`))).toContain(
     "bell",
   );
-  expect(deniedWhy(bash(`python3 '${ROOT}/domain/scripts/ci' pulls watch o/r`))).toContain(
-    "bell",
-  );
+  expect(deniedWhy(bash(`python3 '${ROOT}/domain/scripts/ci' pulls watch o/r`))).toContain("bell");
 });
 
 test('Given a Bash call that runs "sessions session say", "sessions notice list", or "ci pulls" with another verb, when deniedWhy reads it, then it gives undefined', () => {

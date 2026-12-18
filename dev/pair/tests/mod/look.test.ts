@@ -11,7 +11,6 @@ const point = (text: string, said: string[]): Point => ({
   said,
 });
 
-/** Each type of element in a drawing, down its whole tree. */
 function typesOf(element: unknown): string[] {
   if (typeof element !== "object" || element === null) return [];
   const type = "type" in element ? [String(element.type)] : [];

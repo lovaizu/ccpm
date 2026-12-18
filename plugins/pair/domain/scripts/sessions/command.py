@@ -142,7 +142,6 @@ def _say(args: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answ
 
 
 def _answered(args: list[str]) -> str | None:
-    """The id of the point that the word answers, where it says so."""
     if len(args) == 2:
         return None
     if args[2] != "--answers":
@@ -274,13 +273,23 @@ def _trouble(_: list[str], given: TextIO, outside: Outside, clock: Clock) -> Ans
 def _settled(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
     if args and args[0] != "--since":
         raise _Usage
-    since = int(args[1]) if args else None
+    since = None
+    if args:
+        if len(args) != 2 or not args[1].isdigit():
+            raise Refused("--since takes the nanoseconds as digits: give it as --since 200.")
+        since = int(args[1])
     return 0, _json_lines(ledger.settled(_data(outside), since)), ""
 
 
 def _keep(_: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
-    hook: dict[str, Any] = json.loads(given.read())
+    try:
+        hook: dict[str, Any] = json.loads(given.read())
+    except json.JSONDecodeError as bad:
+        raise Refused(
+            "notice keep takes Claude Code's hook input as JSON on stdin, which what was given"
+            f" isn't ({bad})."
+        ) from bad
     event, source = hook.get("hook_event_name"), hook.get("source")
     told = _HOOKS.get((event, source))
     if told is None:

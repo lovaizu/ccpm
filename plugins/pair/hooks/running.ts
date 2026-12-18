@@ -28,10 +28,8 @@ const BAND = { plugin: "pair", key: "band" } as const;
 
 export type Parts = { scripts: Scripts; handover: Handover; hold: Hold; points: Points };
 
-/** What one load of the mod keeps of the conversation's run, which `register` makes once. */
 export type Running = {
   isUp: boolean;
-  /** What the conversation runs with, or undefined where it never started. */
   parts: Parts | undefined;
   stops: (() => void)[];
 };
