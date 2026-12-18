@@ -11,7 +11,10 @@
     "The user never kicks pair, so pair can't wait for the user's next words to pass on what waits: 「私はキックしないよ」. Neither the UserPromptSubmit additionalContext way nor an asyncRewake trial is taken.",
     "A piece's session can't message the user's conversation: its SendMessage is refused by a setting or a hook, or the conversation drops what it gets.",
     "One point at a time reaches the user, and the next only once they answer it, held by a script.",
-    "A point reaches the orchestrator with all its session said in that turn, not only the turn's last message."
+    "A point reaches the orchestrator with all its session said in that turn, not only the turn's last message.",
+    "Settling the points of the pieces moves out of the user's conversation into a background session of pair: it takes every notice, settles what the user's values settle, and only a point that needs the user reaches the user's conversation, so that no progress line enters it by construction. This replaces the architecture's choice of no second conversation: 「できるだけ全部仕組みで実現して欲しい」.",
+    "The design closes the weak points the user raised (「その仕組みで大丈夫なの？都合よく考えてないよね？」): a script sees only the user's send and the orchestrator's turn end, not their reading or typing, so the design says how a point's delivery meeting the exchange is handled; a point for the user reaches them one at a time, the next only once they answer, held by a script, with no step whose omission lets a point slip past; SendMessage is refused in a piece's session in the bypass mode it runs in; the way the background session is woken and ends leaves no line or notice in the user's conversation. Each says apart what the docs show and what a run showed.",
+    "Seen in a run on 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions --settings '{\"permissions\":{\"deny\":[\"SendMessage\",\"ListAgents\"]}}'` has no SendMessage at all (ToolSearch: No matching deferred tools found); without the deny it has it. Not yet seen: an interactive session or one started by herdr or claude --bg."
   ],
   "flow": {
     "stages": [
