@@ -1172,7 +1172,7 @@ Exit 0 did it, 1 refused with what to mend, 2 a rerun does no more.
 | `sessions notice keep` (changed) | the hook's input | | writes the ledger, gives each notice an `id` |
 | `sessions session say <repository> <branch> [--answers <point id>]` (changed) | the word on stdin | | the point isn't open, or isn't this piece's: the word is not delivered |
 | `sessions session glance` | | `PieceLine` JSON lines | |
-| `sessions session start`, `sessions role start` (changed) | | | none new; each starts its session with `isolation.flags()`, through `background.begin` where it runs as a background session |
+| `sessions session start`, `sessions role start <role> <folder> <owner>/<repository> <branch>` (changed) | | | none new; each starts its session with `isolation.flags()`, through `background.begin` where it runs as a background session |
 | `sessions notice-agent give <folder>` (`<folder>`: the conversation's working folder, from `$.session.cwd()`) | the notices' JSON lines on stdin, which `_agent_give` gives after the lines `pair's folder: <path>` and `data folder: <path>` as the word | `started` or `woken` | the word is empty; the session's turn runs: give again once `notice-agent turn` says `ended` (exit 1); Claude Code didn't start or resume it (exit 2) |
 | `sessions notice-agent turn` | | one JSON line, `agent-turn.schema.json` | |
 | `sessions notice-agent stop` | | | |
@@ -1283,13 +1283,15 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
       }
     },
     {
-      "description": "The end of the CI agent's or the evaluator's session, with its last message.",
+      "description": "The end of the CI agent's or the evaluator's session, with its last message and the piece it serves.",
       "type": "object",
-      "required": ["id", "role", "session", "message"],
+      "required": ["id", "role", "repository", "branch", "session", "message"],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/definitions/id" },
         "role": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "minLength": 1 },
+        "branch": { "type": "string", "minLength": 1 },
         "session": { "type": "string", "minLength": 1 },
         "message": { "type": ["string", "null"] },
         "reason": { "$ref": "#/definitions/reason" },

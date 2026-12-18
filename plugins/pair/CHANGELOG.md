@@ -9,6 +9,7 @@
 - Every line that pair shows over your prompt reads in Japanese where Claude Code's `language` setting names Japanese, and in English otherwise. A piece's stage shows in words, such as `working` and `waiting for your answer`, and pair's own troubles say what happened. A point's recommended option carries a ★.
 - Where each piece stands shows as a line of its own over your prompt, not in your conversation.
 - A piece that runs on no computer shows there too, with where it stood and each CI failure that waits with it, and a point asks whether to start it again; pair starts it only on your word.
+- A point about a piece that comes from its evaluator's or CI agent's result, or from the CI of its pull request, names that piece, so that the line of the piece shows it as waiting for your answer while the point is open, never as pair handling it.
 - pair needs Claude Code 2.1.352 or later.
 
 ## [0.3.0] - 2026-12-18

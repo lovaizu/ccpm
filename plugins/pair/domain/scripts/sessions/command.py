@@ -15,6 +15,7 @@ from typing import Any, Callable, TextIO
 
 import words
 from points import store
+from points.store import PieceRef
 from records.command import SYSTEM, Answer, Clock, Outside
 from records.fault import CantRun, Refused
 
@@ -46,7 +47,8 @@ USAGE = (
     "       sessions session glance\n"
     "       sessions session restart <owner>/<repository> <branch>   (apart, at once)\n"
     "       sessions session restarting <owner>/<repository> <branch>   (run by session restart)\n"
-    "       sessions role start ci-agent|evaluator <folder>   (the word on stdin)\n"
+    "       sessions role start ci-agent|evaluator <folder> <owner>/<repository> <branch>"
+    "   (the word on stdin)\n"
     "       sessions role stop <session>   (once its result has come)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
     "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
@@ -211,7 +213,9 @@ def _glance(_: list[str], __: TextIO, outside: Outside, clock: Clock) -> Answer:
 
 def _role_start(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
-    session = role.start(data, args[0], os.path.abspath(args[1]), _word(given), _claude(data))
+    piece: PieceRef = {"repository": args[2], "branch": args[3]}
+    what = role.Start(args[0], os.path.abspath(args[1]), piece)
+    session = role.start(data, what, _word(given), _claude(data))
     return 0, session + "\n", ""
 
 
@@ -396,7 +400,7 @@ _SUBCOMMANDS: dict[tuple[str, ...], tuple[range, Handler]] = {
     ("session", "restarting"): (range(4, 5), _restarting),
     ("session", "stop"): (range(4, 5), _stop),
     ("session", "glance"): (range(2, 3), _glance),
-    ("role", "start"): (range(4, 5), _role_start),
+    ("role", "start"): (range(6, 7), _role_start),
     ("role", "stop"): (range(3, 4), _role_stop),
     ("notice-agent", "give"): (range(3, 4), _agent_give),
     ("notice-agent", "turn"): (range(2, 3), _agent_turn),

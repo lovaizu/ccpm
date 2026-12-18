@@ -7,7 +7,7 @@ import words
 from points import store
 from points.store import PieceRef
 
-from sessions import ledger
+from sessions import ledger, register
 from sessions.ledger import Notice
 from sessions.point_input import PointInput, text_of
 
@@ -38,15 +38,21 @@ def raise_trouble(data: str, text: str, now_ns: int) -> str:
 
 def _add(data: str, notice: Notice, text: str, now_ns: int) -> str:
     said = notice.get("said") or []
-    return store.add(data, {"piece": _piece_of(notice), "text": text, "said": said}, now_ns)
+    return store.add(data, {"piece": _piece_of(data, notice), "text": text, "said": said}, now_ns)
 
 
-def _piece_of(notice: Notice) -> PieceRef | None:
-    """The piece whose session the user's answer goes to: that of a turn of a session. A CI
-    notice or a role's end holds none, as no session of a piece is theirs."""
-    if "turn" not in notice:
-        return None
-    return {"repository": notice["repository"], "branch": notice["branch"]}
+def _piece_of(data: str, notice: Notice) -> PieceRef | None:
+    """The piece whose session the user's answer goes to: that of a turn of a session, or the one
+    that a role was started for. A CI notice belongs to the piece whose session runs here on its
+    branch, or, where the branch is a mend's, to the failing branch that the mend goes into, whose
+    session takes the mend in. Any other CI notice holds none, as no session here is its."""
+    if "turn" in notice or "role" in notice:
+        return {"repository": notice["repository"], "branch": notice["branch"]}
+    if register.read(data, notice["repository"], notice["branch"]):
+        return {"repository": notice["repository"], "branch": notice["branch"]}
+    if register.read(data, notice["repository"], notice["branch"], register.MENDS):
+        return {"repository": notice["repository"], "branch": notice["into"]}
+    return None
 
 
 def _as_came(notice: Notice, language: words.Language) -> str:

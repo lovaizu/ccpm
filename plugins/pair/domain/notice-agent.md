@@ -161,9 +161,10 @@ pair's rules for these steps:
   `language` of Claude Code's `~/.claude/settings.json`, read with Read.
 - Give each command that takes stdin its input in a here-document whose word is quoted, such as
   `<<'EOF'`, so that nothing in the text runs.
-- A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with what
-  it's started with as its word on stdin, never as a subagent of yours, as it ends on its own and
-  its result reaches you as a notice of a role. Its folder is where it works: the user's checkout
+- A new CI agent or evaluator starts by
+  `sessions role start ci-agent|evaluator <folder> <owner>/<repository> <branch>`, with the piece it
+  serves, and what it's started with as its word on stdin, never as a subagent of yours, as it
+  ends on its own and its result reaches you as a notice of a role. Its folder is where it works: the user's checkout
   of the repository for a CI agent, which a record under `sessions/` names as `checkout`, or the
   folder you run in where its repository's clone is that, and the worktree it meets for an
   evaluator.

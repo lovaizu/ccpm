@@ -456,11 +456,12 @@ def test_role_start_a_ci_agent_and_an_evaluator_each(shop: Bench) -> None:
     When role start runs for each.
     Then each argv holds isolation.flags().
     """
+    piece = ("lovaizu/shop", "feat-x")
     for role in ("ci-agent", "evaluator"):
         for herdr in (True, False):
             before = len(calls(shop))
             outcome = sessions(
-                environ(shop, herdr), "role", "start", role, shop.checkout, given="the word"
+                environ(shop, herdr), "role", "start", role, shop.checkout, *piece, given="the word"
             )
             assert outcome[0] == 0
             argv = calls(shop)[before][1]

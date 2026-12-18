@@ -136,11 +136,13 @@
       }
     },
     {
-      "description": "The end of the CI agent's or the evaluator's session, with its last message.",
+      "description": "The end of the CI agent's or the evaluator's session, with its last message and the piece it serves.",
       "type": "object",
       "required": [
         "id",
         "role",
+        "repository",
+        "branch",
         "session",
         "message"
       ],
@@ -150,6 +152,16 @@
           "$ref": "#/definitions/id"
         },
         "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repository": {
+          "description": "The repository of the piece that the role serves.",
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "description": "The branch of the piece that the role serves, whose session takes the user's answer to a point of the role's result.",
           "type": "string",
           "minLength": 1
         },

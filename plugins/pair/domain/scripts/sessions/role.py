@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, NamedTuple
 
+from points.store import PieceRef
 from records.fault import CantRun, Refused
 
 from sessions import background, ledger
@@ -19,7 +20,16 @@ ROLES = ("ci-agent", "evaluator")
 FOLDER = "roles"
 
 
-def start(data: str, role: str, folder: str, word: str, claude: tuple[str, ...]) -> str:
+class Start(NamedTuple):
+    role: str
+    folder: str
+    piece: PieceRef
+    """The piece that the role serves, whose session the user's answer to a point of the role's
+    result goes to: the folder alone can't tell it, as a CI agent works in the user's checkout."""
+
+
+def start(data: str, what: Start, word: str, claude: tuple[str, ...]) -> str:
+    role, folder, piece = what
     if role not in ROLES:
         raise Refused(f"{role!r} isn't a role of pair's: give one of {', '.join(ROLES)}.")
     agent = ("--agent", f"pair:{role}", "--name", f"pair {role}")
@@ -27,7 +37,7 @@ def start(data: str, role: str, folder: str, word: str, claude: tuple[str, ...])
     short, session = begun.short, begun.session
     os.makedirs(os.path.join(data, FOLDER), exist_ok=True)
     with open(_path(data, session), "w", encoding="utf-8") as f:
-        f.write(json.dumps({"role": role, "id": short, "folder": folder}, indent=2) + "\n")
+        f.write(json.dumps({"role": role, "id": short, "folder": folder, **piece}, indent=2) + "\n")
     return session
 
 
@@ -40,6 +50,8 @@ def ended(data: str, hook: dict[str, Any], now_ns: int) -> None:
     message = hook.get("last_assistant_message")
     told = {
         "role": held["role"],
+        "repository": held["repository"],
+        "branch": held["branch"],
         "session": hook["session_id"],
         "message": message,
     }

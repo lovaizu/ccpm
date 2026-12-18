@@ -23,7 +23,16 @@ def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
 
 
 def _start(shop: Bench, role: str = "ci-agent") -> tuple[int, str, str]:
-    return sessions(environ(shop, False), "role", "start", role, shop.checkout, given=PROMPT)
+    return sessions(
+        environ(shop, False),
+        "role",
+        "start",
+        role,
+        shop.checkout,
+        "lovaizu/shop",
+        "feat-x",
+        given=PROMPT,
+    )
 
 
 def _role_ended(shop: Bench, github: str, **more: Any) -> None:
@@ -77,13 +86,23 @@ def test_start_that_claude_refuses_exits_2_with_what_claude_said(shop: Bench):
 def test_the_end_of_the_role_s_last_turn_reaches_pair_with_its_result(shop: Bench, github: str):
     """Given a CI agent started by `role start`
     When its turn ends with no work of its own in flight
-    Then pair's wait gets one notice naming the role, its session, and its last message"""
+    Then pair's wait gets one notice naming the role, the piece it was started for, its session,
+    and its last message"""
     _start(shop)
     _role_ended(shop, github)
     taken = Waiting(environ(shop, False)).given()
     assert taken == (
         0,
-        json.dumps({"role": "ci-agent", "session": SESSION_ID, "message": RESULT}) + "\n",
+        json.dumps(
+            {
+                "role": "ci-agent",
+                "repository": "lovaizu/shop",
+                "branch": "feat-x",
+                "session": SESSION_ID,
+                "message": RESULT,
+            }
+        )
+        + "\n",
         "",
     )
 

@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 from points import store
 from records.fault import Refused
-from sessions import becoming, ledger
+from sessions import becoming, ledger, register
 from sessions.point_input import OptionInput, PointInput, text_of
+from sessions.register import MENDS, Piece, Session
 
 _POINT = PointInput(
     "Merge feat-x?",
@@ -17,6 +18,17 @@ _POINT = PointInput(
     2,
     "CI has not run.",
 )
+
+
+_ROLE = {
+    "role": "evaluator",
+    "repository": "owner/repo",
+    "branch": "feat-x",
+    "session": "s1",
+}
+
+
+_CI = {"repository": "owner/repo", "branch": "feat-x", "pull": 12, "into": "main", "commit": "abc"}
 
 
 def _turn(said: list[str]) -> dict[str, object]:
@@ -81,9 +93,11 @@ def test_raiseascame_runs_two_open_notices_and_a_settled_one(tmp_path: Path) -> 
 
 
 def test_raiseascame_runs_a_ci_notice_that_holds_no_piece(tmp_path: Path) -> None:
-    r"""Given a CI notice that holds no piece.
-    When raise_as_came runs with its id.
-    Then the point holds no piece and a text that names its repository and its pull request.
+    r"""Given a CI notice of a branch that no session here runs on, and a role's end that holds the
+        piece the role was started for.
+    When raise_as_came runs with their ids.
+    Then the CI point holds no piece and a text that names its repository and its pull request,
+        and the role's point holds the role's piece.
     """
     data = str(tmp_path)
     ci = {
@@ -95,12 +109,12 @@ def test_raiseascame_runs_a_ci_notice_that_holds_no_piece(tmp_path: Path) -> Non
         "ci": "failed",
         "checks": ["tests"],
     }
-    role = {"role": "evaluator", "session": "s1", "message": None}
+    role = {**_ROLE, "message": None}
     becoming.raise_as_came(data, [ledger.keep(data, ci, 1), ledger.keep(data, role, 2)], 5, "en")
     ci_point, role_point = _waiting(tmp_path)
     assert ci_point["piece"] is None
     assert ci_point["text"] == "owner/repo pull request 12 (feat-x): CI failed."
-    assert role_point["piece"] is None
+    assert role_point["piece"] == {"repository": "owner/repo", "branch": "feat-x"}
     assert role_point["text"] == "The evaluator ended with no word."
 
 
@@ -122,7 +136,7 @@ def test_raiseascame_runs_each_notice_that_says_nothing_of_its_own_in_japanese(
         "ci": "failed",
     }
     turn = {**_turn([]), "message": None}
-    role = {"role": "evaluator", "session": "s1", "message": None}
+    role = {**_ROLE, "message": None}
     ids = [
         ledger.keep(data, turn, 1),
         ledger.keep(data, ci, 2),
@@ -161,3 +175,29 @@ def test_raiseagentspoint_runs_a_notice_that_is_not_open(tmp_path: Path) -> None
         becoming.raise_agents_point(data, notice_id, _POINT, 3)
     assert store.listing(data) == []
     assert [each["id"] for each in ledger.settled(data, None)] == [notice_id]
+
+
+def test_raiseascame_runs_a_ci_notice_of_a_branch_that_a_session_runs_on(tmp_path: Path) -> None:
+    r"""Given a session of a piece that runs here, and a CI notice of its branch.
+    When raise_as_came runs with the notice's id.
+    Then the point holds that piece.
+    """
+    data = str(tmp_path)
+    piece = Piece("owner/repo", "feat-x", "/checkout")
+    register.write(data, Session(piece, "/worktree", "claude", {}))
+    ci = {**_CI, "ci": "failed", "checks": ["tests"]}
+    becoming.raise_as_came(data, [ledger.keep(data, ci, 1)], 5, "en")
+    assert _waiting(tmp_path)[0]["piece"] == {"repository": "owner/repo", "branch": "feat-x"}
+
+
+def test_raiseascame_runs_a_ci_notice_of_a_mend_s_branch(tmp_path: Path) -> None:
+    r"""Given a mend registered here for a failing branch, and a CI notice of the mend's branch.
+    When raise_as_came runs with the notice's id.
+    Then the point holds the failing branch's piece, whose session takes the mend in.
+    """
+    data = str(tmp_path)
+    mend = Piece("owner/repo", "mend-x", "/checkout")
+    register.write(data, Session(mend, "/worktree", "claude", {}), MENDS)
+    ci = {**_CI, "branch": "mend-x", "into": "feat-x", "ci": "failed", "checks": ["tests"]}
+    becoming.raise_as_came(data, [ledger.keep(data, ci, 1)], 5, "en")
+    assert _waiting(tmp_path)[0]["piece"] == {"repository": "owner/repo", "branch": "feat-x"}
