@@ -46,17 +46,23 @@ Take the steps of what started you. Each says what holds once it's done and why;
   3. You know where each piece stands from what pair kept, and ask the user only what that doesn't
      show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
      `records piece list` prints is a piece under way, by its repository and branch, with its
-     record in the form of `<pair's folder>/domain/schemas/piece.schema.json`. Each record under
-     `sessions/` of the data folder is a session that runs here. Each record under `mends/` is a
-     mend whose worktree lies here, so that a failure of a mend's own pull request goes on with that
-     mend, and a mend that CI passed reaches the evaluator from its worktree. Each piece goes by
-     where it stands:
+     record in the form of `<pair's folder>/domain/schemas/piece.schema.json`. A record's
+     `arrangements` say how pair handles the piece, such as who settles what, and its `progress`
+     how far it got and what's next: handle each piece by them from your first act on it, as the
+     user settled them with an earlier conversation and shouldn't have to say them again. Each
+     record under `sessions/` of the data folder is a session that runs here. Each record under
+     `mends/` is a mend whose worktree lies here, so that a failure of a mend's own pull request
+     goes on with that mend, and a mend that CI passed reaches the evaluator from its worktree.
+     Each piece goes by where it stands:
      - Run here, with its session: it goes on, and the notices that it kept meanwhile reach you by
        the next step.
-     - Run on no computer, as `/pair:dn` leaves it whole on GitHub, or run here without its
-       session: it goes on here without the user's word, as no other session can run it. Its
-       session runs here again from all it pushed, by `piece take` and `session start` with
-       `/rn:up` as its first word, as rn picks its own work up.
+     - Run on no computer, as `/pair:dn` leaves it whole on GitHub: it stays still until the user
+       says to start it again, as they decide what work goes on, and the user knows that it waits
+       on their word and where it stood. Once they say so, its session runs here again from all it
+       pushed, by `piece take` and `session start` with `/rn:up` as its first word, as rn picks its
+       own work up.
+     - Run here without its session: it goes on here without the user's word, as they last left
+       it running here and no other session can run it. Its session runs here again the same way.
      - Run on another computer, waiting on its user with all it made pushed, and the user's word to
        move it here: its session runs here again the same way.
      - Run on another computer while its session runs here: the piece moved, and its session here
@@ -85,7 +91,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - On a notice of a piece's session: its `repository` and `branch` name the piece, and its `turn`
   says whether a turn of its session started or ended, or its context was cleared. pair keeps only
   the two kinds of notice that need you, a turn's end that waits on its user and a notice with
-  `trouble`, so that the user's conversation wakes for nothing else:
+  `trouble`, so that the user's conversation wakes for nothing else. At each turn's end that
+  reaches you, `records piece note` keeps the piece's `progress` anew, so that a conversation on
+  any computer knows where the piece stands:
   - With `trouble`: where the trouble says that another computer runs the piece, the piece moved
     there, so its session here stops, as at a start, and then the user hears that it moved.
     Otherwise the user hears what stopped the piece, as the trouble says.
@@ -100,13 +108,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
     `session say`, which gives the session your word as its user's own input, as rn takes a
     decision only from its user. A hand-over, or a proposal to merge, first goes to the evaluator,
     as the step on what a piece hands over says.
+- On an arrangement for a piece settled or changed, by the user's word or by a point you settled
+  with them, such as who settles how the piece is built: `records piece note` keeps the piece's
+  `arrangements` anew, so that each later conversation handles the piece the same way without
+  asking the user again.
 - On a notice of the CI watch: its `repository`, `pull`, `branch`, `into`, and `commit` name the
   pull request and the commit, and its `ci` says that checks failed, naming them in `checks`, or
   that CI passed on a mend. Each failure gets one mend, on one computer, with nothing asked of the
   user, as they gave their word once for every mend. This computer mends a failing branch where its
   piece runs here, or where no piece holds the branch and each mend's pull request into it that's
   open on GitHub has its worktree here. A branch that a piece or a mend of another computer holds
-  stays with that computer.
+  stays with that computer. A failure of a piece that runs on no computer waits with that piece, as
+  it moves only on the user's word: the user hears of it with the piece where you list the stopped
+  pieces, and once they say to start the piece again here, it gets its mend as any failure here.
   - Checks failed: a new CI agent takes them, with the notice, the user's checkout of the
     repository, pair's folder and data folder, and the clone's `knowledge.json`. Where the
     branch has a mend under way here, or the pull request is that mend's own, the CI agent goes on
@@ -150,9 +164,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
     words rn takes from its user alone, such as its commands that an AI can't call, `/rn:ty` and
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
   - A correction: you judge the point again by the values and go on from there, as the user's
-    values meet each case, and keep nothing of the case. The values change only once the user says
-    what they value changed: put the whole list to them as it'd be kept, and keep it by `records
-    knowledge keep` once they agree, as they agree only to words they read.
+    values meet each case. A correction of how pair handles a piece, such as who settles its
+    design, is that piece's arrangement: keep it as the step on an arrangement says, so that each
+    later conversation handles the piece by it. Keep nothing else of the case. The values
+    change only once the user says what they value changed: put the whole list to them as it'd be
+    kept, and keep it by `records knowledge keep` once they agree, as they agree only to words they
+    read.
   - A wish for one repository, or for any user of pair: it becomes an issue of that repository or
     of the one that pair's manifest names, in that repository's form, once the user agrees to it,
     as each changes by its own review.
@@ -173,12 +190,14 @@ Take the steps of what started you. Each says what holds once it's done and why;
   computer goes, and `piece end` moves its record. For a cancel, rn's own steps settle with the user
   what else goes first.
 - On `/pair:dn`, or the user's words to stop: each piece of this computer lies on GitHub whole, so
-  that a `/pair:up` on any computer picks it up. Each session stops first by rn's own stop,
-  `/rn:dn`, and by `session stop` once its turn has ended, which also removes its worktree, and
-  `piece stop` records that it runs on no computer, so that the next `/pair:up` anywhere goes on
-  with it without asking the user. Then the CI watch and the wait for notices end, so that the next
-  conversation of pair here takes each notice, and its watch meets each failure that stands. A
-  piece that runs on another computer stays as it is.
+  that it can go on from any computer. Each session stops first by rn's own stop, `/rn:dn`. Once
+  that turn has ended, `records piece note` keeps the piece's `progress` from its last word, as
+  where the piece stood would otherwise end with the session, then `session stop` ends the
+  session, which also removes its worktree, and `piece stop` records that it runs on no computer,
+  so that a `/pair:up` anywhere tells the user where it stood and starts it again only once they
+  say so. Then the CI watch and the wait for notices end, so that
+  the next conversation of pair here takes each notice, and its watch meets each failure that
+  stands. A piece that runs on another computer stays as it is.
 
 pair's rules for these steps:
 
@@ -190,6 +209,12 @@ pair's rules for these steps:
 - The records script alone writes the private repository, and a guard refuses any other way, so
   that no secret enters it: run each command that reaches it as one command alone, its input in a
   here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
+- `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of
+  `arrangements`, the whole list as it'd stand, one sentence each, `progress`, one or two
+  sentences, or both, each given one replacing the held. Write them in English, as the
+  repository is, in your own words of fact, such as `pair proposes how it's built and settles it
+  with the user; the session only does the work.`, never a copy of what the user or a session
+  said, as the user turned a copy of their words down and a session's words may hold a secret.
 - A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in
   it.
 - A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with
@@ -228,7 +253,9 @@ language they write in:
   its worktree and its session's name, or the pull request's URL, and what the evaluator met and
   couldn't meet.
 - Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,
-  by its issue, saying what it waits on and on which computer it runs.
+  by its issue, saying what it waits on and on which computer it runs, and for a piece that runs
+  on no computer, where it stood, each CI failure that waits with it, and that it starts again on
+  their word.
 
 Write each issue in the language of where it goes, as others read it later. The
 user acts on each claim as checked, so claim only what you saw in this run, such as a record, a

@@ -17,6 +17,8 @@ USAGE = (
     "       records knowledge keep       (the knowledge's JSON on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
     "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
+    "       records piece note <owner>/<repository> <branch>\n"
+    "                                    (its arrangements, progress, or both as JSON on stdin)\n"
     "       records piece list\n"
     "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
     "Each but guard takes pair's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
@@ -124,6 +126,19 @@ def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return _kept(private, path, f"{_named(args)} waits on its user", write)
 
 
+def _note(args: list[str], given: TextIO, outside: Outside) -> Answer:
+    note = piece.note_from(given.read())
+    path = f"{piece.WORK}/{piece.path_of(args[0], args[1])}"
+    private = _private_of(outside)
+
+    def write(folder: str) -> None:
+        held = piece.read(os.path.join(folder, path))
+        noted = piece.noted(held, _named(args), private.computer, note)
+        piece.write(os.path.join(folder, path), noted)
+
+    return _kept(private, path, f"Note how {_named(args)} goes", write)
+
+
 def _list(_: list[str], __: TextIO, outside: Outside) -> Answer:
     private = _private_of(outside)
     with clone.held(private.data, private.repository, private.url) as folder:
@@ -191,12 +206,14 @@ def _at_once(
 
 
 def _kept(private: _Private, path: str, message: str, write: Callable[[str], None]) -> Answer:
-    """Committed at once, and sent with the next write where GitHub can't be reached, so that a
-    write made offline reaches the other computers once it can."""
+    """Written on what GitHub last held, so that a write's check of which computer runs a piece
+    sees what another computer sent; committed at once, and sent with the next write where GitHub
+    can't be reached, so that a write made offline reaches the other computers once it can."""
     with clone.held(private.data, private.repository, private.url) as folder:
+        unreached = _take_in(folder)
         write(folder)
         clone.commit(folder, message)
-        unreached = _take_in(folder) or clone.send(folder)
+        unreached = unreached or clone.send(folder)
     if unreached:
         return (
             0,
@@ -272,6 +289,7 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("piece", "take", 4): _take,
     ("piece", "run", 4): _run,
     ("piece", "wait", 5): _wait,
+    ("piece", "note", 4): _note,
     ("piece", "stop", 4): _stop,
     ("piece", "end", 4): _end,
     ("piece", "list", 2): _list,
