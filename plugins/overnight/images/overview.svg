@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 120">
-  <title>TODO(rn@ccpm): what the reader does beside what overnight does</title>
-  <style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 212">
+  <title>What you do beside what overnight does: you give your works and leave, and find them done by morning, while overnight runs them, resumes each work after a stop, and starts the next work</title>
+    <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
     .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
@@ -41,6 +41,38 @@
       .halo { stroke: #0d1117; }
     }
   </style>
-  <rect class="box" x="1" y="1" width="858" height="118" rx="8"/>
-  <text class="label mid" x="430" y="65">TODO(rn@ccpm): the figure that sets what the reader does beside what overnight does</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="860" height="212"/>
+
+  <text class="name" x="52" y="52">You</text>
+  <text class="name" x="52" y="172">overnight</text>
+
+  <rect class="box" x="110" y="16" width="166" height="60" rx="8"/>
+  <text class="name" x="193" y="42">Give your works</text>
+  <text class="kind" x="193" y="62">with ! overnight, then leave</text>
+  <rect class="box" x="680" y="16" width="166" height="60" rx="8"/>
+  <text class="name" x="763" y="42">Find them done</text>
+  <text class="kind" x="763" y="62">or failed, with a log</text>
+  <rect class="box" x="110" y="136" width="166" height="60" rx="8"/>
+  <text class="name" x="193" y="162">Runs your works</text>
+  <text class="kind" x="193" y="182">up to three at once</text>
+  <rect class="box" x="300" y="136" width="166" height="60" rx="8"/>
+  <text class="name" x="383" y="162">Resumes each work</text>
+  <text class="kind" x="383" y="182">after the limit or an error</text>
+  <rect class="box" x="490" y="136" width="166" height="60" rx="8"/>
+  <text class="name" x="573" y="162">Starts the next work</text>
+  <text class="kind" x="573" y="182">as each one ends</text>
+
+  <path class="line dashed" d="M276,46 H680" marker-end="url(#arrow)"/>
+  <text class="label small mid" x="478" y="38">away, with nothing to type</text>
+  <path class="line" d="M193,76 V136" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="185" y="110">works, their tools</text>
+  <path class="line" d="M276,166 H300" marker-end="url(#arrow)"/>
+  <path class="line" d="M466,166 H490" marker-end="url(#arrow)"/>
+  <path class="line" d="M656,150 L720,76" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="700" y="110">by morning</text>
 </svg>
