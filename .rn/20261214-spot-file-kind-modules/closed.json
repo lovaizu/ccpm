@@ -66,6 +66,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Bring dev/spot/architecture.md in step with the kind modules: add features/kinds/ to the folder figure, and change the strategy at :664-665 so that each kind's code lies in features/kinds/<kind>/ and the views reach a kind only through features/kinds/registry.ts; nothing else in the document changes.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
