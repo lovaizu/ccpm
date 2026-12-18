@@ -38,6 +38,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Change the private repository's own README (plugins/pair/domain/scripts/records/about.py) so that its line on work/ says each record also holds how pair handles the piece.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
