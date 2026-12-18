@@ -6,8 +6,8 @@
   of their computers, where each piece of it stood, without telling pair again what they value.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
-  their own decisions, and each piece that waits on one of those decisions reaches them at the
-  moment it starts to wait.
+  their own decisions, and each piece that waits on one of those decisions reaches them one at a
+  time, in the first break of their talk with pair, without a line of pair's other work between.
 - S3: the user wants each point judged by the few things they value, as they judge it, without a
   rule for each case piling up.
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
@@ -30,7 +30,7 @@ reason for each departure from the guide or from rn, and each strategy that depa
 - P1: only the user's own decisions reach the user
   - P1.1: pair settles a point itself where the piece's purpose and desired state settle it, judged
     by the user's values, and brings the user each other point.
-  - P1.2: the user meets one point at a time.
+  - P1.2: the user meets one point at a time, and the next only once they answer it.
   - P1.3: each point reaches the user in their own terms, with pair's recommendation and its
     grounds.
   - P1.4: each word that rn takes only from its user reaches a piece only once the user has said it
@@ -38,6 +38,10 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P1.5: each act of pair's own that can't be undone or that others see waits for the user's word.
   - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
     as they would meet it and each fault has gone back to the piece.
+  - P1.7: while the user is in an exchange with pair, or a point waits on their answer, nothing of
+    pair's own work enters their conversation, and a notice that needs nothing of them never does.
+  - P1.8: each point reaches the user whole, with all that its piece's session said in that turn, and
+    no piece's session can reach the user's conversation itself.
 - P2: nothing lost between conversations and computers
   - P2.1: the user's values and where each piece stands live in a private repository of the
     user's own, which outlasts every conversation and every computer.
@@ -59,9 +63,9 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P3.4: no secret enters the private repository, whoever writes it.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
-  - P4.2: pair hears, without looking at any piece, of each piece that starts to wait on the user:
-    at once while a conversation of pair runs and no point of pair's waits on the user's answer,
-    once the user answers while one does, and otherwise at the next start of a conversation.
+  - P4.2: pair hears, without looking at any piece, of each piece that starts to wait on the user,
+    at once, whenever it happens. The user hears of each that needs them as P1.7 lets it reach
+    them, and otherwise at the next start of a conversation.
   - P4.3: a piece that waits on the user holds up only itself.
   - P4.4: pair works with the user the same way whatever they run their sessions in, and needs
     nothing beyond Claude Code.
@@ -102,7 +106,12 @@ reason for each departure from the guide or from rn, and each strategy that depa
   A report that pair gets without looking: that a piece's session started or ended a turn or
   cleared its context, or that CI failed anew on an open pull request or passed a mend. From the
   notices, pair learns of each piece that waits on its user, runs large, or was stopped, and of
-  each failure to mend and each mend to merge.
+  each failure to mend and each mend to merge. Each is settled by pair or becomes a point.
+- Point\
+  A notice that needs the user's own decision, put in their terms with options and pair's
+  recommendation, and holding all that its piece's session said in that turn. It waits on the user
+  from the moment it reaches their conversation until their next send, and stays open until their
+  answer reaches its piece.
 - Computer\
   One of the user's computers, where sessions run and the private repository is cloned.
 - Issue\
@@ -141,16 +150,19 @@ Strategies:
   Intent: no two writers ever write the same file, a pick-up reads only the pieces under way, and
   the ended stay for the user to look back on.\
   Over: one file of all pieces, as two computers' writes would clash in it.
-- Each notice stays on its computer. The piece's record keeps only whether the piece waits on its
-  user and whether all it made is pushed. [P4.2, P2.5, P3.4]\
+- Each notice and each point stays on its computer. The piece's record keeps only whether the piece
+  waits on its user and whether all it made is pushed. [P4.2, P2.5, P3.4]\
   Intent: every computer sees what each piece waits on, and a session's words, which may hold a
   secret, never enter the private repository.
 
 ### Components
 
 - orchestrator (prompt)\
-  Stands in the user's place toward every piece and every mend, as their one contact, and judges
-  by their values.
+  Is the user's one contact: it talks with them, puts each point to them, and gives their answers
+  to the pieces.
+- settler (prompt)\
+  Stands in the user's place toward every notice, settling by their values each that the piece's
+  purpose settles, and raising each other as a point.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -158,15 +170,20 @@ Strategies:
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds the notices that pair's conversation waits on and which of them reach it, and how each
-  session and each worktree, a mend's among them, runs on this computer with herdr or with Claude
-  Code alone. Through the records script, it records each turn's start and each end that waits.
-  Where the records script refuses that record, the sessions script carries the refusal on the
-  turn's notice as what stopped the piece.
+  Holds the notices that the settler takes, and how each session and each worktree, a mend's
+  among them, runs on this computer with herdr or with Claude Code alone, the settler's among
+  them. Through the records script, it records each turn's start and each end that waits. Where
+  the records script refuses that record, the sessions script carries the refusal on the turn's
+  notice as what stopped the piece.
+- points (script)\
+  Holds each point, whether the user is in an exchange with pair, and which point reaches pair's
+  conversation and when, one at a time.
 - notice (hook)\
   Hands the sessions script, on every run, each turn's start and end in a piece's session and each
-  clear of its context. Each end comes with whether it waits and how much context the session
-  uses.
+  clear of its context, each end with whether it waits and how much context the session uses. It
+  hands the points script each send of the user's and each turn's end in pair's conversation, and
+  each end of the settler's turn. It refuses the end of a turn of pair's conversation in which no
+  wait for a point runs.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -189,12 +206,15 @@ Strategies:
   each with its own context.\
   Over: rn's skill in pair's conversation, as it runs one piece at a time and holds every piece's
   talk.
-- The orchestrator weighs each point of a session and puts it to the user in their own terms. This
-  departs from the guide's [Messages](../../.claude/rules/plugin-development.md#messages), which puts
-  each point to the person as given. The user's answer still reaches the session word for word.
-  [P1.1, P1.3]\
-  Intent: the one who knows the user and holds the whole decides what's theirs.\
-  Over: each point passed on as the session put it, as the user found such points hard to follow.
+- The settler weighs each point of a session and writes it in the user's own terms, and the
+  orchestrator puts it to the user. This departs from the guide's
+  [Messages](../../.claude/rules/plugin-development.md#messages), which puts each point to the
+  person as given. The user's answer still reaches the session word for word. [P1.1, P1.3]\
+  Intent: the one who knows the user and holds the whole decides what's theirs, and the one the
+  user talks with says it as written, so that the user's conversation holds no judging.\
+  Over: each point passed on as the session put it, as the user found such points hard to follow;
+  the orchestrator weighing, as the pairbell trial of 2026-12-18 showed it answering notices that
+  needed nothing with progress lines, against its instruction.
 - pair gives a piece each word that rn takes only from its user, and marks a pull request ready or
   merges it, only on the user's word in pair's conversation. This departs from the guide's
   [The caller approves what is theirs](../../.claude/rules/plugin-development.md#the-caller-approves-what-is-theirs),
@@ -206,37 +226,157 @@ Strategies:
   Intent: rn takes it as its user's word, by its own steps.\
   Over: a message from pair's conversation, as Claude Code gives a session such a message as one
   from another session, from which rn takes no decision.
-- The notice hook makes known each turn's start and end in a piece's session, and the first notice
-  kept for pair's conversation wakes it while its talk goes on. This departs from
+- The notice hook makes known each turn's start and end in a piece's session, and each clear of its
+  context, to the sessions script, and each send of the user's and each turn's end in pair's
+  conversation to the points script. This departs from
   [the steering of pair's first development](../../.rn/20261212-pair-plugin/steering.json), which
-  had each session tell pair by SendMessage. [P4.2, P4.3]\
+  had each session tell pair by SendMessage. [P4.2, P4.3, P1.7]\
   Intent: pair hears of each piece the moment it needs the user, every time, and spends no turn
-  looking.\
+  looking, and whether the user is in an exchange is known with no call from the orchestrator.\
   Over: an instruction to each session to tell pair, as a long session can lose it to compaction;
   pair looking at each session in turn, as the relay session found a question only when it next
   looked; herdr's state of each session, as only a user with herdr has it.
-- The sessions script keeps a notice of a piece's session for pair's conversation only where the
-  orchestrator acts on it: a turn's end that waits, and a turn's start or end that carries what
-  stopped the piece. While the session restarts, the script keeps each notice of it for the
-  restart instead, and the restart hands on to the conversation each notice that carries what
-  stopped the piece. [P4.5, P4.2, P2.6]\
-  Intent: pair's conversation wakes only for what the orchestrator acts on, as each notice kept for
-  it ends the conversation's wait, which wakes the conversation and leaves a line in it. A restart
+- A background session of Claude Code's, the settler, takes the notices. It settles each that the
+  piece's purpose and the user's values settle, by giving the piece's session the word, restarting
+  it, or starting the CI agent or the evaluator through the sessions script, and raises each other
+  as a point through the points script. This replaces the earlier choice of no second conversation.
+  [P1.1, P1.7]\
+  Intent: a notice that needs nothing of the user never reaches their conversation, so no line of
+  it can enter there, as an instruction to the orchestrator to stay silent didn't hold.\
+  Over: the orchestrator settling in the user's conversation, as each notice it took woke the
+  conversation and left a line, and in the pairbell trial of 2026-12-18 it answered notices that
+  needed nothing with progress lines, against its instruction; a subagent of the conversation, as
+  Claude Code wakes the conversation at each subagent's end; a second conversation that the user
+  opens, as the user would have to start and watch it.
+- The sessions script keeps a notice of a piece's session for the settler only where someone acts
+  on it: a turn's end that waits, and a turn's start or end that carries what stopped the piece.
+  While the session restarts, the script keeps each notice of it for the restart instead, and the
+  restart hands on to the settler each notice that carries what stopped the piece. [P4.5, P4.2,
+  P2.6]\
+  Intent: the settler wakes only for what it acts on, as each wake spends the model. A restart
   still learns when the stop's turn ends and when the clear does.\
-  Over: keeping every turn's start and end, as with two pieces under way it woke the conversation
-  dozens of times in a few hours, mostly for notices that needed nothing; keeping each notice and
-  having the orchestrator pass it over in silence, as Claude Code shows its own line for each ended
-  wait, which pair can't remove.
-- pair's conversation waits for notices only while no point of its own waits on the user's answer,
-  and the notices kept meanwhile wait in pair's data folder for the next wait. [P1.2]\
-  Intent: no notice comes between the user's exchanges with pair, as each wake of the conversation
-  leaves a line in it, and a talk cut by such lines scrolls the point the user must answer, where
-  each piece stands, and what pair said out of sight. The next point meets the user at the break
-  that their answer makes.\
-  Over: a second conversation that takes the notices apart from the user's, as no fact yet shows a
-  point that pair could settle alone held up by the user's pending answer; a pane beside the chat
-  that lists what waits, as the conversation already holds the user's one point, and the user asks
-  for the rest when they want it.
+  Over: keeping every turn's start and end, as with two pieces under way it woke the waiting
+  conversation dozens of times in a few hours, mostly for notices that needed nothing.
+- Each notice is settled, raised as a point, or open. The points script takes each notice still
+  open as a point as it came, once the settler's turn ends, and likewise each notice that the
+  settler hasn't taken within a set time while it isn't running. [P1.1, P1.7]\
+  Intent: no step of the settler's whose omission lets a point slip past, as the default of a
+  notice nobody settled is the user's.\
+  Rests on: a Stop hook runs at the end of a background session's turn (seen: `claude logs <id>` of
+  a session started by `claude --bg` shows `running Stop hooks… 1/2`), and its `block` decision
+  continues that turn, up to 8 times in a row
+  (https://code.claude.com/docs/en/hooks.md#stop-decision-control).\
+  Holds not: the settler can still settle a notice that needed the user, as no script can judge
+  it. Each settled notice is therefore kept with the settler's reason, and the user can ask the
+  orchestrator what was settled for them.
+- The settler is woken by the script, not by the user's conversation: by the notice hook in a
+  piece's session, which runs the sessions script, and, as a safety net for a notice that came as
+  the settler's turn ended, by the wait below, which looks for notices that wait. A settler
+  idle at a pause is stopped and resumed with the notices as its word, and a settler in a turn goes
+  on in that turn, as its Stop hook blocks the end while a notice waits. [P1.7, P4.2]\
+  Intent: the settler's waking and ending leave no line or notice in the user's conversation, as
+  neither is a process of it.\
+  Rests on: Claude Code's supervisor, not the conversation, runs a background session
+  (https://code.claude.com/docs/en/agent-view.md#the-supervisor-process).
+  Seen here, 2026-12-18: with an interactive Claude Code open in a herdr pane, `claude --bg --name
+  t279w4 --permission-mode bypassPermissions -- 'Reply with the single word done.'` started a
+  session, which ended its turn; `claude stop` and `claude --resume <session id> --bg -- '...'`
+  woke it again; `herdr pane read` of the interactive pane before and after differed in
+  nothing. A Stop hook of a `claude -p` run, set by `--settings`, started a background session with
+  `claude --bg --name t279hk -- ...`, and `claude agents --json --all` listed it idle.\
+  Seen here and handled: resuming a background session that still runs starts a copy of it (`note:
+  session 77fbcd87 is already running in the background, so this started a copy as 162f7b4e`), so
+  the script stops the session first, as the sessions script does for a piece's word, and the
+  `--resume` printed `note: woke session 3aefe9e5 with its saved options (--name,
+  --permission-mode, --settings, --model)`.\
+  Read: Claude Code notifies a terminal of a background session that needs the user only while
+  agent view is open (https://code.claude.com/docs/en/agent-view.md), and the settler, run in
+  bypass permissions mode, asks for nothing. Not seen: the notification with agent view open.\
+  Over: waking by `asyncRewake` or by the user's next send, as the user never kicks pair.
+- The points script hands pair's conversation one point at a time, the oldest first, as the end of
+  a background wait that the orchestrator keeps running, and the same act opens the hold, which the
+  user's next send closes. The orchestrator starts the next wait before it writes the point, and a
+  hook refuses the end of a turn of pair's conversation in which no wait runs. [P1.2, P1.7, P1.8]\
+  Intent: whether a point waits on the user is known from its delivery alone, so the orchestrator
+  calls nothing after the point, the point shows once, and the next point reaches the user only
+  once they answer, as no model step stands between the queue and the hold.\
+  Rests on: the Stop hook's input holds `background_tasks`
+  (https://code.claude.com/docs/en/hooks.md#stop-input), the same field that the notice hook uses
+  today to tell a turn that waits; a send's hook output as `additionalContext` makes no visible
+  entry (https://code.claude.com/docs/en/hooks.md).\
+  Seen in the pairbell trial, not repeated here: a hold tool called after the point left the turn's
+  end empty, so Claude Code asked for a visible reply and the point showed twice.\
+  Over: a hold tool that the orchestrator calls after the point, as the trial showed, and as a hold
+  that the model sets is the model's care again; a mod that submits the point as a prompt, as the
+  trial's prompt showed as the user's words three times, and a hold stopped delivery for the turn
+  of the user's own, so four notices came late together.
+- The points script holds every delivery from the user's send until a quiet period has passed after
+  the orchestrator's turn ends, and while a hold is open. A hold ends with the user's next send,
+  and the orchestrator's next turn takes it as the answer. [P1.7, P1.2]\
+  Intent: no delivery meets an exchange that the script can see, and a point the user hasn't
+  answered stays alone in front of them.\
+  Rests on: Claude Code runs a hook on each send and at each turn's end
+  (https://code.claude.com/docs/en/hooks.md).\
+  Holds not: no hook sees the user reading a reply or typing, so a delivery after the quiet period
+  can meet either. Seen here, 2026-12-18: in an interactive Claude Code in a herdr pane, `herdr
+  pane send-text` typed `my half typed draft` into the prompt box without a send, a background Bash
+  command (`sleep 30; echo POINT-DELIVERED`, started before) then ended, and `herdr pane read`
+  showed the line `Background command "..." completed` and the model's reply, both over the
+  prompt, with the draft still in the box. So a delivery that meets the user costs them a line
+  over their draft, never the draft, and what arrives is a point that they need. Not seen: a send made in the
+  seconds that a wake's reply is written.\
+  Over: a mod that reads whether the prompt box holds text, as pairbell's does, as it answers only
+  that rare meeting, where the draft stays whole, and the trial's faults came with it; the user's
+  next send as the only delivery, as the user never kicks pair.
+- At a send of the user's that doesn't answer an open point, the point stays open, and the
+  orchestrator is told by the send's hook that it does. The user's answer to a point reaches its
+  piece by the sessions script, which closes the point. [P1.2, P1.8]\
+  Intent: a point is never forgotten for being asked past, and the next point waits for it.
+- Each point holds the text of every turn's reply that its session wrote in the turn the point comes
+  from, in order: the points script reads them from the session's transcript once the settler takes
+  the notice, and takes the turn's last text from the hook's input. [P1.8]\
+  Intent: a point reaches the user whole, as a point cut short, as this work's own first question
+  was, can't be answered.\
+  Rests on: the hook's `last_assistant_message` is the text of Claude's final response, and the
+  transcript file is written asynchronously and may lag, so it may not hold the turn's last
+  messages when the hook fires (https://code.claude.com/docs/en/hooks.md#common-input-fields). Seen
+  here: this session's transcript file holds several entries of type `text` between the `tool_use`
+  entries of one turn.\
+  Over: the hook's last message alone, as a session that says its question in an earlier text and
+  closes with a tool call would send only the close.
+- No piece's session can message the user's conversation: pair starts each session of a piece, of
+  the CI agent, of the evaluator, and the settler with `--settings` that denies `SendMessage` and
+  `ListAgents`, in both ways that sessions run, with herdr and as a background session of Claude
+  Code. [P1.8, P4.4]\
+  Intent: the one way left for a piece's question to reach the user is a point, one at a time, by
+  the user's own terms.\
+  Rests on: `deny` rules naming `SendMessage` and `ListAgents` remove both tools
+  (https://code.claude.com/docs/en/cross-session-messaging.md, section Turn off cross-session
+  messaging); deny rules are checked first, and a PreToolUse hook's decision doesn't bypass them
+  (https://code.claude.com/docs/en/permissions.md); and in bypass permissions mode the safeguards
+  of messaging still apply, so that, with no deny, Claude Code holds a message from a bypassing
+  session to a bypassing one, which the user's conversation would show as an approval dialog
+  (https://code.claude.com/docs/en/cross-session-messaging.md).\
+  Seen here, 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions
+  --settings '{"permissions":{"deny":["SendMessage","ListAgents"]}}'` has no SendMessage
+  (ToolSearch: `No matching deferred tools found`), and does with no deny. `claude --bg --name
+  t279deny --permission-mode bypassPermissions --settings '{"permissions":{"deny":["SendMessage",
+  "ListAgents"]}}' -- 'Use ToolSearch with query "select:SendMessage" and then reply with exactly one
+  line: SENDMESSAGE=present or SENDMESSAGE=absent. Do nothing else.'` answered
+  `SENDMESSAGE=absent` in `claude logs`, the same without `--settings` answered
+  `SENDMESSAGE=present`, and after `claude stop` and `claude --resume <session id> --bg` the denied
+  one answered `SENDMESSAGE=absent` again. With herdr, `herdr agent start t279h --kind claude --pane
+  <pane> -- --permission-mode bypassPermissions --settings '{"permissions":{"deny":["SendMessage",
+  "ListAgents"]}}'`, then `herdr agent prompt <pane> '<the same question>' --wait`, `herdr pane
+  read <pane>` showed `SENDMESSAGE=absent` and `bypass permissions on`.\
+  Not seen: herdr's session without the deny, which answers present in the other two ways; a
+  session that the user starts themselves, which pair doesn't hold; and a whole rn run under the
+  deny. Denying `SendMessage` also removes messaging to subagents, and the files of rn 0.17.0 name
+  no SendMessage (`grep -rn SendMessage` over them found nothing), so rn's own steps don't use it.\
+  Over: a PreToolUse hook that knows the sessions pair registered, as it needs a lookup of each
+  call that can fail open, where a setting given at a session's start has none, and as the setting
+  holds in both ways with one value; the user's own `crossSessionInbound` of `refuse`, as it's
+  a setting of theirs that pair doesn't write.
 - At each turn's end, pair takes the session's context from Claude Code's transcript of the
   session, as its last reply records it, and carries it to pair's conversation with the notice of
   that end. [P2.6, P4.2]\
@@ -263,22 +403,22 @@ Strategies:
   known as the same piece's, as the clear gives the session a new ID and transcript.\
   Over: rn's start given right after the clear, as Claude Code holds such a word until the clear
   ends only in a session in a terminal.
-- The orchestrator restarts a session whose context runs large through the sessions script, on the
-  notice of a turn's end that waits, and the restart runs apart from the call. The sessions script gives rn's stop, clears the session's
-  context once that stop's turn has ended, then gives rn's start once the clear is made known,
+- The settler restarts a session whose context runs large through the sessions script, on the
+  notice of a turn's end that waits, and the restart runs apart from the call. The sessions script
+  gives rn's stop, clears the session's context once that stop's turn has ended, then gives rn's start once the clear is made known,
   before any other word reaches the session. [P2.6, P4.3, P5.1]\
   Intent: the session goes on from where rn kept it, the restart cuts no turn short, each word
   that pair has for it reaches the session that goes on, and pair's talk and the other pieces go
   on meanwhile.\
   Over: a restart at any turn's end, as a turn that ends with work in flight goes on once that
-  work ends; the orchestrator giving each of the three words, as it would spend a turn on each and
+  work ends; the settler giving each of the three words, as it would spend a turn on each and
   could give one mid-turn.
 - The sessions script alone holds how sessions run. [P4.4]\
   Intent: pair works the same with herdr and without it, and a change to either touches one part.
-- The orchestrator hands each try and each whole read of a pull request to a new evaluator. [P1.6,
+- The settler hands each try and each whole read of a pull request to a new evaluator. [P1.6,
   P4.5]\
   Intent: the user meets only what's ready, and pair's conversation keeps room for the talk.\
-  Over: the orchestrator trying itself, as the tries would fill its conversation; the piece's own
+  Over: the settler or the orchestrator trying itself, as the tries would fill its context; the piece's own
   session, as it made what it would try.
 - The records script alone writes the private repository, one write at a time on a computer. It
   commits each write at once, and sends a write that can't be sent with the next one. [P2.2,
@@ -298,10 +438,10 @@ Strategies:
   Intent: a repository's rules and pair's way of working change by their own review, as any change
   does.
 - The CI watch, a script that asks GitHub with no model, finds CI failures. It hands each finding
-  to pair's conversation as a notice through the sessions script, which keeps each, as the
-  orchestrator acts on each. [P6.1, P4.2]\
-  Intent: watching costs the user nothing while nothing fails, and pair's conversation waits on
-  one stream of notices, as two waits would split them.\
+  to the settler as a notice through the sessions script, which keeps each, as the
+  settler acts on each. [P6.1, P4.2]\
+  Intent: watching costs the user nothing while nothing fails, and the settler waits on one stream
+  of notices, as two waits would split them.\
   Over: the orchestrator or an agent looking, as each look spends the model; GitHub's webhooks, as
   they need a server that GitHub reaches, and the user's computers aren't one.
 - pair watches each open pull request on every computer. The pair of the computer that runs a
@@ -325,11 +465,11 @@ Strategies:
   Over: a prompt written for each failure, as the relay session did, as the user had to explain each.
 - The CI agent and the evaluator each run as a background session of Claude Code's, started by the
   sessions script with the role's agent, and the end of the role's turn that has no work of its
-  own in flight reaches pair's conversation as a notice. The restart of a piece's session runs
+  own in flight reaches the settler as a notice. The restart of a piece's session runs
   apart from the call that starts it, and what stops it comes as a notice. This departs from the
-  plugin guide's roles as subagents. [P1.2]\
+  plugin guide's roles as subagents. [P1.7]\
   Intent: no role's end, and none of its waits on its own work, comes between the user's exchanges
-  with pair, as all that pair hears of its work comes by the one wait for notices.\
+  with pair, as all that pair hears of its work comes to the settler.\
   Over: subagents of pair's conversation, as Claude Code wakes the conversation at each subagent's
   end and at each of its waits on its own work, which with four CI agents woke it about 15 times in
   one afternoon, each leaving a line; a restart run in the background of the conversation, as its
@@ -337,7 +477,7 @@ Strategies:
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
   with the words that show it. [P6.2]\
   Intent: pair acts on the cause as checked, and a mend undoes what failed, not what might have.
-- The orchestrator brings the user a cause that the records don't show, with what the records do
+- The settler raises as a point a cause that the records don't show, with what the records do
   show. [P6.2, P1.1]\
   Intent: a failure that no fact explains reaches the one who decides what to do with it.
 - pair reads what the failing pull request's plan expects from rn's records on its branch. [P6.3]\
@@ -361,7 +501,7 @@ Strategies:
 - pair knows a mend's pull request as one into another open pull request's branch, and hands it to
   the evaluator once the CI watch finds that CI passed on it. [P6.4]\
   Intent: pair checks only a mend that passes, and learns of the pass without looking.
-- A new evaluator reads each mend's pull request whole, and the orchestrator merges it once the
+- A new evaluator reads each mend's pull request whole, and the settler merges it once the
   evaluator passes it, with no word asked of the user. This departs from pair's merge only on the
   user's word, as the user gave that word once for every mend. [P6.5, P1.6]\
   Intent: pair asks the user nothing for a mend, and a mend reaches the work only once met by one
@@ -375,7 +515,8 @@ Strategies:
 
 Strategies:
 
-- `/pair:dn` stops each session by rn's own stop and removes its worktree. A conversation that ends
+- `/pair:dn` stops each session by rn's own stop and removes its worktree, and stops the settler
+  last, so that each notice that the stops make is taken. A conversation that ends
   without it leaves each session running, and keeps its notices for the next conversation. [S1,
   P4.2]\
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
@@ -444,6 +585,10 @@ Strategies:
   Intent: the user sees and opens each session in the tools they already use, and needs nothing
   more without herdr.\
   Over: a session that runs only for pair, as the user couldn't look in on it.
+- The settler runs as a background session of Claude Code's on each computer where pair runs, in
+  the data folder, whether or not the user has herdr. [P4.4, P1.7]\
+  Intent: pair needs nothing beyond Claude Code for it, and it has no pane or worktree that the user
+  would see among their own.
 
 ### Directory structure
 
@@ -483,8 +628,8 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work while they were in an exchange or a point waited and each point reaching them whole and alone, and the work stopped and picked up on another computer. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
-| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
+| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
 | Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once and goes on with each piece. |

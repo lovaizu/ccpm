@@ -55,9 +55,10 @@
   <text class="name" x="132.0" y="140.0">orchestrator</text>
   <text class="kind" x="132.0" y="160.0">[main conversation]</text>
   <rect class="box" x="222" y="100" width="140" height="90" rx="6"/>
-  <text class="name" x="292.0" y="132.0">evaluator,</text>
-  <text class="name" x="292.0" y="152.0">CI agent</text>
-  <text class="kind" x="292.0" y="172.0">[subagents]</text>
+  <text class="name" x="292.0" y="124.0">settler,</text>
+  <text class="name" x="292.0" y="142.0">evaluator,</text>
+  <text class="name" x="292.0" y="160.0">CI agent</text>
+  <text class="kind" x="292.0" y="178.0">[background sessions]</text>
   <rect class="box" x="372" y="100" width="176" height="90" rx="6"/>
   <text class="name" x="460.0" y="130.0">rn sessions</text>
   <text class="kind" x="460.0" y="150.0">[a pane of herdr, or</text>
