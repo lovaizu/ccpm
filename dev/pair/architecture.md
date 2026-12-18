@@ -210,8 +210,9 @@ Strategies:
 
 Facts below marked Read are in the mod API's files that Claude Code 2.1.352 ships with its
 plugin-authoring skill, cited as `reference.md:<line>` and `claude-code.d.ts:<line>`. Facts marked
-Seen are runs on 2026-12-18, the prototype pairbell's trial among them. A fact marked Not yet tried
-is neither.
+Seen are runs on 2026-12-18, the prototype pairbell's trial among them, as the steering's decision
+on that trial records it. That decision is in `.rn/20261218-pair-quiet-conversation/steering.json`
+and opens with the words A prototype mod, pairbell. A fact marked Not yet tried is neither.
 
 - The main conversation is the orchestrator, the user's one partner for every piece. [P1.2]\
   Intent: the user talks with one partner about all their work.\
@@ -266,8 +267,8 @@ is neither.
   and the session needed its own start, watch, restart, and safety net.\
   Read: a plugin's `hooks/hooks.json` names under `modules` a hooks module that exports `register`
   (`reference.md:11-13`).\
-  Seen: in the prototype pairbell's trial, its `$.process.spawn` of pair's wait read the notices
-  into the mod, and they reached the conversation only through it.
+  Seen: in the prototype pairbell's trial, the mod held pair's notices and submitted them as a
+  prompt, and they reached the conversation only so.
 - pairbell hands the notices to a background agent of pair, the notice agent: it starts one with
   `$.agent.spawn`, the notices as its task, when none runs, and sends the notices that come while it
   runs to it with `$.session.send`. pairbell registers the agent's definition with
@@ -339,8 +340,9 @@ is neither.
   P2.6]\
   Intent: the notice agent wakes only for what it acts on, as each wake spends the model. A restart
   still learns when the stop's turn ends and when the clear does.\
-  Over: keeping every turn's start and end, as with two pieces under way it woke the waiting
-  conversation dozens of times in a few hours, mostly for notices that needed nothing.
+  Over: keeping every turn's start and end, as each notice that needed nothing woke the waiting
+  conversation, which the user met on 2026-12-18 as a line at about each turn a session ended (issue
+  #279, Situation).
 - The sessions script alone holds a notice's state: open, settled, or raised. The notice agent
   changes it only by the sessions script's command, either to settled, with its reason, or to
   raised, with the point in the user's terms, and the sessions script hands the points script each
@@ -421,9 +423,9 @@ is neither.
   (`claude-code.d.ts:20922-20927`; `reference.md:471`); a `classic.Stop` answer of `{ block }` sends
   the model back for a turn that ended in text (`claude-code.d.ts:1936-1945`), read in the types, not
   seen in a run.\
-  Seen: in the prototype's trial, the model called the tools that it registered with
-  `$.tool.register` at `session.start`.\
-  Read in the prototype's code, not seen in a run: its answer to such a call carried `isEnd`.
+  Seen: in the prototype's trial, the model called its `point_open` tool, and the call, answered with
+  no `isEnd`, left the turn's end empty, so Claude Code asked for a visible reply and the model put
+  the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
 - pairbell draws how each piece goes as a line of its own, one for each piece, in its row of the band
   over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row a line
   of the point while one is open. [P1.9, P1.2]\
@@ -434,11 +436,9 @@ is neither.
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
   (`claude-code.d.ts:15886-15895`; `reference.md:211`).\
-  Seen: in the prototype's trial, its `ui.render` of `AbovePrompt` showed a line over the prompt,
-  refreshed by `$.clock.every`.\
-  Read in the prototype's code, not seen in a run: it drew a line for each piece in the plugin's
-  row. The files give the band one row for each plugin (`reference.md:211`), so one line for each
-  piece rests on that code alone.\
+  Seen: in the prototype's trial, a line showed over the prompt. Not yet tried: one line for each
+  piece in the plugin's row. The files give the band one row for each plugin (`reference.md:211`),
+  so one line for each piece rests on no run.\
   Holds not: a row past the band's limits draws nothing, and the person may collapse the band
   (`claude-code.d.ts:15889-15898`), so the [software design](software-design.md) sets how many lines fit.
 - The sessions script alone gives a point the text of every reply that its session wrote in the
@@ -453,8 +453,10 @@ is neither.
   transcript file is written asynchronously and may lag, so it may not hold the turn's last
   messages when the hook fires (https://code.claude.com/docs/en/hooks.md#common-input-fields). The
   script reads the transcript only when the point is raised, a moment after the hook fired. Seen
-  here: this session's transcript file holds several entries of type `text` between the `tool_use`
-  entries of one turn.\
+  on 2026-12-18: in the transcript of the session that made this document, the command
+  `jq -c 'select(.type=="assistant")|[.message.content[]?.type]' <transcript>.jsonl` prints
+  `["tool_use"]` and `["text"]` lines in turn, each a separate entry, so a turn's texts lie apart
+  from its last.\
   Over: the hook's last message alone, as a session that says its question in an earlier text and
   closes with a tool call would send only the close.
 - No piece's session can message the user's conversation: pair starts each session of a piece, of
@@ -592,9 +594,9 @@ is neither.
   plugin guide's roles as subagents. [P1.7]\
   Intent: no role's end, and none of its waits on its own work, comes between the user's exchanges
   with pair, as all that pair hears of its work comes to the notice agent.\
-  Over: subagents of pair's conversation, as Claude Code wakes the conversation at each subagent's
-  end and at each of its waits on its own work, which with four CI agents woke it about 15 times in
-  one afternoon, each leaving a line; a restart run in the background of the conversation, as its
+  Over: subagents of pair's conversation, as Claude Code wakes the conversation at the end of each
+  background task, as issue #273's Situation says of the CI agent and the evaluator, each leaving
+  a line; a restart run in the background of the conversation, as its
   end woke the conversation too. The notice agent is such a subagent, as the user chose; its
   report is taken, as its strategy says, and whether its work shows anything is not yet tried.
 - The CI agent takes each cause from CI's records of the failing run and from the failing branch,
