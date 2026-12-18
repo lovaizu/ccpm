@@ -1476,38 +1476,7 @@ pair's folder is `${CLAUDE_PLUGIN_ROOT}`. Your part is in `${CLAUDE_PLUGIN_ROOT}
 `model: sonnet` is the steering's decision, and `permissionMode` goes by the start's flag, as the
 second trial passed it.
 
-```markdown
-# Notice agent
-
-## Role
-
-<!-- TODO(rn@ccpm): written by task 014. -->
-Used when pair's sessions script starts it with notices, or wakes it with more once its turn has
-ended; never by the orchestrator. It settles each notice by the user's values or raises it as a point,
-and ends its turn once no notice is left open. Its final text is not read.
-
-## Takes
-
-Notices, one JSON line each, in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/notice.schema.json`:
-as its first word, and as each word that wakes it.
-
-## Gives
-
-Only through these commands, each written out in full with `python3 <pair's folder>/domain/scripts/...`:
-
-- `sessions notice settle <id>`, the reason on stdin.
-- `sessions notice raise <id>`, the point on stdin in the form of `point-input.schema.json`.
-- `sessions session say`, `sessions session restart`, `sessions role start`, `sessions role stop`,
-  `sessions mend remove`, and `gh pr merge` for a mend that the evaluator passed.
-- `sessions notice list`: its last step, as its turn ends only once none is open.
-
-A notice is given to it as the notice's JSON line: the line's `id` is the id that every command above
-takes. It never runs `sessions notice-agent`, which only bell runs.
-
-## Steps
-
-<!-- TODO(rn@ccpm): the steps, task 014. -->
-```
+Its part, the role's Takes, Gives, and Steps, is `plugins/pair/domain/notice-agent.md`.
 
 ### Gaps
 
