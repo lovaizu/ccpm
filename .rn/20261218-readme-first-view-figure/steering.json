@@ -24,7 +24,7 @@
       "task": "Make rn's first-view figure anew, plugins/rn/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that rn changes, styled by dev/images/figures.css, with its alt text in rn's README.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

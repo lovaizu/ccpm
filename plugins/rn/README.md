@@ -2,7 +2,7 @@
 
 rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.
 
-![You ask for what you want with /rn:up, and rn asks you only what's left open, one question at a time. rn makes what runs, and AI evaluators try it before you do. You try it and say what's off, and rn mends it and hands it to you again. Once it's enough, rn refactors and reviews the whole pull request. rn grows it by your next need, one at a time, and proposes the merge, which you make.](images/overview.svg)
+![With Claude Code alone, at each step you prompt, Claude Code makes, you review, it redoes, and you review again. With rn, you give the purpose, and rn makes what runs, tries it as your users would, and mends it where it falls short, asking you only the questions that are yours to answer.](images/overview.svg)
 
 rn is for you when you have Claude Code make something in a GitHub repository for other people to
 use. With it, you see what you asked for work early, and you decide only what's yours: you
