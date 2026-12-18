@@ -161,6 +161,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Make dev/pair/software-design.md, its modules, scripts, schemas, and cases, design the notice agent's claude --bg session and the point whole above the prompt, as dev/pair/architecture.md now says.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -38,13 +38,6 @@
   },
   "tasks": [
     {
-      "id": "025",
-      "task": "Make dev/pair/software-design.md, its modules, scripts, schemas, and cases, design the notice agent's claude --bg session and the point whole above the prompt, as dev/pair/architecture.md now says.",
-      "kind": "software-design",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "026",
       "task": "Make the code of bell, the scripts, and their tests under dev/pair/tests do what dev/pair/software-design.md now designs for the notice agent's session and the point above the prompt, every test still passing.",
       "kind": "code",
