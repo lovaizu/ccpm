@@ -113,7 +113,7 @@ Start lovaizu/shop#12 and lovaizu/shop#15.
 
 pair starts an rn session for each in herdr, in a worktree of its own, and answers each session's
 points that the piece's purpose settles, judged by your values. When the session of #15
-stops on a point that only you can settle, pair shows it over your prompt at once, in your terms:
+stops on a point that only you can settle, pair shows it in your conversation at once, in your terms:
 
 ```text
 #15 waits on you. An invoice in a foreign currency: print the amount in that currency alone, or
@@ -203,10 +203,11 @@ with its recommendation. Your answer reaches the session word for word, as your 
 No. pair hears each report of a session and each CI failure the moment it comes, and none of it
 enters your conversation. A background session of Claude Code's, which pair starts for this, settles
 each one that the piece's purpose settles, and shows you only a point that needs you: its question,
-its options, and pair's recommendation with its grounds, whole over your prompt, where it stays while
-you talk of something else. The next point shows once you've answered, never beside it, and where each
-piece stands shows as a line of its own over the prompt. Your conversation holds only your talk with
-pair. While pair isn't running, the sessions go on, and pair hears what each waits on at its next
+its options, and pair's recommendation with its grounds, whole in your conversation, as the last thing
+in it, since neither the next point nor any work of pair's enters the conversation until you've
+answered. Where each piece stands shows as a line of its own over the prompt, and a piece whose point
+waits on you reads as waiting for your answer. Your conversation holds only your talk with pair and
+the point that waits. While pair isn't running, the sessions go on, and pair hears what each waits on at its next
 start.
 
 ### "Do you still explain each CI failure to an agent?"

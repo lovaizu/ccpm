@@ -8,7 +8,7 @@ The first design's skeleton passed `tsc` 6.0.3 of `dev/checks/typescript` agains
 2.1.352's `claude-code.d.ts`, and `pyrefly` 1.4.0 with `dev/checks/python/pyproject.toml` (Python 3.9),
 then `ruff`; the case files passed `pyrefly`, `ruff`, `vulture`, `pylint`'s copied-code check, `oxlint`,
 `oxfmt`, and `jscpd` as `check.sh` runs them. The mend for the notice agent's session and for the point
-shown whole in the band (`agent-end.ts`, `handover.ts`, `scripts.ts`, `kinds.ts`, `point.ts`, `band.ts`,
+shown whole in the conversation (`agent-end.ts`, `handover.ts`, `scripts.ts`, `kinds.ts`, `point.ts`, `band.ts`,
 `look.tsx`, `running.ts`, `tools.ts`, `register.ts`, `sessions/notice_agent.py`, and `background.py`) was
 read against the code and Claude Code's files and followed from call to call, but `tsc` and `pyrefly`
 aren't installed in this sandbox, so no type checker ran over it, and the first build of task 026
@@ -67,17 +67,11 @@ Each was left open by the architecture or the mod API.
   stops and removes it by `sessions notice-agent stop` once the notices that the stops made are
   settled or the wait is out. A crash that leaves it is no harm: the next `give` wakes it, or starts a
   new one where Claude Code's list has none.
-- **How many lines the band holds.** The open point whole comes first, then one line for each
-  piece, at most five, then one line `+N more` where pieces are left out. The point is its text's
-  lines, the question, each option with what it leads to, and the recommendation with its grounds,
-  as `point_input.text_of` composed them, the recommended option marked `★` and the grounds as
-  the notice agent wrote them in the user's language, never cut. What the piece said in that turn
-  follows the point, each text whole under one line `The piece said:`, only while the lines of the point, the
-  piece lines, and the said texts so far stay within `MAX_BAND_LINES` (20); the first text that
-  doesn't fit ends the said, so that no text shows cut. The orchestrator's line holds all of it. The
-  files give no number for the band's limits (`claude-code.d.ts:15886-15898`), and a row past them
-  draws nothing, so 20 is a first value that the user's try confirms; the user's second trial showed
-  six lines. Each piece line reads `<branch> · <stage> · <age>`, the branch being the piece's name as
+- **How many lines the band holds.** One line for each piece, at most five, then one line `+N more`
+  where pieces are left out, and nothing else: the open point shows in the conversation, as the
+  point's own decision below says. The files give no number for the band's limits
+  (`claude-code.d.ts:15886-15898`), and a row past them draws nothing, so six lines at most keep
+  within what the user's second trial showed. Each piece line reads `<branch> · <stage> · <age>`, the branch being the piece's name as
   the user knows it, the stage one of `working`, `pair is handling it`, `waiting for your answer`, `starting anew`, and
   `stopped`, and the age `just now` or `N min`, the whole minutes in the stage. Each of these is
   worded in the user's language, which is Japanese where the `language` of Claude Code's settings
@@ -91,7 +85,8 @@ Each was left open by the architecture or the mod API.
   scripts' texts of a notice raised as it came, such as `<repository> <branch> needs you.`. A piece
   that runs on no computer reads `<branch> · stopped · <progress>`, with no age while no point of it waits, as no stage clock runs
   for it: `glance.py` reads its record in the clone as it lies, with no sync, and the record's
-  progress holds each CI failure that waits with it, which the notice agent noted. A piece that asks
+  progress holds each CI failure that waits with it, which the notice agent noted. A piece whose point waits on the user reads `waiting for your answer`, as `glance.py` gives it
+  the stage `asks-you`, and a piece that asks
   the user comes first, then the one longest in its stage, a piece with no age counting as 0, so that
   the lines left out are the newest. The longest a progress line may be is not known: the user's try
   confirms that the band shows it whole.
@@ -109,12 +104,11 @@ Each was left open by the architecture or the mod API.
   next `/pair:up` starts again.
 - **A reload gives the model no point again.** `running.start` asks the script for the open point
   with `--again` at its first poll, as a new conversation must show the one that the last left open.
-  The band shows the open point from the script on each refresh, so a reload needs nothing for the
-  screen. The model's user line carries no name, so no row can be asked for it; `point.ts` keeps the
-  id of the point whose line it appended in `$.state` with `{ lasts: "transcript" }`, as
+  The model's user line carries no name, so no row can be asked for it; `point.ts` keeps the
+  id of the point whose line and row it appended in `$.state` with `{ lasts: "transcript" }`, as
   `conversation.ts` keeps its mark, and appends no line where that id is the point's. A resume, a
   reload, and a restart of the mod find the id; a new conversation and a `/clear` don't (`reference.md:278`),
-  and the line is appended once.
+  and the line and the row are appended once.
 - **A point never stays open by the model's silence.** `hold.ts` holds the turns that begin while a
   point is open. At `turn.start` it keeps the open point's id (`points open`); a turn that ends is let
   go only once the point is closed, which `session say --answers` does, or once the model has called
@@ -127,12 +121,19 @@ Each was left open by the architecture or the mod API.
   refuses the end. Where the points script fails, the turn is let go with one trouble point, as no
   failure may hold a turn that the model can't free. Not tried: that the engine raises `classic.Stop`
   of a mod with no settings hook configured, which the types say it does (`claude-code.d.ts:1892-1895`).
-- **The open point stays in sight, whole.** A row of the talk scrolls out of sight and can't be
-  pinned outside full-screen view (`reference.md:271`), as the user's first trial saw, so the point
-  lives in the band over the prompt, which stays in view (the second trial): `band.linesOf` takes
-  the open point beside the pieces, from `scripts.openPoint()` on each refresh, and `running.ts`
-  refreshes the band at once when a poll shows a point, not only each 5 s. No named system row, no
-  `ui.render` of one, and no `drawPoint` exist.
+- **The open point shows in the conversation, whole, and stays last.** `point.ts` appends, once the
+  turn has ended, first the orchestrator's user line, then one `system` row named `pair.point`
+  whose one text block is `rowTextOf(point, words)`: the point's text whole, then, where the piece said
+  anything in that turn, one line `The piece said:` (in the user's language) and each text whole, in
+  order, none cut. A named row has text, so the terminal raises `ui.render` at `{ plugin: "pair",
+  component: "point" }` with `props` `{ text }` (`reference.md:271`), and `register.ts` answers it with
+  `look.drawPoint`, one `Text` for each line of the text in a column; the engine's own drawing, which ends
+  in the text's first line, never shows. The row isn't what the model reads: the system row is a
+  notice it never reads, so the user line stays the model's note. The point stays in sight because
+  nothing enters the conversation after it: the next point waits for the user's answer
+  (`hold.ts`, the 2 s poll's own guard), and pair's own work shows nowhere in the conversation. No other means, such as a
+  band line or a pinned row, keeps it in sight, and the point is shown nowhere else. A refusal of the user line
+  ends the show before the row, so that a retry appends both once.
 - **Which timers.** Each constant carries its reason beside it: points poll 2 s, only while no turn runs, band refresh 5 s,
   the look at the notice agent's turn 1 s, only while a notice is held or sent, and
   watch repositories looked at again 60 s (`running.ts`, the one module that decides when things
@@ -179,13 +180,13 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/feed.ts` | How a script that runs as long as the conversation is kept running, and what its lines and its ends become. |
 | `hooks/handover.ts` | Which notices wait for the notice agent and when they go: one word at a time, in the order they came. |
 | `hooks/agent-end.ts` | What the end of the notice agent's turn means for the notices that it left open. |
-| `hooks/point.ts` | When the next point shows to the user, and that its line reaches the model once. |
+| `hooks/point.ts` | When the next point shows to the user, whole as a row of the conversation, and that its line reaches the model once. |
 | `hooks/hold.ts` | Which turn may not end while a point is open, and what lets it end. |
 | `hooks/tools.ts` | The tools of bell that the orchestrator calls, and what each call does. |
 | `hooks/reserved.ts` | Which commands of pair's scripts only bell runs. |
-| `hooks/band.ts` | How many lines of the band show, the open point whole and the pieces', and what each says. |
+| `hooks/band.ts` | How many lines of the band show, the pieces', and what each says. |
 | `hooks/words.ts` | What bell says to the user itself, in the user's language. |
-| `hooks/look.tsx` | How the band draws its lines. |
+| `hooks/look.tsx` | How the band draws its lines, and how a point's row draws. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
 | `hooks/register.ts` | Which event of Claude Code goes to which module. |
 | `sessions/ledger.py` | The state of each notice on this computer, and who may change it. |
@@ -212,7 +213,7 @@ Check by a change that users might ask for, reading only the first sentences:
 
 - A new field in what a notice carries: `ledger.py` (and the schema). The mod reads only `id`.
 - How many options a point needs at least: `point_input.py`.
-- A different wording of a stage, which of the point's lines show, or how many lines show: `band.ts`; the wording of any other text that bell shows: `words.ts`, and of the scripts': `words.py`.
+- A different wording of a stage, how many piece lines show: `band.ts`; what the point's row holds: `point.ts`; the wording of any other text that bell shows: `words.ts`, and of the scripts': `words.py`.
 - Which turns the mod refuses to end, or what lets one end: `hold.ts`.
 - When the next point shows: `point.ts`.
 - A new stage: `glance.py` produces it, `kinds.ts` names it, and `band.ts` words it. Three modules, as
@@ -240,11 +241,12 @@ Handoffs of S2's sequence, with the module that answers each:
 | notice to the notice agent (`process.run` of `sessions notice-agent give`) | `handover.give`, then `agent-end.lookAtAgent`, which calls `handover.flush` and `scripts.agentGive` |
 | the notice agent's turn ended (the 1 s look at `sessions notice-agent turn`) | `agent-end.lookAtAgent`, `handover.endedOf`, then `agent-end.takeEnd` |
 | a turn begins (`turn.start`) | `point.turnStarted`, `hold.begin` |
-| a point to show, once the turn has ended or on the idle timer | `point.pointsOf().poll`, `point.orchestratorLineOf`, then the band's refresh by `band.linesOf` |
+| a point to show, once the turn has ended or on the idle timer | `point.pointsOf().poll`, `point.orchestratorLineOf`, `point.rowTextOf` for its row, then the band's refresh by `band.linesOf` |
 | the turn's end (`turn.complete`) | `hold.finish`, then `point.turnEnded` |
 | the model ends a turn (`tool.run`) or says the send isn't the answer | `tools.endTurn` and `tools.notAnswer`, each by `hold.mayEnd` or `hold.notAnswer` |
 | a turn that ends in text (`classic.Stop`) | `hold.mayEnd` |
-| how each piece goes and the open point (`ui.render` of `AbovePrompt`) | `scripts.glance`, `scripts.openPoint`, `band.linesOf`, `look.drawBand` |
+| how each piece goes (`ui.render` of `AbovePrompt`) | `scripts.glance`, `band.linesOf`, `look.drawBand` |
+| a point's row (`ui.render` of pair's `point`) | `look.drawPoint` |
 | `/pair:dn`'s last step | `tools.stop` (with `scripts.agentStop`), `running.stopRunning` |
 | the model runs the wait, the watch, or the notice agent's commands itself (`tool.call`) | `reserved.deniedWhy` |
 
@@ -458,9 +460,16 @@ export async function takeEnd(
 
 ```ts
 // When the next point shows to the user, and that its line reaches the model once: one point at a time,
-// only while no turn runs, as a line that only the orchestrator reads. The user sees the point in the band.
+// only while no turn runs. The user reads the point whole in the conversation, as a system row of the
+// mod's that the model never reads, and the orchestrator reads its own line.
 import type { Engine, Point } from "./kinds";
 import type { Scripts } from "./scripts";
+import type { Words } from "./words";
+
+/** The point's text whole, then each text the piece said in that turn under one line, in order. */
+export function rowTextOf(_point: Point, _words: Words): string {
+  throw new Error("point.rowTextOf");
+}
 
 export type Points = {
   /** The idle timer's and the start's ask. `again` is true at the first poll after the mod starts. Where a
@@ -557,20 +566,15 @@ export function deniedWhy(_call: ToolCallInput): string | undefined {
 `plugins/pair/hooks/band.ts`
 
 ```ts
-// The lines of the band over the prompt: the open point whole and the pieces', how many, and what each says.
-import type { PieceLine, Point } from "./kinds";
+// The lines of the band over the prompt: the pieces', how many, and what each says.
+import type { PieceLine } from "./kinds";
 import type { Words } from "./words";
 
 /** The most piece lines that the band draws, so that a row past the band's limits never draws nothing. */
 export const MAX_PIECE_LINES = 5;
 
-/** The most lines in all, a first value that the user's try confirms: the files give no number, and a
- * row past the band's limits draws nothing. The point's own lines never give way to it. */
-export const MAX_BAND_LINES = 20;
-
-/** The open point first, where one is open: its text's lines whole, then each text of what the
- * piece said whole where the lines so far stay within `MAX_BAND_LINES`. Then the pieces' lines. */
-export function linesOf(_pieces: PieceLine[], _open: Point | undefined, _words: Words): string[] {
+/** One line for each piece, as `MAX_PIECE_LINES` allows, then `+N more`; none of the point's. */
+export function linesOf(_pieces: PieceLine[], _words: Words): string[] {
   throw new Error("band.linesOf");
 }
 ```
@@ -578,13 +582,18 @@ export function linesOf(_pieces: PieceLine[], _open: Point | undefined, _words: 
 `plugins/pair/hooks/look.tsx`
 
 ```ts
-// How the band draws its lines.
+// How the band draws its lines, and how a point's row draws.
 import type { RenderElement } from "claude-code";
 import type { Engine } from "./kinds";
 
 /** Undefined where there is no line, so that no empty row draws. */
 export function drawBand(_$: Engine, _lines: string[]): RenderElement | undefined {
   throw new Error("look.drawBand");
+}
+
+/** A point's row whole, one `Text` for each line of its text, in a column. */
+export function drawPoint(_text: string): RenderElement {
+  throw new Error("look.drawPoint");
 }
 ```
 
@@ -629,7 +638,7 @@ Handoffs that the mend of #279's second trial changed, followed from call to cal
 a type checker, which isn't installed here: `scriptsOf`'s `agentTurn` to `kinds.agentTurnOf`'s `AgentTurn`,
 to `handover.endedOf` and `handover.flush`, whose `Ended` goes to `agent-end.takeEnd` and whose `Given`
 carries `leftIds` to `scripts.raiseOpen`; `open()`'s notices to `handover.retry`; `pointsOf().poll` to
-the band's refresh; `scripts.glance` and `openPoint` to `band.linesOf` to `look.drawBand`'s
+the band's refresh; `scripts.glance` to `band.linesOf` to `look.drawBand`'s
 `RenderElement | undefined`; `hold.mayEnd` to `endTurn`'s result and to the `classic.Stop` answer's
 `block`; `endTurn`, `notAnswer`, and `stop` over `ToolCallInput` and `ToolCallResult`.
 
@@ -1379,7 +1388,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a point",
-  "description": "What the points script prints, one JSON line each, for a question that needs the user, and what bell shows them, whole above the prompt: at most one point is open on a computer, and the next waits until the user's answer reaches its piece. It holds what the user reads whole, so that no part of it is cut short on its way.",
+  "description": "What the points script prints, one JSON line each, for a question that needs the user, and what bell shows them, whole in the conversation: at most one point is open on a computer, and the next waits until the user's answer reaches its piece. It holds what the user reads whole, so that no part of it is cut short on its way.",
   "type": "object",
   "required": ["id", "piece", "text", "said"],
   "additionalProperties": false,
@@ -1482,7 +1491,7 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 ```
 
 No field of the four schemas before it was only the old way's: a point's `said` and `piece` serve the
-band and the orchestrator's line as they served the old row and the orchestrator's line.
+point's row and the orchestrator's line as they served the old row and the orchestrator's line.
 
 #### Handoffs that leave the product
 
@@ -1529,11 +1538,11 @@ Its part, the role's Takes, Gives, and Steps, is `plugins/pair/domain/notice-age
 - P4.2, `/pair:dn` and the notice agent: the architecture says the notice agent's work is stopped
   last, but not for how long a notice may be waited for. The design bounds it at 60 s and says in the
   tool's result which notices were left open.
-- P1.2, the open point's place: the files give no way to pin a row (`reference.md:271`), and a point
-  as a row scrolled out of sight in the first trial, so the point lives in the band over the prompt
-  only, whole, and the next conversation finds it there by `--again`. Whether a long point, with what
-  the piece said, draws within the band's limits is for the user's try, as `MAX_BAND_LINES` is a first
-  value: a point longer than the band draws nothing, and no number in the files says where that is.
+- P1.2, the open point's place: the user revoked on 2026-12-19 the point over the prompt, so it
+  shows in the conversation as a system row `pair.point` and stays last because nothing else
+  enters the conversation until the user answers. That the engine draws the named row whole by the
+  mod's `ui.render`, and that a long point with what the piece said draws whole there, is read in the
+  files (`reference.md:271`), not seen in a run: the user's try confirms it.
 - P1.7, the notice agent's end: that pair's Stop hook runs in the `claude --bg` session of the notice
   agent as it does in a role's, and that the turn's `background_tasks` and `session_crons` fields tell
   there as they do there, are read in the code of `role.py`, not seen in a run: the user's second trial
@@ -1545,8 +1554,8 @@ Its part, the role's Takes, Gives, and Steps, is `plugins/pair/domain/notice-age
   (`claude-code.d.ts:1892-1895, 1936-1945`), not seen in a run. A turn that `isEnd` ends can't be sent
   back (`claude-code.d.ts:20922-20927`), so `endTurn` refuses it before the end; the two places leave
   no turn that ends held, if both hold. The mod API gives no other way to end a turn.
-- P1.9, the band: no number in the files bounds the band's tree, so twenty lines in all, five piece
-  lines among them, is a first value.
+- P1.9, the band: no number in the files bounds the band's tree, so five piece lines and `+N more`
+  is a first value.
 - P1.7, the tool that ends a turn: that a `tool.run` answer's `isEnd` ends the turn was read in the
   prototype's code and the files, not seen in a run; if the turn still ends with a reply asked for,
   the architecture's way fails there.
@@ -1576,7 +1585,7 @@ twice: the files hold them.
 
 The user's one try, run on the finished work, with several pieces under way. Each key result is a
 trouble of #279 that must not show, named by what the user gets and by the opportunity of the steering
-that it supports. The user watches the conversation, the line over the prompt, and the task list.
+that it supports. The user watches the conversation, the lines over the prompt, and the task list.
 
 - **E1, no line of pair's own work in the conversation.** Supports: each end of the wait for notices
   leaves a line in the conversation, during the exchange too. Given three pieces under way and the
@@ -1598,10 +1607,12 @@ that it supports. The user watches the conversation, the line over the prompt, a
   each with its reason.
 - **E5, a point that stays in sight and complete.** Supports: a point reaches pair cut short, without the
   question's options. Given a piece's long turn that ends needing the user; when its point shows;
-  then it shows in the band over the prompt, ahead of the pieces' lines, with the question, its options (two or
+  then it shows in the conversation as a row of its own, with the question, its options (two or
   more, each with what it leads to), and the recommendation with its grounds, uncut, and the texts the piece
-  wrote in the turn where they fit, whole; the orchestrator holds every text; and the point stays in
-  sight until the user answers, also while they talk of something else.
+  wrote in the turn, whole; the orchestrator holds every text; no other point and no work of pair's
+  enters the conversation until the user answers, so the point stays the last thing in it, also while
+  they talk of something else; and over the prompt only the piece's line shows, reading as waiting for
+  the user's answer.
 - **E6, progress and background work off the talk, and the pieces go on.** Supports: the solution's
   assumptions that the notice agent's work shows nothing in the conversation and that the pieces go on
   while the user is away. Given pieces under way and the user away for some minutes; when they
@@ -1634,7 +1645,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `hooks/hold.ts` | `dev/pair/tests/mod/hold.test.ts` | 7 |
 | `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 9 |
 | `hooks/reserved.ts` | `dev/pair/tests/mod/reserved.test.ts` | 5 |
-| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 18 |
+| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 11 |
 | `hooks/words.ts` | `dev/pair/tests/hooks/words.test.ts` | 4 |
 | `hooks/look.tsx` | `dev/pair/tests/mod/look.test.ts` | 2 |
 | `hooks/running.ts` | `dev/pair/tests/mod/running.test.ts` | 13 |
@@ -1681,15 +1692,14 @@ case keeps its Given, When, and Then in the title or the docstring:
   leaves the notices that are settled; a `gone` session raises each open sent notice at once with one
   trouble point and the next give starts again; a script that fails while the end is taken raises one
   trouble point; a give that fails raises `leftIds` and one trouble point.
-- `point.test.ts`: a point appends one unnamed user line and no named row; the line's id is kept in
+- `point.test.ts`: a point appends one unnamed user line, then one system row named `pair.point` holding the text and the said texts whole; the point's id is kept in
   `$.state` with `lasts: "transcript"`; a state that holds the point's id appends nothing (a reload);
   none while a turn runs, none for a second point while one is open, and a refused append asks `--again`.
-- `band.test.ts`: the open point's text comes whole, line by line, before the pieces' lines, with no
-  line cut and none added; what the piece said follows under one line, each text whole, while the
-  lines so far stay within `MAX_BAND_LINES`, and the first text that doesn't fit ends it; the pieces'
-  lines keep their five and the `+N more` line whatever the point holds, each stage, age, and header worded in the user's language; no point leaves the pieces as
-  they were.
+- `band.test.ts`: the pieces' lines alone, at most five, then the `+N more` line. The user's language
+  words every stage and every age, and the asking piece comes first.
 - `look.test.ts`: the band's lines draw as one text each in a column, none where there are none.
+- `register.test.ts`: the band holds the piece's line and none of the point's while a point is open;
+  `ui.render` of pair's `point` draws every line of the row's text whole.
 - `running.test.ts`: no agent is registered at the start; the look at the agent runs each
   `AGENT_LOOK_MS` only while `isBusy`, and a poll that shows a point refreshes the band at once.
 - `tools.test.ts`: `stop` stops the notice agent's session after the loops, and says which notices
@@ -1713,7 +1723,7 @@ case keeps its Given, When, and Then in the title or the docstring:
 | A piece's session sends its question straight to the user | `test_pair_sessions_isolation.py` and the starts in `test_pair_sessions_command.py`: each way a session starts denies `SendMessage` and `ListAgents`, the roles too |
 | More points come while one waits | `test_pair_points_store.py`: at most one open; `point.test.ts`: no second line while one is open, none while a turn runs, and none for a point whose id the conversation's state already holds (a reload); `test_pair_sessions_command.py`: the point closes only when its answer is delivered; `hold.test.ts`, `tools.test.ts`, and `register.test.ts`: a turn that begins with a point open ends only once it is closed or the model said the send isn't its answer, so that no point stays open and none is stuck |
 | pair tells what it settled for the user | `agent-end.test.ts` and `handover.test.ts`: a settled notice leaves no row and no line, and a sent notice still open is retried once before it is a point; `test_pair_sessions_ledger.py` and `test_pair_sessions_command.py`: the reason is kept and listed on asking |
-| A point reaches the user cut short | `test_pair_sessions_point_input.py`: no point without options, recommendation, and grounds; `test_pair_sessions_said.py`: every text of the turn; `point.test.ts`: the orchestrator's line holds the text and the texts whole; `band.test.ts`: the open point's text comes whole and first in the band, with what the piece said where it fits, so that it stays in sight while the user talks of something else |
+| A point reaches the user cut short | `test_pair_sessions_point_input.py`: no point without options, recommendation, and grounds; `test_pair_sessions_said.py`: every text of the turn; `point.test.ts`: the orchestrator's line and the row hold the text and the texts whole; `register.test.ts`: the row draws every line whole, and the band holds none of the point |
 
 ### Properties
 
@@ -1730,8 +1740,8 @@ None. The Test strategy names no traceability.
   push; each body waits by its own `pytest.skip` or return marked `TODO(rn@ccpm):`, naming its case. The first task of
   development writes the skeleton files and fills each body to call its interface, and so no
   case here shows the interface's types fit a case's input until then.
-- P1.2: no case can show that the band's lines of the open point stay in sight, nor that they draw
-  within the band's limits, as the kit draws no screen (`claude-code.d.ts:31-55`: "never a surface's paint"); E5 alone shows it.
+- P1.2: no case can show that the point's row stays last in the conversation, nor that the engine draws it whole,
+  as the kit draws no screen (`claude-code.d.ts:31-55`: "never a surface's paint"); E5 alone shows it.
 - P1.7: no case can show that the notice agent's `claude --bg` session shows nothing in the
   conversation, nor that an unnamed `user` row is drawn or not; the cases double `claude` and the kit
   has no agent run. E6 and E1 show them.

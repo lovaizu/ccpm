@@ -213,14 +213,15 @@ test("Given a conversation that is up, when stopRunning runs and the clock advan
   expect([fake.log.length, fake.children.length]).toEqual(calls);
 });
 
-test("Given a point that waits and no turn running, when the clock advances POINT_POLL_MS, then the band's lines are written at once, with the point's text whole, and not only at the next refresh", async () => {
+test("Given a point that waits and no turn running, when the clock advances POINT_POLL_MS, then the band's lines are written at once, the piece's alone and none of the point's, and not only at the next refresh", async () => {
   const { fake } = await started();
+  fake.printAlways("sessions session glance", `${glance("feat-a")}\n`);
   fake.print("points open", POINT);
   fake.print("points next", POINT);
   await fake.advance(POINT_POLL_MS);
   const band = fake.writes.filter((write) => write.key === "band");
   expect(band).toHaveLength(1);
-  expect(band[0]?.value).toEqual(["Merge it?", "1. Yes", "2. No"]);
+  expect(band[0]?.value).toEqual(["feat-a · working · just now"]);
 });
 
 test("Given the user has not named their private repository, when start runs, then it ends without throwing, the timers run, and no trouble is raised for it", async () => {

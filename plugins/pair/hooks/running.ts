@@ -74,10 +74,7 @@ async function begin($: Engine, running: Running): Promise<void> {
   const scripts = scriptsOf($);
   const handover = handoverOf(scripts);
   async function refreshBand(): Promise<void> {
-    await writeBand(
-      $,
-      linesOf(await scripts.glance(), await scripts.openPoint(), await wordsOf($)),
-    );
+    await writeBand($, linesOf(await scripts.glance(), await wordsOf($)));
   }
   const made = {
     scripts,

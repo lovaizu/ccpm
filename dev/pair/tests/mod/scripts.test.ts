@@ -79,9 +79,10 @@ test("Given the points script prints one point's JSON line, when nextPoint(false
   await world.up();
   await world.clock.advance(2000);
   const rows = world.session.appended();
-  expect(rows).toHaveLength(1);
+  expect(rows).toHaveLength(2);
   expect(rows[0]?.message).toMatchObject({ type: "user" });
   expect(JSON.stringify(rows[0]?.message)).toContain("Point p1 is open for the user.");
+  expect(rows[1]?.message).toMatchObject({ type: "system", name: "pair.point" });
 });
 
 test('Given a script that prints a point, when nextPoint(true) runs, then its argv holds "--again" after "points next"', async ($, on) => {

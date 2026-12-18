@@ -5,9 +5,9 @@
 ### Changed
 
 - Nothing of pair's own work enters your conversation with pair any more: a background session of Claude Code's settles each notice of rn's and CI's that your values settle, and you see no line of it.
-- A point that needs you shows whole over your prompt, with its options and pair's recommendation, and stays in sight while you talk of something else. The next point shows once you've answered.
+- A point that needs you shows whole in your conversation, with its options and pair's recommendation and what the piece said, and stays the last thing in it, as neither the next point nor any work of pair's enters the conversation until you've answered.
 - Every line that pair shows over your prompt reads in Japanese where Claude Code's `language` setting names Japanese, and in English otherwise. A piece's stage shows in words, such as `working` and `waiting for your answer`, and pair's own troubles say what happened. A point's recommended option carries a ★.
-- Where each piece stands shows as a line of its own over your prompt, not in your conversation.
+- Over your prompt shows only where each piece stands, as a line of its own, and a piece whose point waits on you reads as waiting for your answer.
 - A piece that runs on no computer shows there too, with where it stood and each CI failure that waits with it, and a point asks whether to start it again; pair starts it only on your word.
 - A point about a piece that comes from its evaluator's or CI agent's result, or from the CI of its pull request, names that piece, so that the line of the piece shows it as waiting for your answer while the point is open, never as pair handling it.
 - pair needs Claude Code 2.1.352 or later.

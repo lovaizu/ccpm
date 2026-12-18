@@ -185,7 +185,7 @@ Strategies:
 - bell (mod)\
   Stands between pair's own work and the user's conversation: it starts the notice agent, runs
   the wait for notices and the CI watch, takes every notice and gives it to the notice agent, shows
-  only the points that the agent raises, one at a time, whole over the prompt, and gives each to
+  only the points that the agent raises, one at a time, whole in the conversation, and gives each to
   the orchestrator as a line the user doesn't see, ends the orchestrator's turn that needs no
   reply, and draws how each piece goes over the prompt.
 - notice agent (prompt)\
@@ -384,30 +384,38 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   delivery meets an exchange; a poll that runs inside a turn, as the point that the orchestrator's
   answer closes would be followed by the next one in that same turn, which the model reads before
   the user answers and may say again.
-- bell shows a point whole to the user over the prompt, its question, its options, and pair's
-  recommendation with its grounds, in the plugin's row of the band, and gives the same words to
-  the orchestrator as a user line that the user doesn't see. The line is shown by the `AbovePrompt` hook
-  from what the points script gives, and the user line by `$.session.append` once the points script
-  gives the point. The orchestrator reads the point with the user's next send, as a user line waits
-  for the next turn. [P1.2, P1.3, P1.8]\
-  Intent: the point stays in sight whole through every turn that follows while the user talks of
-  something else, and no prompt is submitted in the user's name, so that nothing shows as the
-  user's words and no empty turn's end makes Claude Code ask for a visible reply.\
-  Over: a point as a named system row of the talk, drawn by the mod's `ui.render`, as the user's
-  first trial of belltrial on 2026-12-18 showed it scrolled out of sight while the line over the
-  prompt stayed; a prompt that the mod submits, as the pairbell trial's prompt showed as the
-  user's words three times, twice for notices that needed nothing; a tool that the orchestrator
-  calls after it puts the point, as the trial showed the turn's end empty so that Claude Code asked
-  for a visible reply and the point was put twice, both times.\
-  Read: `$.session.append` takes a `user` row, which the model reads and the person doesn't see as
-  typed (`reference.md:265`; `claude-code.d.ts:4122-4135, 16697-16730`); a `user` row waits for the
-  next request of its loop, on an idle main the next turn that calls the model (`reference.md:267`;
+- bell shows a point whole to the user in the conversation, as a system row of the mod's named
+  `pair.point`, holding its question, its options, pair's recommendation with its grounds, and
+  what the piece said in that turn, and gives the orchestrator the same point as a user line that
+  the user doesn't see. The row is appended by `$.session.append` and drawn whole by the mod's
+  `ui.render` of that name, once the points script gives the point, and the user line is appended
+  with it. The orchestrator reads the point with the user's next send, as a user line waits for the
+  next turn. Until the user answers the point, no other point and no work of pair's own enters the
+  conversation, so the point stays the last thing in it, and no other means keeps it in sight. [P1.2,
+  P1.3, P1.8]\
+  Intent: the point stays in sight whole while the user talks of something else, because nothing
+  enters the conversation after it, and no prompt is submitted in the user's name, so that nothing
+  shows as the user's words and no empty turn's end makes Claude Code ask for a visible reply.\
+  Over: a point in the band, which the user's choice of 2026-12-18 made after the first trial
+  of belltrial showed a row scrolled out of sight, and which the user revoked on 2026-12-19, as that
+  row scrolled away only because the point wasn't kept last, and a means that keeps it in sight
+  beside the conversation moves the point where it isn't read with the talk; a prompt that the mod
+  submits, as the pairbell trial's prompt showed as the user's words three times, twice for
+  notices that needed nothing; a tool that the orchestrator calls after it puts the point, as the
+  trial showed the turn's end empty so that Claude Code asked for a visible reply and the point was
+  put twice, both times.\
+  Read: `$.session.append` takes a `system` row, which the model never reads, named by the calling
+  plugin, and the terminal draws a named row that has text by raising `ui.render` at the plugin and
+  the name's component with `props` `{ text }`, where the engine's own drawing ends in the text's
+  first line (`reference.md:269-271`; `claude-code.d.ts:16753-16765`); it takes a `user` row, which
+  the model reads and the person doesn't see as typed (`reference.md:265`;
+  `claude-code.d.ts:4122-4135, 16697-16730`), and a `user` row waits for the next request of its
+  loop, on an idle main the next turn that calls the model (`reference.md:267`;
   `claude-code.d.ts:16713-16716`).\
   Seen: in the user's two trials of belltrial, 2026-12-18, the unnamed user line reached the model
-  as a system-reminder and did not show on screen; in the second trial a point's four lines, its
-  question, two options, and its recommendation with its grounds, showed over the prompt and
-  stayed through every later turn.\
-  Holds not: the line shows at once, while the user reads or writes too. The mod doesn't cut any
+  as a system-reminder and did not show on screen, and a point's four lines showed in the
+  talk. Not yet tried: the named row `pair.point` drawn whole by the mod.\
+  Holds not: the row shows at once, while the user reads or writes too. The mod doesn't cut any
   reply of the model.
 - The orchestrator gives the user's answer to the piece by the sessions script's `session say`,
   which closes the point, and ends a turn that needs no reply with bell's own tool, whose call
@@ -432,22 +440,21 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   no `isEnd`, left the turn's end empty, so Claude Code asked for a visible reply and the model put
   the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
 - bell draws how each piece goes as a line of its own, one for each piece, in its row of the band
-  over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row
-  the open point's lines, as the strategy of showing a point says. A piece that runs on no computer
+  over the prompt, from what the sessions script holds, refreshed by a timer, and nothing else
+  there; the open point shows in the conversation, as the strategy of showing a point says, and the
+  line of a piece whose point waits reads as waiting for the user's answer. A piece that runs on no computer
   has a line too, with the stage `stopped` and its record's progress, which holds each CI failure
   that waits with it, and the failure also comes as a point that asks whether to start the piece
   again. [P1.9, P1.2, P2.7, P6.6]\
-  Intent: the user sees where each piece stands at a glance with no line in the talk, and the open
-  point stays in sight, as a row of the talk can't be pinned outside fullscreen. A piece that runs
-  nowhere and its failure reach the user by the band and the points, so that the orchestrator
+  Intent: the user sees where each piece stands at a glance with no line in the talk. A piece that
+  runs nowhere and its failure reach the user by the band and the points, so that the orchestrator
   prints neither.\
   Over: the orchestrator printing where each piece stands, as each such line enters the talk and
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
   (`claude-code.d.ts:15886-15895`; `reference.md:211`).\
   Seen: in the prototype's trial, a line showed over the prompt; in the user's second trial of
-  belltrial, 2026-12-18, a point's four lines and two piece lines showed there, and stayed in sight
-  through every later turn.\
+  belltrial, 2026-12-18, two piece lines showed there and stayed in sight through every later turn.\
   Holds not: a row past the band's limits draws nothing, and the person may collapse the band
   (`claude-code.d.ts:15889-15898`), so the [software design](software-design.md) sets how many lines fit.
 - The sessions script alone gives a point the text of every reply that its session wrote in the
@@ -674,7 +681,7 @@ sequenceDiagram
   PB->>SS: at the next turn's end, raises each notice still open as a point as it came (Notice) [P1.1]
   PB->>PT: asks for the next point once the turn has ended, or on a timer while no turn runs (Point) [P1.2]
   PT-->>PB: the oldest point, when none is open (Point) [P1.2]
-  PB->>U: shows the point whole over the prompt, its question, options, and recommendation (Point) [P1.2, P1.3]
+  PB->>U: shows the point whole in the conversation, its question, options, recommendation, and what the piece said (Point) [P1.2, P1.3]
   PB->>O: gives the same words as a user line the user doesn't see (Point) [P1.8]
   U->>O: sends the answer [P1.2]
   alt the send answers the point
@@ -691,7 +698,7 @@ sequenceDiagram
   loop on a timer, whatever else goes on
     PB->>SS: asks how each piece goes (Piece of work) [P1.9]
     SS-->>PB: where each piece stands (Piece of work) [P1.9]
-    PB->>U: draws a line for the open point, if any, and a line for each piece in the row over the prompt (Piece of work) [P1.9, P1.2]
+    PB->>U: draws a line for each piece in the row over the prompt, one waiting on the user's answer as such (Piece of work) [P1.9, P1.2]
   end
 ```
 
@@ -835,7 +842,7 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that bell makes answers as the files' types say where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone over the prompt, in sight until they answer, and each piece's progress shown there, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone in the conversation, the last thing in it until they answer, and each piece's progress shown over the prompt, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that bell makes. |

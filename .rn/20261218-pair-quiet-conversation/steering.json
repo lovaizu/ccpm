@@ -38,21 +38,6 @@
   },
   "tasks": [
     {
-      "id": "036",
-      "task": "Show each point in the user's conversation, whole and alone, instead of above the prompt, so that above the prompt holds only each piece's line of its state, and keep the README, dev/pair/architecture.md, and dev/pair/software-design.md in step.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
-      "id": "016",
-      "task": "Refactor dev/pair/architecture.md, whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",

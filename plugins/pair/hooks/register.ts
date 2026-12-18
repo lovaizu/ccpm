@@ -2,7 +2,7 @@
 import type { Register } from "claude-code";
 import { readBand } from "./band";
 import { calledOf, isUp, markUp } from "./conversation";
-import { drawBand } from "./look";
+import { drawBand, drawPoint } from "./look";
 import { deniedWhy } from "./reserved";
 import { newRunning, start, stopRunning } from "./running";
 import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
@@ -65,6 +65,11 @@ export const register: Register = (on) => {
 
   on("ui.render", { plugin: "pair", component: "AbovePrompt" }, async ($, e, next) => {
     return drawBand(await readBand($)) ?? next(e);
+  });
+
+  on("ui.render", { plugin: "pair", component: "point" }, (_$, e, next) => {
+    const text = e.props.text;
+    return typeof text === "string" ? drawPoint(text) : next(e);
   });
 
   on("classic.Stop", async (_$, e, next) => {

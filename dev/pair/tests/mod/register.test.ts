@@ -124,20 +124,30 @@ test("Given a tool.run of mcp__pair__end_turn, of mcp__pair__not_answer, of mcp_
   expect((await $.tool.run(CALL("Read"))).result).toBe("bottom");
 });
 
-test("Given a ui.render of AbovePrompt with a point open and a piece, when it is raised, then it draws the point's text whole, the texts the piece said under one line, and the piece's line, in that order", async ($, on) => {
+test("Given a point open and a piece, when ui.render of AbovePrompt is raised, then it draws the piece's line alone, none of the point's", async ($, on) => {
   const world = worldOf($, on);
-  world.always("sessions session glance", `${GLANCE_LINE("feat-a", "working", 0)}\n`);
+  world.always("sessions session glance", `${GLANCE_LINE("feat-a", "asks-you", 0)}\n`);
   world.always("points open", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
   await world.up();
   await world.clock.advance(5000);
-  expect(textsOf(await bandOf($))).toEqual([
+  expect(textsOf(await bandOf($))).toEqual(["feat-a · waiting for your answer · just now"]);
+});
+
+test("Given the text of a point's row, when ui.render of pair's point is raised, then it draws every line of the text whole, each its own Text", async ($, on) => {
+  worldOf($, on);
+  const drawn = await $.ui.render({
+    surface: "terminal",
+    component: "point",
+    requestId: "row:1",
+    plugin: "pair",
+    props: { text: "Merge it?\n1. Yes\n2. No\nThe piece said:\nIt is ready." },
+  });
+  expect(textsOf(drawn)).toEqual([
     "Merge it?",
     "1. Yes",
     "2. No",
     "The piece said:",
     "It is ready.",
-    "Nothing else is left.",
-    "feat-a · working · just now",
   ]);
 });
 
@@ -156,7 +166,7 @@ test('Given the language setting "日本語", a piece that waits, and one that w
   ]);
 });
 
-test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line is appended once to the conversation and the band holds the point at once", async ($, on) => {
+test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line and its row are appended once to the conversation, and the band holds the piece's line alone", async ($, on) => {
   const world = worldOf($, on);
   world.always("sessions session glance", `${GLANCE_LINE("feat-a", "working", 0)}\n`);
   await world.up();
@@ -165,8 +175,8 @@ test("Given a point that waits and the user's turn ended, when turn.complete is 
   world.always("points open", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
   await $.turn.complete(COMPLETE);
   await world.clock.settle();
-  expect(world.session.appended()).toHaveLength(1);
-  expect(textsOf(await bandOf($))[0]).toBe("Merge it?");
+  expect(world.session.appended()).toHaveLength(2);
+  expect(textsOf(await bandOf($))).toEqual(["feat-a · working · just now"]);
 });
 
 test("Given a turn.start of the main conversation, and of a subagent, when each is raised, then the first runs points.turnStarted and hold.begin once and the second runs neither", async ($, on) => {
