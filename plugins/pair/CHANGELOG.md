@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- A new conversation of pair on any of your computers goes on with each piece as the last one left it, and `/pair:up` starts a stopped piece again only once you say so.
+
 ## [0.2.0] - 2026-12-18
 
 ### Changed
