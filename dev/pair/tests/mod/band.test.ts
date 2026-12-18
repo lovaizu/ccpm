@@ -36,3 +36,13 @@ test("Given more than five pieces in which the newest asks nothing, when linesOf
   // TODO(rn@ccpm): the first task of development fills case 7 of band from its title.
   return;
 });
+
+test("Given an open point whose text starts with a question and goes on with options, and two pieces, when linesOf reads them, then the first line holds the question's first line and says the point waits on the user, and no other line of the text, and the pieces' lines follow", () => {
+  // TODO(rn@ccpm): the first task of development fills case 8 of band from its title.
+  return;
+});
+
+test("Given an open point and six pieces, and then no open point and six pieces, when linesOf reads each, then the first gives seven lines, the point's, five pieces', and \"+1 more\", and the second gives six, with no line for a point", () => {
+  // TODO(rn@ccpm): the first task of development fills case 9 of band from its title.
+  return;
+});

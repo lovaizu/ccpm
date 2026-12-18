@@ -124,6 +124,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Make the point's flow in dev/pair/software-design.md, its cases under dev/pair/tests, and dev/pair/architecture.md where they differ, hold one point whole and in sight: the next point only once the turn has ended, never by a poll inside the turn; no point added again when the mod reloads in the same conversation; no point stuck open because the model didn't take the user's send as its answer; the open point in sight while the user talks of something else; and no stale line saying the architecture lacks the retry rule.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

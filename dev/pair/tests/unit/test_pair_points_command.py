@@ -61,3 +61,12 @@ def test_points_list_an_open_and_a_waiting_point() -> None:
     Then it prints the open one first, then the waiting one, each as one JSON line.
     """
     pytest.skip("TODO(rn@ccpm): fill points_list_an_open_and_a_waiting_point")
+
+
+def test_points_open_an_open_point_and_a_waiting_one() -> None:
+    r"""Given an open point and a waiting one.
+    When points open runs.
+    Then it prints the open one as one JSON line and nothing of the waiting one, and exits 0.
+    With no point open it prints nothing and exits 0.
+    """
+    pytest.skip("TODO(rn@ccpm): fill points_open_an_open_point_and_a_waiting_one")

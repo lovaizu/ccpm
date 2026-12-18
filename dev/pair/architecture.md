@@ -363,7 +363,9 @@ is neither.
   notice that needs nothing waits behind it. A point still open when the user's conversation ends,
   by its close, `/pair:dn`, or a crash, stays open on the computer; at the next conversation's
   start the points script gives it again, as the one point, before any other, and pairbell shows it
-  and gives it to the orchestrator once. [P1.2, P1.7, P2.3]\
+  and gives it to the orchestrator once, unless the conversation already holds its row, as after a
+  reload of the mod or a resume. The next point shows only once the turn has ended, and in an
+  idle conversation by a timer, never by a poll while a turn runs. [P1.2, P1.7, P2.3]\
   Intent: whether a point waits on the user is known from the script's state, not from a call that
   the model makes, so that the next point reaches the user only once they answer, and a point that
   its conversation left unanswered isn't lost. No other conversation holds it, as pair runs in one
@@ -371,7 +373,9 @@ is neither.
   Over: a hold that the model sets by a tool, as the pairbell trial showed a hold stopping delivery
   while the user's own turn ran and again at the next point, so that four notices came late
   together; a quiet period after the user's send, as with no notice entering the conversation no
-  delivery meets an exchange.
+  delivery meets an exchange; a poll that runs inside a turn, as the point that the orchestrator's
+  answer closes would be followed by the next one in that same turn, which the model reads before
+  the user answers and may say again.
 - pairbell shows a point to the user as a system line of its own, named, with the point's options,
   drawn by the mod's `ui.render`, and gives the same words to the orchestrator as a user line that
   the user doesn't see. The line is shown by `$.session.append` when the points script gives it. The
@@ -401,21 +405,31 @@ is neither.
 - The orchestrator gives the user's answer to the piece by the sessions script's `session say`,
   which closes the point, and ends a turn that needs no reply with pairbell's own tool, whose call
   pairbell answers with `isEnd`. The next point shows once the turn has ended. At a send of the
-  user's that doesn't answer the open point, the orchestrator answers it, and the point stays open.
-  [P1.2, P1.7, P5.1]\
+  user's that doesn't answer the open point, the orchestrator says so by pairbell's second tool,
+  answers it, and the point stays open. A turn that begins while a point is open ends only once the
+  point is closed or the orchestrator has said the send isn't the answer, held by pairbell: its tool
+  that ends the turn answers a held turn with no `isEnd`, and a turn that ends in text is sent back by
+  the Stop hook. [P1.2, P1.7, P5.1]\
   Intent: a turn with nothing to tell the user ends with no text, so that the conversation holds no
-  progress line such as 「再開しました」, and the user's answer reaches its piece word for word.\
+  progress line such as 「再開しました」, and the user's answer reaches its piece word for word; and
+  no point stays open for want of the model's answer, which the model alone gives by the script, as
+  the user's 「できるだけ全部仕組みで」 asks that the mod hold what it can.\
   Over: a closing reply of the orchestrator, as the trial showed it answering notices that needed
   nothing with progress lines, against its instruction.\
   Read: a `tool.run` answer of `{ result, isEnd: true }` ends the turn once the reply's calls have
   their results, and the Stop hooks run and cannot send the model back
-  (`claude-code.d.ts:20922-20927`; `reference.md:471`).\
+  (`claude-code.d.ts:20922-20927`; `reference.md:471`); a `classic.Stop` answer of `{ block }` sends
+  the model back for a turn that ended in text (`claude-code.d.ts:1936-1945`), read in the types, not
+  seen in a run.\
   Seen: in the prototype's trial, the model called the tools that it registered with
   `$.tool.register` at `session.start`.\
   Read in the prototype's code, not seen in a run: its answer to such a call carried `isEnd`.
 - pairbell draws how each piece goes as a line of its own, one for each piece, in its row of the band
-  over the prompt, from what the sessions script holds, refreshed by a timer. [P1.9]\
-  Intent: the user sees where each piece stands at a glance with no line in the talk.\
+  over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row a line
+  of the point while one is open. [P1.9, P1.2]\
+  Intent: the user sees where each piece stands at a glance with no line in the talk, and the open
+  point stays in sight while they talk of something else, as a row can't be pinned outside
+  fullscreen.\
   Over: the orchestrator printing where each piece stands, as each such line enters the talk and
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
@@ -650,7 +664,7 @@ sequenceDiagram
   end
   PB->>NA: at the agent's end, hands each notice still open once to a new notice agent (Notice) [P1.1, P1.7]
   PB->>SS: at that agent's end, raises each notice still open as a point as it came (Notice) [P1.1]
-  PB->>PT: asks for the next point (Point) [P1.2]
+  PB->>PT: asks for the next point once the turn has ended, or on a timer while no turn runs (Point) [P1.2]
   PT-->>PB: the oldest point, when none is open (Point) [P1.2]
   PB->>U: shows the point as a system line with its options (Point) [P1.2, P1.3]
   PB->>O: gives the same words as a user line the user doesn't see (Point) [P1.8]
@@ -661,14 +675,15 @@ sequenceDiagram
     SS->>PT: closes the point (Point) [P1.2]
     O->>PB: ends the turn by pairbell's tool when nothing is left to tell [P1.7]
     PB-->>O: answers the call with isEnd, and the turn ends with no text [P1.7]
-    PB->>PT: asks for the next point (Point) [P1.2]
+    PB->>PT: asks for the next point once that turn has ended (Point) [P1.2]
   else the send is something else
+    O->>PB: says by pairbell's second tool that the send isn't the answer [P1.2]
     O->>U: answers it, and the point stays open [P1.2]
   end
   loop on a timer, whatever else goes on
     PB->>SS: asks how each piece goes (Piece of work) [P1.9]
     SS-->>PB: where each piece stands (Piece of work) [P1.9]
-    PB->>U: draws a line for each piece in the row over the prompt (Piece of work) [P1.9]
+    PB->>U: draws a line for the open point, if any, and a line for each piece in the row over the prompt (Piece of work) [P1.9, P1.2]
   end
 ```
 

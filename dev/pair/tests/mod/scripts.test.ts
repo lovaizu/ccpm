@@ -32,7 +32,7 @@ test('Given handed notices, when reopen runs, then it runs "sessions notice reop
   return;
 });
 
-test("Given each of reopen, raiseOpen, raiseTrouble, nextPoint, glance, repositories, and open, run where its script exits with 1 or with 2, when it runs, then it rejects with the script's stderr, so that no result passes as no trouble", () => {
+test("Given each of reopen, raiseOpen, raiseTrouble, nextPoint, openPoint, glance, repositories, and open, run where its script exits with 1 or with 2, when it runs, then it rejects with the script's stderr, so that no result passes as no trouble", () => {
   // TODO(rn@ccpm): the first task of development fills case 7 of scripts from its title.
   return;
 });
@@ -64,5 +64,10 @@ test("Given records piece list prints two pieces of one repository and one of an
 
 test("Given the sessions script prints two notice lines, one of them unreadable, when open runs, then it rejects naming the unreadable line, and resolves no notice", () => {
   // TODO(rn@ccpm): the first task of development fills case 13 of scripts from its title.
+  return;
+});
+
+test("Given the points script prints one point's JSON line, and then nothing, when openPoint runs twice, then it runs the points script with open and resolves that Point whole, and then undefined", () => {
+  // TODO(rn@ccpm): the first task of development fills case 14 of scripts from its title.
   return;
 });

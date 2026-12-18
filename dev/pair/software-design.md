@@ -10,8 +10,9 @@ file that passes each module's result to the next handoff's interface; the Pytho
 with `dev/checks/python/pyproject.toml` (Python 3.9, as `dev/checks/check.sh` runs it), over a copy of
 `plugins/pair/domain/scripts/` that holds the skeleton and the shared types' change (no error), then
 `ruff`. The case files pass `pyrefly`, `ruff`, `vulture`, `pylint`'s copied-code check, `oxlint`, `oxfmt`,
-and `jscpd` as `check.sh` runs them. Of the existing pair tests, 177 still pass; the 90 Python cases
-wait as pytest skips marked `TODO(rn@ccpm):`, and the 109 mod cases were not run, as they need Claude Code. Task 013
+and `jscpd` as `check.sh` runs them. Of the existing pair tests, 177 still pass; the 92 Python cases
+wait as pytest skips marked `TODO(rn@ccpm):`, and the 126 mod cases were not run, as they need Claude Code. The later mend of the point's flow (`hold.ts`, `point.ts`, `band.ts`, `tools.ts`, `scripts.ts`, and
+`store.opened`) was not type-checked again, so task 013's first build checks it. Task 013
 writes each skeleton file where its heading says, under `plugins/pair/`, and fills each case.
 
 ## What this design settled
@@ -39,14 +40,41 @@ Each was left open by the architecture or the mod API.
   that is open and was never retried, and raises as a point each sent notice that is open and was
   retried; `Handover.retriedIds` holds who was retried until the notice leaves the ledger's open
   states. A failed or stopped report raises each open sent notice at once with one trouble point.
-- **How many progress lines.** One line for each piece, at most five, then one line `+N more` where
-  pieces are left out: at most six lines in the plugin's one row. The files give no number for the
+- **How many progress lines.** First the open point's line, where one is open (see When the next point
+  shows), then one line for each piece, at most five, then one line `+N more` where pieces are left
+  out: at most seven lines in the plugin's one row. The files give no number for the
   band's limits (`claude-code.d.ts:15886-15898`), so this is a first value that the user's try
   confirms. Each line reads `<branch> · <stage> · <age>`, the branch being the piece's name as the
   user knows it, the stage one of `working`, `pair is on it`, `asks you`, `starting anew`, `stopped`,
   and the age `just now` or `N min` in the stage. A piece that asks the user comes first, then the one
   longest in its stage, so that the lines left out are the newest.
-- **Which timers.** Each constant carries its reason beside it: points poll 2 s, band refresh 5 s and
+- **When the next point shows.** Only once the turn has ended, never by a poll inside it. `point.ts`
+  keeps in `$.state` whether a main turn runs (`turn.start` sets it, `turn.complete` clears it, and
+  that same hook polls once); the 2 s timer polls only while no turn runs, so a point still reaches
+  a user who is away. The orchestrator's `session say --answers` closes a point inside a turn, and
+  the next point waits for that turn's end. A reload of the mod loses no flag, as the flag lies in
+  `$.state`, not in the module.
+- **A reload shows no point again.** `running.start` asks the script for the open point with `--again`
+  at its first poll, as a new conversation must show the one that the last left open, and `point.ts`
+  appends no row where the conversation already holds a row named `pair.point` whose data has that
+  point's id (`$.session.messages({ name })`, `reference.md:269`). A resume, a reload, and a restart
+  of the mod find that row; a new conversation and a `/clear` don't, and show the point once.
+- **A point never stays open by the model's silence.** `hold.ts` holds the turns that begin while a
+  point is open. At `turn.start` it keeps the open point's id (`points open`); a turn that ends is let
+  go only once the point is closed, which `session say --answers` does, or once the model has called
+  `mcp__pair__not_answer` to say the send isn't the answer. Two places ask it, as the files give
+  two ends of a turn: `tool.run`'s answer with `isEnd` ends a turn that Stop hooks can't send back
+  (`claude-code.d.ts:20922-20927`), so `tools.endTurn` answers a held turn with a result that says
+  what to do and no `isEnd`; a turn that ends in text goes by the `classic.Stop` hook, whose answer
+  `{ block: reason }` is the settings hook's `decision: "block"` (`claude-code.d.ts:1936-1945`), so
+  the model goes on with that reason. The model still gives the answer by `session say`; the mod only
+  refuses the end. Where the points script fails, the turn is let go with one trouble point, as no
+  failure may hold a turn that the model can't free. Not tried: that the engine raises `classic.Stop`
+  of a mod with no settings hook configured, which the types say it does (`claude-code.d.ts:1892-1895`).
+- **The open point stays in sight.** A row can't be pinned outside full-screen view (`reference.md:271`),
+  so while a point is open the band over the prompt, which stays in view, holds a line of it first:
+  `band.linesOf` takes the open point beside the pieces, from `scripts.openPoint()` on each refresh.
+- **Which timers.** Each constant carries its reason beside it: points poll 2 s, only while no turn runs, band refresh 5 s and
   watch repositories looked at again 60 s (`running.ts`, the one module that decides when things
   run), the feed's pause after an end that brought nothing 2 s (`feed.ts`), and the stop's wait for open
   notices 60 s (`tools.ts`).
@@ -92,9 +120,10 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/notice-agent.ts` | The notice agent's definition and the task it starts with. |
 | `hooks/report.ts` | What the end of the notice agent means for the notices that it left open. |
 | `hooks/point.ts` | When the next point shows to the user, and as which rows. |
+| `hooks/hold.ts` | Which turn may not end while a point is open, and what lets it end. |
 | `hooks/tools.ts` | The tools of pairbell that the orchestrator calls, and what each call does. |
 | `hooks/reserved.ts` | Which commands of pair's scripts only pairbell runs. |
-| `hooks/band.ts` | How many progress lines show, and what each says. |
+| `hooks/band.ts` | How many lines of the band show, the open point's and the pieces', and what each says. |
 | `hooks/look.tsx` | How pairbell's rows look. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
 | `hooks/register.ts` | Which event of Claude Code goes to which module. |
@@ -118,7 +147,9 @@ Check by a change that users might ask for, reading only the first sentences:
 
 - A new field in what a notice carries: `ledger.py` (and the schema). The mod reads only `id`.
 - How many options a point needs at least: `point_input.py`.
-- A different wording of a stage, or how many lines show: `band.ts`.
+- A different wording of a stage or of the open point's line, or how many lines show: `band.ts`.
+- Which turns the mod refuses to end, or what lets one end: `hold.ts`.
+- When the next point shows: `point.ts`.
 - A new stage: `glance.py` produces it, `kinds.ts` names it, and `band.ts` words it. Three modules, as
   a stage is a kind of data that crosses one handoff; none of them holds another's decision, and
   the stage id is the one thing they share.
@@ -141,9 +172,12 @@ Handoffs of S2's sequence, with the module that answers each:
 | a notice printed by the wait | `kinds.noticeOf`, then `handover.give` |
 | notice to the notice agent (`agent.spawn`, `session.send`) | `handover.give`, `notice-agent.taskOf` |
 | the agent's report (`agent.report`) | `report.takeReport` |
-| a point to show | `point.pointsOf().poll`, `look.drawPoint`, `point.orchestratorLineOf` |
-| the turn's end (`turn.complete`, `tool.run`) | `tools.endTurn`, then `point.poll` |
-| how each piece goes (`ui.render` of `AbovePrompt`) | `scripts.glance`, `band.linesOf`, `look.drawBand` |
+| a turn begins (`turn.start`) | `point.turnStarted`, `hold.begin` |
+| a point to show, once the turn has ended or on the idle timer | `point.pointsOf().poll`, `look.drawPoint`, `point.orchestratorLineOf` |
+| the turn's end (`turn.complete`) | `hold.finish`, then `point.turnEnded` |
+| the model ends a turn (`tool.run`) or says the send isn't the answer | `tools.endTurn` and `tools.notAnswer`, each by `hold.mayEnd` or `hold.notAnswer` |
+| a turn that ends in text (`classic.Stop`) | `hold.mayEnd` |
+| how each piece goes and the open point (`ui.render` of `AbovePrompt`) | `scripts.glance`, `scripts.openPoint`, `band.linesOf`, `look.drawBand` |
 | `/pair:dn`'s last step | `tools.stop`, `running.stopRunning` |
 | the model runs the wait itself (`tool.call`) | `reserved.deniedWhy` |
 
@@ -204,6 +238,8 @@ export type Scripts = {
   raiseOpen: (ids: string[]) => Promise<void>;
   raiseTrouble: (text: string) => Promise<void>;
   nextPoint: (again: boolean) => Promise<Point | undefined>;
+  /** The point that is open, or undefined: what `points open` prints. */
+  openPoint: () => Promise<Point | undefined>;
   glance: () => Promise<PieceLine[]>;
   repositories: () => Promise<string[]>;
   open: () => Promise<Notice[]>;
@@ -331,15 +367,21 @@ export async function takeReport(
 `plugins/pair/hooks/point.ts`
 
 ```ts
-// When the next point shows to the user, and how: one at a time, as a row of its own and as a
-// line that only the orchestrator reads.
+// When the next point shows to the user, and how: one at a time, only while no turn runs, as a row of
+// its own and as a line that only the orchestrator reads.
 import type { Engine, Point } from "./kinds";
 import type { Scripts } from "./scripts";
 
 export const POINT_ROW = "pair.point";
 
 export type Points = {
-  poll: (isResume: boolean) => Promise<Point | undefined>;
+  /** The idle timer's and the start's ask. `again` is true at the first poll after the mod starts. Where a
+   * main turn runs it asks nothing, and where the conversation already holds the point's row it
+   * appends nothing and resolves undefined. */
+  poll: (again: boolean) => Promise<Point | undefined>;
+  turnStarted: () => Promise<void>;
+  /** Clears the flag of a running turn, then polls once. */
+  turnEnded: () => Promise<Point | undefined>;
 };
 
 export function pointsOf(_$: Engine, _scripts: Scripts): Points {
@@ -359,6 +401,7 @@ import type { ToolCallInput, ToolCallResult } from "claude-code";
 import type { Engine } from "./kinds";
 
 export const END_TURN = "mcp__pair__end_turn";
+export const NOT_ANSWER = "mcp__pair__not_answer";
 export const STOP = "mcp__pair__stop";
 
 // The longest that /pair:dn waits for the notices that the stops make before it leaves them open for
@@ -369,12 +412,44 @@ export async function registerTools(_$: Engine): Promise<void> {
   throw new Error("tools.registerTools");
 }
 
+/** Gives `isEnd` only where `hold` lets the turn end; otherwise a result that says what to do. */
 export async function endTurn(_$: Engine, _call: ToolCallInput): Promise<ToolCallResult> {
   throw new Error("tools.endTurn");
 }
 
+/** Says that the user's send isn't the answer to the open point; gives no `isEnd`, as the model
+ * answers the user next. */
+export async function notAnswer(_$: Engine, _call: ToolCallInput): Promise<ToolCallResult> {
+  throw new Error("tools.notAnswer");
+}
+
 export async function stop(_$: Engine, _call: ToolCallInput): Promise<ToolCallResult> {
   throw new Error("tools.stop");
+}
+```
+
+`plugins/pair/hooks/hold.ts`
+
+```ts
+// Which turn may not end while a point is open, and what lets it end.
+import type { Engine } from "./kinds";
+import type { Scripts } from "./scripts";
+
+export type MayEnd = { mayEnd: true } | { mayEnd: false; why: string };
+
+export type Hold = {
+  /** At a main turn's start: keeps the id of the point that is open, if one is. */
+  begin: () => Promise<void>;
+  /** The model's word that the send isn't the answer; lets this turn end. */
+  notAnswer: () => Promise<void>;
+  /** Says whether the turn may end: the held point is closed, or `notAnswer` was said, or none was held. */
+  mayEnd: () => Promise<MayEnd>;
+  /** At the turn's end: drops what the turn held. */
+  finish: () => Promise<void>;
+};
+
+export function holdOf(_$: Engine, _scripts: Scripts): Hold {
+  throw new Error("hold.holdOf");
 }
 ```
 
@@ -392,13 +467,15 @@ export function deniedWhy(_call: ToolCallInput): string | undefined {
 `plugins/pair/hooks/band.ts`
 
 ```ts
-// The progress lines of the band over the prompt: how many, and what each says.
-import type { PieceLine } from "./kinds";
+// The lines of the band over the prompt: the open point's and the pieces', how many, and what each says.
+import type { PieceLine, Point } from "./kinds";
 
 /** The most piece lines that the band draws, so that a row past the band's limits never draws nothing. */
 export const MAX_PIECE_LINES = 5;
 
-export function linesOf(_pieces: PieceLine[]): string[] {
+/** The open point's line first, where one is open: the first line of its text, which the script
+ * composes as the question, with the words that it waits on the user. Then the pieces' lines. */
+export function linesOf(_pieces: PieceLine[], _open: Point | undefined): string[] {
   throw new Error("band.linesOf");
 }
 ```
@@ -426,7 +503,7 @@ export function drawPoint(_$: Engine, _point: Point): RenderElement {
 // What runs while pair's conversation is up: the loops and the timers, started and stopped together.
 import type { Engine } from "./kinds";
 
-// A point waits at most this long for its row, as the user answers at the pace of reading.
+// An idle conversation shows a point at most this long after it comes, as the user answers at the pace of reading; a turn that runs shows none, and its end polls.
 export const POINT_POLL_MS = 2000;
 // How stale a piece's line may be: a stage lasts minutes, and each look runs a script.
 export const BAND_MS = 5000;
@@ -458,7 +535,7 @@ Throwaway check of the handoffs, which passed the type checker and was deleted: 
 `markUp` to `running.start`; `scriptsOf` to `feeding({ command: scripts.wait, onLine })`; `noticeOf`'s
 `value` to `handover.give`, whose `Given` carries `leftIds` to `scripts.raiseOpen`; `open()`'s notices
 to `handover.retry`; `takeReport`'s `Handover` and `Scripts`; `pointsOf().poll` to `drawPoint`'s
-`RenderElement`; `scripts.glance` to `linesOf` to `drawBand`'s `RenderElement | undefined`; `endTurn`
+`RenderElement`; `scripts.glance` and `openPoint` to `linesOf` to `drawBand`'s `RenderElement | undefined`; `hold.mayEnd` to `endTurn`'s result and to the `classic.Stop` answer's `block`; `endTurn`, `notAnswer`,
 and `stop` over `ToolCallInput` and `ToolCallResult`.
 
 #### The scripts of `domain/scripts`
@@ -783,6 +860,10 @@ def close(data: str, point_id: str, answered_to: PieceRef | None, now_ns: int) -
 
 def listing(data: str) -> list[Point]:
     raise NotImplementedError("store.listing")
+
+
+def opened(data: str) -> Point | None:
+    raise NotImplementedError("store.opened")
 ```
 
 `plugins/pair/domain/scripts/points/command.py`
@@ -799,6 +880,7 @@ from records.command import SYSTEM, Answer, Clock, Outside
 
 USAGE = (
     "usage: points next [--again]\n"
+    "       points open\n"
     "       points close <id>   (only a point that holds no piece)\n"
     "       points list\n"
     "Each takes pair's data folder in CLAUDE_PLUGIN_DATA.\n"
@@ -918,6 +1000,7 @@ Exit 0 did it, 1 refused with what to mend, 2 a rerun does no more.
 | `sessions session glance` | | `PieceLine` JSON lines | |
 | `sessions session start`, `sessions role start` (changed) | | | none new; each starts its session with `isolation.flags()` |
 | `points next [--again]` | | the oldest waiting point as one JSON line, or nothing | |
+| `points open` | | the open point as one JSON line, or nothing | |
 | `points close <id>` | | | the point isn't open, or holds a piece |
 | `points list` | | the open point and the waiting ones, one JSON line each | |
 | `ci pulls watch` (changed) | | | a live watch on this computer already runs; hands each finding to `ledger.keep` |
@@ -948,7 +1031,9 @@ The orchestrator's steps that change (`domain/orchestrator.md`, written by task 
 - A new step on a point: the orchestrator reads the user line that names the point's id. Where the
   user's send answers it, it gives the answer word for word by `session say ... --answers <id>`, then
   ends the turn by `mcp__pair__end_turn` if nothing is left to tell. Where the send is something
-  else, it answers that, and the point stays open.
+  else, it calls `mcp__pair__not_answer` first, then answers that, and the point stays open. A turn
+  that has neither is sent back by pairbell with that reason (see A point never stays open by the
+  model's silence).
 - A new step on what was settled: on the user's asking, `sessions notice settled`.
 - `/pair:dn`: after the sessions stop, the last step is `mcp__pair__stop`.
 - The Output section loses the rule that a point is put once and the wait is held, which the scripts
@@ -1237,10 +1322,6 @@ the user's values or raises it as a point in their terms, and ends once none is 
 
 ### Gaps
 
-- P1.7, notice agent's end: the steering decides that a sent notice still open when the agent ends
-  goes once to a new agent and becomes a point only if still open then, but the architecture's text
-  says each notice still open is raised at the end (`dev/pair/architecture.md:321` and the sequence
-  at `:648`). The design follows the decision; the architecture needs that rule.
 - P1.7, kinds of point: pair's own trouble (a line of the wait that can't be read, a script that
   ends with an error, an agent that failed, a point row the engine refused) is a point that no notice
   carries. The architecture's Notice and Point concepts have none. The design recommends adding it to
@@ -1252,8 +1333,15 @@ the user's values or raises it as a point in their terms, and ends once none is 
   last, but not for how long a notice may be waited for. The design bounds it at 60 s and says in the
   tool's result which notices were left open.
 - P1.2, the point row: the files give no way to pin a row (`reference.md:271`), so a point may
-  scroll away. The row is shown once; the design keeps the point open until answered, and the next
-  conversation shows it again with `--again`.
+  scroll away. The row is shown once; the open point's line in the band over the prompt stays in
+  sight while the user talks of something else, and the next conversation shows the row again with
+  `--again`. Whether the band's line draws as the files say is for the user's try, as the band's row
+  is one row for the plugin.
+- P1.7, the turn's hold: that `classic.Stop` is raised for a mod with no settings hook, and that
+  its `{ block }` sends the model back for a turn that ended in text, are read in the types
+  (`claude-code.d.ts:1892-1895, 1936-1945`), not seen in a run. A turn that `isEnd` ends can't be sent
+  back (`claude-code.d.ts:20922-20927`), so `endTurn` refuses it before the end; the two places leave
+  no turn that ends held, if both hold. The mod API gives no other way to end a turn.
 - P1.9, the band: no number in the files bounds the band's tree, so five piece lines and one more line
   is a first value.
 - P1.7, the tool that ends a turn: that a `tool.run` answer's `isEnd` ends the turn was read in the
@@ -1307,8 +1395,8 @@ that it supports. The user watches the conversation, the line over the prompt, a
 - **E5, a point that stays in sight and complete.** Supports: a point reaches pair cut short, without the
   question's options. Given a piece's long turn that ends needing the user; when its point shows;
   then it holds the question, two or more options each with what it leads to, the recommendation
-  with its grounds, and every text the piece wrote in the turn, uncut, and its row stays in sight
-  until the user answers.
+  with its grounds, and every text the piece wrote in the turn, uncut, and its line over the
+  prompt stays in sight until the user answers, also while they talk of something else.
 - **E6, progress and background work off the talk, and the pieces go on.** Supports: the solution's
   assumptions that the notice agent's work shows nothing in the conversation and that the pieces go on
   while the user is away. Given pieces under way and the user away for some minutes; when they
@@ -1332,19 +1420,20 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | Interface | Test file | Cases |
 | --- | --- | --- |
 | `hooks/kinds.ts` | `dev/pair/tests/mod/kinds.test.ts` | 9 |
-| `hooks/scripts.ts` | `dev/pair/tests/mod/scripts.test.ts` | 13 |
+| `hooks/scripts.ts` | `dev/pair/tests/mod/scripts.test.ts` | 14 |
 | `hooks/conversation.ts` | `dev/pair/tests/mod/conversation.test.ts` | 7 |
 | `hooks/feed.ts` | `dev/pair/tests/mod/feed.test.ts` | 7 |
 | `hooks/handover.ts` | `dev/pair/tests/mod/handover.test.ts` | 9 |
 | `hooks/notice-agent.ts` | `dev/pair/tests/mod/notice-agent.test.ts` | 3 |
 | `hooks/report.ts` | `dev/pair/tests/mod/report.test.ts` | 9 |
-| `hooks/point.ts` | `dev/pair/tests/mod/point.test.ts` | 7 |
-| `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 6 |
+| `hooks/point.ts` | `dev/pair/tests/mod/point.test.ts` | 10 |
+| `hooks/hold.ts` | `dev/pair/tests/mod/hold.test.ts` | 7 |
+| `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 8 |
 | `hooks/reserved.ts` | `dev/pair/tests/mod/reserved.test.ts` | 4 |
-| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 7 |
+| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 9 |
 | `hooks/look.tsx` | `dev/pair/tests/mod/look.test.ts` | 4 |
 | `hooks/running.ts` | `dev/pair/tests/mod/running.test.ts` | 12 |
-| `hooks/register.ts` | `dev/pair/tests/mod/register.test.ts` | 12 |
+| `hooks/register.ts` | `dev/pair/tests/mod/register.test.ts` | 14 |
 | `sessions/ledger.py` | `dev/pair/tests/unit/test_pair_sessions_ledger.py` | 12 |
 | `sessions/point_input.py` | `dev/pair/tests/unit/test_pair_sessions_point_input.py` | 5 |
 | `sessions/said.py` | `dev/pair/tests/unit/test_pair_sessions_said.py` | 5 |
@@ -1355,11 +1444,11 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `sessions/turn.py` | `dev/pair/tests/unit/test_pair_sessions_turn.py` | 6 |
 | `sessions/restart.py` | `dev/pair/tests/unit/test_pair_sessions_restart_stage.py` | 2 |
 | `sessions/command.py` | `dev/pair/tests/unit/test_pair_sessions_command.py` | 21 |
-| `points/store.py` | `dev/pair/tests/unit/test_pair_points_store.py` | 12 |
-| `points/command.py` | `dev/pair/tests/unit/test_pair_points_command.py` | 7 |
+| `points/store.py` | `dev/pair/tests/unit/test_pair_points_store.py` | 13 |
+| `points/command.py` | `dev/pair/tests/unit/test_pair_points_command.py` | 8 |
 | `ci/command.py` | `dev/pair/tests/unit/test_pair_ci_watch.py` | 1 |
 
-In all, 199 cases.
+In all, 218 cases.
 
 The existing cases of `notice.py` and of `restart.py` stay where they are; `test_pair_sessions_restart_stage.py`
 adds only the stage that a restart records.
@@ -1370,9 +1459,9 @@ adds only the stage that a restart records.
 | --- | --- |
 | Each end of the wait leaves a line, during the exchange too | `register.test.ts`: a notice leaves no row, no prompt, no notification, and a piece's session starts nothing; `running.test.ts`: the wait is pairbell's; `reserved.test.ts`: the model can't run the wait |
 | A piece's session sends its question straight to the user | `test_pair_sessions_isolation.py` and the starts in `test_pair_sessions_command.py`: each way a session starts denies `SendMessage` and `ListAgents`, the roles too |
-| More points come while one waits | `test_pair_points_store.py`: at most one open; `point.test.ts`: no second row while one is open; `test_pair_sessions_command.py`: the point closes only when its answer is delivered |
+| More points come while one waits | `test_pair_points_store.py`: at most one open; `point.test.ts`: no second row while one is open, none while a turn runs, and none for a point whose row the conversation already holds (a reload); `test_pair_sessions_command.py`: the point closes only when its answer is delivered; `hold.test.ts`, `tools.test.ts`, and `register.test.ts`: a turn that begins with a point open ends only once it is closed or the model said the send isn't its answer, so that no point stays open and none is stuck |
 | pair tells what it settled for the user | `report.test.ts` and `handover.test.ts`: a settled notice leaves no row and no line, and a sent notice still open is retried once before it is a point; `test_pair_sessions_ledger.py` and `test_pair_sessions_command.py`: the reason is kept and listed on asking |
-| A point reaches the user cut short | `test_pair_sessions_point_input.py`: no point without options, recommendation, and grounds; `test_pair_sessions_said.py`: every text of the turn; `point.test.ts`: the row and the line hold the text and the texts whole |
+| A point reaches the user cut short | `test_pair_sessions_point_input.py`: no point without options, recommendation, and grounds; `test_pair_sessions_said.py`: every text of the turn; `point.test.ts`: the row and the line hold the text and the texts whole; `band.test.ts`: the open point's line comes first in the band, so that it stays in sight while the user talks of something else |
 
 ### Properties
 
@@ -1384,14 +1473,12 @@ None. The Test strategy names no traceability.
 
 ### Gaps
 
-- P1.7, the notice agent's end: `report.test.ts` and `handover.test.ts` follow the steering's
-  decision (retry once, then a point), which the architecture's text lacks (the Skeleton's first gap).
 - Test strategy, where the cases wait: the case files don't call the skeleton, as `plugins/pair/` holds
   no skeleton yet and a case that imports a file that isn't there would fail the type check of every
   push; each body waits by its own `pytest.skip` or return marked `TODO(rn@ccpm):`, naming its case. The first task of
   development writes the skeleton files and fills each body to call its interface, and so no
   case here shows the interface's types fit a case's input until then.
-- P1.2: no case can show that a point row stays in sight, as the kit draws no screen ("never a
+- P1.2: no case can show that a point row, or the band's line of the open point, stays in sight, as the kit draws no screen ("never a
   surface's paint", `claude-code.d.ts:31-55`); E5 alone shows it.
 - P1.7: no case can show that the agent's background work shows nothing in the conversation, nor that
   an unnamed `user` row is drawn or not; the kit has no agent run. E6 and E1 show them.
@@ -1399,6 +1486,6 @@ None. The Test strategy names no traceability.
   raises its own; the case builds the session by the engine's hooks and raises `session.start` itself.
 - Test strategy, Contract testing: the mod's doubles (hooks beneath the plugin) answer as the types
   say, not as recorded runs of the engine, as no run is recorded yet.
-- Test strategy, where the mod's cases run: the 109 mod cases were not run here, as `claude plugin
+- Test strategy, where the mod's cases run: the 126 mod cases were not run here, as `claude plugin
   test` is Claude Code; their bodies wait marked `TODO(rn@ccpm):` by construction, and whether the kit finds the folder
   is the Skeleton's gap on where the tests lie.

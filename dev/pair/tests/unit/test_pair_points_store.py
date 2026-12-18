@@ -101,3 +101,11 @@ def test_listing_runs_one_open_point_and_two_waiting() -> None:
     Then it gives the open one first and then the waiting ones in order, and no closed point.
     """
     pytest.skip("TODO(rn@ccpm): fill listing_runs_one_open_point_and_two_waiting")
+
+
+def test_opened_runs_an_open_point_and_a_waiting_one() -> None:
+    r"""Given an open point and a waiting one.
+    When opened runs.
+    Then it gives the open one with its fields and moves nothing; with none open it gives none.
+    """
+    pytest.skip("TODO(rn@ccpm): fill opened_runs_an_open_point_and_a_waiting_one")

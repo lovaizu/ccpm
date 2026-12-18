@@ -7,7 +7,7 @@ test("Given a mod that starts a conversation, when start runs, then the agent an
   return;
 });
 
-test("Given start having run, when the first poll of points runs, then it asks the script with --again", () => {
+test("Given start having run, when the first poll of points runs, then points.poll was called with true, and each later poll with false, so that whether the open point is shown again is point.ts's to decide", () => {
   // TODO(rn@ccpm): the first task of development fills case 2 of running from its title.
   return;
 });
@@ -32,7 +32,7 @@ test("Given a feed that ends with an error, twice with the same text, when the e
   return;
 });
 
-test("Given the clock at 0, when it advances 6000, then points are polled three times", () => {
+test("Given the clock at 0 and no turn running, when it advances 6000, then points.poll(false) ran three times", () => {
   // TODO(rn@ccpm): the first task of development fills case 7 of running from its title.
   return;
 });
