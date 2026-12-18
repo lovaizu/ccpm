@@ -38,6 +38,13 @@
   },
   "tasks": [
     {
+      "id": "033",
+      "task": "Mend the points and piece lines above the prompt so that they show in the language the user writes in (Japanese here), with no English that the scripts add: the notice agent writes each point in the user's language whatever language knowledge.json holds, and point_input.py and band.ts add no English words of their own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "016",
       "task": "Refactor dev/pair/architecture.md, whole.",
       "kind": "architecture",
@@ -104,7 +111,8 @@
     "Before task 014 and the rest, the pull request holds only what delivers value, judged by facts (the type check, the tests, what reads what): code that the trial's way made unneeded goes with its tests. valibot stays in bell and in spot, as they need it; the plugins carry only the files they run, so the runtime valibot.js stays in plugins/*/packages/ and the type declarations (valibot.d.ts, valibot.d.mts) move under dev/, where the type check runs, if it passes from there (user, 2026-12-18, corrected the same day).",
     "valibot's type declarations stay beside valibot.js in plugins/spot/packages, as spot's type check (bun check) finds them only there: rootDirs, paths, and a wildcard ambient module each left TS7016. pair carries none, as no check reads them: claude plugin validate leaves pair's mod unchecked as pair names a dependency, and bun check takes no mod (2026-12-18).",
     "bell gets no type check of its own in this work, as #279's purpose doesn't need it and the repository leaves a mod's types to Claude Code (user, 2026-12-18).",
-    "main's pair 0.3.0 (#283: each piece's arrangements and progress kept in its record, and a piece on no computer starting again only on the user's word) is merged in before the user's try, as the pair the user runs is 0.3.0; the user tries the build only once an evaluator has met it as the user would, and on the relay's word (2026-12-18)."
+    "main's pair 0.3.0 (#283: each piece's arrangements and progress kept in its record, and a piece on no computer starting again only on the user's word) is merged in before the user's try, as the pair the user runs is 0.3.0; the user tries the build only once an evaluator has met it as the user would, and on the relay's word (2026-12-18).",
+    "An evaluator met b7e9746a3 on 2026-12-18 and found that the lines above the prompt, the only place the user reads a point in this build, show in English: the notice agent writes a point in the language of knowledge.json's English values, and the scripts add English words (point_input.py: \"(recommended)\", \"I recommend …, as …\"; band.ts: \"pair is on it\", \"just now\", \"min\"). Points and piece lines show in the language the user writes in, Japanese here, with no English that the scripts add. Its other finding, the unfinished merge of main, was already mended by 6d873dec1. The evaluator meets the build again once this is mended, before the user tries it."
   ],
   "flow": {
     "stages": [
