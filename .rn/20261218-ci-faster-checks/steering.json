@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "Issue #276 と #265 を1つの作業・1本の PR で進め、PR で両方を閉じる（ユーザーが選んだ）。",
+    "役割は Agent ツールの model に sonnet を渡して起動する。",
+    "質問はセッション間メッセージでなく、ターン最後の発言で返す。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
