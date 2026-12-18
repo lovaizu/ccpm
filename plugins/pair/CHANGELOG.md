@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Nothing of pair's own work enters your conversation with pair any more: a background session of Claude Code's settles each notice of rn's and CI's that your values settle, and you see no line of it.
+- A point that needs you shows whole over your prompt, with its options and pair's recommendation, and stays in sight while you talk of something else. The next point shows once you've answered.
+- Where each piece stands shows as a line of its own over your prompt, not in your conversation.
+- pair needs Claude Code 2.1.352 or later.
+
 ## [0.2.0] - 2026-12-18
 
 ### Changed
