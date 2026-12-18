@@ -42,8 +42,8 @@
       "task": "Make dev/pair/architecture.md anew for the way the user chose: pairbell, a Claude Code mod in pair, hands each notice to a background agent of pair ($.agent.spawn or $.session.send) that settles it with no line in the user's conversation; shows only a point the agent judges the user's, one at a time with its options, as a named system line by $.session.append drawn by the mod's ui.render, and gives the same to the conversation's model as a type user line the user doesn't see; holds the next until the user answers; the model passes the answer by session say and ends a turn needing no reply by tool.run's isEnd; each piece's progress shows as one line above the prompt (AbovePrompt). Each fact marked as read in the mod API's docs or types, or seen in a run here; the two untried ones, whether the background agent's work shows anything in the conversation and whether a system-line point stays in sight, marked not yet tried.",
       "kind": "architecture",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "012",
