@@ -6,7 +6,8 @@
     "The flow is development and tests, then the inspection: the deliverables are READMEs, figures, and rules, with no code or architecture, and the user sees each figure as it's made and changes it there (2026-12-18).",
     "rn, pair, and overnight's first views each take an SVG figure styled by dev/images/figures.css for light and dark, setting what the reader does beside what the plugin does, as their work runs for hours in the terminal and no one screen shows it (2026-12-18).",
     "spot's first view takes the spot article's existing click-feedback.en.gif from lovaizu/articles (en/images/spot-claude-code-feedback/, 21 s, 1440x900, 139 KB), copied into plugins/spot/images/, in place of a GIF cut anew, as making again what exists costs more: it shows spot's point whole, a line clicked on the page, the comment sent beside it, Claude Code's answer in the thread, and the fix showing on the page. The other GIFs show a side of it (rapid-feedback, resolve-threads) or the terminal (terminal). Its license allows it: lovaizu/articles is under CC BY 4.0 for all but code, and its holder, Lovaizu, is ccpm's (2026-12-18).",
-    "Only .claude/rules/plugin-development.md, ccpm's rule, takes the first-view rule, with GIF allowed beside SVG in images/; rn's README best practice stays as it is, as READMEs in general don't all put a figure in their first view (2026-12-18)."
+    "Only .claude/rules/plugin-development.md, ccpm's rule, takes the first-view rule, with GIF allowed beside SVG in images/; rn's README best practice stays as it is, as READMEs in general don't all put a figure in their first view (2026-12-18).",
+    "The three SVG figures are made by the general best practice, their look by .claude/rules/figures.md, and no best practice of a first-view figure is made, as three figures that the user sees as each is made don't repay one (2026-12-18)."
   ],
   "flow": {
     "stages": [
