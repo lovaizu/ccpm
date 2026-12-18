@@ -9,6 +9,16 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's first-view figure, plugins/rn/images/, setting what the reader does beside what rn does, styled by dev/images/figures.css, with its alt text in rn's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
