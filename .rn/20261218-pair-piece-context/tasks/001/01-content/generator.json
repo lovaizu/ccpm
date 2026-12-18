@@ -1,0 +1,10 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/pair/domain/schemas/piece.schema.json",
+    "plugins/pair/domain/scripts/records/piece.py",
+    "plugins/pair/domain/scripts/records/command.py",
+    "dev/pair/tests/private_bench.py",
+    "dev/pair/tests/unit/test_pair_records_piece.py"
+  ]
+}

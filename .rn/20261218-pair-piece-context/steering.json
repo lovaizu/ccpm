@@ -23,7 +23,7 @@
       "task": "Add arrangements (an array of strings, one sentence each) and progress (a string of one or two sentences) to a piece's record, in plugins/pair/domain/schemas/piece.schema.json and records/piece.py, and add `records piece note <owner>/<repository> <branch>` taking on stdin a JSON object of arrangements, progress, or both, each given one replacing the held, refused where it holds a secret by the same check as knowledge.json or where another computer runs the piece; a record that an earlier pair wrote without them reads as none held; with unit tests in dev/pair/tests/unit.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -31,7 +31,7 @@
       "task": "Change pair's orchestrator so that /pair:up reads each piece's arrangements and progress before it acts, the orchestrator writes arrangements by `records piece note` when an arrangement is settled or changes and progress at each turn end of a piece's session that reaches it, and a piece that runs on no computer starts again only on the user's word, its /pair:dn step saying so too.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -39,7 +39,7 @@
       "task": "Change pair's architecture document so that a piece's record holds its arrangements and progress in pair's own words with why, still no word of a session, and a stopped piece starts again only on the user's word.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -47,7 +47,7 @@
       "task": "Change pair's README so that /pair:dn, the walkthrough's pick-up, and the FAQ say that pair lists the stopped pieces with where each stood and starts each again only once the user says so.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
