@@ -19,19 +19,12 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Add arrangements (an array of strings, one sentence each) and progress (a string of one or two sentences) to a piece's record, in plugins/pair/domain/schemas/piece.schema.json and records/piece.py, and add `records piece note <owner>/<repository> <branch>` taking on stdin a JSON object of arrangements, progress, or both, each given one replacing the held, refused where it holds a secret by the same check as knowledge.json or where another computer runs the piece; a record that an earlier pair wrote without them reads as none held; with unit tests in dev/pair/tests/unit.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "002",
       "task": "Change pair's orchestrator so that /pair:up reads each piece's arrangements and progress before it acts, the orchestrator writes arrangements by `records piece note` when an arrangement is settled or changes and progress at each turn end of a piece's session that reaches it, and a piece that runs on no computer starts again only on the user's word, its /pair:dn step saying so too.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "evaluator",
+      "next": "orchestrator",
+      "evaluated": 1,
       "entry": "01-content"
     },
     {
@@ -39,24 +32,23 @@
       "task": "Change pair's architecture document so that a piece's record holds its arrangements and progress in pair's own words with why, still no word of a session, and a stopped piece starts again only on the user's word.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "evaluator",
+      "next": "orchestrator",
+      "evaluated": 1,
       "entry": "01-content"
     },
     {
-      "id": "004",
-      "task": "Change pair's README so that /pair:dn, the walkthrough's pick-up, and the FAQ say that pair lists the stopped pieces with where each stood and starts each again only once the user says so.",
-      "kind": "readme",
+      "id": "008",
+      "task": "Change the private repository's own README (plugins/pair/domain/scripts/records/about.py) so that its line on work/ says each record also holds how pair handles the piece.",
+      "kind": "code",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "fixer"
     },
     {
-      "id": "005",
-      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
+      "id": "009",
+      "task": "Add to pair's Unreleased CHANGELOG entry that pair on each of the user's computers is to be updated, as an earlier pair can't read a record that this one wrote.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "fixer"
     },
     {
       "id": "006",
@@ -85,7 +77,8 @@
     "`piece note` takes arrangements, progress, or both, each given one replacing the held, as arrangements change seldom and progress at each turn; it's refused only where another computer runs the piece, so that a stopped piece's arrangements can still be kept.",
     "A record that an earlier pair wrote holds neither and reads as none held, as the architecture's data compatibility testing asks.",
     "The stages are development and tests, the refactoring, and the inspection, as the way is settled. The user checks it by /pair:up after the change: stopped pieces wait for their word, and each piece goes on by its arrangements and progress; the records script's logic is checked by unit tests.",
-    "No plugin.json version raise; the CHANGELOG line goes under Unreleased, as the user batches releases."
+    "No plugin.json version raise; the CHANGELOG line goes under Unreleased, as the user batches releases.",
+    "How pair handles a stopped piece's CI failure is asked of pair's orchestrator (fork 2); tasks 002 and 003 make their next Round once it's answered, with the evaluators' other findings: a correction of how a piece is handled is kept as an arrangement, not dropped as a case; progress is also written at /pair:dn's last turn of each session; S1 says the user picks which stopped pieces go on."
   ],
   "flow": {
     "stages": [

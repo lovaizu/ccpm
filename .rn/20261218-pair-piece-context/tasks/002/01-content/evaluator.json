@@ -1,0 +1,100 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "prompt N2",
+      "lines": [
+        "- Run on no computer, as `/pair:dn` leaves it whole on GitHub: it stays still until the user",
+        "  that it can go on from any computer. Each session stops first by rn's own stop, `/rn:dn`, and by",
+        "  that it runs on no computer, so that a `/pair:up` anywhere tells the user where it stood and",
+        "  starts it again only once they say so. Then the CI watch and the wait for notices end, so that"
+      ]
+    },
+    {
+      "condition": "prompt N3",
+      "lines": [
+        "You're pair's orchestrator: you stand in the user's place toward each piece of their work, and",
+        "user would talk with each session again, whose points they find hard to follow, and where each",
+        "piece stood would end with the conversation."
+      ]
+    },
+    {
+      "condition": "prompt N4",
+      "lines": [
+        "record in the form of `<pair's folder>/domain/schemas/piece.schema.json`. A record's",
+        "`arrangements` say how pair handles the piece, such as who settles what, and its `progress`",
+        "- `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of",
+        "`arrangements`, the whole list as it'd stand, one sentence each, `progress`, one or two",
+        "sentences, or both, each given one replacing the held. Write them in English, as the"
+      ]
+    },
+    {
+      "condition": "prompt N5",
+      "lines": [
+        "says to start it again, as they decide what work goes on, and the user knows that it waits",
+        "how far it got and what's next: handle each piece by them from your first act on it, as the",
+        "user settled them with an earlier conversation and shouldn't have to say them again. Each"
+      ]
+    },
+    {
+      "condition": "prompt N8",
+      "lines": [
+        "reaches you, `records piece note` keeps the piece's `progress` anew, so that a conversation on",
+        "with them, such as who settles how the piece is built: `records piece note` keeps the piece's",
+        "on no computer, where it stood and that it starts again on their word."
+      ]
+    },
+    {
+      "condition": "prompt N9",
+      "lines": [
+        "- The records script alone writes the private repository, and a guard refuses any other way, so",
+        "- `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of"
+      ]
+    },
+    {
+      "condition": "prompt N10",
+      "lines": [
+        "- Run each script as `python3 <pair's folder>/domain/scripts/<script>`, written out in full, which",
+        "that no secret enters it: run each command that reaches it as one command alone, its input in a"
+      ]
+    },
+    {
+      "condition": "prompt N12",
+      "lines": [
+        "- The records script alone writes the private repository, and a guard refuses any other way, so"
+      ]
+    },
+    {
+      "condition": "prompt N13",
+      "lines": [
+        "- Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,",
+        "by its issue, saying what it waits on and on which computer it runs, and for a piece that runs",
+        "on no computer, where it stood and that it starts again on their word."
+      ]
+    },
+    {
+      "condition": "prompt N14",
+      "lines": [
+        "The user decides from your first lines, so open each message with what's new in it for them, such",
+        "on no computer, where it stood and that it starts again on their word."
+      ]
+    },
+    {
+      "condition": "prompt N15",
+      "lines": [
+        "user acts on each claim as checked, so claim only what you saw in this run, such as a record, a",
+        "notice, a script's output, or the evaluator's result, and say what you didn't check and why."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "prompt N7",
+      "good_when": "When the user corrects pair on who settles what for a piece, as in #282 where they'd say that #279's design is for pair and them to settle, not its session, the orchestrator knows that this is an arrangement to keep by `records piece note`, and not a correction whose case it keeps nothing of. Today two steps meet that same word: the correction step says \"keep nothing of the case\", and the arrangement step says to keep it, with nothing that tells the orchestrator which one the user's word falls under. If it picks the correction step, the next conversation asks the user again, or hands the design question to the session again."
+    },
+    {
+      "condition": "prompt N6",
+      "good_when": "A CI failure on the open pull request of a piece that runs on no computer still reaches a mend, or reaches the user, once they start the piece. Before this change, such a piece started again at /pair:up, so its failure was mended here. Now the piece stays still, and the CI step mends only where \"its piece runs here, or where no piece holds the branch\". The watch tells pair of each failure only once, so after the user starts the piece the failure stays unmended until a later conversation's watch meets it, and the user hears nothing of it."
+    }
+  ]
+}

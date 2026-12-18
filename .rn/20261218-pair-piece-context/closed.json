@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Add the user-visible change to pair's CHANGELOG under Unreleased, in one short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Change pair's README so that /pair:dn, the walkthrough's pick-up, and the FAQ say that pair lists the stopped pieces with where each stood and starts each again only once the user says so.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Add arrangements (an array of strings, one sentence each) and progress (a string of one or two sentences) to a piece's record, in plugins/pair/domain/schemas/piece.schema.json and records/piece.py, and add `records piece note <owner>/<repository> <branch>` taking on stdin a JSON object of arrangements, progress, or both, each given one replacing the held, refused where it holds a secret by the same check as knowledge.json or where another computer runs the piece; a record that an earlier pair wrote without them reads as none held; with unit tests in dev/pair/tests/unit.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
