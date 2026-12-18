@@ -179,6 +179,22 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Drop valibot from bell where pair's Python scripts already check, by their JSON schemas, every datum bell reads; where bell still needs it, plugins/pair/packages carries only the runtime valibot.js, and its type declarations move under dev/, where the type check runs.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "029",
+      "task": "Move the type declarations of valibot out of plugins/spot/packages under dev/ where spot's type check passes from there, and drop valibot from spot's parts where a check elsewhere already covers the data.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "canceled"
     }
   ]
 }
