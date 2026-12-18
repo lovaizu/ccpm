@@ -216,24 +216,22 @@ test("Given a start that ran before the user named the repository, when they nam
   expect(watchedOf(fake)).toEqual([["o/a"]]);
 });
 
-test("Given a watch running, when a later look at the repositories is refused with exit 1, then the watch stays as it was and is not restarted", async () => {
-  const { fake } = await started([piece("o/a", "x")]);
-  fake.fail("records piece list", 1, NAMING);
-  await fake.advance(WATCH_REPOSITORIES_MS);
-  const watches = fake.children.filter((child) => child.argv.includes("watch"));
-  expect(watches).toHaveLength(1);
-  expect(watches[0]?.isEndedByMod()).toBe(false);
-});
-
-test("Given a watch running, when a later look at the repositories ends with exit 2, then a trouble is raised with its words and the watch stays as it was", async () => {
-  const { fake } = await started([piece("o/a", "x")]);
-  fake.fail("records piece list", 2, "the clone can't be read");
-  await fake.advance(WATCH_REPOSITORIES_MS);
-  expect(JSON.stringify(fake.ranOf("sessions notice trouble"))).toContain("the clone can't be read");
-  const watches = fake.children.filter((child) => child.argv.includes("watch"));
-  expect(watches).toHaveLength(1);
-  expect(watches[0]?.isEndedByMod()).toBe(false);
-});
+for (const [exit, said, troubles] of [
+  [1, NAMING, 0],
+  [2, "the clone can't be read", 1],
+] as const) {
+  test(`Given a watch running, when a later look at the repositories ends with exit ${exit}, then ${troubles} trouble is raised with its words and the watch stays as it was`, async () => {
+    const { fake } = await started([piece("o/a", "x")]);
+    fake.fail("records piece list", exit, said);
+    await fake.advance(WATCH_REPOSITORIES_MS);
+    const raised = fake.ranOf("sessions notice trouble");
+    expect(raised).toHaveLength(troubles);
+    expect(JSON.stringify(raised).includes(said)).toBe(troubles > 0);
+    const watches = fake.children.filter((child) => child.argv.includes("watch"));
+    expect(watches).toHaveLength(1);
+    expect(watches[0]?.isEndedByMod()).toBe(false);
+  });
+}
 
 test("Given a start that throws partway, when the next start runs, then it starts whole, with the wait spawned once and the band refreshed", async () => {
   const fake = fakeEngine();
