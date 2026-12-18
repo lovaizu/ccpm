@@ -142,6 +142,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
     }
   ]
 }

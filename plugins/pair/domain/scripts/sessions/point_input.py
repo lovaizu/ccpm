@@ -11,6 +11,8 @@ from records.fault import Refused
 
 # Fewer than two options is no choice for the user to make.
 _LEAST_OPTIONS = 2
+_FIELDS = ("question", "options", "recommendedFrom1", "grounds")
+_OPTION_FIELDS = ("label", "leadsTo")
 _FORM = "the point is given as JSON in the form of point-input.schema.json on stdin"
 
 
@@ -37,16 +39,23 @@ def read(given: str) -> PointInput:
         raise Refused(f"{_FORM}: it isn't JSON.") from None
     if not isinstance(form, dict):
         raise Refused(f"{_FORM}: it isn't an object.")
+    extra = sorted(set(form) - set(_FIELDS))
+    if extra:
+        held, unknown = ", ".join(_FIELDS), ", ".join(extra)
+        raise Refused(f"{unknown} isn't a field of the point, which holds {held}: {_FORM}.")
     for field in ("question", "grounds"):
         if not _is_text(form.get(field)):
             raise Refused(f"{field} is missing or empty: {_FORM}.")
     options = form.get("options")
     if not (isinstance(options, list) and all(_is_option(each) for each in options)):
-        raise Refused(f"options must each hold a label and leadsTo, both text: {_FORM}.")
+        raise Refused(
+            f"options must each hold a label and leadsTo, both text, and nothing else: {_FORM}."
+        )
     if len(options) < _LEAST_OPTIONS:
         raise Refused(f"options holds {len(options)}: give {_LEAST_OPTIONS} or more.")
     chosen = form.get("recommendedFrom1")
-    if not (isinstance(chosen, int) and 1 <= chosen <= len(options)):
+    is_number = isinstance(chosen, int) and not isinstance(chosen, bool)
+    if not (is_number and 1 <= chosen <= len(options)):
         raise Refused(f"recommendedFrom1 must be a number from 1 to {len(options)}.")
     return PointInput(
         form["question"],
@@ -71,5 +80,8 @@ def _is_text(value: object) -> bool:
 
 def _is_option(value: object) -> bool:
     return (
-        isinstance(value, dict) and _is_text(value.get("label")) and _is_text(value.get("leadsTo"))
+        isinstance(value, dict)
+        and set(value) <= set(_OPTION_FIELDS)
+        and _is_text(value.get("label"))
+        and _is_text(value.get("leadsTo"))
     )

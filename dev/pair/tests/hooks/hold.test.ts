@@ -95,3 +95,14 @@ test("Given the points script failing at openPoint, when begin runs and then may
   expect(troubles[0]).toContain("points open said no");
   expect(await hold.mayEnd()).toEqual({ mayEnd: true });
 });
+
+test("Given a point open when a turn begins, and the points script failing at openPoint when mayEnd runs, when mayEnd runs, then raiseTrouble is called once with the script's stderr and mayEnd says the turn may end, so that no failure holds a turn that the model can't free", async () => {
+  const fake = fakeEngine();
+  const { scripts, troubles } = scriptsOf({ point: POINT });
+  const hold = holdOf(fake.engine, scripts);
+  await hold.begin();
+  scripts.openPoint = () => Promise.reject(new Error("points open said no"));
+  expect(await hold.mayEnd()).toEqual({ mayEnd: true });
+  expect(troubles).toHaveLength(1);
+  expect(troubles[0]).toContain("points open said no");
+});

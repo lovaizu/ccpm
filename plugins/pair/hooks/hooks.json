@@ -1,5 +1,5 @@
 {
-  "description": "Makes each turn's start and end, and each clear of the context, in a session that runs a piece of work for pair known to pair, and refuses each write into the user's private repository by any other way than pair's records script.",
+  "description": "Makes each turn's start and end, and each clear of the context, in a session that runs a piece of work for pair known to pair, and refuses each write into the user's private repository by any other way than pair's records script. The mod register.ts holds pair's point, its turn hold, its band over the prompt, and its tools.",
   "modules": [
     "./register.ts"
   ],

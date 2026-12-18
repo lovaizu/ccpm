@@ -98,3 +98,24 @@ def test_read_runs_text_that_is_not_json() -> None:
     for given in ("not json", "[1, 2]"):
         with pytest.raises(Refused, match="point-input.schema.json on stdin"):
             point_input.read(given)
+
+
+def test_read_runs_a_form_with_true_as_the_recommendation() -> None:
+    r"""Given a form whose recommendedFrom1 is true.
+    When read runs.
+    Then it refuses naming recommendedFrom1, as true is no option number.
+    """
+    with pytest.raises(Refused, match="recommendedFrom1"):
+        point_input.read(json.dumps(_form(recommendedFrom1=True)))
+
+
+def test_read_runs_a_form_with_a_field_the_schema_refuses() -> None:
+    r"""Given a form with a field that the schema doesn't hold, and a form whose option has one.
+    When read runs for each.
+    Then each refuses naming the field, as additionalProperties is false in the schema.
+    """
+    with pytest.raises(Refused, match="note"):
+        point_input.read(json.dumps(_form(note="x")))
+    extra = [{"label": "Merge", "leadsTo": "x", "hint": "y"}, _OPTIONS[1]]
+    with pytest.raises(Refused, match="options.*label and leadsTo"):
+        point_input.read(json.dumps(_form(options=extra)))
