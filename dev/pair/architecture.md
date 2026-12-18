@@ -423,7 +423,7 @@ is neither.
   row. The files give the band one row for each plugin (`reference.md:211`), so one line for each
   piece rests on that code alone.\
   Holds not: a row past the band's limits draws nothing, and the person may collapse the band
-  (`claude-code.d.ts:15889-15898`), so the software design sets how many lines fit.
+  (`claude-code.d.ts:15889-15898`), so the [software design](software-design.md) sets how many lines fit.
 - The sessions script alone gives a point the text of every reply that its session wrote in the
   turn the point comes from, in order. The notice that the hook hands it carries the turn's last
   text, taken from the hook's input; when the notice agent raises the notice as a point, the script

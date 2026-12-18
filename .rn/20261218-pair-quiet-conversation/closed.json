@@ -106,6 +106,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Keep pair's software design in the repository at dev/pair/software-design.md, as the Round folder that held it went when its task closed: take it from commit 807e0f137, .rn/20261218-pair-quiet-conversation/tasks/012/02-content/design.md, with its sentences that said the test cases fail on their empty bodies now saying they wait as skips and returns marked TODO(rn@ccpm):, as the cases under dev/pair/tests do, and point the architecture and the cases at that path where they name the design.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
