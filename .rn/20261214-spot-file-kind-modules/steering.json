@@ -18,15 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "Bring dev/spot/architecture.md in step with the kind modules: add features/kinds/ to the folder figure, and change the strategy at :664-665 so that each kind's code lies in features/kinds/<kind>/ and the views reach a kind only through features/kinds/registry.ts; nothing else in the document changes.",
-      "kind": "architecture",
-      "stage": "inspection",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。",
@@ -37,7 +29,8 @@
     "内部の構成替えなので、plugins/spot/CHANGELOG.md と plugins/spot/README.md は変えない。",
     "種類のフォルダが他の種類や表示側を import しないこと、表示側が登録の一覧(kinds/registry.ts)を通してだけ種類に触れることを、oxlint のルールに足す(ユーザーの言葉: 1. oxlint のルールに足して)。",
     "設計(sheet/kind.ts、kinds/ の骨組みとテスト)はユーザーが「設計のまま開発に進めて」と受け入れた。",
-    "dev/spot/architecture.md は構成図に features/kinds/ を足し、:664-665 の方針を「種類ごとの処理は kinds/<種類>/ に置き、表示側は登録(kinds/registry.ts)を通してだけ触れる」に直す。それ以外は main のまま(ユーザーの言葉: 1 で進めて。新しい種類を足す人が文書から置き場所を知れるため)。"
+    "dev/spot/architecture.md は構成図に features/kinds/ を足し、:664-665 の方針を「種類ごとの処理は kinds/<種類>/ に置き、表示側は登録(kinds/registry.ts)を通してだけ触れる」に直す。それ以外は main のまま(ユーザーの言葉: 1 で進めて。新しい種類を足す人が文書から置き場所を知れるため)。",
+    "役割(generator・evaluator・fixer・refactorer・inspector)は Agent ツールの model に \"sonnet\" を渡して起動する。進行役は Opus のまま(ユーザーの言葉)。"
   ],
   "flow": {
     "stages": [
