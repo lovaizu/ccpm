@@ -38,6 +38,20 @@
   },
   "tasks": [
     {
+      "id": "022",
+      "task": "Make the point's flow in dev/pair/software-design.md, its cases under dev/pair/tests, and dev/pair/architecture.md where they differ, hold one point whole and in sight: the next point only once the turn has ended, never by a poll inside the turn; no point added again when the mod reloads in the same conversation; no point stuck open because the model didn't take the user's send as its answer; the open point in sight while the user talks of something else; and no stale line saying the architecture lacks the retry rule.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "023",
+      "task": "Make each fact in dev/pair/architecture.md rest on a source or a check, or say only what was checked: the counts at :343 and :582, the transcript claim at :442-443, and the prototype's observations at :236 and :383-386.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "013",
       "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
       "kind": "code",
@@ -114,7 +128,9 @@
     "Starting a piece run on no computer only on the user's word, and keeping each piece's user words for the next conversation, are out of #279: lovaizu/ccpm#282 takes them.",
     "A notice that pairbell sent as the notice agent ended and that stays open goes once to a new notice agent, and becomes a point only if still open then, as no point that needs nothing of the user may reach them.",
     "pairbell's unit tests use the mod API's own test kit (claude plugin test, mock.clock) where it can run the tests from this repository's test folder, and otherwise spot's bun with an engine double, as spot's way already runs in CI.",
-    "pair's software design lives at dev/pair/software-design.md, as a design kept only in a Round folder goes when its task closes."
+    "pair's software design lives at dev/pair/software-design.md, as a design kept only in a Round folder goes when its task closes.",
+    "The relay read the design on 2026-12-18: it follows the five points the user chose; its findings are mended before development, with no second check by the relay.",
+    "A point that the user's send may answer can't stay open by the model's silence: the turn after that send ends only once the model has given the answer to its piece or said the send isn't the answer, held by pairbell; the model still gives the answer by session say, as the user chose."
   ],
   "flow": {
     "stages": [
