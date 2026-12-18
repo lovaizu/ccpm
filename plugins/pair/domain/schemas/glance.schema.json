@@ -1,9 +1,9 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's line of the glance",
-  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer, which bell shows as a progress line above the prompt.",
+  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer and each piece that runs on no computer, which bell shows as a progress line above the prompt.",
   "type": "object",
-  "required": ["name", "stage", "minutesInStage"],
+  "required": ["name", "stage", "minutesInStage", "progress"],
   "additionalProperties": false,
   "properties": {
     "name": {
@@ -12,13 +12,18 @@
       "minLength": 1
     },
     "stage": {
-      "description": "asks-you where a point of the piece waits or is open, whatever else it does; otherwise working, settling (its turn ended and waits), restarting, or stopped.",
+      "description": "asks-you where a point of the piece waits or is open, whatever else it does; otherwise working, settling (its turn ended and waits), restarting, or stopped, which a piece that runs on no computer shows until the user says to start it again.",
       "enum": ["working", "settling", "asks-you", "restarting", "stopped"]
     },
     "minutesInStage": {
-      "description": "Whole minutes from 0 since the piece entered the stage.",
-      "type": "integer",
+      "description": "Whole minutes from 0 since the piece entered the stage, or null for a piece that runs on no computer and has no point, as no stage clock runs for it.",
+      "type": ["integer", "null"],
       "minimum": 0
+    },
+    "progress": {
+      "description": "Where a piece that runs on no computer stood, with each CI failure that waits with it, as its record says; null for a piece that runs on this computer, and for a record with none noted.",
+      "type": ["string", "null"],
+      "minLength": 1
     }
   }
 }

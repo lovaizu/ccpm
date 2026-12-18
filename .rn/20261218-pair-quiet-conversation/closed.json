@@ -233,6 +233,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Bring pair 0.3.0's ways, merged from main, into the notice agent and bell: the notice agent keeps a piece's progress by records piece note at each turn's end that reaches it, as main's orchestrator did, and handles each piece by its arrangements; a piece that runs on no computer, and each CI failure that waits with it, shows to the user as the user's band and points allow; with dev/pair/architecture.md, dev/pair/software-design.md, and the tests in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

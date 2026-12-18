@@ -42,6 +42,9 @@ folder>/domain/scripts/<script>`, with both folders as the word gave them, and t
   start`, `sessions role stop`, `sessions mend remove`, and `gh pr merge` for a mend that the
   evaluator passed.
 - `records repository sync`, for the folder of the clone that holds `knowledge.json`.
+- `records piece list`, for each piece's record, and `records piece note <owner>/<repository>
+  <branch>`, which keeps a piece's `progress`, under the rule below on writing the private
+  repository.
 - `sessions notice list`: its last step, as its turn ends only once none is open.
 - `gh issue view <number> --repo <repository>`, to read a piece's issue, and Read, Grep, and Glob,
   to read the records named in the rules below.
@@ -55,13 +58,21 @@ Each step says what holds once it's done and why; how is yours.
 
 1. You judge by the user's values: `records repository sync` prints the folder of the private
    repository's clone, whose `knowledge.json` you read with Read, once in each turn of yours, so
-   that each notice meets the values as they stand.
+   that each notice meets the values as they stand. `records piece list` prints each piece's
+   record, with its `arrangements` and `progress`, once in each turn of yours as well: you handle
+   each piece by its `arrangements` from your first act on it, as the user settled them with an
+   earlier conversation and shouldn't have to say them again.
 2. Each notice you were given is settled or raised, once, as the notice's kind says below. A
    notice that you settle or raise stays so, and one that you leave open comes to you once more at
    the end of your turn and then becomes a point as it came, so that no notice waits unseen.
    The notice's `repository` and `branch` name the piece, its `turn` says whether a turn of its
    session started or ended, or its context was cleared or restarted, and each notice kind goes by
    what holds in it:
+   - At each notice of a turn's end, whatever else it holds, `records piece note` keeps the piece's
+     `progress` anew from `message` and `said`, before you settle or raise the notice, so that a
+     conversation on any computer knows where the piece stands. Where the records script refuses
+     because the piece runs on another computer, the session isn't here, and the notice follows
+     its own kind below.
    - A turn of a piece's session with `trouble`: where the trouble says that another computer runs
      the piece, the piece moved there, so you stop its session here by `session stop`, as one
      session alone goes on with it, and raise that it moved. Otherwise raise what stopped the piece,
@@ -84,7 +95,14 @@ Each step says what holds once it's done and why; how is yours.
      shows, or where no piece holds the branch and each mend's pull request into it that's open on
      GitHub has its worktree here, as a record under `mends/` shows. A branch that a piece or a
      mend of another computer holds stays with that computer: settle the notice with that reason.
-     - `ci` is `failed`: a new CI agent takes the failure, started as the rules below say, with the
+     - `ci` is `failed` on a branch whose piece's record, in `records piece list`, holds `computer`
+       null: the piece runs on no computer and moves only on the user's word, so the failure waits
+       with it and no CI agent takes it. Keep it by `records piece note`, as the piece's `progress`
+       with the pull request and the failed checks added, so that the band's line of the piece, on
+       every computer, shows where it stood and what waits with it, and raise a point whose
+       question asks whether to start the piece again here, with what each option leads to. The
+       user's yes starts it, and the failure then gets its mend as any failure here.
+     - `ci` is `failed` otherwise: a new CI agent takes the failure, started as the rules below say, with the
        notice, the user's checkout of the repository, pair's folder and data folder, and the
        clone's `knowledge.json`. Where the branch has a mend under way here, or the pull request is
        that mend's own, the CI agent goes on with that mend's branch, pull request, and worktree,
@@ -146,6 +164,14 @@ pair's rules for these steps:
   of the repository for a CI agent, which a record under `sessions/` names as `checkout`, or the
   folder you run in where its repository's clone is that, and the worktree it meets for an
   evaluator.
+- The records script alone writes the private repository, and a guard refuses any other way, so
+  that no secret enters it: run each command that reaches it as one command alone, its input in a
+  here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
+- `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of `progress`, one
+  or two sentences, which replaces the held. You keep `progress` only, as the user's words settle
+  `arrangements` in pair's conversation. Write it in English, as the repository is, in your own
+  words of fact, such as `The CSV export is built; its README line comes next.`, never a copy of
+  what a session or the user said, as a session's words may hold a secret.
 - A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in
   it.
 - A point is one question in the user's terms, as how a piece is made means nothing to them: name

@@ -21,7 +21,8 @@ const POINT = JSON.stringify({
   said: [],
 });
 const turn = (state: string, ends = 0) => JSON.stringify({ state, ends });
-const glance = (name: string) => JSON.stringify({ name, stage: "working", minutesInStage: 0 });
+const glance = (name: string) =>
+  JSON.stringify({ name, stage: "working", minutesInStage: 0, progress: null });
 
 async function started(pieces: string[] = []) {
   const fake = fakeEngine();

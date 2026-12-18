@@ -7,7 +7,14 @@ const piece = (name: string, stage: Stage = "working", minutesInStage = 0): Piec
   name,
   stage,
   minutesInStage,
+  progress: null,
 });
+const STOPPED_ON_NO_COMPUTER: PieceLine = {
+  name: "12-csv",
+  stage: "stopped",
+  minutesInStage: null,
+  progress: "The export is built; CI of #34 failed on lint.",
+};
 const POINT: Point = {
   id: "p1",
   piece: { repository: "o/r", branch: "feat-x" },
@@ -97,6 +104,27 @@ test("Given more than five pieces in which the newest asks nothing, when linesOf
   expect(lines).toHaveLength(6);
   expect(lines.some((line) => line.startsWith("newest"))).toBe(false);
   expect(lines.at(-1)).toBe("+1 more");
+});
+
+test('Given a piece that runs on no computer, with no age and the progress "The export is built; CI of #34 failed on lint.", when linesOf reads it, then its line is its name, "stopped", and the progress, with no age', () => {
+  expect(linesOf([STOPPED_ON_NO_COMPUTER], undefined)).toEqual([
+    "12-csv · stopped · The export is built; CI of #34 failed on lint.",
+  ]);
+});
+
+test("Given a piece that runs on no computer and has no age, and one working for 5 minutes, when linesOf reads them, then the one that has an age comes first, as the age of the other counts as none", () => {
+  const lines = linesOf([STOPPED_ON_NO_COMPUTER, piece("busy", "working", 5)], undefined);
+  expect(lines.map((line) => line.split(" · ")[0])).toEqual(["busy", "12-csv"]);
+});
+
+test('Given a piece that runs on no computer and asks you, with an age and no progress, when linesOf reads it, then its line is its name, "asks you", and its age', () => {
+  const asking: PieceLine = {
+    ...STOPPED_ON_NO_COMPUTER,
+    stage: "asks-you",
+    minutesInStage: 2,
+    progress: null,
+  };
+  expect(linesOf([asking], undefined)).toEqual(["12-csv · asks you · 2 min"]);
 });
 
 test("Given an open point whose text has the question, two options, and the recommendation, and two pieces, when linesOf reads them, then the point's lines come first, each of its text's lines whole, none cut and none added, and the pieces' lines follow", () => {

@@ -192,9 +192,11 @@ Strategies:
   Stands in the user's place toward every notice, settling by their values each that the piece's
   purpose settles, and raising each other as a point in the user's terms, with its options. To
   settle one, it gives a piece the word, restarts a piece's session whose context runs large,
-  starts the evaluator and the CI agent, and merges a mend that the evaluator passed. It runs as a
-  session of its own, which bell starts, keeps no state of notices of its own, and shows nothing
-  in the user's conversation.
+  starts the evaluator and the CI agent, and merges a mend that the evaluator passed. It keeps each
+  piece's progress in its record at each turn's end that reaches it, handles each piece by the
+  record's arrangements, and keeps a CI failure of a piece that runs on no computer with that
+  piece. It runs as a session of its own, which bell starts, keeps no state of notices of its own,
+  and shows nothing in the user's conversation.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -431,9 +433,14 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
 - bell draws how each piece goes as a line of its own, one for each piece, in its row of the band
   over the prompt, from what the sessions script holds, refreshed by a timer, and first in the row
-  the open point's lines, as the strategy of showing a point says. [P1.9, P1.2]\
+  the open point's lines, as the strategy of showing a point says. A piece that runs on no computer
+  has a line too, with the stage `stopped` and its record's progress, which holds each CI failure
+  that waits with it, and the failure also comes as a point that asks whether to start the piece
+  again. [P1.9, P1.2, P2.7, P6.6]\
   Intent: the user sees where each piece stands at a glance with no line in the talk, and the open
-  point stays in sight, as a row of the talk can't be pinned outside fullscreen.\
+  point stays in sight, as a row of the talk can't be pinned outside fullscreen. A piece that runs
+  nowhere and its failure reach the user by the band and the points, so that the orchestrator
+  prints neither.\
   Over: the orchestrator printing where each piece stands, as each such line enters the talk and
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
@@ -698,14 +705,16 @@ Strategies:
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
 - The orchestrator rewrites a piece's arrangements each time pair and the user settle or change
-  one, the user's correction of how pair handled the piece among them. It rewrites the piece's
-  progress at each turn's end of the piece's session that reaches pair's conversation, and at
-  `/pair:dn` from the last turn of the session's stop. [P2.2, P2.3]\
+  one, the user's correction of how pair handled the piece among them. The notice agent rewrites
+  the piece's progress at each turn's end of the piece's session that reaches it, and the
+  orchestrator at `/pair:dn` from the last turn of the session's stop. The notice agent handles
+  each piece by its arrangements. [P2.2, P2.3]\
   Intent: the record shows how pair handles the piece and where it stood at the last moment that
   pair knew of it, as a conversation can end without `/pair:dn`, and a piece stopped while it's
   being made keeps no progress of an earlier wait.
 - pair starts a piece that runs on no computer again only on the user's word, and until then tells
-  the user where it stood, with each CI failure of its pull request. pair mends such a failure only
+  the user where it stood, with each CI failure of its pull request, by the band's line of the piece
+  and a point that waits on their word, never by a line in the talk. pair mends such a failure only
   once the user says to start the piece again. [P2.7, P6.6, S1]\
   Intent: the user picks the pieces that go on, no piece moves without their word, and no failure
   goes untold.\

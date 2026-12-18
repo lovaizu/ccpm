@@ -51,7 +51,7 @@ test("Given a JSON line of a point with no text, when pointOf reads it, then it 
   expect(pointOf(line)).toEqual({ isRead: false, line });
 });
 
-test("Given three glance lines, each of another stage, when pieceLinesOf reads them, then it gives { isRead: true, value } of three PieceLine in the order given, each with name, stage, and minutesInStage", () => {
+test("Given three glance lines, each of another stage, when pieceLinesOf reads them, then it gives { isRead: true, value } of three PieceLine in the order given, each with name, stage, minutesInStage, and progress", () => {
   const text = [
     GLANCE_LINE("feat-a", "working", 0),
     GLANCE_LINE("feat-b", "asks-you", 3),
@@ -60,9 +60,19 @@ test("Given three glance lines, each of another stage, when pieceLinesOf reads t
   expect(pieceLinesOf(text)).toEqual({
     isRead: true,
     value: [
-      { name: "feat-a", stage: "working", minutesInStage: 0 },
-      { name: "feat-b", stage: "asks-you", minutesInStage: 3 },
-      { name: "feat-c", stage: "stopped", minutesInStage: 12 },
+      { name: "feat-a", stage: "working", minutesInStage: 0, progress: null },
+      { name: "feat-b", stage: "asks-you", minutesInStage: 3, progress: null },
+      { name: "feat-c", stage: "stopped", minutesInStage: 12, progress: null },
+    ],
+  });
+});
+
+test("Given a glance line of a piece that runs on no computer, with no age and a progress, when pieceLinesOf reads it, then it gives a PieceLine with minutesInStage null and that progress", () => {
+  const line = GLANCE_LINE("feat-d", "stopped", null, "The export is built.");
+  expect(pieceLinesOf(line)).toEqual({
+    isRead: true,
+    value: [
+      { name: "feat-d", stage: "stopped", minutesInStage: null, progress: "The export is built." },
     ],
   });
 });

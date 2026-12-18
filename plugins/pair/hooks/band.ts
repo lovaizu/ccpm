@@ -26,7 +26,9 @@ function ageOf(minutes: number): string {
 }
 
 function lineOf(piece: PieceLine): string {
-  return `${piece.name} · ${WORDS[piece.stage]} · ${ageOf(piece.minutesInStage)}`;
+  const age = piece.minutesInStage === null ? [] : [ageOf(piece.minutesInStage)];
+  const stood = piece.progress === null ? [] : [piece.progress];
+  return [piece.name, WORDS[piece.stage], ...age, ...stood].join(" · ");
 }
 
 export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] {
@@ -36,7 +38,7 @@ export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] 
     .sort(
       (a, b) =>
         asking(a.piece) - asking(b.piece) ||
-        b.piece.minutesInStage - a.piece.minutesInStage ||
+        (b.piece.minutesInStage ?? 0) - (a.piece.minutesInStage ?? 0) ||
         a.index - b.index,
     )
     .map(({ piece }) => piece);

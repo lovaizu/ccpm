@@ -1,5 +1,6 @@
-"""How each piece goes, in the stage words that the band shows, from what the sessions and the
-points scripts keep."""
+"""How each piece goes, in the stage words that the band shows, from what the sessions, the points,
+and the records scripts keep: a piece that runs on no computer has no session here, so its line
+comes from its record in the clone of the private repository."""
 
 from __future__ import annotations
 
@@ -8,6 +9,9 @@ import os
 from typing import Literal, NamedTuple
 
 from points import store
+from records import clone, name
+from records import piece as records_piece
+from records.fault import CantRun
 
 from sessions import register
 
@@ -22,8 +26,12 @@ class PieceLine(NamedTuple):
 
     name: str
     stage: Stage
-    minutesInStage: int
-    """Whole minutes from 0."""
+    minutesInStage: int | None
+    """Whole minutes from 0, or None for a piece that runs on no computer and has no point, as no
+    stage clock runs for it."""
+    progress: str | None = None
+    """Where a piece that runs on no computer stood, with each CI failure that waits with it, as
+    its record says."""
 
 
 def lines(data: str, now_ns: int) -> list[PieceLine]:
@@ -34,8 +42,17 @@ def lines(data: str, now_ns: int) -> list[PieceLine]:
         stage, since = _read(data, piece.repository, piece.branch, now_ns)
         if (piece.repository, piece.branch) in asked:
             stage, since = "asks-you", asked[(piece.repository, piece.branch)]
-        glance.append(PieceLine(piece.branch, stage, max(0, (now_ns - since) // _NS_PER_MINUTE)))
+        glance.append(PieceLine(piece.branch, stage, _minutes(now_ns, since)))
+    for held in _on_no_computer(data):
+        key = (held.repository, held.branch)
+        stage = "asks-you" if key in asked else "stopped"
+        minutes = _minutes(now_ns, asked[key]) if key in asked else None
+        glance.append(PieceLine(held.branch, stage, minutes, held.record.progress))
     return glance
+
+
+def _minutes(now_ns: int, since: int) -> int:
+    return max(0, (now_ns - since) // _NS_PER_MINUTE)
 
 
 def stage_to(data: str, repository: str, branch: str, stage: Stage, now_ns: int) -> None:
@@ -67,3 +84,16 @@ def _asked_since(data: str) -> dict[tuple[str, str], int]:
         if piece is not None:
             asked.setdefault((piece["repository"], piece["branch"]), int(point["id"].split("-")[0]))
     return asked
+
+
+def _on_no_computer(data: str) -> list[records_piece.UnderWay]:
+    """Read from the clone as it lies, with no sync, as a look every few seconds costs no send; a
+    record caught half written shows at the next look."""
+    repository = name.of(data)
+    if not repository:
+        return []
+    try:
+        held = records_piece.under_way(clone.folder_of(data, repository))
+    except CantRun:
+        return []
+    return [each for each in held if each.record.computer is None]

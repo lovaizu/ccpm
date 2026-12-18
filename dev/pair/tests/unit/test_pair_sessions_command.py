@@ -387,8 +387,8 @@ def test_session_glance_two_pieces_on_this_computer(tmp_path: Path) -> None:
     code, printed, said = _run(tmp_path, "session", "glance")
     assert (code, said) == (0, "")
     assert _lines(printed) == [
-        {"name": "a", "stage": "working", "minutesInStage": 0},
-        {"name": "b", "stage": "working", "minutesInStage": 0},
+        {"name": "a", "stage": "working", "minutesInStage": 0, "progress": None},
+        {"name": "b", "stage": "working", "minutesInStage": 0, "progress": None},
     ]
 
 

@@ -78,8 +78,13 @@ Each was left open by the architecture or the mod API.
   draws nothing, so 20 is a first value that the user's try confirms; the user's second trial showed
   six lines. Each piece line reads `<branch> · <stage> · <age>`, the branch being the piece's name as
   the user knows it, the stage one of `working`, `pair is on it`, `asks you`, `starting anew`,
-  `stopped`, and the age `just now` or `N min` in the stage. A piece that asks the user comes first,
-  then the one longest in its stage, so that the lines left out are the newest.
+  `stopped`, and the age `just now` or `N min` in the stage. A piece that runs on no computer reads
+  `<branch> · stopped · <progress>`, with no age while no point of it waits, as no stage clock runs
+  for it: `glance.py` reads its record in the clone as it lies, with no sync, and the record's
+  progress holds each CI failure that waits with it, which the notice agent noted. A piece that asks
+  the user comes first, then the one longest in its stage, a piece with no age counting as 0, so that
+  the lines left out are the newest. The longest a progress line may be is not known: the user's try
+  confirms that the band shows it whole.
 - **When the next point shows.** Only once the turn has ended, never by a poll inside it. `point.ts`
   keeps in `$.state` whether a main turn runs (`turn.start` sets it, `turn.complete` clears it, and
   that same hook polls once); the 2 s timer polls only while no turn runs, so a point still reaches
@@ -256,8 +261,13 @@ export type AgentTurn = {
   ends: number;
 };
 
-/** One piece's line of the glance, its age counted in whole minutes from 0. */
-export type PieceLine = { name: string; stage: Stage; minutesInStage: number };
+/** One piece's line of the glance, its age counted in whole minutes from 0, and none for a piece that runs on no computer and asks nothing. */
+export type PieceLine = {
+  name: string;
+  stage: Stage;
+  minutesInStage: number | null;
+  progress: string | null;
+};
 
 export type Read<T> = { isRead: true; value: T } | { isRead: false; line: string };
 
@@ -819,8 +829,9 @@ def raise_trouble(data: str, text: str, now_ns: int) -> str:
 `plugins/pair/domain/scripts/sessions/glance.py`
 
 ```python
-"""How each piece goes, in the stage words that the band shows, from what the sessions and the
-points scripts keep."""
+"""How each piece goes, in the stage words that the band shows, from what the sessions, the points,
+and the records scripts keep: a piece that runs on no computer has no session here, so its line
+comes from its record in the clone of the private repository."""
 
 from __future__ import annotations
 
@@ -834,8 +845,10 @@ class PieceLine(TypedDict):
 
     name: str
     stage: Stage
-    minutesInStage: int
-    """Whole minutes from 0."""
+    minutesInStage: int | None
+    """Whole minutes from 0, or None for a piece that runs on no computer and has no point."""
+    progress: str | None
+    """Where a piece that runs on no computer stood, with each CI failure that waits with it."""
 
 
 def lines(data: str, now_ns: int) -> list[PieceLine]:
@@ -1395,9 +1408,9 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's line of the glance",
-  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer, which bell shows as a progress line above the prompt.",
+  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer and each piece that runs on no computer, which bell shows as a progress line above the prompt.",
   "type": "object",
-  "required": ["name", "stage", "minutesInStage"],
+  "required": ["name", "stage", "minutesInStage", "progress"],
   "additionalProperties": false,
   "properties": {
     "name": {
@@ -1406,13 +1419,18 @@ Each lies in `plugins/pair/domain/schemas/`, beside `piece.schema.json`, in the 
       "minLength": 1
     },
     "stage": {
-      "description": "asks-you where a point of the piece waits or is open, whatever else it does; otherwise working, settling (its turn ended and waits), restarting, or stopped.",
+      "description": "asks-you where a point of the piece waits or is open, whatever else it does; otherwise working, settling (its turn ended and waits), restarting, or stopped, which a piece that runs on no computer shows until the user says to start it again.",
       "enum": ["working", "settling", "asks-you", "restarting", "stopped"]
     },
     "minutesInStage": {
-      "description": "Whole minutes from 0 since the piece entered the stage.",
-      "type": "integer",
+      "description": "Whole minutes from 0 since the piece entered the stage, or null for a piece that runs on no computer and has no point, as no stage clock runs for it.",
+      "type": ["integer", "null"],
       "minimum": 0
+    },
+    "progress": {
+      "description": "Where a piece that runs on no computer stood, with each CI failure that waits with it, as its record says; null for a piece that runs on this computer, and for a record with none noted.",
+      "type": ["string", "null"],
+      "minLength": 1
     }
   }
 }
@@ -1476,7 +1494,7 @@ pair's folder is `${CLAUDE_PLUGIN_ROOT}`. Your part is in `${CLAUDE_PLUGIN_ROOT}
 `model: sonnet` is the steering's decision, and `permissionMode` goes by the start's flag, as the
 second trial passed it.
 
-Its part, the role's Takes, Gives, and Steps, is `plugins/pair/domain/notice-agent.md`.
+Its part, the role's Takes, Gives, and Steps, is `plugins/pair/domain/notice-agent.md`. Its Gives take `records piece list` and `records piece note` for a piece's `progress`, under the records script's rules for writing the private repository.
 
 ### Gaps
 
@@ -1581,11 +1599,11 @@ Where two cases would test one branch for one requirement, one stays: the refusa
 or watch lies in `single.py`'s cases alone, and the command cases of the wait and the watch show only
 that each holds the lock while it runs; the crash loop and the empty end of `feed.ts` are one case,
 the pause after an end that brought nothing; the stage that a turn's hook records is a case of
-`turn.py` for each transition, and `glance.py`'s cases only read and write the stage file.
+`turn.py` for each transition, and `glance.py`'s cases only read and write the stage file and the records of the pieces that run on no computer.
 
 | Interface | Test file | Cases |
 | --- | --- | --- |
-| `hooks/kinds.ts` | `dev/pair/tests/mod/kinds.test.ts` | 11 |
+| `hooks/kinds.ts` | `dev/pair/tests/mod/kinds.test.ts` | 13 |
 | `hooks/scripts.ts` | `dev/pair/tests/mod/scripts.test.ts` | 17 |
 | `hooks/conversation.ts` | `dev/pair/tests/mod/conversation.test.ts` | 7 |
 | `hooks/feed.ts` | `dev/pair/tests/mod/feed.test.ts` | 7 |
@@ -1595,7 +1613,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `hooks/hold.ts` | `dev/pair/tests/mod/hold.test.ts` | 7 |
 | `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 9 |
 | `hooks/reserved.ts` | `dev/pair/tests/mod/reserved.test.ts` | 5 |
-| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 11 |
+| `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 18 |
 | `hooks/look.tsx` | `dev/pair/tests/mod/look.test.ts` | 2 |
 | `hooks/running.ts` | `dev/pair/tests/mod/running.test.ts` | 13 |
 | `hooks/register.ts` | `dev/pair/tests/mod/register.test.ts` | 12 |
@@ -1603,7 +1621,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `sessions/point_input.py` | `dev/pair/tests/unit/test_pair_sessions_point_input.py` | 5 |
 | `sessions/said.py` | `dev/pair/tests/unit/test_pair_sessions_said.py` | 5 |
 | `sessions/becoming.py` | `dev/pair/tests/unit/test_pair_sessions_becoming.py` | 5 |
-| `sessions/glance.py` | `dev/pair/tests/unit/test_pair_sessions_glance.py` | 8 |
+| `sessions/glance.py` | `dev/pair/tests/unit/test_pair_sessions_glance.py` | 11 |
 | `sessions/isolation.py` | `dev/pair/tests/unit/test_pair_sessions_isolation.py` | 1 |
 | `sessions/single.py` | `dev/pair/tests/unit/test_pair_sessions_single.py` | 5 |
 | `sessions/notice_agent.py` | `dev/pair/tests/unit/test_pair_sessions_notice_agent.py` | 9 |
