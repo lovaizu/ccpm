@@ -24,7 +24,7 @@
       "kind": "prompt",
       "stage": "development-and-tests",
       "evaluated": 1,
-      "next": "generator",
+      "next": "evaluator",
       "entry": "02-content"
     },
     {

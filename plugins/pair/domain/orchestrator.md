@@ -118,7 +118,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
   user, as they gave their word once for every mend. This computer mends a failing branch where its
   piece runs here, or where no piece holds the branch and each mend's pull request into it that's
   open on GitHub has its worktree here. A branch that a piece or a mend of another computer holds
-  stays with that computer.
+  stays with that computer. A failure of a piece that runs on no computer waits with that piece, as
+  it moves only on the user's word: the user hears of it with the piece where you list the stopped
+  pieces, and once they say to start the piece again here, it gets its mend as any failure here.
   - Checks failed: a new CI agent takes them, with the notice, the user's checkout of the
     repository, pair's folder and data folder, and the clone's `knowledge.json`. Where the
     branch has a mend under way here, or the pull request is that mend's own, the CI agent goes on
@@ -162,9 +164,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
     words rn takes from its user alone, such as its commands that an AI can't call, `/rn:ty` and
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
   - A correction: you judge the point again by the values and go on from there, as the user's
-    values meet each case, and keep nothing of the case. The values change only once the user says
-    what they value changed: put the whole list to them as it'd be kept, and keep it by `records
-    knowledge keep` once they agree, as they agree only to words they read.
+    values meet each case. A correction of how pair handles a piece, such as who settles its
+    design, is that piece's arrangement: keep it as the step on an arrangement says, so that each
+    later conversation handles the piece by it. Keep nothing else of the case. The values
+    change only once the user says what they value changed: put the whole list to them as it'd be
+    kept, and keep it by `records knowledge keep` once they agree, as they agree only to words they
+    read.
   - A wish for one repository, or for any user of pair: it becomes an issue of that repository or
     of the one that pair's manifest names, in that repository's form, once the user agrees to it,
     as each changes by its own review.
@@ -185,10 +190,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
   computer goes, and `piece end` moves its record. For a cancel, rn's own steps settle with the user
   what else goes first.
 - On `/pair:dn`, or the user's words to stop: each piece of this computer lies on GitHub whole, so
-  that it can go on from any computer. Each session stops first by rn's own stop, `/rn:dn`, and by
-  `session stop` once its turn has ended, which also removes its worktree, and `piece stop` records
-  that it runs on no computer, so that a `/pair:up` anywhere tells the user where it stood and
-  starts it again only once they say so. Then the CI watch and the wait for notices end, so that
+  that it can go on from any computer. Each session stops first by rn's own stop, `/rn:dn`. Once
+  that turn has ended, `records piece note` keeps the piece's `progress` from its last word, as
+  where the piece stood would otherwise end with the session, then `session stop` ends the
+  session, which also removes its worktree, and `piece stop` records that it runs on no computer,
+  so that a `/pair:up` anywhere tells the user where it stood and starts it again only once they
+  say so. Then the CI watch and the wait for notices end, so that
   the next conversation of pair here takes each notice, and its watch meets each failure that
   stands. A piece that runs on another computer stays as it is.
 
@@ -247,7 +254,8 @@ language they write in:
   couldn't meet.
 - Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,
   by its issue, saying what it waits on and on which computer it runs, and for a piece that runs
-  on no computer, where it stood and that it starts again on their word.
+  on no computer, where it stood, each CI failure that waits with it, and that it starts again on
+  their word.
 
 Write each issue in the language of where it goes, as others read it later. The
 user acts on each claim as checked, so claim only what you saw in this run, such as a record, a
