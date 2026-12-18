@@ -42,7 +42,8 @@
       "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change, the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "013",
@@ -118,7 +119,9 @@
     "The user chose the way #279 is met, replacing the settler of claude --bg that the architecture's Rounds made: pairbell is remade, as the solution says. How it's realized is proposed and decided in pair's orchestrator's talk with the user, so before making anything by another means, ask the relay first.",
     "Not yet tried, read in the docs only, so the user tries them in this conversation once made: whether the background agent's work shows anything in the user's conversation (the docs say only that it shows in the task list), and whether a point shown as a system line stays in sight.",
     "The relay reads dev/pair/architecture.md once the design ends, and it keeps beside each strategy the doc or type facts with where they're read and the runs seen here.",
-    "Starting a piece run on no computer only on the user's word, and keeping each piece's user words for the next conversation, are out of #279: lovaizu/ccpm#282 takes them."
+    "Starting a piece run on no computer only on the user's word, and keeping each piece's user words for the next conversation, are out of #279: lovaizu/ccpm#282 takes them.",
+    "A notice that pairbell sent as the notice agent ended and that stays open goes once to a new notice agent, and becomes a point only if still open then, as no point that needs nothing of the user may reach them.",
+    "pairbell's unit tests use the mod API's own test kit (claude plugin test, mock.clock) where it can run the tests from this repository's test folder, and otherwise spot's bun with an engine double, as spot's way already runs in CI."
   ],
   "flow": {
     "stages": [
