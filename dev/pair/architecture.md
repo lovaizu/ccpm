@@ -3,7 +3,8 @@
 ## User stories
 
 - S1: the user wants to stop their work for now and pick it up later, in a new conversation on any
-  of their computers, where each piece of it stood, without telling pair again what they value.
+  of their computers, where each piece of it stood, without telling pair again what they value, and
+  with only the pieces they pick going on.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
@@ -321,7 +322,8 @@ Strategies:
 - pair watches each open pull request on every computer. The pair of the computer that runs a
   failing branch's piece handles that branch's failures. For a branch that no piece holds, the pair
   that first opens a mend's pull request into it handles them, as no pair cuts a mend for a branch
-  whose mend's pull request is open on GitHub. [P2.4, P6.1, P6.4]\
+  whose mend's pull request is open on GitHub. A branch whose piece runs on no computer waits for
+  the user to start the piece again. [P2.4, P6.1, P6.4, P2.7]\
   Intent: every open pull request's failure gets a mend, whoever opened it, and no two computers
   mend one branch. A piece's mend, its check, and the word to its session lie on one computer.\
   Over: each computer watching only the pull requests of the pieces that run there, as a pull
@@ -395,15 +397,20 @@ Strategies:
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
 - The orchestrator rewrites a piece's arrangements each time pair and the user settle or change
-  one, and its progress at each turn's end of the piece's session that reaches pair's
-  conversation. [P2.2, P2.3]\
+  one, the user's correction of how pair handled the piece among them. It rewrites the piece's
+  progress at each turn's end of the piece's session that reaches pair's conversation, and at
+  `/pair:dn` from the last turn of the session's stop. [P2.2, P2.3]\
   Intent: the record shows how pair handles the piece and where it stood at the last moment that
-  pair knew of it, as a conversation can end without `/pair:dn`.
+  pair knew of it, as a conversation can end without `/pair:dn`, and a piece stopped while it's
+  being made keeps no progress of an earlier wait.
 - pair starts a piece that runs on no computer again only on the user's word, and until then tells
-  the user where it stood. [P2.7, S1]\
-  Intent: the user picks the pieces that go on, and no piece moves without their word.\
+  the user where it stood, with each CI failure of its pull request. pair mends such a failure only
+  once the user says to start the piece again. [P2.7, S1]\
+  Intent: the user picks the pieces that go on, no piece moves without their word, and no failure
+  goes untold.\
   Over: every stopped piece going on at the next start, as pair then started pieces that the user
-  never asked for.
+  never asked for; a stopped piece's failure mended as any other, as the mend would move the piece
+  without the user's word.
 - pair runs in one conversation on a computer at a time. [P2.4, P1.2]\
   Intent: each notice reaches one conversation, and no two start a session for the same piece.\
   Over: the notices shared among conversations, as the user would talk with two partners about the
