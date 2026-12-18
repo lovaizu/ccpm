@@ -318,10 +318,13 @@ is neither.
   Holds not: how long an agent takes to start isn't known from the files, so the queue has no limit
   that the files give.
 - pairbell takes the notice agent's report, so that its end leaves no line and no wake, and at the
-  end asks the sessions script to raise as a point each notice still open, as it came, and one more
-  point that the settling stopped where the agent failed. [P1.1, P1.7]\
-  Intent: no notice waits unseen on an agent that is gone, and the agent's end is no notice to the
-  conversation.\
+  end hands each notice still open once to a new notice agent, and asks the sessions script to
+  raise as a point, as it came, each that's still open when that agent ends. Where an agent failed
+  or stopped, each notice still open becomes a point at once, with one more point that the
+  settling stopped. [P1.1, P1.7]\
+  Intent: no notice waits unseen on an agent that has ended, the agent's end is no notice to the
+  conversation, and no point that needs nothing of the user reaches them for want of a second
+  look.\
   Read: an `agent.report` hook answering `{ consumed: reason }` takes the report, so that the
   parent gets no notice and waits no longer, and the report says how the run ended: completed,
   failed, or stopped (`claude-code.d.ts:454-520, 6149-6170`); the hook isn't raised for a teammate,
@@ -645,7 +648,8 @@ sequenceDiagram
     NA->>SS: raises it as a point in the user's terms, with its options (Notice) [P1.3]
     SS->>PT: hands the point on, with all the session said in the turn (Point) [P1.3, P1.8]
   end
-  PB->>SS: at the agent's end, raises each notice still open as a point as it came (Notice) [P1.1]
+  PB->>NA: at the agent's end, hands each notice still open once to a new notice agent (Notice) [P1.1, P1.7]
+  PB->>SS: at that agent's end, raises each notice still open as a point as it came (Notice) [P1.1]
   PB->>PT: asks for the next point (Point) [P1.2]
   PT-->>PB: the oldest point, when none is open (Point) [P1.2]
   PB->>U: shows the point as a system line with its options (Point) [P1.2, P1.3]

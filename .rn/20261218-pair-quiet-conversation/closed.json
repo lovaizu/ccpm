@@ -115,6 +115,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Make dev/pair/architecture.md say, where it now says a notice still open at the notice agent's end becomes a point (around :321 and :648), what the steering decided: it goes once to a new notice agent, and becomes a point only if still open then.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

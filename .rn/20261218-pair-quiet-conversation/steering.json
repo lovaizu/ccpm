@@ -38,13 +38,6 @@
   },
   "tasks": [
     {
-      "id": "020",
-      "task": "Make dev/pair/architecture.md say, where it now says a notice still open at the notice agent's end becomes a point (around :321 and :648), what the steering decided: it goes once to a new notice agent, and becomes a point only if still open then.",
-      "kind": "architecture",
-      "stage": "design",
-      "next": "fixer"
-    },
-    {
       "id": "013",
       "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
       "kind": "code",
@@ -144,7 +137,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
