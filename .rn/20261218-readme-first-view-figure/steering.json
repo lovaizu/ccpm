@@ -32,7 +32,7 @@
       "task": "Make pair's first-view figure anew, plugins/pair/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that pair changes, styled by dev/images/figures.css, with its alt text in pair's README.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -40,7 +40,7 @@
       "task": "Make overnight's first-view figure anew, plugins/overnight/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that overnight changes, styled by dev/images/figures.css, with its alt text in overnight's README.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],

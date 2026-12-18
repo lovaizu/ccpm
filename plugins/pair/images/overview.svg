@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 332">
-  <title>What you do beside what pair does: you give your values and the work, decide only what's yours, and go on from any computer, while pair starts and answers the rn sessions that make each piece, mends CI failures, and picks the work up where it stood</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460">
+  <title>Without pair, every question of every rn session comes to you. With pair, pair answers them by your values, and only your decisions come to you</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -46,52 +46,43 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="860" height="332"/>
-
-  <text class="name" x="52" y="52">You</text>
-  <text class="name" x="52" y="172">pair</text>
-  <text class="name" x="52" y="292">rn</text>
-
-  <rect class="box" x="110" y="16" width="166" height="60" rx="8"/>
-  <text class="name" x="193" y="42">Give your values</text>
-  <text class="kind" x="193" y="62">and the work to make</text>
-  <rect class="box" x="300" y="16" width="166" height="60" rx="8"/>
-  <text class="name" x="383" y="42">Decide what's yours</text>
-  <text class="kind" x="383" y="62">one point at a time</text>
-  <rect class="box" x="680" y="16" width="166" height="60" rx="8"/>
-  <text class="name" x="763" y="42">Go on anywhere</text>
-  <text class="kind" x="763" y="62">/pair:up on any computer</text>
-  <rect class="box" x="110" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="193" y="162">Starts rn sessions</text>
-  <text class="kind" x="193" y="182">one for each piece</text>
-  <rect class="box" x="300" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="383" y="162">Answers for you</text>
-  <text class="kind" x="383" y="182">judged by your values</text>
-  <rect class="box" x="490" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="573" y="162">Mends CI failures</text>
-  <text class="kind" x="573" y="182">and asks you nothing</text>
-  <rect class="box" x="680" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="763" y="162">Lists where it stood</text>
-  <text class="kind" x="763" y="182">starts what you say</text>
-  <rect class="box" x="300" y="256" width="546" height="60" rx="8"/>
-  <text class="name" x="573" y="282">Makes each piece of your work</text>
-  <text class="kind" x="573" y="302">a session for each, in its own worktree</text>
-
-  <path class="line" d="M193,76 V136" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="185" y="110">values, work</text>
-  <path class="line" d="M368,76 V136" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="360" y="110">your word</text>
-  <path class="line" d="M398,136 V76" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="406" y="110">your decisions only</text>
-  <path class="line" d="M763,76 V136" marker-end="url(#arrow)"/>
-  <path class="line" d="M230,196 L320,256" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="262" y="230">starts</text>
-  <path class="line" d="M398,256 V196" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="406" y="230">points</text>
-  <path class="line" d="M368,196 V256" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="360" y="230">answers</text>
-  <path class="line" d="M573,196 V256" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="581" y="230">the mend</text>
-  <path class="line" d="M763,196 V256" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="771" y="230">starts again</text>
+  <rect class="bg" x="0" y="0" width="760" height="460"/>
+  <text class="name start" x="24" y="34">Without pair</text>
+  <rect class="box" x="40" y="80" width="130" height="60" rx="8"/>
+  <text class="name" x="105" y="115">You</text>
+  <rect class="box" x="560" y="52" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="77">rn session</text>
+  <path class="line" d="M560,72 L170,96" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="365" y="88">question</text>
+  <rect class="box" x="560" y="96" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="121">rn session</text>
+  <path class="line" d="M560,116 L170,110" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="365" y="117">question</text>
+  <rect class="box" x="560" y="140" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="165">rn session</text>
+  <path class="line" d="M560,160 L170,124" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="365" y="146">question</text>
+  <text class="kind" x="380" y="206">You answer every question of every rn session yourself</text>
+  <path class="line" d="M24,226 L736,226"/>
+  <text class="name start" x="24" y="264">With pair</text>
+  <rect class="box" x="40" y="310" width="130" height="60" rx="8"/>
+  <text class="name" x="105" y="345">You</text>
+  <rect class="unit" x="290" y="310" width="150" height="60" rx="8"/>
+  <text class="name" x="365" y="336">pair</text>
+  <text class="kind" x="365" y="356">answers by your values</text>
+  <rect class="box" x="560" y="280" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="305">rn session</text>
+  <path class="line" d="M560,300 L440,326" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="500" y="317">question</text>
+  <rect class="box" x="560" y="324" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="349">rn session</text>
+  <path class="line" d="M560,344 L440,340" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="500" y="346">question</text>
+  <rect class="box" x="560" y="368" width="160" height="40" rx="8"/>
+  <text class="name" x="640" y="393">rn session</text>
+  <path class="line" d="M560,388 L440,354" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="500" y="375">question</text>
+  <path class="line" d="M290,340 L170,340" marker-end="url(#arrow)"/>
+  <text class="data mid" x="230" y="330">only your decisions</text>
+  <text class="kind" x="380" y="440">pair answers each question by your values, and only the decisions that are yours reach you</text>
 </svg>
