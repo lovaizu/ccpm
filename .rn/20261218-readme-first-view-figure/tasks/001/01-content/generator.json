@@ -1,0 +1,14 @@
+{
+  "result": "made",
+  "files": [
+    ".claude/rules/plugin-development.md",
+    "plugins/spot/README.md",
+    "plugins/spot/images/click-feedback.en.gif",
+    "plugins/rn/README.md",
+    "plugins/rn/images/overview.svg",
+    "plugins/pair/README.md",
+    "plugins/pair/images/overview.svg",
+    "plugins/overnight/README.md",
+    "plugins/overnight/images/overview.svg"
+  ]
+}

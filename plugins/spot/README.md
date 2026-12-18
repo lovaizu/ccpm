@@ -4,6 +4,8 @@ spot is a Claude Code plugin that lets you comment on any lines of any file in y
 of the diff of your branch's pull request, from a page in your browser, and has Claude Code work on
 each comment in the background, beside your session.
 
+![On spot's page, README.md opens, clicking a paragraph opens a box beside it, and the feedback "Also say what happens when the folder is left out" starts a thread beside that paragraph. Claude Code's answer then shows in the thread, and the new sentence shows on the page.](images/click-feedback.en.gif)
+
 spot is in development: what it does may still change.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review

@@ -2,6 +2,8 @@
 
 rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.
 
+![TODO(rn@ccpm): alt text of the figure that sets what the reader does beside what rn does](images/overview.svg)
+
 rn is for you when you have Claude Code make something in a GitHub repository for other people to
 use. With it, you see what you asked for work early, and you decide only what's yours: you
 correct one proposal of what it makes, and say how it works for you once you try it.

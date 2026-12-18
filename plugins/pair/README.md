@@ -4,6 +4,8 @@ pair is a Claude Code plugin that stands in your place toward each rn session, j
 things you value, brings you only your own decisions, and keeps your values and where each piece of
 your work stands in a private GitHub repository of yours.
 
+![TODO(rn@ccpm): alt text of the figure that sets what the reader does beside what pair does](images/overview.svg)
+
 pair is in development: what it does may still change.
 
 pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
