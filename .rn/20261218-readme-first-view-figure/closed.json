@@ -29,6 +29,16 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make overnight's first-view figure, plugins/overnight/images/, setting what the reader does beside what overnight does, styled by dev/images/figures.css, with its alt text in overnight's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
