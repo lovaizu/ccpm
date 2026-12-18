@@ -1,0 +1,54 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "N2", "lines": [
+   "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+   "to decide, keeping their values, and where each piece stands and how pair handles it, in a",
+   "repository of their own, so that any conversation on any of their computers goes on where the last",
+   "one stopped."]},
+  {"condition": "N3", "lines": [
+   "  - P2.7: a piece that the user stopped starts again only on their word, and each piece they don't",
+   "  with only the pieces they pick going on.",
+   "  - P2.3: pair, started in any conversation, learns from what it kept where each piece stands,"]},
+  {"condition": "N5", "lines": [
+   "  Holds the user's values, and where each piece stands and how pair handles it, for every computer",
+   "  of the user's and no one else."]},
+  {"condition": "N6", "lines": [
+   "- The orchestrator rewrites a piece's arrangements each time pair and the user settle or change",
+   "  Holds the private repository: the form of each record, no secret in it, and the same contents on"]},
+  {"condition": "N7", "lines": [
+   "- orchestrator (prompt)\\",
+   "- records (script)\\"]},
+  {"condition": "N9", "lines": [
+   "- Each notice stays on its computer. The piece's record keeps whether the piece waits on its user",
+   "  and whether all it made is pushed. It also keeps the piece's arrangements, each a sentence on how",
+   "  pair handles the piece, and its progress, a sentence or two on how far it got and what comes"]},
+  {"condition": "N11", "lines": [
+   "- pair keeps the clone of the private repository, and what holds for one computer alone, in pair's",
+   "  data folder. [P2.1, P4.2, P2.3]\\"]},
+  {"condition": "N12", "lines": [
+   "├── work/<owner>/<repository>/        each piece under way",
+   "└── archive/<owner>/<repository>/     each piece ended"]},
+  {"condition": "N13", "lines": [
+   "| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |"]},
+  {"condition": "N14", "lines": [
+   "  words that the user or a session said, and each write passes the same check for secrets as the",
+   "| Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |"]},
+  {"condition": "N16", "lines": [
+   "  Over: the user's words kept as they said them, as the user turned that down; a session's own",
+   "  words, such as its last reply, as they may hold a secret.",
+   "  Over: every stopped piece going on at the next start, as pair then started pieces that the user",
+   "  never asked for; a stopped piece's failure mended as any other, as the mend would move the piece",
+   "  without the user's word."]},
+  {"condition": "N17", "lines": [
+   "- pair writes a piece's arrangements and progress in English, in its own words of fact, never in",
+   "  words that the user or a session said, and each write passes the same check for secrets as the"]}
+ ],
+ "more": [
+  {"condition": "N1", "good_when": "A developer reading User stories alone sees that the user, in a new conversation on any computer, never tells pair again what a piece is for or who settles what in it. S1 now promises only that they don't repeat what they value, so the arrangements, which serve that promise, trace to no story."},
+  {"condition": "N4", "good_when": "Two developers deciding from Principles alone what pair does with a CI failure on the pull request of a piece the user stopped reach the same answer. P6 still reads 'each CI failure mended without the user', and no principle says that a mend moves a piece. Only a Sequences strategy settles that such a failure waits for the user's word."},
+  {"condition": "N8", "good_when": "A developer building S1's pick-up sees in one sequence who hands what to whom: at /pair:up the orchestrator reads each record's arrangements and progress, tells the user where each piece that runs on no computer stood and its CI failures, and branches on the user naming the piece (start it again, then mend) or not naming it (it stays). Each arrow and branch is tagged with S1, P2.3, or P2.7. Sequences holds strategies only and no sequence of any story."},
+  {"condition": "N10", "good_when": "'Stopped' means one thing throughout the document. P2.7 says 'a piece that the user stopped', the Sequences and CI strategies say 'a piece that runs on no computer', and the Notice concept uses 'was stopped' for a piece that a fault stopped. A developer can't tell whether P2.7's rule on waiting for the user's word also covers a piece whose fault stop or whose computer took it off."},
+  {"condition": "N15", "good_when": "A test case built from the document has one expected result for a piece whose session ended without /pair:dn, for example when its computer restarted or herdr closed, so that its record still names that computer. The document doesn't say what in the record shows that a piece runs on no computer, or whether such a piece starts again by itself at the next /pair:up there or waits for the user's word."}
+ ]
+}

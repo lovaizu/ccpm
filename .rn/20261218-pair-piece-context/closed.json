@@ -47,6 +47,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Change pair's orchestrator so that /pair:up reads each piece's arrangements and progress before it acts, the orchestrator writes arrangements by `records piece note` when an arrangement is settled or changes and progress at each turn end of a piece's session that reaches it, and a piece that runs on no computer starts again only on the user's word, its /pair:dn step saying so too.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }

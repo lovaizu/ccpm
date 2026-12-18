@@ -19,21 +19,12 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Change pair's orchestrator so that /pair:up reads each piece's arrangements and progress before it acts, the orchestrator writes arrangements by `records piece note` when an arrangement is settled or changes and progress at each turn end of a piece's session that reaches it, and a piece that runs on no computer starts again only on the user's word, its /pair:dn step saying so too.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "003",
       "task": "Change pair's architecture document so that a piece's record holds its arrangements and progress in pair's own words with why, still no word of a session, and a stopped piece starts again only on the user's word.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
+      "evaluated": 2,
+      "next": "orchestrator",
       "entry": "02-content"
     },
     {
