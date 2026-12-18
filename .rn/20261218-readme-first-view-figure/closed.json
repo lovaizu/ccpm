@@ -49,6 +49,26 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make rn's first-view figure anew, plugins/rn/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that rn changes, styled by dev/images/figures.css, with its alt text in rn's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make overnight's first-view figure anew, plugins/overnight/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that overnight changes, styled by dev/images/figures.css, with its alt text in overnight's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
