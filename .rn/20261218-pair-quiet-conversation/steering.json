@@ -38,6 +38,13 @@
   },
   "tasks": [
     {
+      "id": "021",
+      "task": "Keep pair's software design in the repository at dev/pair/software-design.md, as the Round folder that held it went when its task closed: take it from commit 807e0f137, .rn/20261218-pair-quiet-conversation/tasks/012/02-content/design.md, with its sentences that said the test cases fail on their empty bodies now saying they wait as skips and returns marked TODO(rn@ccpm):, as the cases under dev/pair/tests do, and point the architecture and the cases at that path where they name the design.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "fixer"
+    },
+    {
       "id": "020",
       "task": "Make dev/pair/architecture.md say, where it now says a notice still open at the notice agent's end becomes a point (around :321 and :648), what the steering decided: it goes once to a new notice agent, and becomes a point only if still open then.",
       "kind": "architecture",
@@ -120,7 +127,8 @@
     "The relay reads dev/pair/architecture.md once the design ends, and it keeps beside each strategy the doc or type facts with where they're read and the runs seen here.",
     "Starting a piece run on no computer only on the user's word, and keeping each piece's user words for the next conversation, are out of #279: lovaizu/ccpm#282 takes them.",
     "A notice that pairbell sent as the notice agent ended and that stays open goes once to a new notice agent, and becomes a point only if still open then, as no point that needs nothing of the user may reach them.",
-    "pairbell's unit tests use the mod API's own test kit (claude plugin test, mock.clock) where it can run the tests from this repository's test folder, and otherwise spot's bun with an engine double, as spot's way already runs in CI."
+    "pairbell's unit tests use the mod API's own test kit (claude plugin test, mock.clock) where it can run the tests from this repository's test folder, and otherwise spot's bun with an engine double, as spot's way already runs in CI.",
+    "pair's software design lives at dev/pair/software-design.md, as a design kept only in a Round folder goes when its task closes."
   ],
   "flow": {
     "stages": [
