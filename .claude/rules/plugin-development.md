@@ -450,11 +450,14 @@ that depend on each other can't change or install alone.
 
 A plugin's README shows, right under its opening sentence, a picture of what the plugin does, kept
 in the plugin's `images/`: a GIF of the plugin at work where one screen shows it, or else an SVG
-figure that sets what the reader does beside what the plugin does. Its alt text says what it shows.
+figure that sets the reader's work without the plugin beside it with the plugin, drawing only the
+one point that the plugin changes. Its alt text says what it shows.
 
 *Why*: a reader decides from a README's first view whether to read on, and a picture shows at a
 glance what the plugin does, which text alone leaves them to piece together. A plugin whose work
-runs for hours in the terminal has no one screen to record, so a figure shows it instead.
+runs for hours in the terminal has no one screen to record, so a figure shows it instead. The reader
+sees what the plugin is for in the one point that differs between their work without it and with
+it, where a lane of each step that the plugin takes leaves them to find that point among the steps.
 
 ## Test
 

@@ -69,6 +69,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Bring the first-view rule in .claude/rules/plugin-development.md, under 'A README that opens with what the plugin does', to the before-and-after figure that the decisions give: it still says the SVG figure 'sets what the reader does beside what the plugin does', the shape the user found not essential, where rn, pair, and overnight's figures now set the reader's work without the plugin beside it with the plugin, drawing only the one point that the plugin changes.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
