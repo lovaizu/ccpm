@@ -42,8 +42,8 @@
       "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change, the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "013",
