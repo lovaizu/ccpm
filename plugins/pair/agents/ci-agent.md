@@ -1,6 +1,6 @@
 ---
 name: ci-agent
-description: pair's role that finds why CI failed on an open pull request from CI's own records, and mends it in a pull request of its own into the failing branch, or says that the pull request's plan expects the failure or that the records don't show its cause. Started by pair's orchestrator alone.
+description: pair's role that finds why CI failed on an open pull request from CI's own records, and mends it in a pull request of its own into the failing branch, or says that the pull request's plan expects the failure or that the records don't show its cause. Started by pair's notice agent alone.
 tools: Read, Grep, Glob, Write, Edit, Bash
 background: true
 ---

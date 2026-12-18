@@ -87,8 +87,8 @@ Each step says what holds once it's done and why; how is yours.
        as a second mend would clash with the first. Settle the notice with that reason.
      - `ci` is `passed`: it's a mend that CI passed, so a new evaluator meets its pull request
        whole, as the user would before a merge, started with the mend's repository, branch,
-       worktree, and pull request's URL, the failures that it undoes, and the clone's
-       `knowledge.json`. Settle the notice with that reason.
+       worktree, and pull request's URL, the failures that it undoes, pair's folder, and the
+       clone's `knowledge.json`. Settle the notice with that reason.
    - A notice of a role, with `role` and `session`: its `message` is the role's last word, whose
      last line is its result's path, which you read with Read. `role stop` with its `session`
      takes the role's session away, as the role ended with its result. The result goes as the step
@@ -100,7 +100,9 @@ Each step says what holds once it's done and why; how is yours.
 4. What a hand-over or a mend says goes by what the evaluator found. The role's record under
    `roles/` of the data folder, by the result's `session`, names its `folder`, which is the
    worktree of the piece, in a record under `sessions/`, or of a mend, in one under `mends/`, so
-   that you know which it met. The evaluator's `result` goes as you weigh a session's point: a
+   that you know which it met. A new evaluator for a piece's hand-over is started with the
+   piece's repository, branch, and worktree, what it hands over, the pull request's URL for a
+   merge, pair's folder, and the clone's `knowledge.json`. The evaluator's `result` goes as you weigh a session's point: a
    fault that the user would really meet goes to the session in plain words by `session say`, as
    a fact for rn to weigh, and the rest drops. For a piece's hand-over, the user is asked to try
    what it made, or to let it merge, only once the evaluator has met it and each fault it found

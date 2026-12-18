@@ -1,0 +1,99 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "description: pair's own role that pair's sessions script starts with notices. It settles each by the user's values or raises it as a point in their terms, and ends its turn once none stays open."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "- `sessions notice list`: its last step, as its turn ends only once none is open.",
+    "5. Your turn ends once `notice list` shows no notice open, as a notice left open reaches the user as"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "You're pair's notice agent, accountable for each notice that pair's pieces, its CI watch, and its",
+    "conversation, and what they must answer would scroll away among lines that need nothing of them."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "The user gives the purpose of each piece and decides what's theirs. Settle yourself each point that",
+    "The values you judge each fork by are the user's own few, in their words, which `values` of"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "5. Your turn ends once `notice list` shows no notice open, as a notice left open reaches the user as",
+    "   it came, and the next notice that comes wakes you again."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "     the user's: raise them. A hand-over, or a proposal to merge, first goes to the evaluator, as"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "- A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "   so that each notice meets the values as they stand.",
+    "- `sessions notice settle <id>`, the reason on stdin."
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- `sessions notice raise <id>`, the point on stdin in the form of `point-input.schema.json`.",
+    "tools: Read, Bash, Grep, Glob"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "tools: Read, Bash, Grep, Glob",
+    "disallowedTools: SendMessage"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "Your turn's final text is read by no one, so it is one line. What you hand back is each notice's",
+    "- A point is one question in the user's terms, as how a piece is made means nothing to them: name"
+   ]
+  },
+  {
+   "condition": "N15",
+   "lines": [
+    "notice, a script's output, or the evaluator's result, and says what you didn't check and why."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "The notice agent is told how to start an evaluator for a mend (its repository, branch, worktree, pull request's URL, the failures it undoes, and knowledge.json), but not for a piece's hand-over or a proposal to merge, which is the case step 2 and step 4 send to the evaluator. The step before this commit said to start it with the piece's repository, branch and worktree, what it hands over, the pull request's URL for a merge, and knowledge.json. With that back, the agent starts the hand-over's evaluator with everything the evaluator needs, and the user is asked to try or merge only after it met the piece."
+  },
+  {
+   "condition": "N12",
+   "good_when": "Rules that must hold on every run have only the prompt behind them: a piece's own pull request is never merged by the agent (only a passed mend), the user-only words /rn:ty, /rn:gm and a cancel are never given to a session, and nothing is written in a piece's worktree. The agent runs with Bash under bypassPermissions, and hooks/reserved.ts guards only the conversation's model. Once a hook refuses a gh pr merge of a piece's pull request and a session say of those words from the notice agent, tested where the agent keeps and breaks it, the user's merge and commands stay theirs whatever the agent's variance."
+  },
+  {
+   "condition": "N13",
+   "good_when": "The prompts that the notice agent now starts and whose results it reads still name pair's orchestrator as who starts them and reads the result: plugins/pair/agents/evaluator.md and agents/ci-agent.md descriptions end 'Started by pair's orchestrator alone.'; domain/evaluator.md says 'weighing what you find and telling the session is pair's orchestrator's' and in Output 'The orchestrator weighs each fault ... asks the user only once nothing is left' and 'as the orchestrator tells the user what no one met'; domain/ci-agent.md says 'merging it and telling that session to take it in is pair's orchestrator's' and 'The orchestrator reads it to wait for CI on a mend, to bring the user a cause ...' and 'The orchestrator acts on each claim as checked'. Once they name the notice agent, each of these roles hands back to the one that really reads it, and stops at the true edge of its job. Also the evaluator's start for a mend omits pair's folder that its Output names as 'the one your start names'."
+  }
+ ]
+}

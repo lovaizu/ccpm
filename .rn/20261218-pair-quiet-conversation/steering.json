@@ -42,8 +42,9 @@
       "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
       "kind": "prompt",
       "stage": "development-and-tests",
+      "evaluated": 1,
       "next": "evaluator",
-      "entry": "01-content"
+      "entry": "02-content"
     },
     {
       "id": "015",
