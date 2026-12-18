@@ -24,8 +24,8 @@
       "task": "Make pair's first-view figure, plugins/pair/images/, setting what the reader does beside what pair does, styled by dev/images/figures.css, with its alt text in pair's README.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "004",
