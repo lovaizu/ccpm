@@ -117,7 +117,9 @@
     "pairbell's unit tests use the mod API's own test kit (claude plugin test, mock.clock) where it can run the tests from this repository's test folder, and otherwise spot's bun with an engine double, as spot's way already runs in CI.",
     "pair's software design lives at dev/pair/software-design.md, as a design kept only in a Round folder goes when its task closes.",
     "The relay read the design on 2026-12-18: it follows the five points the user chose; its findings are mended before development, with no second check by the relay.",
-    "A point that the user's send may answer can't stay open by the model's silence: the turn after that send ends only once the model has given the answer to its piece or said the send isn't the answer, held by pairbell; the model still gives the answer by session say, as the user chose."
+    "A point that the user's send may answer can't stay open by the model's silence: the turn after that send ends only once the model has given the answer to its piece or said the send isn't the answer, held by pairbell; the model still gives the answer by session say, as the user chose.",
+    "The mod is named bell, not pairbell, as it lives in pair's plugin, which already scopes it: Claude Code names a module's rows, tools, agents, and log lines by its plugin, and no plugin is named bell (user, 2026-12-18).",
+    "Before tasks 014 onward, the user tries the least build in their real conversation, to see two untried premises: whether the notice agent's work shows anything in the conversation, and whether a point shown as a system row stays in sight (user, 2026-12-18)."
   ],
   "flow": {
     "stages": [
