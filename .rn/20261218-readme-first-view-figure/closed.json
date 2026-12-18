@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place: in .claude/rules/plugin-development.md, the rule that each plugin's README shows in its first view a GIF or a figure of what the plugin does, and the images/ line allowing GIF beside SVG; spot's GIF, click-feedback.en.gif from lovaizu/articles en/images/spot-claude-code-feedback/, copied to plugins/spot/images/ and shown under spot's opening sentence with its alt text; and under rn, pair, and overnight's opening sentences, each a figure in plugins/<plugin>/images/ that stands marked TODO(rn@ccpm): for its later task.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
