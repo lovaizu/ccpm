@@ -159,7 +159,8 @@ Strategies:
 
 - orchestrator (prompt)\
   Is the user's one contact: it talks with them, puts each point to them, and gives their answers
-  to the pieces.
+  to the pieces. It keeps one background wait of the points script running, whose end is the
+  delivery of the next point, and starts the next wait before it writes a point.
 - settler (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
   purpose settles, and raising each other as a point.
@@ -172,7 +173,8 @@ Strategies:
 - sessions (script)\
   Holds the notices that the settler takes, and how each session and each worktree, a mend's
   among them, runs on this computer with herdr or with Claude Code alone, the settler's among
-  them. Through the records script, it records each turn's start and each end that waits. Where
+  them. It is also the settler's safety net: it wakes the settler for a notice that waits while the
+  settler idles, as the strategy of the settler's waking says. Through the records script, it records each turn's start and each end that waits. Where
   the records script refuses that record, the sessions script carries the refusal on the turn's
   notice as what stopped the piece.
 - points (script)\
@@ -259,7 +261,11 @@ Strategies:
   conversation dozens of times in a few hours, mostly for notices that needed nothing.
 - Each notice is settled, raised as a point, or open. The points script takes each notice still
   open as a point as it came, once the settler's turn ends, and likewise each notice that the
-  settler hasn't taken within a set time while it isn't running. [P1.1, P1.7]\
+  settler hasn't taken within the set time while it isn't running. The software design gives the
+  set time its value: it is longer than the settler's longest turn on one notice and the safety
+  net's wake together, so that a notice that the settler is about to take never becomes a point,
+  and short enough that a notice that nobody takes doesn't hold up a piece for long. [P1.1,
+  P1.7]\
   Intent: no step of the settler's whose omission lets a point slip past, as the default of a
   notice nobody settled is the user's.\
   Rests on: a Stop hook runs at the end of a background session's turn (seen: `claude logs <id>` of
@@ -270,12 +276,16 @@ Strategies:
   it. Each settled notice is therefore kept with the settler's reason, and the user can ask the
   orchestrator what was settled for them.
 - The settler is woken by the script, not by the user's conversation: by the notice hook in a
-  piece's session, which runs the sessions script, and, as a safety net for a notice that came as
-  the settler's turn ended, by the wait below, which looks for notices that wait. A settler
-  idle at a pause is stopped and resumed with the notices as its word, and a settler in a turn goes
-  on in that turn, as its Stop hook blocks the end while a notice waits. [P1.7, P4.2]\
+  piece's session, which runs the sessions script. A settler idle at a pause is stopped and
+  resumed with the notices as its word, and a settler in a turn goes on in that turn, as its Stop
+  hook blocks the end while a notice waits. As the safety net for a notice that came as the
+  settler's turn ended, the sessions script starts, when it keeps a notice while the settler runs,
+  a short wait of its own, a process of the script and not of the user's conversation. The wait
+  ends once the settler is idle, and then wakes it if a notice still waits, or, once the set time
+  has passed, hands the notice to the points script as a point. [P1.7, P4.2]\
   Intent: the settler's waking and ending leave no line or notice in the user's conversation, as
-  neither is a process of it.\
+  neither is a process of it, and no notice waits unseen for the settler's turn to end at the wrong
+  moment.\
   Rests on: Claude Code's supervisor, not the conversation, runs a background session
   (https://code.claude.com/docs/en/agent-view.md#the-supervisor-process).
   Seen here, 2026-12-18: with an interactive Claude Code open in a herdr pane, `claude --bg --name
@@ -289,9 +299,21 @@ Strategies:
   the script stops the session first, as the sessions script does for a piece's word, and the
   `--resume` printed `note: woke session 3aefe9e5 with its saved options (--name,
   --permission-mode, --settings, --model)`.\
-  Read: Claude Code notifies a terminal of a background session that needs the user only while
-  agent view is open (https://code.claude.com/docs/en/agent-view.md), and the settler, run in
-  bypass permissions mode, asks for nothing. Not seen: the notification with agent view open.\
+  Read: while agent view is open in a terminal, Claude Code sends a notification through the
+  terminal notification channel when a local background session starts needing input, finishes,
+  or fails, and fires the Notification hook with `agent_needs_input` or `agent_completed`, which
+  fires only while agent view is open
+  (https://code.claude.com/docs/en/agent-view.md and
+  https://code.claude.com/docs/en/hooks.md). Agent view takes over the whole terminal it runs
+  in, so the notification is a bell or a desktop notice of that terminal, not a line of the user's
+  conversation, which runs in another. The settler, in bypass permissions mode, asks for nothing,
+  but each end of its turn is a finish, so a user who has agent view open somewhere may hear
+  one. Pair doesn't hide it: the notification setting `preferredNotifChannel` is the user's own
+  and agent view's process reads it, not a session pair starts, and turning agent view off
+  (`disableAgentView`) turns off background sessions, on which pair rests. What still can't hold
+  is silence toward that user; what holds is that no line enters their conversation and no
+  notification reaches a user who doesn't have agent view open. Not seen: the notification itself,
+  as agent view takes a terminal and no run here could read the bell or the desktop notice.\
   Over: waking by `asyncRewake` or by the user's next send, as the user never kicks pair.
 - The points script hands pair's conversation one point at a time, the oldest first, as the end of
   a background wait that the orchestrator keeps running, and the same act opens the hold, which the
@@ -314,7 +336,10 @@ Strategies:
   the orchestrator's turn ends, and while a hold is open. A hold ends with the user's next send,
   and the orchestrator's next turn takes it as the answer. [P1.7, P1.2]\
   Intent: no delivery meets an exchange that the script can see, and a point the user hasn't
-  answered stays alone in front of them.\
+  answered stays alone in front of them. The software design gives the quiet period its value, by
+  two facts: it must outlast the time a user takes to read the orchestrator's last reply and begin
+  an answer, which no hook sees, and must stay short enough that a point doesn't hold up its piece
+  for long. A user's real use sets it, not a guess made here.\
   Rests on: Claude Code runs a hook on each send and at each turn's end
   (https://code.claude.com/docs/en/hooks.md).\
   Holds not: no hook sees the user reading a reply or typing, so a delivery after the quiet period
@@ -353,10 +378,17 @@ Strategies:
   Rests on: `deny` rules naming `SendMessage` and `ListAgents` remove both tools
   (https://code.claude.com/docs/en/cross-session-messaging.md, section Turn off cross-session
   messaging); deny rules are checked first, and a PreToolUse hook's decision doesn't bypass them
-  (https://code.claude.com/docs/en/permissions.md); and in bypass permissions mode the safeguards
-  of messaging still apply, so that, with no deny, Claude Code holds a message from a bypassing
-  session to a bypassing one, which the user's conversation would show as an approval dialog
-  (https://code.claude.com/docs/en/cross-session-messaging.md).\
+  (https://code.claude.com/docs/en/permissions.md). With no deny, the page says that where no
+  `crossSessionInbound` setting applies, Claude Code decides from the two sessions' permission
+  modes: a receiving session that bypasses prompts holds a message for approval and delivers it
+  only when the sender identifies itself as also bypassing; a receiving session that prompts
+  delivers each message and holds one only when the sender bypasses
+  (https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages). A piece's
+  session runs bypassing, and pair can't know the user's mode, so in either case something enters
+  the user's conversation: if it bypasses, the message is delivered, and Claude reads it as a prompt
+  and answers it; if it prompts, the message is held and an approval dialog opens there. The user's
+  own `crossSessionInbound` of `hold` or `refuse` would also keep the message out, but pair doesn't
+  write it.\
   Seen here, 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions
   --settings '{"permissions":{"deny":["SendMessage","ListAgents"]}}'` has no SendMessage
   (ToolSearch: `No matching deferred tools found`), and does with no deny. `claude --bg --name
@@ -512,6 +544,37 @@ Strategies:
   Intent: the session goes on from the mended branch, and its next push carries the mend.
 
 ### Sequences
+
+#### S2: a point from a piece's session to the user's answer
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant PS as piece's session
+  participant N as notice hook
+  participant SS as sessions script
+  participant ST as settler
+  participant PT as points script
+  participant O as orchestrator
+  PS->>N: ends a turn that waits (Notice) [P4.2]
+  N->>SS: hands the end, with whether it waits and the context's use (Notice) [P4.2]
+  SS->>ST: wakes it with the notice, or leaves it for the settler's Stop hook (Notice) [P1.7]
+  alt the piece's purpose and the user's values settle it
+    ST->>SS: gives the piece the word, or restarts it (Notice) [P1.1]
+    SS->>PS: the word as its user's own input [P5.1]
+  else it needs the user
+    ST->>PT: raises it as a point in the user's terms, with all the session said in the turn (Point) [P1.3, P1.8]
+  else the settler takes none within the set time
+    PT->>PT: takes the notice as a point as it came (Point) [P1.1]
+  end
+  PT->>PT: holds the point while a hold is open or the user is in an exchange (Point) [P1.2, P1.7]
+  PT->>O: ends the background wait with the oldest point, and opens the hold (Point) [P1.2]
+  O->>O: starts the next wait [P1.7]
+  O->>U: puts the point, with the recommendation and its grounds (Point) [P1.3]
+  U->>PT: sends the answer, which closes the hold (Point) [P1.2]
+  O->>SS: gives the answer, word for word (Point) [P5.1]
+  SS->>PS: the answer as its user's own input [P5.1]
+```
 
 Strategies:
 
