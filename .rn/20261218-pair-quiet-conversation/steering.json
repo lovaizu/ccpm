@@ -1,5 +1,110 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user works through pair without stress: their conversation holds only their exchange with pair, one point at a time, while each piece goes on without their kicking it, as #273 meant and #275 missed.",
+    "opportunities": [
+      {
+        "opportunity": "「pairがまともにならないと作業できない、ストレスかかる」: lines of pair's own work enter the user's conversation and scroll away the point they must answer.",
+        "children": [
+          {
+            "opportunity": "「これなに？イベントはでないようにしたはずでは？」: each end of the wait for notices leaves a line in the conversation, during the exchange too."
+          },
+          {
+            "opportunity": "「これはでるの？pairの話、イベントは出ないのでは？」: a piece's session sends its question straight to the user's conversation."
+          },
+          {
+            "opportunity": "「なんで図のFBする前に次の話にうつったの？流れてるよね」: more points come while one waits on the user's answer."
+          },
+          {
+            "opportunity": "pair tells the user what it settled for them, which needs nothing of them."
+          },
+          {
+            "opportunity": "A point reaches pair cut short, without the question's options, as this work's own first question reached the user."
+          }
+        ],
+        "solutions": [
+          {
+            "solution": "A background session of pair takes every notice and settles what the user's values settle; only a point that needs the user reaches their conversation, one at a time, and none while they're in an exchange with pair or a point waits on their answer, held by pair's scripts; a piece's session has no way to message the user's conversation; each point carries all its session said in that turn.",
+            "target": true,
+            "assumptions": [
+              "With pieces under way, the user's conversation shows no line of pair's own work while they talk with pair or a point waits on them: no wait's end, no session's message, no settled point.",
+              "A point that needs the user reaches them whole, and the next only once they answer it.",
+              "The pieces go on while the user is away, without their kicking pair.",
+              "Each holds by a script, a hook, or a setting, not by the orchestrator's care."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Decide, in dev/pair/architecture.md, how pair keeps the user's conversation to their exchange with it: the background session that takes every notice and settles what the user's values settle; the script that holds a point for the user until they answer it and holds every delivery during their exchange; how a piece's session, started by herdr or by claude --bg, has no SendMessage; how a point carries all its session said in the turn; and that the background session's waking and ending leave no line or notice in the user's conversation. Answer each of the user's four weak points, each fact marked as read in Claude Code's docs, with its URL, or as seen in a run here, with the command and its output, and run Claude Code here only to see such a fact, never to fit a prompt to a run.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed scripts, hooks, and settings in plugins/pair, with the designed unit tests under dev/pair/tests/unit, every existing test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Write the background session's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/pair/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/domain/orchestrator.md and the background session's role, whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "009",
+      "task": "Refactor plugins/pair/README.md, whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's CLAUDE.md and the repository say.",
     "Each role (generator, evaluator, fixer, refactorer, inspector) starts with the Agent tool's model set to sonnet; the orchestrator stays on Opus.",
@@ -14,16 +119,34 @@
     "A point reaches the orchestrator with all its session said in that turn, not only the turn's last message.",
     "Settling the points of the pieces moves out of the user's conversation into a background session of pair: it takes every notice, settles what the user's values settle, and only a point that needs the user reaches the user's conversation, so that no progress line enters it by construction. This replaces the architecture's choice of no second conversation: 「できるだけ全部仕組みで実現して欲しい」.",
     "The design closes the weak points the user raised (「その仕組みで大丈夫なの？都合よく考えてないよね？」): a script sees only the user's send and the orchestrator's turn end, not their reading or typing, so the design says how a point's delivery meeting the exchange is handled; a point for the user reaches them one at a time, the next only once they answer, held by a script, with no step whose omission lets a point slip past; SendMessage is refused in a piece's session in the bypass mode it runs in; the way the background session is woken and ends leaves no line or notice in the user's conversation. Each says apart what the docs show and what a run showed.",
-    "Seen in a run on 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions --settings '{\"permissions\":{\"deny\":[\"SendMessage\",\"ListAgents\"]}}'` has no SendMessage at all (ToolSearch: No matching deferred tools found); without the deny it has it. Not yet seen: an interactive session or one started by herdr or claude --bg."
+    "Seen in a run on 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions --settings '{\"permissions\":{\"deny\":[\"SendMessage\",\"ListAgents\"]}}'` has no SendMessage at all (ToolSearch: No matching deferred tools found); without the deny it has it. Not yet seen: an interactive session or one started by herdr or claude --bg.",
+    "The flow is design, development and tests, refactoring, and inspection; the requirements are already settled by #279 and the talk.",
+    "The orchestrator, not the user, reads the architecture once the design ends and checks that each of the four weak points rests on a doc fact or a run seen here: 「これ設計なのであなたが調べるべきでは？」. The relay is told when the design ends.",
+    "The user tries pair once, at the end of development and tests, by --plugin-dir on this computer.",
+    "Problem 2 is checked in a run for sessions started by herdr and by claude --bg too; the relay passes on what it finds in Claude Code's docs."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
