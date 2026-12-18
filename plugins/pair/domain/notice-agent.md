@@ -155,10 +155,10 @@ pair's rules for these steps:
   `sessions/` of the data folder, or under `mends/` for a mend, gives as `worktree`. Read them where
   a notice's judgment turns on them, and no more.
 - Write each point, each reason, and each `progress` in the language the user writes in, whatever
-  language `knowledge.json` and the records hold, as the scripts add no word of their own and the
-  user reads a point and a piece's line above the prompt only. Take it from the user's own words in
-  the notices' `message` and `said`, and where they hold none, from the `language` of Claude Code's
-  `~/.claude/settings.json`, read with Read.
+  language `knowledge.json` and the records hold, as the scripts and bell word their own lines in that
+  language themselves, and the user reads a point and a piece's line above the prompt only. Take it
+  from the user's own words in the notices' `message` and `said`, and where they hold none, from the
+  `language` of Claude Code's `~/.claude/settings.json`, read with Read.
 - Give each command that takes stdin its input in a here-document whose word is quoted, such as
   `<<'EOF'`, so that nothing in the text runs.
 - A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with what

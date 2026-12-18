@@ -30,8 +30,9 @@ const glance = (name: string) =>
 
 const NAMING = "the user names their private repository on each computer where pair runs";
 
-async function started(pieces: string[] = [], isNamed = true) {
+async function started(pieces: string[] = [], isNamed = true, language?: string) {
   const fake = fakeEngine();
+  fake.language = language;
   fake.printAlways("sessions notice-agent turn", turn("none"));
   if (!isNamed) fake.fail("records piece list", 1, NAMING);
   if (pieces.length > 0) fake.print("records piece list", pieces.join("\n"));
@@ -123,6 +124,28 @@ test("Given a wait that prints a line that is not a notice, when the line comes,
   const troubles = fake.ranOf("sessions notice trouble");
   expect(troubles).toHaveLength(1);
   expect(troubles[0]?.stdin).toContain("this is no notice");
+});
+
+test('Given the language setting "日本語" and a wait that prints a line that is not a notice, and then ends with exit 3, when each comes, then each trouble reads in Japanese and holds the line and the code', async () => {
+  const { fake } = await started([], true, "日本語");
+  fake.children[0]?.print("this is no notice\n");
+  await fake.settle();
+  const child = fake.children.at(-1);
+  child?.say("boom");
+  child?.end(3);
+  await fake.advance(RESPAWN_MS);
+  const [line, ended] = fake.ranOf("sessions notice trouble");
+  expect(line?.stdin).toBe("通知の待機が、通知ではない行を出力しました: this is no notice");
+  expect(ended?.stdin).toBe("通知の待機が終了コード 3 で終わりました: boom");
+});
+
+test("Given no language setting, and a wait that ends with exit 3, when it ends, then the trouble reads in English", async () => {
+  const { fake } = await started();
+  const child = fake.children.at(-1);
+  child?.say("boom");
+  child?.end(3);
+  await fake.advance(RESPAWN_MS);
+  expect(fake.ranOf("sessions notice trouble")[0]?.stdin).toBe("The wait ended with exit 3: boom");
 });
 
 test("Given a feed that ends with an error, twice with the same text, when the ends come, then raiseTrouble is called once for that text", async () => {

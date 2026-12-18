@@ -46,6 +46,8 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
     print: printed.print,
     always: printed.always,
     fail: printed.fail,
+    /** The `language` of Claude Code's settings, which a case sets before the mod reads it; none reads as English. */
+    language: undefined as unknown,
     /** `/pair:up` typed, and what it started settled. */
     up: async () => {
       await $.skill.prompt(skillOf("up"));
@@ -55,6 +57,9 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
       runs.filter((run) => [run.script, ...run.args].join(" ") === key),
     lastWait: (): Child | undefined => children.find((child) => child.argv.includes("wait")),
   };
+  on("settings.read", () => ({
+    value: world.language === undefined ? {} : { language: world.language },
+  }));
   on("process.hookEnv", () => ({ value: { CLAUDE_PLUGIN_DATA: "/data" } }));
   on("process.run", (_$, e) => {
     const [, path = "", ...args] = e.argv;

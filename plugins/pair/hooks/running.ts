@@ -15,6 +15,7 @@ import { pointsOf } from "./point";
 import type { Scripts } from "./scripts";
 import { scriptsOf } from "./scripts";
 import { registerTools } from "./tools";
+import { wordsOf } from "./words";
 
 // An idle conversation shows a point at most this long after it comes, as the user answers at the pace of reading; a turn that runs shows none, and its end polls.
 export const POINT_POLL_MS = 2000;
@@ -73,7 +74,10 @@ async function begin($: Engine, running: Running): Promise<void> {
   const scripts = scriptsOf($);
   const handover = handoverOf(scripts);
   async function refreshBand(): Promise<void> {
-    await writeBand($, linesOf(await scripts.glance(), await scripts.openPoint()));
+    await writeBand(
+      $,
+      linesOf(await scripts.glance(), await scripts.openPoint(), await wordsOf($)),
+    );
   }
   const made = {
     scripts,
@@ -101,7 +105,7 @@ async function begin($: Engine, running: Running): Promise<void> {
   async function onNotice(line: string): Promise<void> {
     const read = noticeOf(line);
     if (!read.isRead) {
-      await scripts.raiseTrouble(`The wait printed a line that is not a notice: ${read.line}`);
+      await scripts.raiseTrouble((await wordsOf($)).notANotice(read.line));
       return;
     }
     handover.give(read.value);
@@ -116,8 +120,8 @@ async function begin($: Engine, running: Running): Promise<void> {
     if ((await made.points.poll(again)) !== undefined) await refreshBand();
   }
 
-  const trouble = (name: string) => async (ended: Ended) =>
-    scripts.raiseTrouble(`The ${name} ended with exit ${ended.code}: ${ended.said}`);
+  const trouble = (which: "wait" | "watch") => async (ended: Ended) =>
+    scripts.raiseTrouble((await wordsOf($)).ended(which, ended.code, ended.said));
 
   running.stops = [];
   const track = (feed: Feeding): Feeding => {
@@ -135,7 +139,7 @@ async function begin($: Engine, running: Running): Promise<void> {
       feeding($, {
         command: () => scripts.watch(watched),
         onLine: () => Promise.resolve(),
-        onTrouble: trouble("CI watch"),
+        onTrouble: trouble("watch"),
       }),
     );
   }

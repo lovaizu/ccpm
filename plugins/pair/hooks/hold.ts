@@ -2,6 +2,7 @@
 import type { Engine, Point } from "./kinds";
 import type { Scripts } from "./scripts";
 import { NOT_ANSWER } from "./tool-names";
+import { wordsOf } from "./words";
 
 const HELD_POINT_ID = { plugin: "pair", key: "heldPointId" } as const;
 const IS_NOT_ANSWERED = { plugin: "pair", key: "isNotAnswered" } as const;
@@ -32,7 +33,7 @@ export function holdOf($: Engine, scripts: Scripts): Hold {
   }
 
   async function trouble(error: unknown): Promise<void> {
-    await scripts.raiseTrouble(`bell couldn't tell whether a point is open: ${messageOf(error)}`);
+    await scripts.raiseTrouble((await wordsOf($)).couldNotTellPoint(messageOf(error)));
   }
 
   return {

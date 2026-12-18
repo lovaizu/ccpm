@@ -12,10 +12,16 @@ function typesOf(element: unknown): string[] {
 
 test("Given a band of two lines on the terminal and on the desktop, when drawBand draws it, then it gives a RenderElement holding one Text for each line", () => {
   for (const surface of ["terminal", "desktop"]) {
-    const drawn = drawBand(["feat-a · ▶ · 0′", "feat-b · ❓ · 3′"]);
+    const drawn = drawBand([
+      "feat-a · working · just now",
+      "feat-b · waiting for your answer · 3 min",
+    ]);
     expect(surface).toBeDefined();
     expect(typesOf(drawn).filter((type) => type === "Text")).toHaveLength(2);
-    expect(textsOf(drawn)).toEqual(["feat-a · ▶ · 0′", "feat-b · ❓ · 3′"]);
+    expect(textsOf(drawn)).toEqual([
+      "feat-a · working · just now",
+      "feat-b · waiting for your answer · 3 min",
+    ]);
   }
 });
 

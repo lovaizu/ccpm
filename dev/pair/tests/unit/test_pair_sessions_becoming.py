@@ -70,7 +70,7 @@ def test_raiseascame_runs_two_open_notices_and_a_settled_one(tmp_path: Path) -> 
     third = ledger.keep(data, _turn(["c"]), 3)
     ledger.settle(data, third, "not needed", 4)
     silent = ledger.keep(data, {**_turn(["d"]), "message": None}, 5)
-    made = becoming.raise_as_came(data, [first, second, third, silent], 9)
+    made = becoming.raise_as_came(data, [first, second, third, silent], 9, "en")
     assert [(each["text"], each["said"]) for each in _waiting(tmp_path)] == [
         ("I am done; merge?", ["a"]),
         ("gh failed", ["b"]),
@@ -96,12 +96,46 @@ def test_raiseascame_runs_a_ci_notice_that_holds_no_piece(tmp_path: Path) -> Non
         "checks": ["tests"],
     }
     role = {"role": "evaluator", "session": "s1", "message": None}
-    becoming.raise_as_came(data, [ledger.keep(data, ci, 1), ledger.keep(data, role, 2)], 5)
+    becoming.raise_as_came(data, [ledger.keep(data, ci, 1), ledger.keep(data, role, 2)], 5, "en")
     ci_point, role_point = _waiting(tmp_path)
     assert ci_point["piece"] is None
-    assert "owner/repo" in str(ci_point["text"]) and "12" in str(ci_point["text"])
+    assert ci_point["text"] == "owner/repo pull request 12 (feat-x): CI failed."
     assert role_point["piece"] is None
-    assert "evaluator" in str(role_point["text"])
+    assert role_point["text"] == "The evaluator ended with no word."
+
+
+def test_raiseascame_runs_each_notice_that_says_nothing_of_its_own_in_japanese(
+    tmp_path: Path,
+) -> None:
+    r"""Given a turn notice, a failed and a passed CI notice, and a role's end, none with a word of
+        its own.
+    When raise_as_came runs with the language "ja".
+    Then each point's text is Japanese and holds the repository, the branch, and the pull request.
+    """
+    data = str(tmp_path)
+    ci = {
+        "repository": "owner/repo",
+        "branch": "feat-x",
+        "pull": 12,
+        "into": "main",
+        "commit": "abc",
+        "ci": "failed",
+    }
+    turn = {**_turn([]), "message": None}
+    role = {"role": "evaluator", "session": "s1", "message": None}
+    ids = [
+        ledger.keep(data, turn, 1),
+        ledger.keep(data, ci, 2),
+        ledger.keep(data, {**ci, "ci": "passed"}, 3),
+        ledger.keep(data, role, 4),
+    ]
+    becoming.raise_as_came(data, ids, 9, "ja")
+    assert [each["text"] for each in _waiting(tmp_path)] == [
+        "owner/repo の feat-x があなたを待っています。",
+        "owner/repo のプルリクエスト 12（feat-x）: CI が失敗しました。",
+        "owner/repo のプルリクエスト 12（feat-x）: CI が通りました。",
+        "evaluator が何も言わずに終わりました。",
+    ]
 
 
 def test_raisetrouble_runs_a_text_of_pairs_own_trouble(tmp_path: Path) -> None:

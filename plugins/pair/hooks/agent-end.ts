@@ -2,6 +2,7 @@
 import type { Ended, Handover } from "./handover";
 import type { Engine } from "./kinds";
 import type { Scripts } from "./scripts";
+import { wordsOf } from "./words";
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -22,9 +23,7 @@ export async function takeEnd(
     if (ended.isGone) {
       if (openSent.length === 0) return;
       await scripts.raiseOpen(openSent.map((notice) => notice.id));
-      await scripts.raiseTrouble(
-        "The notice agent's session is gone, so that it settled no notice it was given before.",
-      );
+      await scripts.raiseTrouble((await wordsOf($)).agentGone);
       return;
     }
     const retried = handover.retriedIds();
@@ -33,13 +32,10 @@ export async function takeEnd(
     const toRetry = openSent.filter((notice) => !retried.includes(notice.id));
     if (toRetry.length > 0) handover.retry(toRetry);
   } catch (error) {
+    const words = await wordsOf($);
     await scripts
-      .raiseTrouble(`bell couldn't settle after the notice agent's turn ended: ${messageOf(error)}`)
-      .catch((again: unknown) =>
-        $.ui.toast(
-          `pair: the notice agent's turn ended and bell couldn't say so: ${messageOf(again)}`,
-        ),
-      );
+      .raiseTrouble(words.couldNotSettle(messageOf(error)))
+      .catch((again: unknown) => $.ui.toast(words.couldNotSay(messageOf(again))));
   }
 }
 
@@ -56,7 +52,7 @@ export async function lookAtAgent($: Engine, handover: Handover, scripts: Script
     const given = await handover.flush(turn);
     if (given.isGiven) return;
     await scripts.raiseOpen(given.leftIds);
-    await scripts.raiseTrouble(`The notice agent couldn't take a notice: ${given.why}`);
+    await scripts.raiseTrouble((await wordsOf($)).couldNotGive(given.why));
   } finally {
     looking.delete(handover);
   }

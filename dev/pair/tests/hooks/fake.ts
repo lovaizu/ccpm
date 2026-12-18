@@ -31,6 +31,8 @@ export function fakeEngine() {
     registeredTools: [] as string[],
     writes: [] as { key: string; value: unknown; lasts: string | undefined }[],
     commandFailure: undefined as Error | undefined,
+    /** The `language` of Claude Code's settings, which the case sets; none reads as English. */
+    language: undefined as unknown,
     appendAnswer: (): { deny?: string } => ({}),
     state,
     /** What a script prints, by `key` "script noun verb ...": `print` at its next runs, `printAlways` at every run after. */
@@ -120,6 +122,7 @@ export function fakeEngine() {
         });
       },
     },
+    settings: { read: () => Promise.resolve(fake.language) },
     tool: {
       register: (spec: { name: string }) => {
         fake.registeredTools.push(spec.name);

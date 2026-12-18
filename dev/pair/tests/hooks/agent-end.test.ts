@@ -90,6 +90,16 @@ test("Given a gone session with two sent notices, one of them open, when takeEnd
   expect(parts.troubles[0]).toContain("gone");
 });
 
+test('Given the language setting "Japanese" and a gone session with an open notice, when takeEnd reads it, then the trouble point reads in Japanese', async () => {
+  const fake = fakeEngine();
+  fake.language = "Japanese";
+  const parts = partsOf({ open: ["a"], retried: [] });
+  await takeEnd(fake.engine, { sentIds: ["a"], isGone: true }, parts.handover, parts.scripts);
+  expect(parts.troubles).toEqual([
+    "通知担当のセッションが消えたため、それまでに渡した通知は片づけられていません。",
+  ]);
+});
+
 test("Given a gone session whose sent notices are all settled, when takeEnd reads it, then no trouble point is raised", async () => {
   const parts = partsOf({ open: [] });
   await takeOf(parts, { sentIds: ["a"], isGone: true });

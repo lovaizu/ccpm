@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from functools import partial
 from typing import Any, Callable, TextIO
 
+import words
 from points import store
 from records.command import SYSTEM, Answer, Clock, Outside
 from records.fault import CantRun, Refused
@@ -282,7 +283,9 @@ def _raise(args: list[str], given: TextIO, outside: Outside, clock: Clock) -> An
 
 
 def _raise_open(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
-    made = becoming.raise_as_came(_data(outside), args, _ns(clock))
+    made = becoming.raise_as_came(
+        _data(outside), args, _ns(clock), words.language_of(outside.environ)
+    )
     return 0, "".join(each + "\n" for each in made), ""
 
 

@@ -35,7 +35,9 @@ def _run(
     given: str = "",
     clock: Clock | None = None,
 ) -> tuple[int, str, str]:
-    outside = Outside({"CLAUDE_PLUGIN_DATA": str(data)}, "desktop", "")
+    # A folder of its own for Claude Code's settings, so that no case reads the user's.
+    config = str(Path(data) / "claude-config")
+    outside = Outside({"CLAUDE_PLUGIN_DATA": str(data), "CLAUDE_CONFIG_DIR": config}, "desktop", "")
     ticking = clock or Clock(lambda: 5.0, _no_pause)
     return main(list(argv), io.StringIO(given), outside, ticking)
 
@@ -224,6 +226,22 @@ def test_notice_raiseopen_one_open_notice_and_one_settled(tmp_path: Path) -> Non
     assert printed == waiting["id"] + "\n"
     assert (waiting["text"], waiting["said"]) == ("done", ["a", "b"])
     assert [each["id"] for each in ledger.settled(str(tmp_path), None)] == [settled]
+
+
+def test_notice_raiseopen_a_notice_with_no_word_and_a_language_setting_of_japanese(
+    tmp_path: Path,
+) -> None:
+    r"""Given an open notice of a turn with no word of its own, and Claude Code's settings that
+        name Japanese.
+    When notice raise-open runs with its id.
+    Then the point's text is Japanese.
+    """
+    (tmp_path / "claude-config").mkdir()
+    (tmp_path / "claude-config" / "settings.json").write_text('{"language": "日本語"}')
+    quiet = ledger.keep(str(tmp_path), {**_TURN, "message": None}, 1)
+    assert _run(tmp_path, "notice", "raise-open", quiet)[0] == 0
+    [waiting] = store.listing(str(tmp_path))
+    assert waiting["text"].endswith("があなたを待っています。")
 
 
 def test_notice_trouble_a_troubles_text_on_stdin_and_an(tmp_path: Path) -> None:

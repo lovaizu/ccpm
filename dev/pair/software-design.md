@@ -68,20 +68,28 @@ Each was left open by the architecture or the mod API.
   settled or the wait is out. A crash that leaves it is no harm: the next `give` wakes it, or starts a
   new one where Claude Code's list has none.
 - **How many lines the band holds.** The open point whole comes first, then one line for each
-  piece, at most five, then one line `+N` where pieces are left out. The point is its text's
+  piece, at most five, then one line `+N more` where pieces are left out. The point is its text's
   lines, the question, each option with what it leads to, and the recommendation with its grounds,
   as `point_input.text_of` composed them, the recommended option marked `★` and the grounds as
   the notice agent wrote them in the user's language, never cut. What the piece said in that turn
-  follows the point, each text whole under one line `💬`, only while the lines of the point, the
+  follows the point, each text whole under one line `The piece said:`, only while the lines of the point, the
   piece lines, and the said texts so far stay within `MAX_BAND_LINES` (20); the first text that
   doesn't fit ends the said, so that no text shows cut. The orchestrator's line holds all of it. The
   files give no number for the band's limits (`claude-code.d.ts:15886-15898`), and a row past them
   draws nothing, so 20 is a first value that the user's try confirms; the user's second trial showed
   six lines. Each piece line reads `<branch> · <stage> · <age>`, the branch being the piece's name as
-  the user knows it, the stage the sign that `band.ts` gives it, and the age `N′`, the whole minutes
-  in the stage. The scripts add no word of any language, as the notice agent alone writes in the
-  user's language, which no script knows. A piece that runs on no computer reads
-  `<branch> · ■ · <progress>`, with no age while no point of it waits, as no stage clock runs
+  the user knows it, the stage one of `working`, `pair is handling it`, `waiting for your answer`, `starting anew`, and
+  `stopped`, and the age `just now` or `N min`, the whole minutes in the stage. Each of these is
+  worded in the user's language, which is Japanese where the `language` of Claude Code's settings
+  names Japanese and English where it names another or none, as the setting is free text. A mark such as `▶`
+  or `⏳` was tried and left, as `⏳` read as waiting on the user and no text of the user's own
+  explained the marks. The words lie in two places and nowhere else: `hooks/words.ts` for bell,
+  which reads the setting by `$.settings.read({ key: "language" })`, and `scripts/words.py` for
+  the scripts, which read `settings.json` of `CLAUDE_CONFIG_DIR` or `~/.claude`; the notice agent
+  writes each point, reason, and progress in that language itself. The words of the user's
+  language include bell's own troubles, such as a wait that ended with an exit code, and the
+  scripts' texts of a notice raised as it came, such as `<repository> <branch> needs you.`. A piece
+  that runs on no computer reads `<branch> · stopped · <progress>`, with no age while no point of it waits, as no stage clock runs
   for it: `glance.py` reads its record in the clone as it lies, with no sync, and the record's
   progress holds each CI failure that waits with it, which the notice agent noted. A piece that asks
   the user comes first, then the one longest in its stage, a piece with no age counting as 0, so that
@@ -176,6 +184,7 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/tools.ts` | The tools of bell that the orchestrator calls, and what each call does. |
 | `hooks/reserved.ts` | Which commands of pair's scripts only bell runs. |
 | `hooks/band.ts` | How many lines of the band show, the open point whole and the pieces', and what each says. |
+| `hooks/words.ts` | What bell says to the user itself, in the user's language. |
 | `hooks/look.tsx` | How the band draws its lines. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
 | `hooks/register.ts` | Which event of Claude Code goes to which module. |
@@ -183,6 +192,7 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `sessions/point_input.py` | What makes a point whole, and the text the user reads. |
 | `sessions/said.py` | Which texts a piece's session wrote in the turn that a notice ends. |
 | `sessions/becoming.py` | How a notice becomes a point. |
+| `words.py` | What the scripts say to the user themselves, in the user's language. |
 | `sessions/glance.py` | How each piece goes, in stages. |
 | `sessions/isolation.py` | What every session that pair starts carries so that it can't message the user's conversation. |
 | `sessions/single.py` | That one process of a kind runs on a computer at a time. |
@@ -202,7 +212,7 @@ Check by a change that users might ask for, reading only the first sentences:
 
 - A new field in what a notice carries: `ledger.py` (and the schema). The mod reads only `id`.
 - How many options a point needs at least: `point_input.py`.
-- A different mark of a stage, which of the point's lines show, or how many lines show: `band.ts`.
+- A different wording of a stage, which of the point's lines show, or how many lines show: `band.ts`; the wording of any other text that bell shows: `words.ts`, and of the scripts': `words.py`.
 - Which turns the mod refuses to end, or what lets one end: `hold.ts`.
 - When the next point shows: `point.ts`.
 - A new stage: `glance.py` produces it, `kinds.ts` names it, and `band.ts` words it. Three modules, as
@@ -549,6 +559,7 @@ export function deniedWhy(_call: ToolCallInput): string | undefined {
 ```ts
 // The lines of the band over the prompt: the open point whole and the pieces', how many, and what each says.
 import type { PieceLine, Point } from "./kinds";
+import type { Words } from "./words";
 
 /** The most piece lines that the band draws, so that a row past the band's limits never draws nothing. */
 export const MAX_PIECE_LINES = 5;
@@ -559,7 +570,7 @@ export const MAX_BAND_LINES = 20;
 
 /** The open point first, where one is open: its text's lines whole, then each text of what the
  * piece said whole where the lines so far stay within `MAX_BAND_LINES`. Then the pieces' lines. */
-export function linesOf(_pieces: PieceLine[], _open: Point | undefined): string[] {
+export function linesOf(_pieces: PieceLine[], _open: Point | undefined, _words: Words): string[] {
   throw new Error("band.linesOf");
 }
 ```
@@ -1622,6 +1633,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 9 |
 | `hooks/reserved.ts` | `dev/pair/tests/mod/reserved.test.ts` | 5 |
 | `hooks/band.ts` | `dev/pair/tests/mod/band.test.ts` | 18 |
+| `hooks/words.ts` | `dev/pair/tests/hooks/words.test.ts` | 4 |
 | `hooks/look.tsx` | `dev/pair/tests/mod/look.test.ts` | 2 |
 | `hooks/running.ts` | `dev/pair/tests/mod/running.test.ts` | 13 |
 | `hooks/register.ts` | `dev/pair/tests/mod/register.test.ts` | 12 |
@@ -1629,6 +1641,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `sessions/point_input.py` | `dev/pair/tests/unit/test_pair_sessions_point_input.py` | 5 |
 | `sessions/said.py` | `dev/pair/tests/unit/test_pair_sessions_said.py` | 5 |
 | `sessions/becoming.py` | `dev/pair/tests/unit/test_pair_sessions_becoming.py` | 5 |
+| `words.py` | `dev/pair/tests/unit/test_pair_words.py` | 5 |
 | `sessions/glance.py` | `dev/pair/tests/unit/test_pair_sessions_glance.py` | 11 |
 | `sessions/isolation.py` | `dev/pair/tests/unit/test_pair_sessions_isolation.py` | 1 |
 | `sessions/single.py` | `dev/pair/tests/unit/test_pair_sessions_single.py` | 5 |
@@ -1672,7 +1685,7 @@ case keeps its Given, When, and Then in the title or the docstring:
 - `band.test.ts`: the open point's text comes whole, line by line, before the pieces' lines, with no
   line cut and none added; what the piece said follows under one line, each text whole, while the
   lines so far stay within `MAX_BAND_LINES`, and the first text that doesn't fit ends it; the pieces'
-  lines keep their five and the `+N` line whatever the point holds; no point leaves the pieces as
+  lines keep their five and the `+N more` line whatever the point holds, each stage, age, and header worded in the user's language; no point leaves the pieces as
   they were.
 - `look.test.ts`: the band's lines draw as one text each in a column, none where there are none.
 - `running.test.ts`: no agent is registered at the start; the look at the agent runs each

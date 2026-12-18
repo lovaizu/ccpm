@@ -134,10 +134,25 @@ test("Given a ui.render of AbovePrompt with a point open and a piece, when it is
     "Merge it?",
     "1. Yes",
     "2. No",
-    "💬",
+    "The piece said:",
     "It is ready.",
     "Nothing else is left.",
-    "feat-a · ▶ · 0′",
+    "feat-a · working · just now",
+  ]);
+});
+
+test('Given the language setting "日本語", a piece that waits, and one that works, when ui.render of AbovePrompt is raised, then the pieces\' lines read in Japanese', async ($, on) => {
+  const world = worldOf($, on);
+  world.language = "日本語";
+  world.always(
+    "sessions session glance",
+    `${GLANCE_LINE("feat-a", "working", 0)}\n${GLANCE_LINE("feat-b", "asks-you", 3)}\n`,
+  );
+  await world.up();
+  await world.clock.advance(5000);
+  expect(textsOf(await bandOf($))).toEqual([
+    "feat-b · あなたの返事待ち · 3分",
+    "feat-a · 作業中 · たった今",
   ]);
 });
 

@@ -46,3 +46,20 @@ test('Given a notice agent, when agentStop runs, then it runs "sessions notice-a
   await scriptsOf(fake.engine).agentStop();
   expect(fake.ranOf("sessions notice-agent stop")).toHaveLength(1);
 });
+
+test('Given the language setting "ja" and a script that exits 2 and says nothing, when agentTurn runs, then it rejects in Japanese with the command and the code', async () => {
+  const fake = fakeEngine();
+  fake.language = "ja";
+  fake.fail("sessions notice-agent turn", 2, "");
+  await expect(scriptsOf(fake.engine).agentTurn()).rejects.toThrow(
+    "sessions notice-agent turn が終了コード 2 で終わり、何も出力しませんでした",
+  );
+});
+
+test("Given no language setting and a script that exits 2 and says nothing, when agentTurn runs, then it rejects in English with the command and the code", async () => {
+  const fake = fakeEngine();
+  fake.fail("sessions notice-agent turn", 2, "");
+  await expect(scriptsOf(fake.engine).agentTurn()).rejects.toThrow(
+    "sessions notice-agent turn ended with exit 2 and said nothing",
+  );
+});

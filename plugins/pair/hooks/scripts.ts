@@ -1,5 +1,7 @@
 // How bell asks pair's scripts: each command line and what its output means.
 import type { AgentTurn, Engine, Notice, PieceLine, Point, Read } from "./kinds";
+import type { Thing, Words } from "./words";
+import { wordsOf } from "./words";
 import { agentTurnOf, noticeOf, pieceLinesOf, pointOf, repositoriesOf } from "./kinds";
 
 export type Command = { argv: string[]; env: Record<string, string> };
@@ -24,8 +26,8 @@ export type Scripts = {
   agentStop: () => Promise<void>;
 };
 
-function valueOf<T>(read: Read<T>, what: string): T {
-  if (!read.isRead) throw new Error(`pair printed a line that is not ${what}: ${read.line}`);
+function valueOf<T>(read: Read<T>, what: Thing, words: Words): T {
+  if (!read.isRead) throw new Error(words.notRead(what, read.line));
   return read.value;
 }
 
@@ -40,8 +42,7 @@ export function scriptsOf($: Engine): Scripts {
     const ran = await runOf(argv, input);
     if (ran.exitCode !== 0) {
       throw new Error(
-        ran.stderr.trim() ||
-          `${argv.slice(1).join(" ")} ended with exit ${ran.exitCode} and said nothing`,
+        ran.stderr.trim() || (await wordsOf($)).silentExit(argv.slice(1).join(" "), ran.exitCode),
       );
     }
     return ran.stdout;
@@ -56,7 +57,7 @@ export function scriptsOf($: Engine): Scripts {
 
   async function pointOfRun(argv: string[]): Promise<Point | undefined> {
     const line = (await run(argv)).split("\n").find((each) => each.trim() !== "");
-    return line === undefined ? undefined : valueOf(pointOf(line), "a point");
+    return line === undefined ? undefined : valueOf(pointOf(line), "point", await wordsOf($));
   }
 
   return {
@@ -66,7 +67,7 @@ export function scriptsOf($: Engine): Scripts {
     }),
     watch: async (repositories) => {
       if (repositories.length === 0) {
-        throw new Error("a watch needs a repository to watch, and none was given");
+        throw new Error((await wordsOf($)).noRepository);
       }
       return {
         argv: argvOf("ci", "pulls", "watch", ...repositories),
@@ -79,25 +80,35 @@ export function scriptsOf($: Engine): Scripts {
     nextPoint: (again) => pointOfRun(argvOf("points", "next", ...(again ? ["--again"] : []))),
     openPoint: () => pointOfRun(argvOf("points", "open")),
     glance: async () =>
-      valueOf(pieceLinesOf(await run(argvOf("sessions", "session", "glance"))), "a piece's line"),
+      valueOf(
+        pieceLinesOf(await run(argvOf("sessions", "session", "glance"))),
+        "pieceLine",
+        await wordsOf($),
+      ),
     repositories: async () => {
       const argv = argvOf("records", "piece", "list");
       const ran = await runOf(argv);
       if (ran.exitCode === 1) return undefined;
       if (ran.exitCode !== 0) {
-        throw new Error(ran.stderr.trim() || `records piece list ended with exit ${ran.exitCode}`);
+        throw new Error(
+          ran.stderr.trim() || (await wordsOf($)).silentExit("records piece list", ran.exitCode),
+        );
       }
-      return valueOf(repositoriesOf(ran.stdout), "a piece");
+      return valueOf(repositoriesOf(ran.stdout), "piece", await wordsOf($));
     },
     open: async () => {
       const notices: Notice[] = [];
       for (const line of (await run(argvOf("sessions", "notice", "list"))).split("\n")) {
-        if (line.trim() !== "") notices.push(valueOf(noticeOf(line), "a notice"));
+        if (line.trim() !== "") notices.push(valueOf(noticeOf(line), "notice", await wordsOf($)));
       }
       return notices;
     },
     agentTurn: async () =>
-      valueOf(agentTurnOf(await run(argvOf("sessions", "notice-agent", "turn"))), "a turn"),
+      valueOf(
+        agentTurnOf(await run(argvOf("sessions", "notice-agent", "turn"))),
+        "turn",
+        await wordsOf($),
+      ),
     agentGive: async (lines) =>
       void (await run(
         argvOf("sessions", "notice-agent", "give", await $.session.cwd()),

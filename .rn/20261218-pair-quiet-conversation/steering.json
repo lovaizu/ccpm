@@ -38,13 +38,6 @@
   },
   "tasks": [
     {
-      "id": "034",
-      "task": "Make every text that pair's scripts and bell show above the prompt, the piece stages and the trouble points that bell and the scripts raise by themselves included, say its state plainly in words in the user's language, taken from Claude Code's language setting (Japanese where it names Japanese, English otherwise), in place of the marks ▶ ⏳ ❓ ↻ ■ and the scripts' English set phrases.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "016",
       "task": "Refactor dev/pair/architecture.md, whole.",
       "kind": "architecture",
