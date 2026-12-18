@@ -3,8 +3,8 @@
 ## User stories
 
 - S1: the user wants to stop their work for now and pick it up later, in a new conversation on any
-  of their computers, where each piece of it stood, without telling pair again what they value, and
-  with only the pieces they pick going on.
+  of their computers, where each piece of it stood, without telling pair again what they value or
+  how each piece is handled, and with only the pieces they pick going on.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
@@ -52,8 +52,8 @@ reason for each departure from the guide or from rn, and each strategy that depa
     where every computer reaches it.
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
     end. It goes on from where it stood, with no other piece held up and nothing asked of the user.
-  - P2.7: a piece that the user stopped starts again only on their word, and each piece they don't
-    name stays as it stood.
+  - P2.7: a piece that runs on no computer starts again only on the user's word, and each piece
+    they don't name stays as it stood.
 - P3: the user's few values, in their own words
   - P3.1: pair judges each point by the user's few values, and keeps no rule for each case, as such
     rules pile up into the trivial many that no one can use.
@@ -78,7 +78,7 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P5.3: each need that no piece holds becomes an issue in the repository where it lies, in that
     repository's form.
   - P5.4: a need kept as an issue becomes a piece only once the user says to start it.
-- P6: each CI failure mended without the user
+- P6: each CI failure mended with no help from the user
   - P6.1: pair finds each new failure of CI on an open pull request within minutes, and spends no
     model use while nothing fails.
   - P6.2: pair takes each failure's cause as a fact from CI's own records, and says that a cause
@@ -88,6 +88,8 @@ reason for each departure from the guide or from rn, and each strategy that depa
     once pair has checked it.
   - P6.5: pair merges each mend that it has checked and asks the user nothing for it, as the user
     gave their word once for every mend.
+  - P6.6: a failure on the pull request of a piece that runs on no computer waits for the user to
+    start the piece again.
 
 ### Concept model
 
@@ -323,7 +325,7 @@ Strategies:
   failing branch's piece handles that branch's failures. For a branch that no piece holds, the pair
   that first opens a mend's pull request into it handles them, as no pair cuts a mend for a branch
   whose mend's pull request is open on GitHub. A branch whose piece runs on no computer waits for
-  the user to start the piece again. [P2.4, P6.1, P6.4, P2.7]\
+  the user to start the piece again. [P2.4, P6.1, P6.4, P2.7, P6.6]\
   Intent: every open pull request's failure gets a mend, whoever opened it, and no two computers
   mend one branch. A piece's mend, its check, and the word to its session lie on one computer.\
   Over: each computer watching only the pull requests of the pieces that run there, as a pull
@@ -405,7 +407,7 @@ Strategies:
   being made keeps no progress of an earlier wait.
 - pair starts a piece that runs on no computer again only on the user's word, and until then tells
   the user where it stood, with each CI failure of its pull request. pair mends such a failure only
-  once the user says to start the piece again. [P2.7, S1]\
+  once the user says to start the piece again. [P2.7, P6.6, S1]\
   Intent: the user picks the pieces that go on, no piece moves without their word, and no failure
   goes untold.\
   Over: every stopped piece going on at the next start, as pair then started pieces that the user
