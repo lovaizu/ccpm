@@ -5,6 +5,7 @@
 // scripts, and page, and in spot's tests, no type that the type checker takes on someone's word;
 // and, where the type checker reads them, no use of a value typed `any`, such as what JSON.parse
 // gives.
+import { readdirSync } from "node:fs";
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
@@ -13,8 +14,13 @@ const PAGE = "**/dev/spot/src";
 // The page's layers of components, from the top.
 const LAYERS = ["layouts", "routes", "features", "elements"];
 // The folders of src/features/kinds/, one for each file kind, which a contributor adds or changes
-// with no other kind's code, and the views, which show any kind.
-const KINDS = ["markdown", "html", "code", "text"];
+// with no other kind's code, and the views, which show any kind. The kinds are read from the folder,
+// so that a new kind's pull request holds only its module and its registration.
+const KINDS = readdirSync(new URL("../../spot/src/features/kinds/", import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
 const VIEWS = ["file", "diff"];
 // The parts of spot whose code holds no assertion, as dev/spot/architecture.md's Decisions say, and
 // the tests, whose types a developer trusts as they trust the code's.

@@ -18,16 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Let the kinds boundary rule in dev/checks/typescript/oxlint.config.ts take the kind folders from what dev/spot/src/features/kinds/ holds, so that a new kind needs no change to the config.",
-      "kind": "code",
-      "stage": "inspection",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Issue #258 のとおり: 拡張子ごとの機能追加は、その拡張子のモジュールと登録だけで済む。共通処理は継承でなく委譲で渡し、省いたところは共通の振る舞いに落ちる。今の見た目と動きは変えない。",
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定)。",

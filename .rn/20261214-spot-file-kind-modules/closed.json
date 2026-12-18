@@ -57,6 +57,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Let the kinds boundary rule in dev/checks/typescript/oxlint.config.ts take the kind folders from what dev/spot/src/features/kinds/ holds, so that a new kind needs no change to the config.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
