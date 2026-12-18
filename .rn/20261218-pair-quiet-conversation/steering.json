@@ -43,8 +43,7 @@
       "kind": "architecture",
       "stage": "design",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer"
     },
     {
       "id": "002",
