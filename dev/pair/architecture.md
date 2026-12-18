@@ -163,7 +163,8 @@ Strategies:
   delivery of the next point, and starts the next wait before it writes a point.
 - settler (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
-  purpose settles, and raising each other as a point.
+  purpose settles, and raising each other as a point. It runs as a background session that the
+  sessions script starts, watches, and restarts, and keeps no state of notices of its own.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -171,21 +172,25 @@ Strategies:
   Holds the private repository: the form of each record, no secret in it, and the same contents on
   every computer.
 - sessions (script)\
-  Holds the notices that the settler takes, and how each session and each worktree, a mend's
-  among them, runs on this computer with herdr or with Claude Code alone, the settler's among
-  them. It is also the settler's safety net: it wakes the settler for a notice that waits while the
-  settler idles, as the strategy of the settler's waking says. Through the records script, it records each turn's start and each end that waits. Where
-  the records script refuses that record, the sessions script carries the refusal on the turn's
-  notice as what stopped the piece.
+  Holds each notice from the moment it comes, with its state: open, settled with the settler's
+  reason, or raised as a point. It hands the points script each notice that becomes a point. It
+  also holds how each session and each worktree, a mend's among them, runs on this computer with
+  herdr or with Claude Code alone, and the settler's own life: its start, its watch, its restart,
+  and its safety net, as the strategies of the settler say. Through the records script, it
+  records each turn's start and each end that waits. Where the records script refuses that record,
+  the sessions script carries the refusal on the turn's notice as what stopped the piece.
 - points (script)\
   Holds each point, whether the user is in an exchange with pair, and which point reaches pair's
-  conversation and when, one at a time.
+  conversation and when, one at a time. It takes a point only from the sessions script, and holds
+  no notice.
 - notice (hook)\
   Hands the sessions script, on every run, each turn's start and end in a piece's session and each
   clear of its context, each end with whether it waits and how much context the session uses. It
-  hands the points script each send of the user's and each turn's end in pair's conversation, and
-  each end of the settler's turn. It refuses the end of a turn of pair's conversation in which no
-  wait for a point runs.
+  hands the points script each send of the user's and each turn's end in pair's conversation. It
+  refuses the end of a turn of pair's conversation in which no wait for a point runs. It also owns
+  the settler's Stop hook: at each end of the settler's turn it asks the sessions script whether a
+  notice is open, blocks the end with the open notices as its reason if one is, and otherwise lets
+  the turn end.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -259,22 +264,28 @@ Strategies:
   still learns when the stop's turn ends and when the clear does.\
   Over: keeping every turn's start and end, as with two pieces under way it woke the waiting
   conversation dozens of times in a few hours, mostly for notices that needed nothing.
-- Each notice is settled, raised as a point, or open. The points script takes each notice still
-  open as a point as it came, once the settler's turn ends, and likewise each notice that the
-  settler hasn't taken within the set time while it isn't running. The software design gives the
-  set time its value: it is longer than the settler's longest turn on one notice and the safety
-  net's wake together, so that a notice that the settler is about to take never becomes a point,
-  and short enough that a notice that nobody takes doesn't hold up a piece for long. [P1.1,
-  P1.7]\
+- The sessions script alone holds a notice's state: open, settled, or raised. The settler changes
+  it only by the sessions script's command, either to settled, with its reason, or to raised, with the point
+  in the user's terms, and the sessions script hands the points script each notice that becomes a
+  point. It likewise raises each notice still open as a point as it came, once the settler's turn
+  ends, and each notice that the settler hasn't taken within the set time while it isn't running.
+  The software design gives the set time its value: it is longer than the settler's longest turn on
+  one notice and the safety net's wake together, so that a notice that the settler is about to take
+  never becomes a point, and short enough that a notice that nobody takes doesn't hold up a piece for
+  long. [P1.1, P1.7]\
   Intent: no step of the settler's whose omission lets a point slip past, as the default of a
-  notice nobody settled is the user's.\
+  notice nobody settled is the user's, and one script holds the notices, so that the points script
+  and the settler never disagree on which is open.\
   Rests on: a Stop hook runs at the end of a background session's turn (seen: `claude logs <id>` of
   a session started by `claude --bg` shows `running Stop hooks… 1/2`), and its `block` decision
   continues that turn, up to 8 times in a row
-  (https://code.claude.com/docs/en/hooks.md#stop-decision-control).\
+  (https://code.claude.com/docs/en/hooks.md#stop-decision-control). The notice hook owns that Stop
+  hook of the settler, as it already hears each turn's end and runs the sessions script, so that
+  no second hook has the same job and a block and the hand-over to the points script come from one
+  place.\
   Holds not: the settler can still settle a notice that needed the user, as no script can judge
-  it. Each settled notice is therefore kept with the settler's reason, and the user can ask the
-  orchestrator what was settled for them.
+  it. Each settled notice is therefore kept with the settler's reason, as the strategy of the
+  settled notices says.
 - The settler is woken by the script, not by the user's conversation: by the notice hook in a
   piece's session, which runs the sessions script. A settler idle at a pause is stopped and
   resumed with the notices as its word, and a settler in a turn goes on in that turn, as its Stop
@@ -315,6 +326,53 @@ Strategies:
   notification reaches a user who doesn't have agent view open. Not seen: the notification itself,
   as agent view takes a terminal and no run here could read the bell or the desktop notice.\
   Over: waking by `asyncRewake` or by the user's next send, as the user never kicks pair.
+- The sessions script starts the settler, and keeps it running, by itself. It starts it at
+  `/pair:up`, when the orchestrator runs the sessions script's command that makes sure of the
+  settler, and again at each notice that it keeps while the settler isn't running, as a computer
+  that restarted, or a `/pair:dn`, leaves none. The command starts nothing where the settler runs.
+  The settler's wait for the safety net, and each notice kept, read the settler's state with
+  `claude agents --json --all`: a settler whose state is `failed`, `stopped`, or `blocked`, or
+  whose entry is gone, has died or stopped. The script then starts a new settler session, which
+  takes up each open notice from the sessions script and reads the user's values from the records
+  script, as it keeps nothing of its own. If the start fails, or the new settler dies again before
+  it has taken the open notices, the script gives up for that run of notices: it hands each open
+  notice to the points script as a point as it came, and hands one more point that the settling
+  stopped, with the state read and the last lines of `claude logs <id>`. The next notice kept tries
+  a start again, so a failure that passed heals. [P1.7, P4.2]\
+  Intent: no notice waits unseen on a settler that is gone, the user hears that the settling
+  stopped once and as a point, held like any other, and a start needs nothing of the user's
+  conversation.\
+  Rests on: `claude agents --json --all` keeps listing a session whose process has exited, with
+  `state` of `working`, `blocked`, `done`, `failed`, or `stopped`, and `blocked` covers an error
+  that only the user can clear, such as an expired login
+  (https://code.claude.com/docs/en/agent-view.md#read-session-state-from-a-script); `claude respawn
+  <id>` restarts a session (https://code.claude.com/docs/en/agent-view.md#manage-sessions-from-the-shell).\
+  Seen here, 2026-12-18, Claude Code 2.1.352: `claude --bg --name t279fail --agent nosuchagent --
+  'hi'` printed `warning: no agent named 'nosuchagent' — starting with the default template`, so a
+  wrong agent name doesn't end a session, and the script checks that the settler's agent is
+  there. After `claude stop 1b6a175e`, `claude agents --json --all` listed the entry with
+  `'state': 'failed'`, not `stopped`, so the script reads both as a death. `claude rm 1b6a175e`
+  then removed it, and the list no longer held it.\
+  Over: a restart by `claude respawn`, as a settler that died of an error would resume the same
+  talk and the same fault; the safety net alone, as it runs only while a notice is kept, and a
+  settler dead before any notice would then wait for the first one, which is when the start
+  is made anyway.
+- The settler's context is kept small by a restart at a pause. The sessions script reads the
+  settler's context from its transcript, as it does a piece's, and, where the context is large past
+  the line of a piece's, stops the settler at its next pause, a turn's end with no notice open, and
+  starts a new one. [P2.6, P1.7]\
+  Intent: a settler that runs for days doesn't grow without end or get compacted into a summary at
+  a bad moment, and the restart loses nothing, as the sessions script keeps each notice and each
+  reason, and the records script the values.\
+  Over: Claude Code's own compaction, as it comes mid-turn and keeps only a summary; a restart at
+  a fixed time, as a turn on a notice would be cut short.
+- The sessions script keeps each settled notice with the settler's reason, on this computer, and the
+  orchestrator lists them by a command of the sessions script when the user asks what was settled
+  for them. [P1.1, P1.7]\
+  Intent: the user can check what pair settled in their name, and a reason outlives the settler's
+  restarts, as it isn't kept in the settler's context.\
+  Over: the reasons in the settler's context, as a restart would lose them; the private
+  repository, as a notice and its reason may hold a secret and stay on the computer.
 - The points script hands pair's conversation one point at a time, the oldest first, as the end of
   a background wait that the orchestrator keeps running, and the same act opens the hold, which the
   user's next send closes. The orchestrator starts the next wait before it writes the point, and a
@@ -560,12 +618,13 @@ sequenceDiagram
   N->>SS: hands the end, with whether it waits and the context's use (Notice) [P4.2]
   SS->>ST: wakes it with the notice, or leaves it for the settler's Stop hook (Notice) [P1.7]
   alt the piece's purpose and the user's values settle it
-    ST->>SS: gives the piece the word, or restarts it (Notice) [P1.1]
+    ST->>SS: gives the piece the word, or restarts it, and settles the notice with its reason (Notice) [P1.1]
     SS->>PS: the word as its user's own input [P5.1]
   else it needs the user
-    ST->>PT: raises it as a point in the user's terms, with all the session said in the turn (Point) [P1.3, P1.8]
+    ST->>SS: raises it as a point in the user's terms, with all the session said in the turn (Notice) [P1.3, P1.8]
+    SS->>PT: hands the point on (Point) [P1.3, P1.8]
   else the settler takes none within the set time
-    PT->>PT: takes the notice as a point as it came (Point) [P1.1]
+    SS->>PT: hands the notice as a point as it came (Point) [P1.1]
   end
   PT->>PT: holds the point while a hold is open or the user is in an exchange (Point) [P1.2, P1.7]
   PT->>O: ends the background wait with the oldest point, and opens the hold (Point) [P1.2]
@@ -649,7 +708,8 @@ Strategies:
   more without herdr.\
   Over: a session that runs only for pair, as the user couldn't look in on it.
 - The settler runs as a background session of Claude Code's on each computer where pair runs, in
-  the data folder, whether or not the user has herdr. [P4.4, P1.7]\
+  the data folder, whether or not the user has herdr, started and kept by the sessions script as the
+  strategy of the settler's start says. [P4.4, P1.7]\
   Intent: pair needs nothing beyond Claude Code for it, and it has no pane or worktree that the user
   would see among their own.
 

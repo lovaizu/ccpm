@@ -38,14 +38,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Decide, in dev/pair/architecture.md, how pair keeps the user's conversation to their exchange with it: the background session that takes every notice and settles what the user's values settle; the script that holds a point for the user until they answer it and holds every delivery during their exchange; how a piece's session, started by herdr or by claude --bg, has no SendMessage; how a point carries all its session said in the turn; and that the background session's waking and ending leave no line or notice in the user's conversation. Answer each of the user's four weak points, each fact marked as read in Claude Code's docs, with its URL, or as seen in a run here, with the command and its output, and run Claude Code here only to see such a fact, never to fit a prompt to a run.",
-      "kind": "architecture",
-      "stage": "design",
-      "evaluated": 2,
-      "next": "fixer"
-    },
-    {
       "id": "002",
       "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
