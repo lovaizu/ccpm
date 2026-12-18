@@ -171,8 +171,9 @@ Strategies:
   goes beside the prompt.
 - notice agent (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
-  purpose settles, and raising each other as a point. It runs as a background agent of the user's
-  conversation, keeps no state of notices of its own, and shows nothing there.
+  purpose settles, and raising each other as a point in the user's terms, with its options. It runs
+  as a background agent of the user's conversation, which pairbell registers, keeps no state of
+  notices of its own, and shows nothing there.
 - evaluator (prompt)\
   Meets, as the user would, what a piece hands over, its pull request whole, and each mend's pull
   request, before the user is asked to try or merge it, or the mend is merged.
@@ -183,15 +184,16 @@ Strategies:
   Holds each notice from the moment it comes, with its state: open, settled with the notice agent's
   reason, or raised as a point. It hands the points script each notice that becomes a point. It
   also holds how each session and each worktree, a mend's among them, runs on this computer with
-  herdr or with Claude Code alone, and how each piece goes. Through the records script, it
-  records each turn's start and each end that waits. Where the records script refuses that record,
+  herdr or with Claude Code alone, and how each piece goes, and it alone gives each point the text of
+  its whole turn. Through the records script, it records each turn's start and each end that waits. Where the records script refuses that record,
   the sessions script carries the refusal on the turn's notice as what stopped the piece.
 - points (script)\
-  Holds each point and which one is open, and gives pairbell the oldest only when none is open. It
-  takes a point only from the sessions script, and holds no notice.
+  Holds each point, whole as the sessions script gave it, and which one is open, and gives pairbell
+  the oldest only when none is open. It takes a point only from the sessions script, and holds no
+  notice.
 - notice (hook)\
   Hands the sessions script, on every run, each turn's start and end in a piece's session and each
-  clear of its context, each end with whether it waits and how much context the session uses.
+  clear of its context, each end with whether it waits, how much context the session uses, and the turn's last text.
 - guard (hook)\
   Keeps each write into the private repository to the records script.
 - CI watch (script)\
@@ -260,13 +262,13 @@ is neither.
   and the session needed its own start, watch, restart, and safety net.\
   Read: a plugin's `hooks/hooks.json` names under `modules` a hooks module that exports `register`
   (`reference.md:11-13`).\
-  Seen: the prototype pairbell's `$.process.spawn` of pair's wait read the notices into the mod
-  (`pairbell/hooks/register.tsx:29-47`), and the trial showed the notices reached the
-  conversation only through it.
+  Seen: in the prototype pairbell's trial, its `$.process.spawn` of pair's wait read the notices
+  into the mod, and they reached the conversation only through it.
 - pairbell hands the notices to a background agent of pair, the notice agent: it starts one with
   `$.agent.spawn`, the notices as its task, when none runs, and sends the notices that come while it
-  runs to it with `$.session.send`. The agent's definition is registered by the plugin, withholds
-  SendMessage, and gives the agent the permission mode that asks the user nothing. [P1.1, P1.7]\
+  runs to it with `$.session.send`. pairbell registers the agent's definition with
+  `$.agent.register`, from `domain/notice-agent.md`. The definition withholds SendMessage, and its
+  permission mode asks the user nothing. [P1.1, P1.7]\
   Intent: no notice waits for an agent that isn't there, and the agent settles at once whatever a
   point holds open, as only points wait on the user.\
   Over: a new agent for each notice, as two agents at once could answer one piece twice.\
@@ -292,7 +294,7 @@ is neither.
   whose delivery `session.receive` takes alike (`claude-code.d.ts:6166, 6798-6803`).\
   Not yet tried: whether the agent's work shows anything in the user's conversation. The files say
   only that an agent has a row in the tasks list, which a finished agent keeps, undrawn, until the
-  engine drops its task (`claude-code.d.ts:350-356`; `reference.md:336-343`).
+  engine drops its task (`claude-code.d.ts:350-356`).
 - The sessions script keeps a notice of a piece's session for the notice agent only where someone acts
   on it: a turn's end that waits, and a turn's start or end that carries what stopped the piece.
   While the session restarts, the script keeps each notice of it for the restart instead, and the
@@ -321,9 +323,14 @@ is neither.
   repository, as a notice and its reason may hold a secret and stay on the computer.
 - The points script gives pairbell one point at a time, the oldest first, and none while one is
   open. A point stays open until its answer reaches its piece through the sessions script, and no
-  notice that needs nothing waits behind it. [P1.2, P1.7]\
+  notice that needs nothing waits behind it. A point still open when the user's conversation ends,
+  by its close, `/pair:dn`, or a crash, stays open on the computer; at the next conversation's
+  start the points script gives it again, as the one point, before any other, and pairbell shows it
+  and gives it to the orchestrator once. [P1.2, P1.7, P2.3]\
   Intent: whether a point waits on the user is known from the script's state, not from a call that
-  the model makes, so that the next point reaches the user only once they answer.\
+  the model makes, so that the next point reaches the user only once they answer, and a point that
+  its conversation left unanswered isn't lost. No other conversation holds it, as pair runs in one
+  conversation on a computer at a time.\
   Over: a hold that the model sets by a tool, as the pairbell trial showed a hold stopping delivery
   while the user's own turn ran and again at the next point, so that four notices came late
   together; a quiet period after the user's send, as with no notice entering the conversation no
@@ -366,8 +373,9 @@ is neither.
   Read: a `tool.run` answer of `{ result, isEnd: true }` ends the turn once the reply's calls have
   their results, and the Stop hooks run and cannot send the model back
   (`claude-code.d.ts:20926-20931`; `reference.md:471`).\
-  Seen: the prototype registered tools with `$.tool.register` at `session.start` and answered their
-  `tool.run` (`pairbell/hooks/register.tsx:70-98`), and the model called them in the trial.
+  Seen: in the prototype's trial, the model called the tools that it registered with
+  `$.tool.register` at `session.start`.\
+  Read in the prototype's code, not seen in a run: its answer to such a call carried `isEnd`.
 - pairbell draws how each piece goes as a line of its own, one for each piece, in its row of the band
   over the prompt, from what the sessions script holds, refreshed by a timer. [P1.9]\
   Intent: the user sees where each piece stands at a glance with no line in the talk.\
@@ -375,18 +383,25 @@ is neither.
   scrolls away what the user must answer; the user's own status line, as it's their setting.\
   Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
   (`claude-code.d.ts:15886-15895`; `reference.md:211`).\
-  Seen: the prototype's `ui.render` of `AbovePrompt` showed a line over the prompt, refreshed by
-  `$.clock.every` (`pairbell/hooks/register.tsx:84, 131-142`).\
+  Seen: in the prototype's trial, its `ui.render` of `AbovePrompt` showed a line over the prompt,
+  refreshed by `$.clock.every`.\
+  Read in the prototype's code, not seen in a run: it drew a line for each piece in the plugin's
+  row. The files give the band one row for each plugin (`reference.md:211`), so one line for each
+  piece rests on that code alone.\
   Holds not: a row past the band's limits draws nothing, and the person may collapse the band
   (`claude-code.d.ts:15889-15898`), so the software design sets how many lines fit.
-- Each point holds the text of every turn's reply that its session wrote in the turn the point comes
-  from, in order: the points script reads them from the session's transcript once the notice agent takes
-  the notice, and takes the turn's last text from the hook's input. [P1.8]\
+- The sessions script alone gives a point the text of every reply that its session wrote in the
+  turn the point comes from, in order. The notice that the hook hands it carries the turn's last
+  text, taken from the hook's input; when the notice agent raises the notice as a point, the script
+  reads the turn's earlier texts from the session's transcript and hands the points script the point,
+  in the terms the agent wrote, with all the turn's texts. The notice agent and the points script
+  hold none of it. [P1.8]\
   Intent: a point reaches the user whole, as a point cut short, as this work's own first question
-  was, can't be answered.\
+  was, can't be answered, and one component builds it, so that no two parts of it disagree.\
   Rests on: the hook's `last_assistant_message` is the text of Claude's final response, and the
   transcript file is written asynchronously and may lag, so it may not hold the turn's last
-  messages when the hook fires (https://code.claude.com/docs/en/hooks.md#common-input-fields). Seen
+  messages when the hook fires (https://code.claude.com/docs/en/hooks.md#common-input-fields). The
+  script reads the transcript only when the point is raised, a moment after the hook fired. Seen
   here: this session's transcript file holds several entries of type `text` between the `tool_use`
   entries of one turn.\
   Over: the hook's last message alone, as a session that says its question in an earlier text and
@@ -582,16 +597,17 @@ sequenceDiagram
   participant NA as notice agent
   participant PT as points script
   participant O as orchestrator
+  PB->>PT: at the conversation's start, asks for the point left open (Point) [P1.2]
   PS->>N: ends a turn that waits (Notice) [P4.2]
-  N->>SS: hands the end, with whether it waits and the context's use (Notice) [P4.2]
+  N->>SS: hands the end, with whether it waits, the context's use, and the turn's last text (Notice) [P4.2]
   SS->>PB: prints the notice kept, to pairbell's wait (Notice) [P1.7]
   PB->>NA: starts it with the notice, or sends the notice to the one that runs (Notice) [P1.1, P1.7]
   alt the piece's purpose and the user's values settle it
     NA->>SS: gives the piece the word, restarts it, or starts a role, and settles the notice with its reason (Notice) [P1.1]
     SS->>PS: the word as its user's own input [P5.1]
   else it needs the user
-    NA->>SS: raises it as a point in the user's terms, with all the session said in the turn (Notice) [P1.3, P1.8]
-    SS->>PT: hands the point on (Point) [P1.3, P1.8]
+    NA->>SS: raises it as a point in the user's terms, with its options (Notice) [P1.3]
+    SS->>PT: hands the point on, with all the session said in the turn (Point) [P1.3, P1.8]
   end
   PB->>SS: at the agent's end, raises each notice still open as a point as it came (Notice) [P1.1]
   PB->>PT: asks for the next point (Point) [P1.2]
@@ -604,9 +620,15 @@ sequenceDiagram
     SS->>PS: the answer as its user's own input [P5.1]
     SS->>PT: closes the point (Point) [P1.2]
     O->>PB: ends the turn by pairbell's tool when nothing is left to tell [P1.7]
+    PB-->>O: answers the call with isEnd, and the turn ends with no text [P1.7]
     PB->>PT: asks for the next point (Point) [P1.2]
   else the send is something else
     O->>U: answers it, and the point stays open [P1.2]
+  end
+  loop on a timer, whatever else goes on
+    PB->>SS: asks how each piece goes (Piece of work) [P1.9]
+    SS-->>PB: where each piece stands (Piece of work) [P1.9]
+    PB->>U: draws a line for each piece in the row over the prompt (Piece of work) [P1.9]
   end
 ```
 
@@ -614,7 +636,8 @@ Strategies:
 
 - `/pair:dn` stops each session by rn's own stop and removes its worktree, and stops the notice agent's work
   last, so that each notice that the stops make is taken. A conversation that ends
-  without it leaves each session running, and keeps its notices for the next conversation. [S1,
+  without it leaves each session running, and keeps its notices, and the point that is open, for
+  the next conversation. [S1,
   P4.2]\
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
@@ -697,10 +720,10 @@ Strategies:
 plugins/pair/                         what Claude Code installs for the user, with rn as its dependency
 ├── .claude-plugin/plugin.json
 ├── skills/
-├── agents/                           each role's agent
+├── agents/                           the evaluator's and the CI agent's agents
 ├── hooks/
 │   ├── hooks.json                    the hooks and the hooks module that it names
-│   └── register.tsx                  pairbell
+│   └── register.tsx                  pairbell, which registers the notice agent from domain/notice-agent.md
 └── domain/
     ├── orchestrator.md
     ├── evaluator.md

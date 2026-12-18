@@ -88,6 +88,10 @@
 <text class="data halo mid" x="250" y="67">shows point (Point)</text>
 <path class="line" d="M330,110 L170,200" marker-end="url(#arrow)"/>
 <text class="data halo end" x="212" y="172">hidden line (Point)</text>
+<path class="line" d="M320,52 L180,52" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="250" y="44">progress (Piece of work)</text>
+<path class="line" d="M180,215 L360,110" marker-end="url(#arrow)"/>
+<text class="data halo start" x="250" y="200">ends turn (Point)</text>
 <path class="line" d="M400,110 L400,380" marker-end="url(#arrow)"/>
 <text class="data halo start" x="408" y="290">hands notices (Notice)</text>
 <path class="line" d="M700,75 L480,75" marker-end="url(#arrow)"/>
