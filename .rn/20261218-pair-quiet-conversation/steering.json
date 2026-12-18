@@ -19,24 +19,17 @@
           },
           {
             "opportunity": "A point reaches pair cut short, without the question's options, as this work's own first question reached the user."
-          },
-          {
-            "opportunity": "A piece run on no computer starts again without the user's word: the trial of #279 started three other pieces too."
-          },
-          {
-            "opportunity": "What the user said of each piece, such as 「この作業は #279 の試し」 or 「実現方法は pair が提案する」, is lost at the next conversation, as a piece's record holds only computer, waiting, and pushed."
           }
         ],
         "solutions": [
           {
-            "solution": "pairbell, a Claude Code mod in pair, takes every notice and hands it to a background agent of pair, which answers sessions and starts or restarts the evaluator and the CI agent, so that no line of it enters the user's conversation. Only a point that the agent judges the user's shows, one at a time with its options, as a named system line that the mod draws, and goes to the conversation's model as a user line the user doesn't see; pairbell holds the next until the user answers. The model gives the answer to the session by session say and ends a turn that needs no reply by tool.run's isEnd. Each piece's progress shows as a line above the prompt, never in the talk, and the conversation answers when the user asks. A piece run on no computer starts again only on the user's word, and each piece keeps the user's words about it for the next conversation.",
+            "solution": "pairbell, a Claude Code mod in pair, takes every notice and hands it to a background agent of pair, which answers sessions and starts or restarts the evaluator and the CI agent, so that no line of it enters the user's conversation. Only a point that the agent judges the user's shows, one at a time with its options, as a named system line that the mod draws, and goes to the conversation's model as a user line the user doesn't see; pairbell holds the next until the user answers. The model gives the answer to the session by session say and ends a turn that needs no reply by tool.run's isEnd. Each piece's progress shows as a line above the prompt, never in the talk, and the conversation answers when the user asks.",
             "target": true,
             "assumptions": [
               "The background agent's work shows nothing in the user's conversation (read in the docs: it shows in the task list only; not yet tried).",
               "A point shown as a system line stays in sight and doesn't scroll away (not yet tried).",
               "With pieces under way, the user's conversation shows no line of pair's own work, and each point reaches them whole and alone, the next only after their answer.",
-              "The pieces go on while the user is away, without their kicking pair.",
-              "A piece starts again only on the user's word, and the next conversation knows what the user said of each piece."
+              "The pieces go on while the user is away, without their kicking pair."
             ]
           }
         ]
@@ -46,14 +39,15 @@
   "tasks": [
     {
       "id": "011",
-      "task": "Make dev/pair/architecture.md anew for the way the user chose: pairbell, a Claude Code mod in pair, hands each notice to a background agent of pair ($.agent.spawn or $.session.send) that settles it with no line in the user's conversation; shows only a point the agent judges the user's, one at a time with its options, as a named system line by $.session.append drawn by the mod's ui.render, and gives the same to the conversation's model as a type user line the user doesn't see; holds the next until the user answers; the model passes the answer by session say and ends a turn needing no reply by tool.run's isEnd; each piece's progress shows as one line above the prompt (AbovePrompt). Also: a piece run on no computer starts again only on the user's word, and each piece's record keeps the user's words about it for the next conversation. Each fact marked as read in the mod API's docs or types, or seen in a run here; the two untried ones, whether the background agent's work shows anything in the conversation and whether a system-line point stays in sight, marked not yet tried.",
+      "task": "Make dev/pair/architecture.md anew for the way the user chose: pairbell, a Claude Code mod in pair, hands each notice to a background agent of pair ($.agent.spawn or $.session.send) that settles it with no line in the user's conversation; shows only a point the agent judges the user's, one at a time with its options, as a named system line by $.session.append drawn by the mod's ui.render, and gives the same to the conversation's model as a type user line the user doesn't see; holds the next until the user answers; the model passes the answer by session say and ends a turn needing no reply by tool.run's isEnd; each piece's progress shows as one line above the prompt (AbovePrompt). Each fact marked as read in the mod API's docs or types, or seen in a run here; the two untried ones, whether the background agent's work shows anything in the conversation and whether a system-line point stays in sight, marked not yet tried.",
       "kind": "architecture",
       "stage": "design",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "012",
-      "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change (a piece's record with the user's words), the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
+      "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change, the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
       "stage": "design",
       "next": "generator"
@@ -67,7 +61,7 @@
     },
     {
       "id": "014",
-      "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design, /pair:up step 3 starting a piece run on no computer only on the user's word.",
+      "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
       "kind": "prompt",
       "stage": "development-and-tests",
       "next": "generator"
@@ -131,7 +125,8 @@
     "A prototype mod, pairbell (/tmp/claude-1000/s/560395038899/scratchpad/pairbell/hooks/register.tsx, read-only), was tried with pair on 2026-12-18. It held pair's notices and submitted them as a prompt only when the session was idle, the prompt box empty, and no point open, and showed a line above the prompt. What its trial showed, which the design must not repeat: the submitted prompt 「pair: 1 notice(s). Read them with mcp__pairbell__notices_read.」 showed as the user's words three times, twice for notices that needed nothing of the user; a point_open tool call after the point left the turn's end empty, so Claude Code asked for a visible reply and the point was put twice, both times; the orchestrator still answered notices that needed nothing with progress (「再開しました」「点検中です」) against the instruction; and a point_open hold stopped delivery while the user's turn ran and again at the next point_open, so four /rn:dn end notices came late, together in one 「pair: 4 notice(s)」 line, which showed in the conversation though none of them needed anything of the user.",
     "The user chose the way #279 is met, replacing the settler of claude --bg that the architecture's Rounds made: pairbell is remade, as the solution says. How it's realized is proposed and decided in pair's orchestrator's talk with the user, so before making anything by another means, ask the relay first.",
     "Not yet tried, read in the docs only, so the user tries them in this conversation once made: whether the background agent's work shows anything in the user's conversation (the docs say only that it shows in the task list), and whether a point shown as a system line stays in sight.",
-    "The relay reads dev/pair/architecture.md once the design ends, and it keeps beside each strategy the doc or type facts with where they're read and the runs seen here."
+    "The relay reads dev/pair/architecture.md once the design ends, and it keeps beside each strategy the doc or type facts with where they're read and the runs seen here.",
+    "Starting a piece run on no computer only on the user's word, and keeping each piece's user words for the next conversation, are out of #279: lovaizu/ccpm#282 takes them."
   ],
   "flow": {
     "stages": [
