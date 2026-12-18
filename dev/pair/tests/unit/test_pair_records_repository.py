@@ -9,10 +9,9 @@ from typing import Any
 import pytest
 from private_bench import (
     GH_LOGIN,
-    LESSON,
-    LESSON_LINE,
-    YEN,
-    YEN_LINE,
+    KNOWLEDGE,
+    KNOWLEDGE_WRITTEN,
+    LATER,
     clone_of,
     computer,
     github_asking_a_login,
@@ -29,20 +28,17 @@ def _read(path: str) -> str:
         return f.read()
 
 
-def test_sync_clones_the_empty_private_repository_and_gives_github_its_readme_and_an_empty_index(
+def test_sync_clones_the_empty_private_repository_and_gives_github_its_readme(
     github: str, tmp_path: Any
 ):
     """Given the user's private repository on GitHub, empty as they made it, and a computer that
     never ran pair
     When records runs `repository sync` there
     Then it exits 0 printing the clone's folder in pair's data folder, and GitHub holds on main a
-    README.md that says what the repository holds, and knowledge/README.md, empty"""
+    README.md that says what the repository holds"""
     desktop = computer(github, str(tmp_path), "desktop")
     assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n", "")
-    assert (
-        on_github(github, "README.md"),
-        on_github(github, "knowledge/README.md"),
-    ) == (about.TEXT, "")
+    assert on_github(github, "README.md") == about.TEXT
 
 
 def test_sync_leaves_the_readme_that_github_holds_as_it_is(github: str, tmp_path: Any):
@@ -55,20 +51,19 @@ def test_sync_leaves_the_readme_that_github_holds_as_it_is(github: str, tmp_path
     assert on_github(github, "README.md") == "# Mine\n"
 
 
-def test_sync_moves_the_index_of_an_earlier_pair_to_knowledge_s_readme(github: str, tmp_path: Any):
-    """Given GitHub holding a lesson and its index as knowledge/index.md, as an earlier pair wrote
-    them
+def test_sync_leaves_the_lessons_of_an_earlier_pair_as_they_are(github: str, tmp_path: Any):
+    """Given GitHub holding a lesson and its index under knowledge/, as an earlier pair wrote them
     When records runs `repository sync`
-    Then GitHub holds the lesson, knowledge/README.md listing it, and no knowledge/index.md"""
-    pushed_by_hand(github, str(tmp_path), "knowledge/design-before-building.md", LESSON)
-    pushed_by_hand(github, str(tmp_path), "knowledge/index.md", LESSON_LINE)
+    Then GitHub still holds both as they were, as only the user decides to remove them"""
+    lesson = "---\nname: yen\ndescription: each amount in yen shows no decimals\n---\n"
+    pushed_by_hand(github, str(tmp_path), "knowledge/yen.md", lesson)
+    pushed_by_hand(github, str(tmp_path), "knowledge/README.md", "- [yen](yen.md)\n")
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "repository", "sync")
     assert (
-        on_github(github, "knowledge/design-before-building.md"),
+        on_github(github, "knowledge/yen.md"),
         on_github(github, "knowledge/README.md"),
-        on_github(github, "knowledge/index.md"),
-    ) == (LESSON, LESSON_LINE, None)
+    ) == (lesson, "- [yen](yen.md)\n")
 
 
 def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
@@ -87,43 +82,37 @@ def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
     assert _read(os.path.join(str(tmp_path), "login")) == GH_LOGIN
 
 
-def test_sync_takes_in_the_lessons_that_another_computer_kept_since_its_last(
+def test_sync_takes_in_the_knowledge_that_another_computer_kept_since_its_last(
     github: str, tmp_path: Any
 ):
-    """Given a laptop that synced while the private repository was empty, and a desktop that kept a
-    lesson since
+    """Given a laptop that synced while the private repository was empty, and a desktop that kept
+    the user's knowledge since
     When records runs `repository sync` on the laptop
-    Then the laptop's clone holds the lesson as the desktop kept it, and its index lists it"""
+    Then the laptop's clone holds the knowledge as the desktop kept it"""
     laptop = computer(github, str(tmp_path), "laptop")
     desktop = computer(github, str(tmp_path), "desktop")
     records(laptop, "repository", "sync")
-    records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
+    records(desktop, "knowledge", "keep", given=KNOWLEDGE)
     assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n", "")
-    knowledge = os.path.join(clone_of(laptop), "knowledge")
-    assert _read(os.path.join(knowledge, "design-before-building.md")) == LESSON
-    assert _read(os.path.join(knowledge, "README.md")) == LESSON_LINE
+    assert _read(os.path.join(clone_of(laptop), "knowledge.json")) == KNOWLEDGE_WRITTEN
 
 
-def test_sync_sends_the_lessons_two_computers_kept_apart_with_one_index_of_both(
+def test_sync_sends_the_knowledge_kept_out_of_reach_over_another_computer_s(
     github: str, tmp_path: Any
 ):
-    """Given a desktop that kept a lesson while GitHub was out of its reach, and a laptop that kept
-    another lesson that reached GitHub
+    """Given a desktop that kept the knowledge while GitHub was out of its reach, and a laptop that
+    kept other knowledge that reached GitHub
     When records runs `repository sync` on the desktop with GitHub in reach
-    Then GitHub holds both lessons, and an index that lists both by their file names"""
+    Then GitHub holds the desktop's knowledge whole, as its commit comes on top of GitHub's"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "repository", "sync")
     records(laptop, "repository", "sync")
     with unreachable(github):
-        records(desktop, "lesson", "keep", "design-before-building", given=LESSON)
-    records(laptop, "lesson", "keep", "yen-without-decimals", given=YEN)
+        records(desktop, "knowledge", "keep", given=KNOWLEDGE)
+    records(laptop, "knowledge", "keep", given=LATER)
     records(desktop, "repository", "sync")
-    assert (
-        on_github(github, "knowledge/design-before-building.md"),
-        on_github(github, "knowledge/yen-without-decimals.md"),
-        on_github(github, "knowledge/README.md"),
-    ) == (LESSON, YEN, LESSON_LINE + YEN_LINE)
+    assert on_github(github, "knowledge.json") == KNOWLEDGE_WRITTEN
 
 
 def test_sync_out_of_github_s_reach_goes_on_from_the_clone_saying_so(github: str, tmp_path: Any):

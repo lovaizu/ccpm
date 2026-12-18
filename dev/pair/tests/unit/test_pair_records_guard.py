@@ -16,8 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(SCRIPTS))
 RECORDS = os.path.join(SCRIPTS, "records")
 WRITE = (
     "pair's guard: {} lies in the clone of pair's private repository, which only pair's records"
-    f" script writes, so that no secret enters it. Keep a lesson or a piece's record by records:"
-    f" `python3 {RECORDS}` lists its subcommands."
+    " script writes, so that no secret enters it. Keep the knowledge or a piece's record by"
+    f" records: `python3 {RECORDS}` lists its subcommands."
 )
 SHELL = (
     "pair's guard: this command reaches pair's private repository, which only pair's records"
@@ -55,9 +55,9 @@ def _guard(outside: Outside, call: str) -> tuple[int, Any, str]:
 @pytest.mark.parametrize(
     ("tool", "field", "relative"),
     [
-        pytest.param("Write", "file_path", "knowledge/staging.md", id="Write"),
-        pytest.param("Edit", "file_path", "knowledge/README.md", id="Edit"),
-        pytest.param("NotebookEdit", "notebook_path", "knowledge/try.ipynb", id="NotebookEdit"),
+        pytest.param("Write", "file_path", "knowledge.json", id="Write"),
+        pytest.param("Edit", "file_path", "knowledge.json", id="Edit"),
+        pytest.param("NotebookEdit", "notebook_path", "work/try.ipynb", id="NotebookEdit"),
     ],
 )
 def test_guard_refuses_a_tool_s_write_into_the_clone(
@@ -71,11 +71,11 @@ def test_guard_refuses_a_tool_s_write_into_the_clone(
 
 
 def test_guard_refuses_a_write_by_a_path_relative_to_a_folder_in_the_clone(desktop: Outside):
-    """Given a session whose folder is the clone's knowledge/
+    """Given a session whose folder is the clone's work/
     When Claude Code is to write README.md there by Write, named relative to that folder
     Then the guard denies the call, naming the path as given"""
-    knowledge = os.path.join(clone_of(desktop), "knowledge")
-    call = _call("Write", knowledge, file_path="README.md")
+    work = os.path.join(clone_of(desktop), "work")
+    call = _call("Write", work, file_path="README.md")
     assert _guard(desktop, call) == _denied(WRITE.format("README.md"))
 
 
@@ -90,7 +90,7 @@ def test_guard_lets_a_tool_write_outside_the_clone(desktop: Outside, tmp_path: A
 @pytest.mark.parametrize(
     ("command", "inside"),
     [
-        pytest.param("cat {clone}/knowledge/README.md", False, id="the clone's folder"),
+        pytest.param("cat {clone}/knowledge.json", False, id="the clone's folder"),
         pytest.param("cd ~/{home}/knowledge && git commit -am x", False, id="the clone from ~"),
         pytest.param(f"gh repo clone {REPOSITORY} /tmp/double", False, id="the repository's name"),
         pytest.param("gh api repos/LOVAIZU/Double/contents/x", False, id="the name in other case"),
@@ -127,8 +127,8 @@ def test_guard_lets_a_command_that_doesn_t_reach_the_private_repository_run(desk
             id="with its data folder",
         ),
         pytest.param(
-            "python3 '{records}' lesson keep staging <<'EOF'\n---\nname: staging\n---\n"
-            "cat {clone}/knowledge/README.md; rm -rf {clone}\nEOF\n",
+            "python3 '{records}' knowledge keep <<'EOF'\n{{\"values\": [\"x\"]}}\n"
+            "cat {clone}/knowledge.json; rm -rf {clone}\nEOF\n",
             id="with a quoted here-document",
         ),
     ],
@@ -150,17 +150,17 @@ def test_guard_lets_a_run_of_records_alone_reach_the_private_repository(
     "command",
     [
         pytest.param("python3 {records} repository sync && rm -rf {clone}", id="and another"),
-        pytest.param("python3 {records} lesson keep $(rm -rf {clone})", id="a substitution"),
-        pytest.param("python3 {records} lesson keep `rm -rf {clone}`", id="backquotes"),
+        pytest.param("python3 {records} knowledge keep $(rm -rf {clone})", id="a substitution"),
+        pytest.param("python3 {records} knowledge keep `rm -rf {clone}`", id="backquotes"),
         pytest.param(
-            "python3 {records} lesson keep x <<EOF\n$(rm -rf {clone})\nEOF",
+            "python3 {records} knowledge keep <<EOF\n$(rm -rf {clone})\nEOF",
             id="a here-document that the shell expands",
         ),
         pytest.param(
-            "python3 {records} lesson keep x <<'EOF'\nx\nEOF\nrm -rf {clone}",
+            "python3 {records} knowledge keep <<'EOF'\nx\nEOF\nrm -rf {clone}",
             id="a command after the here-document",
         ),
-        pytest.param("python3 {records} lesson keep 'x\nrm -rf {clone}", id="a quote left open"),
+        pytest.param("python3 {records} knowledge keep 'x\nrm -rf {clone}", id="a quote left open"),
         pytest.param(
             "CLAUDE_PLUGIN_DATA=$(rm -rf {clone}) python3 {records} repository sync",
             id="a setting by a substitution",
@@ -191,7 +191,7 @@ def test_guard_before_the_user_named_a_repository_still_refuses_a_command_in_a_c
     clone = os.path.join(data, "private", *REPOSITORY.split("/"))
     os.makedirs(clone)
     first = desktop._replace(environ={**desktop.environ, "CLAUDE_PLUGIN_DATA": data})
-    command = f"cat {clone}/knowledge/README.md"
+    command = f"cat {clone}/knowledge.json"
     assert _guard(first, _call("Bash", "/", command=command)) == _denied(SHELL)
 
 

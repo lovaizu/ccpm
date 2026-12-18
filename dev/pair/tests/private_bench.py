@@ -20,31 +20,22 @@ SHOP = "lovaizu/shop"
 BRANCH = "12-invoice-csv"
 RECORD = f"work/{SHOP}/{BRANCH}.json"
 ENDED = f"archive/{SHOP}/{BRANCH}.json"
-LESSON = """---
-name: design-before-building
-description: "a change to how parts work together gets its design agreed first"
-metadata:
-  type: feedback
----
-
-A change to how parts work together gets its design agreed before any code.
-
-**Why:** the plan went code first, and the user got broken trials.
+KNOWLEDGE = '{"values": ["目的とあるべき姿から判断する", "推測せず事実ベースで判断する"]}'
+# The knowledge as records writes it: indented, and in the user's own letters.
+KNOWLEDGE_WRITTEN = """{
+  "values": [
+    "目的とあるべき姿から判断する",
+    "推測せず事実ベースで判断する"
+  ]
+}
 """
-LESSON_LINE = (
-    "- [design-before-building](design-before-building.md) — a change to how parts work together"
-    " gets its design agreed first\n"
-)
-YEN = """---
-name: yen-without-decimals
-description: each amount in yen shows no decimals
----
-
-Each amount in yen shows no decimals. From: the invoice of #15 showed ¥1,200.00.
+LATER = '{"values": ["目的とあるべき姿から判断する"]}'
+LATER_WRITTEN = """{
+  "values": [
+    "目的とあるべき姿から判断する"
+  ]
+}
 """
-YEN_LINE = (
-    "- [yen-without-decimals](yen-without-decimals.md) — each amount in yen shows no decimals\n"
-)
 
 
 def github(folder: str) -> str:
