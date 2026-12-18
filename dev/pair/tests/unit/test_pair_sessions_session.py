@@ -380,7 +380,7 @@ def test_say_without_herdr_while_the_turn_runs_is_refused_leaving_the_turn(shop:
         "",
         (
             f"sessions: the session of {SHOP} {BRANCH} is in a turn, which a stop would cut short:"
-            " give the word once the turn ends, as its notice tells.\n"
+            " give the word once the turn ends.\n"
         ),
     )
     assert calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])

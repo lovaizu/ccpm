@@ -1,6 +1,6 @@
 // The cases of hooks/band.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import { linesOf } from "../../../../plugins/pair/hooks/band";
+import { linesOf, MAX_BAND_LINES } from "../../../../plugins/pair/hooks/band";
 import type { PieceLine, Point, Stage } from "../../../../plugins/pair/hooks/kinds";
 
 const piece = (name: string, stage: Stage = "working", minutesInStage = 0): PieceLine => ({
@@ -99,20 +99,82 @@ test("Given more than five pieces in which the newest asks nothing, when linesOf
   expect(lines.at(-1)).toBe("+1 more");
 });
 
-test("Given an open point whose text starts with a question and goes on with options, and two pieces, when linesOf reads them, then the first line holds the question's first line and says the point waits on the user, and no other line of the text, and the pieces' lines follow", () => {
+test("Given an open point whose text has the question, two options, and the recommendation, and two pieces, when linesOf reads them, then the point's lines come first, each of its text's lines whole, none cut and none added, and the pieces' lines follow", () => {
   const lines = linesOf([piece("a"), piece("b")], POINT);
-  expect(lines[0]).toBe("Merge the pull request? · waits on you");
-  expect(lines.join("\n")).not.toContain("1. Yes");
-  expect(lines.slice(1)).toEqual(["a · working · just now", "b · working · just now"]);
+  expect(lines).toEqual([
+    ...POINT.text.split("\n"),
+    "a · working · just now",
+    "b · working · just now",
+  ]);
 });
 
-test("Given an open point and six pieces, and then no open point and six pieces, when linesOf reads each, then the first gives seven lines, the point's, five pieces', and \"+1 more\", and the second gives six, with no line for a point", () => {
+test('Given an open point with two said texts, one of three lines, and two pieces, when linesOf reads them, then one line "The piece said:" follows the point, then each text whole, then the pieces\' lines', () => {
+  const open = { ...POINT, said: ["It is ready.\nTests pass.\nNothing else.", "Done."] };
+  const lines = linesOf([piece("a")], open);
+  expect(lines).toEqual([
+    ...open.text.split("\n"),
+    "The piece said:",
+    "It is ready.",
+    "Tests pass.",
+    "Nothing else.",
+    "Done.",
+    "a · working · just now",
+  ]);
+});
+
+test("Given an open point and two said texts of which the second would pass MAX_BAND_LINES, when linesOf reads them, then the first text shows whole, the second shows nowhere, and the lines are MAX_BAND_LINES at most", () => {
+  const first = Array.from({ length: 6 }, (_, index) => `first ${index}`);
+  const second = Array.from({ length: 12 }, (_, index) => `second ${index}`);
+  const open = { ...POINT, said: [first.join("\n"), second.join("\n")] };
+  const lines = linesOf([piece("a")], open);
+  expect(lines).toEqual([
+    ...POINT.text.split("\n"),
+    "The piece said:",
+    ...first,
+    "a · working · just now",
+  ]);
+  expect(lines.length).toBeLessThanOrEqual(MAX_BAND_LINES);
+});
+
+test("Given an open point and a said text that passes MAX_BAND_LINES alone, and a later short one, when linesOf reads them, then no said text shows, and not the later one either, and no header", () => {
+  const open = {
+    ...POINT,
+    said: [Array.from({ length: 30 }, (_, index) => `long ${index}`).join("\n"), "short"],
+  };
+  expect(linesOf([piece("a")], open)).toEqual([
+    ...POINT.text.split("\n"),
+    "a · working · just now",
+  ]);
+});
+
+test("Given an open point whose text has more lines than MAX_BAND_LINES, when linesOf reads it, then every line of the point shows, whole, ahead of the pieces", () => {
+  const long = Array.from({ length: MAX_BAND_LINES + 10 }, (_, index) => `line ${index}`);
+  const lines = linesOf([piece("a")], { ...POINT, text: long.join("\n"), said: ["x"] });
+  expect(lines).toEqual([...long, "a · working · just now"]);
+});
+
+test("Given an open point and six pieces, and then no open point and six pieces, when linesOf reads each, then the first gives the point's lines, five pieces', and \"+1 more\", and the second gives six, the pieces' alone", () => {
   const pieces = [1, 2, 3, 4, 5, 6].map((index) => piece(`p${index}`));
   const withPoint = linesOf(pieces, POINT);
-  expect(withPoint).toHaveLength(7);
-  expect(withPoint[0]).toContain("waits on you");
+  const pointLines = POINT.text.split("\n").length;
+  expect(withPoint).toHaveLength(pointLines + 6);
+  expect(withPoint.slice(0, pointLines)).toEqual(POINT.text.split("\n"));
   expect(withPoint.at(-1)).toBe("+1 more");
-  const without = linesOf(pieces, undefined);
-  expect(without).toHaveLength(6);
-  expect(without.some((line) => line.includes("waits on you"))).toBe(false);
+  expect(linesOf(pieces, undefined)).toHaveLength(6);
+});
+
+const SIX = [1, 2, 3, 4, 5, 6].map((index) => piece(`p${index}`));
+const textOf = (count: number) =>
+  Array.from({ length: count }, (_, index) => `text ${index}`).join("\n");
+
+test("Given a point of four lines, six pieces, and a said text of nine lines, when linesOf reads them, then the 20 lines, the point's four, the header, the nine, the five pieces', and \"+1 more\", all show", () => {
+  const lines = linesOf(SIX, { ...POINT, said: [textOf(9)] });
+  expect(lines).toHaveLength(MAX_BAND_LINES);
+  expect(lines).toContain("text 8");
+});
+
+test("Given a point of four lines, six pieces, and a said text of ten lines, when linesOf reads them, then the said text shows nowhere, as one line more passes MAX_BAND_LINES", () => {
+  const lines = linesOf(SIX, { ...POINT, said: [textOf(10)] });
+  expect(lines).toHaveLength(10);
+  expect(lines.some((line) => line.startsWith("text"))).toBe(false);
 });

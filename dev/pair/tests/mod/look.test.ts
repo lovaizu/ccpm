@@ -1,15 +1,7 @@
 // The cases of hooks/look.tsx, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import type { Point } from "../../../../plugins/pair/hooks/kinds";
-import { drawBand, drawPoint } from "../../../../plugins/pair/hooks/look";
+import { drawBand } from "../../../../plugins/pair/hooks/look";
 import { textsOf } from "./world";
-
-const point = (text: string, said: string[]): Point => ({
-  id: "p1",
-  piece: { repository: "o/r", branch: "feat-x" },
-  text,
-  said,
-});
 
 function typesOf(element: unknown): string[] {
   if (typeof element !== "object" || element === null) return [];
@@ -31,20 +23,7 @@ test("Given no line, when drawBand draws it, then it gives undefined, so that th
   expect(drawBand([])).toBeUndefined();
 });
 
-test("Given a point with a text and two said texts on the terminal and on the desktop, when drawPoint draws it, then it gives a RenderElement holding the text, and each said text dim under a heading, with no Button", () => {
-  for (const surface of ["terminal", "desktop"]) {
-    const drawn = drawPoint(point("Merge?\n1. Yes\n2. No", ["It is ready.", "Nothing else."]));
-    expect(surface).toBeDefined();
-    const texts = textsOf(drawn);
-    expect(texts[0]).toBe("Merge?\n1. Yes\n2. No");
-    expect(texts.slice(-2)).toEqual(["It is ready.", "Nothing else."]);
-    expect(texts).toHaveLength(4);
-    expect(typesOf(drawn)).not.toContain("Button");
-  }
-});
-
-test("Given a point whose text has forty lines, when drawPoint draws it, then it holds all forty lines", () => {
-  const lines = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`);
-  const drawn = drawPoint(point(lines.join("\n"), []));
-  expect(textsOf(drawn).join("\n").split("\n")).toEqual(lines);
+test("Given a band whose lines hold a blank one, when drawBand draws it, then it holds one Text for each line, the blank one too, so that a point's blank line keeps its place", () => {
+  const drawn = drawBand(["Merge?", "", "1. Yes"]);
+  expect(textsOf(drawn)).toEqual(["Merge?", "", "1. Yes"]);
 });

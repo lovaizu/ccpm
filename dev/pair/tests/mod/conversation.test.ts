@@ -25,7 +25,6 @@ test('Given the skill "up" of the plugin "rn", and a skill of pair that is neith
 test("Given a conversation that never saw /pair:up, when isUp asks, then it gives false", async ($, on) => {
   const world = worldOf($, on);
   await $.session.start({ cwd: "/work", surface: "terminal", isInteractive: true });
-  expect(world.agents).toEqual([]);
   expect(world.children).toEqual([]);
 });
 
@@ -46,5 +45,5 @@ test("Given a conversation marked up where markUp(false) then ran, when isUp ask
     false,
   ]);
   await $.session.start({ cwd: "/work", surface: "terminal", isInteractive: true });
-  expect(world.agents).toHaveLength(1);
+  expect(world.tools).toHaveLength(3);
 });

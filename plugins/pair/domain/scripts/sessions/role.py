@@ -22,14 +22,9 @@ FOLDER = "roles"
 def start(data: str, role: str, folder: str, word: str, claude: tuple[str, ...]) -> str:
     if role not in ROLES:
         raise Refused(f"{role!r} isn't a role of pair's: give one of {', '.join(ROLES)}.")
-    # `--` before the word, so that claude takes a word that begins with a dash as the word.
     agent = ("--agent", f"pair:{role}", "--name", f"pair {role}")
-    ran = _claude(folder, "--bg", *agent, *claude, "--", word)
-    started = background.STARTED.match(ran.out)
-    if ran.code or not started:
-        raise CantRun(f"Claude Code didn't start the {role}: {ran.said.rstrip('.')}.")
-    short = started.group(1)
-    session = str(background.entry(folder, short)["sessionId"])
+    begun = background.begin(folder, (*agent, *claude), word, f"the {role}")
+    short, session = begun.short, begun.session
     os.makedirs(os.path.join(data, FOLDER), exist_ok=True)
     with open(_path(data, session), "w", encoding="utf-8") as f:
         f.write(json.dumps({"role": role, "id": short, "folder": folder}, indent=2) + "\n")

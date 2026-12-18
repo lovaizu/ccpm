@@ -1,6 +1,6 @@
 // The engine as bell's modules meet it in a case that needs what Claude Code's test kit can't
-// give, an agent's id: each call is kept for the case to read and answers what the case set, and
-// the clock moves only as the case moves it. Each member is what the modules call, no more.
+// give, such as a refused write to the conversation: each call is kept for the case to read and
+// answers what the case set, and the clock moves only as the case moves it. Each member is what the modules call, no more.
 import { childOf, printing, type Child } from "../mod/child";
 
 type Timer = { at: number; run: () => void; every?: number; isCancelled: boolean };
@@ -26,17 +26,11 @@ export function fakeEngine() {
     log: [] as string[],
     runs: [] as Run[],
     children: [] as Child[],
-    spawns: [] as { subagentType: string; prompt: string; name: string | undefined }[],
-    sends: [] as { to: unknown; text: string }[],
     appended: [] as { message: Record<string, unknown> }[],
     toasts: [] as string[],
-    registeredAgents: [] as Record<string, unknown>[],
     registeredTools: [] as string[],
     writes: [] as { key: string; value: unknown; lasts: string | undefined }[],
-    rows: [] as { name: string; data: unknown }[],
     commandFailure: undefined as Error | undefined,
-    spawnAnswer: (): unknown => ({ model: "sonnet", agentId: `agent-${fake.spawns.length}` }),
-    sendAnswer: (): Promise<unknown> | unknown => ({ isDelivered: true }),
     appendAnswer: (): { deny?: string } => ({}),
     state,
     /** What a script prints, by `key` "script noun verb ...": `print` at its next runs, `printAlways` at every run after. */
@@ -126,21 +120,6 @@ export function fakeEngine() {
         });
       },
     },
-    agent: {
-      register: (spec: Record<string, unknown>) => {
-        fake.registeredAgents.push(spec);
-        fake.log.push("agent.register");
-        return Promise.resolve({ agent: `pair:${String(spec["name"])}` });
-      },
-      spawn: async (input: { subagentType: string; prompt: string; name?: string }) => {
-        fake.spawns.push({
-          subagentType: input.subagentType,
-          prompt: input.prompt,
-          name: input.name,
-        });
-        return await Promise.resolve(fake.spawnAnswer());
-      },
-    },
     tool: {
       register: (spec: { name: string }) => {
         fake.registeredTools.push(spec.name);
@@ -149,16 +128,12 @@ export function fakeEngine() {
       },
     },
     session: {
-      send: async (input: { to: unknown; text: string }) => {
-        fake.sends.push(input);
-        return await fake.sendAnswer();
-      },
+      cwd: () => Promise.resolve("/work"),
       append: (input: { message: Record<string, unknown> }) => {
         const answer = fake.appendAnswer();
         if (answer.deny === undefined) fake.appended.push(input);
         return Promise.resolve(answer);
       },
-      messages: () => Promise.resolve(fake.rows),
     },
     ui: {
       toast: (text: string) => {

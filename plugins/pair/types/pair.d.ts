@@ -7,6 +7,7 @@ declare module "claude-code" {
       isUp: boolean;
       isTurnRunning: boolean;
       heldPointId: string;
+      shownPointId: string;
       isNotAnswered: boolean;
       band: PairBand;
     };

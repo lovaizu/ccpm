@@ -46,7 +46,7 @@ export async function notAnswer(_call: ToolCallInput, hold: Hold): Promise<ToolC
 
 export type Stopping = {
   handover: Handover;
-  scripts: Scripts;
+  scripts: Pick<Scripts, "open" | "agentStop">;
   stopRunning: () => Promise<void>;
 };
 
@@ -63,10 +63,14 @@ export async function stop(
     open = await scripts.open();
   }
   await stopping.stopRunning();
-  return {
-    result:
-      open.length === 0
-        ? "bell stopped. No notice was left open."
-        : `bell stopped. ${open.length} notice(s) were left open for the next conversation.`,
-  };
+  const agent = await scripts.agentStop().then(
+    () => "",
+    (error: unknown) =>
+      ` The notice agent's session could not be stopped, and the next conversation wakes it: ${error instanceof Error ? error.message : String(error)}`,
+  );
+  const left =
+    open.length === 0
+      ? "No notice was left open."
+      : `${open.length} notice(s) were left open for the next conversation.`;
+  return { result: `bell stopped. ${left}${agent}` };
 }

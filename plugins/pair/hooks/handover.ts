@@ -1,93 +1,72 @@
-// Which notices reach the notice agent, and how: one agent at a time, in the order they came.
-import type { Engine, Notice } from "./kinds";
-import { NOTICE_AGENT, taskOf } from "./notice-agent";
+// Which notices wait for the notice agent and when they go: one word at a time, in the order they came.
+import type { AgentTurn, Notice } from "./kinds";
+import type { Scripts } from "./scripts";
 
-/** Where the agent could not be started or the notice not sent, with the ids of every notice
- * that the failure leaves with no agent: the one given, those held, and those sent before. */
+/** Where the notice agent's session could not be started or woken, with the ids of every notice
+ * that the failure leaves with no agent: those held, and those sent before. */
 export type Given = { isGiven: true } | { isGiven: false; why: string; leftIds: string[] };
 
+/** What a turn that ended left: the ids sent into it, and whether its session is gone. */
+export type Ended = { sentIds: string[]; isGone: boolean; said: string };
+
 export type Handover = {
-  give: (notice: Notice) => Promise<Given>;
-  retry: (notices: Notice[]) => Promise<Given>;
-  sentIds: () => string[];
+  /** Holds the notice for the next word. Nothing is sent here. */
+  give: (notice: Notice) => void;
+  /** Holds notices that an agent's turn left open after they were sent, and marks each retried. */
+  retry: (notices: Notice[]) => void;
+  /** Gives what is held as one word, only where `turn` says no turn runs; else nothing. */
+  flush: (turn: AgentTurn) => Promise<Given>;
+  /** The end that `turn` shows, once for each end, or undefined where none is new. */
+  endedOf: (turn: AgentTurn) => Ended | undefined;
   /** The ids retried, which stay until the notice is settled, so that none is retried twice. */
   retriedIds: () => string[];
-  ended: () => void;
+  /** True while a notice is held or sent and its turn has not ended. */
   isBusy: () => boolean;
 };
 
-export function handoverOf($: Engine): Handover {
-  let agentId: string | undefined;
-  let isPumping = false;
+export function handoverOf(scripts: Pick<Scripts, "agentGive">): Handover {
   let held: Notice[] = [];
   let sent: string[] = [];
+  let metEnds = 0;
   const retried = new Set<string>();
 
-  async function sendOne(batch: Notice[]): Promise<void> {
-    if (agentId === undefined) {
-      const spawned = await $.agent.spawn({
-        subagentType: NOTICE_AGENT,
-        prompt: taskOf(batch),
-        description: "pair's notice agent",
-      });
-      if (spawned.agentId === undefined) {
-        throw new Error(`the notice agent didn't start: ${spawned.deny}`);
-      }
-      agentId = spawned.agentId;
-    } else {
-      for (const notice of batch) {
-        await $.session.send({ to: { agentId }, text: notice.line });
-      }
-    }
-    sent.push(...batch.map((notice) => notice.id));
-  }
-
-  // The notice that opens the pump takes whatever comes while it sends, so that sends go one at a
-  // time and in order.
-  async function pump(first: Notice[]): Promise<Given> {
-    isPumping = true;
-    held = [...first];
-    try {
-      while (held.length > 0) {
-        const batch = agentId === undefined ? held.splice(0, held.length) : held.splice(0, 1);
-        try {
-          await sendOne(batch);
-        } catch (error) {
-          const leftIds = [...sent, ...batch.map((n) => n.id), ...held.map((n) => n.id)];
-          agentId = undefined;
-          sent = [];
-          held = [];
-          return {
-            isGiven: false,
-            why: error instanceof Error ? error.message : String(error),
-            leftIds,
-          };
-        }
-      }
-      return { isGiven: true };
-    } finally {
-      isPumping = false;
-    }
-  }
-
-  function take(notices: Notice[]): Promise<Given> {
-    if (!isPumping) return pump(notices);
-    held.push(...notices);
-    return Promise.resolve({ isGiven: true });
+  function endOf(turn: AgentTurn, isGone: boolean): Ended {
+    const ended = { sentIds: sent, isGone, said: turn.said };
+    sent = [];
+    return ended;
   }
 
   return {
-    give: (notice) => take([notice]),
+    give: (notice) => void held.push(notice),
     retry: (notices) => {
       for (const notice of notices) retried.add(notice.id);
-      return take(notices);
+      held.push(...notices);
     },
-    sentIds: () => [...sent],
+    flush: async (turn) => {
+      if (held.length === 0 || turn.state === "running") return { isGiven: true };
+      const batch = held;
+      held = [];
+      try {
+        await scripts.agentGive(batch.map((notice) => notice.line));
+      } catch (error) {
+        const leftIds = [...sent, ...batch.map((notice) => notice.id)];
+        sent = [];
+        return {
+          isGiven: false,
+          why: error instanceof Error ? error.message : String(error),
+          leftIds,
+        };
+      }
+      sent.push(...batch.map((notice) => notice.id));
+      return { isGiven: true };
+    },
+    endedOf: (turn) => {
+      if (turn.state === "gone") return sent.length === 0 ? undefined : endOf(turn, true);
+      if (turn.ends <= metEnds) return undefined;
+      metEnds = turn.ends;
+      return endOf(turn, false);
+    },
     retriedIds: () => [...retried],
-    ended: () => {
-      agentId = undefined;
-      sent = [];
-    },
-    isBusy: () => agentId !== undefined || isPumping,
+    isBusy: () => held.length > 0 || sent.length > 0,
   };
 }

@@ -2,10 +2,8 @@
 import type { Register } from "claude-code";
 import { readBand } from "./band";
 import { calledOf, isUp, markUp } from "./conversation";
-import { pointOf } from "./kinds";
-import { drawBand, drawPoint } from "./look";
+import { drawBand } from "./look";
 import { deniedWhy } from "./reserved";
-import { takeReport } from "./report";
 import { newRunning, start, stopRunning } from "./running";
 import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
 import { endTurn, notAnswer, stop } from "./tools";
@@ -39,16 +37,9 @@ export const register: Register = (on) => {
     const parts = running.parts;
     if (e.agentId === undefined && parts !== undefined) {
       await parts.hold.finish();
-      await parts.points.turnEnded();
+      if ((await parts.points.turnEnded()) !== undefined) await parts.refreshBand();
     }
     return next(e);
-  });
-
-  on("agent.report", async ($, e, next) => {
-    const parts = running.parts;
-    const taken =
-      parts === undefined ? undefined : await takeReport($, e, parts.handover, parts.scripts);
-    return taken ?? next(e);
   });
 
   on("tool.call", { tool: "Bash" }, (_$, e, next) => {
@@ -74,11 +65,6 @@ export const register: Register = (on) => {
 
   on("ui.render", { plugin: "pair", component: "AbovePrompt" }, async ($, e, next) => {
     return drawBand(await readBand($)) ?? next(e);
-  });
-
-  on("ui.render", { plugin: "pair", component: "point" }, (_$, e, next) => {
-    const read = pointOf(JSON.stringify(e.props.data));
-    return read.isRead ? drawPoint(read.value) : next(e);
   });
 
   on("classic.Stop", async (_$, e, next) => {

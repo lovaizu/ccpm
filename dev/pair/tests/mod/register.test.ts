@@ -1,6 +1,15 @@
 // The cases of hooks/register.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import { GLANCE_LINE, NOTICE_LINE, POINT_LINE, skillOf, textsOf, worldOf, bandOf } from "./world";
+import {
+  GLANCE_LINE,
+  NOTICE_LINE,
+  POINT_LINE,
+  TURN_LINE,
+  skillOf,
+  textsOf,
+  worldOf,
+  bandOf,
+} from "./world";
 
 const START = { cwd: "/work", surface: "terminal", isInteractive: true } as const;
 const CALL = (tool: string) => ({ tool, tool_use_id: "t1" });
@@ -13,12 +22,11 @@ const COMPLETE = {
   reason: "end_turn",
 } as const;
 
-test("Given a session that never saw /pair:up, such as a piece's, the evaluator's, or a CI agent's, when session.start is raised and the clock advances an hour, then no process.spawn, agent.register, tool.register, or timer happens, and no row is drawn", async ($, on) => {
+test("Given a session that never saw /pair:up, such as a piece's, the evaluator's, or a CI agent's, when session.start is raised and the clock advances an hour, then no process.spawn, tool.register, or timer happens, and no row is drawn", async ($, on) => {
   const world = worldOf($, on);
   await $.session.start(START);
   await world.clock.advance(60 * 60 * 1000);
   expect(world.children).toEqual([]);
-  expect(world.agents).toEqual([]);
   expect(world.tools).toEqual([]);
   expect(world.runs).toEqual([]);
   expect(world.session.appended()).toEqual([]);
@@ -28,7 +36,6 @@ test("Given a conversation whose mark was kept, when session.start is raised, as
   const world = worldOf($, on, { isUp: true });
   await $.session.start(START);
   await world.clock.settle();
-  expect(world.agents).toHaveLength(1);
   expect(world.children).toHaveLength(1);
 });
 
@@ -36,7 +43,6 @@ test("Given a skill.prompt of pair's up in a new conversation, when it is raised
   const world = worldOf($, on);
   await world.up();
   expect(world.states).toContainEqual({ key: "isUp", value: true, lasts: "transcript" });
-  expect(world.agents).toHaveLength(1);
   expect(world.tools).toHaveLength(3);
 });
 
@@ -45,7 +51,6 @@ test("Given a skill.prompt of rn's up, when it is raised, then the conversation 
   await $.skill.prompt(skillOf("up", "rn"));
   await world.clock.settle();
   expect(world.states).toEqual([]);
-  expect(world.agents).toEqual([]);
   expect(world.children).toEqual([]);
 });
 
@@ -54,22 +59,18 @@ test("Given a skill.prompt of pair's dn, when it is raised, then the mod does no
   await $.skill.prompt(skillOf("dn"));
   await world.clock.settle();
   expect(world.states).toEqual([]);
-  expect(world.agents).toEqual([]);
   expect(world.runs).toEqual([]);
 });
 
-test("Given the machinery up and a notice printed by the wait, when the notice agent settles it and its report comes, then session.append, prompt.submit, and ui.notify were never called by pair", async ($, on) => {
+test("Given the machinery up and a notice printed by the wait, when the notice goes to the notice agent and its turn ends, then the notice leaves no row, no prompt, and no notification in the conversation, and no agent of the conversation was started", async ($, on) => {
   const world = worldOf($, on);
+  world.always("sessions notice-agent turn", TURN_LINE("none"));
   await world.up();
   world.lastWait()?.print(`${NOTICE_LINE("n1")}\n`);
   await world.clock.advance(10_000);
-  await $.agent.report({
-    agentId: "agent-1",
-    subagentType: "pair:notice-agent",
-    provider: { plugin: "pair", tier: "user" },
-    status: "completed",
-    text: "",
-  });
+  expect(world.ranOf("sessions notice-agent give /work")).toHaveLength(1);
+  world.always("sessions notice-agent turn", TURN_LINE("ended", 1));
+  await world.clock.advance(10_000);
   expect(world.session.appended()).toEqual([]);
 });
 
@@ -95,28 +96,7 @@ test("Given a turn.complete of a subagent, when it is raised, then neither hold.
   expect([world.states.length, world.runs.length]).toEqual(before);
 });
 
-test("Given an agent.report, when it is raised, then it goes to report.takeReport and its answer is returned", async ($, on) => {
-  const world = worldOf($, on);
-  await world.up();
-  const taken = await $.agent.report({
-    agentId: "agent-1",
-    subagentType: "pair:notice-agent",
-    provider: { plugin: "pair", tier: "user" },
-    status: "completed",
-    text: "ended",
-  });
-  expect(taken).toMatchObject({ consumed: expect.stringContaining("bell") });
-  const other = await $.agent.report({
-    agentId: "agent-2",
-    subagentType: "Explore",
-    provider: { plugin: "engine", tier: "core" },
-    status: "completed",
-    text: "found",
-  });
-  expect(other).toMatchObject({ text: "found" });
-});
-
-test("Given a Bash tool.call that runs the wait, when it is raised, then it is denied with reserved's reason, and a Bash call of any other command passes", async ($, on) => {
+test("Given a Bash tool.call that runs the wait or the notice agent's give, when it is raised, then it is denied with reserved's reason, and a Bash call of any other command passes", async ($, on) => {
   const world = worldOf($, on);
   await world.up();
   const denied = await $.tool.call({
@@ -125,6 +105,12 @@ test("Given a Bash tool.call that runs the wait, when it is raised, then it is d
     command: "python3 /p/domain/scripts/sessions notice wait",
   });
   expect(String(denied.deny)).toContain("bell");
+  const agent = await $.tool.call({
+    tool: "Bash",
+    tool_use_id: "t3",
+    command: "python3 /p/domain/scripts/sessions notice-agent give /work",
+  });
+  expect(String(agent.deny)).toContain("bell");
   const passed = await $.tool.call({ tool: "Bash", tool_use_id: "t2", command: "ls" });
   expect(passed.deny).toBeUndefined();
 });
@@ -138,22 +124,34 @@ test("Given a tool.run of mcp__pair__end_turn, of mcp__pair__not_answer, of mcp_
   expect((await $.tool.run(CALL("Read"))).result).toBe("bottom");
 });
 
-test('Given a ui.render of AbovePrompt, and of the row named "pair.point", when each is raised, then the first draws the band and the second draws the point from the row\'s data', async ($, on) => {
+test("Given a ui.render of AbovePrompt with a point open and a piece, when it is raised, then it draws the point's text whole, the texts the piece said under one line, and the piece's line, in that order", async ($, on) => {
   const world = worldOf($, on);
   world.always("sessions session glance", `${GLANCE_LINE("feat-a", "working", 0)}\n`);
   world.always("points open", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
   await world.up();
   await world.clock.advance(5000);
-  const band = await bandOf($);
-  expect(textsOf(band)).toEqual(["Merge it? · waits on you", "feat-a · working · just now"]);
-  const row = await $.ui.render({
-    surface: "terminal",
-    component: "point",
-    requestId: "row:1",
-    plugin: "pair",
-    props: { text: "Merge it?", data: JSON.parse(POINT_LINE("p1", "Merge it?")) },
-  });
-  expect(textsOf(row)).toContain("Merge it?");
+  expect(textsOf(await bandOf($))).toEqual([
+    "Merge it?",
+    "1. Yes",
+    "2. No",
+    "The piece said:",
+    "It is ready.",
+    "Nothing else is left.",
+    "feat-a · working · just now",
+  ]);
+});
+
+test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line is appended once to the conversation and the band holds the point at once", async ($, on) => {
+  const world = worldOf($, on);
+  world.always("sessions session glance", `${GLANCE_LINE("feat-a", "working", 0)}\n`);
+  await world.up();
+  await $.turn.start({ text: "go", turnId: "t1" });
+  world.print("points next", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
+  world.always("points open", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
+  await $.turn.complete(COMPLETE);
+  await world.clock.settle();
+  expect(world.session.appended()).toHaveLength(1);
+  expect(textsOf(await bandOf($))[0]).toBe("Merge it?");
 });
 
 test("Given a turn.start of the main conversation, and of a subagent, when each is raised, then the first runs points.turnStarted and hold.begin once and the second runs neither", async ($, on) => {

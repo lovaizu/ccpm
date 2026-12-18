@@ -1,6 +1,6 @@
 // The cases of hooks/kinds.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import { noticeOf, pieceLinesOf, pointOf } from "../../../../plugins/pair/hooks/kinds";
+import { agentTurnOf, noticeOf, pieceLinesOf, pointOf } from "../../../../plugins/pair/hooks/kinds";
 import { GLANCE_LINE } from "./world";
 
 test("Given a JSON line of a notice with an id and other fields, when noticeOf reads it, then it gives { isRead: true, value: { id, line } }, line being the line as given and no other field of the notice read", () => {
@@ -75,4 +75,22 @@ test("Given a glance line whose stage word is none of the five, when pieceLinesO
   const wrong = GLANCE_LINE("feat-b", "sleeping", 3);
   const text = [GLANCE_LINE("feat-a", "working", 0), wrong, GLANCE_LINE("feat-c", "working", 1)];
   expect(pieceLinesOf(text.join("\n"))).toEqual({ isRead: false, line: wrong });
+});
+
+test("Given a JSON line of the notice agent's turn that ended once with a text, when agentTurnOf reads it, then it gives { isRead: true, value } holding the state, the end count, and the text", () => {
+  const line = JSON.stringify({ state: "ended", ends: 1, said: "settled" });
+  expect(agentTurnOf(line)).toEqual({
+    isRead: true,
+    value: { state: "ended", ends: 1, said: "settled" },
+  });
+});
+
+test("Given a JSON line of the notice agent's turn whose state is none of the four, when agentTurnOf reads it, then it gives { isRead: false, line } with the line as given", () => {
+  const line = JSON.stringify({ state: "asleep", ends: 0, said: "" });
+  expect(agentTurnOf(line)).toEqual({ isRead: false, line });
+});
+
+test("Given a JSON line of the notice agent's turn with a negative count of ends, when agentTurnOf reads it, then it gives { isRead: false, line } with the line as given", () => {
+  const line = JSON.stringify({ state: "ended", ends: -1, said: "" });
+  expect(agentTurnOf(line)).toEqual({ isRead: false, line });
 });

@@ -27,6 +27,7 @@ from sessions import (
     ledger,
     mend,
     notice,
+    notice_agent,
     point_input,
     register,
     restart,
@@ -57,6 +58,9 @@ USAGE = (
     "       sessions notice raise-open <id>...\n"
     "       sessions notice trouble   (the text on stdin)\n"
     "       sessions notice settled [--since <epoch ns>]\n"
+    "       sessions notice-agent give <folder>   (the notices' lines on stdin, as the word)\n"
+    "       sessions notice-agent turn\n"
+    "       sessions notice-agent stop\n"
     "       sessions notice keep   (Claude Code's input of UserPromptSubmit, Stop, or SessionStart"
     " of a clear on stdin)\n"
     "Each takes pair's data folder in CLAUDE_PLUGIN_DATA.\n"
@@ -214,6 +218,22 @@ def _role_stop(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> A
     return 0, "", ""
 
 
+def _agent_give(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
+    data = _data(outside)
+    word = _word(given)
+    way = notice_agent.give(data, os.path.abspath(args[0]), word, _claude(data))
+    return 0, f"{way}\n", ""
+
+
+def _agent_turn(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    return 0, json.dumps(notice_agent.turn(_data(outside))) + "\n", ""
+
+
+def _agent_stop(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    notice_agent.stop(_data(outside))
+    return 0, "", ""
+
+
 def _make(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
     repository, failing, branch, folder = args
@@ -298,6 +318,10 @@ def _keep(_: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer
             "notice keep takes Claude Code's input of UserPromptSubmit, Stop, or SessionStart of a"
             f" clear, not {named}: run it by pair's notice hook alone."
         )
+    if notice_agent.is_agent(data, hook):
+        if event == "Stop":
+            notice_agent.ended(data, hook)
+        return 0, "", ""
     if role.is_role(data, hook):
         if event == "Stop":
             role.ended(data, hook, _ns(clock))
@@ -368,6 +392,9 @@ _SUBCOMMANDS: dict[tuple[str, ...], tuple[range, Handler]] = {
     ("session", "glance"): (range(2, 3), _glance),
     ("role", "start"): (range(4, 5), _role_start),
     ("role", "stop"): (range(3, 4), _role_stop),
+    ("notice-agent", "give"): (range(3, 4), _agent_give),
+    ("notice-agent", "turn"): (range(2, 3), _agent_turn),
+    ("notice-agent", "stop"): (range(2, 3), _agent_stop),
     ("mend", "make"): (range(6, 7), _make),
     ("mend", "remove"): (range(4, 5), _remove),
     ("notice", "wait"): (range(2, 3), _wait),

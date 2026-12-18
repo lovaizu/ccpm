@@ -17,6 +17,17 @@ test('Given a Bash call whose command quotes the path of "sessions notice wait" 
   expect(deniedWhy(bash(`python3 '${ROOT}/domain/scripts/ci' pulls watch o/r`))).toContain("bell");
 });
 
+test('Given a Bash call that runs "sessions notice-agent give", "turn", or "stop", quoted or not, when deniedWhy reads it, then it gives a reason that names bell', () => {
+  for (const verb of ["give /work", "turn", "stop"]) {
+    expect(
+      deniedWhy(bash(`python3 ${ROOT}/domain/scripts/sessions notice-agent ${verb}`)),
+    ).toContain("bell");
+  }
+  expect(deniedWhy(bash(`python3 "${ROOT}/domain/scripts/sessions" notice-agent turn`))).toContain(
+    "bell",
+  );
+});
+
 test('Given a Bash call that runs "sessions session say", "sessions notice list", or "ci pulls" with another verb, when deniedWhy reads it, then it gives undefined', () => {
   for (const command of [
     `python3 ${ROOT}/domain/scripts/sessions session say o/r feat-x`,

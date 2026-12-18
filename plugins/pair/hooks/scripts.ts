@@ -1,6 +1,6 @@
 // How bell asks pair's scripts: each command line and what its output means.
-import type { Engine, Notice, PieceLine, Point, Read } from "./kinds";
-import { noticeOf, pieceLinesOf, pointOf, repositoriesOf } from "./kinds";
+import type { AgentTurn, Engine, Notice, PieceLine, Point, Read } from "./kinds";
+import { agentTurnOf, noticeOf, pieceLinesOf, pointOf, repositoriesOf } from "./kinds";
 
 export type Command = { argv: string[]; env: Record<string, string> };
 
@@ -15,6 +15,11 @@ export type Scripts = {
   glance: () => Promise<PieceLine[]>;
   repositories: () => Promise<string[]>;
   open: () => Promise<Notice[]>;
+  agentTurn: () => Promise<AgentTurn>;
+  /** Starts the notice agent's session where none runs, or wakes it, with the notices' lines as
+   * its word; the script refuses while its turn runs, which rejects. */
+  agentGive: (lines: string[]) => Promise<void>;
+  agentStop: () => Promise<void>;
 };
 
 function valueOf<T>(read: Read<T>, what: string): T {
@@ -78,5 +83,13 @@ export function scriptsOf($: Engine): Scripts {
       }
       return notices;
     },
+    agentTurn: async () =>
+      valueOf(agentTurnOf(await run(argvOf("sessions", "notice-agent", "turn"))), "a turn"),
+    agentGive: async (lines) =>
+      void (await run(
+        argvOf("sessions", "notice-agent", "give", await $.session.cwd()),
+        lines.join("\n"),
+      )),
+    agentStop: async () => void (await run(argvOf("sessions", "notice-agent", "stop"))),
   };
 }

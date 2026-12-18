@@ -170,6 +170,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Make the code of bell, the scripts, and their tests under dev/pair/tests do what dev/pair/software-design.md now designs for the notice agent's session and the point above the prompt, every test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

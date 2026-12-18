@@ -1,135 +1,135 @@
 // The cases of hooks/handover.ts, run by `bun test`.
 import { expect, test } from "bun:test";
 import { handoverOf } from "../../../../plugins/pair/hooks/handover";
-import { NOTICE_AGENT } from "../../../../plugins/pair/hooks/notice-agent";
-import { fakeEngine } from "./fake";
+import type { AgentTurn } from "../../../../plugins/pair/hooks/kinds";
 
 const notice = (id: string) => ({ id, line: `{"id":"${id}"}` });
+const turn = (state: AgentTurn["state"], ends = 0): AgentTurn => ({ state, ends, said: "" });
 
-function later<T>() {
-  let resolve: (value: T) => void = () => undefined;
-  const promise = new Promise<T>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
+function handoverWith(fails?: () => Error | undefined) {
+  const words: string[][] = [];
+  const scripts = {
+    agentGive: (lines: string[]) => {
+      const failure = fails?.();
+      if (failure !== undefined) return Promise.reject(failure);
+      words.push(lines);
+      return Promise.resolve();
+    },
+  };
+  return { handover: handoverOf(scripts), words };
 }
 
-async function lateSpawn() {
-  const fake = fakeEngine();
-  const answer = later<unknown>();
-  fake.spawnAnswer = () => answer.promise;
-  const handover = handoverOf(fake.engine);
-  const first = handover.give(notice("a"));
-  await fake.settle();
-  return { fake, answer, handover, first };
-}
-
-test('Given no agent running, when give takes a notice, then $.agent.spawn is called once with subagentType "pair:notice-agent", no name, and the notice\'s line in its task, give resolves { isGiven: true }, and isBusy is true', async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  const given = await handover.give(notice("a"));
-  expect(given).toEqual({ isGiven: true });
-  expect(fake.spawns).toEqual([
-    { subagentType: NOTICE_AGENT, prompt: notice("a").line, name: undefined },
-  ]);
+test("Given a notice given, when no flush has run, then no word was given to the agent, and isBusy is true", () => {
+  const { handover, words } = handoverWith();
+  handover.give(notice("a"));
+  expect(words).toEqual([]);
   expect(handover.isBusy()).toBe(true);
 });
 
-test("Given a spawn whose answer is late, and two more notices given meanwhile, when the clock advances past the answer, then no second spawn happens, and once the answer's agentId is there $.session.send is called for each held notice with { to: { agentId }, text }, in the order they came", async () => {
-  const { fake, answer, handover, first } = await lateSpawn();
-  const second = handover.give(notice("b"));
-  const third = handover.give(notice("c"));
-  await fake.advance(5000);
-  expect(fake.spawns).toHaveLength(1);
-  expect(fake.sends).toEqual([]);
-  answer.resolve({ model: "sonnet", agentId: "agent-7" });
-  await Promise.all([first, second, third]);
-  expect(fake.spawns).toHaveLength(1);
-  expect(fake.sends).toEqual([
-    { to: { agentId: "agent-7" }, text: notice("b").line },
-    { to: { agentId: "agent-7" }, text: notice("c").line },
-  ]);
+test("Given three notices held, when flush finds no turn running, then agentGive is called once with the three lines in the order they came, and flush resolves { isGiven: true }", async () => {
+  const { handover, words } = handoverWith();
+  for (const id of ["a", "b", "c"]) handover.give(notice(id));
+  expect(await handover.flush(turn("ended"))).toEqual({ isGiven: true });
+  expect(words).toEqual([[notice("a").line, notice("b").line, notice("c").line]]);
 });
 
-test("Given an agent running, when give takes a notice, then no spawn happens and $.session.send is called once with the notice's line", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  await handover.give(notice("a"));
-  await handover.give(notice("b"));
-  expect(fake.spawns).toHaveLength(1);
-  expect(fake.sends).toEqual([{ to: { agentId: "agent-1" }, text: notice("b").line }]);
+test("Given a notice held and no session of the agent, when flush runs, then the notice is given", async () => {
+  const { handover, words } = handoverWith();
+  handover.give(notice("a"));
+  await handover.flush(turn("none"));
+  expect(words).toHaveLength(1);
 });
 
-test("Given a send that takes long, and a second notice given, when the first send resolves, then the second send starts only then", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  await handover.give(notice("a"));
-  const slow = later<unknown>();
-  const started: string[] = [];
-  fake.sendAnswer = () => {
-    started.push("send");
-    return started.length === 1 ? slow.promise : { isDelivered: true };
-  };
-  const second = handover.give(notice("b"));
-  const third = handover.give(notice("c"));
-  await fake.settle();
-  expect(started).toEqual(["send"]);
-  slow.resolve({ isDelivered: true });
-  await Promise.all([second, third]);
-  expect(started).toEqual(["send", "send"]);
+test("Given a notice held, when flush finds a turn running, then agentGive is not called and the notice stays held for the next flush", async () => {
+  const { handover, words } = handoverWith();
+  handover.give(notice("a"));
+  expect(await handover.flush(turn("running"))).toEqual({ isGiven: true });
+  expect(words).toEqual([]);
+  await handover.flush(turn("ended", 1));
+  expect(words).toEqual([[notice("a").line]]);
 });
 
-test("Given three notices given to one agent, when sentIds is asked, then it gives the three ids in the order they were sent", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  for (const id of ["a", "b", "c"]) await handover.give(notice(id));
-  expect(handover.sentIds()).toEqual(["a", "b", "c"]);
+test("Given nothing held, when flush runs, then agentGive is not called", async () => {
+  const { handover, words } = handoverWith();
+  await handover.flush(turn("ended"));
+  expect(words).toEqual([]);
 });
 
-test("Given an agent that ended, when ended is called and a notice is given, then a new agent is spawned, and sentIds holds that notice's id alone", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  await handover.give(notice("a"));
-  handover.ended();
-  expect(handover.isBusy()).toBe(false);
-  await handover.give(notice("b"));
-  expect(fake.spawns).toHaveLength(2);
-  expect(handover.sentIds()).toEqual(["b"]);
+test("Given a notice given while a turn runs, when the turn ends and flush runs, then the notice goes at that flush alone, once", async () => {
+  const { handover, words } = handoverWith();
+  handover.give(notice("a"));
+  await handover.flush(turn("none"));
+  handover.give(notice("b"));
+  await handover.flush(turn("running"));
+  await handover.flush(turn("ended", 1));
+  await handover.flush(turn("ended", 1));
+  expect(words).toEqual([[notice("a").line], [notice("b").line]]);
 });
 
-test("Given a spawn that answers { deny } with two notices held, when give resolves, then it gives { isGiven: false } with a why and leftIds of the notice given and each held one, and a later notice starts a new spawn", async () => {
-  const { fake, answer, handover, first } = await lateSpawn();
-  void handover.give(notice("b"));
-  void handover.give(notice("c"));
-  answer.resolve({ deny: "no agent today" });
-  const given = await first;
+test("Given a give that fails with one notice sent before and two held, when flush runs, then it resolves { isGiven: false } with a why and leftIds of the notice sent before and each held one, and nothing stays held", async () => {
+  let failure: Error | undefined;
+  const { handover, words } = handoverWith(() => failure);
+  handover.give(notice("a"));
+  await handover.flush(turn("none"));
+  failure = new Error("claude said no");
+  handover.give(notice("b"));
+  handover.give(notice("c"));
+  const given = await handover.flush(turn("ended", 1));
   expect(given).toMatchObject({ isGiven: false, leftIds: ["a", "b", "c"] });
-  expect(given.isGiven ? "" : given.why).toContain("no agent today");
-  fake.spawnAnswer = () => ({ model: "sonnet", agentId: "agent-2" });
-  await handover.give(notice("d"));
-  expect(fake.spawns).toHaveLength(2);
+  expect(given.isGiven ? "" : given.why).toContain("claude said no");
+  expect(handover.isBusy()).toBe(false);
+  failure = undefined;
+  await handover.flush(turn("ended", 1));
+  expect(words).toHaveLength(1);
 });
 
-test("Given a send that rejects after one notice was sent, when give resolves, then it gives { isGiven: false } with leftIds of the notice sent before and the one given", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  await handover.give(notice("a"));
-  fake.sendAnswer = () => {
-    throw new Error("the send failed");
-  };
-  const given = await handover.give(notice("b"));
-  expect(given).toMatchObject({ isGiven: false, leftIds: ["a", "b"] });
+test("Given two notices held, when retry takes them, then each id is in retriedIds, the lines go at the next flush, and retriedIds still holds them after the end", async () => {
+  const { handover, words } = handoverWith();
+  handover.retry([notice("a"), notice("b")]);
+  expect(handover.retriedIds()).toEqual(["a", "b"]);
+  await handover.flush(turn("ended"));
+  expect(words).toEqual([[notice("a").line, notice("b").line]]);
+  handover.endedOf(turn("ended", 1));
+  expect(handover.retriedIds()).toEqual(["a", "b"]);
+});
+
+test("Given notices sent into a turn that ended, when endedOf reads the end, then it gives the ids sent, with the text, and nothing for the same ends again", async () => {
+  const { handover } = handoverWith();
+  handover.give(notice("a"));
+  handover.give(notice("b"));
+  await handover.flush(turn("none"));
+  expect(handover.endedOf({ state: "ended", ends: 1, said: "settled" })).toEqual({
+    sentIds: ["a", "b"],
+    isGone: false,
+    said: "settled",
+  });
+  expect(handover.endedOf(turn("ended", 1))).toBeUndefined();
+});
+
+test("Given notices sent and a turn that still runs with the same ends, when endedOf reads it, then it gives undefined and isBusy stays true", async () => {
+  const { handover } = handoverWith();
+  handover.give(notice("a"));
+  await handover.flush(turn("none"));
+  expect(handover.endedOf(turn("running"))).toBeUndefined();
+  expect(handover.isBusy()).toBe(true);
+});
+
+test("Given notices sent into a session that is gone, when endedOf reads it, then it gives the ids with isGone true once, and isBusy is false", async () => {
+  const { handover } = handoverWith();
+  handover.give(notice("a"));
+  await handover.flush(turn("none"));
+  expect(handover.endedOf(turn("gone"))).toEqual({ sentIds: ["a"], isGone: true, said: "" });
+  expect(handover.endedOf(turn("gone"))).toBeUndefined();
   expect(handover.isBusy()).toBe(false);
 });
 
-test("Given two notices that an agent left open after they were sent, when retry takes them, then a new agent is spawned once with both lines in its task, retriedIds holds both ids, and retriedIds still holds them after ended", async () => {
-  const fake = fakeEngine();
-  const handover = handoverOf(fake.engine);
-  const given = await handover.retry([notice("a"), notice("b")]);
-  expect(given).toEqual({ isGiven: true });
-  expect(fake.spawns).toHaveLength(1);
-  expect(fake.spawns[0]?.prompt).toBe(`${notice("a").line}\n${notice("b").line}`);
-  expect(handover.retriedIds()).toEqual(["a", "b"]);
-  handover.ended();
-  expect(handover.retriedIds()).toEqual(["a", "b"]);
+test("Given no notice held or sent, when isBusy asks, then it is false; and it is true from the first held notice until the end that follows its send", async () => {
+  const { handover } = handoverWith();
+  expect(handover.isBusy()).toBe(false);
+  handover.give(notice("a"));
+  expect(handover.isBusy()).toBe(true);
+  await handover.flush(turn("none"));
+  expect(handover.isBusy()).toBe(true);
+  handover.endedOf(turn("ended", 1));
+  expect(handover.isBusy()).toBe(false);
 });

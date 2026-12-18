@@ -31,23 +31,21 @@ test("Given no waiting point, when poll(false) runs, then nextPoint is asked, se
   expect(fake.appended).toEqual([]);
 });
 
-test('Given a waiting point, when poll(false) runs, then session.append is called first with a system row named "pair.point" holding the point as data and its text, and then with a user row with no name whose text is orchestratorLineOf(point), and poll resolves that Point', async () => {
+test("Given a waiting point, when poll(false) runs, then session.append is called once with one user row of no name whose text is orchestratorLineOf(point), no named row is appended, and poll resolves that Point", async () => {
   const fake = fakeEngine();
-  const waiting = { point: POINT as Point | undefined };
-  const { scripts } = scriptsOf(waiting);
+  const { scripts } = scriptsOf({ point: POINT });
   const shown = await pointsOf(fake.engine, scripts).poll(false);
   expect(shown).toEqual(POINT);
-  expect(fake.appended).toHaveLength(2);
-  expect(fake.appended[0]?.message).toMatchObject({
-    type: "system",
-    name: "pair.point",
-    data: POINT,
-    content: [{ type: "text", text: POINT.text }],
-  });
-  expect(fake.appended[1]?.message).toEqual({
-    type: "user",
-    content: [{ type: "text", text: orchestratorLineOf(POINT) }],
-  });
+  expect(fake.appended).toEqual([
+    { message: { type: "user", content: [{ type: "text", text: orchestratorLineOf(POINT) }] } },
+  ]);
+});
+
+test('Given a waiting point, when poll(false) runs, then the point\'s id is kept in $.state with { lasts: "transcript" }, so that a reload of the mod finds it', async () => {
+  const fake = fakeEngine();
+  const { scripts } = scriptsOf({ point: POINT });
+  await pointsOf(fake.engine, scripts).poll(false);
+  expect(fake.writes).toContainEqual({ key: "shownPointId", value: "p1", lasts: "transcript" });
 });
 
 test("Given a point shown and the script giving none, when poll(false) runs ten times, then session.append is not called again", async () => {
@@ -58,7 +56,7 @@ test("Given a point shown and the script giving none, when poll(false) runs ten 
   await points.poll(false);
   waiting.point = undefined;
   for (let tick = 0; tick < 10; tick++) await points.poll(false);
-  expect(fake.appended).toHaveLength(2);
+  expect(fake.appended).toHaveLength(1);
 });
 
 test("Given start's first poll, poll(true) and then poll(false), when they run, then the first asks the script with --again and the second without it", async () => {
@@ -70,17 +68,18 @@ test("Given start's first poll, poll(true) and then poll(false), when they run, 
   expect(asked).toEqual([true, false]);
 });
 
-test("Given a point whose first row the engine refuses with { deny }, when poll(false) runs, and then once more, then the second asks with --again and shows the point again, and no row of it was stored between", async () => {
+test("Given a point whose line the engine refuses with { deny }, when poll(false) runs, and then once more, then the second asks with --again and shows the point again, and no id of it was kept between", async () => {
   const fake = fakeEngine();
   const { scripts, asked } = scriptsOf({ point: POINT });
   const points = pointsOf(fake.engine, scripts);
   fake.appendAnswer = () => ({ deny: "the engine refused" });
   expect(await points.poll(false)).toBeUndefined();
   expect(fake.appended).toEqual([]);
+  expect(fake.writes).toEqual([]);
   fake.appendAnswer = () => ({});
   expect(await points.poll(false)).toEqual(POINT);
   expect(asked).toEqual([false, true]);
-  expect(fake.appended).toHaveLength(2);
+  expect(fake.appended).toHaveLength(1);
 });
 
 test("Given a point with a piece, a text of 100000 characters, and two said texts, when orchestratorLineOf reads it, then it gives a line that holds the point's id, the piece's repository and branch, the whole text, and each said text in order, none cut", async () => {
@@ -101,9 +100,9 @@ test("Given a point of pair's own trouble with piece null, when orchestratorLine
   expect(line).toContain("no word is given to a session");
 });
 
-test("Given a point that is open and whose row named pair.point is in the conversation, as after a reload of the mod, when poll(true) runs, then the script is asked with --again, session.append is not called, and poll resolves undefined, so that the user meets the point once", async () => {
+test("Given a point that is open and whose id the conversation's state holds, as after a reload of the mod, when poll(true) runs, then the script is asked with --again, session.append is not called, and poll resolves undefined, so that the model meets the point once", async () => {
   const fake = fakeEngine();
-  fake.rows = [{ name: "pair.point", data: POINT }];
+  fake.state.set("shownPointId", "p1");
   const { scripts, asked } = scriptsOf({ point: POINT });
   const shown = await pointsOf(fake.engine, scripts).poll(true);
   expect(asked).toEqual([true]);
@@ -111,12 +110,20 @@ test("Given a point that is open and whose row named pair.point is in the conver
   expect(shown).toBeUndefined();
 });
 
-test("Given a point that is open and whose row the conversation does not hold, as in a new conversation or after /clear, when poll(true) runs, then both rows are appended and poll resolves the point", async () => {
+test("Given a point that is open and whose id the state does not hold, as in a new conversation or after /clear, when poll(true) runs, then its line is appended and poll resolves the point", async () => {
   const fake = fakeEngine();
   const { scripts } = scriptsOf({ point: POINT });
   const shown = await pointsOf(fake.engine, scripts).poll(true);
-  expect(fake.appended).toHaveLength(2);
+  expect(fake.appended).toHaveLength(1);
   expect(shown).toEqual(POINT);
+});
+
+test("Given the state holding the id of an earlier point, when poll(false) runs for a later point, then its line is appended", async () => {
+  const fake = fakeEngine();
+  fake.state.set("shownPointId", "p0");
+  const { scripts } = scriptsOf({ point: POINT });
+  expect(await pointsOf(fake.engine, scripts).poll(false)).toEqual(POINT);
+  expect(fake.appended).toHaveLength(1);
 });
 
 test("Given turnStarted having run, when poll(false) runs for ten ticks, then the script is not asked and nothing is appended; and once turnEnded has run, then the script is asked once and a waiting point shows", async () => {
@@ -131,5 +138,5 @@ test("Given turnStarted having run, when poll(false) runs for ten ticks, then th
   const shown = await points.turnEnded();
   expect(asked).toEqual([false]);
   expect(shown).toEqual(POINT);
-  expect(fake.appended).toHaveLength(2);
+  expect(fake.appended).toHaveLength(1);
 });

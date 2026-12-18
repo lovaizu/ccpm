@@ -1,11 +1,12 @@
-// When the next point shows to the user, and how: one at a time, only while no turn runs, as a row of
-// its own and as a line that only the orchestrator reads.
+// When the next point shows to the user, and that its line reaches the model once: one point at a
+// time, only while no turn runs, as a line that only the orchestrator reads. The user sees the point
+// in the band.
 import type { Engine, Point } from "./kinds";
 import type { Scripts } from "./scripts";
 
-// A row's name is written at the call that appends it, as the engine reads it there.
-export const POINT_ROW = "pair.point";
+// A key is written at the call that uses it, as the engine reads it there.
 const IS_TURN_RUNNING = { plugin: "pair", key: "isTurnRunning" } as const;
+const SHOWN_POINT = { plugin: "pair", key: "shownPointId" } as const;
 
 export type Points = {
   poll: (again: boolean) => Promise<Point | undefined>;
@@ -28,31 +29,12 @@ export function pointsOf($: Engine, scripts: Scripts): Points {
   let isPolling = false;
   let isRefused = false;
 
-  async function isShown(point: Point): Promise<boolean> {
-    const rows = await $.session.messages({ name: POINT_ROW });
-    if ("deny" in rows) throw new Error(`bell couldn't read the conversation's rows: ${rows.deny}`);
-    return rows.some((row) => {
-      const data: unknown = row.data;
-      return typeof data === "object" && data !== null && "id" in data && data.id === point.id;
-    });
-  }
-
   async function show(point: Point): Promise<boolean> {
-    const first = await $.session.append({
-      message: {
-        type: "system",
-        name: "pair.point",
-        data: point,
-        content: [{ type: "text", text: point.text }],
-      },
+    const appended = await $.session.append({
+      message: { type: "user", content: [{ type: "text", text: orchestratorLineOf(point) }] },
     });
-    if (first.deny !== undefined) return false;
-    await $.session.append({
-      message: {
-        type: "user",
-        content: [{ type: "text", text: orchestratorLineOf(point) }],
-      },
-    });
+    if (appended.deny !== undefined) return false;
+    await $.state.set(SHOWN_POINT, point.id, { lasts: "transcript" });
     return true;
   }
 
@@ -61,7 +43,9 @@ export function pointsOf($: Engine, scripts: Scripts): Points {
     isPolling = true;
     try {
       const point = await scripts.nextPoint(again || isRefused);
-      if (point === undefined || (await isShown(point))) return undefined;
+      if (point === undefined || (await $.state.get(SHOWN_POINT)).value === point.id) {
+        return undefined;
+      }
       isRefused = !(await show(point));
       return isRefused ? undefined : point;
     } finally {

@@ -22,6 +22,11 @@ const PieceLineShape = v.object({
   stage: v.picklist(STAGES),
   minutesInStage: v.pipe(v.number(), v.integer(), v.minValue(0)),
 });
+const AgentTurnShape = v.object({
+  state: v.picklist(["none", "running", "ended", "gone"]),
+  ends: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  said: v.string(),
+});
 const PieceShape = v.object({ repository: v.pipe(v.string(), v.nonEmpty()) });
 
 /** A notice as the sessions script printed it: bell reads its `id` and hands the line on whole. */
@@ -33,6 +38,10 @@ export type Stage = (typeof STAGES)[number];
 
 /** One piece's line of the glance, its age counted in whole minutes from 0. */
 export type PieceLine = v.InferOutput<typeof PieceLineShape>;
+
+/** What `sessions notice-agent turn` prints: `ends` counts the turns that ended, from 0, so that
+ * each end is met once; `said` is the last text of the last turn, empty where none. */
+export type AgentTurn = v.InferOutput<typeof AgentTurnShape>;
 
 export type Read<T> = { isRead: true; value: T } | { isRead: false; line: string };
 
@@ -71,6 +80,10 @@ export function pointOf(line: string): Read<Point> {
 
 export function pieceLinesOf(text: string): Read<PieceLine[]> {
   return readEach(text, PieceLineShape);
+}
+
+export function agentTurnOf(line: string): Read<AgentTurn> {
+  return read(line, AgentTurnShape);
 }
 
 export function repositoriesOf(text: string): Read<string[]> {
