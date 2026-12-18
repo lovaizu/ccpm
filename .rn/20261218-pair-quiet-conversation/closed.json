@@ -9,6 +9,83 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "See in runs here, and write beside their strategies in dev/pair/architecture.md, the facts that the architecture rests on but no run has shown yet: that a Stop hook's block continues a turn of a background session; that the SendMessage deny given at a session's start still holds after /clear and in that session's subagents; and where a turn begins in the transcript, for a point to carry all its session said in it.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed scripts, hooks, and settings in plugins/pair, with the designed unit tests under dev/pair/tests/unit, every existing test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Write the background session's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/pair/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/domain/orchestrator.md and the background session's role, whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Refactor plugins/pair/README.md, whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
     }
   ]
 }

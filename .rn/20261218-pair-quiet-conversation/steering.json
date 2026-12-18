@@ -19,17 +19,24 @@
           },
           {
             "opportunity": "A point reaches pair cut short, without the question's options, as this work's own first question reached the user."
+          },
+          {
+            "opportunity": "A piece run on no computer starts again without the user's word: the trial of #279 started three other pieces too."
+          },
+          {
+            "opportunity": "What the user said of each piece, such as 「この作業は #279 の試し」 or 「実現方法は pair が提案する」, is lost at the next conversation, as a piece's record holds only computer, waiting, and pushed."
           }
         ],
         "solutions": [
           {
-            "solution": "A background session of pair takes every notice and settles what the user's values settle; only a point that needs the user reaches their conversation, one at a time, and none while they're in an exchange with pair or a point waits on their answer, held by pair's scripts; a piece's session has no way to message the user's conversation; each point carries all its session said in that turn.",
+            "solution": "pairbell, a Claude Code mod in pair, takes every notice and hands it to a background agent of pair, which answers sessions and starts or restarts the evaluator and the CI agent, so that no line of it enters the user's conversation. Only a point that the agent judges the user's shows, one at a time with its options, as a named system line that the mod draws, and goes to the conversation's model as a user line the user doesn't see; pairbell holds the next until the user answers. The model gives the answer to the session by session say and ends a turn that needs no reply by tool.run's isEnd. Each piece's progress shows as a line above the prompt, never in the talk, and the conversation answers when the user asks. A piece run on no computer starts again only on the user's word, and each piece keeps the user's words about it for the next conversation.",
             "target": true,
             "assumptions": [
-              "With pieces under way, the user's conversation shows no line of pair's own work while they talk with pair or a point waits on them: no wait's end, no session's message, no settled point.",
-              "A point that needs the user reaches them whole, and the next only once they answer it.",
+              "The background agent's work shows nothing in the user's conversation (read in the docs: it shows in the task list only; not yet tried).",
+              "A point shown as a system line stays in sight and doesn't scroll away (not yet tried).",
+              "With pieces under way, the user's conversation shows no line of pair's own work, and each point reaches them whole and alone, the next only after their answer.",
               "The pieces go on while the user is away, without their kicking pair.",
-              "Each holds by a script, a hook, or a setting, not by the orchestrator's care."
+              "A piece starts again only on the user's word, and the next conversation knows what the user said of each piece."
             ]
           }
         ]
@@ -38,42 +45,42 @@
   },
   "tasks": [
     {
-      "id": "010",
-      "task": "See in runs here, and write beside their strategies in dev/pair/architecture.md, the facts that the architecture rests on but no run has shown yet: that a Stop hook's block continues a turn of a background session; that the SendMessage deny given at a session's start still holds after /clear and in that session's subagents; and where a turn begins in the transcript, for a point to carry all its session said in it.",
+      "id": "011",
+      "task": "Make dev/pair/architecture.md anew for the way the user chose: pairbell, a Claude Code mod in pair, hands each notice to a background agent of pair ($.agent.spawn or $.session.send) that settles it with no line in the user's conversation; shows only a point the agent judges the user's, one at a time with its options, as a named system line by $.session.append drawn by the mod's ui.render, and gives the same to the conversation's model as a type user line the user doesn't see; holds the next until the user answers; the model passes the answer by session say and ends a turn needing no reply by tool.run's isEnd; each piece's progress shows as one line above the prompt (AbovePrompt). Also: a piece run on no computer starts again only on the user's word, and each piece's record keeps the user's words about it for the next conversation. Each fact marked as read in the mod API's docs or types, or seen in a run here; the two untried ones, whether the background agent's work shows anything in the conversation and whether a system-line point stays in sight, marked not yet tried.",
       "kind": "architecture",
       "stage": "design",
-      "next": "fixer"
+      "next": "generator"
     },
     {
-      "id": "002",
-      "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
+      "id": "012",
+      "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change (a piece's record with the user's words), the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
       "stage": "design",
       "next": "generator"
     },
     {
-      "id": "003",
-      "task": "Build the designed scripts, hooks, and settings in plugins/pair, with the designed unit tests under dev/pair/tests/unit, every existing test still passing.",
+      "id": "013",
+      "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
       "kind": "code",
       "stage": "development-and-tests",
       "next": "generator"
     },
     {
-      "id": "004",
-      "task": "Write the background session's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
+      "id": "014",
+      "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design, /pair:up step 3 starting a piece run on no computer only on the user's word.",
       "kind": "prompt",
       "stage": "development-and-tests",
       "next": "generator"
     },
     {
-      "id": "005",
+      "id": "015",
       "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
       "kind": "readme",
       "stage": "development-and-tests",
       "next": "generator"
     },
     {
-      "id": "006",
+      "id": "016",
       "task": "Refactor dev/pair/architecture.md, whole.",
       "kind": "architecture",
       "refactor": "refactor-doc",
@@ -81,7 +88,7 @@
       "next": "refactorer"
     },
     {
-      "id": "007",
+      "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
       "refactor": "refactor-code",
@@ -89,15 +96,15 @@
       "next": "refactorer"
     },
     {
-      "id": "008",
-      "task": "Refactor plugins/pair/domain/orchestrator.md and the background session's role, whole.",
+      "id": "018",
+      "task": "Refactor plugins/pair/domain/orchestrator.md and the background agent's role, whole.",
       "kind": "prompt",
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
     },
     {
-      "id": "009",
+      "id": "019",
       "task": "Refactor plugins/pair/README.md, whole.",
       "kind": "readme",
       "refactor": "refactor-doc",
@@ -114,18 +121,17 @@
     "Each trouble of #279 is stopped by a mechanism, such as a script, a hook, or a setting, as far as one can, never by the orchestrator's care alone, as #275's instructions weren't kept: the user's words 「できるだけ全部仕組みで実現して欲しい」.",
     "A line of pair's own work troubles the user only during their exchange with pair and while a point waits on their answer; then nothing wakes the conversation and the notices wait. With no exchange and no point waiting, a wake and its line are fine, as nothing scrolls away: 「何も会話してない時にあなたがプルしてイベントが出てもそれは流れるものがないよね？」.",
     "The user never kicks pair, so pair can't wait for the user's next words to pass on what waits: 「私はキックしないよ」. Neither the UserPromptSubmit additionalContext way nor an asyncRewake trial is taken.",
-    "A piece's session can't message the user's conversation: its SendMessage is refused by a setting or a hook, or the conversation drops what it gets.",
     "One point at a time reaches the user, and the next only once they answer it, held by a script.",
     "A point reaches the orchestrator with all its session said in that turn, not only the turn's last message.",
-    "Settling the points of the pieces moves out of the user's conversation into a background session of pair: it takes every notice, settles what the user's values settle, and only a point that needs the user reaches the user's conversation, so that no progress line enters it by construction. This replaces the architecture's choice of no second conversation: 「できるだけ全部仕組みで実現して欲しい」.",
-    "The design closes the weak points the user raised (「その仕組みで大丈夫なの？都合よく考えてないよね？」): a script sees only the user's send and the orchestrator's turn end, not their reading or typing, so the design says how a point's delivery meeting the exchange is handled; a point for the user reaches them one at a time, the next only once they answer, held by a script, with no step whose omission lets a point slip past; SendMessage is refused in a piece's session in the bypass mode it runs in; the way the background session is woken and ends leaves no line or notice in the user's conversation. Each says apart what the docs show and what a run showed.",
     "Seen in a run on 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions --settings '{\"permissions\":{\"deny\":[\"SendMessage\",\"ListAgents\"]}}'` has no SendMessage at all (ToolSearch: No matching deferred tools found); without the deny it has it. Not yet seen: an interactive session or one started by herdr or claude --bg.",
     "The flow is design, development and tests, refactoring, and inspection; the requirements are already settled by #279 and the talk.",
     "The orchestrator, not the user, reads the architecture once the design ends and checks that each of the four weak points rests on a doc fact or a run seen here: 「これ設計なのであなたが調べるべきでは？」. The relay is told when the design ends.",
     "The user tries pair once, at the end of development and tests, by --plugin-dir on this computer.",
     "Problem 2 is checked in a run for sessions started by herdr and by claude --bg too; the relay passes on what it finds in Claude Code's docs.",
     "A prototype mod, pairbell (/tmp/claude-1000/s/560395038899/scratchpad/pairbell/hooks/register.tsx, read-only), was tried with pair on 2026-12-18. It held pair's notices and submitted them as a prompt only when the session was idle, the prompt box empty, and no point open, and showed a line above the prompt. What its trial showed, which the design must not repeat: the submitted prompt 「pair: 1 notice(s). Read them with mcp__pairbell__notices_read.」 showed as the user's words three times, twice for notices that needed nothing of the user; a point_open tool call after the point left the turn's end empty, so Claude Code asked for a visible reply and the point was put twice, both times; the orchestrator still answered notices that needed nothing with progress (「再開しました」「点検中です」) against the instruction; and a point_open hold stopped delivery while the user's turn ran and again at the next point_open, so four /rn:dn end notices came late, together in one 「pair: 4 notice(s)」 line, which showed in the conversation though none of them needed anything of the user.",
-    "dev/pair/architecture.md keeps, beside each strategy, the doc facts with their URLs and the runs seen here that answer the user's four weak points, as the task asked and the relay checks them there, though the architecture best practice keeps names of the build to Directory structure."
+    "The user chose the way #279 is met, replacing the settler of claude --bg that the architecture's Rounds made: pairbell is remade, as the solution says. How it's realized is proposed and decided in pair's orchestrator's talk with the user, so before making anything by another means, ask the relay first.",
+    "Not yet tried, read in the docs only, so the user tries them in this conversation once made: whether the background agent's work shows anything in the user's conversation (the docs say only that it shows in the task list), and whether a point shown as a system line stays in sight.",
+    "The relay reads dev/pair/architecture.md once the design ends, and it keeps beside each strategy the doc or type facts with where they're read and the runs seen here."
   ],
   "flow": {
     "stages": [
