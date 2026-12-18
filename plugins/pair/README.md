@@ -188,9 +188,10 @@ with its recommendation. Your answer reaches the session word for word, as your 
 
 ### "Does a session that waits on you go unseen until you look?"
 
-No. A hook in each session reports to pair the moment a turn ends, and pair brings you the
-session's point at once while you talk with it. While pair isn't running, the sessions go on, and
-pair hears what each waits on at its next start.
+No. A hook in each session reports to pair the moment a turn ends. pair brings you the session's
+point at once while you aren't answering one of its points, and otherwise once you've answered, so
+that no report of rn or CI comes between you and pair mid-talk. While pair isn't running, the
+sessions go on, and pair hears what each waits on at its next start.
 
 ### "Do you still explain each CI failure to an agent?"
 
@@ -200,7 +201,9 @@ GitHub's rate limit runs low, so that enough stays for your other use of GitHub.
 pair's CI agent finds the cause in CI's own records and mends it in a pull request of its own into
 the failing branch, naming each failed check and the lines that show its cause. Once CI passes on
 the mend, a new evaluator reads it whole as you would, pair merges it, and the piece's session
-takes it in, so that its next push carries it. You're asked nothing for a mend.
+takes it in, so that its next push carries it. You're asked nothing for a mend. The CI agent and
+the evaluator each run as a background session of Claude Code's, which you can open in its agent
+view, and only their results reach pair, never your talk with it.
 
 ### "Could a mend undo what the work meant, or hide what failed?"
 

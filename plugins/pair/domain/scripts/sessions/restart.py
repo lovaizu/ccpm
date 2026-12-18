@@ -20,6 +20,10 @@ _LOOK_SECONDS = 0.2
 Say = Callable[[Session, str], None]
 
 
+class Told(CantRun):
+    """A restart that a trouble of the session's stopped, of which pair has heard already."""
+
+
 class _Troubled(Exception):
     def __init__(self, told: dict[str, Any]) -> None:
         super().__init__(told["trouble"])
@@ -37,7 +41,7 @@ def restart(data: str, session: Session, say: Say) -> None:
     except _Troubled as troubled:
         # Outside the restart, so that pair hears what stopped the piece, as at any turn.
         notice.keep_of_session(data, troubled.told)
-        raise CantRun(f"the session of {piece.named} didn't start anew: {troubled}") from None
+        raise Told(f"the session of {piece.named} didn't start anew: {troubled}") from None
     _give(say, session, START)
 
 

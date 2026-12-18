@@ -1,10 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-18
 
 ### Changed
 
 - pair judges each point by the few values you give it, kept in `knowledge.json` of your private repository, and asks you for them at its next start; it no longer keeps a lesson for each case, nor brings in Claude Code's notes, and leaves the `knowledge/` folder of an earlier pair for you to delete.
+- While a point of pair's waits on your answer, nothing of rn's or CI's work comes into your conversation with pair; the next point comes once you've answered.
+- pair's CI agent and evaluator run as background sessions, which you see in Claude Code's agent view, and their work no longer writes to your conversation with pair.
 
 ## [0.1.1] - 2026-12-14
 

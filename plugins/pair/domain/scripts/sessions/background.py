@@ -14,7 +14,7 @@ from sessions.program import Ran, run
 from sessions.register import Keep, Launch, Session
 
 WAY = "claude"
-_STARTED = re.compile(r"backgrounded · (\w+)")
+STARTED = re.compile(r"backgrounded · (\w+)")
 
 
 def start(launch: Launch, keep: Keep) -> Session:
@@ -23,7 +23,7 @@ def start(launch: Launch, keep: Keep) -> Session:
     keep(Session(piece, launch.worktree, WAY, {}))
     # `--` before the word, so that claude takes a word that begins with a dash as the word.
     ran = _claude(launch.worktree, "--bg", "--name", piece.named, *launch.claude, "--", launch.word)
-    started = _STARTED.match(ran.out)
+    started = STARTED.match(ran.out)
     if ran.code or not started:
         checkout.remove(piece.checkout, launch.worktree)
         raise CantRun(
@@ -31,8 +31,8 @@ def start(launch: Launch, keep: Keep) -> Session:
             f" {launch.at_a_question()}"
         )
     short = started.group(1)
-    entry = _entry(launch.worktree, short)
-    return Session(piece, launch.worktree, WAY, {"id": short, "session": str(entry["sessionId"])})
+    listed = entry(launch.worktree, short)
+    return Session(piece, launch.worktree, WAY, {"id": short, "session": str(listed["sessionId"])})
 
 
 def say(session: Session, word: str) -> None:
@@ -40,14 +40,14 @@ def say(session: Session, word: str) -> None:
     running background session only as a copy of it, and wakes a stopped one with the options it
     started with."""
     # Claude Code's list says busy only while a turn runs, and working also once a clear has ended.
-    if _entry(session.worktree, session.ids["id"]).get("status") == "busy":
+    if entry(session.worktree, session.ids["id"]).get("status") == "busy":
         raise Refused(
             f"the session of {session.piece.named} is in a turn, which a stop would cut short: give"
             " the word once the turn ends, as its notice tells."
         )
     _must(session, "stop", session.ids["id"])
     woken = _must(session, "--resume", session.ids["session"], "--bg", "--", word)
-    started = _STARTED.match(woken.out)
+    started = STARTED.match(woken.out)
     if started and started.group(1) != session.ids["id"]:
         copy = started.group(1)
         _must(session, "stop", copy)
@@ -62,15 +62,16 @@ def say(session: Session, word: str) -> None:
 def stop(session: Session) -> None:
     # The user may have deleted the session in agent view, which leaves the worktree of the
     # sessions script's own behind.
-    if _entry(session.worktree, session.ids["id"]):
+    if entry(session.worktree, session.ids["id"]):
         _must(session, "stop", session.ids["id"])
         _must(session, "rm", session.ids["id"])
     checkout.remove(session.piece.checkout, session.worktree)
 
 
-def _entry(worktree: str, short: str) -> dict[str, object]:
+def entry(worktree: str, short: str) -> dict[str, object]:
+    """Claude Code's entry of the background session by its short id, or none where it's gone."""
     listed = _claude(worktree, "agents", "--json", "--all")
-    return next((entry for entry in json.loads(listed.out) if entry.get("id") == short), {})
+    return next((each for each in json.loads(listed.out) if each.get("id") == short), {})
 
 
 def _must(session: Session, *args: str) -> Ran:
