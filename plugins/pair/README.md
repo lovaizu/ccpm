@@ -4,7 +4,7 @@ pair is a Claude Code plugin that stands in your place toward each rn session, j
 things you value, brings you only your own decisions, and keeps your values and where each piece of
 your work stands in a private GitHub repository of yours.
 
-![You give pair your values and the work, and pair starts an rn session for each piece. pair answers each session's points for you, judged by your values, and brings you only the decisions that are yours, one at a time. pair mends the CI failures of the work and asks you nothing. With /pair:up on any of your computers, pair lists where each piece stood, and starts again each that you say.](images/overview.svg)
+![You give pair your values and the work, and pair starts an rn session for each piece, which rn makes in its own worktree. pair answers each session's points for you, judged by your values, and brings you only the decisions that are yours, one at a time. pair mends the CI failures of the work and asks you nothing. With /pair:up on any of your computers, pair lists where each piece stood, and starts again each that you say.](images/overview.svg)
 
 pair is in development: what it does may still change.
 
