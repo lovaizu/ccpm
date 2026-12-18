@@ -13,7 +13,7 @@ from typing import Any, NamedTuple
 
 _WRITE = (
     "pair's guard: {path} lies in the clone of pair's private repository, which only pair's"
-    " records script writes, so that no secret enters it. Keep a lesson or a piece's record by"
+    " records script writes, so that no secret enters it. Keep the knowledge or a piece's record by"
     " records: `python3 {records}` lists its subcommands."
 )
 _SHELL = (

@@ -15,7 +15,7 @@ _SECRETS = (
     ),
     ("a private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     # A value of eight characters or more, as a shorter one, such as "password: ask", is more
-    # likely the lesson's words than a password.
+    # likely the words of a value than a password.
     (
         "a password",
         re.compile(

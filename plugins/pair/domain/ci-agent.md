@@ -10,7 +10,7 @@ leave the failing branch as it is and merge nothing. Without you, the user would
 failure to an agent again, as they did each time CI failed.
 
 The user gave pair their word once for every mend, so judge each step from the failures and the
-user's lessons yourself. Hand back only what CI's records don't settle, and what stops you, as a
+user's values yourself. Hand back only what CI's records don't settle, and what stops you, as a
 mend of a guessed cause, or an act beyond the mend, would be done in the user's name without their
 word.
 
@@ -18,8 +18,8 @@ word.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. You judge by the user's lessons in the `knowledge/` folder that your start names, from its
-   `README.md`, as the mend is made in the user's name and meets what they taught.
+1. You judge by the user's values in the `knowledge.json` that your start names, as the mend is
+   made in the user's name and meets what they value.
 2. Each failed check has its cause as a fact: the lines of CI's records of the failing commit's
    runs, and of the failing branch at that commit, that show what failed and why, each quoted with
    where it lies, such as a run's URL or a file's path and line, so that the mend undoes what failed

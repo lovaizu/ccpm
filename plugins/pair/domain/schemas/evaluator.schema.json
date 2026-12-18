@@ -29,7 +29,7 @@
             "minLength": 1
           },
           "expected": {
-            "description": "What the user would expect there, with what that rests on, such as the issue, a decision of the piece's run, or one of the user's lessons, so that the session mends it without asking.",
+            "description": "What the user would expect there, with what that rests on, such as the issue, a decision of the piece's run, or one of the user's values, so that the session mends it without asking.",
             "type": "string",
             "minLength": 1
           }
