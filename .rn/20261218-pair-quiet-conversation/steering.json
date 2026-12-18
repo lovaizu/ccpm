@@ -38,6 +38,13 @@
   },
   "tasks": [
     {
+      "id": "010",
+      "task": "See in runs here, and write beside their strategies in dev/pair/architecture.md, the facts that the architecture rests on but no run has shown yet: that a Stop hook's block continues a turn of a background session; that the SendMessage deny given at a session's start still holds after /clear and in that session's subagents; and where a turn begins in the transcript, for a point to carry all its session said in it.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer"
+    },
+    {
       "id": "002",
       "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
       "kind": "software-design",
