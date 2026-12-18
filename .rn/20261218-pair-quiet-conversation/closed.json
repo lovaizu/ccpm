@@ -204,6 +204,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Move valibot's type declarations (valibot.d.ts, valibot.d.mts) out of plugins/pair/packages and plugins/spot/packages under dev/, where the type check runs, so that each plugin carries only the runtime valibot.js and what else it runs, the type check still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }

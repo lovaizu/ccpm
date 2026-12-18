@@ -1,4 +1,0 @@
-{
-  "result": "point",
-  "point": "The type check can't pass with valibot's declarations under dev/, so should the declarations stay in plugins/*/packages/, or stay out of git as build output that CI and a developer build before the check? I recommend leaving them as they are for now, as a relative import such as `../packages/valibot.js` finds its types only beside the .js file, and the only way to keep them out of the plugin's committed folder is to gitignore them and make the build a step before the check, which changes how the check starts and is yours to decide."
-}
