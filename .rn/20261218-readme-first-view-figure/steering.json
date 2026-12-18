@@ -1,6 +1,10 @@
 {
   "tasks": [],
-  "decisions": [],
+  "decisions": [
+    "The talk with the user is in Japanese and the deliverables are written in English, the repository's language, as the user's standing instructions say (2026-12-18).",
+    "The user wants each of rn, spot, pair, and overnight's README to show in its first view a GIF or a figure of what the plugin does, as a reader can't grasp the product at a glance without one; the four READMEs change and the rules are updated to keep it, with GIF allowed beside SVG (issue #285, 2026-12-18).",
+    "The flow is development and tests, then the inspection: the deliverables are READMEs, figures, and rules, with no code or architecture, and the user sees each figure as it's made and changes it there (2026-12-18)."
+  ],
   "flow": {
     "stages": [
       {
