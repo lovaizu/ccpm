@@ -1,0 +1,105 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "architecture N1",
+   "lines": [
+    "- S2: the user wants several pieces of work going at once from their request to the merge, in the",
+    "  one at a time, with no line of pair's other work between, and they see how each piece goes at a glance,"
+   ]
+  },
+  {
+   "condition": "architecture N2",
+   "lines": [
+    "pair stands in the user's place toward each piece of work and brings the user only what's theirs",
+    "to decide, keeping their values and where each piece stands in a repository of their own, so"
+   ]
+  },
+  {
+   "condition": "architecture N3",
+   "lines": [
+    "  - P1.7: no line of pair's own work enters the user's conversation, and a notice that needs",
+    "  - P1.9: how each piece goes shows to the user at a glance, next to where they write, and never in"
+   ]
+  },
+  {
+   "condition": "architecture N4",
+   "lines": [
+    "  - P1.2: the user meets one point at a time, and the next only once they answer it.",
+    "  - P4.3: a piece that waits on the user holds up only itself."
+   ]
+  },
+  {
+   "condition": "architecture N7",
+   "lines": [
+    "- pairbell (mod)\\",
+    "- notice agent (prompt)\\",
+    "- points (script)\\"
+   ]
+  },
+  {
+   "condition": "architecture N11",
+   "lines": [
+    "The user installs pair from ccpm's marketplace, which installs rn with it, and types `/pair:up` in",
+    "- pairbell and the notice agent run in the Claude Code of the user's conversation, the mod as the"
+   ]
+  },
+  {
+   "condition": "architecture N12",
+   "lines": [
+    "│   └── register.tsx                  pairbell, which registers the notice agent from domain/notice-agent.md",
+    "dev/pair/                             what only pair's developers use"
+   ]
+  },
+  {
+   "condition": "architecture N13",
+   "lines": [
+    "| Contract testing | Architecture | Quality | Apart from the work |",
+    "| Scenario testing | Product | Quality | At stages |"
+   ]
+  },
+  {
+   "condition": "architecture N14",
+   "lines": [
+    "| Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |"
+   ]
+  },
+  {
+   "condition": "architecture N9",
+   "lines": [
+    "- The sessions script keeps each settled notice with the notice agent's reason, on this computer, and the",
+    "- The records script refuses each write that holds a secret, and the guard refuses each write by"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "architecture N5",
+   "good_when": "Concept model's Notice says what a notice is for without naming the notice agent (line 112, 'Each is settled by pair's notice agent or becomes a point'), so a reader gets the concepts apart from the components, and the long line 188 and line 112 stop breaking the list's form."
+  },
+  {
+   "condition": "architecture N6",
+   "good_when": "Each component's role covers all it answers for. Today the notice agent's role omits restarting sessions, starting the evaluator and CI agent, and merging a mend, and pairbell's role omits registering the agent, giving the point to the orchestrator, and answering the end-of-turn tool. The developers find each such decision under one component without reading the strategies."
+  },
+  {
+   "condition": "architecture N8",
+   "good_when": "Each branch and loop condition of the S2 sequence ('the piece's purpose and the user's values settle it', 'it needs the user', 'the send answers the point', 'the send is something else', 'on a timer, whatever else goes on') carries its story or principle tag, as the arrows do. The S2 sequence shows the user's part of 'from their request to the merge', or the story is narrowed to what the sequence shows."
+  },
+  {
+   "condition": "architecture N10",
+   "good_when": "The sources agree where the document cites them: reference.md:474 says $.agent.spawn's 'answer is its turn.complete' while the document's claim that it 'resolves once the subagent started' rests on claude-code.d.ts:573-577 alone, and the document says which holds for pairbell and what it does if it blocks. The cites match their lines: claude-code.d.ts:20926-20931 holds isEnd's field, but the 'Stop hooks run and cannot send the model back' text is a few lines above; claude-code.d.ts:6166 is not the teammate remark that its claim names."
+  },
+  {
+   "condition": "architecture N15",
+   "good_when": "A skeleton made from the document finds no gap in: what starts the CI watch and pairbell's wait for notices and what restarts them when the wait process ends (Deployment names only /pair:up and 'pairbell starts with the conversation'), and what pairbell does with a notice that arrives while the agent is between spawn and ready. Today the strategies of the mod's wait and the CI watch name no start and no end."
+  },
+  {
+   "condition": "architecture N16",
+   "good_when": "Each decision whose options were compared lists each option not chosen with the evidence against it. 'pairbell takes the notice agent's report' and the isEnd end-of-turn strategy name none (the first has no Over line), and the prototype's trial is cited as Seen though a reader of the document can't open it; each Seen and Read-in-the-prototype's-code mark points to a run or file that the reader can check."
+  },
+  {
+   "condition": "architecture N17",
+   "good_when": "The document holds only what stays true while the objectives and the one way stay. Now implementation names stand outside Directory structure ($.agent.spawn, $.session.append, ui.render, AbovePrompt, tool.run's isEnd, knowledge.json, --settings with SendMessage) and run dates and history ('an earlier Round of this document chose', 'this work's own first question', 'the trial of 2026-12-18', 'Claude Code 2.1.352'). The facts and citations that the relay checks sit where they don't go stale, apart from the architecture."
+  }
+ ]
+}
