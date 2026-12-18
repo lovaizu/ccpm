@@ -1,23 +1,35 @@
-// The cases of hooks/reserved.ts, run by `claude plugin test`. Each body is a return marked
-// TODO(rn@ccpm) until the first task of development fills it from its title; the kit has no skip.
-import { test } from "claude-code/testing";
+// The cases of hooks/reserved.ts, run by `claude plugin test`.
+import { expect, test } from "claude-code/testing";
+import { deniedWhy } from "../../../../plugins/pair/hooks/reserved";
+
+const ROOT = "/home/user/.claude/plugins/cache/ccpm/pair/0.2.0";
+const bash = (command: string) => ({ tool: "Bash", tool_use_id: "t1", command });
 
 test('Given a Bash call that runs "python3 <root>/domain/scripts/sessions notice wait", when deniedWhy reads it, then it gives a reason that names pairbell', () => {
-  // TODO(rn@ccpm): the first task of development fills case 1 of reserved from its title.
-  return;
+  const why = deniedWhy(bash(`python3 ${ROOT}/domain/scripts/sessions notice wait`));
+  expect(why).toContain("pairbell");
 });
 
 test('Given a Bash call whose command quotes the path of "sessions notice wait" or of "ci pulls watch", when deniedWhy reads it, then it gives a reason that names pairbell', () => {
-  // TODO(rn@ccpm): the first task of development fills case 2 of reserved from its title.
-  return;
+  expect(deniedWhy(bash(`python3 "${ROOT}/domain/scripts/sessions" notice wait`))).toContain(
+    "pairbell",
+  );
+  expect(deniedWhy(bash(`python3 '${ROOT}/domain/scripts/ci' pulls watch o/r`))).toContain(
+    "pairbell",
+  );
 });
 
 test('Given a Bash call that runs "sessions session say", "sessions notice list", or "ci pulls" with another verb, when deniedWhy reads it, then it gives undefined', () => {
-  // TODO(rn@ccpm): the first task of development fills case 3 of reserved from its title.
-  return;
+  for (const command of [
+    `python3 ${ROOT}/domain/scripts/sessions session say o/r feat-x`,
+    `python3 ${ROOT}/domain/scripts/sessions notice list`,
+    `python3 ${ROOT}/domain/scripts/ci pulls`,
+  ]) {
+    expect(deniedWhy(bash(command))).toBeUndefined();
+  }
 });
 
 test('Given a call of a tool other than Bash whose input holds "sessions notice wait", when deniedWhy reads it, then it gives undefined', () => {
-  // TODO(rn@ccpm): the first task of development fills case 4 of reserved from its title.
-  return;
+  const call = { tool: "Grep", tool_use_id: "t1", pattern: "sessions notice wait" };
+  expect(deniedWhy(call)).toBeUndefined();
 });

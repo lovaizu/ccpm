@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "a piece's line of the glance",
+  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer, which pairbell shows as a progress line above the prompt.",
+  "type": "object",
+  "required": ["name", "stage", "minutesInStage"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "The piece's branch, as the user knows it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "description": "asks-you where a point of the piece waits or is open, whatever else it does; otherwise working, settling (its turn ended and waits), restarting, or stopped.",
+      "enum": ["working", "settling", "asks-you", "restarting", "stopped"]
+    },
+    "minutesInStage": {
+      "description": "Whole minutes from 0 since the piece entered the stage.",
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

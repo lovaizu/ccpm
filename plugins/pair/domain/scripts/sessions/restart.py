@@ -9,7 +9,7 @@ from typing import Any, Callable
 
 from records.fault import CantRun, Refused
 
-from sessions import notice
+from sessions import glance, notice
 from sessions.register import Session
 
 STOP, CLEAR, START = "/rn:dn", "/clear", "/rn:up"
@@ -30,8 +30,9 @@ class _Troubled(Exception):
         self.told = told
 
 
-def restart(data: str, session: Session, say: Say) -> None:
+def restart(data: str, session: Session, say: Say, now_ns: int) -> None:
     piece = session.piece
+    glance.stage_to(data, piece.repository, piece.branch, "restarting", now_ns)
     try:
         with notice.held_for_restart(data, piece.repository, piece.branch) as take:
             _give(say, session, STOP)
@@ -40,7 +41,8 @@ def restart(data: str, session: Session, say: Say) -> None:
             _wait_for(take, _cleared)
     except _Troubled as troubled:
         # Outside the restart, so that pair hears what stopped the piece, as at any turn.
-        notice.keep_of_session(data, troubled.told)
+        glance.stage_to(data, piece.repository, piece.branch, "stopped", now_ns)
+        notice.keep_of_session(data, troubled.told, now_ns)
         raise Told(f"the session of {piece.named} didn't start anew: {troubled}") from None
     _give(say, session, START)
 

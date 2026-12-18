@@ -4,6 +4,8 @@ import os
 from typing import Any
 
 import pytest
+from ci_bench import Bench
+from outside_double import FOLDER
 from private_bench import github as _github
 
 
@@ -28,3 +30,12 @@ def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def github(tmp_path: Any) -> str:
     return _github(str(tmp_path))
+
+
+@pytest.fixture
+def bench(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
+    """pair's data folder and the doubles of gh, as ci's cases stand in for the computer."""
+    made = Bench(str(tmp_path))
+    monkeypatch.setenv("PATH", made.double.path + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv(FOLDER, made.double.folder)
+    return made

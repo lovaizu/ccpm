@@ -1,0 +1,200 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "a notice",
+  "description": "What the sessions script prints, one JSON line each, for each event of a piece, of the CI watch, or of a role that pair's conversation may have to act on, and what the notice agent reads. pairbell reads its id alone and hands the line on whole, so that a field added here changes the ledger and this schema, not the mod. A notice is kept, handed to pairbell, settled with a reason, or raised as a point, which the folder of the ledger it lies in says, and which the fields reason, settledAt, and point show once it leaves the first two.",
+  "oneOf": [
+    {
+      "description": "A turn of a piece's session, as the notice hook tells it.",
+      "type": "object",
+      "required": [
+        "id",
+        "repository",
+        "branch",
+        "turn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turn": {
+          "enum": [
+            "start",
+            "end",
+            "clear",
+            "restart"
+          ]
+        },
+        "waits": {
+          "description": "Whether the turn ended with the session waiting on its user, which only a turn's end carries.",
+          "type": "boolean"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "said": {
+          "description": "Every text that the session wrote in the turn, in order and whole, which only a turn's end carries.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "large": {
+          "type": "boolean"
+        },
+        "trouble": {
+          "description": "What stopped the piece, where something did.",
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "$ref": "#/definitions/reason"
+        },
+        "settledAt": {
+          "$ref": "#/definitions/settledAt"
+        },
+        "point": {
+          "$ref": "#/definitions/point"
+        }
+      }
+    },
+    {
+      "description": "What the CI watch found of an open pull request: a failure of its checks, or a pull request into a failing branch whose checks all passed.",
+      "type": "object",
+      "required": [
+        "id",
+        "repository",
+        "branch",
+        "pull",
+        "into",
+        "commit",
+        "ci"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pull": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "into": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ci": {
+          "enum": [
+            "failed",
+            "passed"
+          ]
+        },
+        "checks": {
+          "description": "The names of the failed checks, which only a failure carries.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reason": {
+          "$ref": "#/definitions/reason"
+        },
+        "settledAt": {
+          "$ref": "#/definitions/settledAt"
+        },
+        "point": {
+          "$ref": "#/definitions/point"
+        }
+      }
+    },
+    {
+      "description": "The end of the CI agent's or the evaluator's session, with its last message.",
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "session",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/definitions/reason"
+        },
+        "settledAt": {
+          "$ref": "#/definitions/settledAt"
+        },
+        "point": {
+          "$ref": "#/definitions/point"
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "id": {
+      "description": "Sorts in the order the notices came.",
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "description": "Why the notice agent settled it by the user's values, which the user reads on asking what was settled.",
+      "type": "string",
+      "minLength": 1
+    },
+    "settledAt": {
+      "description": "When it was settled, in epoch nanoseconds.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "point": {
+      "description": "The id of the point that the notice became.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -114,6 +114,17 @@ class Waiting(Running):
     def __init__(self, environ: dict[str, str]) -> None:
         super().__init__(environ, "notice", "wait")
 
+    def given(self) -> tuple[int, str, str]:
+        """What the wait printed, less the ids that the ledger gives, which the ledger's cases
+        check."""
+        code, printed, said = super().given()
+        lines = [json.loads(line) for line in printed.splitlines()]
+        kept = "".join(
+            json.dumps({key: value for key, value in each.items() if key != "id"}) + "\n"
+            for each in lines
+        )
+        return code, kept, said
+
 
 def hook_input(event: str, cwd: str, **more: Any) -> str:
     return json.dumps({**record("claude")["hook inputs"][event], "cwd": cwd, **more})
@@ -148,6 +159,7 @@ def ended(waits: bool) -> dict[str, Any]:
         "turn": "end",
         "waits": waits,
         "message": "ready",
+        "said": ["ready"],
         "context_tokens": RECORDED_TOKENS,
         "large": False,
     }

@@ -1,49 +1,129 @@
-"""The cases of sessions/becoming.py, each with its Given, When, and Then.
-Each body is a skip marked TODO(rn@ccpm): until the first task of development fills it."""
+"""The cases of sessions/becoming.py, each with its Given, When, and Then."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
+from points import store
+from records.fault import Refused
+from sessions import becoming, ledger
+from sessions.point_input import OptionInput, PointInput, text_of
+
+_POINT = PointInput(
+    "Merge feat-x?",
+    [OptionInput("Merge", "it goes to main"), OptionInput("Wait", "it stays open")],
+    2,
+    "CI has not run.",
+)
 
 
-def test_raiseagentspoint_runs_an_open_notice_of_a_piece_a() -> None:
+def _turn(said: list[str]) -> dict[str, object]:
+    return {
+        "repository": "owner/repo",
+        "branch": "feat-x",
+        "turn": "end",
+        "waits": True,
+        "message": "I am done; merge?",
+        "said": said,
+    }
+
+
+def _waiting(data: Path) -> list[dict[str, object]]:
+    return [
+        json.loads(path.read_text()) for path in sorted((data / "points" / "waiting").iterdir())
+    ]
+
+
+def test_raiseagentspoint_runs_an_open_notice_of_a_piece_a(tmp_path: Path) -> None:
     r"""Given an open notice of a piece, a whole point from the notice agent, and the texts of the
         piece's last turn.
     When raise_agents_point runs.
     Then a waiting point holds the piece, the text that text_of composed, and the turn's texts, the
         ledger holds the notice as raised with that point's id, and the id is given.
     """
-    pytest.skip("TODO(rn@ccpm): fill raiseagentspoint_runs_an_open_notice_of_a_piece_a")
+    data = str(tmp_path)
+    notice_id = ledger.keep(data, _turn(["one", "two"]), 1)
+    point_id = becoming.raise_agents_point(data, notice_id, _POINT, 5)
+    assert _waiting(tmp_path) == [
+        {
+            "id": point_id,
+            "piece": {"repository": "owner/repo", "branch": "feat-x"},
+            "text": text_of(_POINT),
+            "said": ["one", "two"],
+        }
+    ]
+    raised = tmp_path / "notices" / "raised" / f"{notice_id}.json"
+    assert json.loads(raised.read_text())["point"] == point_id
 
 
-def test_raiseascame_runs_two_open_notices_and_a_settled_one() -> None:
+def test_raiseascame_runs_two_open_notices_and_a_settled_one(tmp_path: Path) -> None:
     r"""Given two open notices and a settled one.
     When raise_as_came runs with the three ids.
     Then a point is made for each open notice with the notice's own message and the turn's texts,
         the settled one is left alone, and the ids of the two points are given.
     """
-    pytest.skip("TODO(rn@ccpm): fill raiseascame_runs_two_open_notices_and_a_settled_one")
+    data = str(tmp_path)
+    first = ledger.keep(data, _turn(["a"]), 1)
+    second = ledger.keep(data, {**_turn(["b"]), "message": None, "trouble": "gh failed"}, 2)
+    third = ledger.keep(data, _turn(["c"]), 3)
+    ledger.settle(data, third, "not needed", 4)
+    silent = ledger.keep(data, {**_turn(["d"]), "message": None}, 5)
+    made = becoming.raise_as_came(data, [first, second, third, silent], 9)
+    assert [(each["text"], each["said"]) for each in _waiting(tmp_path)] == [
+        ("I am done; merge?", ["a"]),
+        ("gh failed", ["b"]),
+        ("owner/repo feat-x needs you.", ["d"]),
+    ]
+    assert made == [each["id"] for each in _waiting(tmp_path)]
+    assert [each["id"] for each in ledger.settled(data, None)] == [third]
 
 
-def test_raiseascame_runs_a_ci_notice_that_holds_no_piece() -> None:
+def test_raiseascame_runs_a_ci_notice_that_holds_no_piece(tmp_path: Path) -> None:
     r"""Given a CI notice that holds no piece.
     When raise_as_came runs with its id.
     Then the point holds no piece and a text that names its repository and its pull request.
     """
-    pytest.skip("TODO(rn@ccpm): fill raiseascame_runs_a_ci_notice_that_holds_no_piece")
+    data = str(tmp_path)
+    ci = {
+        "repository": "owner/repo",
+        "branch": "feat-x",
+        "pull": 12,
+        "into": "main",
+        "commit": "abc",
+        "ci": "failed",
+        "checks": ["tests"],
+    }
+    role = {"role": "evaluator", "session": "s1", "message": None}
+    becoming.raise_as_came(data, [ledger.keep(data, ci, 1), ledger.keep(data, role, 2)], 5)
+    ci_point, role_point = _waiting(tmp_path)
+    assert ci_point["piece"] is None
+    assert "owner/repo" in str(ci_point["text"]) and "12" in str(ci_point["text"])
+    assert role_point["piece"] is None
+    assert "evaluator" in str(role_point["text"])
 
 
-def test_raisetrouble_runs_a_text_of_pairs_own_trouble() -> None:
+def test_raisetrouble_runs_a_text_of_pairs_own_trouble(tmp_path: Path) -> None:
     r"""Given a text of pair's own trouble.
     When raise_trouble runs.
     Then a waiting point with no piece, that text, and no said text is made and its id given.
     """
-    pytest.skip("TODO(rn@ccpm): fill raisetrouble_runs_a_text_of_pairs_own_trouble")
+    point_id = becoming.raise_trouble(str(tmp_path), "the wait could not be read", 3)
+    assert _waiting(tmp_path) == [
+        {"id": point_id, "piece": None, "text": "the wait could not be read", "said": []}
+    ]
 
 
-def test_raiseagentspoint_runs_a_notice_that_is_not_open() -> None:
+def test_raiseagentspoint_runs_a_notice_that_is_not_open(tmp_path: Path) -> None:
     r"""Given a notice that is not open.
     When raise_agents_point runs.
     Then it refuses, no point is made, and the notice's state is as it was.
     """
-    pytest.skip("TODO(rn@ccpm): fill raiseagentspoint_runs_a_notice_that_is_not_open")
+    data = str(tmp_path)
+    notice_id = ledger.keep(data, _turn([]), 1)
+    ledger.settle(data, notice_id, "why", 2)
+    with pytest.raises(Refused, match="settled"):
+        becoming.raise_agents_point(data, notice_id, _POINT, 3)
+    assert store.listing(data) == []
+    assert [each["id"] for each in ledger.settled(data, None)] == [notice_id]

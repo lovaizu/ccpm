@@ -1,0 +1,75 @@
+"""What makes a point whole, and the text that the user reads, so that no point reaches the user
+without its options, its recommendation, and the grounds of it."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from records.fault import Refused
+
+# Fewer than two options is no choice for the user to make.
+_LEAST_OPTIONS = 2
+_FORM = "the point is given as JSON in the form of point-input.schema.json on stdin"
+
+
+@dataclass(frozen=True)
+class OptionInput:
+    label: str
+    leadsTo: str
+
+
+@dataclass(frozen=True)
+class PointInput:
+    """The notice agent's point, in the form of `point-input.schema.json`."""
+
+    question: str
+    options: list[OptionInput]
+    recommendedFrom1: int
+    grounds: str
+
+
+def read(given: str) -> PointInput:
+    try:
+        form: Any = json.loads(given)
+    except json.JSONDecodeError:
+        raise Refused(f"{_FORM}: it isn't JSON.") from None
+    if not isinstance(form, dict):
+        raise Refused(f"{_FORM}: it isn't an object.")
+    for field in ("question", "grounds"):
+        if not _is_text(form.get(field)):
+            raise Refused(f"{field} is missing or empty: {_FORM}.")
+    options = form.get("options")
+    if not (isinstance(options, list) and all(_is_option(each) for each in options)):
+        raise Refused(f"options must each hold a label and leadsTo, both text: {_FORM}.")
+    if len(options) < _LEAST_OPTIONS:
+        raise Refused(f"options holds {len(options)}: give {_LEAST_OPTIONS} or more.")
+    chosen = form.get("recommendedFrom1")
+    if not (isinstance(chosen, int) and 1 <= chosen <= len(options)):
+        raise Refused(f"recommendedFrom1 must be a number from 1 to {len(options)}.")
+    return PointInput(
+        form["question"],
+        [OptionInput(each["label"], each["leadsTo"]) for each in options],
+        chosen,
+        form["grounds"],
+    )
+
+
+def text_of(point: PointInput) -> str:
+    lines = [point.question, ""]
+    for number, option in enumerate(point.options, start=1):
+        mark = " (recommended)" if number == point.recommendedFrom1 else ""
+        lines.append(f"{number}. {option.label}: {option.leadsTo}{mark}")
+    lines += ["", f"I recommend {point.recommendedFrom1}, as {point.grounds}"]
+    return "\n".join(lines)
+
+
+def _is_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _is_option(value: object) -> bool:
+    return (
+        isinstance(value, dict) and _is_text(value.get("label")) and _is_text(value.get("leadsTo"))
+    )

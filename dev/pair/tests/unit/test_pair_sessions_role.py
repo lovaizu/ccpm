@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 from outside_double import SESSION_ID, SHORT_ID
+from sessions.isolation import flags
 from sessions_bench import SUBAGENT_RUNNING, Bench, Waiting, bench, environ, keep, sessions
 
 PROMPT = "Mend the failure of lovaizu/shop#12."
@@ -44,6 +45,7 @@ def test_start_runs_the_role_as_a_background_session_with_its_word(shop: Bench):
         "pair:ci-agent",
         "--name",
         "pair ci-agent",
+        *flags(),
         "--",
         PROMPT,
     ]

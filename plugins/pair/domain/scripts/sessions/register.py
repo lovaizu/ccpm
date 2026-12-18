@@ -92,6 +92,15 @@ def find(data: str, folder: str) -> Session | None:
     return None
 
 
+def listing(data: str) -> list[Session]:
+    """Each session on this computer, in the order of repository and branch."""
+    found = []
+    for top, _, names in os.walk(os.path.join(data, FOLDER)):
+        found += [_read(os.path.join(top, name)) for name in names]
+    sessions = [each for each in found if each is not None]
+    return sorted(sessions, key=lambda each: (each.piece.repository, each.piece.branch))
+
+
 def remove(data: str, piece: Piece, kept: str = FOLDER) -> None:
     with contextlib.suppress(FileNotFoundError):
         os.remove(path_of(data, piece.repository, piece.branch, kept))

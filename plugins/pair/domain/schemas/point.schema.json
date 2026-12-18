@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "a point",
+  "description": "What the points script prints, one JSON line each, for a question that needs the user, and what pairbell shows them: at most one point is open on a computer, and the next waits until the user's answer reaches its piece. It holds what the user reads whole, so that no part of it is cut short on its way.",
+  "type": "object",
+  "required": ["id", "piece", "text", "said"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Sorts in the order the points were added.",
+      "type": "string",
+      "minLength": 1
+    },
+    "piece": {
+      "description": "The piece whose session the user's answer goes to, or null for a point of pair's own trouble, which no piece holds and which the user only acknowledges.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["repository", "branch"],
+          "additionalProperties": false,
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "branch": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "text": {
+      "description": "The point in the user's terms, with its options and the recommendation, as the sessions script composed it from the notice agent's form.",
+      "type": "string",
+      "minLength": 1
+    },
+    "said": {
+      "description": "Each text that the piece's session wrote in the turn that the point comes of, in order and whole.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "closedAt": {
+      "description": "When the point closed, in epoch nanoseconds, which only a closed point's file carries.",
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

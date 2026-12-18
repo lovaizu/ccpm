@@ -1,8 +1,6 @@
-"""How each notice lies on this computer until pair's conversation takes it, or the restart of the
-session that it tells of, each in a file of its own, so that notices that sessions keep at once
-never clash, each is taken once, in the order they came, whether pair's conversation runs or
-starts later, a restart alone hears of its session's turns while it runs, and pair's conversation
-hears only of the turns that it acts on, as each notice that it takes wakes it."""
+"""How a restart holds the notices of the session that it restarts, each in a file of its own, so
+that a restart alone hears of its session's turns while it runs, and pair's conversation hears only
+of the turns that it acts on, which the ledger keeps from there on."""
 
 from __future__ import annotations
 
@@ -15,9 +13,11 @@ from collections.abc import Iterator
 from functools import partial
 from typing import Any, Callable
 
+from sessions import ledger
+
 FOLDER = "notices"
-# Where a notice is written before it moves among the notices whole, so that take never reads one
-# half written.
+# Where a notice is written before it moves among the notices whole, so that a restart never reads
+# one half written.
 _WRITING = "notices.writing"
 _RESTARTS = "restarts"
 # The process of the restart, so that a restart cut short, as when pair's conversation closes, holds
@@ -27,20 +27,12 @@ _PID = "pid"
 Taken = list[dict[str, Any]]
 
 
-def keep(data: str, notice: dict[str, Any]) -> None:
-    _put(data, os.path.join(data, FOLDER), notice)
-
-
-def keep_of_session(data: str, notice: dict[str, Any]) -> None:
+def keep_of_session(data: str, notice: dict[str, Any], now_ns: int) -> None:
     repository, branch = notice["repository"], notice["branch"]
     if restarting(data, repository, branch):
         _put(data, os.path.join(_restart(data, repository, branch), FOLDER), notice)
     elif _acted_on(notice):
-        _put(data, os.path.join(data, FOLDER), notice)
-
-
-def take(data: str) -> Taken:
-    return _take(os.path.join(data, FOLDER))
+        ledger.keep(data, notice, now_ns)
 
 
 @contextlib.contextmanager

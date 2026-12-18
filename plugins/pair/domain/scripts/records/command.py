@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, NamedTuple, TextIO
 
@@ -32,6 +33,7 @@ _ASK = (
 _PUSHED = {"pushed": True, "unpushed": False}
 
 Answer = tuple[int, str, str]
+"""The exit code, what the script prints, and what it says, which `command_line.answer` writes."""
 
 
 class Outside(NamedTuple):
@@ -39,6 +41,16 @@ class Outside(NamedTuple):
     hostname: str
     github: str
     """Where GitHub serves repositories to git, as https://github.com."""
+
+
+class Clock(NamedTuple):
+    now: Callable[[], float]
+    """Seconds since the epoch, as GitHub's rate limit gives its reset."""
+    pause: Callable[[float], None]
+
+
+SYSTEM = Clock(time.time, time.sleep)
+"""The clock of a run, which a case replaces so that it waits no real second."""
 
 
 class _Usage(Exception):

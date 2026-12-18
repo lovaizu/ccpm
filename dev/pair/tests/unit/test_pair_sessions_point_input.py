@@ -1,9 +1,29 @@
-"""The cases of sessions/point_input.py, each with its Given, When, and Then.
-Each body is a skip marked TODO(rn@ccpm): until the first task of development fills it."""
+"""The cases of sessions/point_input.py, each with its Given, When, and Then."""
 
 from __future__ import annotations
 
+import json
+from dataclasses import asdict
+
 import pytest
+from records.fault import Refused
+from sessions import point_input
+
+_OPTIONS = [
+    {"label": "Merge", "leadsTo": "feat-x goes to main"},
+    {"label": "Wait", "leadsTo": "feat-x stays open"},
+    {"label": "Close", "leadsTo": "feat-x is dropped"},
+]
+
+
+def _form(**more: object) -> dict[str, object]:
+    return {
+        "question": "Merge the pull request of feat-x?",
+        "options": _OPTIONS,
+        "recommendedFrom1": 2,
+        "grounds": "CI has not run on the last commit.",
+        **more,
+    }
 
 
 def test_read_runs_a_whole_form_of_a_question_three() -> None:
@@ -13,7 +33,18 @@ def test_read_runs_a_whole_form_of_a_question_three() -> None:
         options numbered from 1 each with its label and what it leads to, the number 2 marked as
         recommended, and the grounds, in this order.
     """
-    pytest.skip("TODO(rn@ccpm): fill read_runs_a_whole_form_of_a_question_three")
+    form = _form()
+    read = point_input.read(json.dumps(form))
+    assert asdict(read) == form
+    assert point_input.text_of(read) == (
+        "Merge the pull request of feat-x?\n"
+        "\n"
+        "1. Merge: feat-x goes to main\n"
+        "2. Wait: feat-x stays open (recommended)\n"
+        "3. Close: feat-x is dropped\n"
+        "\n"
+        "I recommend 2, as CI has not run on the last commit."
+    )
 
 
 def test_read_runs_a_form_with_two_options_and_a() -> None:
@@ -21,7 +52,10 @@ def test_read_runs_a_form_with_two_options_and_a() -> None:
     When read runs for each.
     Then the first is read and the second refuses naming options.
     """
-    pytest.skip("TODO(rn@ccpm): fill read_runs_a_form_with_two_options_and_a")
+    two = _form(options=_OPTIONS[:2])
+    assert len(point_input.read(json.dumps(two)).options) == 2
+    with pytest.raises(Refused, match="options"):
+        point_input.read(json.dumps(_form(options=_OPTIONS[:1])))
 
 
 def test_read_runs_a_form_with_the_recommendation_1_one() -> None:
@@ -30,7 +64,13 @@ def test_read_runs_a_form_with_the_recommendation_1_one() -> None:
     When read runs for each.
     Then the first two are read, and the other two refuse naming recommendedFrom1.
     """
-    pytest.skip("TODO(rn@ccpm): fill read_runs_a_form_with_the_recommendation_1_one")
+    for chosen in (1, 3):
+        assert (
+            point_input.read(json.dumps(_form(recommendedFrom1=chosen))).recommendedFrom1 == chosen
+        )
+    for chosen in (0, 4):
+        with pytest.raises(Refused, match="recommendedFrom1"):
+            point_input.read(json.dumps(_form(recommendedFrom1=chosen)))
 
 
 def test_read_runs_a_form_with_no_grounds_one_with() -> None:
@@ -39,7 +79,14 @@ def test_read_runs_a_form_with_no_grounds_one_with() -> None:
     When read runs for each.
     Then each refuses naming its field: grounds, question, and options.
     """
-    pytest.skip("TODO(rn@ccpm): fill read_runs_a_form_with_no_grounds_one_with")
+    without = {key: value for key, value in _form().items() if key != "grounds"}
+    with pytest.raises(Refused, match="grounds"):
+        point_input.read(json.dumps(without))
+    with pytest.raises(Refused, match="question"):
+        point_input.read(json.dumps(_form(question="")))
+    cut = [{"label": "Merge", "leadsTo": "x"}, {"label": "Wait"}]
+    with pytest.raises(Refused, match="options"):
+        point_input.read(json.dumps(_form(options=cut)))
 
 
 def test_read_runs_text_that_is_not_json() -> None:
@@ -48,4 +95,6 @@ def test_read_runs_text_that_is_not_json() -> None:
     Then it refuses saying that the point is given as JSON in the form of point-input.schema.json on
         stdin.
     """
-    pytest.skip("TODO(rn@ccpm): fill read_runs_text_that_is_not_json")
+    for given in ("not json", "[1, 2]"):
+        with pytest.raises(Refused, match="point-input.schema.json on stdin"):
+            point_input.read(given)

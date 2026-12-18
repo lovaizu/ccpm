@@ -10,7 +10,7 @@ from typing import Any
 
 from records.fault import CantRun, Refused
 
-from sessions import background, notice
+from sessions import background, ledger
 from sessions.program import Ran, run
 
 ROLES = ("ci-agent", "evaluator")
@@ -36,15 +36,19 @@ def start(data: str, role: str, folder: str, word: str, claude: tuple[str, ...])
     return session
 
 
-def ended(data: str, hook: dict[str, Any]) -> None:
+def ended(data: str, hook: dict[str, Any], now_ns: int) -> None:
     """A turn that ends with work of the role's own in flight, such as a check it runs in the
     background, ends to be woken by that work, so only a turn that ends with none tells pair."""
     held = _read(data, hook["session_id"])
     if held is None or hook.get("background_tasks") or hook.get("session_crons"):
         return
     message = hook.get("last_assistant_message")
-    told = {"role": held["role"], "session": hook["session_id"], "message": message}
-    notice.keep(data, told)
+    told = {
+        "role": held["role"],
+        "session": hook["session_id"],
+        "message": message,
+    }
+    ledger.keep(data, told, now_ns)
 
 
 def is_role(data: str, hook: dict[str, Any]) -> bool:
