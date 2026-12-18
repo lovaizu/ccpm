@@ -1,0 +1,104 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S2: the user wants several pieces of work going at once from their request to the merge, in the",
+    "  time, in the first break of their talk with pair, without a line of pair's other work between."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "pair stands in the user's place toward each piece of work and brings the user only what's theirs"
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "  - P1.7: while the user is in an exchange with pair, or a point waits on their answer, nothing of",
+    "  - P1.8: each point reaches the user whole, with all that its piece's session said in that turn, and"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- P1: only the user's own decisions reach the user",
+    "  - P1.2: the user meets one point at a time, and the next only once they answer it."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "- Point\\",
+    "  A notice that needs the user's own decision, put in their terms with options and pair's"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- settler (prompt)\\",
+    "- points (script)\\",
+    "- notice (hook)\\"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "- The settler runs as a background session of Claude Code's on each computer where pair runs, in"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "dev/pair/                             what only pair's developers use"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "- The points script hands pair's conversation one point at a time, the oldest first, as the end of"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- The sessions script alone holds how sessions run. [P4.4]\\",
+    "  Intent: pair works the same with herdr and without it, and a change to either touches one part."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N6",
+   "good_when": "Each decision the stories need has one owner. The settler's Stop hook, which blocks the end of the settler's turn while a notice waits (strategy on the settler's waking), belongs to a listed hook. Who keeps a notice still open, between the sessions script (which holds the notices) and the points script (which takes the open ones as points once the set time has passed), is said once and the same in the Components, the notice strategy, and the waking strategy."
+  },
+  {
+   "condition": "N8",
+   "good_when": "Each story has a sequence showing which part hands what to which: S1 (stop and pick up), S3 (settling by values), S4 (a need kept as an issue), and S5 (a CI failure mended and merged) stand beside S2, as only S2 has one now."
+  },
+  {
+   "condition": "N9",
+   "good_when": "The decisions that the settler being a long-running background session needs are given with their intent: who starts it and when (only /pair:dn stopping it is said), what happens when it crashes or its context fills as P2.6 does for a piece's session, and where its settled reasons are kept so the user can ask for them."
+  },
+  {
+   "condition": "N10",
+   "good_when": "The figures, lists, and sentences agree on the settler: the Notice concept's 'settled or becomes a point' and the strategy's three states (settled, raised, open) match; the arrow 'raises it as a point ... with all the session said' and the strategy where the points script reads the transcript agree on who carries the text; and the notice hook's component entry names the settler's Stop-hook block that the waking strategy relies on."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A skeleton built from the document finds no unanswered question: how the turn that a point carries is bounded, how the settler's Stop-hook block gets a notice's presence (the hook's input and the sessions script's store), and whether the deny of SendMessage and ListAgents holds after /clear and in the subagents of a piece's session, which the restart of P2.6 and rn's roles use."
+  },
+  {
+   "condition": "N16",
+   "good_when": "Each option not chosen has evidence the relay can check. Now the 'Over' of the points-delivery strategies rests on 'the pairbell trial of 2026-12-18' and 'not repeated here' (the point showing twice, the prompt showing as the user's words three times, notices coming late together), and on counts such as 'dozens of times in a few hours' and 'about 15 times in one afternoon', with no command, output, or page; and 'Seen here: this session's transcript file holds several entries of type text between the tool_use entries' gives no command or output. Each is given as a run with its command and output, or a page with its URL, or is left out as a reason. The claim that a Stop hook's block continues a turn in a background session rests on a page for interactive sessions and a log line that shows the hook running, not a block seen in one."
+  }
+ ]
+}
