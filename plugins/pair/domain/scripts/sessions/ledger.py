@@ -125,9 +125,8 @@ def _migrate(data: str) -> None:
         return
     for name in sorted(os.listdir(folder)):
         path = os.path.join(folder, name)
-        if not (name.endswith(".json") and os.path.isfile(path)):
-            continue
-        with open(path, encoding="utf-8") as f:
-            old = json.load(f)
-        _write(data, _KEPT, {"id": name[: -len(".json")], **old})
-        os.remove(path)
+        if name.endswith(".json") and os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                old = json.load(f)
+            _write(data, _KEPT, {"id": name[: -len(".json")], **old})
+            os.remove(path)
