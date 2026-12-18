@@ -124,7 +124,8 @@
     "The flow is design, development and tests, refactoring, and inspection; the requirements are already settled by #279 and the talk.",
     "The orchestrator, not the user, reads the architecture once the design ends and checks that each of the four weak points rests on a doc fact or a run seen here: 「これ設計なのであなたが調べるべきでは？」. The relay is told when the design ends.",
     "The user tries pair once, at the end of development and tests, by --plugin-dir on this computer.",
-    "Problem 2 is checked in a run for sessions started by herdr and by claude --bg too; the relay passes on what it finds in Claude Code's docs."
+    "Problem 2 is checked in a run for sessions started by herdr and by claude --bg too; the relay passes on what it finds in Claude Code's docs.",
+    "A prototype mod, pairbell (/tmp/claude-1000/s/560395038899/scratchpad/pairbell/hooks/register.tsx, read-only), was tried with pair on 2026-12-18. It held pair's notices and submitted them as a prompt only when the session was idle, the prompt box empty, and no point open, and showed a line above the prompt. What its trial showed, which the design must not repeat: the submitted prompt 「pair: 1 notice(s). Read them with mcp__pairbell__notices_read.」 showed as the user's words three times, twice for notices that needed nothing of the user; a point_open tool call after the point left the turn's end empty, so Claude Code asked for a visible reply and the point was put twice, both times; the orchestrator still answered notices that needed nothing with progress (「再開しました」「点検中です」) against the instruction; and a point_open hold stopped delivery while the user's turn ran and again at the next point_open, so four /rn:dn end notices never arrived."
   ],
   "flow": {
     "stages": [
