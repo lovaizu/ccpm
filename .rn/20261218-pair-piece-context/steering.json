@@ -24,8 +24,8 @@
       "kind": "architecture",
       "stage": "development-and-tests",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer",
+      "entry": "03-fix"
     },
     {
       "id": "006",
@@ -56,7 +56,7 @@
     "The stages are development and tests, the refactoring, and the inspection, as the way is settled. The user checks it by /pair:up after the change: stopped pieces wait for their word, and each piece goes on by its arrangements and progress; the records script's logic is checked by unit tests.",
     "No plugin.json version raise; the CHANGELOG line goes under Unreleased, as the user batches releases.",
     "The user decided (fork 2): a CI failure on the pull request of a piece that runs on no computer is told to the user with that piece where /pair:up lists the stopped pieces, and is mended only once the user says to start the piece again, so that a stopped piece moves only on their word and no failure goes untold.",
-    "The next Round of 002 and 003 also takes the evaluators' findings weighed as vital: a correction of how a piece is handled is kept as an arrangement, not dropped as a case; progress is also written at /pair:dn's last turn of each session; S1 says the user picks which stopped pieces go on."
+    "The architecture's fixer mends only: S1 also says the user doesn't tell pair again how each piece is handled; P6 says a failure of a piece that runs on no computer waits for the user to start it; P2.7 says 'a piece that runs on no computer' in place of 'a piece that the user stopped'. No sequence figure is added, as the document has none."
   ],
   "flow": {
     "stages": [
