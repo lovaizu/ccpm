@@ -38,6 +38,13 @@
   },
   "tasks": [
     {
+      "id": "031",
+      "task": "Bring pair 0.3.0's ways, merged from main, into the notice agent and bell: the notice agent keeps a piece's progress by records piece note at each turn's end that reaches it, as main's orchestrator did, and handles each piece by its arrangements; a piece that runs on no computer, and each CI failure that waits with it, shows to the user as the user's band and points allow; with dev/pair/architecture.md, dev/pair/software-design.md, and the tests in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "016",
       "task": "Refactor dev/pair/architecture.md, whole.",
       "kind": "architecture",
@@ -102,7 +109,9 @@
     "On that trial, the user chose: the notice agent runs as a separate session that the mod starts by claude --bg, as sessions/role.py starts the evaluator and CI agent, not as a background agent of the user's conversation; and the point, its question and options whole, shows above the prompt instead of as a system row. A second trial sees whether a --bg notice session puts anything in the conversation, and whether several lines above the prompt show and stay in sight (user, 2026-12-18).",
     "The user's second trial, 2026-12-18 17:42-17:47 in /Users/kiyo/work/lovaizu/ccpm, showed both facts: nothing of the claude --bg notice session (its name, commands, results) and no 'Waiting for background agent' line showed in the conversation, with all three notices done; above the prompt, a point's four lines and two piece lines showed and stayed through every later turn. The design and the code take that way (user, 2026-12-18).",
     "Before task 014 and the rest, the pull request holds only what delivers value, judged by facts (the type check, the tests, what reads what): code that the trial's way made unneeded goes with its tests. valibot stays in bell and in spot, as they need it; the plugins carry only the files they run, so the runtime valibot.js stays in plugins/*/packages/ and the type declarations (valibot.d.ts, valibot.d.mts) move under dev/, where the type check runs, if it passes from there (user, 2026-12-18, corrected the same day).",
-    "valibot's type declarations stay beside valibot.js in plugins/spot/packages, as spot's type check (bun check) finds them only there: rootDirs, paths, and a wildcard ambient module each left TS7016. pair carries none, as no check reads them: claude plugin validate leaves pair's mod unchecked as pair names a dependency, and bun check takes no mod (2026-12-18)."
+    "valibot's type declarations stay beside valibot.js in plugins/spot/packages, as spot's type check (bun check) finds them only there: rootDirs, paths, and a wildcard ambient module each left TS7016. pair carries none, as no check reads them: claude plugin validate leaves pair's mod unchecked as pair names a dependency, and bun check takes no mod (2026-12-18).",
+    "bell gets no type check of its own in this work, as #279's purpose doesn't need it and the repository leaves a mod's types to Claude Code (user, 2026-12-18).",
+    "main's pair 0.3.0 (#283: each piece's arrangements and progress kept in its record, and a piece on no computer starting again only on the user's word) is merged in before the user's try, as the pair the user runs is 0.3.0; the user tries the build only once an evaluator has met it as the user would, and on the relay's word (2026-12-18)."
   ],
   "flow": {
     "stages": [
