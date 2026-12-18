@@ -29,6 +29,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Add to pair's Unreleased CHANGELOG entry that pair on each of the user's computers is to be updated, as an earlier pair can't read a record that this one wrote.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

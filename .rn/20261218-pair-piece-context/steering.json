@@ -41,14 +41,8 @@
       "task": "Change the private repository's own README (plugins/pair/domain/scripts/records/about.py) so that its line on work/ says each record also holds how pair handles the piece.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
-      "id": "009",
-      "task": "Add to pair's Unreleased CHANGELOG entry that pair on each of the user's computers is to be updated, as an earlier pair can't read a record that this one wrote.",
-      "kind": "general",
-      "stage": "development-and-tests",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "006",
