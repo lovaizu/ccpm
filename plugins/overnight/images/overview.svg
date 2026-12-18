@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 212">
-  <title>What you do beside what overnight does: you give your works and leave, and find them done by morning, while overnight runs them, resumes each work after a stop, and starts the next work</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262">
+  <title>Without overnight, a work stopped by the usage limit waits for you till morning; with overnight, it resumes by itself and finishes by morning</title>
     <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -41,38 +41,30 @@
       .halo { stroke: #0d1117; }
     }
   </style>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path class="head" d="M0,0 L10,5 L0,10 z"/>
-    </marker>
-  </defs>
-  <rect class="bg" x="0" y="0" width="860" height="212"/>
+  <rect class="bg" x="0" y="0" width="760" height="262"/>
 
-  <text class="name" x="52" y="52">You</text>
-  <text class="name" x="52" y="172">overnight</text>
+  <text class="kind start" x="170" y="34">You leave</text>
+  <text class="kind" x="340" y="34">Usage limit</text>
+  <text class="kind" x="440" y="34">Limit lifts</text>
+  <text class="kind" x="620" y="34">Morning</text>
+  <path class="line dashed" d="M340,44 V118 M340,162 V218"/>
+  <path class="line dashed" d="M440,44 V118 M440,162 V218"/>
+  <path class="line dashed" d="M620,44 V118 M620,162 V218"/>
 
-  <rect class="box" x="110" y="16" width="166" height="60" rx="8"/>
-  <text class="name" x="193" y="42">Give your works</text>
-  <text class="kind" x="193" y="62">with ! overnight, then leave</text>
-  <rect class="box" x="680" y="16" width="166" height="60" rx="8"/>
-  <text class="name" x="763" y="42">Find them done</text>
-  <text class="kind" x="763" y="62">or failed, with a log</text>
-  <rect class="box" x="110" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="193" y="162">Runs your works</text>
-  <text class="kind" x="193" y="182">up to three at once</text>
-  <rect class="box" x="300" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="383" y="162">Resumes each work</text>
-  <text class="kind" x="383" y="182">after the limit or an error</text>
-  <rect class="box" x="490" y="136" width="166" height="60" rx="8"/>
-  <text class="name" x="573" y="162">Starts the next work</text>
-  <text class="kind" x="573" y="182">as each one ends</text>
+  <text class="name start" x="20" y="95">Without overnight</text>
+  <rect class="box" x="170" y="70" width="170" height="40" rx="8"/>
+  <text class="label mid" x="255" y="95">Work runs</text>
+  <path class="line" d="M340,90 H620"/>
+  <text class="label small mid halo" x="530" y="94">Waits for you</text>
+  <text class="name start" x="634" y="95">Still stopped</text>
+  <text class="kind start" x="170" y="138">Once the limit lifts, the work still waits till you type "continue" in the morning.</text>
 
-  <path class="line dashed" d="M276,46 H680" marker-end="url(#arrow)"/>
-  <text class="label small mid" x="478" y="38">away, with nothing to type</text>
-  <path class="line" d="M193,76 V136" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="185" y="110">works, their tools</text>
-  <path class="line" d="M276,166 H300" marker-end="url(#arrow)"/>
-  <path class="line" d="M466,166 H490" marker-end="url(#arrow)"/>
-  <path class="line" d="M656,150 L720,76" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="700" y="110">by morning</text>
+  <text class="name start" x="20" y="195">With overnight</text>
+  <rect class="box" x="170" y="170" width="170" height="40" rx="8"/>
+  <text class="label mid" x="255" y="195">Work runs</text>
+  <path class="line" d="M340,190 H440"/>
+  <rect class="box" x="440" y="170" width="150" height="40" rx="8"/>
+  <text class="label mid" x="515" y="195">Resumes by itself</text>
+  <text class="name start" x="634" y="195">Done</text>
+  <text class="kind start" x="170" y="238">Once the limit lifts, overnight resumes the work, and it finishes by morning.</text>
 </svg>
