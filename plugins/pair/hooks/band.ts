@@ -1,5 +1,8 @@
 // The lines of the band over the prompt: the open point's and the pieces', how many, and what each says.
-import type { PieceLine, Point, Stage } from "./kinds";
+import type { Engine, PieceLine, Point, Stage } from "./kinds";
+
+// The band's lines lie in $.state under this one name, which the engine reads only as a literal of the file that uses it, so the write and the read are both here.
+const BAND = { plugin: "pair", key: "band" } as const;
 
 /** The most piece lines that the band draws, so that a row past the band's limits never draws nothing. */
 export const MAX_PIECE_LINES = 5;
@@ -42,4 +45,12 @@ export function linesOf(pieces: PieceLine[], open: Point | undefined): string[] 
     ...shown,
     ...(left > 0 ? [`+${left} more`] : []),
   ];
+}
+
+export async function writeBand($: Engine, lines: string[]): Promise<void> {
+  await $.state.set(BAND, lines);
+}
+
+export async function readBand($: Engine): Promise<string[]> {
+  return (await $.state.get(BAND)).value ?? [];
 }

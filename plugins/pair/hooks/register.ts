@@ -1,5 +1,6 @@
 // Which event of Claude Code goes to which module of bell.
 import type { Register } from "claude-code";
+import { readBand } from "./band";
 import { calledOf, isUp, markUp } from "./conversation";
 import { pointOf } from "./kinds";
 import { drawBand, drawPoint } from "./look";
@@ -8,8 +9,6 @@ import { takeReport } from "./report";
 import { newRunning, start, stopRunning } from "./running";
 import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
 import { endTurn, notAnswer, stop } from "./tools";
-
-const BAND = { plugin: "pair", key: "band" } as const;
 
 export const register: Register = (on) => {
   const running = newRunning();
@@ -74,8 +73,7 @@ export const register: Register = (on) => {
   });
 
   on("ui.render", { plugin: "pair", component: "AbovePrompt" }, async ($, e, next) => {
-    const lines = (await $.state.get(BAND)).value ?? [];
-    return drawBand(lines) ?? next(e);
+    return drawBand(await readBand($)) ?? next(e);
   });
 
   on("ui.render", { plugin: "pair", component: "point" }, (_$, e, next) => {

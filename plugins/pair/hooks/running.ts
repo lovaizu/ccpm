@@ -13,7 +13,7 @@ import type { Points } from "./point";
 import { pointsOf } from "./point";
 import type { Scripts } from "./scripts";
 import { scriptsOf } from "./scripts";
-import { linesOf } from "./band";
+import { linesOf, writeBand } from "./band";
 import { registerTools } from "./tools";
 
 // An idle conversation shows a point at most this long after it comes, as the user answers at the pace of reading; a turn that runs shows none, and its end polls.
@@ -23,8 +23,6 @@ export const BAND_MS = 5000;
 // How soon a CI watch takes in a repository of a piece that started: within the minutes that the
 // watch itself takes to find a failure.
 export const WATCH_REPOSITORIES_MS = 60_000;
-
-const BAND = { plugin: "pair", key: "band" } as const;
 
 export type Parts = { scripts: Scripts; handover: Handover; hold: Hold; points: Points };
 
@@ -116,7 +114,7 @@ export async function start($: Engine, running: Running): Promise<void> {
 
   async function refreshBand(): Promise<void> {
     const lines = linesOf(await scripts.glance(), await scripts.openPoint());
-    await $.state.set(BAND, lines);
+    await writeBand($, lines);
   }
 
   running.stops.push(
