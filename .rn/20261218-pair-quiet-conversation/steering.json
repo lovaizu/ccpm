@@ -38,6 +38,27 @@
   },
   "tasks": [
     {
+      "id": "024",
+      "task": "Make dev/pair/architecture.md say that the notice agent runs as a session of its own, which bell starts by claude --bg as sessions/role.py starts a role and gives each later notice as sessions/background.py says a word, and that the open point shows whole, its question, options, and recommendation, above the prompt and not as a row of the talk, as the user's two trials of 2026-12-18 in the steering's decisions show.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "025",
+      "task": "Make dev/pair/software-design.md, its modules, scripts, schemas, and cases, design the notice agent's claude --bg session and the point whole above the prompt, as dev/pair/architecture.md now says.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "026",
+      "task": "Make the code of bell, the scripts, and their tests under dev/pair/tests do what dev/pair/software-design.md now designs for the notice agent's session and the point above the prompt, every test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "014",
       "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
       "kind": "prompt",
@@ -113,7 +134,8 @@
     "The mod is named bell, not pairbell, as it lives in pair's plugin, which already scopes it: Claude Code names a module's rows, tools, agents, and log lines by its plugin, and no plugin is named bell (user, 2026-12-18).",
     "Before tasks 014 onward, the user tries the least build in their real conversation, to see two untried premises: whether the notice agent's work shows anything in the conversation, and whether a point shown as a system row stays in sight (user, 2026-12-18).",
     "The user's trial of belltrial on 2026-12-18 showed: the notice agent's own work showed only in the task list below the prompt, but Claude Code wrote 'Waiting for 1 background agent to finish' into the talk after each turn that ended while it ran; the line above the prompt stayed in sight through several turns, while the point shown as a system row scrolled out of sight; the note for the model reached it as a system-reminder and did not show.",
-    "On that trial, the user chose: the notice agent runs as a separate session that the mod starts by claude --bg, as sessions/role.py starts the evaluator and CI agent, not as a background agent of the user's conversation; and the point, its question and options whole, shows above the prompt instead of as a system row. A second trial sees whether a --bg notice session puts anything in the conversation, and whether several lines above the prompt show and stay in sight (user, 2026-12-18)."
+    "On that trial, the user chose: the notice agent runs as a separate session that the mod starts by claude --bg, as sessions/role.py starts the evaluator and CI agent, not as a background agent of the user's conversation; and the point, its question and options whole, shows above the prompt instead of as a system row. A second trial sees whether a --bg notice session puts anything in the conversation, and whether several lines above the prompt show and stay in sight (user, 2026-12-18).",
+    "The user's second trial, 2026-12-18 17:42-17:47 in /Users/kiyo/work/lovaizu/ccpm, showed both facts: nothing of the claude --bg notice session (its name, commands, results) and no 'Waiting for background agent' line showed in the conversation, with all three notices done; above the prompt, a point's four lines and two piece lines showed and stayed through every later turn. The design and the code take that way (user, 2026-12-18)."
   ],
   "flow": {
     "stages": [
