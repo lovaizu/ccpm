@@ -1,0 +1,25 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the repository is.",
+    "Issue #282's desired state is the request. How it's built is proposed to pair's orchestrator, which settles each design fork with the user, as the request says."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
