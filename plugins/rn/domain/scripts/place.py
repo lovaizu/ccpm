@@ -33,6 +33,11 @@ class WorkPlace:
         return os.path.join(self.folder, "closed.json")
 
     @property
+    def journal(self) -> str:
+        # TODO(rn@ccpm): task 003 gives the journal's path in the work's folder.
+        raise NotImplementedError("place.WorkPlace.journal")
+
+    @property
     def tasks(self) -> str:
         return os.path.join(self.folder, "tasks")
 

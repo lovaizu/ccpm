@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 import rn_files
+from building import NOT_BUILT
 from fault import Wrong
 from steering.record import LIMIT, aimed, moved, taken_in
 
@@ -321,3 +322,61 @@ def test_a_tree_with_no_target_has_none() -> None:
     When the target is asked.
     Then there's none."""
     assert aimed(rn_files.ost(target=False)["opportunities"]) is None
+
+
+CHANGED = {
+    "why": rn_files.PURPOSE["why"],
+    "intent": [*rn_files.PURPOSE["intent"], "Each invoice prints in the user's language."],
+}
+
+
+@NOT_BUILT
+def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
+    """Given a steering at its hearing with no purpose, and the aim that the user agreed to, with
+    the purpose and intent, its tasks, and the flow they chose.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as given, beside the tree, the tasks, the
+    decisions, and the chosen flow."""
+    held = rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), with_ost=False)
+    aim = {**rn_files.agreed(), "purpose": rn_files.PURPOSE}
+    made, canceled = taken_in(held, aim, [])
+    want = {
+        "ost": rn_files.ost(),
+        "purpose": rn_files.PURPOSE,
+        "tasks": [
+            {"id": "001", **rn_files.ARCHITECTURE, "next": "generator"},
+            {"id": "002", **rn_files.REFACTORING, "next": "refactorer"},
+        ],
+        "decisions": [rn_files.DECISION],
+        "flow": rn_files.held_flow(
+            [{"stage": "hearing", "word": "given"}, *rn_files.HELD[1:]], "hearing"
+        ),
+    }
+    assert (made, canceled) == (want, [])
+
+
+@NOT_BUILT
+def test_an_aim_with_no_purpose_keeps_the_one_held() -> None:
+    """Given a steering holding the purpose and intent, and a later aim with none, as at each
+    role's result.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as held, as only the user's word changes
+    them."""
+    held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    made, _ = taken_in(held, rn_files.aim(rn_files.tasks()), [])
+    want = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    del want["rn"]
+    assert made == want
+
+
+@NOT_BUILT
+def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
+    """Given a steering holding the purpose and intent, and an aim with the intent changed, as the
+    user agreed once their words changed what the work is for.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as the aim gives them."""
+    held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    made, _ = taken_in(held, {**rn_files.aim(rn_files.tasks()), "purpose": CHANGED}, [])
+    want = {**rn_files.steering(), "purpose": CHANGED}
+    del want["rn"]
+    assert made == want

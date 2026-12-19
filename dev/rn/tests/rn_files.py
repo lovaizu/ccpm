@@ -34,6 +34,14 @@ SOLUTION = "A command that reads a statement file and prints one invoice."
 COMMAND = "invoice/__main__.py"
 GUIDE = "docs/guide.md"
 DECISION = "Talk in Japanese, and write in English."
+# The walkthrough's purpose and intent, as its user agreed to them at the hearing.
+PURPOSE = {
+    "why": "The accountants wait each month's end for a developer to print their invoices.",
+    "intent": [
+        "The statement file stays as the bank gives it.",
+        "The invoice rules set the invoice's layout, never the command.",
+    ],
+}
 
 # The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet, each in
 # development and tests.
