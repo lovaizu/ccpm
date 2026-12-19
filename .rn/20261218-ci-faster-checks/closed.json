@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/README.md の How it works に、push ごとに変更が届くプラグインのテストだけを走らせ、全体を毎晩走らせる CI のソフトウェア設計とテスト設計を書く。",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
+    }
+  ]
+}

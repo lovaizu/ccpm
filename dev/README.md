@@ -75,13 +75,13 @@ the install of Chromium for spot's E2E test vary with the push.
 | `changes` job of [tests.yml](../.github/workflows/tests.yml) | Which plugins a push reaches, and the commit that it compares the push with. |
 | `check` job of tests.yml | That each Python runs `check.sh` whole and the tests of the reached plugins only, and that only a push reaching spot installs Chromium. |
 | `tests` job of tests.yml | What main requires: every job passed. It stays unchanged. |
-| [tests.sh](checks/tests.sh) | How to run the tests of one plugin, or of the checks, and count a plugin's coverage for that plugin alone, and that no name means every one. |
+| [tests.sh](checks/tests.sh) | How to run the tests of one plugin, or of the checks, and count a plugin's coverage for that plugin alone, and that no name means every one. Its valid names are the folders `dev/<name>/tests` that the repository holds, so it keeps no list of plugins. |
 | [pyproject.toml](checks/python/pyproject.toml) | The bar, 100%, and that the code under `plugins` counts. Only its comments change, as coverage's settings can't give a bar for each plugin. |
 | [nightly.yml](../.github/workflows/nightly.yml) | That everything runs each night. It stays unchanged and calls `tests.sh` with no name. |
 
 The `changes` job holds the reach in one filter of
 [dorny/paths-filter](https://github.com/dorny/paths-filter) (MIT), so that a plugin that joins or a
-dependency that changes is one edit in one place:
+dependency that changes is one edit in one place. A joining plugin brings its folder `dev/<name>/tests`, which `tests.sh` takes as a valid name, and the filter is the only file that lists it:
 
 | Plugin | Reached by a change under |
 | --- | --- |
@@ -107,8 +107,10 @@ misses shows at the night's run, so the filter is the one place to mend it.
    each plugin, so that the array names each plugin and carries no separate value for all. A change under `dev/checks` makes it `["checks","overnight","pair","rn","spot"]`.
    `[]` means none.
 3. The `check` job gives `tests.sh` the names as its arguments, joined by a space:
-   `sh dev/checks/tests.sh [checks|overnight|pair|rn|spot ...]`. No name runs everything, `checks` included, and a name
-   that isn't one of these stops it with a nonzero exit before any test runs. The job calls it only
+   `sh dev/checks/tests.sh [name ...]`. A valid name is the `<name>` of a folder `dev/<name>/tests`
+   that the repository holds, which today gives checks, overnight, pair, rn, and spot, and which `tests.sh` finds
+   itself, so that a plugin that joins adds no name there. No name runs everything, `checks`
+   included, and a name that isn't valid stops it with a nonzero exit before any test runs. The job calls it only
    where the array isn't `[]`, as an empty argument list would run everything.
 4. `tests.sh` runs the tests of each name and reports coverage for each Python plugin by
    `coverage report --include="plugins/<name>/*"`, each at the bar of pyproject.toml. overnight,
@@ -169,8 +171,13 @@ test ran:
 | empty name | One empty name | `tests.sh ""` | The exit is nonzero and no test runs, so that it never reads an empty name as all. |
 | the message lists the plugins | A name that's no plugin | `tests.sh pairs` | The message lists checks, overnight, pair, rn, and spot. |
 | the checks alone | The name `checks` | `tests.sh checks` | Pytest runs `dev/checks/tests`, and neither bun nor a coverage report runs. |
+| a plugin that joined | A folder `dev/newcomer/tests` that the repository holds | `tests.sh newcomer` | Pytest runs `dev/newcomer/tests`, with no edit to `tests.sh`. |
+| no name | No argument | `tests.sh` | Pytest runs every folder `dev/<name>/tests`, the checks' included, each Python plugin's coverage report runs, and bun and the E2E test run. |
+| one Python plugin | The name `rn` | `tests.sh rn` | Pytest runs `dev/rn/tests` alone, only rn's coverage report runs, and neither bun nor the E2E test runs. |
+| two plugins | The names `rn` and `pair` | `tests.sh rn pair` | One pytest runs both folders, and each plugin has a coverage report. |
+| spot alone | The name `spot` | `tests.sh spot` | Bun and the E2E test run, and neither pytest nor a coverage report does. |
 
-The nightly run, which calls `tests.sh` with no name, checks that no name runs everything.
+The nightly run, which calls `tests.sh` with no name, checks that no name runs the real suites of everything.
 
 Task 002 builds `tests.sh`, so until it does, each unit case carries
 `pytest.mark.xfail(strict=True)` and a `TODO(rn@ccpm):` that names task 002 as the one that removes

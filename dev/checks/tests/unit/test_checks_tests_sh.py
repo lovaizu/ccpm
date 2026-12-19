@@ -39,6 +39,13 @@ def tests_sh(tmp_path: Path):
     checks.mkdir(parents=True)
     shutil.copy(REPOSITORY / "dev/checks/tests.sh", checks)
     shutil.copytree(REPOSITORY / "dev/checks/scripts", checks / "scripts")
+    # The names that tests.sh takes are the folders dev/<name>/tests that the repository holds.
+    for name in NAMES:
+        (tmp_path / "dev" / name / "tests").mkdir(parents=True, exist_ok=True)
+    playwright = tmp_path / "dev/spot/node_modules/.bin/playwright"
+    playwright.parent.mkdir(parents=True)
+    playwright.write_text(DOUBLE)
+    playwright.chmod(0o755)
     tools = tmp_path / "tools"
     tools.mkdir()
     for tool in ["coverage", "bun", "pytest"]:
@@ -121,3 +128,77 @@ def test_the_name_checks_runs_only_the_pytest_of_the_checks(tests_sh) -> None:
     assert "dev/checks/tests" in result.ran
     assert "bun" not in result.ran
     assert "report" not in result.ran
+
+
+@NOT_BUILT
+def test_the_names_that_it_takes_are_the_folders_that_the_repository_holds(
+    tests_sh, tmp_path: Path
+) -> None:
+    """Given a folder dev/newcomer/tests that the repository holds, so that a plugin joined
+    When tests.sh takes the name newcomer
+    Then it runs that folder's pytest, with no edit to tests.sh."""
+    (tmp_path / "dev/newcomer/tests").mkdir(parents=True)
+    result = tests_sh("newcomer")
+    assert result.code == 0
+    assert "dev/newcomer/tests" in result.ran
+
+
+@NOT_BUILT
+def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
+    """Given no name
+    When tests.sh runs
+    Then it runs the pytest of every folder dev/<name>/tests, the checks' included, each Python
+    plugin's coverage report, and spot's bun tests and E2E test."""
+    result = tests_sh()
+    assert result.code == 0
+    for name in NAMES:
+        assert f"dev/{name}/tests" in result.ran
+    for name in ["overnight", "pair", "rn"]:
+        assert f"--include=plugins/{name}/*" in result.ran
+    assert "bun" in result.ran
+    assert "playwright" in result.ran
+
+
+@NOT_BUILT
+def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh) -> None:
+    """Given the name of one Python plugin
+    When tests.sh takes it
+    Then pytest runs that plugin's folder alone, only its coverage is reported, and neither bun nor
+    the E2E test runs."""
+    result = tests_sh("rn")
+    assert result.code == 0
+    assert "dev/rn/tests" in result.ran
+    for other in ["checks", "overnight", "pair", "spot"]:
+        assert f"dev/{other}/tests" not in result.ran
+    assert "--include=plugins/rn/*" in result.ran
+    assert "--include=plugins/pair/*" not in result.ran
+    assert "bun" not in result.ran
+    assert "playwright" not in result.ran
+
+
+@NOT_BUILT
+def test_two_plugins_run_in_one_pytest(tests_sh) -> None:
+    """Given the names of two plugins
+    When tests.sh takes them
+    Then one pytest runs both folders, and each plugin's coverage is reported."""
+    result = tests_sh("rn", "pair")
+    assert result.code == 0
+    runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
+    assert len(runs) == 1
+    assert "dev/rn/tests" in runs[0]
+    assert "dev/pair/tests" in runs[0]
+    assert "--include=plugins/rn/*" in result.ran
+    assert "--include=plugins/pair/*" in result.ran
+
+
+@NOT_BUILT
+def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
+    """Given the name spot, whose tests are bun's and Playwright's
+    When tests.sh takes it
+    Then bun and the E2E test run, and neither pytest nor a coverage report does."""
+    result = tests_sh("spot")
+    assert result.code == 0
+    assert "bun" in result.ran
+    assert "playwright" in result.ran
+    assert "pytest" not in result.ran
+    assert "coverage" not in result.ran

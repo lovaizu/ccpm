@@ -20,15 +20,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "dev/README.md の How it works に、push ごとに変更が届くプラグインのテストだけを走らせ、全体を毎晩走らせる CI のソフトウェア設計とテスト設計を書く。",
-      "kind": "software-design",
-      "stage": "design",
-      "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "03-content"
-    },
-    {
       "id": "002",
       "task": "設計に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、合わせて直すと決めた記述を直す。",
       "kind": "code",
@@ -92,7 +83,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
