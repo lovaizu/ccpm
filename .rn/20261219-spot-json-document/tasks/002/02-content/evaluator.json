@@ -1,0 +1,63 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "software-design N1",
+      "lines": [
+        "// Which text the page reads as JSON, and the lines that each of its values lies on, which the YAML",
+        "// The rules that turn any JSON value into what a person reads as a document: headings, name–value",
+        "// How a comment writes the place of a part in a JSON file, such as values[2], so that Claude Code",
+        "// How the parts of a JSON file look on the page as a document, and how the user picks each part for",
+        "// What the page does for a JSON file otherwise than for every file: it draws a file that parses as",
+        "// What a mouse selection of text on a view of a file names for a comment on the words that the user"
+      ]
+    },
+    {
+      "condition": "software-design N2",
+      "lines": [
+        "export function valueOf(_text: string): Promise<Value | undefined> {",
+        " * Undefined for a text that isn't strict JSON, or where the reader can't be fetched, such as with",
+        "export function partsOf(_value: Value): Part[] {",
+        "export function pathOf(_steps: readonly [Step, ...Step[]]): string {",
+        "  onPick: (range: LineRange) => void;",
+        "      jsonPath: v.optional(Text(JSON_PATH)),",
+        "  // TODO(rn@ccpm): a jsonPath with no lines refuses, naming both as line numbers, as a cell does.",
+        "  lines: Pick<LineRange, \"start\" | \"end\" | \"side\" | \"jsonPath\">;"
+      ]
+    },
+    {
+      "condition": "software-design N3",
+      "lines": [
+        "  // TODO(rn@ccpm): a part of a JSON file named after its lines, as \", the value at the JSON path",
+        "      \"A comment from spot's page on a.json, lines 5-9, the value at the JSON path values[2]:\\n\\nDrop it?\","
+      ]
+    },
+    {
+      "condition": "test-design N5",
+      "lines": [
+        "  \"Given a JSON file shown as a document, when the user picks a cell of its table, then the comment form opens on the cell's line and its path in the JSON\",",
+        "  \"Given the server stopped before the YAML reader is fetched, when a JSON file is read, then it is no value, so that it shows as code, with nothing thrown\",",
+        "  \"Given a JSON path alone, when linesIn reads it, then it refuses, naming both as line numbers\",",
+        "  \"Given a .json file of %s, which isn't strict JSON, when it is read, then it is no value\","
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "software-design N4",
+      "good_when": "Whoever decided the architecture sees in a list of gaps, against S7's strategy \"an array of objects of one shape as a table\", that the skeleton draws an array of objects of one shape as a list once any object holds an object or an array (a common shape, such as records that each hold a nested author or a list of tags), and decides it before the developer builds the rule that now lives only in a case's name."
+    },
+    {
+      "condition": "test-design N7",
+      "good_when": "The developer and whoever decided the architecture find, in a list of gaps, that the case \"Given an array of objects of one shape that holds an object in a cell ... then it is a list\" expects otherwise than S7's strategy says, with that strategy named, so that the architecture or the case is mended before the body is built."
+    },
+    {
+      "condition": "test-design N3",
+      "good_when": "The developer has a case for an object nested deeper than the sixth heading level, as an OpenAPI schema or a lock file nests, that says what the reader sees for it on the page, so that the drawing of a seventh-level object is decided and checked rather than left to whatever the body happens to emit past h6."
+    },
+    {
+      "condition": "test-design N1",
+      "good_when": "The developer has an E2E case, beside the golden path and the PR diff cases, that opens a JSON file of a real shape on spot's page, reads it as a document, comments on a part, and checks that the worker changed the JSON at that path, naming the key result of issue #278, so that the user's E2E run that this prompt change calls for has a case to replay."
+    }
+  ]
+}
