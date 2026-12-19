@@ -23,14 +23,16 @@
       "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones. An object nested deeper than the sixth heading level shows as a sixth-level heading, with a case for it.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "004",
       "task": "Say in plugins/spot/README.md that spot shows a JSON file as a document and that a comment on it reaches the worker with its JSON path, beside the questions on Markdown and HTML files.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "005",
