@@ -120,6 +120,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "The lane of a file's threads orders its cards, and places the comment form among them, by where each element is drawn on the page (topPx), not by its line number, so that a thread lies beside its part where a JSON document draws an object's pairs before its headings: in a package.json with build on line 6, react on line 10, and license on line 12, license's thread stands first, beside license, which is drawn near the top. dev/spot/src/features/feedback/cards.ts (groupsOf, cardsOf) holds the order; an element whose place isn't known keeps its line's order.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

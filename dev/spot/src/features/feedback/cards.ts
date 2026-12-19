@@ -1,5 +1,5 @@
-// Which cards the lane of a file's threads holds, in their order down the file, and which of them
-// stays beside its element.
+// Which cards the lane of a file's threads holds, in the order their elements are drawn down the
+// page, and which of them stays beside its element.
 import type { Thread } from "../../state/feedback";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
@@ -18,7 +18,6 @@ export function groupsOf(
     byElement.set(element, [...(byElement.get(element) ?? []), thread]);
   }
   return [...byElement.entries()]
-    .sort(([one], [other]) => one - other)
     .map(([element, held]) => ({
       key: String(element),
       topPx: topPxOf(element),
@@ -27,7 +26,15 @@ export function groupsOf(
         ...held.filter((thread) => thread.id === open),
         ...held.filter((thread) => thread.id !== open),
       ],
-    }));
+    }))
+    .sort(byPlace);
+}
+
+// By where each is drawn, as a kind may draw its elements out of their lines' order, such as a JSON
+// object's pairs before its headings; by line where two share a place, such as before the page
+// measures them.
+function byPlace(one: { topPx: number; element: number }, other: typeof one): number {
+  return one.topPx - other.topPx || one.element - other.element;
 }
 
 export function cardsOf(
@@ -36,7 +43,7 @@ export function cardsOf(
 ): LaneCard[] {
   const all: LaneCard[] = groups.map((group) => ({ ...group, kind: "threads" }));
   if (form === undefined) return all;
-  const at = all.findIndex((card) => card.kind === "threads" && card.element >= form.element);
+  const at = all.findIndex((card) => card.kind === "threads" && byPlace(card, form) >= 0);
   const card: LaneCard = { kind: "form", key: "form", topPx: form.topPx };
   return at === -1 ? [...all, card] : [...all.slice(0, at), card, ...all.slice(at)];
 }
