@@ -18,7 +18,22 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "011",
+      "task": "pair's first-view figure, plugins/pair/images/overview.svg, is still 760 wide, so on GitHub on a phone, 390px wide, it shrinks to about 47% and its 12px text shows at 5 to 6px and can't be read (such as 'question' and 'only your decisions'). Narrow it as rn's figure was narrowed, so that its text reads at a phone's width.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "012",
+      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, is still 760 wide, so on GitHub on a phone, 390px wide, it shrinks to about 47% and its 12px text shows at 5 to 6px and can't be read (such as 'Usage limit', 'Limit lifts', and 'Waits for you'). Narrow it as rn's figure was narrowed, so that its text reads at a phone's width.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk with the user is in Japanese and the deliverables are written in English, the repository's language, as the user's standing instructions say (2026-12-18).",
     "The user wants each of rn, spot, pair, and overnight's README to show in its first view a GIF or a figure of what the plugin does, as a reader can't grasp the product at a glance without one; the four READMEs change and the rules are updated to keep it, with GIF allowed beside SVG (issue #285, 2026-12-18).",
@@ -31,7 +46,8 @@
     "No CHANGELOG changes, as no plugin does anything new; #202, which changed spot's README video, changed none (2026-12-18).",
     "The user sees each figure and the README it opens on a spot page, and comments there to change it (2026-12-18).",
     "spot's first view, the article's GIF, is as the user wants it (2026-12-19).",
-    "In rn, pair, and overnight's figures, blue (the unit class) marks the plugin's part and 'You' stays gray, as in pair's figure and in ccpm's other figures, where unit marks a part of the system, so that a reader reads each figure by the colors learned from the last (.claude/rules/figures.md) (2026-12-19)."
+    "In rn, pair, and overnight's figures, blue (the unit class) marks the plugin's part and 'You' stays gray, as in pair's figure and in ccpm's other figures, where unit marks a part of the system, so that a reader reads each figure by the colors learned from the last (.claude/rules/figures.md) (2026-12-19).",
+    "Before the merge, the user wants pair and overnight's figures narrowed as rn's was, so that their text reads on GitHub at a phone's width, 390px, and only that: the flow is development and tests alone, and the user hears once it's pushed (2026-12-19)."
   ],
   "flow": {
     "stages": [
@@ -41,13 +57,10 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "given"
-      },
-      {
-        "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
