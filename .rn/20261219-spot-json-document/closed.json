@@ -156,6 +156,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "A card in the lane of threads keeps its state (such as Waiting) and its arrow in view whatever the length of its label, and the label fits on one line: a long JSON path loses its leading steps first, as its last steps name the part, so that at 1400px in steering.json the card for line 10, ost.opportunities[0].solutions[0].target shows its tail, its state, and its arrow. The card's header lives in dev/spot/src/features/feedback/.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "021",
-      "task": "A card in the lane of threads keeps its state (such as Waiting) and its arrow in view whatever the length of its label, and the label fits on one line: a long JSON path loses its leading steps first, as its last steps name the part, so that at 1400px in steering.json the card for line 10, ost.opportunities[0].solutions[0].target shows its tail, its state, and its arrow. The card's header lives in dev/spot/src/features/feedback/.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "022",
       "task": "In a JSON document, one level of depth costs one narrow step beside its line, about 0.75rem, and a list indents only as far as its bullet needs, so that a deep file keeps room for its words in a narrow pane: at a 900px window, steering.json's deepest paragraphs no longer wrap a word or two to a line, and deep.json's deepest value no longer one letter to a line. The indents live in dev/spot/src/features/kinds/json/JsonDocument.tsx and the document look of dev/spot/src/elements/prose.ts, whose Markdown lists keep their indent.",
       "kind": "code",
