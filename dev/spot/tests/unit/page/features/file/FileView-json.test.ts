@@ -84,6 +84,22 @@ test("Given a JSON file of a pair, a nested object, an array of objects of one s
   });
 });
 
+test("Given a JSON file of a list under a heading whose item starts with a heading, when the page shows it, then the margin holds the numbers of the headings and the pair alone, as the list's own would lie on its item's first", async () => {
+  await show([
+    "{",
+    '  "steps": [',
+    "    {",
+    '      "step": {',
+    '        "id": 1',
+    "      }",
+    "    },",
+    '    "done"',
+    "  ]",
+    "}",
+  ]);
+  expect(textsOf('button[aria-label^="Line"]')).toEqual(["2", "4", "5"]);
+});
+
 test("Given a JSON file shown as a document, when the user picks the value of a pair, then the comment form opens on its line and its path in the JSON", async () => {
   await show(DOCUMENT);
   await pickText("dd", "8080");

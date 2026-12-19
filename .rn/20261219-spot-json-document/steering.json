@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "009",
-      "task": "In a JSON file drawn as a document, the margin's line numbers of parts that start on the same or the next line, such as a list item and its first heading, are drawn over each other; each number reads on its own.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "010",
       "task": "In a JSON file drawn as a document, an empty string, such as \"stdout\": \"\", shows as a name with nothing after it, which reads as a missing value; it reads as an empty string.",
       "kind": "code",

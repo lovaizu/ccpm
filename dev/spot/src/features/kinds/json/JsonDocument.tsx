@@ -144,11 +144,17 @@ function contentOf(part: Part, picking: Picking): JSX.Element {
   }
 }
 
+// A list takes no number of its own, as in a Markdown file, since its number would lie on its first
+// item's.
+function kindOf(part: Part): "block" | "cell" {
+  return part.type === "list" ? "cell" : "block";
+}
+
 function Parts(props: { parts: Part[]; picking: Picking }) {
   return (
     <For each={props.parts}>
       {(part) => (
-        <Frame part={part} picking={props.picking} kind="block">
+        <Frame part={part} picking={props.picking} kind={kindOf(part)}>
           {contentOf(part, props.picking)}
         </Frame>
       )}
