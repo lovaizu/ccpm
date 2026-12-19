@@ -93,6 +93,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Say in S7's strategy of dev/spot/architecture.md how a JSON document's headings stand under the page's own and how a level deeper than HTML's sixth shows, with its intent and what it was chosen over.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

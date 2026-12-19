@@ -613,6 +613,15 @@ Strategies:
   Intent: the user reads what the file says, whatever its shape, and a table cell can't hold an
   object or an array readably.\
   Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
+- The file's top-level names are headings one level below the pane's heading that names the file,
+  and each deeper name one level below its parent's, down to HTML's sixth. Past the sixth, a name
+  is a bold label, not a heading, with its content indented behind a line at its left for each
+  further level. [S7]\
+  Intent: the page's outline keeps one top heading and skips no level, and each level of a deep
+  file stays visible.\
+  Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes they can trouble
+  users, and the JAWS screen reader can't handle them. Every deeper level as a sixth-level heading, as it
+  hides the hierarchy.
 - A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
   as code, as before. [S7]\
   Intent: no file shows worse than before.\
