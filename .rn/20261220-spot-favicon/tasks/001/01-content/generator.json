@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/src/Document.tsx",
-    "plugins/spot/dist/index.html",
-    "plugins/spot/CHANGELOG.md"
-  ]
-}
