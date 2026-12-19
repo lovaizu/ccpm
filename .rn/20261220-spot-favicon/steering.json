@@ -23,7 +23,8 @@
       "task": "Give spot's page its favicon: in dev/spot/src/Document.tsx, a <link rel=\"icon\" type=\"image/svg+xml\"> whose href is a data: URL of the SVG mark; rebuild and commit plugins/spot/dist; add the change under ## [Unreleased] / ### Added in plugins/spot/CHANGELOG.md.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

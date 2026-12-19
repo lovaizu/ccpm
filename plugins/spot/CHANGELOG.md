@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- spot's tabs show spot's pink icon, so you find them among your other tabs.
+
+## [0.4.0] - 2026-12-13
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
