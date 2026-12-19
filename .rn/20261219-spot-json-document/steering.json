@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "In a JSON file drawn as a document, the name–value pairs that stand together are one description list, each pair a group in it, as MDN's model of <dl> has it, each pair still picked on its own.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "013",
       "task": "In a JSON file drawn as a document, the headings follow the HTML outline's practice, with no more than one top-level heading on the page and no skipped level, and a hierarchy deeper than HTML's six heading levels still shows each level, by the rule that the orchestrator gives with its grounds.",
       "kind": "code",

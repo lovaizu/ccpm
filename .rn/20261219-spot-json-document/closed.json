@@ -75,6 +75,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "In a JSON file drawn as a document, the name–value pairs that stand together are one description list, each pair a group in it, as MDN's model of <dl> has it, each pair still picked on its own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

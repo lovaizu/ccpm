@@ -41,8 +41,13 @@ const textsOf = (selector: string) =>
 function shown() {
   return {
     headings: textsOf("h1, h2, h3, h4, h5, h6"),
+    // A pair's name follows its number in the margin, as the number has no place of its own in a
+    // description list.
     pairs: [...(page?.querySelectorAll("dt") ?? [])].map((name) => [
-      name.textContent,
+      [...name.childNodes]
+        .filter((each) => each.nodeName !== "BUTTON")
+        .map((each) => each.textContent)
+        .join(""),
       name.nextElementSibling?.textContent,
     ]),
     columns: textsOf("th"),
@@ -139,6 +144,33 @@ test("Given a JSON file of a list under a heading whose item starts with a headi
     "}",
   ]);
   expect(textsOf('button[aria-label^="Line"]')).toEqual(["2", "4", "5"]);
+});
+
+test("Given a JSON file whose pairs stand together at its top, under a heading, and after the heading's, when the page shows it, then each run of pairs is one description list, each pair a group of its name and its value", async () => {
+  await show([
+    "{",
+    '  "name": "spot",',
+    '  "version": "0.1.0",',
+    '  "server": {',
+    '    "port": 8080,',
+    '    "host": "localhost"',
+    "  },",
+    '  "last": true',
+    "}",
+  ]);
+  expect(
+    [...(page?.querySelectorAll("dl") ?? [])].map((list) =>
+      [...list.children].map((group) =>
+        [group.tagName, ...[...group.children].map((each) => each.tagName)].join(" "),
+      ),
+    ),
+  ).toEqual([["DIV DT DD", "DIV DT DD"], ["DIV DT DD", "DIV DT DD"], ["DIV DT DD"]]);
+});
+
+test("Given a JSON file whose pairs stand together, when the user picks the value of the second pair, then the comment form opens on that pair's line and its path alone", async () => {
+  await show(["{", '  "name": "spot",', '  "version": "0.1.0"', "}"]);
+  await pickText("dd", "0.1.0");
+  expect(form()).toBe("Comment on line 3, version");
 });
 
 test("Given a JSON file shown as a document, when the user picks the value of a pair, then the comment form opens on its line and its path in the JSON", async () => {

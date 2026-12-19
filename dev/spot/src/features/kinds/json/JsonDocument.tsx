@@ -2,13 +2,17 @@
 // a comment on its path and lines.
 import { dynamic, type JSX } from "@solidjs/web";
 import { For, type ParentProps, Show } from "solid-js";
-import Pickable from "../../../elements/Pickable";
+import Pickable, { PickableGroup } from "../../../elements/Pickable";
 import { classOf } from "../../../elements/prose";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet } from "../../sheet/PickedMarkdown";
 import type { Leaf, Part } from "./document";
 
 type Placed = Pick<Part, "path" | "linesFrom1">;
+
+type Pair = Extract<Part, { type: "pair" }>;
+
+type Run = Exclude<Part, Pair> | Pair[];
 
 type Picking = {
   selected: LineRange | undefined;
@@ -73,7 +77,7 @@ function textOf(part: Part | undefined): string {
 }
 
 // Each part is drawn once, as the parts of a changed file are new parts that draw anew.
-function contentOf(part: Part, picking: Picking): JSX.Element {
+function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
   switch (part.type) {
     case "heading":
       return (
@@ -81,13 +85,6 @@ function contentOf(part: Part, picking: Picking): JSX.Element {
           <Heading level={part.level} name={part.name} />
           <Parts parts={part.parts} picking={picking} />
         </>
-      );
-    case "pair":
-      return (
-        <dl class="mb-1 flex gap-3">
-          <dt class="font-semibold">{part.name}</dt>
-          <dd class="whitespace-pre-wrap">{shownOf(part.value)}</dd>
-        </dl>
       );
     case "value":
       return <p class={classOf("p", "document")}>{shownOf(part.value)}</p>;
@@ -157,14 +154,59 @@ function kindOf(part: Part): "block" | "cell" {
   return part.type === "list" ? "cell" : "block";
 }
 
+// The pairs that stand together are one description list, so that a screen reader tells how many
+// it holds.
+function runsOf(parts: Part[]): Run[] {
+  const runs: Run[] = [];
+  for (const part of parts) {
+    const last = runs.at(-1);
+    if (part.type !== "pair") runs.push(part);
+    else if (Array.isArray(last)) last.push(part);
+    else runs.push([part]);
+  }
+  return runs;
+}
+
+function Pairs(props: { pairs: Pair[]; picking: Picking }) {
+  return (
+    <dl class="mb-1 flex flex-col gap-1">
+      <For each={props.pairs}>
+        {(pair) => (
+          <PickableGroup
+            class="flex gap-3"
+            linesFrom1={pair.linesFrom1}
+            jsonPath={pair.path}
+            selected={isSelected(pair, props.picking)}
+            onPick={() => props.picking.onPick(rangeOf(pair))}
+          >
+            {(number) => (
+              <>
+                <dt>
+                  {number}
+                  <span class="font-semibold">{pair.name}</span>
+                </dt>
+                <dd class="whitespace-pre-wrap">{shownOf(pair.value)}</dd>
+              </>
+            )}
+          </PickableGroup>
+        )}
+      </For>
+    </dl>
+  );
+}
+
 function Parts(props: { parts: Part[]; picking: Picking }) {
   return (
-    <For each={props.parts}>
-      {(part) => (
-        <Frame part={part} picking={props.picking} kind={kindOf(part)}>
-          {contentOf(part, props.picking)}
-        </Frame>
-      )}
+    <For each={runsOf(props.parts)}>
+      {(run) =>
+        Array.isArray(run) ? (
+          <Pairs pairs={run} picking={props.picking} />
+        ) : (
+          <Frame part={run} picking={props.picking} kind={kindOf(run)}>
+            {contentOf(run, props.picking)}
+          </Frame>
+        )
+      }
     </For>
   );
 }
