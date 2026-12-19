@@ -29,6 +29,7 @@ const CONTENT: Record<Kind, string> = {
 export default function Pickable(
   props: ParentProps<{
     linesFrom1: { start: number; end: number };
+    jsonPath?: string;
     selected: boolean;
     kind?: Kind;
     onPick: (event: MouseEvent) => void;
@@ -57,6 +58,7 @@ export default function Pickable(
         class={["cursor-pointer", CONTENT[kind()]]}
         data-start={props.linesFrom1.start}
         data-end={props.linesFrom1.end}
+        // TODO(rn@ccpm): data-json-path from jsonPath, so that a selection in the element names it.
         onClick={(event) => {
           if (getSelection()?.isCollapsed === false) return;
           event.stopPropagation();

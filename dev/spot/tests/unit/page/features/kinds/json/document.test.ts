@@ -3,8 +3,8 @@ import { type Part, partsOf, placesOf } from "../../../../../../src/features/kin
 import { valueOf } from "../../../../../../src/features/kinds/json/parse";
 
 // Each case reads its JSON as the kind reads a file, so that a part's lines are the file's.
-function partsFrom(lines: string[]): Part[] {
-  const value = valueOf(lines.join("\n"));
+async function partsFrom(lines: string[]): Promise<Part[]> {
+  const value = await valueOf(lines.join("\n"));
   if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
   return partsOf(value);
 }
@@ -15,8 +15,10 @@ const LONG = "x".repeat(81);
 
 test.failing(
   "Given an object of short scalars at the file's top, when its parts are made, then each is a name–value pair on its path and lines",
-  () => {
-    expect(partsFrom(["{", '  "name": "spot",', '  "port": 8080,', '  "on": null', "}"])).toEqual([
+  async () => {
+    expect(
+      await partsFrom(["{", '  "name": "spot",', '  "port": 8080,', '  "on": null', "}"]),
+    ).toEqual([
       {
         type: "pair",
         path: "name",
@@ -44,9 +46,17 @@ test.failing(
 
 test.failing(
   "Given objects nested two deep, when their parts are made, then each is a heading one level below the one that holds it, with its pairs",
-  () => {
+  async () => {
     expect(
-      partsFrom(["{", '  "server": {', '    "tls": {', '      "on": true', "    }", "  }", "}"]),
+      await partsFrom([
+        "{",
+        '  "server": {',
+        '    "tls": {',
+        '      "on": true',
+        "    }",
+        "  }",
+        "}",
+      ]),
     ).toEqual([
       {
         type: "heading",
@@ -79,9 +89,9 @@ test.failing(
 
 test.failing(
   "Given a string of 80 characters and one of 81, when their parts are made, then the first is a pair, and the second a heading over its paragraph",
-  () => {
+  async () => {
     const eighty = "x".repeat(80);
-    expect(partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
+    expect(await partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
       {
         type: "pair",
         path: "short",
@@ -103,8 +113,8 @@ test.failing(
 
 test.failing(
   "Given a short string that holds a line break, when its parts are made, then it is a heading over its paragraph",
-  () => {
-    expect(partsFrom(['{"note": "one\\ntwo"}'])).toEqual([
+  async () => {
+    expect(await partsFrom(['{"note": "one\\ntwo"}'])).toEqual([
       {
         type: "heading",
         path: "note",
@@ -119,9 +129,9 @@ test.failing(
 
 test.failing(
   "Given an array of objects of one shape, their keys in another order in one of them, when its parts are made, then it is a table under its heading, its columns the first object's keys, each row and cell on its path",
-  () => {
+  async () => {
     expect(
-      partsFrom([
+      await partsFrom([
         "{",
         '  "users": [',
         '    { "name": "Ann", "age": 30 },',
@@ -185,8 +195,8 @@ test.failing(
 
 test.failing(
   "Given an array of one object of scalars at the file's top, when its parts are made, then it is a table of one row, on no path of its own",
-  () => {
-    expect(partsFrom(['[{"id": 1}]'])).toEqual([
+  async () => {
+    expect(await partsFrom(['[{"id": 1}]'])).toEqual([
       {
         type: "table",
         linesFrom1: at(1),
@@ -211,8 +221,8 @@ test.failing(
 
 test.failing(
   "Given an array of objects whose keys differ, when its parts are made, then it is a list whose items hold their pairs",
-  () => {
-    expect(partsFrom(['[{"a": 1},', '{"b": 2}]'])).toEqual([
+  async () => {
+    expect(await partsFrom(['[{"a": 1},', '{"b": 2}]'])).toEqual([
       {
         type: "list",
         linesFrom1: at(1, 2),
@@ -251,8 +261,8 @@ test.failing(
 
 test.failing(
   "Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one level below the list's",
-  () => {
-    expect(partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
+  async () => {
+    expect(await partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
       {
         type: "heading",
         path: "runs",
@@ -297,8 +307,8 @@ test.failing(
 
 test.failing(
   "Given an array of a short string, a long one, and an array, when its parts are made, then a list whose items hold a value, a paragraph, and a list",
-  () => {
-    expect(partsFrom(["[", '  "a",', `  "${LONG}",`, "  [true]", "]"])).toEqual([
+  async () => {
+    expect(await partsFrom(["[", '  "a",', `  "${LONG}",`, "  [true]", "]"])).toEqual([
       {
         type: "list",
         linesFrom1: at(1, 5),
@@ -353,8 +363,8 @@ test.failing(
 
 test.failing(
   "Given an empty object and an empty array under keys, when their parts are made, then each is a heading over nothing",
-  () => {
-    expect(partsFrom(['{"a": {},', '"b": []}'])).toEqual([
+  async () => {
+    expect(await partsFrom(['{"a": {},', '"b": []}'])).toEqual([
       { type: "heading", path: "a", linesFrom1: at(1), level: 1, name: "a", parts: [] },
       { type: "heading", path: "b", linesFrom1: at(2), level: 1, name: "b", parts: [] },
     ]);
@@ -378,15 +388,15 @@ test.failing.each<[string, string[], Part[]]>([
   ["a long string", [`"${LONG}"`], [{ type: "paragraph", linesFrom1: at(1), text: LONG }]],
 ])(
   "Given a file whose whole value is %s, when its parts are made, then they're on no path, as the file's lines name it",
-  (_given, lines, parts) => {
-    expect(partsFrom(lines)).toEqual(parts);
+  async (_given, lines, parts) => {
+    expect(await partsFrom(lines)).toEqual(parts);
   },
 );
 
 test.failing(
   "Given the parts of a heading over a pair, a table, and a list, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line",
-  () => {
-    const parts = partsFrom([
+  async () => {
+    const parts = await partsFrom([
       "{",
       '  "server": {',
       '    "port": 1',

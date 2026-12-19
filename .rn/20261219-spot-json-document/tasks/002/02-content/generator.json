@@ -1,0 +1,14 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/kinds/json/parse.ts",
+    "dev/spot/src/features/kinds/json/kind.tsx",
+    "dev/spot/src/features/sheet/textPick.ts",
+    "dev/spot/src/elements/Pickable.tsx",
+    "dev/spot/tests/unit/page/features/kinds/json/parse.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/json/parse-unloaded.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/json/document.test.ts",
+    "dev/spot/tests/unit/page/features/sheet/textPick.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-json.test.ts"
+  ]
+}

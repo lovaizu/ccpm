@@ -1,5 +1,5 @@
 import "../../browser";
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { after, choose } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
@@ -23,6 +23,10 @@ const DOCUMENT = [
 ];
 
 let page: HTMLElement | undefined;
+
+afterEach(() => {
+  getSelection()?.removeAllRanges();
+});
 
 async function show(lines: string[]): Promise<void> {
   page = await showFile(PATH, lines);
@@ -94,6 +98,26 @@ test.failing(
   async () => {
     await show(DOCUMENT);
     await pickText("td", "guest");
+    expect(form()).toBe("Comment on line 8, users[1].role");
+  },
+);
+
+// As the user drags over the words and lets go, which ends in a press on the element under them.
+function selectWords(text: string, fromOffset: number, toOffset: number): Promise<void> {
+  const walker = document.createTreeWalker(page ?? document.body, NodeFilter.SHOW_TEXT);
+  let words: Node | null = walker.nextNode();
+  while (words !== null && words.textContent !== text) words = walker.nextNode();
+  const at = words;
+  if (at === null) throw new Error(`no words "${text}" on the page`);
+  getSelection()?.setBaseAndExtent(at, fromOffset, at, toOffset);
+  return after(() => at.parentElement?.click());
+}
+
+test.failing(
+  "Given a JSON file shown as a document, when the user selects a word in a cell of its table, then the comment form opens on the cell's line and its path in the JSON, as a pick of the cell does",
+  async () => {
+    await show(DOCUMENT);
+    await selectWords("guest", 0, 3);
     expect(form()).toBe("Comment on line 8, users[1].role");
   },
 );

@@ -5,7 +5,7 @@ const at = (start: number, end = start) => ({ start, end });
 
 test.failing(
   "Given a JSON file of an object that holds a string, an array, and an object, when it is read, then each value comes with its key and the lines from the key to the value's end",
-  () => {
+  async () => {
     const text = [
       "{",
       '  "name": "spot",',
@@ -15,7 +15,7 @@ test.failing(
       "  }",
       "}",
     ].join("\n");
-    expect(valueOf(text)).toEqual({
+    expect(await valueOf(text)).toEqual({
       type: "object",
       linesFrom1: at(1, 7),
       entries: [
@@ -58,9 +58,9 @@ test.failing(
 
 test.failing(
   "Given a JSON array of each other kind of value, when it is read, then a number, true, false, and null read as the file writes them, and a string by its value",
-  () => {
+  async () => {
     const text = '[1.50, 1e3, -0, true, false, null, "caf\\u00e9 \\"x\\"\\n"]';
-    expect(valueOf(text)).toEqual({
+    expect(await valueOf(text)).toEqual({
       type: "array",
       linesFrom1: at(1),
       items: [
@@ -78,15 +78,15 @@ test.failing(
 
 test.failing(
   "Given a JSON file of one number, when it is read, then it is that number on its line",
-  () => {
-    expect(valueOf("\n42\n")).toEqual({ type: "number", text: "42", linesFrom1: at(2) });
+  async () => {
+    expect(await valueOf("\n42\n")).toEqual({ type: "number", text: "42", linesFrom1: at(2) });
   },
 );
 
 test.failing(
   "Given an empty object and an empty array, when each is read, then each holds nothing",
-  () => {
-    expect([valueOf("{}"), valueOf("[\n]")]).toEqual([
+  async () => {
+    expect(await Promise.all([valueOf("{}"), valueOf("[\n]")])).toEqual([
       { type: "object", entries: [], linesFrom1: at(1) },
       { type: "array", items: [], linesFrom1: at(1, 2) },
     ]);
@@ -95,8 +95,8 @@ test.failing(
 
 test.failing(
   "Given an object that names one key twice, when it is read, then both entries come in the file's order, as the file writes both",
-  () => {
-    expect(valueOf('{\n"a": 1,\n"a": 2\n}')).toEqual({
+  async () => {
+    expect(await valueOf('{\n"a": 1,\n"a": 2\n}')).toEqual({
       type: "object",
       linesFrom1: at(1, 4),
       entries: [
@@ -109,8 +109,8 @@ test.failing(
 
 test.failing(
   "Given a JSON file whose lines end in CR LF, when it is read, then its lines count as the file's",
-  () => {
-    expect(valueOf('{\r\n  "a": [\r\n    1\r\n  ]\r\n}\r\n')).toEqual({
+  async () => {
+    expect(await valueOf('{\r\n  "a": [\r\n    1\r\n  ]\r\n}\r\n')).toEqual({
       type: "object",
       linesFrom1: at(1, 5),
       entries: [
@@ -139,7 +139,7 @@ test.failing.each([
   ["a value cut off", '{"port": '],
 ])(
   "Given a .json file of %s, which isn't strict JSON, when it is read, then it is no value",
-  (_given, text) => {
-    expect(valueOf(text)).toBeUndefined();
+  async (_given, text) => {
+    expect(await valueOf(text)).toBeUndefined();
   },
 );

@@ -11,10 +11,13 @@ export const json: Kind = {
     throw new Error("TODO(rn@ccpm): json.takes, a file named .json in upper or lower case");
   },
   file: (handed) => {
-    const parts = createMemo(() => {
-      const value = valueOf(handed.lines().join("\n"));
-      return value === undefined ? undefined : partsOf(value);
-    });
+    const parts = createMemo(
+      async () => {
+        const value = await valueOf(handed.lines().join("\n"));
+        return value === undefined ? undefined : partsOf(value);
+      },
+      { loadingValue: undefined },
+    );
     const drawn = () => (handed.rendered() ? parts() : undefined);
     const document: Body = (selected, onPick) => (
       <JsonDocument parts={drawn() ?? []} selected={selected()} onPick={onPick} />

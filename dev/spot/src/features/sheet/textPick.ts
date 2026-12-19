@@ -1,8 +1,11 @@
-// Which lines of a file, and which of its text, a mouse selection of text on a view of the file
-// names, for a comment on the words that the user selected.
+// What a mouse selection of text on a view of a file names for a comment on the words that the user
+// selected: its lines, its text, and the part of a JSON file that holds it.
 import type { LineRange } from "../../state/feedback";
 
-export type Frame = { element: Element; lines: Pick<LineRange, "start" | "end" | "side"> };
+export type Frame = {
+  element: Element;
+  lines: Pick<LineRange, "start" | "end" | "side" | "jsonPath">;
+};
 
 export type Selected = { range: AbstractRange; backward: boolean };
 
@@ -15,6 +18,7 @@ export function selectedOf(selection: Selection): Selected | undefined {
 }
 
 export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
+  // TODO(rn@ccpm): a frame's jsonPath from its data-json-path, which Pickable writes.
   return [...root.querySelectorAll<HTMLElement>("[data-start]")].map((element) => {
     const side = element.closest('[data-side="old"]') === null ? "new" : "old";
     return {
@@ -69,6 +73,9 @@ export function linesSelected(
   const counted = parts.slice(parts.findIndex(holds), parts.findLastIndex(holds) + 1);
   const start = selected.backward ? counted.at(-1) : counted[0];
   if (start === undefined) return undefined;
+  // TODO(rn@ccpm): the jsonPath of the innermost frame reached that holds each frame counted, so that
+  // words selected in a part of a JSON file name its path, and in two parts the path of the part
+  // that holds both. With no such frame, or one with no path, the lines alone.
   const side = start.lines.side;
   const named = counted.filter((frame) => frame.lines.side === side);
   return {
