@@ -13,6 +13,9 @@
 - S5: the user wants to call the work off, keeping only what they choose of it.
 - S6: the user wants what rn makes first for speed, such as a first working version, to end up as
   well designed as the rest of the work, and free of anything that adds nothing.
+- S7: the user wants to read again, while the work goes on, what they said along the way and the
+  course that the work took, and to find none of it in their repository's files once the work is
+  merged.
 
 ## Solution strategy
 
@@ -69,8 +72,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
     purpose as the facts stand now, and drops each choice that no longer does.
   - P5.5: the user reads their own words as they said them, and the course that the work took,
-    apart from those choices while the work goes on, and the work holds none of it once rn
-    proposes its merge.
+    apart from those choices while the work goes on, and the work's files hold none of it each
+    time rn proposes its merge.
   - P5.6: rn makes, mends, and refactors each deliverable by the choices that hold now, and mends it
     by the problem raised too, never by the record of all that the user said.
 - P6: value first, refactoring after
@@ -147,10 +150,12 @@ the stages of development that the user chooses for the work, and cuts everythin
   What the work aims at and why, what's left to do for it, and the decisions that bring it closer
   now, from which any conversation goes on.
 - Purpose\
-  Why the user asks for the work, and what they intend by it beyond what its people get, such as
-  what the user wants left unchanged, against which the work weighs each decision.
+  Why the user asks for the work, as the trouble that it ends, and what they intend by it: what the
+  work keeps as it is and what it never takes on, such as a count made its target. Each decision is
+  weighed against it, as the outcome says what the people get, but not why now or within what.
 - Outcome\
-  What the user is after, behind their first words.
+  What the work's people get once it's done, behind the user's first words, in the people's terms,
+  which each opportunity and solution serves.
 - Opportunity\
   A need, a pain point, or a desire of the outcome's people, in their words, which stays for the
   user to decide.
@@ -162,7 +167,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   asks again while it holds.
 - Journal\
   The user's words as they said them, and the work's course, such as a decision dropped and why, in
-  the order they came, which lasts only until the work proposes its merge.
+  the order they came, which lasts only until the work next proposes its merge.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -222,7 +227,8 @@ Strategies:
   Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
   part of rn reads again.
 - The steering keeps the work's purpose and intent, which an aim writes as the user agrees to the
-  work's aim, and which only an aim that carries the user's word changes. [P5.3]\
+  work's aim, and which only an aim that carries the user's word changes. Until then it holds none,
+  and the hearing's decisions are weighed by the purpose as it's agreed. [P5.3]\
   Intent: every conversation weighs each decision against the same purpose, the user's own.\
   Over: the outcome alone, as issue #280 records that rn 0.17.0 kept the outcome in the steering,
   and its decisions still grew to about 20,000 lines, with nothing saying what each served.
@@ -348,10 +354,13 @@ Strategies:
   the decisions, which already weigh those words by the purpose.\
   Over: giving the roles the journal, as a role would then make by words that a later decision
   set aside.
-- steering removes the work's journal from the work's folder before the orchestrator proposes the
-  merge, and leaves each earlier work's records unchanged. [P5.5]\
-  Intent: the journal serves the work while it goes on, and the merge brings none of it to the
-  repository, by a step that holds on every run.\
+- steering removes the work's journal from the work's folder right before each time the
+  orchestrator proposes the merge, and at no other time, and leaves each earlier work's records
+  unchanged. The user's words that come after the removal, such as a change asked on reading the
+  pull request, start a journal again, which goes the same way before the merge is proposed again.
+  [P5.5]\
+  Intent: the journal serves the work for as long as it goes on, a new target included, and the
+  tree that the merge brings holds none of it, by a step that holds on every run.\
   Over: the orchestrator deleting it by its own judgment, as an instruction is advice to an AI,
   while a script holds on every run.
 - steering writes the work's record under a lock on the work's folder. [P7.4]\
@@ -542,9 +551,18 @@ sequenceDiagram
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
-  O->>S: removes the work's journal (Journal) [P5.5]
-  O->>GH: commits and pushes (Work) [P7.2]
-  O->>U: proposes the merge (Work) [P2.8]
+  alt a need is made now [P8.3]
+    Note over U,S: the work goes on through the new target's flow, as S1 shows, its journal kept [P5.5]
+  else every need is kept, or none is left [P2.8]
+    O->>S: removes the work's journal, right before the merge is proposed (Journal) [P5.5]
+    O->>GH: commits and pushes (Work) [P7.2]
+    O->>U: proposes the merge (Work) [P2.8]
+    opt the user asks a change after the merge is proposed [P2.4]
+      U->>O: says what to change, in their words (Problem) [S1]
+      O->>S: records the user's words, which start the journal again (Journal) [P5.5]
+      Note over U,S: the mend goes as the user's try shows, and the journal is removed again right before the merge is proposed again [P5.5]
+    end
+  end
 ```
 
 Strategies:
@@ -571,7 +589,7 @@ sequenceDiagram
   end
   O->>U: proposes what the work aims at, its purpose and intent, and its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P9.1]
-  O->>S: gives the aim, with the purpose and intent, the work's flow, each stage's name, and each task in its stage (Steering) [P5.3]
+  O->>S: gives the aim, with the purpose and intent, each decision weighed by them, the work's flow, each stage's name, and each task in its stage (Steering) [P5.3]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
@@ -721,6 +739,19 @@ Strategies:
   Over: a record of the prototype's files that steering hands on, as it would give the task's words
   a second writer, while the orchestrator already writes each task's words.
 
+#### S7: the user's words and the work's course, read again
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant S as steering
+  U->>O: asks what they said, or the course that the work took (Journal) [S7]
+  O->>S: asks for the journal (Journal) [P5.5]
+  S-->>O: shows the user's words and the work's course (Journal) [P5.5]
+  O-->>U: answers with the words as the user said them, changing nothing (Journal) [P2.3]
+```
+
 ### Deployment
 
 ![rn's deployment](images/deployment.svg)
@@ -774,7 +805,7 @@ dev/rn/                            what only rn's developers need, never install
 .rn/                               rn's records, in the user's repository
 ├── <yyyymmdd>-<slug>/             one work's records
 │   ├── steering.json
-│   ├── journal.json               the user's words and the work's course, until the merge
+│   ├── journal.json               the user's words and the work's course, until the merge is proposed
 │   ├── closed.json
 │   └── tasks/<id>/<nn>-<content|refactor|fix>/
 └── best-practices/<kind>/         the repository's own best practice of a kind

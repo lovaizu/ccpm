@@ -77,12 +77,12 @@
   <text class="label small halo mid" x="640" y="62" text-anchor="middle">is told in</text>
   <path class="line" d="M900,200 L1000,200"/>
   <text class="label small halo mid" x="924" y="216" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="976" y="216" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="976" y="216" text-anchor="middle">0..1</text>
   <text class="label small halo mid" x="950" y="190" text-anchor="middle">serves</text>
   <path class="line" d="M560,170 L560,140 L1100,140 L1100,170"/>
   <path class="head" d="M560.0,170.0 L554.0,164.0 L560.0,158.0 L566.0,164.0 Z"/>
   <text class="label small halo mid" x="572" y="160" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="1112" y="160" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="1118" y="160" text-anchor="middle">0..1</text>
   <text class="label small halo mid" x="830" y="132" text-anchor="middle">holds</text>
   <path class="line" d="M480,100 L480,170"/>
   <text class="label small halo mid" x="492" y="128" text-anchor="middle">1</text>
