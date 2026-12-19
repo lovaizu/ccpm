@@ -9,6 +9,12 @@ export default {
       entry: [
         // What Claude Code loads, by spot's hooks.json, and what the mod runs.
         "../../../plugins/spot/hooks/register.ts",
+        // What Claude Code loads of pair, by its hooks.json, and the contract that its plugin.json
+        // names, and what its test kit runs.
+        "../../../plugins/pair/hooks/*.ts",
+        "../../../plugins/pair/types/pair.d.ts",
+        "../../pair/tests/mod/*.ts",
+        "../../pair/tests/hooks/*.ts",
         "../../../plugins/spot/server/index.ts",
         // What spot's server sends into the frame of an HTML file, which the browser runs there.
         "../../../plugins/spot/server/picker.ts",
@@ -16,6 +22,7 @@ export default {
       ],
       project: [
         "../../../plugins/**/*.ts",
+        "../../pair/tests/**/*.ts",
         "!../../../plugins/*/dist/**",
         "!../../../plugins/*/packages/**",
       ],

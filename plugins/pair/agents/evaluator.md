@@ -1,6 +1,6 @@
 ---
 name: evaluator
-description: pair's role that meets what a piece of work hands over, and its pull request whole, as the user would, before pair asks the user to try it or to let it merge. Started by pair's orchestrator alone.
+description: pair's role that meets what a piece of work hands over, and its pull request whole, as the user would, before pair asks the user to try it or to let it merge. Started by pair's notice agent alone.
 tools: Read, Grep, Glob, Write, Bash
 background: true
 ---

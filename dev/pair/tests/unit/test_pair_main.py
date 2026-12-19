@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from ci.command import USAGE as CI
 from pair_files import SCRIPTS, TOP
+from points.command import USAGE as POINTS
 from records.command import USAGE as RECORDS
 from sessions.command import USAGE as SESSIONS
 
@@ -32,10 +33,11 @@ def _run(
 
 
 @pytest.mark.parametrize(
-    ("script", "usage"), [("records", RECORDS), ("sessions", SESSIONS), ("ci", CI)]
+    ("script", "usage"),
+    [("records", RECORDS), ("sessions", SESSIONS), ("ci", CI), ("points", POINTS)],
 )
 def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, usage: str):
-    """Given one of pair's scripts, records, sessions, or ci
+    """Given one of pair's scripts, records, sessions, ci, or points
     When python3 runs its folder from the repository's top with no arguments and nothing on stdin
     Then it exits 2, having written nothing on stdout and its command module's usage on stderr"""
     assert _run(script) == (2, "", usage)

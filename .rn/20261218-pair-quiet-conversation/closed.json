@@ -1,0 +1,309 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Decide, in dev/pair/architecture.md, how pair keeps the user's conversation to their exchange with it: the background session that takes every notice and settles what the user's values settle; the script that holds a point for the user until they answer it and holds every delivery during their exchange; how a piece's session, started by herdr or by claude --bg, has no SendMessage; how a point carries all its session said in the turn; and that the background session's waking and ending leave no line or notice in the user's conversation. Answer each of the user's four weak points, each fact marked as read in Claude Code's docs, with its URL, or as seen in a run here, with the command and its output, and run Claude Code here only to see such a fact, never to fit a prompt to a run.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "See in runs here, and write beside their strategies in dev/pair/architecture.md, the facts that the architecture rests on but no run has shown yet: that a Stop hook's block continues a turn of a background session; that the SendMessage deny given at a session's start still holds after /clear and in that session's subagents; and where a turn begins in the transcript, for a point to carry all its session said in it.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the scripts' commands and records, the hooks, the background session's role and how it's started and woken, the orchestrator's steps that change, and the tests, unit tests for each script with a faked clock, that show each trouble of #279 stopped.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed scripts, hooks, and settings in plugins/pair, with the designed unit tests under dev/pair/tests/unit, every existing test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Write the background session's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/pair/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/domain/orchestrator.md and the background session's role, whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Refactor plugins/pair/README.md, whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Make dev/pair/architecture.md anew for the way the user chose: pairbell, a Claude Code mod in pair, hands each notice to a background agent of pair ($.agent.spawn or $.session.send) that settles it with no line in the user's conversation; shows only a point the agent judges the user's, one at a time with its options, as a named system line by $.session.append drawn by the mod's ui.render, and gives the same to the conversation's model as a type user line the user doesn't see; holds the next until the user answers; the model passes the answer by session say and ends a turn needing no reply by tool.run's isEnd; each piece's progress shows as one line above the prompt (AbovePrompt). Each fact marked as read in the mod API's docs or types, or seen in a run here; the two untried ones, whether the background agent's work shows anything in the conversation and whether a system-line point stays in sight, marked not yet tried.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Design, on that architecture, the mod's modules, the background agent's role and how it's spawned and given notices, the scripts' commands and records that change, the orchestrator's steps that change, and the tests, unit tests with a faked clock, that show each trouble of #279 stopped.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Keep pair's software design in the repository at dev/pair/software-design.md, as the Round folder that held it went when its task closed: take it from commit 807e0f137, .rn/20261218-pair-quiet-conversation/tasks/012/02-content/design.md, with its sentences that said the test cases fail on their empty bodies now saying they wait as skips and returns marked TODO(rn@ccpm):, as the cases under dev/pair/tests do, and point the architecture and the cases at that path where they name the design.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Make dev/pair/architecture.md say, where it now says a notice still open at the notice agent's end becomes a point (around :321 and :648), what the steering decided: it goes once to a new notice agent, and becomes a point only if still open then.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Make the point's flow in dev/pair/software-design.md, its cases under dev/pair/tests, and dev/pair/architecture.md where they differ, hold one point whole and in sight: the next point only once the turn has ended, never by a poll inside the turn; no point added again when the mod reloads in the same conversation; no point stuck open because the model didn't take the user's send as its answer; the open point in sight while the user talks of something else; and no stale line saying the architecture lacks the retry rule.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Make each fact in dev/pair/architecture.md rest on a source or a check, or say only what was checked: the counts at :343 and :582, the transcript claim at :442-443, and the prototype's observations at :236 and :383-386.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Build the designed mod, scripts, and records in plugins/pair, with the designed unit tests under dev/pair/tests, every existing test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Make dev/pair/architecture.md say that the notice agent runs as a session of its own, which bell starts by claude --bg as sessions/role.py starts a role and gives each later notice as sessions/background.py says a word, and that the open point shows whole, its question, options, and recommendation, above the prompt and not as a row of the talk, as the user's two trials of 2026-12-18 in the steering's decisions show.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Make dev/pair/software-design.md, its modules, scripts, schemas, and cases, design the notice agent's claude --bg session and the point whole above the prompt, as dev/pair/architecture.md now says.",
+      "kind": "software-design",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Make the code of bell, the scripts, and their tests under dev/pair/tests do what dev/pair/software-design.md now designs for the notice agent's session and the point above the prompt, every test still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Drop valibot from bell where pair's Python scripts already check, by their JSON schemas, every datum bell reads; where bell still needs it, plugins/pair/packages carries only the runtime valibot.js, and its type declarations move under dev/, where the type check runs.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "029",
+      "task": "Move the type declarations of valibot out of plugins/spot/packages under dev/ where spot's type check passes from there, and drop valibot from spot's parts where a check elsewhere already covers the data.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "027",
+      "task": "Remove each part of bell, the scripts, and their tests that served only the old way and serves nothing now that the notice agent is a claude --bg session and the point shows whole above the prompt, such as hold.ts, feed.ts, or running.ts where that holds, with dev/pair/software-design.md and dev/pair/architecture.md in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Move valibot's type declarations (valibot.d.ts, valibot.d.mts) out of plugins/pair/packages and plugins/spot/packages under dev/, where the type check runs, so that each plugin carries only the runtime valibot.js and what else it runs, the type check still passing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "canceled"
+    },
+    {
+      "id": "014",
+      "task": "Write the background agent's role and agent, and change plugins/pair/domain/orchestrator.md, to the design.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Bring plugins/pair/README.md in step with the change, and add its lines to plugins/pair/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Bring pair 0.3.0's ways, merged from main, into the notice agent and bell: the notice agent keeps a piece's progress by records piece note at each turn's end that reaches it, as main's orchestrator did, and handles each piece by its arrangements; a piece that runs on no computer, and each CI failure that waits with it, shows to the user as the user's band and points allow; with dev/pair/architecture.md, dev/pair/software-design.md, and the tests in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "Make bell start whole on a first /pair:up where the user hasn't yet named their private repository, as the evaluator of the build met it failing.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "033",
+      "task": "Mend the points and piece lines above the prompt so that they show in the language the user writes in (Japanese here), with no English that the scripts add: the notice agent writes each point in the user's language whatever language knowledge.json holds, and point_input.py and band.ts add no English words of their own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "034",
+      "task": "Make every text that pair's scripts and bell show above the prompt, the piece stages and the trouble points that bell and the scripts raise by themselves included, say its state plainly in words in the user's language, taken from Claude Code's language setting (Japanese where it names Japanese, English otherwise), in place of the marks ▶ ⏳ ❓ ↻ ■ and the scripts' English set phrases.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "035",
+      "task": "Mend a point about a piece, such as one from an evaluator's or CI agent's result or from a CI notice of its pull request, so that it names that piece and the band shows the piece as waiting for the user's answer while the point is open, never as pair handling it.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "completed"
+    },
+    {
+      "id": "036",
+      "task": "Show each point in the user's conversation, whole and alone, instead of above the prompt, so that above the prompt holds only each piece's line of its state, and keep the README, dev/pair/architecture.md, and dev/pair/software-design.md in step.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Refactor dev/pair/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "completed"
+    },
+    {
+      "id": "037",
+      "task": "Make pair show nothing above the prompt: bell draws no band, keeps and refreshes none, and nothing of pair's that only served it stays, in the code, its tests, pair's prompts, README, CHANGELOG, dev/pair/architecture.md and dev/pair/software-design.md. How each piece stands is answered only in the conversation when the user asks, from `session glance`, which stays. The user's words: 「試した結果、プロンプトの上の状態表示は要らない。#279 はそれを求めていない。pair はプロンプトの上に何も表示せず、各作業の状況は会話の中でユーザーに聞かれたときだけ答える。」",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

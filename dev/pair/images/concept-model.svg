@@ -95,6 +95,12 @@
   <text class="label halo mid" x="690" y="480">sends</text>
   <text class="label small halo start" x="612" y="482">1</text>
   <text class="label small halo end" x="768" y="482">*</text>
+  <rect class="box" x="1140" y="460" width="180" height="60" rx="6"/>
+  <text class="name" x="1230.0" y="495.0">Point</text>
+  <path class="line" d="M960,490 L1140,490"/>
+  <text class="label halo mid" x="1050" y="480">becomes</text>
+  <text class="label small halo end" x="1128" y="482">0..1</text>
+  <text class="label small halo start" x="972" y="482">1</text>
   <path class="line" d="M150,320 L150,460"/>
   <text class="label halo start" x="160" y="395">is cloned on</text>
   <text class="label small halo start" x="160" y="340">0..1</text>

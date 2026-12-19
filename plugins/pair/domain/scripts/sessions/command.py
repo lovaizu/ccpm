@@ -9,29 +9,62 @@ import json
 import os
 import subprocess
 import sys
-import time
 from collections.abc import Sequence
 from functools import partial
 from typing import Any, Callable, TextIO
 
-from records.command import Answer, Outside
+import words
+from points import store
+from points.store import PieceRef
+from records.command import SYSTEM, Answer, Clock, Outside
 from records.fault import CantRun, Refused
 
-from sessions import background, checkout, herdr, mend, notice, register, restart, role, turn
+from sessions import (
+    background,
+    becoming,
+    checkout,
+    glance,
+    herdr,
+    isolation,
+    ledger,
+    mend,
+    notice,
+    notice_agent,
+    point_input,
+    register,
+    restart,
+    role,
+    single,
+    turn,
+)
 from sessions.register import Launch, Piece, Session
 
 USAGE = (
     "usage: sessions session start <owner>/<repository> <branch> <checkout>"
     "   (the first word on stdin)\n"
-    "       sessions session say <owner>/<repository> <branch>   (the word on stdin)\n"
+    "       sessions session say <owner>/<repository> <branch> [--answers <point id>]   (the word"
+    " on stdin)\n"
+    "       sessions session glance\n"
     "       sessions session restart <owner>/<repository> <branch>   (apart, at once)\n"
     "       sessions session restarting <owner>/<repository> <branch>   (run by session restart)\n"
-    "       sessions role start ci-agent|evaluator <folder>   (the word on stdin)\n"
+    "       sessions role start ci-agent|evaluator <folder> <owner>/<repository> <branch>"
+    "   (the word on stdin)\n"
     "       sessions role stop <session>   (once its result has come)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
     "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
     "       sessions mend remove <owner>/<repository> <mend's branch>   (once the mend is merged)\n"
     "       sessions notice wait\n"
+    "       sessions notice reopen\n"
+    "       sessions notice list\n"
+    "       sessions notice settle <id>   (the reason on stdin)\n"
+    "       sessions notice raise <id>   (the point's JSON on stdin)\n"
+    "       sessions notice raise-open <id>...\n"
+    "       sessions notice trouble   (the text on stdin)\n"
+    "       sessions notice settled [--since <epoch ns>]\n"
+    "       sessions notice-agent give <folder>   (the notices' lines on stdin, as the word with\n"
+    "         pair's folder and the data folder before them)\n"
+    "       sessions notice-agent turn\n"
+    "       sessions notice-agent stop\n"
     "       sessions notice keep   (Claude Code's input of UserPromptSubmit, Stop, or SessionStart"
     " of a clear on stdin)\n"
     "Each takes pair's data folder in CLAUDE_PLUGIN_DATA.\n"
@@ -53,19 +86,29 @@ _MAIN = os.path.dirname(os.path.abspath(__file__))
 _LOOK_SECONDS = 0.2
 
 
-def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
-    run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
-    if run is None:
+class _Usage(Exception):
+    pass
+
+
+def main(argv: Sequence[str], given: TextIO, outside: Outside, clock: Clock = SYSTEM) -> Answer:
+    arities, run = _SUBCOMMANDS.get(tuple(argv[:2]), (range(0), None))
+    if run is None or len(argv) not in arities:
         return 2, "", USAGE
     try:
-        return run(list(argv[2:]), given, outside)
+        return run(list(argv[2:]), given, outside, clock)
+    except _Usage:
+        return 2, "", USAGE
     except Refused as refused:
         return 1, "", f"sessions: {refused}\n"
     except CantRun as stopped:
         return 2, "", f"sessions: {stopped}\n"
 
 
-def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
+def _ns(clock: Clock) -> int:
+    return int(clock.now() * 1e9)
+
+
+def _start(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
     repository, branch, folder = args
     piece = Piece(repository, branch, os.path.abspath(folder))
@@ -89,19 +132,32 @@ def _start(args: list[str], given: TextIO, outside: Outside) -> Answer:
     return 0, session.worktree + "\n", ""
 
 
-def _say(args: list[str], given: TextIO, outside: Outside) -> Answer:
+def _say(args: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
-    session = _session(data, args)
-    if notice.restarting(data, *args):
+    answered = _answered(args)
+    session = _session(data, args[:2])
+    if notice.restarting(data, *args[:2]):
         raise Refused(
             f"the session of {session.piece.named} starts anew: give the word once rn's start"
             " reaches it, as the notice of that turn tells."
         )
+    if answered:
+        store.held(data, answered, {"repository": args[0], "branch": args[1]})
     _WAYS[session.way].say(session, _word(given))
+    if answered:
+        store.close(data, answered, {"repository": args[0], "branch": args[1]}, _ns(clock))
     return 0, "", ""
 
 
-def _restart(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _answered(args: list[str]) -> str | None:
+    if len(args) == 2:
+        return None
+    if args[2] != "--answers":
+        raise _Usage
+    return args[3]
+
+
+def _restart(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     """The restart run apart from the call, so that its end wakes no one: pair hears of the
     session's next turn, or of what stopped the restart, by a notice."""
     data = _data(outside)
@@ -118,21 +174,26 @@ def _restart(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, f"restarting: {session.piece.named}\n", ""
 
 
-def _restarting(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _restarting(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
     session = _session(data, args)
     try:
-        restart.restart(data, session, _WAYS[session.way].say)
+        restart.restart(data, session, _WAYS[session.way].say, _ns(clock))
     except restart.Told:
         raise
     except (CantRun, Refused) as stopped:
-        told = {"repository": args[0], "branch": args[1], "turn": "restart"}
-        notice.keep(data, {**told, "trouble": str(stopped)})
+        told = {
+            "repository": args[0],
+            "branch": args[1],
+            "turn": "restart",
+            "trouble": str(stopped),
+        }
+        ledger.keep(data, told, _ns(clock))
         raise
     return 0, "", ""
 
 
-def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _stop(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
     session = _session(data, args)
     unpushed = checkout.unpushed(session.worktree)
@@ -146,18 +207,42 @@ def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, "", ""
 
 
-def _role_start(args: list[str], given: TextIO, outside: Outside) -> Answer:
+def _glance(_: list[str], __: TextIO, outside: Outside, clock: Clock) -> Answer:
+    return 0, _json_lines([each._asdict() for each in glance.lines(_data(outside), _ns(clock))]), ""
+
+
+def _role_start(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
-    session = role.start(data, args[0], os.path.abspath(args[1]), _word(given), _claude(data))
+    piece: PieceRef = {"repository": args[2], "branch": args[3]}
+    what = role.Start(args[0], os.path.abspath(args[1]), piece)
+    session = role.start(data, what, _word(given), _claude(data))
     return 0, session + "\n", ""
 
 
-def _role_stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _role_stop(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     role.stop(_data(outside), args[0])
     return 0, "", ""
 
 
-def _make(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _agent_give(args: list[str], given: TextIO, outside: Outside, _clock: Clock) -> Answer:
+    data = _data(outside)
+    # The notice agent's Bash holds no CLAUDE_PLUGIN_DATA, which Claude Code gives to hooks alone,
+    # so each word names the two folders its scripts need.
+    word = f"pair's folder: {_PLUGIN}\ndata folder: {data}\n{_word(given)}"
+    way = notice_agent.give(data, os.path.abspath(args[0]), word, _claude(data))
+    return 0, f"{way}\n", ""
+
+
+def _agent_turn(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    return 0, json.dumps(notice_agent.turn(_data(outside))) + "\n", ""
+
+
+def _agent_stop(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    notice_agent.stop(_data(outside))
+    return 0, "", ""
+
+
+def _make(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     data = _data(outside)
     repository, failing, branch, folder = args
     own = _own_worktree(data, repository, branch)
@@ -167,23 +252,74 @@ def _make(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, made + "\n", ""
 
 
-def _remove(args: list[str], _: TextIO, outside: Outside) -> Answer:
+def _remove(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answer:
     mend.remove_merged(_data(outside), *args)
     return 0, "", ""
 
 
-def _wait(_: list[str], __: TextIO, outside: Outside) -> Answer:
+def _wait(_: list[str], __: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
-    taken = notice.take(data)
-    while not taken:
-        time.sleep(_LOOK_SECONDS)
-        taken = notice.take(data)
-    return 0, "".join(json.dumps(each) + "\n" for each in taken), ""
+    with single.held(data, "wait"):
+        handed = ledger.hand(data)
+        while not handed:
+            clock.pause(_LOOK_SECONDS)
+            handed = ledger.hand(data)
+    return 0, _json_lines(handed), ""
 
 
-def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
+def _reopen(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    return 0, f"{ledger.reopen(_data(outside))}\n", ""
+
+
+def _list(_: list[str], __: TextIO, outside: Outside, ___: Clock) -> Answer:
+    return 0, _json_lines(ledger.open_ones(_data(outside))), ""
+
+
+def _settle(args: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
+    ledger.settle(_data(outside), args[0], given.read(), _ns(clock))
+    return 0, "", ""
+
+
+def _raise(args: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
+    point = point_input.read(given.read())
+    made = becoming.raise_agents_point(_data(outside), args[0], point, _ns(clock))
+    return 0, made + "\n", ""
+
+
+def _raise_open(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
+    made = becoming.raise_as_came(
+        _data(outside), args, _ns(clock), words.language_of(outside.environ)
+    )
+    return 0, "".join(each + "\n" for each in made), ""
+
+
+def _trouble(_: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
+    text = given.read().strip()
+    if not text:
+        raise Refused("the trouble's text on stdin is empty: give it in a here-document.")
+    return 0, becoming.raise_trouble(_data(outside), text, _ns(clock)) + "\n", ""
+
+
+def _settled(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
+    if args and args[0] != "--since":
+        raise _Usage
+    since = None
+    if args:
+        if len(args) != 2 or not args[1].isdigit():
+            raise Refused("--since takes the nanoseconds as digits: give it as --since 200.")
+        since = int(args[1])
+    return 0, _json_lines(ledger.settled(_data(outside), since)), ""
+
+
+def _keep(_: list[str], given: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
-    hook: dict[str, Any] = json.loads(given.read())
+    try:
+        hook: dict[str, Any] = json.loads(given.read())
+    except json.JSONDecodeError as bad:
+        raise Refused(
+            "notice keep takes Claude Code's hook input as JSON on stdin, which what was given"
+            f" isn't ({bad})."
+        ) from bad
     event, source = hook.get("hook_event_name"), hook.get("source")
     told = _HOOKS.get((event, source))
     if told is None:
@@ -192,14 +328,22 @@ def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
             "notice keep takes Claude Code's input of UserPromptSubmit, Stop, or SessionStart of a"
             f" clear, not {named}: run it by pair's notice hook alone."
         )
+    if notice_agent.is_agent(data, hook):
+        if event == "Stop":
+            notice_agent.ended(data, hook)
+        return 0, "", ""
     if role.is_role(data, hook):
         if event == "Stop":
-            role.ended(data, hook)
+            role.ended(data, hook, _ns(clock))
         return 0, "", ""
     session = register.find(data, hook["cwd"])
     if session is None:
         return 0, "", ""
-    return told(data, session, hook, outside)
+    return told(data, session, hook, outside, _ns(clock))
+
+
+def _json_lines(each: Sequence[Any]) -> str:
+    return "".join(json.dumps(one) + "\n" for one in each)
 
 
 def _data(outside: Outside) -> str:
@@ -214,7 +358,8 @@ def _own_worktree(data: str, repository: str, branch: str) -> str:
 
 
 def _claude(data: str) -> tuple[str, ...]:
-    return ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
+    pair = ("--plugin-dir", _PLUGIN) if os.path.basename(data) == _INLINE else ()
+    return (*isolation.flags(), *pair)
 
 
 def _in_herdr(outside: Outside) -> bool:
@@ -239,22 +384,36 @@ def _word(given: TextIO) -> str:
 
 # Each event of Claude Code's that the notice hook takes, by its name and, for a new conversation,
 # what started it.
-_HOOKS: dict[tuple[object, ...], Callable[[str, Session, Any, Outside], Answer]] = {
+_HOOKS: dict[tuple[object, ...], Callable[[str, Session, Any, Outside, int], Answer]] = {
     ("UserPromptSubmit", None): turn.started,
     ("Stop", None): turn.ended,
     ("SessionStart", "clear"): turn.cleared,
 }
 
-_SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
-    ("session", "start", 5): _start,
-    ("session", "say", 4): _say,
-    ("session", "restart", 4): _restart,
-    ("session", "restarting", 4): _restarting,
-    ("role", "start", 4): _role_start,
-    ("role", "stop", 3): _role_stop,
-    ("session", "stop", 4): _stop,
-    ("mend", "make", 6): _make,
-    ("mend", "remove", 4): _remove,
-    ("notice", "wait", 2): _wait,
-    ("notice", "keep", 2): _keep,
+Handler = Callable[[list[str], TextIO, Outside, Clock], Answer]
+
+# Each subcommand by its noun and verb, with the numbers of words that a call of it has in all.
+_SUBCOMMANDS: dict[tuple[str, ...], tuple[range, Handler]] = {
+    ("session", "start"): (range(5, 6), _start),
+    ("session", "say"): (range(4, 7, 2), _say),
+    ("session", "restart"): (range(4, 5), _restart),
+    ("session", "restarting"): (range(4, 5), _restarting),
+    ("session", "stop"): (range(4, 5), _stop),
+    ("session", "glance"): (range(2, 3), _glance),
+    ("role", "start"): (range(6, 7), _role_start),
+    ("role", "stop"): (range(3, 4), _role_stop),
+    ("notice-agent", "give"): (range(3, 4), _agent_give),
+    ("notice-agent", "turn"): (range(2, 3), _agent_turn),
+    ("notice-agent", "stop"): (range(2, 3), _agent_stop),
+    ("mend", "make"): (range(6, 7), _make),
+    ("mend", "remove"): (range(4, 5), _remove),
+    ("notice", "wait"): (range(2, 3), _wait),
+    ("notice", "keep"): (range(2, 3), _keep),
+    ("notice", "reopen"): (range(2, 3), _reopen),
+    ("notice", "list"): (range(2, 3), _list),
+    ("notice", "settle"): (range(3, 4), _settle),
+    ("notice", "raise"): (range(3, 4), _raise),
+    ("notice", "raise-open"): (range(3, sys.maxsize), _raise_open),
+    ("notice", "trouble"): (range(2, 3), _trouble),
+    ("notice", "settled"): (range(2, 5, 2), _settled),
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "the notice agent's turn",
+  "description": "What `sessions notice-agent turn` prints, one JSON line, so that bell knows when it may give the notice agent a word and when a turn of it has ended.",
+  "type": "object",
+  "required": ["state", "ends"],
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "description": "none: no session of the notice agent is recorded. running: a turn runs, or ended with work in flight that wakes it. ended: the last turn ended. gone: the record holds a session that Claude Code's list no longer has.",
+      "enum": ["none", "running", "ended", "gone"]
+    },
+    "ends": {
+      "description": "How many turns have ended, from 0, so that bell meets each end once.",
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

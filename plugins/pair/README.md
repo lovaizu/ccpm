@@ -44,7 +44,7 @@ picks the work up where it stopped, judging by your values.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.346 or later: `claude --version` shows it.
+- Claude Code 2.1.352 or later: `claude --version` shows it.
 - Python 3.9 or later, run as `python3`: `python3 --version` shows it.
 - Git: `git --version` shows it.
 - The GitHub command-line tool `gh`, logged in: `gh auth status` shows `Logged in to github.com`.
@@ -115,13 +115,13 @@ Start lovaizu/shop#12 and lovaizu/shop#15.
 
 pair starts an rn session for each in herdr, in a worktree of its own, and answers each session's
 points that the piece's purpose settles, judged by your values. When the session of #15
-stops on a point that only you can settle, pair brings it to you at once, in your terms:
+stops on a point that only you can settle, pair shows it in your conversation at once, in your terms:
 
 ```text
 #15 waits on you. An invoice in a foreign currency: print the amount in that currency alone, or
 beside the amount in yen?
 
-1. Beside the amount in yen (recommended)
+1. Beside the amount in yen ★
    Your accountant files the yen amount, and your customer reads their own.
 2. In that currency alone
 ```
@@ -202,9 +202,13 @@ with its recommendation. Your answer reaches the session word for word, as your 
 
 ### "Does a session that waits on you go unseen until you look?"
 
-No. A hook in each session reports to pair the moment a turn ends. pair brings you the session's
-point at once while you aren't answering one of its points, and otherwise once you've answered, so
-that no report of rn or CI comes between you and pair mid-talk. While pair isn't running, the
+No. pair hears each report of a session and each CI failure the moment it comes, and none of it
+enters your conversation. A background session of Claude Code's, which pair starts for this, settles
+each one that the piece's purpose settles, and shows you only a point that needs you: its question,
+its options, and pair's recommendation with its grounds, whole in your conversation, as the last thing
+in it, since neither the next point nor any work of pair's enters the conversation until you've
+answered. Where each piece stands, pair tells you in the conversation when you ask. Your
+conversation holds only your talk with pair and the point that waits. While pair isn't running, the
 sessions go on, and pair hears what each waits on at its next start.
 
 ### "Do you still explain each CI failure to an agent?"

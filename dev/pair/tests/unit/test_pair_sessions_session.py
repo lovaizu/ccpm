@@ -11,6 +11,7 @@ import pytest
 from outside_double import PANE, SESSION_ID, SHORT_ID, WORKSPACE
 from pair_files import TOP
 from private_bench import BRANCH, SHOP
+from sessions.isolation import flags
 from sessions_bench import (
     WORD,
     Bench,
@@ -43,7 +44,10 @@ def test_start_with_herdr_runs_claude_in_herdrs_worktree_of_the_branch_with_the_
     assert start(shop, herdr=True) == (0, worktree + "\n", "")
     assert calls(shop) == [
         ("herdr", ["worktree", "create", "--cwd", shop.checkout, "--branch", BRANCH, "--no-focus"]),
-        ("herdr", ["agent", "start", "pair-w8-p1", "--kind", "claude", "--pane", PANE]),
+        (
+            "herdr",
+            ["agent", "start", "pair-w8-p1", "--kind", "claude", "--pane", PANE, "--", *flags()],
+        ),
         ("herdr", ["agent", "prompt", PANE, WORD]),
     ]
     assert git(worktree, "rev-parse", "HEAD") == git(shop.checkout, "rev-parse", "origin/main")
@@ -60,7 +64,11 @@ def test_start_without_herdr_runs_a_background_session_in_a_worktree_in_pairs_da
     assert start(shop, herdr=False) == (0, worktree + "\n", "")
     named = f"{SHOP} {BRANCH}"
     assert shop.double.calls() == [
-        {"program": "claude", "args": ["--bg", "--name", named, "--", WORD], "cwd": worktree},
+        {
+            "program": "claude",
+            "args": ["--bg", "--name", named, *flags(), "--", WORD],
+            "cwd": worktree,
+        },
         {"program": "claude", "args": ["agents", "--json", "--all"], "cwd": worktree},
     ]
     assert git(worktree, "branch", "--show-current") == BRANCH
@@ -157,7 +165,7 @@ def test_start_loads_pair_by_its_folder_where_pair_runs_from_its_folder(shop: Be
     pair = os.path.join(TOP, "plugins", "pair")
     assert calls(shop)[0] == (
         "claude",
-        ["--bg", "--name", f"{SHOP} {BRANCH}", "--plugin-dir", pair, "--", WORD],
+        ["--bg", "--name", f"{SHOP} {BRANCH}", *flags(), "--plugin-dir", pair, "--", WORD],
     )
 
 
@@ -372,7 +380,7 @@ def test_say_without_herdr_while_the_turn_runs_is_refused_leaving_the_turn(shop:
         "",
         (
             f"sessions: the session of {SHOP} {BRANCH} is in a turn, which a stop would cut short:"
-            " give the word once the turn ends, as its notice tells.\n"
+            " give the word once the turn ends.\n"
         ),
     )
     assert calls(shop)[-1] == ("claude", ["agents", "--json", "--all"])

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720">
+  <title>pair&#x27;s components</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  
+<rect class="bg" width="1440" height="720"/>
+<rect class="ext" x="20" y="40" width="160" height="70" rx="6"/>
+<text class="name" x="100.0" y="72">user</text>
+<text class="kind" x="100.0" y="92">[person]</text>
+<rect class="box" x="20" y="200" width="160" height="70" rx="6"/>
+<text class="name" x="100.0" y="232">orchestrator</text>
+<text class="kind" x="100.0" y="252">[prompt]</text>
+<rect class="box" x="320" y="40" width="160" height="70" rx="6"/>
+<text class="name" x="400.0" y="72">bell</text>
+<text class="kind" x="400.0" y="92">[mod]</text>
+<rect class="box" x="320" y="380" width="160" height="70" rx="6"/>
+<text class="name" x="400.0" y="412">notice agent</text>
+<text class="kind" x="400.0" y="432">[prompt]</text>
+<rect class="box" x="700" y="40" width="160" height="70" rx="6"/>
+<text class="name" x="780.0" y="72">points</text>
+<text class="kind" x="780.0" y="92">[script]</text>
+<rect class="box" x="700" y="200" width="160" height="70" rx="6"/>
+<text class="name" x="780.0" y="232">sessions</text>
+<text class="kind" x="780.0" y="252">[script]</text>
+<rect class="box" x="700" y="380" width="160" height="70" rx="6"/>
+<text class="name" x="780.0" y="412">records</text>
+<text class="kind" x="780.0" y="432">[script]</text>
+<rect class="box" x="1000" y="40" width="160" height="70" rx="6"/>
+<text class="name" x="1080.0" y="72">notice</text>
+<text class="kind" x="1080.0" y="92">[hook]</text>
+<rect class="box" x="1000" y="380" width="160" height="70" rx="6"/>
+<text class="name" x="1080.0" y="412">CI watch</text>
+<text class="kind" x="1080.0" y="432">[script]</text>
+<rect class="box" x="1000" y="540" width="160" height="70" rx="6"/>
+<text class="name" x="1080.0" y="572">guard</text>
+<text class="kind" x="1080.0" y="592">[hook]</text>
+<rect class="box" x="1260" y="40" width="160" height="70" rx="6"/>
+<text class="name" x="1340.0" y="72">evaluator, CI agent</text>
+<text class="kind" x="1340.0" y="92">[prompt]</text>
+<rect class="ext" x="1260" y="200" width="160" height="70" rx="6"/>
+<text class="name" x="1340.0" y="232">piece&#x27;s session</text>
+<text class="kind" x="1340.0" y="252">[rn, outside pair]</text>
+<path class="line" d="M320,75 L180,75" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="250" y="67">shows point over prompt (Point)</text>
+<path class="line" d="M330,110 L170,200" marker-end="url(#arrow)"/>
+<text class="data halo end" x="212" y="172">hidden line (Point)</text>
+<path class="line" d="M320,52 L180,52" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="250" y="44">progress (Piece of work)</text>
+<path class="line" d="M180,215 L360,110" marker-end="url(#arrow)"/>
+<text class="data halo start" x="250" y="200">ends turn (Point)</text>
+<path class="line" d="M400,110 L400,380" marker-end="url(#arrow)"/>
+<text class="data halo start" x="408" y="290">starts it, gives notices (Notice)</text>
+<path class="line" d="M700,75 L480,75" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="590" y="67">gives oldest (Point)</text>
+<path class="line" d="M760,200 L760,110" marker-end="url(#arrow)"/>
+<text class="data halo start" x="768" y="160">hands point (Point)</text>
+<path class="line" d="M700,215 L480,95" marker-end="url(#arrow)"/>
+<text class="data halo start" x="420" y="140">prints notice (Notice)</text>
+<path class="line" d="M180,235 L700,235" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="440" y="227">gives answer (Point)</text>
+<path class="line" d="M480,395 L700,265" marker-end="url(#arrow)"/>
+<text class="data halo start" x="600" y="330">settles, raises (Notice)</text>
+<path class="line" d="M480,425 L700,425" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="590" y="417">reads values (Value)</text>
+<path class="line" d="M780,270 L780,380" marker-end="url(#arrow)"/>
+<text class="data halo start" x="788" y="330">keeps record (Piece of work)</text>
+<path class="line" d="M1000,110 L860,215" marker-end="url(#arrow)"/>
+<text class="data halo start" x="940" y="170">hands turn ends (Notice)</text>
+<path class="line" d="M1000,400 L860,262" marker-end="url(#arrow)"/>
+<path class="line" d="M1000,400 L860,262" marker-end="url(#arrow)"/>
+<text class="data halo start" x="1010" y="372">CI failures (Notice)</text>
+<path class="line" d="M860,235 L1260,235" marker-end="url(#arrow)"/>
+<text class="data halo mid" x="1060" y="227">gives words (Notice)</text>
+<path class="line" d="M860,215 L1260,90" marker-end="url(#arrow)"/>
+<text class="data halo start" x="1200" y="135">starts roles (Notice)</text>
+<path class="line" d="M1000,575 L860,440" marker-end="url(#arrow)"/>
+<text class="data halo start" x="955" y="520">refuses writes (Record)</text>
+<rect class="frame" x="20" y="540" width="560" height="150" rx="8"/><text class="frame-name start" x="36" y="562">Legend</text>
+<rect class="box" x="40" y="578" width="50" height="24" rx="4"/><text class="label start" x="104" y="595">a component of pair, with its type in brackets</text>
+<rect class="ext" x="40" y="612" width="50" height="24" rx="4"/><text class="label start" x="104" y="629">outside pair, or the person</text>
+<path class="line" d="M40,658 L90,658" marker-end="url(#arrow)"/><text class="label start" x="104" y="662">what one does to another, with the data it hands on in parentheses</text>
+</svg>

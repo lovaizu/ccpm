@@ -5,13 +5,12 @@ on one stream of notices."""
 from __future__ import annotations
 
 import re
-import time
 from collections.abc import Sequence
-from typing import Callable, NamedTuple, NoReturn, TextIO
+from typing import NoReturn, TextIO
 
-from records.command import Outside
+from records.command import SYSTEM, Answer, Clock, Outside
 from records.fault import CantRun, Refused
-from sessions import notice
+from sessions import ledger, single
 
 from ci import github, pace
 from ci.findings import Met
@@ -23,19 +22,8 @@ USAGE = (
 _DATA = "CLAUDE_PLUGIN_DATA"
 _REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 
-Answer = tuple[int, str, str]
 
-
-class Clock(NamedTuple):
-    now: Callable[[], float]
-    """Seconds since the epoch, as GitHub's rate limit gives its reset."""
-    pause: Callable[[float], None]
-
-
-_SYSTEM = Clock(time.time, time.sleep)
-
-
-def main(argv: Sequence[str], _: TextIO, outside: Outside, clock: Clock = _SYSTEM) -> Answer:
+def main(argv: Sequence[str], _: TextIO, outside: Outside, clock: Clock = SYSTEM) -> Answer:
     if list(argv[:2]) != ["pulls", "watch"] or len(argv) < 3:
         return 2, "", USAGE
     try:
@@ -57,13 +45,14 @@ def _watch(repositories: list[str], outside: Outside, clock: Clock) -> NoReturn:
     if not data:
         raise Refused(f"{_DATA} isn't set: run ci with pair's data folder in it.")
     met = Met()
-    _look(data, repositories, met, first=True)
-    while True:
-        clock.pause(pace.pause_seconds(github.rate(), len(repositories), clock.now()))
-        _look(data, repositories, met, first=False)
+    with single.held(data, "watch"):
+        _look(data, repositories, met, clock, first=True)
+        while True:
+            clock.pause(pace.pause_seconds(github.rate(), len(repositories), clock.now()))
+            _look(data, repositories, met, clock, first=False)
 
 
-def _look(data: str, repositories: list[str], met: Met, first: bool) -> None:
+def _look(data: str, repositories: list[str], met: Met, clock: Clock, first: bool) -> None:
     for repository in repositories:
         try:
             pulls = github.pulls(repository)
@@ -78,4 +67,4 @@ def _look(data: str, repositories: list[str], met: Met, first: bool) -> None:
                 ) from unreached
             continue
         for news in met.news(repository, pulls):
-            notice.keep(data, news)
+            ledger.keep(data, news, int(clock.now() * 1e9))

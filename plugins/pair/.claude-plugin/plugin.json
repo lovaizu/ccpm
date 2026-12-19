@@ -7,5 +7,6 @@
   },
   "homepage": "https://github.com/lovaizu/ccpm/blob/main/plugins/pair/README.md",
   "repository": "https://github.com/lovaizu/ccpm",
-  "dependencies": ["rn"]
+  "dependencies": ["rn"],
+  "types": "./types/pair.d.ts"
 }
