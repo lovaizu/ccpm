@@ -8,8 +8,6 @@
 
 ## [0.4.0] - 2026-12-13
 
-## [0.4.0] - 2026-12-13
-
 ### Added
 
 - Selecting words on a file opens the comment form on those words and copies them.

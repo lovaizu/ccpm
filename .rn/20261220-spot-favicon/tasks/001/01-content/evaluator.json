@@ -1,0 +1,39 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N2",
+   "lines": [
+    "export default function Document(props: ParentProps) {",
+    "const ICON_SVG =",
+    "const ICON_HREF = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;"
+   ]
+  },
+  {
+   "condition": "code N3",
+   "lines": [
+    "<link rel=\"icon\" type=\"image/svg+xml\" href={ICON_HREF} />",
+    "\"<style>rect{fill:#c4185f}circle{fill:#ffffff}\" +",
+    "\"@media (prefers-color-scheme:dark){rect{fill:#f574aa}circle{fill:#2a0716}}</style>\" +",
+    "'<rect width=\"16\" height=\"16\" rx=\"4\"/><circle cx=\"8\" cy=\"8\" r=\"3.5\"/></svg>';"
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "// Inline, not a tracked .svg file, as .claude/rules/figures.md holds each tracked .svg to the",
+    "// README figures' gray style."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N1",
+   "good_when": "A maintainer who changes spot's peony where the accent is set, in App.css's --color-spot and --color-on-spot, learns there that the tab icon takes the same four colors and finds them in Document.tsx, so the tab icon doesn't stay in the old pink while the page moves to the new one. Today the icon's #c4185f, #ffffff, #f574aa, and #2a0716 repeat App.css's values with nothing in either place pointing to the other."
+  },
+  {
+   "condition": "code N5",
+   "good_when": "A maintainer who reshapes the page's head learns from a failing test, named by the case, if the page no longer names spot's icon in its head, rather than from a user who sees a blank tab icon later. No test covers the icon's link today."
+  }
+ ]
+}
