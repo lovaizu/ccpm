@@ -78,6 +78,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, draws 'Resumes by itself', overnight's part, in gray (box), where pair's figure marks the plugin's part blue (unit) and 'You' gray, and .claude/rules/figures.md has a reader read the next figure by the colors learned from the last. Mark overnight's part blue as pair's figure does.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

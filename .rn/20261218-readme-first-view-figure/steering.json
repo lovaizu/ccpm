@@ -24,14 +24,8 @@
       "task": "rn's first-view figure, plugins/rn/images/overview.svg, doesn't show its difference at a glance: its 'With rn' row draws rn's steps (Makes, Tries it, Mends it, and the way back) in one lane, so it reads as two rows of five boxes like the 'Claude Code alone' row, and whether you step in at every step or only at the start and at your own questions shows only in its labels and captions; .claude/rules/plugin-development.md:459-460, added in this pull request, steers away from a lane of each step. Its colors also run opposite to pair's figure: rn's makes 'You' blue (unit), where pair's makes pair blue and 'You' gray. At a phone's width, 358px, its small text shrinks to about 5px and can't be read without zooming. Draw it anew so that the difference shows by its shape, with rn's part blue and 'You' gray as in pair's figure, and its alt text in rn's README to match.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
-      "id": "010",
-      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, draws 'Resumes by itself', overnight's part, in gray (box), where pair's figure marks the plugin's part blue (unit) and 'You' gray, and .claude/rules/figures.md has a reader read the next figure by the colors learned from the last. Mark overnight's part blue as pair's figure does.",
-      "kind": "general",
-      "stage": "development-and-tests",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [

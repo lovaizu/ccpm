@@ -63,7 +63,7 @@
   <rect class="box" x="170" y="170" width="170" height="40" rx="8"/>
   <text class="label mid" x="255" y="195">Work runs</text>
   <path class="line" d="M340,190 H440"/>
-  <rect class="box" x="440" y="170" width="150" height="40" rx="8"/>
+  <rect class="unit" x="440" y="170" width="150" height="40" rx="8"/>
   <text class="label mid" x="515" y="195">Resumes by itself</text>
   <text class="name start" x="634" y="195">Done</text>
   <text class="kind start" x="170" y="238">Once the limit lifts, overnight resumes the work, and it finishes by morning.</text>
