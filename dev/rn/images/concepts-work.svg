@@ -67,6 +67,23 @@
   <text class="name mid" x="480.0" y="515" text-anchor="middle">Task</text>
   <rect class="box" x="1000" y="480" width="200" height="60" rx="0"/>
   <text class="name mid" x="1100.0" y="515" text-anchor="middle">Sign-off</text>
+  <rect class="box" x="700" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="800.0" y="75" text-anchor="middle">Journal</text>
+  <rect class="box" x="1000" y="170" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1100.0" y="205" text-anchor="middle">Purpose</text>
+  <path class="line" d="M580,70 L700,70"/>
+  <text class="label small halo mid" x="604" y="88" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="676" y="88" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="640" y="62" text-anchor="middle">is told in</text>
+  <path class="line" d="M900,200 L1000,200"/>
+  <text class="label small halo mid" x="924" y="216" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="976" y="216" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="950" y="190" text-anchor="middle">serves</text>
+  <path class="line" d="M560,170 L560,140 L1100,140 L1100,170"/>
+  <path class="head" d="M560.0,170.0 L554.0,164.0 L560.0,158.0 L566.0,164.0 Z"/>
+  <text class="label small halo mid" x="572" y="160" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="1118" y="160" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="830" y="132" text-anchor="middle">holds</text>
   <path class="line" d="M480,100 L480,170"/>
   <text class="label small halo mid" x="492" y="128" text-anchor="middle">1</text>
   <text class="label small halo mid" x="492" y="150" text-anchor="middle">1</text>

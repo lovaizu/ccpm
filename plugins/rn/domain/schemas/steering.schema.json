@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, the decisions that its talk settled, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point. The user's words and the work's course lie apart from it, in journal.json.",
  "type": "object",
  "required": [
   "tasks",
@@ -20,7 +20,7 @@
    "additionalProperties": false,
    "properties": {
     "outcome": {
-     "description": "What the user is after, behind their first words, as the orchestrator read it and the user agreed to it, which they seldom say in full at first.",
+     "description": "What the work's people get once it's done, behind the user's first words, in the people's terms, as the orchestrator read it and the user agreed to it, which they seldom say in full at first.",
      "type": "string",
      "minLength": 1
     },
@@ -34,6 +34,31 @@
     }
    }
   },
+  "purpose": {
+   "description": "Why the user asks for the work and what they intend by it, as they agreed to it, against which each decision is weighed, as the outcome says what the people get, but not why now or within what. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it.",
+   "type": "object",
+   "required": [
+    "why",
+    "intent"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "why": {
+     "description": "The trouble that the work ends, in the user's terms.",
+     "type": "string",
+     "minLength": 1
+    },
+    "intent": {
+     "description": "What the user intends by the work, a line each: what it keeps as it is, and what it never takes on, such as a count made its target.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  },
   "tasks": {
    "description": "What's left to do for the target solution, in the order the tasks are worked, as the orchestrator planned it back from that solution: each task ends where its people can test the solution's assumptions. The orchestrator adds and drops tasks as the work shows what the solution takes, and a task goes to closed.json once it's completed or canceled.",
    "type": "array",
@@ -42,7 +67,7 @@
    }
   },
   "decisions": {
-   "description": "Each decision that the work's talk settled and the plan from here turns on, a line each, so that no conversation asks it again.",
+   "description": "Each choice that brings the work closer to its purpose as the facts stand now, a line each, so that no conversation asks it again while it holds. A choice that no longer does is left out, and its drop goes to the journal with why.",
    "type": "array",
    "items": {
     "type": "string",

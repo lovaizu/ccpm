@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its tasks, and its decisions, each whole as the orchestrator weighed them. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, its tasks, and its decisions, each whole as the orchestrator weighed them. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds at the same path keeps where it is on its way, unless the aim says what it takes next.",
  "type": "object",
  "required": [
   "tasks",
@@ -11,6 +11,10 @@
  "properties": {
   "ost": {
    "$ref": "steering.schema.json#/properties/ost"
+  },
+  "purpose": {
+   "description": "The work's purpose and intent, given only once the user agrees to them, at the hearing, at the pickup of a work that awaits them, or once the user's words change what the work is for. Absent, the steering keeps the purpose it holds.",
+   "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
    "description": "What's left to do for the target solution, in the order the tasks are worked. A task that the steering holds and the aim leaves out is canceled, and one whose next is completed is completed.",
@@ -54,6 +58,7 @@
    }
   },
   "decisions": {
+   "description": "The whole list of decisions again, each weighed by the purpose: those that bring the work closer to it as the facts stand now, with each that no longer does left out.",
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {

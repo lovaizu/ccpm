@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any
 
 import pytest
+from building import NOT_BUILT
 from fault import Wrong
 from place import WorkPlace, named, of_folder
 
@@ -69,3 +70,12 @@ def test_a_folder_that_is_not_there_is_refused(tmp_path: Any) -> None:
     Then Wrong is raised, saying no such folder lies there."""
     with pytest.raises(Wrong, match="no such folder"):
         of_folder("/", WorkPlace(str(tmp_path), NAME).folder)
+
+
+@NOT_BUILT
+def test_the_journal_lies_in_the_works_folder() -> None:
+    """Given the work in the worktree /home/ada/invoices.
+    When its journal's path is asked.
+    Then it lies beside the steering, where the architecture's Directory structure names it."""
+    work = WorkPlace("/home/ada/invoices", NAME)
+    assert work.journal == f"/home/ada/invoices/.rn/{NAME}/journal.json"

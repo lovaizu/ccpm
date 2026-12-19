@@ -37,6 +37,8 @@ def alone(work: WorkPlace) -> Iterator[None]:
 
 
 def written(work: WorkPlace, steering: Steering) -> None:
+    # TODO(rn@ccpm): task 003 has each write end with lasting.removed_at_end, as each write that
+    # moves the flow to its end passes here.
     # Whole at each moment, as a read that takes no lock, such as `due`, may come part way.
     writing = f"{work.steering}.writing"
     with open(writing, "w", encoding="utf-8") as f:

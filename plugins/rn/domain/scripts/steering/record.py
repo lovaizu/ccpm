@@ -40,6 +40,7 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
+    # TODO(rn@ccpm): task 003 keeps the purpose: the aim's where it gives one, else the steering's.
     told: Steering = {"tasks": tasks, "decisions": list(aim["decisions"])}
     if "ost" in aim:
         told = {"ost": copy.deepcopy(aim["ost"]), **told}

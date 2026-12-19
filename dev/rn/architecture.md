@@ -13,6 +13,9 @@
 - S5: the user wants to call the work off, keeping only what they choose of it.
 - S6: the user wants what rn makes first for speed, such as a first working version, to end up as
   well designed as the rest of the work, and free of anything that adds nothing.
+- S7: the user wants to read again, while the work goes on, what they said along the way and the
+  course that the work took, and to find none of it in their repository's files once the work is
+  merged.
 
 ## Solution strategy
 
@@ -64,6 +67,15 @@ the stages of development that the user chooses for the work, and cuts everythin
     done on it.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
     change, at once.
+  - P5.3: the user agrees at the hearing to the work's purpose and to what they intend by it, and
+    only their word changes either.
+  - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
+    purpose as the facts stand now, and drops each choice that no longer does.
+  - P5.5: the user reads their own words as they said them, and the course that the work took,
+    apart from those choices while the work goes on, and the work's files hold none of it once its
+    flow ends, before rn proposes its merge.
+  - P5.6: rn makes, mends, and refactors each deliverable by the choices that hold now, and mends it
+    by the problem raised too, never by the record of all that the user said.
 - P6: value first, refactoring after
   - P6.1: a deliverable is refactored for a person to read and change only once what it does for
     its people has settled.
@@ -135,10 +147,15 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Work\
   One request of the user's that rn carries out, on one branch with one pull request.
 - Steering\
-  What the work aims at, what's left to do for it, and what its talk settled, from which any
-  conversation goes on.
+  What the work aims at and why, what's left to do for it, and the decisions that bring it closer
+  now, from which any conversation goes on.
+- Purpose\
+  Why the user asks for the work, as the trouble that it ends, and what they intend by it: what the
+  work keeps as it is and what it never takes on, such as a count made its target. Each decision is
+  weighed against it, as the outcome says what the people get, but not why now or within what.
 - Outcome\
-  What the user is after, behind their first words.
+  What the work's people get once it's done, behind the user's first words, in the people's terms,
+  which each opportunity and solution serves.
 - Opportunity\
   A need, a pain point, or a desire of the outcome's people, in their words, which stays for the
   user to decide.
@@ -146,7 +163,11 @@ the stages of development that the user chooses for the work, and cuts everythin
   A way of meeting an opportunity, with the assumptions that its people test once it's in their
   hands. The one that the work aims at is its target.
 - Decision\
-  A point that the work's talk settled, which no conversation asks again.
+  A choice that brings the work closer to its purpose as the facts stand now, which no conversation
+  asks again while it holds.
+- Journal\
+  The user's words as they said them, and the work's course, such as a decision dropped and why, in
+  the order they came, which lasts only until the work's flow ends.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -205,6 +226,29 @@ Strategies:
   shows the hearing waiting on the user's agreement.\
   Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
   part of rn reads again.
+- The steering keeps the work's purpose and intent, which the orchestrator gives in the aim once
+  the user agrees to them, and changes only once the user agrees to the change. The orchestrator
+  gets that agreement, as no script can tell an aim that carries the user's word from one that
+  doesn't. Until then the steering holds no purpose, and the hearing's decisions are weighed by the
+  purpose as it's agreed. [P5.3]\
+  Intent: every conversation weighs each decision against the same purpose, the user's own.\
+  Over: the outcome alone, as issue #280 records that rn 0.17.0 kept the outcome in the steering,
+  and its decisions still grew to about 20,000 lines, with nothing saying what each served.
+- The steering holds only the decisions that bring the work closer to its purpose now, and each
+  aim gives the whole list again, weighed by the purpose. [P5.4]\
+  Intent: a conversation that picks the work up reads only what it judges by now, however many
+  turns the work takes, with no word from the user that the steering grew.\
+  Over: the decisions as a store of all that the talk settled, as issue #280 records them piling up
+  in rn 0.17.0 though a rule asked for only those that still hold. Over: a cap on the number of
+  decisions, as a count made the target keeps or drops a decision by the count, not by what it
+  serves.
+- The user's words and the work's course go to a journal of the work's own, apart from the
+  steering. [P5.5]\
+  Intent: the user's feedback stays readable while the work goes on, so the steering keeps no
+  decision only to hold their words, and a decision dropped leaves its trace.\
+  Over: the problem of a Fix, as it goes with its task's Rounds once the task closes. Over: the
+  conversation alone, which loses the user's words on a stop, and keeps only a summary of them once
+  compacted.
 - steering reads a steering that an older rn wrote with no flow, on each read whatever the version
   it names, as holding the flow hearing, given, › development and tests › inspection, the older
   rn's course: standing in development and tests where tasks remain or the target is in the user's
@@ -217,6 +261,13 @@ Strategies:
   Over: going on with no flow, as each part of rn would then keep a second way of leading the work
   that no flow holds. Over: the basic flow whole, as the user would then go through stages that no
   hearing of theirs chose.
+- steering reads a steering that an older rn wrote with no purpose as one that awaits its purpose,
+  and at the pickup the orchestrator proposes it to the user from the work's outcome and
+  decisions. [P7.5]\
+  Intent: the work goes on weighed by a purpose that the user gave their word to, as only their
+  word sets it.\
+  Over: steering deriving the purpose from the outcome, as the purpose would then be one that the
+  user never agreed to.
 - steering takes a task that names a refactor to its refactorer once its trial finds it good, in
   any stage, while in a flow only the refactoring's tasks name one. [P7.5]\
   Intent: a task that an older rn's record holds part way goes on along that rn's course, which
@@ -252,7 +303,8 @@ Strategies:
 - inspector (prompt, subagent)\
   Answers for the pull request being one that its author would ask others to review.
 - steering (script)\
-  Answers for the work's record, and for where the work stands in its flow.
+  Answers for the work's records, the journal among them, and for where the work stands in its
+  flow.
 - repository (script)\
   Answers for where the work and its trial copies lie in the user's repository and on the system.
 - role-ended hook (hook, script)\
@@ -297,6 +349,23 @@ Strategies:
   the result to steering. [P7.4]\
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
+- steering alone writes the journal, adding each word of the user's and each turn of the work's
+  course that the orchestrator gives it after those before, and shows the journal to the
+  orchestrator alone. [P5.6]\
+  Intent: the user's words stay as they said them, and each role makes, mends, and refactors by
+  the decisions, which already weigh those words by the purpose.\
+  Over: giving the roles the journal, as a role would then make by words that a later decision
+  set aside.
+- steering removes the work's journal from the work's folder as it moves the flow to its end, once
+  the inspection's sign-off leaves nothing to make or mend, which comes before each time the
+  orchestrator proposes the merge, and at no other time, and leaves each earlier work's records
+  unchanged. The user's words that come after the removal, such as a need made now that opens a new
+  target's hearing, start a journal again, which goes the same way when that flow ends. [P5.5]\
+  Intent: the journal serves the work for as long as it goes on, a new target included, and the
+  tree that the merge brings holds none of it, by a step that steering already takes on every
+  run.\
+  Over: the orchestrator deleting it by its own judgment, as an instruction is advice to an AI,
+  while a script holds on every run.
 - steering writes the work's record under a lock on the work's folder. [P7.4]\
   Intent: writes that come at the same moment, such as the orchestrator's and a role's end, each
   land, none undoing another's.\
@@ -344,7 +413,8 @@ sequenceDiagram
   loop each point that the user's purpose leaves open [P2.1]
     O->>U: asks one question, with a recommendation and why (Decision) [P2.1]
     U->>O: answers (Decision) [P2.1]
-    O->>S: gives the aim, with the answer settled (Steering) [P7.1]
+    O->>S: records the user's words as they said them (Journal) [P5.5]
+    O->>S: gives the aim, with the answer settled where it brings the work closer (Steering) [P7.1]
   end
   opt a deliverable of a kind that no best practice holds [P3.2]
     O->>U: proposes making its best practice first (Best practice) [P3.2]
@@ -387,6 +457,10 @@ sequenceDiagram
       O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
     end
   end
+  O->>S: gives the aim, each decision weighed again by the purpose (Decision) [P5.4]
+  opt a decision no longer brings the work closer [P5.4]
+    O->>S: records the decision dropped, and why (Journal) [P5.5]
+  end
   O->>S: asks what's due (Stage) [P8.4]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
@@ -409,6 +483,12 @@ sequenceDiagram
   loop until the user gives their word [P9.3]
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
+      O->>S: records the user's words as they said them (Journal) [P5.5]
+      opt the user's words change what the work is for [P5.3]
+        O->>U: proposes the purpose and intent as changed (Purpose) [P5.3]
+        U->>O: agrees (Purpose) [P5.3]
+        O->>S: gives the aim, with the purpose and intent as the user agreed to them (Steering) [P5.3]
+      end
       O->>S: gives the aim, with a task in this stage to mend it (Problem) [P9.7]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
@@ -464,7 +544,7 @@ sequenceDiagram
   end
   O->>S: records the inspection's pass (Sign-off) [P9.5]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
-    S-->>O: names the flow's end (Flow) [P9.6]
+    S-->>O: names the flow's end, the work's journal removed (Flow) [P5.5]
   end
   loop each need that the work didn't make [P1.4]
     O->>U: asks whether to make it now or keep it in an issue (Opportunity) [P1.4]
@@ -475,7 +555,12 @@ sequenceDiagram
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
-  O->>U: proposes the merge (Work) [P2.8]
+  alt a need is made now [P8.3]
+    Note over U,S: the work goes on through the new target's flow, as S1 shows, whose hearing starts a journal again, which goes as that flow ends [P5.5]
+  else every need is kept, or none is left [P2.8]
+    O->>GH: commits and pushes (Work) [P7.2]
+    O->>U: proposes the merge (Work) [P2.8]
+  end
 ```
 
 Strategies:
@@ -500,9 +585,9 @@ sequenceDiagram
   else the request needs every stage [P8.1]
     U->>O: takes the basic flow whole (Flow) [P8.2]
   end
-  O->>U: proposes what the work aims at, with its flow (Solution) [P1.1]
+  O->>U: proposes what the work aims at, its purpose and intent, and its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P9.1]
-  O->>S: gives the aim, with the work's flow, each stage's name, and each task in its stage (Steering) [P8.4]
+  O->>S: gives the aim, with the purpose and intent, each decision weighed by them, the work's flow, each stage's name, and each task in its stage (Steering) [P5.3]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
@@ -581,6 +666,15 @@ sequenceDiagram
     N->>S: gives the aim, with the stages' names in the language of the talk (Steering) [P2.5]
     S-->>N: names the stage where the work stands again, with the line in them (Stage) [P2.5]
   end
+  opt an older rn's steering, which holds no purpose [P7.5]
+    N->>U: proposes the purpose and intent, from the work's outcome and decisions (Purpose) [P5.3]
+    U->>N: agrees (Purpose) [P5.3]
+    N->>S: gives the aim, with the purpose and intent, each decision weighed by them (Steering) [P5.4]
+  end
+  opt what the user said bears on what's due [P5.5]
+    N->>S: asks for the journal (Journal) [P5.5]
+    S-->>N: shows the user's words and the work's course (Journal) [P5.5]
+  end
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```
@@ -643,6 +737,19 @@ Strategies:
   Over: a record of the prototype's files that steering hands on, as it would give the task's words
   a second writer, while the orchestrator already writes each task's words.
 
+#### S7: the user's words and the work's course, read again
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant S as steering
+  U->>O: asks what they said, or the course that the work took (Journal) [S7]
+  O->>S: asks for the journal (Journal) [P5.5]
+  S-->>O: shows the user's words and the work's course (Journal) [P5.5]
+  O-->>U: answers with the words as the user said them, changing nothing (Journal) [P2.3]
+```
+
 ### Deployment
 
 ![rn's deployment](images/deployment.svg)
@@ -659,6 +766,12 @@ Strategies:
   Intent: the pull request and any conversation on any computer hold the whole work.\
   Over: the plugin's own data folder in Claude Code, as it stays on one computer and off the
   branch, so no conversation elsewhere could pick the work up.
+- The journal lies in the work's folder on the branch, and goes to the remote with the rest of the
+  work's records until it's removed. [P5.5]\
+  Intent: the user reads it, and any conversation's orchestrator goes on with it, on any computer
+  while the work goes on.\
+  Over: the plugin's own data folder or the system's temporary folder, as a pickup on another
+  computer would find no journal.
 - Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P11.2]\
   Intent: a trial copy leaves nothing behind in the user's repository, even when a stop cuts it short.
 
@@ -690,6 +803,7 @@ dev/rn/                            what only rn's developers need, never install
 .rn/                               rn's records, in the user's repository
 ├── <yyyymmdd>-<slug>/             one work's records
 │   ├── steering.json
+│   ├── journal.json               the user's words and the work's course, until the work's flow ends
 │   ├── closed.json
 │   └── tasks/<id>/<nn>-<content|refactor|fix>/
 └── best-practices/<kind>/         the repository's own best practice of a kind
