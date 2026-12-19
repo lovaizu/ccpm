@@ -84,6 +84,21 @@ test("Given a JSON file of a pair, a nested object, an array of objects of one s
   });
 });
 
+test("Given a JSON file whose empty strings are a pair's value, a table's cells, and a list's item, when the page shows it, then each reads as an empty string, as JSON writes it", async () => {
+  await show([
+    "{",
+    '  "stdout": "",',
+    '  "calls": [{ "out": "", "code": 0 }, { "out": "", "code": 1 }],',
+    '  "tags": ["a", ""]',
+    "}",
+  ]);
+  expect([shown().pairs, shown().cells, shown().items]).toEqual([
+    [["stdout", '""']],
+    ['""', "0", '""', "1"],
+    ["a", '""'],
+  ]);
+});
+
 test("Given a JSON file of a list under a heading whose item starts with a heading, when the page shows it, then the margin holds the numbers of the headings and the pair alone, as the list's own would lie on its item's first", async () => {
   await show([
     "{",

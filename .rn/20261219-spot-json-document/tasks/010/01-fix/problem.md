@@ -1,1 +1,0 @@
-On spot's page, a JSON file drawn as a document shows an empty string, such as "stdout": "" in dev/spot/tests/unit/scripts/recorded/gh-2.105.0.json, as a bold name with nothing after it, which reads as a missing value (a page trial's screenshot: /tmp/claude-1000/s/647659131044/scratchpad/shots/50-gh-full.png). It should read as an empty string.

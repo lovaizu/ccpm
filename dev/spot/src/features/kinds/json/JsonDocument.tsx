@@ -7,6 +7,7 @@ import { classOf } from "../../../elements/prose";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet } from "../../sheet/PickedMarkdown";
 import type { Part } from "./document";
+import type { Scalar } from "./parse";
 
 type Placed = Pick<Part, "path" | "linesFrom1">;
 
@@ -62,8 +63,13 @@ function Item(props: { parts: Part[]; picking: Picking }) {
   );
 }
 
+// An empty string shows as JSON writes it, as nothing after a name reads as a value left out.
+function shownOf(value: Scalar): string {
+  return value.type === "string" && value.text === "" ? '""' : value.text;
+}
+
 function textOf(part: Part | undefined): string {
-  if (part?.type === "value") return part.value.text;
+  if (part?.type === "value") return shownOf(part.value);
   return part?.type === "paragraph" ? part.text : "";
 }
 
@@ -81,11 +87,11 @@ function contentOf(part: Part, picking: Picking): JSX.Element {
       return (
         <dl class="mb-1 flex gap-3">
           <dt class="font-semibold">{part.name}</dt>
-          <dd class="whitespace-pre-wrap">{part.value.text}</dd>
+          <dd class="whitespace-pre-wrap">{shownOf(part.value)}</dd>
         </dl>
       );
     case "value":
-      return <p class={classOf("p", "document")}>{part.value.text}</p>;
+      return <p class={classOf("p", "document")}>{shownOf(part.value)}</p>;
     case "paragraph":
       return <p class={[classOf("p", "document"), "whitespace-pre-wrap"]}>{part.text}</p>;
     case "table":
@@ -115,7 +121,9 @@ function contentOf(part: Part, picking: Picking): JSX.Element {
                       {(cell) => (
                         <td class={classOf("td.cell", "document")}>
                           <Frame part={cell} picking={picking} kind="cell">
-                            <div class={classOf("td.content", "document")}>{cell.value.text}</div>
+                            <div class={classOf("td.content", "document")}>
+                              {shownOf(cell.value)}
+                            </div>
                           </Frame>
                         </td>
                       )}
