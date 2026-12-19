@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones. An object nested deeper than the sixth heading level shows as a sixth-level heading, with a case for it. Remove the TODO(rn@ccpm): comment that the README's JSON answer carries, once the JSON kind works.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
