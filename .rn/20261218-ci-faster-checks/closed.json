@@ -9,6 +9,14 @@
       "next": "fixer",
       "entry": "04-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "設計に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、合わせて直すと決めた記述を直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "completed"
     }
   ]
 }

@@ -20,13 +20,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "設計に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、合わせて直すと決めた記述を直す。",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
       "id": "003",
       "task": "この PR が変えた CI のコード（tests.yml、tests.sh、pyproject.toml）を全体としてリファクタリングする。",
       "kind": "code",
