@@ -1,0 +1,62 @@
+{
+  "ost": {
+    "outcome": "A user who reviews several pieces of work on spot's pages at once, each in its own browser tab, finds spot's tabs among the others at a glance.",
+    "opportunities": [
+      {
+        "opportunity": "I can't tell spot's tabs from the others, as they show no icon beside their title.",
+        "solutions": [
+          {
+            "solution": "Each tab of spot's page shows spot's own icon beside its title: an SVG in spot's peony pink, set in the page's head as a data: URL, readable at a tab's small size in light and dark browser themes.",
+            "target": true,
+            "assumptions": [
+              "Among many tabs, the user picks out spot's at a glance by its icon.",
+              "The icon reads at a tab's small size in both a light and a dark browser theme."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give spot's page its favicon: in dev/spot/src/Document.tsx, a <link rel=\"icon\" type=\"image/svg+xml\"> whose href is a data: URL of the SVG mark; rebuild and commit plugins/spot/dist; add the change under ## [Unreleased] / ### Added in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
+  "decisions": [
+    "Issue #294: each tab of spot's page shows spot's own icon beside its title, readable at tab size in light and dark browser themes.",
+    "The user decides by seeing the icon on spot's tab in the real browser; no unit test restates the head's markup.",
+    "The SVG lives inline as a data: URL in Document.tsx, never as a git-tracked .svg file, as .claude/rules/figures.md and dev/checks/scripts/figures.py hold every tracked .svg to the README figures' gray style. The page's CSP already allows data: images.",
+    "The mark, chosen by the orchestrator as the user asked: a rounded square in spot's peony (the spot token, #c4185f, and #f574aa under prefers-color-scheme: dark) with one round dot of the on-spot color (#ffffff, and #2a0716 on dark) inside it, a spot on a page, as spot is where the user marks a spot of a file to comment on.",
+    "The CHANGELOG gets ## [Unreleased] with one ### Added line; no plugin.json version raise, as the user batches releases."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
