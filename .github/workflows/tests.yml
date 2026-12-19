@@ -2,7 +2,7 @@ name: Tests
 
 on: push
 
-# The tests only read the repository.
+# The tests only read the repository, so the token the workflow gives them can change nothing.
 permissions:
   contents: read
   actions: read

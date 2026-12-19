@@ -84,6 +84,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": ".github/workflows/tests.yml の permissions のコメントを main のとおりに戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
