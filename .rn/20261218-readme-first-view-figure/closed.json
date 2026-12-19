@@ -96,6 +96,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "pair's first-view figure, plugins/pair/images/overview.svg, is still 760 wide, so on GitHub on a phone, 390px wide, it shrinks to about 47% and its 12px text shows at 5 to 6px and can't be read (such as 'question' and 'only your decisions'). Narrow it as rn's figure was narrowed, so that its text reads at a phone's width.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
