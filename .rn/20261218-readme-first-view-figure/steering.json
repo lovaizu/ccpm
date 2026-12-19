@@ -18,7 +18,22 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "009",
+      "task": "rn's first-view figure, plugins/rn/images/overview.svg, doesn't show its difference at a glance: its 'With rn' row draws rn's steps (Makes, Tries it, Mends it, and the way back) in one lane, so it reads as two rows of five boxes like the 'Claude Code alone' row, and whether you step in at every step or only at the start and at your own questions shows only in its labels and captions; .claude/rules/plugin-development.md:459-460, added in this pull request, steers away from a lane of each step. Its colors also run opposite to pair's figure: rn's makes 'You' blue (unit), where pair's makes pair blue and 'You' gray. At a phone's width, 358px, its small text shrinks to about 5px and can't be read without zooming. Draw it anew so that the difference shows by its shape, with rn's part blue and 'You' gray as in pair's figure, and its alt text in rn's README to match.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "010",
+      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, draws 'Resumes by itself', overnight's part, in gray (box), where pair's figure marks the plugin's part blue (unit) and 'You' gray, and .claude/rules/figures.md has a reader read the next figure by the colors learned from the last. Mark overnight's part blue as pair's figure does.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk with the user is in Japanese and the deliverables are written in English, the repository's language, as the user's standing instructions say (2026-12-18).",
     "The user wants each of rn, spot, pair, and overnight's README to show in its first view a GIF or a figure of what the plugin does, as a reader can't grasp the product at a glance without one; the four READMEs change and the rules are updated to keep it, with GIF allowed beside SVG (issue #285, 2026-12-18).",
@@ -30,7 +45,8 @@
     "Each README's first-view figure sits right under its opening sentence, which says what the plugin is, before the rest of the opening, as a reader meets the name, the one line, then the picture (2026-12-18).",
     "No CHANGELOG changes, as no plugin does anything new; #202, which changed spot's README video, changed none (2026-12-18).",
     "The user sees each figure and the README it opens on a spot page, and comments there to change it (2026-12-18).",
-    "spot's first view, the article's GIF, is as the user wants it (2026-12-19)."
+    "spot's first view, the article's GIF, is as the user wants it (2026-12-19).",
+    "In rn, pair, and overnight's figures, blue (the unit class) marks the plugin's part and 'You' stays gray, as in pair's figure and in ccpm's other figures, where unit marks a part of the system, so that a reader reads each figure by the colors learned from the last (.claude/rules/figures.md) (2026-12-19)."
   ],
   "flow": {
     "stages": [
