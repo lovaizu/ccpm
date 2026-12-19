@@ -75,6 +75,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "dev/README.md の Handoffs 1 に、main の Tests の実行は取り消さず最後まで走らせることとその理由を、tests.yml の concurrency に合わせて書く。",
+      "kind": "software-design",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

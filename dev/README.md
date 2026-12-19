@@ -99,9 +99,10 @@ mend it.
 
 1. A push gives the filter the files it changed. On a branch they're the files changed since it
    left main, and on main those since the commit before the push, which paths-filter does by
-   default. They're not the files since the previous push: on a branch a newer push cancels the
-   older run (`concurrency` in tests.yml), so the older push's tests may never have finished, and
-   comparing with it would drop them.
+   default. They're not the files since the previous push, so `concurrency` in tests.yml treats the
+   two differently. On a branch a newer push cancels the older run, as the newer run tests all that
+   the cancelled one would have. On main each run goes to its end, never cancelled or left pending,
+   as a cancelled run would leave its reach untested until the nightly run while main shows green.
 2. The `changes` job gives the `check` job `plugins`, the JSON array of the names reached, such as
    `["pair","rn"]`, which is paths-filter's `changes` output. Each shared path lies in the filter of
    each plugin, so that the array names each plugin and carries no separate value for all. `[]`
