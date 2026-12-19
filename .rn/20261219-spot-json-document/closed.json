@@ -102,6 +102,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "In a JSON document, an object's name–value pairs that are no heading come first, and its names that are headings (nested objects, arrays, long strings) after them, each in the file's order, so that a name that follows a nested object in the file no longer reads as part of it: in package.json, license and author no longer stand under scripts. dev/spot/src/features/kinds/json/document.ts builds the parts; placesOf's places then no longer run in line order, and elementHolding in dev/spot/src/features/sheet/element.ts takes the last place whose start is at or before a line, so a thread on a moved pair must still lie beside that pair.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

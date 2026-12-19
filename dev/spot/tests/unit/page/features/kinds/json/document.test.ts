@@ -115,6 +115,21 @@ test("Given objects nested seven deep, when their parts are made, then each is a
   ]);
 });
 
+test("Given an object whose pairs follow a nested object in the file, when its parts are made, then its pairs come first and its headings after, each in the file's order", async () => {
+  const parts = await partsFrom([
+    "{",
+    '  "name": "spot",',
+    '  "scripts": {',
+    '    "build": "vite"',
+    "  },",
+    `  "notes": "${LONG}",`,
+    '  "license": "MIT",',
+    '  "author": "Ann"',
+    "}",
+  ]);
+  expect(parts.map((part) => part.path)).toEqual(["name", "license", "author", "scripts", "notes"]);
+});
+
 test("Given a string of 80 characters and one of 81, when their parts are made, then the first is a pair, and the second a heading over its paragraph", async () => {
   const eighty = "x".repeat(80);
   expect(await partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
@@ -482,7 +497,7 @@ test.each<[string, string[], Part[]]>([
   },
 );
 
-test("Given the parts of a heading over a pair, a table, and a list, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line", async () => {
+test("Given the parts of a heading over a pair, a table, a list, and a pair that shows before them, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line", async () => {
   const parts = await partsFrom([
     "{",
     '  "server": {',
@@ -491,7 +506,8 @@ test("Given the parts of a heading over a pair, a table, and a list, when their 
     '  "users": [{ "id": 1 }],',
     '  "tags": [',
     '    "a"',
-    "  ]",
+    "  ],",
+    '  "license": "MIT"',
     "}",
   ]);
   expect(placesOf(parts)).toEqual([
@@ -505,6 +521,7 @@ test("Given the parts of a heading over a pair, a table, and a list, when their 
     { lines: at(6, 8), atFrom1: 6 },
     { lines: at(7), atFrom1: 7 },
     { lines: at(7), atFrom1: 7 },
+    { lines: at(9), atFrom1: 9 },
   ]);
 });
 

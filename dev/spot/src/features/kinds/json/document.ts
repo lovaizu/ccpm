@@ -89,7 +89,9 @@ function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
     return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
   }
   if (value.type === "object") {
-    return value.entries.map((entry) => {
+    // A heading's section runs to the next heading of its level or above, so a pair after a nested
+    // heading would read as the nested object's, on the page and in the headings' outline.
+    const parts = value.entries.map((entry): Part => {
       const at = placed([...steps, entry.key], entry.linesFrom1);
       const inner = entry.value;
       const leaf = isPlain(inner) ? inner : emptyOf(inner);
@@ -104,6 +106,10 @@ function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
         parts: partsAt(inner, [...steps, entry.key], depth + 1),
       };
     });
+    return [
+      ...parts.filter((part) => part.type !== "heading"),
+      ...parts.filter((part) => part.type === "heading"),
+    ];
   }
   const at = placed(steps, value.linesFrom1);
   const table = rowsOf(value.items, steps);
@@ -137,17 +143,25 @@ function placeOf(part: Placed): Element {
 }
 
 function placesWithin(part: Part): Element[] {
-  if (part.type === "heading") return placesOf(part.parts);
+  if (part.type === "heading") return placesIn(part.parts);
   if (part.type === "table") {
     return part.rows.flatMap((row) => [placeOf(row), ...row.cells.map(placeOf)]);
   }
   if (part.type === "list") {
-    return part.items.flatMap((item) => [placeOf(item), ...placesOf(item.parts)]);
+    return part.items.flatMap((item) => [placeOf(item), ...placesIn(item.parts)]);
   }
   return [];
 }
 
-/** The places that the threads lie beside, each part's first line, as its frame carries it. */
-export function placesOf(parts: Part[]): Element[] {
+function placesIn(parts: Part[]): Element[] {
   return parts.flatMap((part) => [placeOf(part), ...placesWithin(part)]);
+}
+
+/**
+ * The places that the threads lie beside, each part's first line, as its frame carries it, in the
+ * file's order, as a thread lies beside the last place that starts at or before its line, and an
+ * object's pairs show before its headings.
+ */
+export function placesOf(parts: Part[]): Element[] {
+  return placesIn(parts).toSorted((one, other) => one.lines.start - other.lines.start);
 }

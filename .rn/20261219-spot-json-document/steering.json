@@ -19,6 +19,13 @@
   },
   "tasks": [
     {
+      "id": "016",
+      "task": "Say in S7's strategies of dev/spot/architecture.md that an object's pairs that are no heading show before its names that are headings, as a heading's section runs to the next heading of its level or above, so a parent's pair after a nested heading reads as the nested one's, on the page and in the headings' outline; Over: the file's order with nested sections indented, which leaves the outline wrong.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -57,7 +64,8 @@
     "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
     "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。",
     "一般的な作法から外れている点はすべてあるべき姿に直す: 中身のない {}・[] は \"\" と同じく {}・[] と表示し、名前–値の組は一つの dl にまとめ、見出しは h1 を一つ以下・段を飛ばさず、6 段より深い入れ子も各段が見えるようにする。作法の見つからない深い入れ子のあるべき姿は進行役が根拠とともに決める(ユーザーの言葉: あるべき姿にして。先の「このままで構いません」は取り消し)。",
-    "見出しの段: JSON 文書の最上位の見出しはページ自身の見出し(ペインのファイル名)の一段下から始め、段を飛ばさず h6 まで。それより深い段は見出し要素も aria-level も使わず、名前を太字のラベルにし、一段ごとに字下げと左の縦線で囲んで階層を見せる。根拠: HTML は h1–h6 のみ(WHATWG)、ARIA 1.3 草案が aria-level 7 以上は利用者を困らせうると注記し JAWS は 7 以上を扱えない(Roselli 2026-02)、Redoc は深い入れ子を字下げと縦線で、json-schema-for-humans は h6 止めとパンくずで見せる(進行役が決めた、ユーザーの言葉: あるべき姿にして)。"
+    "見出しの段: JSON 文書の最上位の見出しはページ自身の見出し(ペインのファイル名)の一段下から始め、段を飛ばさず h6 まで。それより深い段は見出し要素も aria-level も使わず、名前を太字のラベルにし、一段ごとに字下げと左の縦線で囲んで階層を見せる。根拠: HTML は h1–h6 のみ(WHATWG)、ARIA 1.3 草案が aria-level 7 以上は利用者を困らせうると注記し JAWS は 7 以上を扱えない(Roselli 2026-02)、Redoc は深い入れ子を字下げと縦線で、json-schema-for-humans は h6 止めとパンくずで見せる(進行役が決めた、ユーザーの言葉: あるべき姿にして)。",
+    "ネストの後に続く名前: オブジェクトの中では、見出しにならない名前–値の組を先に、見出しになる名前(入れ子のオブジェクト・配列・長い文字列)をその後に、それぞれファイルの順で並べる。根拠: HTML の見出しの区切りは次の同じか上の段の見出しまで続くため、入れ子の見出しの後に親の組を置くと、画面でもアウトラインでもその入れ子の中身になる(WHATWG の heading content / Markdown の節と同じ)。字下げだけでは画面読み上げの見出しのアウトラインが直らない。ファイルの順とずれる分は、コメントのラベルの行番号とパスで場所が伝わる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かるよう、あるべき姿に直して)。"
   ],
   "flow": {
     "stages": [

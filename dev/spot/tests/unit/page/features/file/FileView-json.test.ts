@@ -176,7 +176,7 @@ test("Given a JSON file of a list under a heading whose item starts with a headi
   expect(textsOf('button[aria-label^="Line"]')).toEqual(["2", "4", "5"]);
 });
 
-test("Given a JSON file whose pairs stand together at its top, under a heading, and after the heading's, when the page shows it, then each run of pairs is one description list, each pair a group of its name and its value", async () => {
+test("Given a JSON file whose pairs stand at its top before and after a heading, and under it, when the page shows it, then the top's pairs are one description list before the heading's, each pair a group of its name and its value", async () => {
   await show([
     "{",
     '  "name": "spot",',
@@ -194,7 +194,10 @@ test("Given a JSON file whose pairs stand together at its top, under a heading, 
         [group.tagName, ...[...group.children].map((each) => each.tagName)].join(" "),
       ),
     ),
-  ).toEqual([["DIV DT DD", "DIV DT DD"], ["DIV DT DD", "DIV DT DD"], ["DIV DT DD"]]);
+  ).toEqual([
+    ["DIV DT DD", "DIV DT DD", "DIV DT DD"],
+    ["DIV DT DD", "DIV DT DD"],
+  ]);
 });
 
 test("Given a JSON file whose pairs stand together, when the user picks the value of the second pair, then the comment form opens on that pair's line and its path alone", async () => {

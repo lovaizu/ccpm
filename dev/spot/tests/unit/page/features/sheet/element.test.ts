@@ -1,5 +1,7 @@
 import "../../browser";
 import { expect, test } from "bun:test";
+import { partsOf, placesOf } from "../../../../../src/features/kinds/json/document";
+import { valueOf } from "../../../../../src/features/kinds/json/parse";
 import {
   elementLineFrom1Of,
   elementsOf,
@@ -125,4 +127,13 @@ test("Given a thread on a part of a JSON file whose lines hold other parts, when
     { lines: { start: 5, end: 5 }, atFrom1: 5 },
   ];
   expect(elementLineFrom1Of({ start: 2, end: 6, jsonPath: "server" }, 7, parts)).toBe(2);
+});
+
+test("Given a thread on a pair of a JSON file that shows before the nested object it follows, when the element it lies beside is asked, then it's the pair's line", async () => {
+  const value = await valueOf(
+    ["{", '  "scripts": {', '    "build": "vite"', "  },", '  "license": "MIT"', "}"].join("\n"),
+  );
+  if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
+  const places = placesOf(partsOf(value));
+  expect(elementLineFrom1Of({ start: 5, end: 5, jsonPath: "license" }, 6, places)).toBe(5);
 });
