@@ -117,3 +117,12 @@ test("Given Markdown with a footnote, when its rendered elements are listed, the
     { lines: { start: 3, end: 3 }, atFrom1: 3 },
   ]);
 });
+
+test("Given a thread on a part of a JSON file whose lines hold other parts, when the element it lies beside is asked, then it's the part's first line, not the last part within it", () => {
+  const parts = [
+    { lines: { start: 2, end: 6 }, atFrom1: 2 },
+    { lines: { start: 3, end: 3 }, atFrom1: 3 },
+    { lines: { start: 5, end: 5 }, atFrom1: 5 },
+  ];
+  expect(elementLineFrom1Of({ start: 2, end: 6, jsonPath: "server" }, 7, parts)).toBe(2);
+});

@@ -14,6 +14,8 @@
   they left off.
 - S6: the user wants their code to reach no one else, and no site that a file they review loads
   from.
+- S7: the user wants to read a JSON file of any shape as a document, without reading braces and
+  quotes, and give feedback on any part of it.
 
 ## Solution strategy
 
@@ -27,7 +29,8 @@ waiting or leaving the page.
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
     saw, with the words that they selected there.
   - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
-    translated paragraph, names the source lines that it comes from.
+    translated paragraph, names the source lines that it comes from. A pick on a part of a JSON file
+    names that part's path in the JSON, such as `values[2]`, beside its lines.
   - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
 - P2: no waiting
   - P2.1: each comment and reply starts the moment it's sent, whatever the terminal's session is
@@ -86,7 +89,7 @@ waiting or leaving the page.
 
 - Pick\
   The lines that the user points at or selects, with the words selected, named in the version of
-  the file that they saw.
+  the file that they saw, and with the part's path where it's on a part of a JSON file.
 - Comment\
   What the user asks about a pick, or with no file at all.
 - Reply\
@@ -127,6 +130,10 @@ Strategies:
   Intent: a line's number names a line only in its version of the file, and Claude Code reads every
   word that the user selected.\
   Over: one range across both sides, as no range of line numbers names it.
+- A pick on a part of a JSON file names the part's path in the JSON beside its lines. [P1.2]\
+  Intent: Claude Code changes the very value that the user meant, which a JSON file names by its
+  path.\
+  Over: the lines alone, as one line of a JSON file may hold many values.
 - The view keeps the file and the mode for the next visit, and the page's address holds them during
   a visit. [P3.4]\
   Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
@@ -142,7 +149,8 @@ Strategies:
 ![spot's components in the Claude Code session](images/components-session.svg)
 
 - page (Solid web app)\
-  Answers for what the user sees and types, and for the lines that each pick names.
+  Answers for what the user sees and types, and for the lines that each pick names, with the path
+  of a part of a JSON file.
 - picker (script)\
   Tells the page what the user picked in an HTML file, and where they were in it.
 - server (Bun server)\
@@ -577,6 +585,40 @@ sequenceDiagram
   Note over P: opens at most the comment form [P5.2]
 ```
 
+#### S7: a JSON file read as a document
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  U->>P: opens a JSON file [S7]
+  P->>B: asks for the file (Command) [S7]
+  M->>S: runs the command (Command) [S7]
+  S-->>M: the file as it stands (File) [S7]
+  M->>B: answers with it (File) [S7]
+  B-->>P: streams the answer (Event) [S7]
+  Note over P: draws the file as a document, each part with its path in the JSON and its lines [S7]
+  U->>P: picks a part [S7]
+  Note over P: opens the comment form on the part's lines and path, as in S1 [P1.2]
+```
+
+Strategies:
+
+- A nested object shows as a heading with its name–value pairs, an array of objects of one shape
+  as a table where its values are plain, any other array as a list, and a long string as a
+  paragraph. [S7]\
+  Intent: the user reads what the file says, whatever its shape, and a table cell can't hold an
+  object or an array readably.\
+  Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
+- A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
+  as code, as before. [S7]\
+  Intent: no file shows worse than before.\
+  Over: a looser parse that draws it as a document too, as it takes more than the JSON that the
+  user asked for.
+
 ### Deployment
 
 ![spot's deployment](images/deployment.svg)
@@ -644,6 +686,7 @@ dev/spot/                    what only spot's developers use
 │   │   ├── file/            a file
 │   │   ├── diff/            a diff of the pull request
 │   │   ├── kinds/           each file kind's code, in a folder of its own
+│   │   │   ├── json/        a JSON file drawn as a document
 │   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/

@@ -16,6 +16,7 @@ export function nameOf(range: LineRange | undefined): string {
     range.start === range.end
       ? t("place.line", range.start)
       : t("place.lines", range.start, range.end);
+  if (range.jsonPath !== undefined) return t("place.json", lines, range.jsonPath);
   return range.side === undefined ? lines : t("place.side", lines, t(`place.${range.side}`));
 }
 

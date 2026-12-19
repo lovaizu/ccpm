@@ -215,6 +215,17 @@ no reload.
 Yes. A Markdown file opens rendered, as GitHub renders it. There you comment on a block, a cell of a
 table, or words that you select, and the prompt names the source lines it comes from.
 
+### "Can you review a JSON file as it reads?"
+
+Yes. A JSON file opens as a document, whatever its shape: a nested object as a heading with its
+names and values, a list of records with the same fields and plain values as a table, any other
+list as a bulleted list, and a long string as a paragraph. You comment on any part of it, and the
+prompt names the part's path in the JSON, such as `values[2]`, beside its source lines, so Claude
+Code changes the very value that you mean.
+
+A `.json` file that isn't strict JSON, such as a `tsconfig.json` with comments, opens as code, and
+so does the diff of a JSON file.
+
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
 Yes. Each file opens as written. **Translate** in the header of a rendered Markdown file, or of any

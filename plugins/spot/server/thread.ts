@@ -37,6 +37,8 @@ const SELECTED =
   'a comment\'s "text" must be the text that the user selected on its lines, not empty, or left out';
 const CELL =
   'a comment\'s "cell" must be { "column": <column, counted from 1>, "header": <text>, "text": <text> } on one line, "start" and "end" the same, or left out';
+const JSON_PATH =
+  "a comment's \"jsonPath\" must be the path in the JSON of the part of a JSON file that it's on, such as values[2], or left out";
 
 const line = (message?: string) =>
   v.pipe(v.number(message), v.integer(message), v.minValue(1, message));
@@ -55,7 +57,8 @@ export type Cell = v.InferOutput<typeof Cell>;
  * The lines a thread is on: with `side`, where they're lines of the pull request's diff, counted on
  * that side, `old`, the file where the branch left the pull request's base branch, which removed
  * lines are counted on, or `new`, the file in the working tree, which every other line of the diff
- * is counted on; with `cell`, where it's on one cell of the table's row that its one line holds.
+ * is counted on; with `cell`, where it's on one cell of the table's row that its one line holds;
+ * with `jsonPath`, where it's on one part of a JSON file, which the lines hold.
  */
 export const Lines = v.pipe(
   JsonObject(
@@ -67,6 +70,7 @@ export const Lines = v.pipe(
       side: v.optional(v.picklist(["old", "new"], SIDE)),
       text: v.optional(Text(SELECTED)),
       cell: v.optional(v.message(Cell, CELL)),
+      jsonPath: v.optional(Text(JSON_PATH)),
     },
     LINE,
   ),
@@ -81,8 +85,10 @@ export const Lines = v.pipe(
 export type Lines = v.InferOutput<typeof Lines>;
 
 export function linesIn(params: Record<string, unknown>): Lines | undefined {
-  const { start, end, side, cell, text } = params;
-  if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
+  const { start, end, side, cell, text, jsonPath } = params;
+  if ([start, end, side, cell, text, jsonPath].every((param) => param === undefined)) {
+    return undefined;
+  }
   return parsed(Lines, params);
 }
 

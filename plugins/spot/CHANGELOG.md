@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- A JSON file opens as a document, and a comment on any part of it names the part's path in the JSON.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

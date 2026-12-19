@@ -1,0 +1,93 @@
+{
+  "ost": {
+    "outcome": "A person who reviews a JSON file through spot reads what the file says as a document, whatever its shape, and comments on any part of it, so that the worker changes the JSON itself at the place the comment means, without the person reading braces and quotes.",
+    "opportunities": [
+      {
+        "opportunity": "spot shows a JSON file as highlighted source, so the person reads braces and quotes rather than what the file says, and a comment can name only lines, not the place in the JSON.",
+        "solutions": [
+          {
+            "solution": "spot's JSON kind draws any JSON file as a document: nested objects as headings with name–value pairs, arrays of objects of one shape as tables, other arrays as lists, and long strings as paragraphs; each drawn part carries its JSON path and its source lines, and a comment on it reaches the worker with both, such as values[2] on lines 5-9. The diff view stays as code.",
+            "target": true,
+            "assumptions": [
+              "A person reads JSON files of shapes not known ahead as documents on spot's page, without reading the source.",
+              "A comment on any drawn part reaches the worker with the JSON path it refers to, and the worker changes the JSON file at that place."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "005",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/spot/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor plugins/spot/README.md, whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
+  "decisions": [
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
+    "ユーザーは早く使いたい(依頼の言葉)。",
+    "要件は Issue #278 の Desired state で決まっている: どんな形の JSON も読める文書として見せ(入れ子のオブジェクトは見出しと名前–値、同じ形のオブジェクトの配列は表、他の配列は箇条書き、長い文字列は段落)、見た目のどこへのコメントも JSON の場所(例 values[2])と共にワーカーに届き、ワーカーが JSON そのものを直す。",
+    "段階は 設計 → 開発とテスト → リファクタリング → 検査。設計はユーザーに見せずに開発へ進み、最初に見せるのは spot に JSON が文書として出る実物(ユーザーの言葉: 1 で進めてください)。",
+    "差分表示は今のままコードとして見せる。JSON の位置は spot が持つ yaml パッケージで読み、新しい依存は足さない(ユーザーが提案 1 に同意)。",
+    "確かめ方: 見た目と使い勝手はユーザーが spot のページで試し、変換とパスの正しさはユニットテストで示す。",
+    "JSON の場所は既存の cell と同じく、コメントの場所(Lines)の省略できる欄として足し、それがない古いスレッドもそのまま読める。",
+    "plugin.json の版は上げない。CHANGELOG は Unreleased に書く(リリースはユーザーがまとめて行う)。",
+    "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。",
+    "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。",
+    "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
+    "6 段より深い入れ子は 6 段目の見出しとして見せる(OpenAPI などで実際に深くなるため)。",
+    "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.17.0"
+}
