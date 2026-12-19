@@ -69,6 +69,8 @@ export function elementLineFrom1Of(
   elements: Element[] | undefined,
 ): number {
   if (lines === undefined) return 0;
+  // TODO(rn@ccpm): a pick on a part of a JSON file lies beside the part's first line, as a part holds
+  // the parts within it.
   const line = Math.min(lines.end, length);
   return elements === undefined || lines.cell !== undefined ? line : elementHolding(elements, line);
 }

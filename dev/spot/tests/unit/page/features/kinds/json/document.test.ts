@@ -1,0 +1,384 @@
+import { expect, test } from "bun:test";
+import { type Part, partsOf, placesOf } from "../../../../../../src/features/kinds/json/document";
+import { valueOf } from "../../../../../../src/features/kinds/json/parse";
+
+// Each case reads its JSON as the kind reads a file, so that a part's lines are the file's.
+function partsFrom(lines: string[]): Part[] {
+  const value = valueOf(lines.join("\n"));
+  if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
+  return partsOf(value);
+}
+
+const at = (start: number, end = start) => ({ start, end });
+
+const LONG = "x".repeat(81);
+
+test("Given an object of short scalars at the file's top, when its parts are made, then each is a name–value pair on its path and lines", () => {
+  expect(partsFrom(["{", '  "name": "spot",', '  "port": 8080,', '  "on": null', "}"])).toEqual([
+    {
+      type: "pair",
+      path: "name",
+      linesFrom1: at(2),
+      name: "name",
+      value: { type: "string", text: "spot", linesFrom1: at(2) },
+    },
+    {
+      type: "pair",
+      path: "port",
+      linesFrom1: at(3),
+      name: "port",
+      value: { type: "number", text: "8080", linesFrom1: at(3) },
+    },
+    {
+      type: "pair",
+      path: "on",
+      linesFrom1: at(4),
+      name: "on",
+      value: { type: "null", text: "null", linesFrom1: at(4) },
+    },
+  ]);
+});
+
+test("Given objects nested two deep, when their parts are made, then each is a heading one level below the one that holds it, with its pairs", () => {
+  expect(
+    partsFrom(["{", '  "server": {', '    "tls": {', '      "on": true', "    }", "  }", "}"]),
+  ).toEqual([
+    {
+      type: "heading",
+      path: "server",
+      linesFrom1: at(2, 6),
+      level: 1,
+      name: "server",
+      parts: [
+        {
+          type: "heading",
+          path: "server.tls",
+          linesFrom1: at(3, 5),
+          level: 2,
+          name: "tls",
+          parts: [
+            {
+              type: "pair",
+              path: "server.tls.on",
+              linesFrom1: at(4),
+              name: "on",
+              value: { type: "boolean", text: "true", linesFrom1: at(4) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given a string of 80 characters and one of 81, when their parts are made, then the first is a pair, and the second a heading over its paragraph", () => {
+  const eighty = "x".repeat(80);
+  expect(partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
+    {
+      type: "pair",
+      path: "short",
+      linesFrom1: at(2),
+      name: "short",
+      value: { type: "string", text: eighty, linesFrom1: at(2) },
+    },
+    {
+      type: "heading",
+      path: "long",
+      linesFrom1: at(3),
+      level: 1,
+      name: "long",
+      parts: [{ type: "paragraph", path: "long", linesFrom1: at(3), text: LONG }],
+    },
+  ]);
+});
+
+test("Given a short string that holds a line break, when its parts are made, then it is a heading over its paragraph", () => {
+  expect(partsFrom(['{"note": "one\\ntwo"}'])).toEqual([
+    {
+      type: "heading",
+      path: "note",
+      linesFrom1: at(1),
+      level: 1,
+      name: "note",
+      parts: [{ type: "paragraph", path: "note", linesFrom1: at(1), text: "one\ntwo" }],
+    },
+  ]);
+});
+
+test("Given an array of objects of one shape, their keys in another order in one of them, when its parts are made, then it is a table under its heading, its columns the first object's keys, each row and cell on its path", () => {
+  expect(
+    partsFrom([
+      "{",
+      '  "users": [',
+      '    { "name": "Ann", "age": 30 },',
+      '    { "age": 41, "name": "Bo" }',
+      "  ]",
+      "}",
+    ]),
+  ).toEqual([
+    {
+      type: "heading",
+      path: "users",
+      linesFrom1: at(2, 5),
+      level: 1,
+      name: "users",
+      parts: [
+        {
+          type: "table",
+          path: "users",
+          linesFrom1: at(2, 5),
+          columns: ["name", "age"],
+          rows: [
+            {
+              path: "users[0]",
+              linesFrom1: at(3),
+              cells: [
+                {
+                  path: "users[0].name",
+                  linesFrom1: at(3),
+                  value: { type: "string", text: "Ann", linesFrom1: at(3) },
+                },
+                {
+                  path: "users[0].age",
+                  linesFrom1: at(3),
+                  value: { type: "number", text: "30", linesFrom1: at(3) },
+                },
+              ],
+            },
+            {
+              path: "users[1]",
+              linesFrom1: at(4),
+              cells: [
+                {
+                  path: "users[1].name",
+                  linesFrom1: at(4),
+                  value: { type: "string", text: "Bo", linesFrom1: at(4) },
+                },
+                {
+                  path: "users[1].age",
+                  linesFrom1: at(4),
+                  value: { type: "number", text: "41", linesFrom1: at(4) },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of one object of scalars at the file's top, when its parts are made, then it is a table of one row, on no path of its own", () => {
+  expect(partsFrom(['[{"id": 1}]'])).toEqual([
+    {
+      type: "table",
+      linesFrom1: at(1),
+      columns: ["id"],
+      rows: [
+        {
+          path: "[0]",
+          linesFrom1: at(1),
+          cells: [
+            {
+              path: "[0].id",
+              linesFrom1: at(1),
+              value: { type: "number", text: "1", linesFrom1: at(1) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of objects whose keys differ, when its parts are made, then it is a list whose items hold their pairs", () => {
+  expect(partsFrom(['[{"a": 1},', '{"b": 2}]'])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1, 2),
+      items: [
+        {
+          path: "[0]",
+          linesFrom1: at(1),
+          parts: [
+            {
+              type: "pair",
+              path: "[0].a",
+              linesFrom1: at(1),
+              name: "a",
+              value: { type: "number", text: "1", linesFrom1: at(1) },
+            },
+          ],
+        },
+        {
+          path: "[1]",
+          linesFrom1: at(2),
+          parts: [
+            {
+              type: "pair",
+              path: "[1].b",
+              linesFrom1: at(2),
+              name: "b",
+              value: { type: "number", text: "2", linesFrom1: at(2) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one level below the list's", () => {
+  expect(partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
+    {
+      type: "heading",
+      path: "runs",
+      linesFrom1: at(1),
+      level: 1,
+      name: "runs",
+      parts: [
+        {
+          type: "list",
+          path: "runs",
+          linesFrom1: at(1),
+          items: [
+            {
+              path: "runs[0]",
+              linesFrom1: at(1),
+              parts: [
+                {
+                  type: "heading",
+                  path: "runs[0].by",
+                  linesFrom1: at(1),
+                  level: 2,
+                  name: "by",
+                  parts: [
+                    {
+                      type: "pair",
+                      path: "runs[0].by.id",
+                      linesFrom1: at(1),
+                      name: "id",
+                      value: { type: "number", text: "1", linesFrom1: at(1) },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of a short string, a long one, and an array, when its parts are made, then a list whose items hold a value, a paragraph, and a list", () => {
+  expect(partsFrom(["[", '  "a",', `  "${LONG}",`, "  [true]", "]"])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1, 5),
+      items: [
+        {
+          path: "[0]",
+          linesFrom1: at(2),
+          parts: [
+            {
+              type: "value",
+              path: "[0]",
+              linesFrom1: at(2),
+              value: { type: "string", text: "a", linesFrom1: at(2) },
+            },
+          ],
+        },
+        {
+          path: "[1]",
+          linesFrom1: at(3),
+          parts: [{ type: "paragraph", path: "[1]", linesFrom1: at(3), text: LONG }],
+        },
+        {
+          path: "[2]",
+          linesFrom1: at(4),
+          parts: [
+            {
+              type: "list",
+              path: "[2]",
+              linesFrom1: at(4),
+              items: [
+                {
+                  path: "[2][0]",
+                  linesFrom1: at(4),
+                  parts: [
+                    {
+                      type: "value",
+                      path: "[2][0]",
+                      linesFrom1: at(4),
+                      value: { type: "boolean", text: "true", linesFrom1: at(4) },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an empty object and an empty array under keys, when their parts are made, then each is a heading over nothing", () => {
+  expect(partsFrom(['{"a": {},', '"b": []}'])).toEqual([
+    { type: "heading", path: "a", linesFrom1: at(1), level: 1, name: "a", parts: [] },
+    { type: "heading", path: "b", linesFrom1: at(2), level: 1, name: "b", parts: [] },
+  ]);
+});
+
+test.each<[string, string[], Part[]]>([
+  ["an empty object", ["{}"], []],
+  ["an empty array", ["[]"], []],
+  [
+    "a number",
+    ["42"],
+    [
+      {
+        type: "value",
+        linesFrom1: at(1),
+        value: { type: "number", text: "42", linesFrom1: at(1) },
+      },
+    ],
+  ],
+  ["a long string", [`"${LONG}"`], [{ type: "paragraph", linesFrom1: at(1), text: LONG }]],
+])(
+  "Given a file whose whole value is %s, when its parts are made, then they're on no path, as the file's lines name it",
+  (_given, lines, parts) => {
+    expect(partsFrom(lines)).toEqual(parts);
+  },
+);
+
+test("Given the parts of a heading over a pair, a table, and a list, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line", () => {
+  const parts = partsFrom([
+    "{",
+    '  "server": {',
+    '    "port": 1',
+    "  },",
+    '  "users": [{ "id": 1 }],',
+    '  "tags": [',
+    '    "a"',
+    "  ]",
+    "}",
+  ]);
+  expect(placesOf(parts)).toEqual([
+    { lines: at(2, 4), atFrom1: 2 },
+    { lines: at(3), atFrom1: 3 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(6, 8), atFrom1: 6 },
+    { lines: at(6, 8), atFrom1: 6 },
+    { lines: at(7), atFrom1: 7 },
+    { lines: at(7), atFrom1: 7 },
+  ]);
+});
+
+test("Given no parts, when their places are listed, then there are none", () => {
+  expect(placesOf([])).toEqual([]);
+});

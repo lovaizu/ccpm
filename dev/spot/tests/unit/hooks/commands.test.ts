@@ -107,6 +107,14 @@ test("Given a comment on a cell whose header has text, when its prompt is made, 
   );
 });
 
+test("Given a comment on a part of a JSON file, when its prompt is made, then it names the lines, then the value at its path in the JSON", () => {
+  expect(
+    promptOf({ path: "a.json", start: 5, end: 9, jsonPath: "values[2]", comment: "Drop it?" }),
+  ).toBe(
+    "A comment from spot's page on a.json, lines 5-9, the value at the JSON path values[2]:\n\nDrop it?",
+  );
+});
+
 test("Given a comment on an empty cell whose header is empty, when its prompt is made, then it names the empty cell by its column's number", () => {
   const cell = { column: 3, header: "", text: "" };
   expect(promptOf({ path: "a.md", start: 4, end: 4, cell, comment: "Fill?" })).toBe(

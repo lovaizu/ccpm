@@ -36,6 +36,8 @@ function cellOf(cell: Cell): string {
 // version of the file and takes the fix to the pull request. Also in the page's
 // features/feedback/place.ts.
 function linesOf(params: Params): string {
+  // TODO(rn@ccpm): a part of a JSON file named after its lines, as ", the value at the JSON path
+  // values[2]", so that Claude Code changes that value.
   const lines = linesIn(params);
   if (lines === undefined) return onDiffIn(params, lines) ? " in the pull request's diff" : "";
   const { start, end, side, cell } = lines;

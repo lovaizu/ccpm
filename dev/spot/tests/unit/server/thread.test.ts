@@ -20,6 +20,20 @@ test("Given one line with a cell on it, when it is read as lines, then it is lin
   expect(v.is(Lines, { start: 4, end: 4, cell: CELL })).toBe(true);
 });
 
+test("Given lines with the path of a part of a JSON file on them, when they are read as lines, then they are lines", () => {
+  expect(v.is(Lines, { start: 5, end: 9, jsonPath: "values[2]" })).toBe(true);
+});
+
+test.each([
+  ["empty", ""],
+  ["no text", 2],
+])(
+  "Given a JSON path that is %s, when its lines are read as lines, then they are no lines",
+  (_given, jsonPath) => {
+    expect(v.is(Lines, { start: 5, end: 9, jsonPath })).toBe(false);
+  },
+);
+
 test("Given removed lines of the pull request's diff, on its old side, when they are read as lines, then they are lines", () => {
   expect(v.is(Lines, { start: 3, end: 5, side: "old" })).toBe(true);
 });
@@ -117,6 +131,14 @@ test("Given one line, a cell, and the text selected in it, when linesIn reads th
   });
 });
 
+test("Given lines and a JSON path, when linesIn reads them, then it gives the lines and the path", () => {
+  expect(linesIn({ start: 5, end: 9, jsonPath: "values[2]", comment: "x" })).toEqual({
+    start: 5,
+    end: 9,
+    jsonPath: "values[2]",
+  });
+});
+
 const BOTH =
   'a comment\'s "start" and "end" must be line numbers, counted from 1, or both left out for the whole file';
 const CELL_FORM =
@@ -133,6 +155,21 @@ test("Given a cell alone, when linesIn reads it, then it refuses, naming both as
   expect(thrown(() => linesIn({ cell: CELL }))).toEqual({
     type: WrongMessage,
     message: `${BOTH}, not left out`,
+  });
+});
+
+test("Given a JSON path alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ jsonPath: "values[2]" }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
+});
+
+test("Given a JSON path that is empty, when linesIn reads it, then it refuses, naming the path's form", () => {
+  expect(thrown(() => linesIn({ start: 5, end: 9, jsonPath: "" }))).toEqual({
+    type: WrongMessage,
+    message:
+      'a comment\'s "jsonPath" must be the path in the JSON of the part of a JSON file that it\'s on, such as values[2], or left out, not ""',
   });
 });
 
