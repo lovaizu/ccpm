@@ -24,8 +24,8 @@
       "task": "dev/README.md の How it works に、push ごとに変更が届くプラグインのテストだけを走らせ、全体を毎晩走らせる CI のソフトウェア設計とテスト設計を書く。",
       "kind": "software-design",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "002",
@@ -66,7 +66,9 @@
     "成果物：設計は dev/README.md の How it works（ソフトウェア設計とテスト設計）。開発とテストは .github/workflows/tests.yml（届いたプラグインを既存の dorny/paths-filter で求め、rn→pair と共有ファイル→全体もそのフィルタ設定で書く。自作スクリプトは作らない）、dev/checks/tests.sh（プラグイン指定でその分だけ、指定なしで全部。nightly.yml は変えない）、dev/checks/python/pyproject.toml（カバレッジをプラグインごと）。合わせて直す記述：.claude/rules/plugin-development.md:392,:451、dev/spot/README.md:31-33、dev/spot/tests/e2e/README.md:124、lefthook-repo.yml:16-17、tests.sh・tests.yml・nightly.yml のコメント（ユーザーが合意）。",
     "ユーザーは設計（dev/README.md）を作ったあとに見て、合意してから開発に入る。",
     "開発とテストの区切りでは、この PR の CI の job 一覧で確かめる：pair だけの push は pair のテストだけ（spot と Chromium なし）、rn の push は rn と pair、nightly.yml の手動起動は全部（カバレッジのプラグインごとの数え方が全体実行でも通ることを含む）。どれも tests は通る。試しの push は確かめ終えたら戻す（ユーザーが決めた）。",
-    "workflow の YAML とシェルは code の best practice で作る。"
+    "workflow の YAML とシェルは code の best practice で作る。",
+    "カバレッジのプラグインごとの数え方は tests.sh の coverage report --include で持ち、pyproject.toml の source と fail_under は変えずコメントだけ直す（coverage の設定ではプラグインごとに書けないため。オーケストレーターが決めた）。",
+    "tests.sh のテストコードは、どのテストも走らせずに終わる引数の扱い（知らない名前で止まる、など）だけを速い単体テストにする。テストを実際に走らせるケースは数分かかるので、この PR の CI と nightly の実行で確かめる（オーケストレーターが決めた）。"
   ],
   "flow": {
     "stages": [

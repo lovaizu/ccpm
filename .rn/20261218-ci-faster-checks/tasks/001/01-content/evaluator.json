@@ -1,0 +1,15 @@
+{
+ "result": "evaluated",
+ "good": [
+  {"condition": "software-design N1", "lines": ["| `changes` job of [tests.yml](../.github/workflows/tests.yml) | Which plugins a push reaches, and what the push is compared against. |", "| [tests.sh](checks/tests.sh) | How to run the tests of one plugin and count its coverage, and that no name means every plugin. |", "| [pyproject.toml](checks/python/pyproject.toml) | The bar, 100%, and which folder's files count. |"]},
+  {"condition": "software-design N2", "lines": ["2. The `changes` job gives the `check` job `plugins`, the JSON array of the plugins reached, such as", "3. The `check` job gives `tests.sh` the names as its arguments, joined by a space:", "`sh dev/checks/tests.sh [overnight|pair|rn|spot ...]`. No name runs every plugin, and a name", "that isn't a plugin stops it with a nonzero exit before any test runs."]},
+  {"condition": "software-design N4", "lines": ["- Coverage per plugin: the steering names pyproject.toml as changed, but this design counts by", "- Two plugins in one pytest: the hook before a push runs each plugin's folder apart, as the plugins'"]},
+  {"condition": "test-design N3", "lines": ["| unknown name | A clean tree | `tests.sh pairs` | The exit is nonzero, it names `pairs`, and no test runs. |", "| only spot | A clean tree | `tests.sh spot` | The bun tests and the E2E test run, pytest and the coverage report don't, and the exit is 0. |", "| a line left unrun | A plugin has a line that only another plugin's tests run | `tests.sh` with that plugin's name | Its coverage fails and names the line, whatever the others cover. |"]},
+  {"condition": "test-design N7", "lines": ["#### Gaps", "  is open until the case \"two plugins\" runs, and the fix, if it fails, is one pytest per plugin and"]}
+ ],
+ "more": [
+  {"condition": "test-design N1", "good_when": "Each E2E case names the key result of issue #276 that it shows (a developer waits only for the reached plugins' tests; everything is still checked each night), so a reader sees which result each case proves and that none is without a case."},
+  {"condition": "test-design N2", "good_when": "Each integration case names the element, handoff, or decision it checks (for example handoff 1's comparison with main, handoff 5's skipped check, the filter's pair-through-rn reach), and the reader sees that every handoff 1 to 5 and each decision in the placement table has a case; today handoff 2's empty array and handoff 3's guard against an empty argument list have no named case beyond 'nothing reached'."},
+  {"condition": "test-design N5", "good_when": "The unit cases of tests.sh exist as tests in the test code, each with Given, When, Then, calling tests.sh only through its arguments and failing until it is built, so the developer starts from red tests rather than from tables in the README."}
+ ]
+}
