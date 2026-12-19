@@ -205,10 +205,9 @@ enters your conversation. A background session of Claude Code's, which pair star
 each one that the piece's purpose settles, and shows you only a point that needs you: its question,
 its options, and pair's recommendation with its grounds, whole in your conversation, as the last thing
 in it, since neither the next point nor any work of pair's enters the conversation until you've
-answered. Where each piece stands shows as a line of its own over the prompt, and a piece whose point
-waits on you reads as waiting for your answer. Your conversation holds only your talk with pair and
-the point that waits. While pair isn't running, the sessions go on, and pair hears what each waits on at its next
-start.
+answered. Where each piece stands, pair tells you in the conversation when you ask. Your
+conversation holds only your talk with pair and the point that waits. While pair isn't running, the
+sessions go on, and pair hears what each waits on at its next start.
 
 ### "Do you still explain each CI failure to an agent?"
 

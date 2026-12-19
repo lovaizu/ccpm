@@ -1,8 +1,8 @@
 // How bell asks pair's scripts: each command line and what its output means.
-import type { AgentTurn, Engine, Notice, PieceLine, Point, Read } from "./kinds";
+import type { AgentTurn, Engine, Notice, Point, Read } from "./kinds";
 import type { Thing, Words } from "./words";
 import { wordsOf } from "./words";
-import { agentTurnOf, noticeOf, pieceLinesOf, pointOf, repositoriesOf } from "./kinds";
+import { agentTurnOf, noticeOf, pointOf, repositoriesOf } from "./kinds";
 
 export type Command = { argv: string[]; env: Record<string, string> };
 
@@ -14,7 +14,6 @@ export type Scripts = {
   raiseTrouble: (text: string) => Promise<void>;
   nextPoint: (again: boolean) => Promise<Point | undefined>;
   openPoint: () => Promise<Point | undefined>;
-  glance: () => Promise<PieceLine[]>;
   /** Undefined where records refuses with exit 1, as before the user names their private
    * repository, which a later look meets again. */
   repositories: () => Promise<string[] | undefined>;
@@ -79,12 +78,6 @@ export function scriptsOf($: Engine): Scripts {
     raiseTrouble: async (text) => void (await run(argvOf("sessions", "notice", "trouble"), text)),
     nextPoint: (again) => pointOfRun(argvOf("points", "next", ...(again ? ["--again"] : []))),
     openPoint: () => pointOfRun(argvOf("points", "open")),
-    glance: async () =>
-      valueOf(
-        pieceLinesOf(await run(argvOf("sessions", "session", "glance"))),
-        "pieceLine",
-        await wordsOf($),
-      ),
     repositories: async () => {
       const argv = argvOf("records", "piece", "list");
       const ran = await runOf(argv);

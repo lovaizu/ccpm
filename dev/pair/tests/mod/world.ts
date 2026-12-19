@@ -16,12 +16,6 @@ export const POINT_LINE = (id: string, text = "Merge the pull request?\n1. Yes\n
   });
 export const NOTICE_LINE = (id: string) => JSON.stringify({ id, kind: "turn", trouble: false });
 export const TURN_LINE = (state: string, ends = 0) => JSON.stringify({ state, ends });
-export const GLANCE_LINE = (
-  name: string,
-  stage: string,
-  minutesInStage: number | null,
-  progress: string | null = null,
-) => JSON.stringify({ name, stage, minutesInStage, progress });
 export const PIECE_LINE = (repository: string, branch: string) =>
   JSON.stringify({ repository, branch });
 
@@ -117,14 +111,4 @@ export function textsOf(element: unknown): string[] {
       ? element.children
       : [];
   return Array.isArray(children) ? children.flatMap(textsOf) : [];
-}
-
-export function bandOf($: Engine) {
-  return $.ui.render({
-    surface: "terminal",
-    component: "AbovePrompt",
-    requestId: "band",
-    plugin: "pair",
-    props: { hasSurvey: false },
-  });
 }

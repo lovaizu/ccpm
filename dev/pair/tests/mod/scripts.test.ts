@@ -1,14 +1,6 @@
 // The cases of hooks/scripts.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import {
-  GLANCE_LINE,
-  NOTICE_LINE,
-  PIECE_LINE,
-  POINT_LINE,
-  textsOf,
-  worldOf,
-  bandOf,
-} from "./world";
+import { NOTICE_LINE, PIECE_LINE, POINT_LINE, textsOf, worldOf } from "./world";
 
 const SCRIPTS = /\/domain\/scripts\/([a-z]+)$/;
 
@@ -58,7 +50,7 @@ test('Given handed notices, when reopen runs, then it runs "sessions notice reop
   expect(world.children).toHaveLength(1);
 });
 
-test("Given each of reopen, raiseOpen, raiseTrouble, nextPoint, openPoint, glance, repositories, and open, run where its script exits with 1 or with 2, when it runs, then it rejects with the script's stderr, so that no result passes as no trouble", async ($, on) => {
+test("Given each of reopen, raiseOpen, raiseTrouble, nextPoint, openPoint, repositories, and open, run where its script exits with 1 or with 2, when it runs, then it rejects with the script's stderr, so that no result passes as no trouble", async ($, on) => {
   const world = worldOf($, on);
   world.fail("sessions notice reopen", 1, "reopen said no");
   await world.up();
@@ -90,21 +82,6 @@ test('Given a script that prints a point, when nextPoint(true) runs, then its ar
   await world.up();
   const [first] = world.runs.filter((run) => run.script === "points");
   expect(first?.args).toEqual(["next", "--again"]);
-});
-
-test("Given the sessions script prints two glance lines, when glance runs, then it resolves two PieceLine in order", async ($, on) => {
-  const world = worldOf($, on);
-  world.always(
-    "sessions session glance",
-    `${GLANCE_LINE("feat-a", "working", 0)}\n${GLANCE_LINE("feat-b", "asks-you", 3)}\n`,
-  );
-  await world.up();
-  await world.clock.advance(5000);
-  const band = await bandOf($);
-  expect(textsOf(band)).toEqual([
-    "feat-b · waiting for your answer · 3 min",
-    "feat-a · working · just now",
-  ]);
 });
 
 test("Given records piece list prints two pieces of one repository and one of another, when repositories runs, then it resolves the two repositories, each once, in the order they first came", async ($, on) => {

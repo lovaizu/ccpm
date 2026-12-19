@@ -1,4 +1,4 @@
-"""How each piece goes, in the stage words that the band shows, from what the sessions, the points,
+"""How each piece goes, from what the sessions, the points,
 and the records scripts keep: a piece that runs on no computer has no session here, so its line
 comes from its record in the clone of the private repository."""
 

@@ -2,7 +2,6 @@
 import { expect, test } from "bun:test";
 import {
   AGENT_LOOK_MS,
-  BAND_MS,
   newRunning,
   POINT_POLL_MS,
   start,
@@ -25,8 +24,6 @@ const watchedOf = (fake: { children: { argv: readonly string[] }[] }) =>
     .filter((child) => child.argv.includes("watch"))
     .map((child) => child.argv.slice(-1));
 const turn = (state: string, ends = 0) => JSON.stringify({ state, ends });
-const glance = (name: string) =>
-  JSON.stringify({ name, stage: "working", minutesInStage: 0, progress: null });
 
 const NAMING = "the user names their private repository on each computer where pair runs";
 
@@ -69,9 +66,8 @@ test("Given a conversation that is up, when start runs a second time, then no fu
   const { fake, running } = await started([piece("o/r", "feat-x")]);
   const before = [fake.registeredTools.length, fake.children.length];
   await start(fake.engine, running);
-  await fake.advance(BAND_MS);
+  await fake.advance(POINT_POLL_MS);
   expect([fake.registeredTools.length, fake.children.length]).toEqual(before);
-  expect(fake.ranOf("sessions session glance")).toHaveLength(1);
 });
 
 test("Given a wait that prints a notice line and no turn of the agent running, when the line comes, then the notice goes at once to the agent as one word, by the sessions script's give, with the line on stdin", async () => {
@@ -167,14 +163,6 @@ test("Given the clock at 0 and no turn running, when it advances 6000, then poin
   expect(fake.ranOf("points next")).toHaveLength(3);
 });
 
-test("Given the clock at 0, when it advances 10000, then two glances ran and the band's state was set twice", async () => {
-  const { fake } = await started();
-  fake.printAlways("sessions session glance", `${glance("feat-a")}\n`);
-  await fake.advance(10_000);
-  expect(fake.ranOf("sessions session glance")).toHaveLength(2);
-  expect(fake.writes.filter((write) => write.key === "band")).toHaveLength(2);
-});
-
 test("Given pieces whose repositories change after 60000 ms, when the clock advances 60000, then the watch restarts once with the new set, and not again while the set stays", async () => {
   const { fake } = await started([piece("o/a", "x")]);
   fake.print("records piece list", [piece("o/a", "x"), piece("o/b", "y")].join("\n"));
@@ -213,23 +201,10 @@ test("Given a conversation that is up, when stopRunning runs and the clock advan
   expect([fake.log.length, fake.children.length]).toEqual(calls);
 });
 
-test("Given a point that waits and no turn running, when the clock advances POINT_POLL_MS, then the band's lines are written at once, the piece's alone and none of the point's, and not only at the next refresh", async () => {
-  const { fake } = await started();
-  fake.printAlways("sessions session glance", `${glance("feat-a")}\n`);
-  fake.print("points open", POINT);
-  fake.print("points next", POINT);
-  await fake.advance(POINT_POLL_MS);
-  const band = fake.writes.filter((write) => write.key === "band");
-  expect(band).toHaveLength(1);
-  expect(band[0]?.value).toEqual(["feat-a · working · just now"]);
-});
-
 test("Given the user has not named their private repository, when start runs, then it ends without throwing, the timers run, and no trouble is raised for it", async () => {
   const { fake } = await started([], false);
   await fake.advance(POINT_POLL_MS);
   expect(fake.ranOf("points next").length).toBeGreaterThan(0);
-  await fake.advance(BAND_MS);
-  expect(fake.ranOf("sessions session glance")).toHaveLength(1);
   expect(fake.ranOf("sessions notice trouble")).toEqual([]);
 });
 
@@ -257,7 +232,7 @@ for (const [exit, said, troubles] of [
   });
 }
 
-test("Given a start that throws partway, when the next start runs, then it starts whole, with the wait spawned once and the band refreshed", async () => {
+test("Given a start that throws partway, when the next start runs, then it starts whole, with the wait spawned once", async () => {
   const fake = fakeEngine();
   fake.printAlways("sessions notice-agent turn", turn("none"));
   const running = newRunning();
@@ -266,7 +241,6 @@ test("Given a start that throws partway, when the next start runs, then it start
   expect(running.isUp).toBe(false);
   fake.printAlways("sessions notice reopen", "");
   await start(fake.engine, running);
-  await fake.advance(BAND_MS);
+  await fake.advance(POINT_POLL_MS);
   expect(fake.children.filter((child) => child.argv.includes("wait"))).toHaveLength(1);
-  expect(fake.ranOf("sessions session glance")).toHaveLength(1);
 });

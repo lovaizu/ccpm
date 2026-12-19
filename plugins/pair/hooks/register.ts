@@ -1,8 +1,7 @@
 // Which event of Claude Code goes to which module of bell.
 import type { Register } from "claude-code";
-import { readBand } from "./band";
 import { calledOf, isUp, markUp } from "./conversation";
-import { drawBand, drawPoint } from "./look";
+import { drawPoint } from "./look";
 import { deniedWhy } from "./reserved";
 import { newRunning, start, stopRunning } from "./running";
 import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
@@ -37,7 +36,7 @@ export const register: Register = (on) => {
     const parts = running.parts;
     if (e.agentId === undefined && parts !== undefined) {
       await parts.hold.finish();
-      if ((await parts.points.turnEnded()) !== undefined) await parts.refreshBand();
+      await parts.points.turnEnded();
     }
     return next(e);
   });
@@ -61,10 +60,6 @@ export const register: Register = (on) => {
     const parts = running.parts;
     if (parts === undefined) return next(e);
     return stop($, e, { ...parts, stopRunning: () => stopRunning($, running) });
-  });
-
-  on("ui.render", { plugin: "pair", component: "AbovePrompt" }, async ($, e, next) => {
-    return drawBand(await readBand($)) ?? next(e);
   });
 
   on("ui.render", { plugin: "pair", component: "point" }, (_$, e, next) => {

@@ -1,6 +1,5 @@
 // What runs while pair's conversation is up: the loops and the timers, started and stopped together.
 import { lookAtAgent } from "./agent-end";
-import { linesOf, writeBand } from "./band";
 import { markUp } from "./conversation";
 import type { Ended, Feeding } from "./feed";
 import { feeding } from "./feed";
@@ -22,8 +21,6 @@ export const POINT_POLL_MS = 2000;
 // How late a notice reaches the notice agent after its turn has ended, or the end is met: a notice
 // that needs nothing waits no longer than this, and each look runs a script, only while one is held or sent.
 export const AGENT_LOOK_MS = 1000;
-// How stale a piece's line may be: a stage lasts minutes, and each look runs a script.
-export const BAND_MS = 5000;
 // How soon a CI watch takes in a repository of a piece that started: within the minutes that the
 // watch itself takes to find a failure.
 export const WATCH_REPOSITORIES_MS = 60_000;
@@ -33,7 +30,6 @@ export type Parts = {
   handover: Handover;
   hold: Hold;
   points: Points;
-  refreshBand: () => Promise<void>;
 };
 
 export type Running = {
@@ -73,15 +69,11 @@ async function begin($: Engine, running: Running): Promise<void> {
   await registerTools($);
   const scripts = scriptsOf($);
   const handover = handoverOf(scripts);
-  async function refreshBand(): Promise<void> {
-    await writeBand($, linesOf(await scripts.glance(), await wordsOf($)));
-  }
   const made = {
     scripts,
     handover,
     hold: holdOf($, scripts),
     points: pointsOf($, scripts),
-    refreshBand,
   };
   running.parts = made;
   await scripts.reopen();
@@ -114,7 +106,7 @@ async function begin($: Engine, running: Running): Promise<void> {
   }
 
   async function pollPoints(again: boolean): Promise<void> {
-    if ((await made.points.poll(again)) !== undefined) await refreshBand();
+    await made.points.poll(again);
   }
 
   const trouble = (which: "wait" | "watch") => async (ended: Ended) =>
@@ -159,7 +151,6 @@ async function begin($: Engine, running: Running): Promise<void> {
   running.stops.push(
     $.clock.every(POINT_POLL_MS, () => void guarded(() => pollPoints(false))).cancel,
     $.clock.every(AGENT_LOOK_MS, () => void guarded(lookWhileBusy)).cancel,
-    $.clock.every(BAND_MS, () => void guarded(refreshBand)).cancel,
     $.clock.every(WATCH_REPOSITORIES_MS, () => void guarded(lookAtRepositories)).cancel,
   );
   void guarded(() => pollPoints(true));

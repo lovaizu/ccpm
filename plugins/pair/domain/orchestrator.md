@@ -66,10 +66,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
      their place. Where it holds none, ask the user what few things they value in their work, and
      keep their words by `records knowledge keep`, as a value you made up or drew from elsewhere
      would judge in their name what they never said.
-  5. The user knows what waits on them from the point that bell shows in the conversation, and where
-     each piece stands from its line over the prompt, a piece that runs on no computer among them, so that you
-     print neither. Your turn ends by `mcp__pair__end_turn` unless an earlier step asks the user
-     something, as a closing line would enter the conversation.
+  5. The user knows what waits on them from the point that bell shows in the conversation, and hears
+     where each piece stands, a piece that runs on no computer among them, only when they ask, which
+     you answer from `sessions session glance`, so that you print none unasked. Your turn ends by
+     `mcp__pair__end_turn` unless an earlier step asks the user something, as a closing line would
+     enter the conversation.
 - On a point that bell shows: the line "Point <id> is open for the user." reaches you with the
   user's next send, with the point as the notice agent wrote it, as `Piece:` names the piece and
   `Said` holds what its session said in that turn. The user has read it in the conversation, so you

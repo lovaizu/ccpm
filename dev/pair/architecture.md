@@ -8,8 +8,7 @@
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them one at a
-  time, with no line of pair's other work between, and they see how each piece goes at a glance,
-  apart from the talk.
+  time, with no line of pair's other work between, and they hear how each piece goes when they ask.
 - S3: the user wants each point judged by the few things they value, as they judge it, without a
   rule for each case piling up.
 - S4: the user wants each need that the work turns up kept as an issue, so that none is lost.
@@ -45,8 +44,8 @@ reason for each departure from the guide or from rn, and each strategy that depa
     nothing of them never reaches it: the one thing of pair's that shows there is a point.
   - P1.8: each point reaches the user whole, with all that its piece's session said in that turn, and
     no piece's session can reach the user's conversation itself.
-  - P1.9: how each piece goes shows to the user at a glance, next to where they write, and never in
-    the talk, and pair tells more only when they ask.
+  - P1.9: how each piece goes is told to the user only in the conversation, when they ask, and
+    no status display stands at the prompt.
 - P2: nothing lost between conversations and computers
   - P2.1: the user's values, and where each piece stands and how pair handles it, live in a
     private repository of the user's own, which outlasts every conversation and every computer.
@@ -187,7 +186,7 @@ Strategies:
   the wait for notices and the CI watch, takes every notice and gives it to the notice agent, shows
   only the points that the agent raises, one at a time, whole in the conversation, and gives each to
   the orchestrator as a line the user doesn't see, ends the orchestrator's turn that needs no
-  reply, and draws how each piece goes over the prompt.
+  reply.
 - notice agent (prompt)\
   Stands in the user's place toward every notice, settling by their values each that the piece's
   purpose settles, and raising each other as a point in the user's terms, with its options. To
@@ -439,24 +438,16 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   Seen: in the prototype's trial, the model called its `point_open` tool, and the call, answered with
   no `isEnd`, left the turn's end empty, so Claude Code asked for a visible reply and the model put
   the point twice. Not yet tried: that an `isEnd` answer ends the turn with no such ask.
-- bell draws how each piece goes as a line of its own, one for each piece, in its row of the band
-  over the prompt, from what the sessions script holds, refreshed by a timer, and nothing else
-  there; the open point shows in the conversation, as the strategy of showing a point says, and the
-  line of a piece whose point waits reads as waiting for the user's answer. A piece that runs on no computer
-  has a line too, with the stage `stopped` and its record's progress, which holds each CI failure
-  that waits with it, and the failure also comes as a point that asks whether to start the piece
-  again. [P1.9, P1.2, P2.7, P6.6]\
-  Intent: the user sees where each piece stands at a glance with no line in the talk. A piece that
-  runs nowhere and its failure reach the user by the band and the points, so that the orchestrator
-  prints neither.\
-  Over: the orchestrator printing where each piece stands, as each such line enters the talk and
-  scrolls away what the user must answer; the user's own status line, as it's their setting.\
-  Read: an `AbovePrompt` hook answers the plugin's own row of the band over the prompt
-  (`claude-code.d.ts:15886-15895`; `reference.md:211`).\
-  Seen: in the prototype's trial, a line showed over the prompt; in the user's second trial of
-  belltrial, 2026-12-18, two piece lines showed there and stayed in sight through every later turn.\
-  Holds not: a row past the band's limits draws nothing, and the person may collapse the band
-  (`claude-code.d.ts:15889-15898`), so the [software design](software-design.md) sets how many lines fit.
+- The orchestrator tells where each piece stands only when the user asks, in the conversation, from
+  what `sessions session glance` prints, and bell draws no status display at the prompt. A piece that runs
+  on no computer is among them, with the stage `stopped` and its record's progress, which holds each
+  CI failure that waits with it, and the failure also comes as a point that asks whether to start
+  the piece again. [P1.9, P1.2, P2.7, P6.6]\
+  Intent: the conversation holds only the user's exchange with pair and the point that waits, so a
+  state enters it only as the answer to their question.\
+  Over: a line of each piece over the prompt, which the user's trial of 2026-12-19 showed they don't
+  want; the orchestrator printing where each piece stands unasked, as each such line enters the talk
+  and scrolls away what the user must answer.
 - The sessions script alone gives a point the text of every reply that its session wrote in the
   turn the point comes from, in order. The notice that the hook hands it carries the turn's last
   text, taken from the hook's input; when the notice agent raises the notice as a point, the script
@@ -695,10 +686,11 @@ sequenceDiagram
     O->>PB: says by bell's second tool that the send isn't the answer [P1.2]
     O->>U: answers it, and the point stays open [P1.2]
   end
-  loop on a timer, whatever else goes on
-    PB->>SS: asks how each piece goes (Piece of work) [P1.9]
-    SS-->>PB: where each piece stands (Piece of work) [P1.9]
-    PB->>U: draws a line for each piece in the row over the prompt, one waiting on the user's answer as such (Piece of work) [P1.9, P1.2]
+  opt the user asks how a piece goes
+    U->>O: asks how each piece goes [P1.9]
+    O->>SS: asks `session glance` (Piece of work) [P1.9]
+    SS-->>O: where each piece stands (Piece of work) [P1.9]
+    O->>U: answers in the conversation [P1.9]
   end
 ```
 
@@ -720,8 +712,8 @@ Strategies:
   pair knew of it, as a conversation can end without `/pair:dn`, and a piece stopped while it's
   being made keeps no progress of an earlier wait.
 - pair starts a piece that runs on no computer again only on the user's word, and until then tells
-  the user where it stood, with each CI failure of its pull request, by the band's line of the piece
-  and a point that waits on their word, never by a line in the talk. pair mends such a failure only
+  the user where it stood, with each CI failure of its pull request, when they ask, and by a point
+  that waits on their word, never by a line in the talk unasked. pair mends such a failure only
   once the user says to start the piece again. [P2.7, P6.6, S1]\
   Intent: the user picks the pieces that go on, no piece moves without their word, and no failure
   goes untold.\
@@ -842,7 +834,7 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that bell makes answers as the files' types say where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone in the conversation, the last thing in it until they answer, and each piece's progress shown over the prompt, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone in the conversation, the last thing in it until they answer, and each piece's progress told in the conversation when the user asks, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that bell makes. |

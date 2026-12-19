@@ -16,13 +16,6 @@ const PointShape = v.object({
   text: v.pipe(v.string(), v.nonEmpty()),
   said: v.array(v.string()),
 });
-const STAGES = ["working", "settling", "asks-you", "restarting", "stopped"] as const;
-const PieceLineShape = v.object({
-  name: v.pipe(v.string(), v.nonEmpty()),
-  stage: v.picklist(STAGES),
-  minutesInStage: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(0))),
-  progress: v.nullable(v.pipe(v.string(), v.nonEmpty())),
-});
 const AgentTurnShape = v.object({
   state: v.picklist(["none", "running", "ended", "gone"]),
   ends: v.pipe(v.number(), v.integer(), v.minValue(0)),
@@ -33,11 +26,6 @@ const PieceShape = v.object({ repository: v.pipe(v.string(), v.nonEmpty()) });
 export type Notice = { id: string; line: string };
 
 export type Point = v.InferOutput<typeof PointShape>;
-
-export type Stage = (typeof STAGES)[number];
-
-/** One piece's line of the glance, its age counted in whole minutes from 0, and none for a piece that runs on no computer and asks nothing. */
-export type PieceLine = v.InferOutput<typeof PieceLineShape>;
 
 /** What `sessions notice-agent turn` prints: `ends` counts the turns that ended, from 0, so that
  * each end is met once. */
@@ -76,10 +64,6 @@ export function noticeOf(line: string): Read<Notice> {
 
 export function pointOf(line: string): Read<Point> {
   return read(line, PointShape);
-}
-
-export function pieceLinesOf(text: string): Read<PieceLine[]> {
-  return readEach(text, PieceLineShape);
 }
 
 export function agentTurnOf(line: string): Read<AgentTurn> {

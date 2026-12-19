@@ -1,5 +1,5 @@
 """The words that pair's scripts say to the user themselves, in the user's language, so that no
-line above the prompt is English to a user who writes Japanese. The words of one side lie here
+line of pair's is English to a user who writes Japanese. The words of one side lie here
 and nowhere else; bell's own lie in `hooks/words.ts`, which reads the same setting."""
 
 from __future__ import annotations

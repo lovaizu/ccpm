@@ -37,13 +37,6 @@
   },
   "tasks": [
     {
-      "id": "037",
-      "task": "Make pair show nothing above the prompt: bell draws no band, keeps and refreshes none, and nothing of pair's that only served it stays, in the code, its tests, pair's prompts, README, CHANGELOG, dev/pair/architecture.md and dev/pair/software-design.md. How each piece stands is answered only in the conversation when the user asks, from `session glance`, which stays. The user's words: 「試した結果、プロンプトの上の状態表示は要らない。#279 はそれを求めていない。pair はプロンプトの上に何も表示せず、各作業の状況は会話の中でユーザーに聞かれたときだけ答える。」",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",

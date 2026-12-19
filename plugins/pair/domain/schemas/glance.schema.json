@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "a piece's line of the glance",
-  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer and each piece that runs on no computer, which bell shows as a progress line above the prompt.",
+  "description": "What `sessions session glance` prints, one JSON line for each piece that runs on this computer and each piece that runs on no computer, which the orchestrator answers the user's question about how each piece goes from.",
   "type": "object",
   "required": ["name", "stage", "minutesInStage", "progress"],
   "additionalProperties": false,

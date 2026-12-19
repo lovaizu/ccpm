@@ -98,8 +98,8 @@ Each step says what holds once it's done and why; how is yours.
      - `ci` is `failed` on a branch whose piece's record, in `records piece list`, holds `computer`
        null: the piece runs on no computer and moves only on the user's word, so the failure waits
        with it and no CI agent takes it. Keep it by `records piece note`, as the piece's `progress`
-       with the pull request and the failed checks added, so that the band's line of the piece, on
-       every computer, shows where it stood and what waits with it, and raise a point whose
+       with the pull request and the failed checks added, so that the piece's line of `session glance`, on
+       every computer, tells where it stood and what waits with it, and raise a point whose
        question asks whether to start the piece again here, with what each option leads to. The
        user's yes starts it, and the failure then gets its mend as any failure here.
      - `ci` is `failed` otherwise: a new CI agent takes the failure, started as the rules below say, with the
@@ -156,7 +156,7 @@ pair's rules for these steps:
   a notice's judgment turns on them, and no more.
 - Write each point, each reason, and each `progress` in the language the user writes in, whatever
   language `knowledge.json` and the records hold, as the scripts and bell word their own lines in that
-  language themselves, and the user reads a point in the conversation and a piece's line above the prompt. Take it
+  language themselves, and the user reads a point in the conversation, and hears a piece's progress there when they ask. Take it
   from the user's own words in the notices' `message` and `said`, and where they hold none, from the
   `language` of Claude Code's `~/.claude/settings.json`, read with Read.
 - Give each command that takes stdin its input in a here-document whose word is quoted, such as

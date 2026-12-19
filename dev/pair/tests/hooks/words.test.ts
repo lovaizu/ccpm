@@ -22,10 +22,3 @@ test('Given the setting "日本語" and then none, when wordsOf reads the engine
   fake.language = undefined;
   expect(await wordsOf(fake.engine)).toBe(wordsIn("en"));
 });
-
-test("Given each of the five stages, when the Japanese and the English words are read, then no stage reads as the mark of another and each has its own word in both", () => {
-  for (const language of ["ja", "en"] as const) {
-    const stages = Object.values(wordsIn(language).stage);
-    expect(new Set(stages).size).toBe(5);
-  }
-});

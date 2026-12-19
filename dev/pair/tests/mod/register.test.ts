@@ -1,15 +1,6 @@
 // The cases of hooks/register.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import {
-  GLANCE_LINE,
-  NOTICE_LINE,
-  POINT_LINE,
-  TURN_LINE,
-  skillOf,
-  textsOf,
-  worldOf,
-  bandOf,
-} from "./world";
+import { NOTICE_LINE, POINT_LINE, TURN_LINE, skillOf, textsOf, worldOf } from "./world";
 
 const START = { cwd: "/work", surface: "terminal", isInteractive: true } as const;
 const CALL = (tool: string) => ({ tool, tool_use_id: "t1" });
@@ -124,15 +115,6 @@ test("Given a tool.run of mcp__pair__end_turn, of mcp__pair__not_answer, of mcp_
   expect((await $.tool.run(CALL("Read"))).result).toBe("bottom");
 });
 
-test("Given a point open and a piece, when ui.render of AbovePrompt is raised, then it draws the piece's line alone, none of the point's", async ($, on) => {
-  const world = worldOf($, on);
-  world.always("sessions session glance", `${GLANCE_LINE("feat-a", "asks-you", 0)}\n`);
-  world.always("points open", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
-  await world.up();
-  await world.clock.advance(5000);
-  expect(textsOf(await bandOf($))).toEqual(["feat-a · waiting for your answer · just now"]);
-});
-
 test("Given the text of a point's row, when ui.render of pair's point is raised, then it draws every line of the text whole, each its own Text", async ($, on) => {
   worldOf($, on);
   const drawn = await $.ui.render({
@@ -151,24 +133,8 @@ test("Given the text of a point's row, when ui.render of pair's point is raised,
   ]);
 });
 
-test('Given the language setting "日本語", a piece that waits, and one that works, when ui.render of AbovePrompt is raised, then the pieces\' lines read in Japanese', async ($, on) => {
+test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line and its row are appended once to the conversation", async ($, on) => {
   const world = worldOf($, on);
-  world.language = "日本語";
-  world.always(
-    "sessions session glance",
-    `${GLANCE_LINE("feat-a", "working", 0)}\n${GLANCE_LINE("feat-b", "asks-you", 3)}\n`,
-  );
-  await world.up();
-  await world.clock.advance(5000);
-  expect(textsOf(await bandOf($))).toEqual([
-    "feat-b · あなたの返事待ち · 3分",
-    "feat-a · 作業中 · たった今",
-  ]);
-});
-
-test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line and its row are appended once to the conversation, and the band holds the piece's line alone", async ($, on) => {
-  const world = worldOf($, on);
-  world.always("sessions session glance", `${GLANCE_LINE("feat-a", "working", 0)}\n`);
   await world.up();
   await $.turn.start({ text: "go", turnId: "t1" });
   world.print("points next", POINT_LINE("p1", "Merge it?\n1. Yes\n2. No"));
@@ -176,7 +142,6 @@ test("Given a point that waits and the user's turn ended, when turn.complete is 
   await $.turn.complete(COMPLETE);
   await world.clock.settle();
   expect(world.session.appended()).toHaveLength(2);
-  expect(textsOf(await bandOf($))).toEqual(["feat-a · working · just now"]);
 });
 
 test("Given a turn.start of the main conversation, and of a subagent, when each is raised, then the first runs points.turnStarted and hold.begin once and the second runs neither", async ($, on) => {

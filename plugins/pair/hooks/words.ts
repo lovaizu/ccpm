@@ -1,31 +1,25 @@
-// The words that bell says to the user itself, in the user's language, so that no line above the
-// prompt is English to a user who writes Japanese. They lie here and nowhere else; the scripts' own
-// lie in domain/scripts/words.py, which reads the same setting.
-import type { Engine, Stage } from "./kinds";
+// The words that bell says to the user itself, in the user's language, so that no line of pair's is English to a user who writes Japanese.
+// They lie here and nowhere else; the scripts' own lie in domain/scripts/words.py, which reads the same setting.
+import type { Engine } from "./kinds";
 
 export type Language = "ja" | "en";
 
-export type Thing = "point" | "notice" | "turn" | "pieceLine" | "piece";
+export type Thing = "point" | "notice" | "turn" | "piece";
 
 const EN_THING: Record<Thing, string> = {
   point: "a point",
   notice: "a notice",
   turn: "a turn",
-  pieceLine: "a piece's line",
   piece: "a piece",
 };
 const JA_THING: Record<Thing, string> = {
   point: "確認待ちの項目",
   notice: "通知",
   turn: "番の状態",
-  pieceLine: "piece の行",
   piece: "piece",
 };
 
 export type Words = {
-  stage: Record<Stage, string>;
-  age: (minutes: number) => string;
-  more: (count: number) => string;
   said: string;
   /** The wait or the CI watch ended with a code. */
   ended: (which: "wait" | "watch", code: number, said: string) => string;
@@ -43,15 +37,6 @@ export type Words = {
 };
 
 const EN: Words = {
-  stage: {
-    working: "working",
-    settling: "pair is handling it",
-    "asks-you": "waiting for your answer",
-    restarting: "starting anew",
-    stopped: "stopped",
-  },
-  age: (minutes) => (minutes === 0 ? "just now" : `${minutes} min`),
-  more: (count) => `+${count} more`,
   said: "The piece said:",
   ended: (which, code, said) =>
     `The ${which === "wait" ? "wait" : "CI watch"} ended with exit ${code}: ${said}`,
@@ -68,15 +53,6 @@ const EN: Words = {
 };
 
 const JA: Words = {
-  stage: {
-    working: "作業中",
-    settling: "pair が対応中",
-    "asks-you": "あなたの返事待ち",
-    restarting: "やり直し中",
-    stopped: "止まっています",
-  },
-  age: (minutes) => (minutes === 0 ? "たった今" : `${minutes}分`),
-  more: (count) => `ほか${count}件`,
   said: "作業側の発言:",
   ended: (which, code, said) =>
     `${which === "wait" ? "通知の待機" : "CI の監視"}が終了コード ${code} で終わりました: ${said}`,
