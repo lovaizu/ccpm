@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "019",
-      "task": "Bring S7's heading strategy in dev/spot/architecture.md in step with the JSON document's headings: every level's content indented behind a line at its left, not only past the sixth; h4 and deeper, and the labels past the sixth, one size above the text and below h3, as a heading smaller or fainter than a bold name, or a deeper label more prominent than its parent, hides which name is at which level. Over: a size for each level, as six sizes leave too little between the deepest and the text.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",

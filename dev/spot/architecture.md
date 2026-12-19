@@ -615,13 +615,17 @@ Strategies:
   Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
 - The file's top-level names are headings one level below the pane's heading that names the file,
   and each deeper name one level below its parent's, down to HTML's sixth. Past the sixth, a name
-  is a bold label, not a heading, with its content indented behind a line at its left for each
-  further level. [S7]\
-  Intent: the page's outline keeps one top heading and skips no level, and each level of a deep
-  file stays visible.\
+  is a bold label, not a heading. [S7]\
+  Intent: the page's outline keeps one top heading and skips no level.\
   Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes they can trouble
   users, and the JAWS screen reader can't handle them. Every deeper level as a sixth-level heading, as it
   hides the hierarchy.
+- At every level, a name's content sits indented behind a line at its left. The headings from the
+  fourth level down, and the labels past the sixth, take one size between the text's and the
+  third level's, in the text's color. [S7]\
+  Intent: which name is at which level shows at a glance in a file of any depth, as a heading
+  smaller or fainter than a bold name, or a deeper label more prominent than its parent, hides it.\
+  Over: a size for each level, as six sizes leave too little between the deepest and the text.
 - Within an object, the name–value pairs show first, then the names that are headings, each group
   in the file's order. [S7]\
   Intent: each pair reads as its own object's, since a heading's section runs until a heading of
