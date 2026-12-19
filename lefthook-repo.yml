@@ -39,12 +39,12 @@ pre-push:
         PATH="$PWD/dev/checks/claude-code/node_modules/.bin:$PATH"
         uv run --project dev/checks/python --locked --group test-quality sh dev/checks/check.sh'
     # The tests of what the branch changed since it left main, which a change most likely breaks,
-    # while CI runs those of the plugins that a push reaches, and all each night. Its start on main, not main's tip, so that main moving ahead adds
-    # none. Each plugin's tests import their own conftest by name, which pytest mixes up when given
-    # the files of two plugins at once, so pytest runs in each plugin's folder, where pytest-picked
-    # picks only the files under it. pytest says no tests ran where no test file changed, which is
-    # no fault. It runs the few files in one process, as its workers would take longer to start
-    # than the tests take.
+    # while CI runs those of the plugins that a push reaches, and all each night. Its start on main,
+    # not main's tip, so that main moving ahead adds none. Each plugin's tests import their own
+    # conftest by name, which pytest mixes up when given the files of two plugins at once, so pytest
+    # runs in each plugin's folder, where pytest-picked picks only the files under it. pytest says
+    # no tests ran where no test file changed, which is no fault. It runs the few files in one
+    # process, as its workers would take longer to start than the tests take.
     - name: changed tests
       run: >-
         unset $(git rev-parse --local-env-vars);

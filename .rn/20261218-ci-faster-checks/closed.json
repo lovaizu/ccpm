@@ -56,6 +56,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "この PR が書き換えた lefthook-repo.yml と dev/spot/README.md の行を、それぞれのファイルの折り返し幅に戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
