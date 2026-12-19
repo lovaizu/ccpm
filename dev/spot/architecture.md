@@ -608,8 +608,10 @@ sequenceDiagram
 Strategies:
 
 - A nested object shows as a heading with its name–value pairs, an array of objects of one shape
-  as a table, any other array as a list, and a long string as a paragraph. [S7]\
-  Intent: the user reads what the file says, whatever its shape.\
+  as a table where its values are plain, any other array as a list, and a long string as a
+  paragraph. [S7]\
+  Intent: the user reads what the file says, whatever its shape, and a table cell can't hold an
+  object or an array readably.\
   Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
 - A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
   as code, as before. [S7]\

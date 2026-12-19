@@ -19,6 +19,15 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Say in S7's strategy of dev/spot/architecture.md that an array of objects of one shape shows as a table where its values are plain, and as a list where an object in it holds an object or an array, as a table cell can't hold them readably.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

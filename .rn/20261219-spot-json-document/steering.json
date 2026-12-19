@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Say in S7's strategy of dev/spot/architecture.md that an array of objects of one shape shows as a table where its values are plain, and as a list where an object in it holds an object or an array, as a table cell can't hold them readably.",
-      "kind": "architecture",
-      "stage": "design",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "003",
       "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones. An object nested deeper than the sixth heading level shows as a sixth-level heading, with a case for it.",
       "kind": "code",
@@ -101,7 +93,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

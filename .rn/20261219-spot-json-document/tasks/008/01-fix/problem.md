@@ -1,1 +1,0 @@
-S7's strategy in dev/spot/architecture.md says an array of objects of one shape shows as a table, but the design shows such an array as a list once an object in it holds an object or an array, since a table cell can't hold them readably. Say in that strategy line that such an array shows as a table where its values are plain, and as a list otherwise, by the least words.
