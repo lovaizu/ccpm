@@ -10,6 +10,11 @@ type Placed = { path?: string; linesFrom1: Lines };
 /** `level` is 1 for a name at the file's top. */
 type Heading = Placed & { type: "heading"; level: number; name: string; parts: Part[] };
 
+/** An object or an array that holds nothing, `text` as JSON writes it. */
+type Empty = { type: "object" | "array"; text: "{}" | "[]"; linesFrom1: Lines };
+
+export type Leaf = Scalar | Empty;
+
 type Cell = Placed & { value: Scalar };
 
 type Row = Placed & { cells: Cell[] };
@@ -18,8 +23,8 @@ type Item = Placed & { parts: Part[] };
 
 export type Part =
   | Heading
-  | (Placed & { type: "pair"; name: string; value: Scalar })
-  | (Placed & { type: "value"; value: Scalar })
+  | (Placed & { type: "pair"; name: string; value: Leaf })
+  | (Placed & { type: "value"; value: Leaf })
   | (Placed & { type: "paragraph"; text: string })
   | (Placed & { type: "table"; columns: string[]; rows: Row[] })
   | (Placed & { type: "list"; items: Item[] });
@@ -38,7 +43,7 @@ function placed(steps: Step[], linesFrom1: Lines): Placed {
   return first === undefined ? { linesFrom1 } : { path: pathOf([first, ...rest]), linesFrom1 };
 }
 
-function isLong(value: Scalar): boolean {
+function isLong(value: Leaf): boolean {
   return (
     value.type === "string" && (value.text.length > LONGEST_VALUE || value.text.includes("\n"))
   );
@@ -46,6 +51,18 @@ function isLong(value: Scalar): boolean {
 
 function isPlain(value: Value): value is Scalar {
   return value.type !== "object" && value.type !== "array";
+}
+
+// An object or an array that holds nothing reads as a value, as a heading over nothing reads as a
+// value left out.
+function emptyOf(value: Holder): Empty | undefined {
+  const size = value.type === "object" ? value.entries.length : value.items.length;
+  if (size > 0) return undefined;
+  return {
+    type: value.type,
+    text: value.type === "object" ? "{}" : "[]",
+    linesFrom1: value.linesFrom1,
+  };
 }
 
 // Objects of one shape, each value plain, as a table's cell can't hold an object or an array
@@ -70,12 +87,17 @@ function rowsOf(items: Value[], steps: Step[]): { columns: string[]; rows: Row[]
 }
 
 function partsOfHolder(value: Holder, steps: Step[], level: number): Part[] {
+  const empty = emptyOf(value);
+  if (empty !== undefined) {
+    return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
+  }
   if (value.type === "object") {
     return value.entries.map((entry) => {
       const at = placed([...steps, entry.key], entry.linesFrom1);
       const inner = entry.value;
-      if (isPlain(inner) && !isLong(inner)) {
-        return { type: "pair", ...at, name: entry.key, value: inner };
+      const leaf = isPlain(inner) ? inner : emptyOf(inner);
+      if (leaf !== undefined && !isLong(leaf)) {
+        return { type: "pair", ...at, name: entry.key, value: leaf };
       }
       return {
         type: "heading",
@@ -86,7 +108,6 @@ function partsOfHolder(value: Holder, steps: Step[], level: number): Part[] {
       };
     });
   }
-  if (value.items.length === 0) return [];
   const at = placed(steps, value.linesFrom1);
   const table = rowsOf(value.items, steps);
   if (table !== undefined) return [{ type: "table", ...at, ...table }];

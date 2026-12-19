@@ -66,6 +66,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "In a JSON file drawn as a document, an empty object or array shows as {} or [], as an empty string shows as \"\".",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

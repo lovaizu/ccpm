@@ -392,16 +392,77 @@ test("Given an array of a short string, a long one, and an array, when its parts
   ]);
 });
 
-test("Given an empty object and an empty array under keys, when their parts are made, then each is a heading over nothing", async () => {
+test("Given an empty object and an empty array under keys, when their parts are made, then each is a name–value pair whose value reads as JSON writes it", async () => {
   expect(await partsFrom(['{"a": {},', '"b": []}'])).toEqual([
-    { type: "heading", path: "a", linesFrom1: at(1), level: 1, name: "a", parts: [] },
-    { type: "heading", path: "b", linesFrom1: at(2), level: 1, name: "b", parts: [] },
+    {
+      type: "pair",
+      path: "a",
+      linesFrom1: at(1),
+      name: "a",
+      value: { type: "object", text: "{}", linesFrom1: at(1) },
+    },
+    {
+      type: "pair",
+      path: "b",
+      linesFrom1: at(2),
+      name: "b",
+      value: { type: "array", text: "[]", linesFrom1: at(2) },
+    },
+  ]);
+});
+
+test("Given an array of an empty object and an empty array, when its parts are made, then a list whose items each hold a value that reads as JSON writes it", async () => {
+  expect(await partsFrom(["[{}, []]"])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1),
+      items: [
+        {
+          path: "[0]",
+          linesFrom1: at(1),
+          parts: [
+            {
+              type: "value",
+              path: "[0]",
+              linesFrom1: at(1),
+              value: { type: "object", text: "{}", linesFrom1: at(1) },
+            },
+          ],
+        },
+        {
+          path: "[1]",
+          linesFrom1: at(1),
+          parts: [
+            {
+              type: "value",
+              path: "[1]",
+              linesFrom1: at(1),
+              value: { type: "array", text: "[]", linesFrom1: at(1) },
+            },
+          ],
+        },
+      ],
+    },
   ]);
 });
 
 test.each<[string, string[], Part[]]>([
-  ["an empty object", ["{}"], []],
-  ["an empty array", ["[]"], []],
+  [
+    "an empty object",
+    ["{}"],
+    [
+      {
+        type: "value",
+        linesFrom1: at(1),
+        value: { type: "object", text: "{}", linesFrom1: at(1) },
+      },
+    ],
+  ],
+  [
+    "an empty array",
+    ["[]"],
+    [{ type: "value", linesFrom1: at(1), value: { type: "array", text: "[]", linesFrom1: at(1) } }],
+  ],
   [
     "a number",
     ["42"],

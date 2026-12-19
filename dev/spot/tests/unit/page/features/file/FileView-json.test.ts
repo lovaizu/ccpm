@@ -99,6 +99,32 @@ test("Given a JSON file whose empty strings are a pair's value, a table's cells,
   ]);
 });
 
+test.each([
+  ["an empty object", "{}"],
+  ["an empty array", "[]"],
+])(
+  "Given a JSON file where %s is a pair's value and a list's item, when the page shows it, then each reads as JSON writes it, with no heading over nothing",
+  async (_given, empty) => {
+    await show(["{", `  "options": ${empty},`, `  "runs": ["a", ${empty}]`, "}"]);
+    expect([shown().headings, shown().pairs, shown().items]).toEqual([
+      ["runs"],
+      [["options", empty]],
+      ["a", empty],
+    ]);
+  },
+);
+
+test.each([
+  ["an empty object", "{}"],
+  ["an empty array", "[]"],
+])(
+  "Given a JSON file whose whole value is %s, when the page shows it, then it reads as JSON writes it",
+  async (_given, empty) => {
+    await show([empty]);
+    expect(shown().paragraphs).toEqual([empty]);
+  },
+);
+
 test("Given a JSON file of a list under a heading whose item starts with a heading, when the page shows it, then the margin holds the numbers of the headings and the pair alone, as the list's own would lie on its item's first", async () => {
   await show([
     "{",

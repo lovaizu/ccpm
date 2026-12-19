@@ -19,12 +19,18 @@
   },
   "tasks": [
     {
-      "id": "011",
-      "task": "In a JSON file drawn as a document, an empty object or array shows as {} or [], as an empty string shows as \"\".",
+      "id": "012",
+      "task": "In a JSON file drawn as a document, the name–value pairs that stand together are one description list, each pair a group in it, as MDN's model of <dl> has it, each pair still picked on its own.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
+      "next": "fixer"
+    },
+    {
+      "id": "013",
+      "task": "In a JSON file drawn as a document, the headings follow the HTML outline's practice, with no more than one top-level heading on the page and no skipped level, and a hierarchy deeper than HTML's six heading levels still shows each level, by the rule that the orchestrator gives with its grounds.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
     },
     {
       "id": "005",
@@ -65,7 +71,7 @@
     "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
     "6 段より深い入れ子は 6 段目の見出しとして見せる(OpenAPI などで実際に深くなるため)。",
     "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。",
-    "中身のない {} と [] は、空の文字列の \"\" と同じく {}・[] と表示する。7 段目より深い入れ子と、画面読み上げ向けの HTML(組ごとの dl、複数の h1)はこのままにする(ユーザーの言葉: 直して)。"
+    "一般的な作法から外れている点はすべてあるべき姿に直す: 中身のない {}・[] は \"\" と同じく {}・[] と表示し、名前–値の組は一つの dl にまとめ、見出しは h1 を一つ以下・段を飛ばさず、6 段より深い入れ子も各段が見えるようにする。作法の見つからない深い入れ子のあるべき姿は進行役が根拠とともに決める(ユーザーの言葉: あるべき姿にして。先の「このままで構いません」は取り消し)。"
   ],
   "flow": {
     "stages": [

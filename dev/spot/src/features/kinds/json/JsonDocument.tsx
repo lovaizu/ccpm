@@ -6,8 +6,7 @@ import Pickable from "../../../elements/Pickable";
 import { classOf } from "../../../elements/prose";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet } from "../../sheet/PickedMarkdown";
-import type { Part } from "./document";
-import type { Scalar } from "./parse";
+import type { Leaf, Part } from "./document";
 
 type Placed = Pick<Part, "path" | "linesFrom1">;
 
@@ -64,7 +63,7 @@ function Item(props: { parts: Part[]; picking: Picking }) {
 }
 
 // An empty string shows as JSON writes it, as nothing after a name reads as a value left out.
-function shownOf(value: Scalar): string {
+function shownOf(value: Leaf): string {
   return value.type === "string" && value.text === "" ? '""' : value.text;
 }
 
