@@ -2,8 +2,9 @@
 
 ## User stories
 
-- S1: the user wants their feedback on the exact lines or words that they mean, or on no file,
-  answered and fixed beside where they meant it, while they read on and send more.
+- S1: the user wants their feedback answered and fixed beside where they meant it, while they read
+  on and send more, be it on the exact lines or words that they mean, on any part of a JSON file
+  that they read as a document, or on no file.
 - S2: the user wants to review what their branch's pull request changes, with each fix in it the
   moment that it's made.
 - S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
@@ -27,7 +28,8 @@ waiting or leaving the page.
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
     saw, with the words that they selected there.
   - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
-    translated paragraph, names the source lines that it comes from.
+    translated paragraph, names the source lines that it comes from. A pick on a part of a JSON file
+    names that part's path in the JSON, such as `values[2]`, beside its lines.
   - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
 - P2: no waiting
   - P2.1: each comment and reply starts the moment it's sent, whatever the terminal's session is
@@ -86,7 +88,7 @@ waiting or leaving the page.
 
 - Pick\
   The lines that the user points at or selects, with the words selected, named in the version of
-  the file that they saw.
+  the file that they saw, and with the part's path where it's on a part of a JSON file.
 - Comment\
   What the user asks about a pick, or with no file at all.
 - Reply\
@@ -127,6 +129,10 @@ Strategies:
   Intent: a line's number names a line only in its version of the file, and Claude Code reads every
   word that the user selected.\
   Over: one range across both sides, as no range of line numbers names it.
+- A pick on a part of a JSON file names the part's path in the JSON beside its lines. [P1.2]\
+  Intent: Claude Code changes the very value that the user meant, which a JSON file names by its
+  path.\
+  Over: the lines alone, as one line of a JSON file may hold many values.
 - The view keeps the file and the mode for the next visit, and the page's address holds them during
   a visit. [P3.4]\
   Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
@@ -251,7 +257,7 @@ sequenceDiagram
   participant S as scripts
   participant L as main loop
   P->>B: asks for the keys that send in the user's prompt, as it asks for the file below (Command) [P7.1]
-  U->>P: picks lines or words, or none, and writes a comment (Pick, Comment) [S1]
+  U->>P: picks lines, words, or a part of a JSON file, or none, and writes a comment (Pick, Comment) [S1]
   P->>B: sends it by those keys (Command) [P1.1]
   M->>B: pulls it (Command) [P2.1]
   opt a work on the same file still runs [P2.2]
@@ -644,6 +650,7 @@ dev/spot/                    what only spot's developers use
 │   │   ├── file/            a file
 │   │   ├── diff/            a diff of the pull request
 │   │   ├── kinds/           each file kind's code, in a folder of its own
+│   │   │   ├── json/        a JSON file drawn as a document
 │   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
