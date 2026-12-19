@@ -17,6 +17,16 @@
       "stage": "development-and-tests",
       "next": "generator",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "設計（dev/README.md の How it works）に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、dev/checks/tests/unit/test_checks_tests_sh.py の xfail の印と README の TODO(rn@ccpm) を外し、合わせて直すと決めた記述を直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
