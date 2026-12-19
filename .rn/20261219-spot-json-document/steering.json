@@ -19,6 +19,14 @@
   },
   "tasks": [
     {
+      "id": "011",
+      "task": "In a JSON file drawn as a document, an empty object or array shows as {} or [], as an empty string shows as \"\".",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -56,7 +64,8 @@
     "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。",
     "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
     "6 段より深い入れ子は 6 段目の見出しとして見せる(OpenAPI などで実際に深くなるため)。",
-    "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。"
+    "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。",
+    "中身のない {} と [] は、空の文字列の \"\" と同じく {}・[] と表示する。7 段目より深い入れ子と、画面読み上げ向けの HTML(組ごとの dl、複数の h1)はこのままにする(ユーザーの言葉: 直して)。"
   ],
   "flow": {
     "stages": [
