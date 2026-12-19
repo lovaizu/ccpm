@@ -622,6 +622,13 @@ Strategies:
   Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes they can trouble
   users, and the JAWS screen reader can't handle them. Every deeper level as a sixth-level heading, as it
   hides the hierarchy.
+- Within an object, the name–value pairs show first, then the names that are headings, each group
+  in the file's order. [S7]\
+  Intent: each pair reads as its own object's, since a heading's section runs until a heading of
+  the same or a higher level, and a parent's pair after a nested heading would read as the nested
+  one's, on the page and in the headings' outline.\
+  Over: the file's order with each nested section indented, as an indent leaves the headings'
+  outline wrong for a screen reader.
 - A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
   as code, as before. [S7]\
   Intent: no file shows worse than before.\

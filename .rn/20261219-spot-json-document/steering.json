@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "016",
-      "task": "Say in S7's strategies of dev/spot/architecture.md that an object's pairs that are no heading show before its names that are headings, as a heading's section runs to the next heading of its level or above, so a parent's pair after a nested heading reads as the nested one's, on the page and in the headings' outline; Over: the file's order with nested sections indented, which leaves the outline wrong.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
