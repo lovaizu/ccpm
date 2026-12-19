@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "013",
-      "task": "In a JSON file drawn as a document, the headings follow the HTML outline's practice, with no more than one top-level heading on the page and no skipped level, and a hierarchy deeper than HTML's six heading levels still shows each level, by the rule that the orchestrator gives with its grounds.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "014",
       "task": "Say in S7's strategy of dev/spot/architecture.md how a JSON document's headings stand under the page's own and how a level deeper than HTML's sixth shows, with its intent and what it was chosen over.",
       "kind": "architecture",

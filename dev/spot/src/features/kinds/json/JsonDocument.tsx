@@ -47,9 +47,38 @@ function Frame(props: ParentProps<{ part: Placed; picking: Picking; kind: "block
   );
 }
 
+// The document's headings start one level below the pane's heading that names the file, as the
+// page's title is its first, so that no level is skipped.
+const PANE_HEADING_LEVEL = 2;
+
+// A level deeper than HTML's sixth is no heading, as ARIA's levels above 6 trouble screen readers,
+// and shows as a bold label over its content indented by a line, as Redoc shows deep nesting, so
+// that each level stays visible.
+const DEEPEST_HEADING_LEVEL = 6;
+
 function Heading(props: { level: number; name: string }) {
   const Tag = dynamic(() => `h${props.level}`);
   return <Tag class={classOf(`h${props.level}`, "document")}>{props.name}</Tag>;
+}
+
+function Titled(props: { depth: number; name: string; parts: Part[]; picking: Picking }) {
+  const level = () => PANE_HEADING_LEVEL + props.depth;
+  return (
+    <Show
+      when={level() <= DEEPEST_HEADING_LEVEL}
+      fallback={
+        <>
+          <div class="mb-2 font-semibold">{props.name}</div>
+          <div class="mb-4 border-l-2 border-rule pl-4 [&>:last-child]:mb-0">
+            <Parts parts={props.parts} picking={props.picking} />
+          </div>
+        </>
+      }
+    >
+      <Heading level={level()} name={props.name} />
+      <Parts parts={props.parts} picking={props.picking} />
+    </Show>
+  );
 }
 
 // An item that is one value or one paragraph shows it as the item's own text, as both name the same
@@ -80,12 +109,7 @@ function textOf(part: Part | undefined): string {
 function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
   switch (part.type) {
     case "heading":
-      return (
-        <>
-          <Heading level={part.level} name={part.name} />
-          <Parts parts={part.parts} picking={picking} />
-        </>
-      );
+      return <Titled depth={part.depth} name={part.name} parts={part.parts} picking={picking} />;
     case "value":
       return <p class={classOf("p", "document")}>{shownOf(part.value)}</p>;
     case "paragraph":

@@ -41,7 +41,7 @@ test("Given an object of short scalars at the file's top, when its parts are mad
   ]);
 });
 
-test("Given objects nested two deep, when their parts are made, then each is a heading one level below the one that holds it, with its pairs", async () => {
+test("Given objects nested two deep, when their parts are made, then each is a heading one deeper than the one that holds it, with its pairs", async () => {
   expect(
     await partsFrom([
       "{",
@@ -57,14 +57,14 @@ test("Given objects nested two deep, when their parts are made, then each is a h
       type: "heading",
       path: "server",
       linesFrom1: at(2, 6),
-      level: 1,
+      depth: 1,
       name: "server",
       parts: [
         {
           type: "heading",
           path: "server.tls",
           linesFrom1: at(3, 5),
-          level: 2,
+          depth: 2,
           name: "tls",
           parts: [
             {
@@ -81,12 +81,12 @@ test("Given objects nested two deep, when their parts are made, then each is a h
   ]);
 });
 
-test("Given objects nested seven deep, when their parts are made, then the seventh is a heading of the sixth level, as the sixth is", async () => {
-  const heading = (path: string, level: number, parts: Part[]): Part => ({
+test("Given objects nested seven deep, when their parts are made, then each is a heading one deeper than the one that holds it, the seventh too", async () => {
+  const heading = (path: string, depth: number, parts: Part[]): Part => ({
     type: "heading",
     path,
     linesFrom1: at(1),
-    level,
+    depth,
     name: path.slice(path.lastIndexOf(".") + 1),
     parts,
   });
@@ -97,7 +97,7 @@ test("Given objects nested seven deep, when their parts are made, then the seven
           heading("a.b.c.d", 4, [
             heading("a.b.c.d.e", 5, [
               heading("a.b.c.d.e.f", 6, [
-                heading("a.b.c.d.e.f.g", 6, [
+                heading("a.b.c.d.e.f.g", 7, [
                   {
                     type: "pair",
                     path: "a.b.c.d.e.f.g.h",
@@ -129,7 +129,7 @@ test("Given a string of 80 characters and one of 81, when their parts are made, 
       type: "heading",
       path: "long",
       linesFrom1: at(3),
-      level: 1,
+      depth: 1,
       name: "long",
       parts: [{ type: "paragraph", path: "long", linesFrom1: at(3), text: LONG }],
     },
@@ -142,7 +142,7 @@ test("Given a short string that holds a line break, when its parts are made, the
       type: "heading",
       path: "note",
       linesFrom1: at(1),
-      level: 1,
+      depth: 1,
       name: "note",
       parts: [{ type: "paragraph", path: "note", linesFrom1: at(1), text: "one\ntwo" }],
     },
@@ -164,7 +164,7 @@ test("Given an array of objects of one shape, their keys in another order in one
       type: "heading",
       path: "users",
       linesFrom1: at(2, 5),
-      level: 1,
+      depth: 1,
       name: "users",
       parts: [
         {
@@ -296,13 +296,13 @@ test("Given an array of objects whose second holds a key more than the first, wh
   ]);
 });
 
-test("Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one level below the list's", async () => {
+test("Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one deeper than the list's", async () => {
   expect(await partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
     {
       type: "heading",
       path: "runs",
       linesFrom1: at(1),
-      level: 1,
+      depth: 1,
       name: "runs",
       parts: [
         {
@@ -318,7 +318,7 @@ test("Given an array of objects of one shape that holds an object in a cell, whe
                   type: "heading",
                   path: "runs[0].by",
                   linesFrom1: at(1),
-                  level: 2,
+                  depth: 2,
                   name: "by",
                   parts: [
                     {

@@ -7,8 +7,8 @@ import { pathOf, type Step } from "./path";
 /** `path` is left out for the file's whole value, which its lines name alone. */
 type Placed = { path?: string; linesFrom1: Lines };
 
-/** `level` is 1 for a name at the file's top. */
-type Heading = Placed & { type: "heading"; level: number; name: string; parts: Part[] };
+/** `depth` is 1 for a name at the file's top. */
+type Heading = Placed & { type: "heading"; depth: number; name: string; parts: Part[] };
 
 /** An object or an array that holds nothing, `text` as JSON writes it. */
 type Empty = { type: "object" | "array"; text: "{}" | "[]"; linesFrom1: Lines };
@@ -32,9 +32,6 @@ export type Part =
 // A string longer than this, or one that holds a line break, reads as a paragraph, not as a value
 // beside its name.
 const LONGEST_VALUE = 80;
-
-// HTML has no heading below its sixth level, so a deeper object shows at the sixth.
-const DEEPEST_LEVEL = 6;
 
 type Holder = Value & { type: "object" | "array" };
 
@@ -86,7 +83,7 @@ function rowsOf(items: Value[], steps: Step[]): { columns: string[]; rows: Row[]
   return { columns, rows };
 }
 
-function partsOfHolder(value: Holder, steps: Step[], level: number): Part[] {
+function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
   const empty = emptyOf(value);
   if (empty !== undefined) {
     return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
@@ -102,9 +99,9 @@ function partsOfHolder(value: Holder, steps: Step[], level: number): Part[] {
       return {
         type: "heading",
         ...at,
-        level: Math.min(level, DEEPEST_LEVEL),
+        depth,
         name: entry.key,
-        parts: partsAt(inner, [...steps, entry.key], level + 1),
+        parts: partsAt(inner, [...steps, entry.key], depth + 1),
       };
     });
   }
@@ -117,15 +114,14 @@ function partsOfHolder(value: Holder, steps: Step[], level: number): Part[] {
       ...at,
       items: value.items.map((item, index) => ({
         ...placed([...steps, index], item.linesFrom1),
-        parts: partsAt(item, [...steps, index], level),
+        parts: partsAt(item, [...steps, index], depth),
       })),
     },
   ];
 }
 
-// `level` is the heading level of a name in the value.
-function partsAt(value: Value, steps: Step[], level: number): Part[] {
-  if (!isPlain(value)) return partsOfHolder(value, steps, level);
+function partsAt(value: Value, steps: Step[], depth: number): Part[] {
+  if (!isPlain(value)) return partsOfHolder(value, steps, depth);
   const at = placed(steps, value.linesFrom1);
   return isLong(value)
     ? [{ type: "paragraph", ...at, text: value.text }]

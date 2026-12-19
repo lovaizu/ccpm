@@ -89,6 +89,36 @@ test("Given a JSON file of a pair, a nested object, an array of objects of one s
   });
 });
 
+// Six objects nested, each holding the next, the deepest holding a pair.
+const DEEP = ['{"a": {"b": {"c": {"d": {"e": {"f": {', '  "g": 1', "}}}}}}}"];
+
+test("Given a JSON file of objects nested six deep, when the page shows it, then its top name is a heading one level below the pane's heading of the file, each deeper name a heading one level more through the sixth, and the deeper names bold labels with no heading level", async () => {
+  await show(DEEP);
+  const paneLevel = Number(page?.querySelector('[data-line="0"] h2')?.tagName.slice(1));
+  expect([
+    paneLevel,
+    [...(page?.querySelectorAll("h1, h2, h3, h4, h5, h6, [aria-level]") ?? [])]
+      .filter((each) => each.closest('[data-line="0"]') === null)
+      .map((each) => `${each.tagName} ${each.textContent}`),
+    [...(page?.querySelectorAll(".font-semibold") ?? [])]
+      .filter((each) => each.closest("h3, h4, h5, h6, dt") === null && !/^H\d$/.test(each.tagName))
+      .map((each) => [each.textContent, each.nextElementSibling?.classList.contains("border-l-2")]),
+  ]).toEqual([
+    2,
+    ["H3 a", "H4 b", "H5 c", "H6 d"],
+    [
+      ["e", true],
+      ["f", true],
+    ],
+  ]);
+});
+
+test("Given a JSON file of objects nested six deep, when the user picks the label of the sixth, then the comment form opens on its object's lines and its path", async () => {
+  await show(DEEP);
+  await pickText("div", "f");
+  expect(form()).toBe("Comment on lines 1-3, a.b.c.d.e.f");
+});
+
 test("Given a JSON file whose empty strings are a pair's value, a table's cells, and a list's item, when the page shows it, then each reads as an empty string, as JSON writes it", async () => {
   await show([
     "{",
