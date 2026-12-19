@@ -60,7 +60,8 @@
     "開発とテストの区切りでは、この PR の CI の job 一覧で確かめる：pair だけの push は pair のテストだけ（spot と Chromium なし）、rn の push は rn と pair、nightly.yml の手動起動は全部（カバレッジのプラグインごとの数え方が全体実行でも通ることを含む）。どれも tests は通る。試しの push は確かめ終えたら戻す（ユーザーが決めた）。",
     "workflow の YAML とシェルは code の best practice で作る。",
     "カバレッジのプラグインごとの数え方は tests.sh の coverage report --include で持ち、pyproject.toml の source と fail_under は変えずコメントだけ直す（coverage の設定ではプラグインごとに書けないため。オーケストレーターが決めた）。",
-    "tests.sh のテストコードは、どのテストも走らせずに終わる引数の扱い（知らない名前で止まる、など）だけを速い単体テストにする。テストを実際に走らせるケースは数分かかるので、この PR の CI と nightly の実行で確かめる（オーケストレーターが決めた）。"
+    "tests.sh のテストコードは、どのテストも走らせずに終わる引数の扱い（知らない名前で止まる、など）だけを速い単体テストにする。テストを実際に走らせるケースは数分かかるので、この PR の CI と nightly の実行で確かめる（オーケストレーターが決めた）。",
+    "tests.sh は名前ごとに pytest を順に走らせ、coverage combine でまとめる。1つの pytest に複数フォルダを渡すと overnight の `from conftest import ...` が rn の conftest に当たって収集に失敗するため。既存のテストは変えず、設計の「1つの pytest」の記述と単体ケース two plugins を合わせて直す（オーケストレーターが決めた）。"
   ],
   "flow": {
     "stages": [
