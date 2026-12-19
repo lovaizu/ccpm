@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 330">
-  <title>With Claude Code alone, at each step you prompt, Claude Code makes, you review, it redoes, and you review again. With rn, you give the purpose, and rn makes what runs, tries it as your users would, and mends it where it falls short, asking you only the questions that are yours to answer.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="488" viewBox="0 0 420 488">
+  <title>With Claude Code alone, you step in at every step: you prompt, review what it made, and have it redone, again and again. With rn, you give the purpose once, rn makes, tries, and mends by itself, and only the questions that are yours come to you.</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -46,58 +46,36 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="910" height="330"/>
-
-  <text class="name start" x="20" y="70">Claude Code</text>
-  <text class="name start" x="20" y="90">alone</text>
-  <rect class="unit" x="150" y="40" width="124" height="50" rx="8"/>
-  <text class="name" x="212" y="61">You</text>
-  <text class="kind" x="212" y="79">prompt</text>
-  <path class="line" d="M274,65 H296" marker-end="url(#arrow)"/>
-  <rect class="box" x="296" y="40" width="124" height="50" rx="8"/>
-  <text class="name" x="358" y="61">Claude Code</text>
-  <text class="kind" x="358" y="79">makes</text>
-  <path class="line" d="M420,65 H442" marker-end="url(#arrow)"/>
-  <rect class="unit" x="442" y="40" width="124" height="50" rx="8"/>
-  <text class="name" x="504" y="61">You</text>
-  <text class="kind" x="504" y="79">review</text>
-  <path class="line" d="M566,65 H588" marker-end="url(#arrow)"/>
-  <rect class="box" x="588" y="40" width="124" height="50" rx="8"/>
-  <text class="name" x="650" y="61">Claude Code</text>
-  <text class="kind" x="650" y="79">redoes</text>
-  <path class="line" d="M712,65 H734" marker-end="url(#arrow)"/>
-  <rect class="unit" x="734" y="40" width="124" height="50" rx="8"/>
-  <text class="name" x="796" y="61">You</text>
-  <text class="kind" x="796" y="79">review again</text>
-  <text class="name" x="886" y="70">…</text>
-  <text class="kind" x="520" y="116">At each step, you prompt, review, and have it redone</text>
-  <line class="box" x1="20" y1="140" x2="890" y2="140"/>
-
-  <text class="name start" x="20" y="230">With rn</text>
-  <rect class="unit" x="150" y="200" width="120" height="50" rx="8"/>
-  <text class="name" x="210" y="221">You</text>
-  <text class="kind" x="210" y="239">give the purpose</text>
-  <path class="line" d="M270,225 H290" marker-end="url(#arrow)"/>
-  <rect class="frame" x="290" y="165" width="424" height="120" rx="10"/>
-  <text class="frame-name" x="302" y="184">rn</text>
-  <rect class="box" x="304" y="200" width="124" height="50" rx="8"/>
-  <text class="name" x="366" y="221">Makes</text>
-  <text class="kind" x="366" y="239">what runs</text>
-  <path class="line" d="M428,225 H440" marker-end="url(#arrow)"/>
-  <rect class="box" x="440" y="200" width="124" height="50" rx="8"/>
-  <text class="name" x="502" y="221">Tries it</text>
-  <text class="kind" x="502" y="239">as your users would</text>
-  <path class="line" d="M564,225 H576" marker-end="url(#arrow)"/>
-  <rect class="box" x="576" y="200" width="124" height="50" rx="8"/>
-  <text class="name" x="638" y="221">Mends it</text>
-  <text class="kind" x="638" y="239">where it falls short</text>
-  <path class="line" d="M638,250 V270 H502 V250" marker-end="url(#arrow)"/>
-  <path class="line" d="M714,214 H764" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="739" y="207">question</text>
-  <path class="line" d="M764,238 H714" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="739" y="255">answer</text>
-  <rect class="unit" x="764" y="200" width="130" height="50" rx="8"/>
-  <text class="name" x="829" y="221">You</text>
-  <text class="kind" x="829" y="239">answer what's yours</text>
-  <text class="kind" x="520" y="312">You give the purpose and answer only what's yours, while rn makes, tries, and mends</text>
+  <rect class="bg" x="0" y="0" width="420" height="488"/>
+  <text class="name start" x="20" y="28">Claude Code alone</text>
+  <rect class="box" x="20" y="46" width="110" height="150" rx="8"/>
+  <text class="name" x="75" y="126">You</text>
+  <rect class="box" x="290" y="46" width="110" height="150" rx="8"/>
+  <text class="name" x="345" y="126">Claude Code</text>
+  <path class="line" d="M130,66 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="60">prompt</text>
+  <path class="line" d="M290,96 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="90">what it made</text>
+  <path class="line" d="M130,126 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="120">review</text>
+  <path class="line" d="M290,156 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="150">redone</text>
+  <path class="line" d="M130,186 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="180">review again</text>
+  <text class="kind" x="210" y="222">You step in at every step</text>
+  <path class="line" d="M20,242 H400"/>
+  <text class="name start" x="20" y="274">With rn</text>
+  <rect class="box" x="20" y="292" width="110" height="150" rx="8"/>
+  <text class="name" x="75" y="372">You</text>
+  <rect class="unit" x="290" y="292" width="110" height="150" rx="8"/>
+  <text class="name" x="345" y="352">rn</text>
+  <text class="kind" x="345" y="374">makes, tries,</text>
+  <text class="kind" x="345" y="390">and mends</text>
+  <path class="line" d="M130,312 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="306">the purpose</text>
+  <path class="line" d="M290,402 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="396">only your questions</text>
+  <path class="line" d="M130,432 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="426">your answers</text>
+  <text class="kind" x="210" y="474">You give the purpose and answer only what's yours</text>
 </svg>
