@@ -7,17 +7,63 @@ permissions:
   contents: read
   actions: read
 
-# A push stops the run of the push before it on the same branch, as the newer run checks all it
-# would have: what changed since the last commit whose run passed.
+# A push stops the run of the push before it on the same branch, as the newer run tests all it
+# would have: the plugins reached by what changed since the branch left main, or on main since the
+# commit before the push, not since the push before it.
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Which plugins a push reaches, as the names of the filters below, so that a push waits only for
+  # their tests. A shared path lies in the filter of each plugin, and pair's in rn's too, as pair
+  # depends on rn in its plugin.json, so that this filter is the one place that lists what reaches
+  # what. `checks` is the tests of dev/checks/tests, which only a change to dev/checks can break. The
+  # filter compares a push with main, or on main with the commit before the push, as its default
+  # `base` does, not with the push before it, which a newer push may have cancelled unfinished. The
+  # nightly run tests all, so a reach missed here shows within a day.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            overnight:
+              - &shared
+                - 'dev/checks/**'
+                - '.github/workflows/**'
+                - 'lefthook*.yml'
+                - '.config/**'
+              - 'dev/overnight/**'
+              - 'plugins/overnight/**'
+            rn: &rn
+              - *shared
+              - 'dev/rn/**'
+              - 'plugins/rn/**'
+            pair:
+              - *rn
+              - 'dev/pair/**'
+              - 'plugins/pair/**'
+            spot:
+              - *shared
+              - 'dev/spot/**'
+              - 'plugins/spot/**'
+            checks:
+              - 'dev/checks/**'
+
   # The oldest Python that users run and the newest, as Python 3.9 and
   # the standard library of `.claude/rules/plugin-development.md` says. 3.9 runs on Ubuntu 24.04, as
-  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is.
+  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is. check.sh runs whole on
+  # every push, as it takes seconds, while the tests are those of the plugins that `changes` names:
+  # a push that reaches none runs no test, and one that doesn't reach spot installs no Chromium.
+  # When `changes` fails, this job is skipped, which fails `tests`, so that a push whose reach isn't
+  # known is never green.
   check:
+    needs: changes
     strategy:
       matrix:
         include:
@@ -51,12 +97,17 @@ jobs:
           node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
           echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
       # spot's E2E test, which dev/checks/tests.sh runs, plays in this Chromium.
-      - working-directory: dev/spot
+      - if: contains(fromJSON(needs.changes.outputs.plugins), 'spot')
+        working-directory: dev/spot
         run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
-      - env:
+      # No name would run every plugin's tests, so an empty list runs none.
+      - if: needs.changes.outputs.plugins != '[]'
+        env:
+          PLUGINS: ${{ join(fromJSON(needs.changes.outputs.plugins), ' ') }}
           SPOT_E2E_RECORDS: ${{ runner.temp }}/spot-e2e
-        run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh
+        # $PLUGINS is unquoted so that each name is one argument.
+        run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh $PLUGINS
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

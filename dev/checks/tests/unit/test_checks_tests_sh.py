@@ -11,12 +11,6 @@ from pathlib import Path
 
 import pytest
 
-# TODO(rn@ccpm): task 002 of #276 builds the argument handling of dev/checks/tests.sh that these
-# cases ask for, and removes this mark. Until then each case fails as expected, so a push and CI
-# pass, and strict makes the case that passes once tests.sh meets it fail the run until the mark is
-# gone. Each case carries it by decorator, so that vulture sees it read.
-NOT_BUILT = pytest.mark.xfail(strict=True, reason="tests.sh takes no names until task 002")
-
 REPOSITORY = Path(__file__).resolve().parents[4]
 NAMES = ["checks", "overnight", "pair", "rn", "spot"]
 
@@ -74,7 +68,6 @@ def tests_sh(tmp_path: Path):
     return run
 
 
-@NOT_BUILT
 def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> None:
     """Given a name that is no plugin
     When tests.sh takes it
@@ -85,7 +78,6 @@ def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> Non
     assert result.ran == ""
 
 
-@NOT_BUILT
 def test_one_name_that_is_no_plugin_among_plugins_stops_the_whole_run(tests_sh) -> None:
     """Given the name of a plugin and then a name that is no plugin
     When tests.sh takes them
@@ -97,7 +89,6 @@ def test_one_name_that_is_no_plugin_among_plugins_stops_the_whole_run(tests_sh) 
     assert result.ran == ""
 
 
-@NOT_BUILT
 def test_an_empty_name_stops_it_and_does_not_run_every_plugin(tests_sh) -> None:
     """Given one empty name, as an empty list of plugins joined into a word would leave
     When tests.sh takes it
@@ -107,7 +98,6 @@ def test_an_empty_name_stops_it_and_does_not_run_every_plugin(tests_sh) -> None:
     assert result.ran == ""
 
 
-@NOT_BUILT
 def test_the_message_for_a_name_that_is_no_plugin_lists_each_plugin(tests_sh) -> None:
     """Given a name that is no plugin
     When tests.sh takes it
@@ -117,7 +107,6 @@ def test_the_message_for_a_name_that_is_no_plugin_lists_each_plugin(tests_sh) ->
         assert name in result.said
 
 
-@NOT_BUILT
 def test_the_name_checks_runs_only_the_pytest_of_the_checks(tests_sh) -> None:
     """Given the name checks, whose tests belong to no plugin
     When tests.sh takes it
@@ -130,7 +119,6 @@ def test_the_name_checks_runs_only_the_pytest_of_the_checks(tests_sh) -> None:
     assert "report" not in result.ran
 
 
-@NOT_BUILT
 def test_the_names_that_it_takes_are_the_folders_that_the_repository_holds(
     tests_sh, tmp_path: Path
 ) -> None:
@@ -143,7 +131,6 @@ def test_the_names_that_it_takes_are_the_folders_that_the_repository_holds(
     assert "dev/newcomer/tests" in result.ran
 
 
-@NOT_BUILT
 def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
     """Given no name
     When tests.sh runs
@@ -159,7 +146,6 @@ def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
     assert "playwright" in result.ran
 
 
-@NOT_BUILT
 def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh) -> None:
     """Given the name of one Python plugin
     When tests.sh takes it
@@ -176,22 +162,23 @@ def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh
     assert "playwright" not in result.ran
 
 
-@NOT_BUILT
-def test_two_plugins_run_in_one_pytest(tests_sh) -> None:
+def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> None:
     """Given the names of two plugins
     When tests.sh takes them
-    Then one pytest runs both folders, and each plugin's coverage is reported."""
+    Then each folder has a pytest of its own, their data is combined once, and each plugin's
+    coverage is reported."""
     result = tests_sh("rn", "pair")
     assert result.code == 0
     runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
-    assert len(runs) == 1
+    assert len(runs) == 2
     assert "dev/rn/tests" in runs[0]
-    assert "dev/pair/tests" in runs[0]
+    assert "dev/pair/tests" not in runs[0]
+    assert "dev/pair/tests" in runs[1]
+    assert len([line for line in result.ran.splitlines() if " combine " in line]) == 1
     assert "--include=plugins/rn/*" in result.ran
     assert "--include=plugins/pair/*" in result.ran
 
 
-@NOT_BUILT
 def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
     """Given the name spot, whose tests are bun's and Playwright's
     When tests.sh takes it
@@ -201,4 +188,4 @@ def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
     assert "bun" in result.ran
     assert "playwright" in result.ran
     assert "pytest" not in result.ran
-    assert "coverage" not in result.ran
+    assert not [line for line in result.ran.splitlines() if line.startswith("coverage ")]

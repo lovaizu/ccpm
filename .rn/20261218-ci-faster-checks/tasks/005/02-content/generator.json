@@ -1,0 +1,1 @@
+{"result":"made","files":[".github/workflows/tests.yml","dev/checks/tests.sh","dev/checks/python/pyproject.toml","dev/checks/tests/unit/test_checks_tests_sh.py","dev/README.md","dev/spot/README.md","dev/spot/tests/e2e/README.md","lefthook-repo.yml"]}
