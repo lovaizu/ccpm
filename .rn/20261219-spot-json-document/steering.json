@@ -23,7 +23,8 @@
       "task": "In a JSON file drawn as a document, an empty string, such as \"stdout\": \"\", shows as a name with nothing after it, which reads as a missing value; it reads as an empty string.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "005",
