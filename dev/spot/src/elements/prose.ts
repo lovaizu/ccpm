@@ -70,6 +70,9 @@ const LOOKS: Record<Look, Record<string, string>> = {
     h4: "mt-6 mb-4 font-semibold",
     h5: "mt-6 mb-4 text-body font-semibold",
     h6: "mt-6 mb-4 text-body font-semibold text-ink-muted",
+    // A heading of a JSON document below the third level, whose level shows by its indent, as
+    // Markdown's smaller and fainter h5 and h6 would read below a pair's bold name.
+    "h.deep": "mt-6 mb-4 text-[1.125rem]/7 font-semibold",
     block: "mb-4",
     hr: "my-6 h-0.5 border-0 bg-rule",
     section: "mt-8",

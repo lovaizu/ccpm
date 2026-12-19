@@ -19,13 +19,6 @@
   },
   "tasks": [
     {
-      "id": "018",
-      "task": "In a JSON document, no heading is smaller or fainter than a pair's bold name, and none stands out more than its parent's: h3 keeps text-heading-3; h4, h5, h6, and the bold labels past h6 take one size between text-document and text-heading-3, in the text's own color, semibold. Each heading's content, at every level, stands indented behind a line at its left, as the levels past h6 already do, so that each name's level shows by its left edge: in steering.json, the pair target true no longer stands out over the heading solution at its level. The look lives in dev/spot/src/features/kinds/json/JsonDocument.tsx and the document look of dev/spot/src/elements/prose.ts, which Markdown also uses and keeps as it is.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "019",
       "task": "Bring S7's heading strategy in dev/spot/architecture.md in step with the JSON document's headings: every level's content indented behind a line at its left, not only past the sixth; h4 and deeper, and the labels past the sixth, one size above the text and below h3, as a heading smaller or fainter than a bold name, or a deeper label more prominent than its parent, hides which name is at which level. Over: a size for each level, as six sizes leave too little between the deepest and the text.",
       "kind": "architecture",

@@ -52,32 +52,39 @@ function Frame(props: ParentProps<{ part: Placed; picking: Picking; kind: "block
 const PANE_HEADING_LEVEL = 2;
 
 // A level deeper than HTML's sixth is no heading, as ARIA's levels above 6 trouble screen readers,
-// and shows as a bold label over its content indented by a line, as Redoc shows deep nesting, so
-// that each level stays visible.
+// and shows as a bold label, as Redoc shows deep nesting.
 const DEEPEST_HEADING_LEVEL = 6;
+
+// The deepest level that keeps Markdown's size for its heading. Each deeper one takes one size
+// between the text's and this level's, as more sizes would leave too little between the deepest
+// and a pair's bold name, and the content's indent behind a line shows each level instead.
+const LAST_SIZED_HEADING_LEVEL = 3;
+
+const TITLED_CONTENT = "mb-4 border-l-2 border-rule pl-4 [&>:last-child]:mb-0";
+
+function headingClassOf(level: number): string {
+  return classOf(level > LAST_SIZED_HEADING_LEVEL ? "h.deep" : `h${level}`, "document");
+}
 
 function Heading(props: { level: number; name: string }) {
   const Tag = dynamic(() => `h${props.level}`);
-  return <Tag class={classOf(`h${props.level}`, "document")}>{props.name}</Tag>;
+  return <Tag class={headingClassOf(props.level)}>{props.name}</Tag>;
 }
 
 function Titled(props: { depth: number; name: string; parts: Part[]; picking: Picking }) {
   const level = () => PANE_HEADING_LEVEL + props.depth;
   return (
-    <Show
-      when={level() <= DEEPEST_HEADING_LEVEL}
-      fallback={
-        <>
-          <div class="mb-2 font-semibold">{props.name}</div>
-          <div class="mb-4 border-l-2 border-rule pl-4 [&>:last-child]:mb-0">
-            <Parts parts={props.parts} picking={props.picking} />
-          </div>
-        </>
-      }
-    >
-      <Heading level={level()} name={props.name} />
-      <Parts parts={props.parts} picking={props.picking} />
-    </Show>
+    <>
+      <Show
+        when={level() <= DEEPEST_HEADING_LEVEL}
+        fallback={<div class={headingClassOf(level())}>{props.name}</div>}
+      >
+        <Heading level={level()} name={props.name} />
+      </Show>
+      <div class={TITLED_CONTENT}>
+        <Parts parts={props.parts} picking={props.picking} />
+      </div>
+    </>
   );
 }
 

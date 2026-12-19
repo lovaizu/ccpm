@@ -113,6 +113,35 @@ test("Given a JSON file of objects nested six deep, when the page shows it, then
   ]);
 });
 
+test("Given a JSON file of objects nested six deep, when the page shows it, then each name over an object stands over its content indented behind a line, the top's at the third level's size and each deeper one's at one size of its own, in the text's color", async () => {
+  await show(DEEP);
+  const names = [...(page?.querySelectorAll("h3, h4, h5, h6, div") ?? [])].filter((each) =>
+    ["a", "b", "c", "d", "e", "f"].includes(each.textContent ?? ""),
+  );
+  const looks = names.map((each) => each.className);
+  expect([
+    names.map((each) => [
+      each.textContent,
+      each.nextElementSibling?.classList.contains("border-l-2"),
+    ]),
+    looks[0]?.includes("text-heading-3"),
+    new Set(looks.slice(1)).size,
+    looks.some((look) => look.includes("text-ink-muted")),
+  ]).toEqual([
+    [
+      ["a", true],
+      ["b", true],
+      ["c", true],
+      ["d", true],
+      ["e", true],
+      ["f", true],
+    ],
+    true,
+    1,
+    false,
+  ]);
+});
+
 test("Given a JSON file of objects nested six deep, when the user picks the label of the sixth, then the comment form opens on its object's lines and its path", async () => {
   await show(DEEP);
   await pickText("div", "f");
