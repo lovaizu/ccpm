@@ -23,9 +23,8 @@
       "task": "Design, on that architecture, the JSON kind in dev/spot/src/features/kinds/json/ registered before code in kinds/registry.ts: parsing with source ranges by the yaml package spot already holds, the rules that turn any JSON value into headings, name–value pairs, tables, lists, and paragraphs, each drawn part carrying its JSON path and data-line; the optional JSON path in the comment's place through server/thread.ts, hooks/commands.ts, and features/feedback/place.ts, with old saved threads still read; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
       "kind": "software-design",
       "stage": "design",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
