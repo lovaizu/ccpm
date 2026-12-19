@@ -1,5 +1,55 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "ccpm の開発者が、push の結果を変更が届くプラグインのテストだけを待って受け取り、全体は毎晩これまでどおり確かめられる。",
+    "opportunities": [
+      {
+        "opportunity": "pair だけを変えた push でも、触れていない spot のテストに約3分待たされる（#276）。",
+        "solutions": [
+          {
+            "solution": "push ごとに、変更が届くプラグインのテストだけが走り、全体は毎晩 main と開いている PR のブランチで走る。",
+            "target": true,
+            "assumptions": [
+              "プラグインのフォルダと共有ファイルから、変更の届く先を取りこぼしなく決められる（rn から pair も含む）。",
+              "走らせなかったテストがあっても、必須チェック tests が正しく通る。",
+              "カバレッジをプラグインごとに数えても、毎晩の全体実行で 100% が通る。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/README.md の How it works に、push ごとに変更が届くプラグインのテストだけを走らせ、全体を毎晩走らせる CI のソフトウェア設計とテスト設計を書く。",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "設計に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、合わせて直すと決めた記述を直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "この PR が変えた CI のコード（tests.yml、tests.sh、pyproject.toml）を全体としてリファクタリングする。",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "004",
+      "task": "dev/README.md 全体をリファクタリングする。",
+      "kind": "software-design",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "この作業は #276 だけを扱い、PR は #276 を閉じる。#265（spot のテストを Python の版ごとに走らせず1度にする、など CI 全体を速くする工夫）はこの作業で扱わず、Issue として残す（ユーザーが決めた）。",
     "push のたびに、変更が届くプラグインのテストだけを走らせる。rn を変えた push では、rn に依存する pair のテストも走らせる。",
@@ -21,10 +71,24 @@
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
