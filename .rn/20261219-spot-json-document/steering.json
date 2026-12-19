@@ -23,8 +23,8 @@
       "task": "Bring dev/spot/architecture.md in step with a JSON kind: P1.2 and the user stories say that a pick on a drawn JSON part names its JSON path beside its source lines, the comment's place (Lines in plugins/spot/server/thread.ts) holds that path, and the folder figure shows features/kinds/json/; the rest stays as main has it.",
       "kind": "architecture",
       "stage": "design",
-      "evaluated": 1,
-      "next": "evaluator",
+      "evaluated": 2,
+      "next": "orchestrator",
       "entry": "02-content"
     },
     {
