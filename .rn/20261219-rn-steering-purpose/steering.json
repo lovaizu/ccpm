@@ -24,8 +24,8 @@
       "task": "Change dev/rn/architecture.md so that the steering holds the work's purpose and intent and only the decisions that bring the work closer to it now, the user's words and the work's course have a record of their own that no role is given and that goes from the branch before the merge is proposed, with the concepts, the strategies, the sequences, the .rn/ tree, and the test strategy kept in step.",
       "kind": "architecture",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "002",
