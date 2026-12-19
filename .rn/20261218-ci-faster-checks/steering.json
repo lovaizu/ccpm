@@ -67,7 +67,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "handed"
+        "word": "given"
       },
       {
         "stage": "refactoring"
@@ -77,7 +77,7 @@
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "refactoring",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
