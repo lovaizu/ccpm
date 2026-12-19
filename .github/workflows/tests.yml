@@ -7,11 +7,14 @@ permissions:
   contents: read
   actions: read
 
-# The newer run tests all that the stopped one would have, as `changes` compares with main, not
-# with the push before.
+# On main a run is its own group and never stopped, as `changes` compares a push with the commit
+# before it only, so a stopped run leaves its reach untested until the nightly run while main shows
+# green; a pending run in a shared group is also cancelled when a third arrives. A newer push to a
+# branch stops the older run, as `changes` compares with main there and the newer run tests all
+# that the stopped one would have.
 concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # The one place that lists what reaches which plugin's tests, so that a push waits only for
