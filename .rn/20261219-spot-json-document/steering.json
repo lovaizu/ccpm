@@ -23,13 +23,13 @@
       "task": "Design, on that architecture, the JSON kind in dev/spot/src/features/kinds/json/ registered before code in kinds/registry.ts: parsing with source ranges by the yaml package spot already holds, the rules that turn any JSON value into headings, name–value pairs, tables, lists, and paragraphs, each drawn part carrying its JSON path and data-line; the optional JSON path in the comment's place through server/thread.ts, hooks/commands.ts, and features/feedback/place.ts, with old saved threads still read; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
       "kind": "software-design",
       "stage": "design",
-      "evaluated": 1,
       "next": "generator",
+      "evaluated": 1,
       "entry": "02-content"
     },
     {
       "id": "003",
-      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing.",
+      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones.",
       "kind": "code",
       "stage": "development-and-tests",
       "next": "generator"
@@ -75,7 +75,8 @@
     "確かめ方: 見た目と使い勝手はユーザーが spot のページで試し、変換とパスの正しさはユニットテストで示す。",
     "JSON の場所は既存の cell と同じく、コメントの場所(Lines)の省略できる欄として足し、それがない古いスレッドもそのまま読める。",
     "plugin.json の版は上げない。CHANGELOG は Unreleased に書く(リリースはユーザーがまとめて行う)。",
-    "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。"
+    "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。",
+    "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。"
   ],
   "flow": {
     "stages": [
