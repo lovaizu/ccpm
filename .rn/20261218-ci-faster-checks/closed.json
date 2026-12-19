@@ -65,6 +65,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": ".github/workflows/tests.yml の concurrency を、main では実行ごとの group にして取り消しも順番待ちもさせず、ブランチでは新しい push が前を取り消すようにし、その理由のコメントを直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

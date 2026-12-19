@@ -30,16 +30,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": ".github/workflows/tests.yml の concurrency を、main では実行ごとの group にして取り消しも順番待ちもさせず、ブランチでは新しい push が前を取り消すようにし、その理由のコメントを直す。",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "この作業は #276 だけを扱い、PR は #276 を閉じる。#265（spot のテストを Python の版ごとに走らせず1度にする、など CI 全体を速くする工夫）はこの作業で扱わず、Issue として残す（ユーザーが決めた）。",
     "push のたびに、変更が届くプラグインのテストだけを走らせる。rn を変えた push では、rn に依存する pair のテストも走らせる。",
@@ -69,7 +60,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "inspection",
