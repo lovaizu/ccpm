@@ -96,9 +96,8 @@ addopts = ["-p", "no:cacheprovider"]
 [tool.coverage.run]
 branch = true
 parallel = true
-# Every file of the plugins' code, so that a file no test imports counts as one that no test runs.
-# Coverage settings give no bar for each plugin, so tests.sh reports each plugin's code alone with
-# `--include`, and this file holds the one bar they share.
+# Every file of the plugins' code, so that a file no test imports counts as untested. tests.sh
+# reports each plugin alone with `--include`, against the one bar below.
 source = ["plugins"]
 # So that coverage counts each process that the tests start, such as pytest-xdist's workers and a
 # script that a test runs as python3 runs it.

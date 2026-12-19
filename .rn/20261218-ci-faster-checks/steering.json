@@ -18,24 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "この PR が変えた CI のコード（tests.yml、tests.sh、pyproject.toml、dev/checks/tests/unit/test_checks_tests_sh.py）を全体としてリファクタリングする。",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "004",
-      "task": "dev/README.md 全体をリファクタリングする。",
-      "kind": "software-design",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "この作業は #276 だけを扱い、PR は #276 を閉じる。#265（spot のテストを Python の版ごとに走らせず1度にする、など CI 全体を速くする工夫）はこの作業で扱わず、Issue として残す（ユーザーが決めた）。",
     "push のたびに、変更が届くプラグインのテストだけを走らせる。rn を変えた push では、rn に依存する pair のテストも走らせる。",
@@ -77,7 +60,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
