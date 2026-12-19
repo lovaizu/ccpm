@@ -72,8 +72,8 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
     purpose as the facts stand now, and drops each choice that no longer does.
   - P5.5: the user reads their own words as they said them, and the course that the work took,
-    apart from those choices while the work goes on, and the work's files hold none of it each
-    time rn proposes its merge.
+    apart from those choices while the work goes on, and the work's files hold none of it once its
+    flow ends, before rn proposes its merge.
   - P5.6: rn makes, mends, and refactors each deliverable by the choices that hold now, and mends it
     by the problem raised too, never by the record of all that the user said.
 - P6: value first, refactoring after
@@ -167,7 +167,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   asks again while it holds.
 - Journal\
   The user's words as they said them, and the work's course, such as a decision dropped and why, in
-  the order they came, which lasts only until the work next proposes its merge.
+  the order they came, which lasts only until the work's flow ends.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -226,9 +226,11 @@ Strategies:
   shows the hearing waiting on the user's agreement.\
   Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
   part of rn reads again.
-- The steering keeps the work's purpose and intent, which an aim writes as the user agrees to the
-  work's aim, and which only an aim that carries the user's word changes. Until then it holds none,
-  and the hearing's decisions are weighed by the purpose as it's agreed. [P5.3]\
+- The steering keeps the work's purpose and intent, which the orchestrator gives in the aim once
+  the user agrees to them, and changes only once the user agrees to the change. The orchestrator
+  gets that agreement, as no script can tell an aim that carries the user's word from one that
+  doesn't. Until then the steering holds no purpose, and the hearing's decisions are weighed by the
+  purpose as it's agreed. [P5.3]\
   Intent: every conversation weighs each decision against the same purpose, the user's own.\
   Over: the outcome alone, as issue #280 records that rn 0.17.0 kept the outcome in the steering,
   and its decisions still grew to about 20,000 lines, with nothing saying what each served.
@@ -354,13 +356,14 @@ Strategies:
   the decisions, which already weigh those words by the purpose.\
   Over: giving the roles the journal, as a role would then make by words that a later decision
   set aside.
-- steering removes the work's journal from the work's folder right before each time the
+- steering removes the work's journal from the work's folder as it moves the flow to its end, once
+  the inspection's sign-off leaves nothing to make or mend, which comes before each time the
   orchestrator proposes the merge, and at no other time, and leaves each earlier work's records
-  unchanged. The user's words that come after the removal, such as a change asked on reading the
-  pull request, start a journal again, which goes the same way before the merge is proposed again.
-  [P5.5]\
+  unchanged. The user's words that come after the removal, such as a need made now that opens a new
+  target's hearing, start a journal again, which goes the same way when that flow ends. [P5.5]\
   Intent: the journal serves the work for as long as it goes on, a new target included, and the
-  tree that the merge brings holds none of it, by a step that holds on every run.\
+  tree that the merge brings holds none of it, by a step that steering already takes on every
+  run.\
   Over: the orchestrator deleting it by its own judgment, as an instruction is advice to an AI,
   while a script holds on every run.
 - steering writes the work's record under a lock on the work's folder. [P7.4]\
@@ -484,6 +487,7 @@ sequenceDiagram
       opt the user's words change what the work is for [P5.3]
         O->>U: proposes the purpose and intent as changed (Purpose) [P5.3]
         U->>O: agrees (Purpose) [P5.3]
+        O->>S: gives the aim, with the purpose and intent as the user agreed to them (Steering) [P5.3]
       end
       O->>S: gives the aim, with a task in this stage to mend it (Problem) [P9.7]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
@@ -540,7 +544,7 @@ sequenceDiagram
   end
   O->>S: records the inspection's pass (Sign-off) [P9.5]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
-    S-->>O: names the flow's end (Flow) [P9.6]
+    S-->>O: names the flow's end, the work's journal removed (Flow) [P5.5]
   end
   loop each need that the work didn't make [P1.4]
     O->>U: asks whether to make it now or keep it in an issue (Opportunity) [P1.4]
@@ -552,16 +556,10 @@ sequenceDiagram
     end
   end
   alt a need is made now [P8.3]
-    Note over U,S: the work goes on through the new target's flow, as S1 shows, its journal kept [P5.5]
+    Note over U,S: the work goes on through the new target's flow, as S1 shows, whose hearing starts a journal again, which goes as that flow ends [P5.5]
   else every need is kept, or none is left [P2.8]
-    O->>S: removes the work's journal, right before the merge is proposed (Journal) [P5.5]
     O->>GH: commits and pushes (Work) [P7.2]
     O->>U: proposes the merge (Work) [P2.8]
-    opt the user asks a change after the merge is proposed [P2.4]
-      U->>O: says what to change, in their words (Problem) [S1]
-      O->>S: records the user's words, which start the journal again (Journal) [P5.5]
-      Note over U,S: the mend goes as the user's try shows, and the journal is removed again right before the merge is proposed again [P5.5]
-    end
   end
 ```
 
@@ -805,7 +803,7 @@ dev/rn/                            what only rn's developers need, never install
 .rn/                               rn's records, in the user's repository
 ├── <yyyymmdd>-<slug>/             one work's records
 │   ├── steering.json
-│   ├── journal.json               the user's words and the work's course, until the merge is proposed
+│   ├── journal.json               the user's words and the work's course, until the work's flow ends
 │   ├── closed.json
 │   └── tasks/<id>/<nn>-<content|refactor|fix>/
 └── best-practices/<kind>/         the repository's own best practice of a kind
