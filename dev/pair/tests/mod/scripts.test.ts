@@ -1,6 +1,6 @@
 // The cases of hooks/scripts.ts, run by `claude plugin test`.
 import { expect, test } from "claude-code/testing";
-import { NOTICE_LINE, PIECE_LINE, POINT_LINE, textsOf, worldOf } from "./world";
+import { NOTICE_LINE, PIECE_LINE, POINT_LINE, worldOf } from "./world";
 
 const SCRIPTS = /\/domain\/scripts\/([a-z]+)$/;
 

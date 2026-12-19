@@ -13,12 +13,6 @@ import { fakeEngine } from "./fake";
 
 const NOTICE = JSON.stringify({ id: "n1", kind: "turn" });
 const piece = (repository: string, branch: string) => JSON.stringify({ repository, branch });
-const POINT = JSON.stringify({
-  id: "p1",
-  piece: { repository: "o/r", branch: "feat-x" },
-  text: "Merge it?\n1. Yes\n2. No",
-  said: [],
-});
 const watchedOf = (fake: { children: { argv: readonly string[] }[] }) =>
   fake.children
     .filter((child) => child.argv.includes("watch"))
