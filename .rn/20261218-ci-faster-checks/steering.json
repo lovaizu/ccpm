@@ -11,7 +11,9 @@
     "質問はセッション間メッセージでなく、ターン最後の発言で返す。",
     "会話は日本語、成果物はリポジトリの言語の英語（ユーザーの CLAUDE.md による）。",
     "段階は 設計 → 開発とテスト → リファクタリング → インスペクション（要件は飛ばす。ユーザーが選んだ）。",
-    "push ごとに選んで走らせるのはテスト（tests.sh の中身）と Chromium のインストールだけ。check.sh と dist は数秒で終わるので毎回全体を走らせる（ユーザーが選んだ）。"
+    "push ごとに選んで走らせるのはテスト（tests.sh の中身）と Chromium のインストールだけ。check.sh と dist は数秒で終わるので毎回全体を走らせる（ユーザーが選んだ）。",
+    "成果物：設計は dev/README.md の How it works（ソフトウェア設計とテスト設計）。開発とテストは .github/workflows/tests.yml（届いたプラグインを既存の dorny/paths-filter で求め、rn→pair と共有ファイル→全体もそのフィルタ設定で書く。自作スクリプトは作らない）、dev/checks/tests.sh（プラグイン指定でその分だけ、指定なしで全部。nightly.yml は変えない）、dev/checks/python/pyproject.toml（カバレッジをプラグインごと）。合わせて直す記述：.claude/rules/plugin-development.md:392,:451、dev/spot/README.md:31-33、dev/spot/tests/e2e/README.md:124、lefthook-repo.yml:16-17、tests.sh・tests.yml・nightly.yml のコメント（ユーザーが合意）。",
+    "ユーザーは設計（dev/README.md）を作ったあとに見て、合意してから開発に入る。"
   ],
   "flow": {
     "stages": [
