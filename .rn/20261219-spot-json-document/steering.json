@@ -24,8 +24,8 @@
       "kind": "architecture",
       "stage": "design",
       "evaluated": 2,
-      "next": "orchestrator",
-      "entry": "02-content"
+      "next": "fixer",
+      "entry": "03-fix"
     },
     {
       "id": "002",
@@ -81,7 +81,8 @@
     "差分表示は今のままコードとして見せる。JSON の位置は spot が持つ yaml パッケージで読み、新しい依存は足さない(ユーザーが提案 1 に同意)。",
     "確かめ方: 見た目と使い勝手はユーザーが spot のページで試し、変換とパスの正しさはユニットテストで示す。",
     "JSON の場所は既存の cell と同じく、コメントの場所(Lines)の省略できる欄として足し、それがない古いスレッドもそのまま読める。",
-    "plugin.json の版は上げない。CHANGELOG は Unreleased に書く(リリースはユーザーがまとめて行う)。"
+    "plugin.json の版は上げない。CHANGELOG は Unreleased に書く(リリースはユーザーがまとめて行う)。",
+    "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。"
   ],
   "flow": {
     "stages": [
