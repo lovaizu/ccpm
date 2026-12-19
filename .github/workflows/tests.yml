@@ -2,22 +2,59 @@ name: Tests
 
 on: push
 
-# The tests only read the repository, so the token the workflow gives them can change nothing.
+# The tests only read the repository.
 permissions:
   contents: read
   actions: read
 
-# A push stops the run of the push before it on the same branch, as the newer run checks all it
-# would have: what changed since the last commit whose run passed.
+# The newer run tests all that the stopped one would have, as `changes` compares with main, not
+# with the push before.
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # The oldest Python that users run and the newest, as Python 3.9 and
-  # the standard library of `.claude/rules/plugin-development.md` says. 3.9 runs on Ubuntu 24.04, as
-  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is.
+  # The one place that lists what reaches which plugin's tests, so that a push waits only for
+  # those. Pair's filter holds rn's, as pair depends on rn in its plugin.json. The nightly run tests
+  # all, so a reach missed here shows within a day.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      plugins: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            overnight:
+              - &shared
+                - 'dev/checks/**'
+                - '.github/workflows/**'
+                - 'lefthook*.yml'
+                - '.config/**'
+              - 'dev/overnight/**'
+              - 'plugins/overnight/**'
+            rn: &rn
+              - *shared
+              - 'dev/rn/**'
+              - 'plugins/rn/**'
+            pair:
+              - *rn
+              - 'dev/pair/**'
+              - 'plugins/pair/**'
+            spot:
+              - *shared
+              - 'dev/spot/**'
+              - 'plugins/spot/**'
+            checks:
+              - 'dev/checks/**'
+
+  # The oldest Python that users run and the newest, as `.claude/rules/plugin-development.md` says.
+  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is. When `changes` fails,
+  # this job is skipped, which fails `tests`, so that a push whose reach isn't known is never green.
   check:
+    needs: changes
     strategy:
       matrix:
         include:
@@ -50,13 +87,17 @@ jobs:
           done
           node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
           echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
-      # spot's E2E test, which dev/checks/tests.sh runs, plays in this Chromium.
-      - working-directory: dev/spot
+      - if: contains(fromJSON(needs.changes.outputs.plugins), 'spot')
+        working-directory: dev/spot
         run: node_modules/.bin/playwright install --with-deps chromium
       - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
-      - env:
+      # No name would run every plugin's tests, so an empty list runs none.
+      - if: needs.changes.outputs.plugins != '[]'
+        env:
+          PLUGINS: ${{ join(fromJSON(needs.changes.outputs.plugins), ' ') }}
           SPOT_E2E_RECORDS: ${{ runner.temp }}/spot-e2e
-        run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh
+        # $PLUGINS is unquoted so that each name is one argument.
+        run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh $PLUGINS
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

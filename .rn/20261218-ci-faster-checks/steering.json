@@ -1,0 +1,72 @@
+{
+  "ost": {
+    "outcome": "ccpm の開発者が、push の結果を変更が届くプラグインのテストだけを待って受け取り、全体は毎晩これまでどおり確かめられる。",
+    "opportunities": [
+      {
+        "opportunity": "pair だけを変えた push でも、触れていない spot のテストに約3分待たされる（#276）。",
+        "solutions": [
+          {
+            "solution": "push ごとに、変更が届くプラグインのテストだけが走り、全体は毎晩 main と開いている PR のブランチで走る。",
+            "target": true,
+            "assumptions": [
+              "プラグインのフォルダと共有ファイルから、変更の届く先を取りこぼしなく決められる（rn から pair も含む）。",
+              "走らせなかったテストがあっても、必須チェック tests が正しく通る。",
+              "カバレッジをプラグインごとに数えても、毎晩の全体実行で 100% が通る。"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "この作業は #276 だけを扱い、PR は #276 を閉じる。#265（spot のテストを Python の版ごとに走らせず1度にする、など CI 全体を速くする工夫）はこの作業で扱わず、Issue として残す（ユーザーが決めた）。",
+    "push のたびに、変更が届くプラグインのテストだけを走らせる。rn を変えた push では、rn に依存する pair のテストも走らせる。",
+    "pytest のカバレッジ 100% は、プラグインごとに数える。",
+    "全体のチェックとテストは、これまでどおり毎晩 main と開いている PR のブランチで走らせる。",
+    "プラグインごとの job を並べて走らせるのは、選んで走らせる仕組みから自然に出てくる分だけにする。",
+    "main の ruleset が必須とするチェック名 tests と lint は変えず、repofiles が置く lint.yml には手を入れない。",
+    "役割は Agent ツールの model に sonnet を渡して起動する。",
+    "質問はセッション間メッセージでなく、ターン最後の発言で返す。",
+    "会話は日本語、成果物はリポジトリの言語の英語（ユーザーの CLAUDE.md による）。",
+    "段階は 設計 → 開発とテスト → リファクタリング → インスペクション（要件は飛ばす。ユーザーが選んだ）。",
+    "push ごとに選んで走らせるのはテスト（tests.sh の中身）と Chromium のインストールだけ。check.sh と dist は数秒で終わるので毎回全体を走らせる（ユーザーが選んだ）。",
+    "ユーザーは設計（dev/README.md）を作ったあとに見て、合意してから開発に入る。",
+    "開発とテストの区切りでは、この PR の CI の job 一覧で確かめる：pair だけの push は pair のテストだけ（spot と Chromium なし）、rn の push は rn と pair、nightly.yml の手動起動は全部（カバレッジのプラグインごとの数え方が全体実行でも通ることを含む）。どれも tests は通る。試しの push は確かめ終えたら戻す（ユーザーが決めた）。",
+    "workflow の YAML とシェルは code の best practice で作る。",
+    "カバレッジのプラグインごとの数え方は tests.sh の coverage report --include で持ち、pyproject.toml の source と fail_under は変えずコメントだけ直す（coverage の設定ではプラグインごとに書けないため。オーケストレーターが決めた）。",
+    "tests.sh のテストコードは、どのテストも走らせずに終わる引数の扱い（知らない名前で止まる、など）だけを速い単体テストにする。テストを実際に走らせるケースは数分かかるので、この PR の CI と nightly の実行で確かめる（オーケストレーターが決めた）。",
+    "tests.sh は名前ごとに pytest を順に走らせ、coverage combine でまとめる。1つの pytest に複数フォルダを渡すと overnight の `from conftest import ...` が rn の conftest に当たって収集に失敗するため。既存のテストは変えず、設計の「1つの pytest」の記述と単体ケース two plugins を合わせて直す（オーケストレーターが決めた）。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
