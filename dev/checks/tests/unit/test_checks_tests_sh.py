@@ -65,6 +65,9 @@ def tests_sh(tmp_path: Path):
 
 
 def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> None:
+    """Given a name that is no plugin
+    When tests.sh takes it
+    Then it exits nonzero, names that name, and runs no test."""
     result = tests_sh("pairs")
     assert result.code != 0
     assert "pairs" in result.said
@@ -72,6 +75,9 @@ def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> Non
 
 
 def test_one_name_that_is_no_plugin_among_plugins_stops_the_whole_run(tests_sh) -> None:
+    """Given the name of a plugin and then a name that is no plugin
+    When tests.sh takes them
+    Then it exits nonzero, names the one that is no plugin, and runs no test."""
     result = tests_sh("rn", "pairs")
     assert result.code != 0
     assert "pairs" in result.said
@@ -79,18 +85,27 @@ def test_one_name_that_is_no_plugin_among_plugins_stops_the_whole_run(tests_sh) 
 
 
 def test_an_empty_name_stops_it_and_does_not_run_every_plugin(tests_sh) -> None:
+    """Given one empty name, as an empty list of plugins joined into a word would leave
+    When tests.sh takes it
+    Then it exits nonzero and runs no test."""
     result = tests_sh("")
     assert result.code != 0
     assert result.ran == ""
 
 
 def test_the_message_for_a_name_that_is_no_plugin_lists_each_plugin(tests_sh) -> None:
+    """Given a name that is no plugin
+    When tests.sh takes it
+    Then its message lists each name that it takes."""
     result = tests_sh("pairs")
     for name in NAMES:
         assert name in result.said
 
 
 def test_the_name_checks_runs_only_the_pytest_of_the_checks(tests_sh) -> None:
+    """Given the name checks, whose tests belong to no plugin
+    When tests.sh takes it
+    Then pytest runs dev/checks/tests, and neither bun nor a coverage report runs."""
     result = tests_sh("checks")
     assert result.code == 0
     assert "pytest" in result.ran
@@ -102,6 +117,9 @@ def test_the_name_checks_runs_only_the_pytest_of_the_checks(tests_sh) -> None:
 def test_the_names_that_it_takes_are_the_folders_that_the_repository_holds(
     tests_sh, tmp_path: Path
 ) -> None:
+    """Given a folder dev/newcomer/tests that the repository holds
+    When tests.sh takes the name newcomer
+    Then it runs that folder's pytest, with no edit to tests.sh."""
     (tmp_path / "dev/newcomer/tests").mkdir(parents=True)
     result = tests_sh("newcomer")
     assert result.code == 0
@@ -109,6 +127,9 @@ def test_the_names_that_it_takes_are_the_folders_that_the_repository_holds(
 
 
 def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
+    """Given no name
+    When tests.sh runs
+    Then it runs every dev/<name>/tests, each Python coverage report, and spot's bun and E2E."""
     result = tests_sh()
     assert result.code == 0
     for name in NAMES:
@@ -120,6 +141,9 @@ def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
 
 
 def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh) -> None:
+    """Given the name of one Python plugin
+    When tests.sh takes it
+    Then pytest runs that folder alone, only its coverage is reported, and no bun or E2E runs."""
     result = tests_sh("rn")
     assert result.code == 0
     assert "dev/rn/tests" in result.ran
@@ -132,6 +156,9 @@ def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh
 
 
 def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> None:
+    """Given the names of two plugins
+    When tests.sh takes them
+    Then each folder has its own pytest, their data is combined once, and both are reported."""
     result = tests_sh("rn", "pair")
     assert result.code == 0
     runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
@@ -145,6 +172,9 @@ def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> Non
 
 
 def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
+    """Given the name spot, whose tests are bun's and Playwright's
+    When tests.sh takes it
+    Then bun and the E2E test run, and neither pytest nor a coverage report does."""
     result = tests_sh("spot")
     assert result.code == 0
     assert "bun" in result.ran

@@ -47,6 +47,15 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "dev/checks/tests/unit/test_checks_tests_sh.py の各テストに、.claude/rules/plugin-development.md の「Each case a test with its Given, When, and Then」が求める Given・When・Then の docstring を戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
