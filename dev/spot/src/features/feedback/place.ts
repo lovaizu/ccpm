@@ -5,8 +5,6 @@ import { t } from "../../i18n/language";
 import type { LineRange, Thread } from "../../state/feedback";
 
 export function nameOf(range: LineRange | undefined): string {
-  // TODO(rn@ccpm): a part of a JSON file named by its jsonPath after its lines, as "lines 5-9,
-  // values[2]" in English and "5〜9 行目の values[2]" in Japanese.
   if (range === undefined) return t("place.file");
   const cell = range.cell;
   if (cell !== undefined) {
@@ -18,6 +16,7 @@ export function nameOf(range: LineRange | undefined): string {
     range.start === range.end
       ? t("place.line", range.start)
       : t("place.lines", range.start, range.end);
+  if (range.jsonPath !== undefined) return t("place.json", lines, range.jsonPath);
   return range.side === undefined ? lines : t("place.side", lines, t(`place.${range.side}`));
 }
 

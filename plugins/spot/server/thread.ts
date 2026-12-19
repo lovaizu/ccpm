@@ -85,9 +85,10 @@ export const Lines = v.pipe(
 export type Lines = v.InferOutput<typeof Lines>;
 
 export function linesIn(params: Record<string, unknown>): Lines | undefined {
-  // TODO(rn@ccpm): a jsonPath with no lines refuses, naming both as line numbers, as a cell does.
-  const { start, end, side, cell, text } = params;
-  if ([start, end, side, cell, text].every((param) => param === undefined)) return undefined;
+  const { start, end, side, cell, text, jsonPath } = params;
+  if ([start, end, side, cell, text, jsonPath].every((param) => param === undefined)) {
+    return undefined;
+  }
   return parsed(Lines, params);
 }
 

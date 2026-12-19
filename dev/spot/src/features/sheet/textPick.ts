@@ -18,15 +18,16 @@ export function selectedOf(selection: Selection): Selected | undefined {
 }
 
 export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
-  // TODO(rn@ccpm): a frame's jsonPath from its data-json-path, which Pickable writes.
   return [...root.querySelectorAll<HTMLElement>("[data-start]")].map((element) => {
     const side = element.closest('[data-side="old"]') === null ? "new" : "old";
+    const jsonPath = element.dataset.jsonPath;
     return {
       element,
       lines: {
         start: Number(element.dataset.start),
         end: Number(element.dataset.end),
         ...(onDiff && { side }),
+        ...(jsonPath !== undefined && { jsonPath }),
       },
     };
   });
@@ -73,15 +74,25 @@ export function linesSelected(
   const counted = parts.slice(parts.findIndex(holds), parts.findLastIndex(holds) + 1);
   const start = selected.backward ? counted.at(-1) : counted[0];
   if (start === undefined) return undefined;
-  // TODO(rn@ccpm): the jsonPath of the innermost frame reached that holds each frame counted, so that
-  // words selected in a part of a JSON file name its path, and in two parts the path of the part
-  // that holds both. With no such frame, or one with no path, the lines alone.
   const side = start.lines.side;
   const named = counted.filter((frame) => frame.lines.side === side);
+  const jsonPath = holderOf(reached, counted)?.lines.jsonPath;
   return {
     start: Math.min(...named.map((frame) => frame.lines.start)),
     end: Math.max(...named.map((frame) => frame.lines.end)),
     ...(side !== undefined && { side }),
+    ...(jsonPath !== undefined && { jsonPath }),
     text: counted.map((frame) => frame.text).join("\n"),
   };
+}
+
+// The innermost frame that holds every frame counted, so that words selected across two parts of a
+// JSON file name the part that holds both.
+function holderOf(reached: Frame[], counted: Frame[]): Frame | undefined {
+  const holders = reached.filter((frame) =>
+    counted.every((part) => frame.element.contains(part.element)),
+  );
+  return holders.find(
+    (frame) => !holders.some((other) => other !== frame && frame.element.contains(other.element)),
+  );
 }

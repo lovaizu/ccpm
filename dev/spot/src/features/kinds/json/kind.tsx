@@ -6,10 +6,10 @@ import { partsOf, placesOf } from "./document";
 import JsonDocument from "./JsonDocument";
 import { valueOf } from "./parse";
 
+const JSON_FILE = /\.json$/i;
+
 export const json: Kind = {
-  takes: () => {
-    throw new Error("TODO(rn@ccpm): json.takes, a file named .json in upper or lower case");
-  },
+  takes: (path) => JSON_FILE.test(path),
   file: (handed) => {
     const parts = createMemo(
       async () => {
@@ -20,7 +20,12 @@ export const json: Kind = {
     );
     const drawn = () => (handed.rendered() ? parts() : undefined);
     const document: Body = (selected, onPick) => (
-      <JsonDocument parts={drawn() ?? []} selected={selected()} onPick={onPick} />
+      <JsonDocument
+        path={handed.path}
+        parts={drawn() ?? []}
+        selected={selected()}
+        onPick={onPick}
+      />
     );
     return {
       renders: () => (parts() === undefined ? undefined : true),

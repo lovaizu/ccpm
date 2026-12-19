@@ -13,365 +13,393 @@ const at = (start: number, end = start) => ({ start, end });
 
 const LONG = "x".repeat(81);
 
-test.failing(
-  "Given an object of short scalars at the file's top, when its parts are made, then each is a name–value pair on its path and lines",
-  async () => {
-    expect(
-      await partsFrom(["{", '  "name": "spot",', '  "port": 8080,', '  "on": null', "}"]),
-    ).toEqual([
-      {
-        type: "pair",
-        path: "name",
-        linesFrom1: at(2),
-        name: "name",
-        value: { type: "string", text: "spot", linesFrom1: at(2) },
-      },
-      {
-        type: "pair",
-        path: "port",
-        linesFrom1: at(3),
-        name: "port",
-        value: { type: "number", text: "8080", linesFrom1: at(3) },
-      },
-      {
-        type: "pair",
-        path: "on",
-        linesFrom1: at(4),
-        name: "on",
-        value: { type: "null", text: "null", linesFrom1: at(4) },
-      },
-    ]);
-  },
-);
+test("Given an object of short scalars at the file's top, when its parts are made, then each is a name–value pair on its path and lines", async () => {
+  expect(
+    await partsFrom(["{", '  "name": "spot",', '  "port": 8080,', '  "on": null', "}"]),
+  ).toEqual([
+    {
+      type: "pair",
+      path: "name",
+      linesFrom1: at(2),
+      name: "name",
+      value: { type: "string", text: "spot", linesFrom1: at(2) },
+    },
+    {
+      type: "pair",
+      path: "port",
+      linesFrom1: at(3),
+      name: "port",
+      value: { type: "number", text: "8080", linesFrom1: at(3) },
+    },
+    {
+      type: "pair",
+      path: "on",
+      linesFrom1: at(4),
+      name: "on",
+      value: { type: "null", text: "null", linesFrom1: at(4) },
+    },
+  ]);
+});
 
-test.failing(
-  "Given objects nested two deep, when their parts are made, then each is a heading one level below the one that holds it, with its pairs",
-  async () => {
-    expect(
-      await partsFrom([
-        "{",
-        '  "server": {',
-        '    "tls": {',
-        '      "on": true',
-        "    }",
-        "  }",
-        "}",
-      ]),
-    ).toEqual([
-      {
-        type: "heading",
-        path: "server",
-        linesFrom1: at(2, 6),
-        level: 1,
-        name: "server",
-        parts: [
-          {
-            type: "heading",
-            path: "server.tls",
-            linesFrom1: at(3, 5),
-            level: 2,
-            name: "tls",
-            parts: [
-              {
-                type: "pair",
-                path: "server.tls.on",
-                linesFrom1: at(4),
-                name: "on",
-                value: { type: "boolean", text: "true", linesFrom1: at(4) },
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
+test("Given objects nested two deep, when their parts are made, then each is a heading one level below the one that holds it, with its pairs", async () => {
+  expect(
+    await partsFrom([
+      "{",
+      '  "server": {',
+      '    "tls": {',
+      '      "on": true',
+      "    }",
+      "  }",
+      "}",
+    ]),
+  ).toEqual([
+    {
+      type: "heading",
+      path: "server",
+      linesFrom1: at(2, 6),
+      level: 1,
+      name: "server",
+      parts: [
+        {
+          type: "heading",
+          path: "server.tls",
+          linesFrom1: at(3, 5),
+          level: 2,
+          name: "tls",
+          parts: [
+            {
+              type: "pair",
+              path: "server.tls.on",
+              linesFrom1: at(4),
+              name: "on",
+              value: { type: "boolean", text: "true", linesFrom1: at(4) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
 
-test.failing(
-  "Given a string of 80 characters and one of 81, when their parts are made, then the first is a pair, and the second a heading over its paragraph",
-  async () => {
-    const eighty = "x".repeat(80);
-    expect(await partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
-      {
-        type: "pair",
-        path: "short",
-        linesFrom1: at(2),
-        name: "short",
-        value: { type: "string", text: eighty, linesFrom1: at(2) },
-      },
-      {
-        type: "heading",
-        path: "long",
-        linesFrom1: at(3),
-        level: 1,
-        name: "long",
-        parts: [{ type: "paragraph", path: "long", linesFrom1: at(3), text: LONG }],
-      },
-    ]);
-  },
-);
-
-test.failing(
-  "Given a short string that holds a line break, when its parts are made, then it is a heading over its paragraph",
-  async () => {
-    expect(await partsFrom(['{"note": "one\\ntwo"}'])).toEqual([
-      {
-        type: "heading",
-        path: "note",
-        linesFrom1: at(1),
-        level: 1,
-        name: "note",
-        parts: [{ type: "paragraph", path: "note", linesFrom1: at(1), text: "one\ntwo" }],
-      },
-    ]);
-  },
-);
-
-test.failing(
-  "Given an array of objects of one shape, their keys in another order in one of them, when its parts are made, then it is a table under its heading, its columns the first object's keys, each row and cell on its path",
-  async () => {
-    expect(
-      await partsFrom([
-        "{",
-        '  "users": [',
-        '    { "name": "Ann", "age": 30 },',
-        '    { "age": 41, "name": "Bo" }',
-        "  ]",
-        "}",
-      ]),
-    ).toEqual([
-      {
-        type: "heading",
-        path: "users",
-        linesFrom1: at(2, 5),
-        level: 1,
-        name: "users",
-        parts: [
-          {
-            type: "table",
-            path: "users",
-            linesFrom1: at(2, 5),
-            columns: ["name", "age"],
-            rows: [
-              {
-                path: "users[0]",
-                linesFrom1: at(3),
-                cells: [
+test("Given objects nested seven deep, when their parts are made, then the seventh is a heading of the sixth level, as the sixth is", async () => {
+  const heading = (path: string, level: number, parts: Part[]): Part => ({
+    type: "heading",
+    path,
+    linesFrom1: at(1),
+    level,
+    name: path.slice(path.lastIndexOf(".") + 1),
+    parts,
+  });
+  expect(await partsFrom(['{"a": {"b": {"c": {"d": {"e": {"f": {"g": {"h": 1}}}}}}}}'])).toEqual([
+    heading("a", 1, [
+      heading("a.b", 2, [
+        heading("a.b.c", 3, [
+          heading("a.b.c.d", 4, [
+            heading("a.b.c.d.e", 5, [
+              heading("a.b.c.d.e.f", 6, [
+                heading("a.b.c.d.e.f.g", 6, [
                   {
-                    path: "users[0].name",
-                    linesFrom1: at(3),
-                    value: { type: "string", text: "Ann", linesFrom1: at(3) },
-                  },
-                  {
-                    path: "users[0].age",
-                    linesFrom1: at(3),
-                    value: { type: "number", text: "30", linesFrom1: at(3) },
-                  },
-                ],
-              },
-              {
-                path: "users[1]",
-                linesFrom1: at(4),
-                cells: [
-                  {
-                    path: "users[1].name",
-                    linesFrom1: at(4),
-                    value: { type: "string", text: "Bo", linesFrom1: at(4) },
-                  },
-                  {
-                    path: "users[1].age",
-                    linesFrom1: at(4),
-                    value: { type: "number", text: "41", linesFrom1: at(4) },
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
-
-test.failing(
-  "Given an array of one object of scalars at the file's top, when its parts are made, then it is a table of one row, on no path of its own",
-  async () => {
-    expect(await partsFrom(['[{"id": 1}]'])).toEqual([
-      {
-        type: "table",
-        linesFrom1: at(1),
-        columns: ["id"],
-        rows: [
-          {
-            path: "[0]",
-            linesFrom1: at(1),
-            cells: [
-              {
-                path: "[0].id",
-                linesFrom1: at(1),
-                value: { type: "number", text: "1", linesFrom1: at(1) },
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
-
-test.failing(
-  "Given an array of objects whose keys differ, when its parts are made, then it is a list whose items hold their pairs",
-  async () => {
-    expect(await partsFrom(['[{"a": 1},', '{"b": 2}]'])).toEqual([
-      {
-        type: "list",
-        linesFrom1: at(1, 2),
-        items: [
-          {
-            path: "[0]",
-            linesFrom1: at(1),
-            parts: [
-              {
-                type: "pair",
-                path: "[0].a",
-                linesFrom1: at(1),
-                name: "a",
-                value: { type: "number", text: "1", linesFrom1: at(1) },
-              },
-            ],
-          },
-          {
-            path: "[1]",
-            linesFrom1: at(2),
-            parts: [
-              {
-                type: "pair",
-                path: "[1].b",
-                linesFrom1: at(2),
-                name: "b",
-                value: { type: "number", text: "2", linesFrom1: at(2) },
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
-
-test.failing(
-  "Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one level below the list's",
-  async () => {
-    expect(await partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
-      {
-        type: "heading",
-        path: "runs",
-        linesFrom1: at(1),
-        level: 1,
-        name: "runs",
-        parts: [
-          {
-            type: "list",
-            path: "runs",
-            linesFrom1: at(1),
-            items: [
-              {
-                path: "runs[0]",
-                linesFrom1: at(1),
-                parts: [
-                  {
-                    type: "heading",
-                    path: "runs[0].by",
+                    type: "pair",
+                    path: "a.b.c.d.e.f.g.h",
                     linesFrom1: at(1),
-                    level: 2,
-                    name: "by",
-                    parts: [
-                      {
-                        type: "pair",
-                        path: "runs[0].by.id",
-                        linesFrom1: at(1),
-                        name: "id",
-                        value: { type: "number", text: "1", linesFrom1: at(1) },
-                      },
-                    ],
+                    name: "h",
+                    value: { type: "number", text: "1", linesFrom1: at(1) },
                   },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
+                ]),
+              ]),
+            ]),
+          ]),
+        ]),
+      ]),
+    ]),
+  ]);
+});
 
-test.failing(
-  "Given an array of a short string, a long one, and an array, when its parts are made, then a list whose items hold a value, a paragraph, and a list",
-  async () => {
-    expect(await partsFrom(["[", '  "a",', `  "${LONG}",`, "  [true]", "]"])).toEqual([
-      {
-        type: "list",
-        linesFrom1: at(1, 5),
-        items: [
-          {
-            path: "[0]",
-            linesFrom1: at(2),
-            parts: [
-              {
-                type: "value",
-                path: "[0]",
-                linesFrom1: at(2),
-                value: { type: "string", text: "a", linesFrom1: at(2) },
-              },
-            ],
-          },
-          {
-            path: "[1]",
-            linesFrom1: at(3),
-            parts: [{ type: "paragraph", path: "[1]", linesFrom1: at(3), text: LONG }],
-          },
-          {
-            path: "[2]",
-            linesFrom1: at(4),
-            parts: [
-              {
-                type: "list",
-                path: "[2]",
-                linesFrom1: at(4),
-                items: [
-                  {
-                    path: "[2][0]",
-                    linesFrom1: at(4),
-                    parts: [
-                      {
-                        type: "value",
-                        path: "[2][0]",
-                        linesFrom1: at(4),
-                        value: { type: "boolean", text: "true", linesFrom1: at(4) },
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ]);
-  },
-);
+test("Given a string of 80 characters and one of 81, when their parts are made, then the first is a pair, and the second a heading over its paragraph", async () => {
+  const eighty = "x".repeat(80);
+  expect(await partsFrom(["{", `  "short": "${eighty}",`, `  "long": "${LONG}"`, "}"])).toEqual([
+    {
+      type: "pair",
+      path: "short",
+      linesFrom1: at(2),
+      name: "short",
+      value: { type: "string", text: eighty, linesFrom1: at(2) },
+    },
+    {
+      type: "heading",
+      path: "long",
+      linesFrom1: at(3),
+      level: 1,
+      name: "long",
+      parts: [{ type: "paragraph", path: "long", linesFrom1: at(3), text: LONG }],
+    },
+  ]);
+});
 
-test.failing(
-  "Given an empty object and an empty array under keys, when their parts are made, then each is a heading over nothing",
-  async () => {
-    expect(await partsFrom(['{"a": {},', '"b": []}'])).toEqual([
-      { type: "heading", path: "a", linesFrom1: at(1), level: 1, name: "a", parts: [] },
-      { type: "heading", path: "b", linesFrom1: at(2), level: 1, name: "b", parts: [] },
-    ]);
-  },
-);
+test("Given a short string that holds a line break, when its parts are made, then it is a heading over its paragraph", async () => {
+  expect(await partsFrom(['{"note": "one\\ntwo"}'])).toEqual([
+    {
+      type: "heading",
+      path: "note",
+      linesFrom1: at(1),
+      level: 1,
+      name: "note",
+      parts: [{ type: "paragraph", path: "note", linesFrom1: at(1), text: "one\ntwo" }],
+    },
+  ]);
+});
 
-test.failing.each<[string, string[], Part[]]>([
+test("Given an array of objects of one shape, their keys in another order in one of them, when its parts are made, then it is a table under its heading, its columns the first object's keys, each row and cell on its path", async () => {
+  expect(
+    await partsFrom([
+      "{",
+      '  "users": [',
+      '    { "name": "Ann", "age": 30 },',
+      '    { "age": 41, "name": "Bo" }',
+      "  ]",
+      "}",
+    ]),
+  ).toEqual([
+    {
+      type: "heading",
+      path: "users",
+      linesFrom1: at(2, 5),
+      level: 1,
+      name: "users",
+      parts: [
+        {
+          type: "table",
+          path: "users",
+          linesFrom1: at(2, 5),
+          columns: ["name", "age"],
+          rows: [
+            {
+              path: "users[0]",
+              linesFrom1: at(3),
+              cells: [
+                {
+                  path: "users[0].name",
+                  linesFrom1: at(3),
+                  value: { type: "string", text: "Ann", linesFrom1: at(3) },
+                },
+                {
+                  path: "users[0].age",
+                  linesFrom1: at(3),
+                  value: { type: "number", text: "30", linesFrom1: at(3) },
+                },
+              ],
+            },
+            {
+              path: "users[1]",
+              linesFrom1: at(4),
+              cells: [
+                {
+                  path: "users[1].name",
+                  linesFrom1: at(4),
+                  value: { type: "string", text: "Bo", linesFrom1: at(4) },
+                },
+                {
+                  path: "users[1].age",
+                  linesFrom1: at(4),
+                  value: { type: "number", text: "41", linesFrom1: at(4) },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of one object of scalars at the file's top, when its parts are made, then it is a table of one row, on no path of its own", async () => {
+  expect(await partsFrom(['[{"id": 1}]'])).toEqual([
+    {
+      type: "table",
+      linesFrom1: at(1),
+      columns: ["id"],
+      rows: [
+        {
+          path: "[0]",
+          linesFrom1: at(1),
+          cells: [
+            {
+              path: "[0].id",
+              linesFrom1: at(1),
+              value: { type: "number", text: "1", linesFrom1: at(1) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of objects whose keys differ, when its parts are made, then it is a list whose items hold their pairs", async () => {
+  expect(await partsFrom(['[{"a": 1},', '{"b": 2}]'])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1, 2),
+      items: [
+        {
+          path: "[0]",
+          linesFrom1: at(1),
+          parts: [
+            {
+              type: "pair",
+              path: "[0].a",
+              linesFrom1: at(1),
+              name: "a",
+              value: { type: "number", text: "1", linesFrom1: at(1) },
+            },
+          ],
+        },
+        {
+          path: "[1]",
+          linesFrom1: at(2),
+          parts: [
+            {
+              type: "pair",
+              path: "[1].b",
+              linesFrom1: at(2),
+              name: "b",
+              value: { type: "number", text: "2", linesFrom1: at(2) },
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of objects whose second holds a key more than the first, when its parts are made, then it is a list, not a table", async () => {
+  const pair = (path: string, name: string, text: string): Part => ({
+    type: "pair",
+    path,
+    linesFrom1: at(1),
+    name,
+    value: { type: "number", text, linesFrom1: at(1) },
+  });
+  expect(await partsFrom(['[{"a": 1}, {"a": 2, "b": 3}]'])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1),
+      items: [
+        { path: "[0]", linesFrom1: at(1), parts: [pair("[0].a", "a", "1")] },
+        {
+          path: "[1]",
+          linesFrom1: at(1),
+          parts: [pair("[1].a", "a", "2"), pair("[1].b", "b", "3")],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of objects of one shape that holds an object in a cell, when its parts are made, then it is a list, and the inner object a heading one level below the list's", async () => {
+  expect(await partsFrom(['{"runs": [{"by": {"id": 1}}]}'])).toEqual([
+    {
+      type: "heading",
+      path: "runs",
+      linesFrom1: at(1),
+      level: 1,
+      name: "runs",
+      parts: [
+        {
+          type: "list",
+          path: "runs",
+          linesFrom1: at(1),
+          items: [
+            {
+              path: "runs[0]",
+              linesFrom1: at(1),
+              parts: [
+                {
+                  type: "heading",
+                  path: "runs[0].by",
+                  linesFrom1: at(1),
+                  level: 2,
+                  name: "by",
+                  parts: [
+                    {
+                      type: "pair",
+                      path: "runs[0].by.id",
+                      linesFrom1: at(1),
+                      name: "id",
+                      value: { type: "number", text: "1", linesFrom1: at(1) },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an array of a short string, a long one, and an array, when its parts are made, then a list whose items hold a value, a paragraph, and a list", async () => {
+  expect(await partsFrom(["[", '  "a",', `  "${LONG}",`, "  [true]", "]"])).toEqual([
+    {
+      type: "list",
+      linesFrom1: at(1, 5),
+      items: [
+        {
+          path: "[0]",
+          linesFrom1: at(2),
+          parts: [
+            {
+              type: "value",
+              path: "[0]",
+              linesFrom1: at(2),
+              value: { type: "string", text: "a", linesFrom1: at(2) },
+            },
+          ],
+        },
+        {
+          path: "[1]",
+          linesFrom1: at(3),
+          parts: [{ type: "paragraph", path: "[1]", linesFrom1: at(3), text: LONG }],
+        },
+        {
+          path: "[2]",
+          linesFrom1: at(4),
+          parts: [
+            {
+              type: "list",
+              path: "[2]",
+              linesFrom1: at(4),
+              items: [
+                {
+                  path: "[2][0]",
+                  linesFrom1: at(4),
+                  parts: [
+                    {
+                      type: "value",
+                      path: "[2][0]",
+                      linesFrom1: at(4),
+                      value: { type: "boolean", text: "true", linesFrom1: at(4) },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ]);
+});
+
+test("Given an empty object and an empty array under keys, when their parts are made, then each is a heading over nothing", async () => {
+  expect(await partsFrom(['{"a": {},', '"b": []}'])).toEqual([
+    { type: "heading", path: "a", linesFrom1: at(1), level: 1, name: "a", parts: [] },
+    { type: "heading", path: "b", linesFrom1: at(2), level: 1, name: "b", parts: [] },
+  ]);
+});
+
+test.each<[string, string[], Part[]]>([
   ["an empty object", ["{}"], []],
   ["an empty array", ["[]"], []],
   [
@@ -393,35 +421,32 @@ test.failing.each<[string, string[], Part[]]>([
   },
 );
 
-test.failing(
-  "Given the parts of a heading over a pair, a table, and a list, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line",
-  async () => {
-    const parts = await partsFrom([
-      "{",
-      '  "server": {',
-      '    "port": 1',
-      "  },",
-      '  "users": [{ "id": 1 }],',
-      '  "tags": [',
-      '    "a"',
-      "  ]",
-      "}",
-    ]);
-    expect(placesOf(parts)).toEqual([
-      { lines: at(2, 4), atFrom1: 2 },
-      { lines: at(3), atFrom1: 3 },
-      { lines: at(5), atFrom1: 5 },
-      { lines: at(5), atFrom1: 5 },
-      { lines: at(5), atFrom1: 5 },
-      { lines: at(5), atFrom1: 5 },
-      { lines: at(6, 8), atFrom1: 6 },
-      { lines: at(6, 8), atFrom1: 6 },
-      { lines: at(7), atFrom1: 7 },
-      { lines: at(7), atFrom1: 7 },
-    ]);
-  },
-);
+test("Given the parts of a heading over a pair, a table, and a list, when their places are listed, then each part, row, cell, and item, in the file's order, at its first line", async () => {
+  const parts = await partsFrom([
+    "{",
+    '  "server": {',
+    '    "port": 1',
+    "  },",
+    '  "users": [{ "id": 1 }],',
+    '  "tags": [',
+    '    "a"',
+    "  ]",
+    "}",
+  ]);
+  expect(placesOf(parts)).toEqual([
+    { lines: at(2, 4), atFrom1: 2 },
+    { lines: at(3), atFrom1: 3 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(5), atFrom1: 5 },
+    { lines: at(6, 8), atFrom1: 6 },
+    { lines: at(6, 8), atFrom1: 6 },
+    { lines: at(7), atFrom1: 7 },
+    { lines: at(7), atFrom1: 7 },
+  ]);
+});
 
-test.failing("Given no parts, when their places are listed, then there are none", () => {
+test("Given no parts, when their places are listed, then there are none", () => {
   expect(placesOf([])).toEqual([]);
 });

@@ -71,26 +71,23 @@ async function changed(path: string, results: unknown[]): Promise<string[]> {
   return commands().map((body) => body.command);
 }
 
-test.failing(
-  "Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated",
-  async () => {
-    await show("logs/run.log", [
-      { base: "abc123", paths: ["logs/run.log"] },
-      {
-        diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
-        sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
-      },
-    ]);
-    const diff = page?.querySelector("diffs-container")?.shadowRoot;
-    expect([
-      [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
-        (each) => each.textContent,
-      ),
-      toggle(),
-      commands().map((body) => body.command),
-    ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
-  },
-);
+test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
+  await show("logs/run.log", [
+    { base: "abc123", paths: ["logs/run.log"] },
+    {
+      diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
+      sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
+    },
+  ]);
+  const diff = page?.querySelector("diffs-container")?.shadowRoot;
+  expect([
+    [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
+      (each) => each.textContent,
+    ),
+    toggle(),
+    commands().map((body) => body.command),
+  ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
+});
 
 test("Given the diff of a Markdown file in Japanese shown rendered, when the user turns translation on, then its heading and its paragraph go to be translated, and none did before", async () => {
   await showMarkdown();

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { pathOf, type Step } from "../../../../../../src/features/kinds/json/path";
 
-test.failing.each<[string, [Step, ...Step[]], string]>([
+test.each<[string, [Step, ...Step[]], string]>([
   ["a key that is a name of JavaScript", ["values"], "values"],
   ["names, one under another", ["server", "port"], "server.port"],
   ["names that begin with $ and _", ["$schema", "_id"], "$schema._id"],

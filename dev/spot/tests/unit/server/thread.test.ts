@@ -158,15 +158,12 @@ test("Given a cell alone, when linesIn reads it, then it refuses, naming both as
   });
 });
 
-test.failing(
-  "Given a JSON path alone, when linesIn reads it, then it refuses, naming both as line numbers",
-  () => {
-    expect(thrown(() => linesIn({ jsonPath: "values[2]" }))).toEqual({
-      type: WrongMessage,
-      message: `${BOTH}, not left out`,
-    });
-  },
-);
+test("Given a JSON path alone, when linesIn reads it, then it refuses, naming both as line numbers", () => {
+  expect(thrown(() => linesIn({ jsonPath: "values[2]" }))).toEqual({
+    type: WrongMessage,
+    message: `${BOTH}, not left out`,
+  });
+});
 
 test("Given a JSON path that is empty, when linesIn reads it, then it refuses, naming the path's form", () => {
   expect(thrown(() => linesIn({ start: 5, end: 9, jsonPath: "" }))).toEqual({

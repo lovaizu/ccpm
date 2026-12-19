@@ -6,10 +6,7 @@ mock.module("yaml", () => {
   throw new TypeError(error.message);
 });
 
-test.failing(
-  "Given the server stopped before the YAML reader is fetched, when a JSON file is read, then it is no value, so that it shows as code, with nothing thrown",
-  async () => {
-    const { valueOf } = await import("../../../../../../src/features/kinds/json/parse");
-    expect(await valueOf('{"port": 8080}')).toBeUndefined();
-  },
-);
+test("Given the server stopped before the YAML reader is fetched, when a JSON file is read, then it is no value, so that it shows as code, with nothing thrown", async () => {
+  const { valueOf } = await import("../../../../../../src/features/kinds/json/parse");
+  expect(await valueOf('{"port": 8080}')).toBeUndefined();
+});

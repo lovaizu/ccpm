@@ -28,6 +28,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Say in plugins/spot/README.md that spot shows a JSON file as a document and that a comment on it reaches the worker with its JSON path, beside the questions on Markdown and HTML files.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

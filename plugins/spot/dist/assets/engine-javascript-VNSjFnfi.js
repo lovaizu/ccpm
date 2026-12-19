@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-Blu__orl.js";

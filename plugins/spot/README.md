@@ -217,9 +217,6 @@ table, or words that you select, and the prompt names the source lines it comes 
 
 ### "Can you review a JSON file as it reads?"
 
-<!-- TODO(rn@ccpm): task 003 builds the JSON kind and the JSON path in the comment's place, which
-this answer describes. -->
-
 Yes. A JSON file opens as a document, whatever its shape: a nested object as a heading with its
 names and values, a list of records with the same fields and plain values as a table, any other
 list as a bulleted list, and a long string as a paragraph. You comment on any part of it, and the

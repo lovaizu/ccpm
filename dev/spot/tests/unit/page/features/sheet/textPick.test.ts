@@ -162,33 +162,27 @@ function partsOfJson(): Frame[] {
   ];
 }
 
-test.failing(
-  "Given a word selected in a part of a JSON file within another, when the lines selected are read, then they name the inner part's lines and its path in the JSON, with the word",
-  () => {
-    const frames = partsOfJson();
-    const range = rangeOf(textOf(frames[2]), 3, textOf(frames[2]), 8);
-    expect(linesSelected({ range, backward: false }, frames)).toEqual({
-      start: 8,
-      end: 8,
-      jsonPath: "users[1]",
-      text: "guest",
-    });
-  },
-);
+test("Given a word selected in a part of a JSON file within another, when the lines selected are read, then they name the inner part's lines and its path in the JSON, with the word", () => {
+  const frames = partsOfJson();
+  const range = rangeOf(textOf(frames[2]), 3, textOf(frames[2]), 8);
+  expect(linesSelected({ range, backward: false }, frames)).toEqual({
+    start: 8,
+    end: 8,
+    jsonPath: "users[1]",
+    text: "guest",
+  });
+});
 
-test.failing(
-  "Given a selection from one item of a list in a JSON file into the next, when the lines selected are read, then they name both items' lines and the path of the list that holds them",
-  () => {
-    const frames = partsOfJson();
-    const range = rangeOf(textOf(frames[1]), 4, textOf(frames[2]), 2);
-    expect(linesSelected({ range, backward: false }, frames)).toEqual({
-      start: 7,
-      end: 8,
-      jsonPath: "users",
-      text: "owner\nBo",
-    });
-  },
-);
+test("Given a selection from one item of a list in a JSON file into the next, when the lines selected are read, then they name both items' lines and the path of the list that holds them", () => {
+  const frames = partsOfJson();
+  const range = rangeOf(textOf(frames[1]), 4, textOf(frames[2]), 2);
+  expect(linesSelected({ range, backward: false }, frames)).toEqual({
+    start: 7,
+    end: 8,
+    jsonPath: "users",
+    text: "owner\nBo",
+  });
+});
 
 test("Given a selection from a part of a JSON file into a part that no part holds with it, when the lines selected are read, then they name the lines of both alone", () => {
   const frames = partsOfJson();
@@ -310,12 +304,9 @@ test("Given the rendered diff, when its frames are read, then an element in a re
   ]);
 });
 
-test.failing(
-  "Given a part of a JSON file drawn as an element, when its frame is read, then it gives the part's lines and its path in the JSON",
-  () => {
-    const root = pickables([{ start: 3, end: 5, old: false, jsonPath: "server" }]);
-    expect(framesIn(root, false).map((frame) => frame.lines)).toEqual([
-      { start: 3, end: 5, jsonPath: "server" },
-    ]);
-  },
-);
+test("Given a part of a JSON file drawn as an element, when its frame is read, then it gives the part's lines and its path in the JSON", () => {
+  const root = pickables([{ start: 3, end: 5, old: false, jsonPath: "server" }]);
+  expect(framesIn(root, false).map((frame) => frame.lines)).toEqual([
+    { start: 3, end: 5, jsonPath: "server" },
+  ]);
+});
