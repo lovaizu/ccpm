@@ -19,17 +19,16 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Design, on that architecture, the JSON kind in dev/spot/src/features/kinds/json/ registered before code in kinds/registry.ts: parsing with source ranges by the yaml package spot already holds, the rules that turn any JSON value into headings, name–value pairs, tables, lists, and paragraphs, each drawn part carrying its JSON path and data-line; the optional JSON path in the comment's place through server/thread.ts, hooks/commands.ts, and features/feedback/place.ts, with old saved threads still read; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
-      "kind": "software-design",
+      "id": "008",
+      "task": "Say in S7's strategy of dev/spot/architecture.md that an array of objects of one shape shows as a table where its values are plain, and as a list where an object in it holds an object or an array, as a table cell can't hold them readably.",
+      "kind": "architecture",
       "stage": "design",
-      "next": "orchestrator",
-      "evaluated": 2,
-      "entry": "02-content"
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "003",
-      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones.",
+      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones. An object nested deeper than the sixth heading level shows as a sixth-level heading, with a case for it.",
       "kind": "code",
       "stage": "development-and-tests",
       "next": "generator"
@@ -76,7 +75,10 @@
     "JSON の場所は既存の cell と同じく、コメントの場所(Lines)の省略できる欄として足し、それがない古いスレッドもそのまま読める。",
     "plugin.json の版は上げない。CHANGELOG は Unreleased に書く(リリースはユーザーがまとめて行う)。",
     "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。",
-    "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。"
+    "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。",
+    "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
+    "6 段より深い入れ子は 6 段目の見出しとして見せる(OpenAPI などで実際に深くなるため)。",
+    "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。"
   ],
   "flow": {
     "stages": [
