@@ -28,8 +28,7 @@ export function namePartsOf(range: LineRange | undefined): { head: string; path:
   if (range.jsonPath !== undefined) {
     return { head: t("place.json", lines, ""), path: range.jsonPath };
   }
-  const head =
-    range.side === undefined ? lines : t("place.side", lines, t(`place.${range.side}`));
+  const head = range.side === undefined ? lines : t("place.side", lines, t(`place.${range.side}`));
   return { head, path: "" };
 }
 

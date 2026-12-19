@@ -60,7 +60,9 @@ const DEEPEST_HEADING_LEVEL = 6;
 // and a pair's bold name, and the content's indent behind a line shows each level instead.
 const LAST_SIZED_HEADING_LEVEL = 3;
 
-const TITLED_CONTENT = "mb-4 border-l-2 border-rule pl-4 [&>:last-child]:mb-0";
+// One narrow step beside the line for each level, so that a deep file in a narrow pane keeps room
+// for its words, as the line already shows the level.
+const TITLED_CONTENT = "mb-4 border-l-2 border-rule pl-3 [&>:last-child]:mb-0";
 
 function headingClassOf(level: number): string {
   return classOf(level > LAST_SIZED_HEADING_LEVEL ? "h.deep" : `h${level}`, "document");
@@ -164,7 +166,7 @@ function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
       );
     case "list":
       return (
-        <ul class={classOf("ul", "document")}>
+        <ul class={classOf("ul.json", "document")}>
           <For each={part.items}>
             {(item) => (
               <li class={classOf("li", "document")}>

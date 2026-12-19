@@ -37,3 +37,10 @@ test("Given a kind with no look of its own, when its classes are asked, then the
 test("Given added words of a diff, when their classes are asked, then code among them drops its own ground, so that it shows on theirs", () => {
   expect(classOf("ins.change", "document")).toContain("[&_code]:bg-transparent");
 });
+
+test("Given a list in a document, when its classes are asked, then a JSON document's indents only as far as its bullet needs, while a Markdown one keeps its indent", () => {
+  expect([classOf("ul.json", "document"), classOf("ul", "document")]).toEqual([
+    "list-disc pl-5 mb-4",
+    "list-disc pl-8 mb-4",
+  ]);
+});
