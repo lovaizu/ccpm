@@ -4,6 +4,8 @@ overnight is a Claude Code plugin with a command that takes the pieces of work, 
 give it in Claude Code, runs them while you're away, up to three at once, and resumes each by
 itself after the usage limit or an error stops it.
 
+![Two rows over one night. Without overnight, a work runs until the usage limit stops it, and once the limit lifts it still waits for you, stopped, till you type "continue" in the morning. With overnight, the work stops at the usage limit the same way, resumes by itself once the limit lifts, and finishes by morning.](images/overview.svg)
+
 overnight is in development: what it does may still change, and no work has yet run through a real
 night on this version.
 

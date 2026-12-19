@@ -66,7 +66,7 @@ sequenceDiagram
 │       ├── domain/                     the knowledge and rules of the plugin's work, apart from Claude Code
 │       │   ├── <role>.md               a role's part: the steps it follows <Markdown>
 │       │   └── scripts/<script>/       a command that a role runs, its `__main__.py` and its code <Python 3>
-│       ├── images/                     the README's figures <SVG>
+│       ├── images/                     the README's figures and screen recordings <SVG, GIF>
 │       ├── LICENSE                     the plugin's own copy of the repository's license
 │       ├── README.md                   for the plugin's users <Markdown>
 │       └── CHANGELOG.md                what changed for users in each version <Markdown>
@@ -445,6 +445,19 @@ Where the other lies in another marketplace, the plugin's marketplace names that
 ([in-place and copied plugins](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins)),
 and a person may share the folder alone, so a file outside it isn't there for the user. Two plugins
 that depend on each other can't change or install alone.
+
+### A README that opens with what the plugin does
+
+A plugin's README shows, right under its opening sentence, a picture of what the plugin does, kept
+in the plugin's `images/`: a GIF of the plugin at work where one screen shows it, or else an SVG
+figure that sets the reader's work without the plugin beside it with the plugin, drawing only the
+one point that the plugin changes. Its alt text says what it shows.
+
+*Why*: a reader decides from a README's first view whether to read on, and a picture shows at a
+glance what the plugin does, which text alone leaves them to piece together. A plugin whose work
+runs for hours in the terminal has no one screen to record, so a figure shows it instead. The reader
+sees what the plugin is for in the one point that differs between their work without it and with
+it, where a lane of each step that the plugin takes leaves them to find that point among the steps.
 
 ## Test
 
