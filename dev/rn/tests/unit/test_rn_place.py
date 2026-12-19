@@ -5,8 +5,8 @@ from datetime import date
 from typing import Any
 
 import pytest
-from fault import Wrong
 from building import NOT_BUILT
+from fault import Wrong
 from place import WorkPlace, named, of_folder
 
 NAME = "20261126-invoice-from-statement"
