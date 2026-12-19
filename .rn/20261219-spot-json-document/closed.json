@@ -147,6 +147,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Pressing the line number beside a nested heading of a JSON document picks that heading's part, with its own path, not its parent's: in deep.json, b's number picks a.b, not a; in mixed.json, mitigation's picks risks[0].mitigation, not risks[0]; in steering.json, solution's and assumptions' pick their own paths, not solutions[0]. A top-level heading and a selection of a heading's words already pick the right path. The numbers come from PickableGroup and Pickable in dev/spot/src/elements/Pickable.tsx, framed in dev/spot/src/features/kinds/json/JsonDocument.tsx.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -19,6 +19,20 @@
   },
   "tasks": [
     {
+      "id": "021",
+      "task": "A card in the lane of threads keeps its state (such as Waiting) and its arrow in view whatever the length of its label, and the label fits on one line: a long JSON path loses its leading steps first, as its last steps name the part, so that at 1400px in steering.json the card for line 10, ost.opportunities[0].solutions[0].target shows its tail, its state, and its arrow. The card's header lives in dev/spot/src/features/feedback/.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "022",
+      "task": "In a JSON document, one level of depth costs one narrow step beside its line, about 0.75rem, and a list indents only as far as its bullet needs, so that a deep file keeps room for its words in a narrow pane: at a 900px window, steering.json's deepest paragraphs no longer wrap a word or two to a line, and deep.json's deepest value no longer one letter to a line. The indents live in dev/spot/src/features/kinds/json/JsonDocument.tsx and the document look of dev/spot/src/elements/prose.ts, whose Markdown lists keep their indent.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "005",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -60,7 +74,10 @@
     "見出しの段: JSON 文書の最上位の見出しはページ自身の見出し(ペインのファイル名)の一段下から始め、段を飛ばさず h6 まで。それより深い段は見出し要素も aria-level も使わず、名前を太字のラベルにし、一段ごとに字下げと左の縦線で囲んで階層を見せる。根拠: HTML は h1–h6 のみ(WHATWG)、ARIA 1.3 草案が aria-level 7 以上は利用者を困らせうると注記し JAWS は 7 以上を扱えない(Roselli 2026-02)、Redoc は深い入れ子を字下げと縦線で、json-schema-for-humans は h6 止めとパンくずで見せる(進行役が決めた、ユーザーの言葉: あるべき姿にして)。",
     "ネストの後に続く名前: オブジェクトの中では、見出しにならない名前–値の組を先に、見出しになる名前(入れ子のオブジェクト・配列・長い文字列)をその後に、それぞれファイルの順で並べる。根拠: HTML の見出しの区切りは次の同じか上の段の見出しまで続くため、入れ子の見出しの後に親の組を置くと、画面でもアウトラインでもその入れ子の中身になる(WHATWG の heading content / Markdown の節と同じ)。字下げだけでは画面読み上げの見出しのアウトラインが直らない。ファイルの順とずれる分は、コメントのラベルの行番号とパスで場所が伝わる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かるよう、あるべき姿に直して)。",
     "スレッド欄の並び: スレッド欄のカードとコメント欄は、行番号の順ではなく、ページに描かれた位置の順に並べる。JSON 文書では組を見出しの前に並べ替えたため、行番号の順ではスレッドが対象の横に来ない(ユーザーの言葉: スレッドが対象の横に来なくなります。あるべき姿に直して)。",
-    "JSON 文書の見出しの見た目: どの段の見出しも、組の名前(本文の太字)より小さくも薄くもせず、親の見出しより目立たせない。h3 は今の大きさ、h4 から下と h6 より深いラベルは、本文と h3 の間の同じ一つの大きさ・本文の色の太字にする。段の深さは大きさではなく、各見出しの中身を字下げと左の縦線で囲むことで、どの段でも同じように見せる(これまで h6 より深い段だけにしていた見せ方を全段に広げる)。根拠: Markdown 用の h5・h6 は本文より小さく h6 は灰色で、本文の太字の名前より弱く見え、深いラベルが親の h6 より目立っていた。段の数だけ大きさを変えると本文との差がなくなるため、深さは字下げで、見出しか組かは大きさで見せる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かりません。あるべき姿に直して)。"
+    "JSON 文書の見出しの見た目: どの段の見出しも、組の名前(本文の太字)より小さくも薄くもせず、親の見出しより目立たせない。h3 は今の大きさ、h4 から下と h6 より深いラベルは、本文と h3 の間の同じ一つの大きさ・本文の色の太字にする。段の深さは大きさではなく、各見出しの中身を字下げと左の縦線で囲むことで、どの段でも同じように見せる(これまで h6 より深い段だけにしていた見せ方を全段に広げる)。根拠: Markdown 用の h5・h6 は本文より小さく h6 は灰色で、本文の太字の名前より弱く見え、深いラベルが親の h6 より目立っていた。段の数だけ大きさを変えると本文との差がなくなるため、深さは字下げで、見出しか組かは大きさで見せる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かりません。あるべき姿に直して)。",
+    "入れ子の見出しの横の行番号を押すと、その見出しの部分(パス)が選ばれ、コメントもそのパスで届く。親の部分になるのは誤り(ユーザーの言葉: 実際に困る点。あるべき姿に直して)。",
+    "スレッドのカードの見出し: 名前が長くても状態と開閉の矢印は常に見え、名前は一行に収まるよう切り詰める。パスは先頭の段から省き、部分を名指す末尾の段を残す(進行役が決めた、ユーザーの言葉: 名前がカードの外へはみ出します。あるべき姿に直して)。",
+    "JSON 文書の字下げ: 段の深さは縦線で見せ、一段の字下げは縦線の横の狭い一歩(約 0.75rem)にとどめ、JSON 文書の中のリストは中黒が収まるだけ字下げする。段ごとに広く字下げすると深いファイルや狭い幅で本文が数文字幅になるため(900px 幅で steering.json の最も深い段落が 19px)。900px 幅で本文が約 190px になるのは、ファイル一覧とスレッド欄の幅による main からの挙動で、README.md も同じ幅になる。この PR の目的の外なので、直すなら別の Issue にするかをユーザーに諮る(進行役が決めた、ユーザーの言葉: 字下げが幅を食っているなら、あるべき姿を考えて直して)。"
   ],
   "flow": {
     "stages": [

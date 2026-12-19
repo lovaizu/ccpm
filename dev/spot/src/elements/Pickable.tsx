@@ -48,7 +48,10 @@ function numberOf(props: Picked, kind: Kind) {
       class={kind === "line" ? "shrink-0" : "absolute left-0"}
       linesFrom1={props.linesFrom1}
       selected={props.selected}
-      onClick={(event) => props.onPick(event)}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onPick(event);
+      }}
     />
   );
 }
