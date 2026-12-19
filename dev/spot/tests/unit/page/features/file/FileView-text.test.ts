@@ -52,71 +52,83 @@ test.failing.each(["docs/notes.txt", "logs/run.log", "NOTES"])(
   },
 );
 
-test.failing("Given a text file in Japanese shown, when the user turns translation on, then each paragraph shows on the lines it comes from, and goes to be translated", async () => {
-  await show("logs/run.log", ["一行目と", "二行目です。", "", "次の段落です。"], 2);
-  asked.length = 0;
-  await after(() => toggle()?.click());
-  const now = shown();
-  // So that no translation waits into the next case.
-  settleResult(commandIdAt(PARAGRAPH), { text: "The first line and\nthe second." });
-  settleResult(commandIdAt(SECOND), { text: "The next paragraph." });
-  expect(now).toEqual({
-    lines: [],
-    paragraphs: [
-      ["1", "一行目と\n二行目です。"],
-      ["4", "次の段落です。"],
-    ],
-    toggle: ["Translate", "true"],
-    switch: false,
-    asked: [
-      {
-        command: "translate",
-        params: { text: "一行目と\n二行目です。", language: "en", form: "text" },
-      },
-      { command: "translate", params: { text: "次の段落です。", language: "en", form: "text" } },
-    ],
-  });
-});
+test.failing(
+  "Given a text file in Japanese shown, when the user turns translation on, then each paragraph shows on the lines it comes from, and goes to be translated",
+  async () => {
+    await show("logs/run.log", ["一行目と", "二行目です。", "", "次の段落です。"], 2);
+    asked.length = 0;
+    await after(() => toggle()?.click());
+    const now = shown();
+    // So that no translation waits into the next case.
+    settleResult(commandIdAt(PARAGRAPH), { text: "The first line and\nthe second." });
+    settleResult(commandIdAt(SECOND), { text: "The next paragraph." });
+    expect(now).toEqual({
+      lines: [],
+      paragraphs: [
+        ["1", "一行目と\n二行目です。"],
+        ["4", "次の段落です。"],
+      ],
+      toggle: ["Translate", "true"],
+      switch: false,
+      asked: [
+        {
+          command: "translate",
+          params: { text: "一行目と\n二行目です。", language: "en", form: "text" },
+        },
+        { command: "translate", params: { text: "次の段落です。", language: "en", form: "text" } },
+      ],
+    });
+  },
+);
 
-test.failing("Given a text file translated, when the user turns translation off, then its lines show as written again", async () => {
-  await show("NOTES", ["日本語の段落です。"], 1);
-  await after(() => toggle()?.click());
-  settleResult(commandIdAt(PARAGRAPH), { text: "A paragraph in Japanese." });
-  await after(() => {});
-  await after(() => toggle()?.click());
-  expect([shown().lines, shown().paragraphs, shown().toggle]).toEqual([
-    ["1日本語の段落です。"],
-    [],
-    ["Translate", "false"],
-  ]);
-});
+test.failing(
+  "Given a text file translated, when the user turns translation off, then its lines show as written again",
+  async () => {
+    await show("NOTES", ["日本語の段落です。"], 1);
+    await after(() => toggle()?.click());
+    settleResult(commandIdAt(PARAGRAPH), { text: "A paragraph in Japanese." });
+    await after(() => {});
+    await after(() => toggle()?.click());
+    expect([shown().lines, shown().paragraphs, shown().toggle]).toEqual([
+      ["1日本語の段落です。"],
+      [],
+      ["Translate", "false"],
+    ]);
+  },
+);
 
-test.failing("Given a code file in Japanese picked, when the page shows it, then it shows its lines with no toggle of translation", async () => {
-  await show("src/a.ts", ["// 日本語のコメントです。"]);
-  expect([shown().lines, toggle()]).toEqual([["1// 日本語のコメントです。"], null]);
-});
+test.failing(
+  "Given a code file in Japanese picked, when the page shows it, then it shows its lines with no toggle of translation",
+  async () => {
+    await show("src/a.ts", ["// 日本語のコメントです。"]);
+    expect([shown().lines, toggle()]).toEqual([["1// 日本語のコメントです。"], null]);
+  },
+);
 
-test.failing("Given a text file translated, when the user picks another text file, then the other shows its lines as written with translation off, and none of it goes to be translated", async () => {
-  setLanguage("en");
-  open();
-  reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
-  const history = memoryHistory("/?path=NOTES");
-  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
-  page = await mount(() => createComponent(Router, {}));
-  settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
-  await after(() => {});
-  await after(() => toggle()?.click());
-  settleResult(commandIdAt(PARAGRAPH), { text: "The first file." });
-  await after(() => {});
-  asked.length = 0;
-  await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
-  settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });
-  await after(() => {});
-  expect(shown()).toEqual({
-    lines: ["1別のファイルです。"],
-    paragraphs: [],
-    toggle: ["Translate", "false"],
-    switch: false,
-    asked: [{ command: "file", params: { path: "logs/run.log" } }],
-  });
-});
+test.failing(
+  "Given a text file translated, when the user picks another text file, then the other shows its lines as written with translation off, and none of it goes to be translated",
+  async () => {
+    setLanguage("en");
+    open();
+    reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
+    const history = memoryHistory("/?path=NOTES");
+    const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
+    page = await mount(() => createComponent(Router, {}));
+    settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
+    await after(() => {});
+    await after(() => toggle()?.click());
+    settleResult(commandIdAt(PARAGRAPH), { text: "The first file." });
+    await after(() => {});
+    asked.length = 0;
+    await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
+    settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });
+    await after(() => {});
+    expect(shown()).toEqual({
+      lines: ["1別のファイルです。"],
+      paragraphs: [],
+      toggle: ["Translate", "false"],
+      switch: false,
+      asked: [{ command: "file", params: { path: "logs/run.log" } }],
+    });
+  },
+);

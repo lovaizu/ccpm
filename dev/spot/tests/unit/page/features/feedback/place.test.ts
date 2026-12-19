@@ -47,18 +47,24 @@ test("Given a thread on a file's lines and a question on no file, when the page 
   ]).toEqual(["lines 5-9", "the file", "your question"]);
 });
 
-test.failing("Given a part of a JSON file on a line and on lines, when the page names it in English, then its lines, then its path in the JSON", () => {
-  expect([
-    nameOf({ start: 5, end: 5, jsonPath: "server.port" }),
-    nameOf({ start: 5, end: 9, jsonPath: "values[2]" }),
-  ]).toEqual(["line 5, server.port", "lines 5-9, values[2]"]);
-});
+test.failing(
+  "Given a part of a JSON file on a line and on lines, when the page names it in English, then its lines, then its path in the JSON",
+  () => {
+    expect([
+      nameOf({ start: 5, end: 5, jsonPath: "server.port" }),
+      nameOf({ start: 5, end: 9, jsonPath: "values[2]" }),
+    ]).toEqual(["line 5, server.port", "lines 5-9, values[2]"]);
+  },
+);
 
-test.failing("Given a part of a JSON file, when the page names it in Japanese, then its lines, then its path in the JSON", () => {
-  setLanguage("ja");
-  flush();
-  const named = nameOf({ start: 5, end: 9, jsonPath: "values[2]" });
-  setLanguage("en");
-  flush();
-  expect(named).toBe("5〜9 行目の values[2]");
-});
+test.failing(
+  "Given a part of a JSON file, when the page names it in Japanese, then its lines, then its path in the JSON",
+  () => {
+    setLanguage("ja");
+    flush();
+    const named = nameOf({ start: 5, end: 9, jsonPath: "values[2]" });
+    setLanguage("en");
+    flush();
+    expect(named).toBe("5〜9 行目の values[2]");
+  },
+);

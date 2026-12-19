@@ -39,36 +39,45 @@ function cards(): string[] {
   );
 }
 
-test.failing("Given a file shown, when the user picks a line, then the comment form opens with its field holding the focus", async () => {
-  await show(["a", "b"]);
-  await pick(2);
-  expect([form() !== null, document.activeElement === form()]).toEqual([true, true]);
-});
+test.failing(
+  "Given a file shown, when the user picks a line, then the comment form opens with its field holding the focus",
+  async () => {
+    await show(["a", "b"]);
+    await pick(2);
+    expect([form() !== null, document.activeElement === form()]).toEqual([true, true]);
+  },
+);
 
-test.failing("Given the comment form open on a line with a draft in it, when the file changes on disk, then the form stays the same element with the draft in it", async () => {
-  await show(["one", "two", "three"]);
-  await pick(2);
-  await type("Why two?");
-  const before = form();
-  await change(["zero", "one", "two", "three"]);
-  expect([form() === before, form()?.value]).toEqual([true, "Why two?"]);
-});
+test.failing(
+  "Given the comment form open on a line with a draft in it, when the file changes on disk, then the form stays the same element with the draft in it",
+  async () => {
+    await show(["one", "two", "three"]);
+    await pick(2);
+    await type("Why two?");
+    const before = form();
+    await change(["zero", "one", "two", "three"]);
+    expect([form() === before, form()?.value]).toEqual([true, "Why two?"]);
+  },
+);
 
-test.failing("Given the comment form open on a line below a thread's, when the file shrinks to fewer lines than either, then the form lies first at the file's last line", async () => {
-  setAll([
-    {
-      id: "t1",
-      path: PATH,
-      lines: { start: 3, end: 3 },
-      exchanges: [{ id: "t1", comment: "Why three?", state: "doing" }],
-    },
-  ]);
-  await show(["one", "two", "three", "four", "five"]);
-  await pick(5);
-  const before = cards();
-  await change(["one", "two"]);
-  expect([before, cards()]).toEqual([
-    ["thread", "form"],
-    ["form", "thread"],
-  ]);
-});
+test.failing(
+  "Given the comment form open on a line below a thread's, when the file shrinks to fewer lines than either, then the form lies first at the file's last line",
+  async () => {
+    setAll([
+      {
+        id: "t1",
+        path: PATH,
+        lines: { start: 3, end: 3 },
+        exchanges: [{ id: "t1", comment: "Why three?", state: "doing" }],
+      },
+    ]);
+    await show(["one", "two", "three", "four", "five"]);
+    await pick(5);
+    const before = cards();
+    await change(["one", "two"]);
+    expect([before, cards()]).toEqual([
+      ["thread", "form"],
+      ["form", "thread"],
+    ]);
+  },
+);
