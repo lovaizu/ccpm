@@ -1,0 +1,130 @@
+{
+  "ost": {
+    "outcome": "A conversation that picks up an rn work judges by the work's purpose and intent and the few decisions that bring it closer now, however many turns the work takes, without the user pointing out that the steering grew, while the user's feedback and the work's course stay readable until the merge.",
+    "opportunities": [
+      {
+        "opportunity": "The steering's decisions are the only lasting store for what the talk settled and for the user's feedback, as problem.md goes when its task closes, and nothing records the purpose and intent that each decision serves, so the decisions pile up (issue #280).",
+        "solutions": [
+          {
+            "solution": "The steering holds the work's purpose and intent, written at the hearing and changed only with the user's word, and decisions only that bring the work closer to it now; the user's words and the work's course go, by a script, to a separate record in the work's folder that the user and the orchestrator read while the work goes on and no role is given, and a script removes it before the merge is proposed.",
+            "target": true,
+            "assumptions": [
+              "With the purpose and intent beside the decisions and a separate home for the user's words, the decisions stay few across turns without the user pointing it out.",
+              "The user and the orchestrator can read the user's feedback and the work's course while the work goes on, and none of it reaches main.",
+              "Each role still makes, mends, and refactors as the user decided."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Change dev/rn/architecture.md so that the steering holds the work's purpose and intent and only the decisions that bring the work closer to it now, the user's words and the work's course have a record of their own that no role is given and that goes from the branch before the merge is proposed, with the concepts, the strategies, the sequences, the .rn/ tree, and the test strategy kept in step.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the steering's purpose and intent in steering.schema.json and aim.schema.json, the new record's schema, the steering subcommand that appends to it and the step that removes it before the merge, how older records read, what each role is given of the purpose and intent, and the orchestrator steps that change, with the test cases for each.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed schemas and steering script changes, with the designed unit tests in dev/rn/tests/.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Change plugins/rn/domain/orchestrator.md, and the role parts the design names, to the designed steps.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Change plugins/rn/README.md so that what rn keeps of the user's answers and feedback reads as the design settles.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Add the user-visible change to plugins/rn/CHANGELOG.md under Unreleased, in one short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "007",
+      "task": "Refactor rn's steering script whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "008",
+      "task": "Refactor rn's orchestrator whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "009",
+      "task": "Refactor dev/rn/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
+  "decisions": [
+    "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
+    "Issue #280's Desired state is the request; the user agreed on 2026-12-19 to the target over only rewording the rules (the feedback would stay in the conversation alone) and over a cap on the number of decisions (a count as the target).",
+    "The record of the user's words and the work's course holds the user's words as they said them, is read by the user and the orchestrator alone, and is gone from the branch before the merge is proposed; the work's records already on main stay as they are.",
+    "The deliverables, agreed on 2026-12-19: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json, aim.schema.json, and the new record's schema; plugins/rn/domain/scripts/steering/ with older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the design gives the roles the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/README.md:141; plugins/rn/CHANGELOG.md.",
+    "The design, the architecture document and the software and test design, is shown to the user before any code is made, and development starts on their word.",
+    "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
+    "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "design",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "点検"
+    }
+  },
+  "rn": "0.17.0"
+}
