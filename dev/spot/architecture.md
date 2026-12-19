@@ -2,9 +2,8 @@
 
 ## User stories
 
-- S1: the user wants their feedback answered and fixed beside where they meant it, while they read
-  on and send more, be it on the exact lines or words that they mean, on any part of a JSON file
-  that they read as a document, or on no file.
+- S1: the user wants their feedback on the exact lines or words that they mean, or on no file,
+  answered and fixed beside where they meant it, while they read on and send more.
 - S2: the user wants to review what their branch's pull request changes, with each fix in it the
   moment that it's made.
 - S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
@@ -15,6 +14,8 @@
   they left off.
 - S6: the user wants their code to reach no one else, and no site that a file they review loads
   from.
+- S7: the user wants to read a JSON file of any shape as a document, without reading braces and
+  quotes, and give feedback on any part of it.
 
 ## Solution strategy
 
@@ -148,7 +149,8 @@ Strategies:
 ![spot's components in the Claude Code session](images/components-session.svg)
 
 - page (Solid web app)\
-  Answers for what the user sees and types, and for the lines that each pick names.
+  Answers for what the user sees and types, and for the lines that each pick names, with the path
+  of a part of a JSON file.
 - picker (script)\
   Tells the page what the user picked in an HTML file, and where they were in it.
 - server (Bun server)\
@@ -257,7 +259,7 @@ sequenceDiagram
   participant S as scripts
   participant L as main loop
   P->>B: asks for the keys that send in the user's prompt, as it asks for the file below (Command) [P7.1]
-  U->>P: picks lines, words, or a part of a JSON file, or none, and writes a comment (Pick, Comment) [S1]
+  U->>P: picks lines or words, or none, and writes a comment (Pick, Comment) [S1]
   P->>B: sends it by those keys (Command) [P1.1]
   M->>B: pulls it (Command) [P2.1]
   opt a work on the same file still runs [P2.2]
@@ -581,6 +583,26 @@ sequenceDiagram
   B-->>H: refuses it, as the frame holds no token [P5.2]
   H->>P: sends a message of the picker's form [P5.2]
   Note over P: opens at most the comment form [P5.2]
+```
+
+#### S7: a JSON file read as a document
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  U->>P: opens a JSON file [S7]
+  P->>B: asks for the file (Command) [S7]
+  M->>S: runs the command (Command) [S7]
+  S-->>M: the file as it stands (File) [S7]
+  M->>B: answers with it (File) [S7]
+  B-->>P: streams the answer (Event) [S7]
+  Note over P: draws the file as a document, each part with its path in the JSON and its lines [S7]
+  U->>P: picks a part [S7]
+  Note over P: opens the comment form on the part's lines and path, as in S1 [P1.2]
 ```
 
 ### Deployment
