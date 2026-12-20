@@ -1,14 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$comment": "TODO(rn@ccpm): what the evaluator met of each evaluation for every piece and for the piece, as dev/dog/architecture.md's S4 gives it.",
   "title": "evaluator's result",
   "description": "What dog's evaluator writes as it ends, once it has met a piece's or a mend's pull request whole, as the user would.",
   "type": "object",
-  "required": ["result", "faults", "untried"],
+  "required": ["result", "faults", "evaluations", "untried"],
   "additionalProperties": false,
   "properties": {
     "result": {
-      "description": "ready, where the user would meet no fault, so that dog merges a mend; faults, where they would, so that each of a mend's goes to the CI agent.",
+      "description": "ready, where the user would meet no fault and each evaluation holds, so that dog merges a mend; faults, where they would meet one or an evaluation doesn't hold, so that each of a mend's goes to the CI agent.",
       "enum": ["ready", "faults"]
     },
     "faults": {
@@ -31,6 +30,31 @@
           },
           "expected": {
             "description": "What the user would expect there, with what that rests on, such as the issue, a decision of the piece's run, or one of the user's values, so that the session mends it without asking.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evaluations": {
+      "description": "Each evaluation for every piece and for the piece, as the piece's text gives them, with what the evaluator met of it, empty where none is kept, so that the user hears how each check they set went.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evaluation", "held", "met"],
+        "additionalProperties": false,
+        "properties": {
+          "evaluation": {
+            "description": "The evaluation, in the words that the piece's text gives it in.",
+            "type": "string",
+            "minLength": 1
+          },
+          "held": {
+            "description": "yes, where the pull request meets it; no, where it doesn't, which stands among the faults too; untried, where the evaluator couldn't check it, which stands among untried too.",
+            "enum": ["yes", "no", "untried"]
+          },
+          "met": {
+            "description": "What the evaluator met that shows it, with where, or why it couldn't check it.",
             "type": "string",
             "minLength": 1
           }

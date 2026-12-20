@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from outside_double import WORKSPACE
 from private_bench import BRANCH, SHOP
-from sessions_bench import Bench, bench, calls, environ, git, herdr_worktree, own_worktree, sessions
+from sessions_bench import Bench, bench, calls, git, herdr_worktree, own_worktree, sessions
 
 MEND = f"{BRANCH}-ci"
 
@@ -29,13 +29,11 @@ def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
 
 
 def _make(shop: Bench, herdr: bool, checkout: str = "") -> tuple[int, str, str]:
-    return sessions(
-        environ(shop, herdr), "mend", "make", SHOP, BRANCH, MEND, checkout or shop.checkout
-    )
+    return sessions(shop, herdr, "mend", "make", SHOP, BRANCH, MEND, checkout or shop.checkout)
 
 
 def _remove(shop: Bench, herdr: bool) -> tuple[int, str, str]:
-    return sessions(environ(shop, herdr), "mend", "remove", SHOP, MEND)
+    return sessions(shop, herdr, "mend", "remove", SHOP, MEND)
 
 
 def _failing(shop: Bench) -> str:
@@ -98,7 +96,7 @@ def test_make_of_a_failing_branch_that_github_doesnt_hold_is_refused(shop: Bench
     When sessions runs `mend make` for lovaizu/shop 13-refunds
     Then it exits 1 saying to name the failing pull request's branch, and makes no branch"""
     assert sessions(
-        environ(shop, False), "mend", "make", SHOP, "13-refunds", "13-refunds-ci", shop.checkout
+        shop, False, "mend", "make", SHOP, "13-refunds", "13-refunds-ci", shop.checkout
     ) == (
         1,
         "",
@@ -129,7 +127,9 @@ def test_make_where_github_cant_be_reached_makes_nothing(shop: Bench):
     When sessions runs `mend make`
     Then it exits 2 saying that a mend starts from the failing branch as GitHub holds it, and
     makes nothing"""
-    os.rename(shop.github, shop.github + "-unreachable")
+    os.rename(
+        os.path.join(shop.github, f"{SHOP}.git"), os.path.join(shop.github, "shop-unreachable")
+    )
     code, printed, said = _make(shop, herdr=True)
     assert (code, printed) == (2, "")
     assert said.startswith(

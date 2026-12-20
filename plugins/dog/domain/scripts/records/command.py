@@ -8,27 +8,25 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, NamedTuple, TextIO
 
-from records import about, clone, computer, guard, knowledge, name, piece
+from records import about, clone, computer, guard, knowledge, name, pair, piece, text
 from records.fault import CantRun, Refused
 
-# TODO(rn@ccpm): the piece's text that rn's start and each renewal carry, the takeover of what
-# pair kept in its data folder, and a piece's record as dev/dog/architecture.md keeps it, with its
-# evaluations and with neither waiting nor pushed, which `piece run` and `piece wait` kept at each
-# turn for pair's notice hook.
 USAGE = (
-    "usage: records repository sync   (prints the clone's folder, then the user's values and\n"
-    "                                    the arrangements for every piece)\n"
+    "usage: records repository sync   (prints the clone's folder, then the user's values, and\n"
+    "                                    the evaluations and arrangements for every piece)\n"
     "       records repository name [<owner>/<name>]\n"
+    "       records session name <name>  (the name of dog's session)\n"
     "       records knowledge keep       (the knowledge's JSON on stdin)\n"
-    "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
-    "       records piece wait <owner>/<repository> <branch> pushed|unpushed\n"
+    "       records piece take|stop|end <owner>/<repository> <branch>\n"
     "       records piece note <owner>/<repository> <branch>\n"
-    "                                    (its arrangements, progress, or both as JSON on stdin)\n"
+    "                                    (its evaluations, arrangements, progress, or some of\n"
+    "                                    them as JSON on stdin)\n"
+    "       records piece text <owner>/<repository> <branch>\n"
     "       records piece list\n"
     "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
     "Each but guard takes dog's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
     " private repository's name that the user gave on this computer, or, given none, prints the"
-    " one kept.\n"
+    " one kept, or the one that pair kept on this computer, which it takes over.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
 _ROOT = "CLAUDE_PLUGIN_ROOT"
@@ -36,7 +34,6 @@ _ASK = (
     "the user names their private repository on each computer where dog runs: ask them for it,"
     " as <owner>/<name>, and keep their answer by records repository name <owner>/<name>."
 )
-_PUSHED = {"pushed": True, "unpushed": False}
 
 Answer = tuple[int, str, str]
 
@@ -94,7 +91,10 @@ def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
 
 
 def _kept_name(_: list[str], __: TextIO, outside: Outside) -> Answer:
-    repository = name.of(_data(outside.environ))
+    data = _data(outside.environ)
+    if name.of(data, name.REPOSITORY) is None:
+        pair.take_over(data)
+    repository = name.of(data, name.REPOSITORY)
     return 0, f"{repository}\n" if repository else "", ""
 
 
@@ -105,8 +105,18 @@ def _name(args: list[str], _: TextIO, outside: Outside) -> Answer:
             f"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as"
             " lovaizu/double: ask the user for its owner too."
         )
-    name.keep(_data(outside.environ), repository)
+    name.keep(_data(outside.environ), name.REPOSITORY, repository)
     return 0, f"named: {repository} as the private repository on this computer\n", ""
+
+
+def _session_name(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    session = args[0].strip()
+    if not session:
+        raise Refused(
+            "the session's name is empty: give dog's session's name as ListAgents lists it."
+        )
+    name.keep(_data(outside.environ), name.SESSION, session)
+    return 0, f"named: {session} as dog's session on this computer\n", ""
 
 
 def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
@@ -116,20 +126,6 @@ def _keep(_: list[str], given: TextIO, outside: Outside) -> Answer:
         knowledge.write(folder, held)
 
     return _kept(_private_of(outside), knowledge.FILE, "Keep the user's knowledge", write)
-
-
-def _wait(args: list[str], _: TextIO, outside: Outside) -> Answer:
-    if args[2] not in _PUSHED:
-        raise _Usage
-    path = f"{piece.WORK}/{piece.path_of(args[0], args[1])}"
-    private = _private_of(outside)
-
-    def write(folder: str) -> None:
-        held = piece.read(os.path.join(folder, path))
-        waited = piece.waited(held, _named(args), private.computer, _PUSHED[args[2]])
-        piece.write(os.path.join(folder, path), waited)
-
-    return _kept(private, path, f"{_named(args)} waits on its user", write)
 
 
 def _note(args: list[str], given: TextIO, outside: Outside) -> Answer:
@@ -143,6 +139,26 @@ def _note(args: list[str], given: TextIO, outside: Outside) -> Answer:
         piece.write(os.path.join(folder, path), noted)
 
     return _kept(private, path, f"Note how {_named(args)} goes", write)
+
+
+def text_of(outside: Outside, repository: str, branch: str) -> str:
+    """What `piece text` prints, which the sessions script gives the piece's session too."""
+    path = f"{piece.WORK}/{piece.path_of(repository, branch)}"
+    private = _private_of(outside)
+    session = name.of(private.data, name.SESSION)
+    if session is None:
+        raise Refused(
+            "dog's session has no name kept on this computer, by which the piece's session asks it"
+            " for a review: keep it by records session name <name> first."
+        )
+    with clone.held(private.data, private.repository, private.url) as folder:
+        held = knowledge.held(folder)
+        record = piece.given(piece.read(os.path.join(folder, path)), f"{repository} {branch}")
+    return text.of(held, record, f"{repository} {branch}", session)
+
+
+def _text(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return 0, text_of(outside, args[0], args[1]), ""
 
 
 def _list(_: list[str], __: TextIO, outside: Outside) -> Answer:
@@ -173,10 +189,6 @@ def _end(args: list[str], _: TextIO, outside: Outside) -> Answer:
 
 def _take(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return _at_once(args, outside, piece.taken, "runs on")
-
-
-def _run(args: list[str], _: TextIO, outside: Outside) -> Answer:
-    return _at_once(args, outside, piece.ran, "takes a turn on")
 
 
 def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
@@ -251,7 +263,7 @@ def _guard(call: Mapping[str, Any], environ: Mapping[str, str]) -> Answer:
     guarded = guard.Guarded(
         os.path.join(data, clone.PRIVATE),
         os.path.join(root, "domain", "scripts", "records"),
-        name.of(data),
+        name.of(data, name.REPOSITORY),
     )
     reason = guard.refusal(call, guarded)
     if reason is None:
@@ -266,7 +278,7 @@ def _guard(call: Mapping[str, Any], environ: Mapping[str, str]) -> Answer:
 
 def _private_of(outside: Outside) -> _Private:
     data = _data(outside.environ)
-    repository = name.of(data)
+    repository = name.of(data, name.REPOSITORY)
     if not repository:
         raise Refused(_ASK)
     url = f"{outside.github}/{repository}.git"
@@ -291,10 +303,10 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("repository", "name", 2): _kept_name,
     ("repository", "name", 3): _name,
     ("knowledge", "keep", 2): _keep,
+    ("session", "name", 3): _session_name,
     ("piece", "take", 4): _take,
-    ("piece", "run", 4): _run,
-    ("piece", "wait", 5): _wait,
     ("piece", "note", 4): _note,
+    ("piece", "text", 4): _text,
     ("piece", "stop", 4): _stop,
     ("piece", "end", 4): _end,
     ("piece", "list", 2): _list,

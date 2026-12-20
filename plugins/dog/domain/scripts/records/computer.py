@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import os
 
-_FILE = "computer"
+FILE = "computer"
 
 
 def name_of(data: str, hostname: str) -> str:
-    path = os.path.join(data, _FILE)
+    path = os.path.join(data, FILE)
     if not os.path.isfile(path):
         os.makedirs(data, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

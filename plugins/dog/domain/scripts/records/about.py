@@ -6,18 +6,17 @@ from __future__ import annotations
 import os
 
 _FILE = "README.md"
-# TODO(rn@ccpm): the evaluations for every piece in knowledge.json and each piece's own in its
-# record, as dev/dog/architecture.md's concept model gives them, once records keeps them.
 TEXT = """# dog's records
 
 This private repository holds what [dog](https://github.com/lovaizu/ccpm/tree/main/plugins/dog)
 keeps for its user, so that each of their computers picks up the same knowledge and work.
 
-- `knowledge.json`: the few values of the user's, in their own words, and the arrangements for
-  every piece, how each piece's work goes, so that the user says them once.
+- `knowledge.json`: the few values of the user's, in their own words, and the evaluations and
+  arrangements for every piece, what the user checks before each merge and how each piece's work
+  goes, so that the user says them once.
 - `work/`: a record of each piece of work under way, by its repository and branch, so that every
-  computer knows which computer runs the piece, its own arrangements apart from every piece's, and
-  how far it got and what's next.
+  computer knows which computer runs the piece, its own evaluations and arrangements apart from
+  every piece's, and how far it got and what's next.
 - `archive/`: the record of each piece once it ends, for the user to look back on.
 
 Only dog's records script writes here, so that each record keeps its form and holds no secret.

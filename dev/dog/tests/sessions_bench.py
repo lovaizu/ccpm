@@ -1,6 +1,7 @@
-"""How sessions' cases stand in for the user's computer: GitHub's lovaizu/shop as a bare repository
-in the case's own folder, the user's checkout of it, dog's data folder, and herdr and claude as the
-doubles of outside_double.py on the PATH."""
+"""How sessions' cases stand in for the user's computer: GitHub's lovaizu/shop and the private
+repository as bare repositories in the case's own folder, the user's checkout of lovaizu/shop, dog's
+data folder, where the piece lovaizu/shop 12-invoice-csv runs and dog's session is named, and herdr
+and claude as the doubles of outside_double.py on the PATH."""
 
 from __future__ import annotations
 
@@ -10,12 +11,14 @@ import subprocess
 from typing import NamedTuple
 
 import pytest
+from clock import Clock
 from outside_double import FOLDER, Double
-from private_bench import BRANCH, SHOP
+from private_bench import BRANCH, KNOWLEDGE, REPOSITORY, SHOP, records
+from private_bench import github as private_github
 from records.command import Outside
 from sessions.command import main
 
-WORD = "/rn:up #12"
+REQUEST = "#12, as the user said: the invoices go out as CSV too."
 
 
 class Bench(NamedTuple):
@@ -40,7 +43,36 @@ def bench(folder: str, monkeypatch: pytest.MonkeyPatch) -> Bench:
     double = Double(os.path.join(folder, "double"))
     monkeypatch.setenv("PATH", double.path + os.pathsep + os.environ["PATH"])
     monkeypatch.setenv(FOLDER, double.folder)
-    return Bench(folder, github, checkout, data, double)
+    made = Bench(folder, github, checkout, data, double)
+    private_github(folder)
+    ready(outside(made, False))
+    return made
+
+
+def ready(desktop: Outside) -> None:
+    """dog's data folder of the desktop, where dog's session is named and the piece runs."""
+    for argv, given in (
+        (("repository", "name", REPOSITORY), ""),
+        (("session", "name", "dog on desktop"), ""),
+        (("knowledge", "keep"), KNOWLEDGE),
+        (("piece", "take", SHOP, BRANCH), ""),
+    ):
+        records(desktop, *argv, given=given)
+
+
+def outside(bench: Bench, herdr: bool) -> Outside:
+    """The desktop, as each script takes it from outside."""
+    return Outside(environ(bench, herdr), "desktop.local", bench.github)
+
+
+def text(bench: Bench) -> str:
+    """The piece's text, as records gives it."""
+    return records(outside(bench, False), "piece", "text", SHOP, BRANCH)[1]
+
+
+def first_word(bench: Bench) -> str:
+    """rn's start with the request and the piece's text, as the session gets it."""
+    return f"/rn:up {REQUEST}\n\n{text(bench)}"
 
 
 def own_worktree(bench: Bench, branch: str) -> str:
@@ -61,15 +93,22 @@ def environ(bench: Bench, herdr: bool) -> dict[str, str]:
     return {**given, "HERDR_ENV": "1"} if herdr else given
 
 
-def sessions(environ: dict[str, str], *argv: str, given: str = "") -> tuple[int, str, str]:
-    """On the computer named desktop."""
-    return main(list(argv), io.StringIO(given), Outside(environ, "desktop.local", ""))
+def sessions(
+    bench: Bench, herdr: bool, *argv: str, given: str = "", clock: Clock | None = None
+) -> tuple[int, str, str]:
+    """On the computer named desktop, with a clock that the case gives, or one that never waits."""
+    return main(list(argv), io.StringIO(given), outside(bench, herdr), clock or NO_WAIT)
 
 
-def start(bench: Bench, herdr: bool) -> tuple[int, str, str]:
-    return sessions(
-        environ(bench, herdr), "session", "start", SHOP, BRANCH, bench.checkout, given=WORD
-    )
+def start(bench: Bench, herdr: bool, request: str = REQUEST) -> tuple[int, str, str]:
+    return sessions(bench, herdr, "session", "start", SHOP, BRANCH, bench.checkout, given=request)
+
+
+def _never(_: float) -> None:
+    raise AssertionError("sessions paused, where it should have gone on")
+
+
+NO_WAIT = Clock(lambda: 0.0, _never)
 
 
 def git(folder: str, *args: str) -> str:

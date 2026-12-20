@@ -1,7 +1,18 @@
 {
-  "$comment": "TODO(rn@ccpm): the knowledge hook, which hands the sessions script each compaction and each clear of a piece's session, so that rn there is given the piece's text again, as dev/dog/architecture.md's S2 gives it.",
-  "description": "Refuses each write into the user's private repository by any other way than dog's records script.",
+  "description": "Gives each piece's rn again all that the user said once at each compaction and each clear of its session's context, and refuses each write into the user's private repository by any other way than dog's records script.",
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\" session renew",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Write|Edit|NotebookEdit|Bash",

@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import re
 
-from records.fault import CantRun
+from records.fault import CantRun, Refused
 
 from sessions import checkout
 from sessions.program import Ran, run
@@ -32,6 +32,34 @@ def start(launch: Launch) -> Session:
     short = started.group(1)
     listed = _entry(launch.worktree, short)
     return Session(piece, launch.worktree, WAY, {"id": short, "session": str(listed["sessionId"])})
+
+
+def say(session: Session, word: str) -> bool:
+    """The session stopped and woken with the word, as Claude Code gives a word from outside to a
+    running background session only as a copy of it, and wakes a stopped one with the options it
+    started with. False where the user deleted the session in agent view, which takes no word."""
+    listed = _entry(session.worktree, session.ids["id"])
+    if not listed:
+        return False
+    # Claude Code's list says busy only while a turn runs, and working also once a clear has ended.
+    if listed.get("status") == "busy":
+        raise Refused(
+            f"the session of {session.piece.named} is in a turn, which a stop would cut short:"
+            " stop it again once the turn ends."
+        )
+    _must(session, "stop", session.ids["id"])
+    woken = _must(session, "--resume", session.ids["session"], "--bg", "--", word)
+    started = _STARTED.match(woken.out)
+    if started and started.group(1) != session.ids["id"]:
+        copy = started.group(1)
+        _must(session, "stop", copy)
+        _must(session, "rm", copy)
+        raise CantRun(
+            f"the session of {session.piece.named} was still ending its turn, so Claude Code"
+            " started a copy of it, which sessions removed: stop the session again. Claude Code"
+            f" said: {woken.said}"
+        )
+    return True
 
 
 def stop(session: Session) -> None:

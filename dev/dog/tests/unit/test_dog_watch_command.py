@@ -1,32 +1,43 @@
-"""The unit cases of watch's `pulls`, by which dog hears of each new CI failure of an open pull
-request, and of each mend that CI passed, with no model and within GitHub's rate limit."""
+"""The unit cases of watch's `pulls`, by which dog hears, with no model and within GitHub's rate
+limit, of each new CI failure on the pull request of a piece on this computer or of its mend, of
+each mend that CI passed, of each piece's pull request merged or closed, and of GitHub out of
+reach."""
 
 from __future__ import annotations
 
 import io
 import json
 import os
-from typing import Any
+from typing import Any, Callable
 
 import pytest
+from clock import Clock
 from outside_double import FOLDER, Double
 from records.command import Outside
-from watch.command import USAGE, Clock, main
+from sessions import register
+from sessions.register import Piece, Session
+from watch.command import USAGE, main
 
 CCPM = "lovaizu/ccpm"
+PIECE = "237-spot-types"
+MEND = "e2e-traces-on-failure"
 # The reset of GitHub's GraphQL limit in the record of `gh api rate_limit`.
 RESET = 1797087113.0
 FIVE_MINUTES = 300.0
 
 FAILING_250 = {
     "repository": CCPM,
-    "branch": "237-spot-types",
+    "branch": PIECE,
     "pull": 250,
     "into": "main",
     "commit": "1746874264660d1c6721d2071b33d9c542034475",
     "ci": "failed",
     "checks": ["dist", "tests"],
 }
+OFFLINE = (
+    'Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:9: connect:'
+    " connection refused"
+)
 
 
 class _Enough(Exception):
@@ -34,11 +45,10 @@ class _Enough(Exception):
 
 
 class _Looks:
-    """The clock of a case: each pause gives gh's answers of the next look, and the pause after the
-    last look ends the watch."""
+    """The clock of a case: each pause takes the case's step before the next look, such as gh's
+    answers of it, and the pause after the last look ends the watch."""
 
-    def __init__(self, double: Double, now: float, later: list[dict[str, str]]) -> None:
-        self.double = double
+    def __init__(self, now: float, later: list[Callable[[], None]]) -> None:
         self.fixed = now
         self.later = later
         self.paused: list[float] = []
@@ -50,18 +60,42 @@ class _Looks:
         self.paused.append(seconds)
         if not self.later:
             raise _Enough
-        for call, recorded in self.later.pop(0).items():
-            self.double.answer(call, recorded)
+        self.later.pop(0)()
 
 
 class _Bench:
     def __init__(self, folder: str, capsys: pytest.CaptureFixture[str]) -> None:
         self.double = Double(os.path.join(folder, "double"))
+        self.data = os.path.join(folder, "data", "dog-ccpm")
+        self.folder = folder
         self.capsys = capsys
+
+    def runs(self, branch: str, kept: str = register.FOLDER, repository: str = CCPM) -> None:
+        """A piece's session, or a mend's worktree, on this computer, as sessions keeps it."""
+        piece = Piece(repository, branch, os.path.join(self.folder, "checkout"))
+        worktree = os.path.join(self.folder, "worktrees", branch)
+        register.write(self.data, Session(piece, worktree, "herdr", {}), kept)
+
+    def answers(self, **recorded: str) -> Callable[[], None]:
+        """gh's answers from the next look on, by the branch that each is of."""
+
+        def give() -> None:
+            for branch, name in recorded.items():
+                self.double.answer(f"gh pr list {branch}", name)
+
+        return give
 
     def told(self) -> list[dict[str, Any]]:
         """Each finding that the watch printed, in the order it printed them."""
         return [json.loads(line) for line in self.capsys.readouterr().out.splitlines()]
+
+    def looked_at(self) -> list[str]:
+        """The branch of each pull request list that the watch asked gh for, in order."""
+        return [
+            call["args"][call["args"].index("--head") + 1]
+            for call in self.double.calls()
+            if call["args"][:2] == ["pr", "list"]
+        ]
 
 
 @pytest.fixture
@@ -75,188 +109,272 @@ def bench(
 
 
 def _watch(
-    bench: _Bench,
-    *repositories: str,
-    first: dict[str, str] | None = None,
-    later: list[dict[str, str]] | None = None,
-    now: float = RESET - 3600,
+    bench: _Bench, later: list[Callable[[], None]] | None = None, now: float = RESET - 3600
 ) -> _Looks:
     """`watch pulls` as dog's conversation runs it, through each look that the case gives."""
-    for call, recorded in (first or {}).items():
-        bench.double.answer(call, recorded)
-    looks = _Looks(bench.double, now, list(later or []))
+    looks = _Looks(now, list(later or []))
     with pytest.raises(_Enough):
-        _ran(["pulls", *repositories], looks.clock())
+        _ran(bench, ["pulls"], looks.clock())
     return looks
 
 
-def _ran(argv: list[str], clock: Clock) -> tuple[int, str, str]:
-    return main(argv, io.StringIO(""), Outside({}, "desktop.local", ""), clock)
-
-
-def _stopped(*argv: str) -> tuple[int, str, str]:
-    return _ran(list(argv), Clock(lambda: RESET, _never))
+def _ran(bench: _Bench, argv: list[str], clock: Clock) -> tuple[int, str, str]:
+    environ = {"CLAUDE_PLUGIN_DATA": bench.data}
+    return main(argv, io.StringIO(""), Outside(environ, "desktop.local", ""), clock)
 
 
 def _never(_: float) -> None:
     raise AssertionError("the watch paused, where it should have stopped")
 
 
-def test_a_first_look_prints_a_finding_of_each_failing_pull_request(bench: _Bench):
-    """Given lovaizu/ccpm, whose open #250 failed its checks dist and tests, and whose other open
-    pull requests pass or run
-    When dog starts the watch of lovaizu/ccpm, and it makes its first look
-    Then the watch prints #250's failure alone, with its branch, its commit, and the checks that
-    failed"""
-    _watch(bench, CCPM)
+_STOPPED = Clock(lambda: RESET, _never)
+
+
+def test_a_first_look_prints_a_finding_of_a_piece_s_failing_pull_request(bench: _Bench):
+    """Given a piece of lovaizu/ccpm on this computer, whose open #250 failed its checks dist and
+    tests
+    When dog starts the watch, and it makes its first look
+    Then the watch prints #250's failure, with its branch, its commit, and the checks that failed"""
+    bench.runs(PIECE)
+    bench.answers(**{PIECE: "pr list --head, #250 open and failing"})()
+    _watch(bench)
     assert bench.told() == [FAILING_250]
 
 
 def test_a_failure_met_at_a_look_prints_no_finding_at_the_next(bench: _Bench):
-    """Given a watch of lovaizu/ccpm that met #250 failing at its first look
+    """Given a watch that met the piece's #250 failing at its first look
     When its next look finds #250 failing on the same commit
     Then the watch prints #250's failure once"""
-    _watch(bench, CCPM, later=[{"gh pr list": "pr list"}])
+    bench.runs(PIECE)
+    failing = bench.answers(**{PIECE: "pr list --head, #250 open and failing"})
+    failing()
+    _watch(bench, later=[failing])
     assert bench.told() == [FAILING_250]
 
 
 def test_a_failure_on_a_commit_pushed_since_prints_a_finding_again(bench: _Bench):
-    """Given a watch of lovaizu/ccpm that met #250 failing on its commit a1ae869f
+    """Given a watch that met the piece's #250 failing on its commit a1ae869f
     When its next look finds #250 failing on the commit pushed since, 1746874
     Then the watch prints #250's failure on each commit, in that order"""
-    _watch(
-        bench,
-        CCPM,
-        first={"gh pr list": "pr list, #250 at its commit before"},
-        later=[{"gh pr list": "pr list"}],
-    )
+    bench.runs(PIECE)
+    bench.answers(**{PIECE: "pr list --head, #250 open and failing at its commit before"})()
+    _watch(bench, later=[bench.answers(**{PIECE: "pr list --head, #250 open and failing"})])
     before = {**FAILING_250, "commit": "a1ae869f2026a4f1d21e141b40e2163f0d6a81c2"}
     assert bench.told() == [before, FAILING_250]
 
 
-def test_a_repository_with_no_open_pull_request_prints_no_finding(bench: _Bench):
-    """Given lovaizu/repofiles, with no pull request open
-    When the watch of it makes its first look
+def test_a_piece_with_no_pull_request_prints_no_finding(bench: _Bench):
+    """Given a piece on this computer whose branch has no pull request yet
+    When the watch makes its first look
     Then the watch prints nothing"""
-    _watch(bench, "lovaizu/repofiles", first={"gh pr list": "pr list, none open"})
+    bench.runs("12-no-such-branch")
+    _watch(bench)
     assert bench.told() == []
 
 
-def test_each_repository_named_is_looked_at(bench: _Bench):
-    """Given two repositories, each with #250 failing as lovaizu/ccpm's
-    When dog starts the watch of both, and it makes its first look
-    Then the watch prints #250's failure of each repository, in the order named"""
-    _watch(bench, CCPM, "lovaizu/shop")
-    assert bench.told() == [FAILING_250, {**FAILING_250, "repository": "lovaizu/shop"}]
+@pytest.mark.parametrize(
+    ("branch", "recorded", "told"),
+    [
+        pytest.param(
+            PIECE,
+            "pr list --head, #250 merged",
+            {"repository": CCPM, "branch": PIECE, "pull": 250, "state": "merged"},
+            id="merged",
+        ),
+        pytest.param(
+            "300-pair-common-arrangements",
+            "pr list --head, #303 closed",
+            {
+                "repository": CCPM,
+                "branch": "300-pair-common-arrangements",
+                "pull": 303,
+                "state": "closed",
+            },
+            id="closed",
+        ),
+    ],
+)
+def test_a_piece_s_pull_request_merged_or_closed_prints_a_finding_once(
+    bench: _Bench, branch: str, recorded: str, told: dict[str, Any]
+):
+    """Given a piece on this computer whose pull request was merged, or closed without a merge
+    When the watch makes its first look and the next
+    Then the watch prints once that the pull request was merged, or closed"""
+    bench.runs(branch)
+    give = bench.answers(**{branch: recorded})
+    give()
+    _watch(bench, later=[give])
+    assert bench.told() == [told]
 
 
 def test_a_mend_prints_a_finding_once_ci_passed_on_it(bench: _Bench):
-    """Given lovaizu/ccpm's open #251, a mend into #232's branch, with no check yet, beside #231
-    into main, whose checks all passed
+    """Given a mend's worktree on this computer, whose open #251 into 227-solid-2-ways has no check
+    yet
     When the watch's next look finds #251's Tests running, the look after finds every check of
     #251 passed, and the last finds the same
-    Then the watch prints #250's failure, then #251's pass once, and nothing of #231"""
+    Then the watch prints #251's pass once"""
+    bench.runs(MEND, register.MENDS)
+    bench.answers(**{MEND: "pr list --head, mend #251 open before its checks"})()
     _watch(
         bench,
-        CCPM,
-        first={"gh pr list": "pr list, with mend #251 before its checks"},
         later=[
-            {"gh pr list": "pr list, with mend #251 running"},
-            {"gh pr list": "pr list, with mend #251 passed"},
-            {"gh pr list": "pr list, with mend #251 passed"},
+            bench.answers(**{MEND: "pr list --head, mend #251 open and running"}),
+            bench.answers(**{MEND: "pr list --head, mend #251 open and passed"}),
+            bench.answers(**{MEND: "pr list --head, mend #251 open and passed"}),
         ],
     )
     assert bench.told() == [
-        FAILING_250,
         {
             "repository": CCPM,
-            "branch": "e2e-traces-on-failure",
+            "branch": MEND,
             "pull": 251,
             "into": "227-solid-2-ways",
             "commit": "554c6201ec2ead6abb307ecb78b53461ea21a7b0",
             "ci": "passed",
-        },
+        }
     ]
+
+
+def test_a_piece_s_pull_request_that_ci_passed_prints_no_finding(bench: _Bench):
+    """Given a piece on this computer, not a mend, whose open pull request CI passed
+    When the watch makes its first look
+    Then the watch prints nothing, as only a mend's pass is dog's to act on"""
+    bench.runs(MEND)
+    bench.answers(**{MEND: "pr list --head, mend #251 open and passed"})()
+    _watch(bench)
+    assert bench.told() == []
+
+
+def test_a_mend_merged_prints_no_finding(bench: _Bench):
+    """Given a mend's worktree on this computer, whose pull request dog merged
+    When the watch makes its first look
+    Then the watch prints nothing, as dog merged it itself"""
+    bench.runs(PIECE, register.MENDS)
+    bench.answers(**{PIECE: "pr list --head, #250 merged"})()
+    _watch(bench)
+    assert bench.told() == []
+
+
+def test_each_piece_and_each_mend_on_this_computer_is_looked_at(bench: _Bench):
+    """Given two pieces of two repositories on this computer, and a mend
+    When the watch makes its first look
+    Then it asks gh for the pull request of each piece, by repository and branch, then the mend's"""
+    bench.runs("12-invoice-csv", repository="lovaizu/shop")
+    bench.runs(PIECE)
+    bench.runs(MEND, register.MENDS)
+    _watch(bench)
+    assert [call["args"][:5] for call in bench.double.calls() if call["args"][0] == "pr"] == [
+        ["pr", "list", "--repo", CCPM, "--head"],
+        ["pr", "list", "--repo", "lovaizu/shop", "--head"],
+        ["pr", "list", "--repo", CCPM, "--head"],
+    ]
+    assert bench.looked_at() == [PIECE, "12-invoice-csv", MEND]
+
+
+def test_a_piece_started_while_the_watch_runs_is_looked_at_from_the_next_look(bench: _Bench):
+    """Given a watch with no piece on this computer
+    When a piece starts here before its next look
+    Then the next look asks gh for the piece's pull request"""
+
+    def starts() -> None:
+        bench.runs(PIECE)
+
+    _watch(bench, later=[starts])
+    assert bench.looked_at() == [PIECE]
 
 
 def test_the_watch_looks_again_in_five_minutes_while_much_of_the_limit_is_left(bench: _Bench):
     """Given GitHub's GraphQL limit with 4938 of 5000 left, an hour before its reset
-    When the watch of lovaizu/ccpm makes its first look
+    When the watch of a piece makes its first look
     Then it pauses five minutes before its next"""
-    looks = _watch(bench, CCPM)
-    assert looks.paused == [FIVE_MINUTES]
+    bench.runs(PIECE)
+    assert _watch(bench).paused == [FIVE_MINUTES]
 
 
 def test_the_watch_widens_its_pause_where_little_of_the_limit_is_left(bench: _Bench):
     """Given GitHub's GraphQL limit with 30 left, 30 minutes before its reset
-    When the watch of lovaizu/ccpm makes its first look
+    When the watch of a piece makes its first look
     Then it pauses 10 minutes, so that its looks till the reset take a tenth of what's left"""
-    looks = _watch(
-        bench, CCPM, first={"gh api rate_limit": "api rate_limit, little left"}, now=RESET - 1800
-    )
-    assert looks.paused == [600.0]
+    bench.runs(PIECE)
+    bench.double.answer("gh api rate_limit", "api rate_limit, little left")
+    assert _watch(bench, now=RESET - 1800).paused == [600.0]
+
+
+def test_the_watch_widens_its_pause_by_the_pull_requests_it_looks_at(bench: _Bench):
+    """Given GitHub's GraphQL limit with 30 left, 30 minutes before its reset, and two pieces
+    When the watch makes its first look
+    Then it pauses 20 minutes, as each look costs two of the limit"""
+    bench.runs(PIECE)
+    bench.runs(MEND)
+    bench.double.answer("gh api rate_limit", "api rate_limit, little left")
+    assert _watch(bench, now=RESET - 1800).paused == [1200.0]
 
 
 def test_the_watch_pauses_till_the_reset_where_none_of_the_limit_is_left(bench: _Bench):
     """Given GitHub's GraphQL limit with none left, 20 minutes before its reset
-    When the watch of lovaizu/ccpm makes its first look
+    When the watch of a piece makes its first look
     Then it pauses till the reset"""
-    looks = _watch(
-        bench, CCPM, first={"gh api rate_limit": "api rate_limit, none left"}, now=RESET - 1200
-    )
-    assert looks.paused == [1200.0]
+    bench.runs(PIECE)
+    bench.double.answer("gh api rate_limit", "api rate_limit, none left")
+    assert _watch(bench, now=RESET - 1200).paused == [1200.0]
 
 
 def test_the_watch_looks_again_in_five_minutes_where_gh_cant_tell_the_limit(bench: _Bench):
     """Given gh that can't reach GitHub to tell the limit left
-    When the watch of lovaizu/ccpm makes its first look
+    When the watch of a piece makes its first look
     Then it pauses five minutes before its next"""
-    looks = _watch(bench, CCPM, first={"gh api rate_limit": "api rate_limit, offline"})
-    assert looks.paused == [FIVE_MINUTES]
+    bench.runs(PIECE)
+    bench.double.answer("gh api rate_limit", "api rate_limit, offline")
+    assert _watch(bench).paused == [FIVE_MINUTES]
 
 
-def test_a_later_look_that_gh_cant_make_is_made_again_after_the_pause(bench: _Bench):
-    """Given a watch of lovaizu/ccpm whose first look found no pull request open
-    When its next look can't reach GitHub, and the look after finds #250 failing
-    Then the watch pauses five minutes after each look, and prints #250's failure"""
-    looks = _watch(
+def test_a_watch_of_no_piece_looks_again_in_five_minutes_asking_gh_for_no_pull_request(
+    bench: _Bench,
+):
+    """Given no piece and no mend on this computer
+    When dog starts the watch
+    Then it prints nothing, asks gh for no pull request, and pauses five minutes"""
+    looks = _watch(bench)
+    assert (looks.paused, bench.told(), bench.looked_at()) == ([FIVE_MINUTES], [], [])
+
+
+def test_github_out_of_reach_prints_a_finding_once_and_another_once_reached_again(
+    bench: _Bench,
+):
+    """Given a piece on this computer whose #250 fails, and gh that can't reach GitHub
+    When the watch's first look and the next can't reach GitHub, and the look after can
+    Then the watch prints once that GitHub can't be reached, with gh's words, then that it's
+    reached, then #250's failure"""
+    bench.runs(PIECE)
+    bench.runs(MEND)
+    bench.answers(**{PIECE: "pr list --head, offline"})()
+    _watch(
         bench,
-        CCPM,
-        first={"gh pr list": "pr list, none open"},
-        later=[{"gh pr list": "pr list, offline"}, {"gh pr list": "pr list"}],
+        later=[lambda: None, bench.answers(**{PIECE: "pr list --head, #250 open and failing"})],
     )
-    assert (looks.paused, bench.told()) == ([FIVE_MINUTES] * 3, [FAILING_250])
+    assert bench.told() == [
+        {"github": "unreached", "said": OFFLINE},
+        {"github": "reached"},
+        FAILING_250,
+    ]
+    assert bench.looked_at() == [PIECE, PIECE, PIECE, MEND]
 
 
-def test_a_first_look_that_gh_cant_make_stops_the_watch_with_ghs_words(bench: _Bench):
-    """Given lovaizu/nonexistent-xyz, which isn't on GitHub
-    When dog starts the watch of it
-    Then the watch exits 2 at once with gh's words and how to mend the start, printing no
-    finding"""
-    bench.double.answer("gh pr list", "pr list, no such repository")
-    said = (
-        "watch: gh can't list the open pull requests of lovaizu/nonexistent-xyz: GraphQL: Could not"
-        " resolve to a Repository with the name 'lovaizu/nonexistent-xyz'. (repository). Name"
-        " each repository as GitHub does, and start the watch again once gh reaches GitHub.\n"
-    )
-    assert _stopped("pulls", "lovaizu/nonexistent-xyz") == (2, "", said)
-    assert bench.told() == []
-
-
-def test_a_repository_not_named_as_owner_and_name_is_refused(bench: _Bench):
-    """Given a repository named as ccpm alone
-    When dog starts the watch of lovaizu/ccpm and ccpm
-    Then the watch exits 1 naming the word and the form it takes, having asked gh nothing"""
-    said = (
-        "watch: ccpm isn't a repository named as <owner>/<repository>: name it so, such as"
-        " lovaizu/ccpm.\n"
-    )
-    assert _stopped("pulls", CCPM, "ccpm") == (1, "", said)
+def test_a_watch_of_more_than_pulls_gives_the_usage(bench: _Bench):
+    """Given a repository named after pulls, as an earlier dog took them
+    When dog starts the watch with it
+    Then it exits 2 with the usage, having asked gh nothing"""
+    assert _ran(bench, ["pulls", CCPM], _STOPPED) == (2, "", USAGE)
     assert bench.double.calls() == []
 
 
-def test_a_watch_of_no_repository_gives_the_usage(bench: _Bench):
-    """Given no repository named
+def test_a_watch_with_no_data_folder_is_refused(bench: _Bench):
+    """Given no CLAUDE_PLUGIN_DATA
     When dog starts the watch
-    Then it exits 2 with the usage"""
-    assert _stopped("pulls") == (2, "", USAGE)
+    Then it exits 1 saying to run it with dog's data folder, having asked gh nothing"""
+    assert main(["pulls"], io.StringIO(""), Outside({}, "desktop.local", ""), _STOPPED) == (
+        1,
+        "",
+        "watch: CLAUDE_PLUGIN_DATA isn't set: run watch with dog's data folder in it.\n",
+    )
+    assert bench.double.calls() == []

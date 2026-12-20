@@ -1,6 +1,7 @@
-"""watch, as dog's orchestrator runs it while its conversation runs, to watch the CI of each open
-pull request: `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/watch pulls <owner>/<repository>...`. It
-runs the code of this folder, whose `command` module says what it takes and gives."""
+"""watch, as dog's orchestrator runs it while its conversation runs, to watch the pull requests of
+the pieces on this computer and of their mends:
+`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/watch pulls`. It runs the code of this folder, whose
+`command` module says what it takes and gives."""
 
 from __future__ import annotations
 

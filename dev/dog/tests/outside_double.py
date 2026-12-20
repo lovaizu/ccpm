@@ -2,8 +2,8 @@
 their place, as the plugin guide's Each result of a double from a record says. Each answer is one
 call's record in recorded/, of herdr 0.9.5, Claude Code 2.1.346, and gh 2.106.1. herdr's double
 makes and removes the worktree with git, as herdr does, and gives the record with its path put as
-the worktree it made. A case picks the record of a call by `answer`, and reads the calls that came
-by `calls`."""
+the worktree it made. A case picks the record of a call by `answer`, of gh's pull request list for
+one branch by naming the branch after the call, and reads the calls that came by `calls`."""
 
 from __future__ import annotations
 
@@ -36,10 +36,11 @@ _DEFAULTS = {
     "herdr agent prompt": "agent prompt",
     "herdr worktree remove": "worktree remove",
     "claude --bg": "--bg",
+    "claude --resume": "--resume --bg, once stopped",
     "claude agents": "agents --json --all, once the turn ended",
     "claude stop": "stop",
     "claude rm": "rm",
-    "gh pr list": "pr list",
+    "gh pr list": "pr list --head, none",
     "gh api rate_limit": "api rate_limit",
 }
 
@@ -67,7 +68,8 @@ class Double:
         _write(folder, _CALLS, [])
 
     def answer(self, call: str, recorded: str) -> None:
-        """`call` as `<program> <subcommand>`, such as `herdr agent start`."""
+        """`call` as `<program> <subcommand>`, such as `herdr agent start`, or as
+        `gh pr list <branch>` for one branch's pull request."""
         _write(self.folder, _ANSWERS, {**_read(self.folder, _ANSWERS), call: recorded})
 
     def calls(self) -> list[dict[str, Any]]:
@@ -96,7 +98,8 @@ def _run(folder: str, program: str, args: list[str]) -> int:
     call = f"{program} {args[0]}" if args[0].startswith("-") else f"{program} {' '.join(args[:2])}"
     call = call if call in _DEFAULTS else f"{program} {args[0]}"
     answers = _read(folder, _ANSWERS)
-    name = answers.get(call, _DEFAULTS[call])
+    head = args[args.index("--head") + 1] if "--head" in args else None
+    name = answers.get(f"{call} {head}", answers.get(call, _DEFAULTS[call]))
     answer = dict(record(program)["calls"][name])
     if call == "herdr worktree create" and answer["exit"] == 0:
         answer["stdout"] = _made(folder, args, answer["stdout"])

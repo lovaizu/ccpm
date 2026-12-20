@@ -52,6 +52,17 @@ def worktree(piece: Piece) -> Session:
     return Session(piece, made["worktree"]["path"], WAY, ids)
 
 
+def say(session: Session, word: str) -> bool:
+    try:
+        _herdr("agent", "prompt", session.ids["pane"], word)
+    except _Failed as failed:
+        raise CantRun(
+            f"herdr didn't give the word to the session of {session.piece.named}, in its workspace"
+            f" {session.piece.branch}: {failed}"
+        ) from None
+    return True
+
+
 def stop(session: Session) -> None:
     try:
         _herdr("worktree", "remove", "--workspace", session.ids["workspace"])

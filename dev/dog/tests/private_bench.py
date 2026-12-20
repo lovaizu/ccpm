@@ -45,7 +45,26 @@ ARRANGED_WRITTEN = """{
   ]
 }
 """
-# Arrangements and progress as dog's orchestrator notes them for a piece.
+# The knowledge with an evaluation for every piece beside the arrangements.
+EVALUATED = (
+    '{"values": ["目的とあるべき姿から判断する"], "evaluations": ['
+    '"Each command in the README runs as written."], "arrangements": ['
+    '"When the user is to try something for real, rn tells them the exact steps."]}'
+)
+EVALUATED_WRITTEN = """{
+  "values": [
+    "目的とあるべき姿から判断する"
+  ],
+  "evaluations": [
+    "Each command in the README runs as written."
+  ],
+  "arrangements": [
+    "When the user is to try something for real, rn tells them the exact steps."
+  ]
+}
+"""
+# Evaluations, arrangements, and progress as dog's orchestrator notes them for a piece.
+EVALUATIONS = ("The CSV opens in the user's spreadsheet with each amount in yen.",)
 ARRANGEMENTS = (
     "Rebuilds dog itself, tried in the user's conversation of dog as it goes.",
     "rn proposes how it's built and settles it with the user.",
@@ -137,33 +156,43 @@ def on_github(github: str, path: str) -> str | None:
 
 def record_of(
     computer: str | None,
-    waiting: bool,
-    pushed: bool,
+    evaluations: tuple[str, ...] = (),
     arrangements: tuple[str, ...] = (),
     progress: str | None = None,
 ) -> str:
-    listed = ",\n".join(f"    {json.dumps(each)}" for each in arrangements)
-    held = f"[\n{listed}\n  ]" if arrangements else "[]"
+    """A piece's record as records writes it."""
     return (
         "{\n"
         f'  "computer": {json.dumps(computer)},\n'
-        f'  "waiting": {str(waiting).lower()},\n'
-        f'  "pushed": {str(pushed).lower()},\n'
-        f'  "arrangements": {held},\n'
+        f'  "evaluations": {_listed(evaluations)},\n'
+        f'  "arrangements": {_listed(arrangements)},\n'
         f'  "progress": {json.dumps(progress)}\n'
         "}\n"
     )
 
 
-def record_before_notes(computer: str | None, waiting: bool, pushed: bool) -> str:
-    """A piece's record as a pair before arrangements and progress wrote it."""
+def pairs_record(
+    computer: str | None,
+    waiting: bool,
+    pushed: bool,
+    arrangements: tuple[str, ...] = (),
+    progress: str | None = None,
+) -> str:
+    """A piece's record as pair wrote it, with what it kept for its notice hooks."""
     return (
         "{\n"
         f'  "computer": {json.dumps(computer)},\n'
         f'  "waiting": {str(waiting).lower()},\n'
-        f'  "pushed": {str(pushed).lower()}\n'
+        f'  "pushed": {str(pushed).lower()},\n'
+        f'  "arrangements": {_listed(arrangements)},\n'
+        f'  "progress": {json.dumps(progress)}\n'
         "}\n"
     )
+
+
+def _listed(sentences: tuple[str, ...]) -> str:
+    listed = ",\n".join(f"    {json.dumps(each)}" for each in sentences)
+    return f"[\n{listed}\n  ]" if sentences else "[]"
 
 
 @contextmanager

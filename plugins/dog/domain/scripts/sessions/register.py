@@ -1,5 +1,6 @@
 """The record, in dog's data folder, of each piece's session and each mend's worktree on this
-computer, so that a later run of sessions stops or removes it the way it started."""
+computer, so that a later run of sessions stops or removes it the way it started, the knowledge
+hook finds the piece of the session it runs in, and the watch knows the pull requests to look at."""
 
 from __future__ import annotations
 
@@ -77,14 +78,29 @@ def read(data: str, repository: str, branch: str, kept: str = FOLDER) -> Session
     return _read(path_of(data, repository, branch, kept))
 
 
+def listed(data: str, kept: str = FOLDER) -> list[Session]:
+    found = [
+        _held(os.path.join(top, name))
+        for top, _, names in os.walk(os.path.join(data, kept))
+        for name in names
+    ]
+    return sorted(found, key=lambda each: (each.piece.repository, each.piece.branch))
+
+
+def find(data: str, folder: str) -> Session | None:
+    return next((each for each in listed(data) if _inside(folder, each.worktree)), None)
+
+
 def remove(data: str, piece: Piece, kept: str = FOLDER) -> None:
     with contextlib.suppress(FileNotFoundError):
         os.remove(path_of(data, piece.repository, piece.branch, kept))
 
 
 def _read(path: str) -> Session | None:
-    if not os.path.isfile(path):
-        return None
+    return _held(path) if os.path.isfile(path) else None
+
+
+def _held(path: str) -> Session:
     with open(path, encoding="utf-8") as f:
         held = json.load(f)
     return Session(
@@ -93,3 +109,8 @@ def _read(path: str) -> Session | None:
         held["way"],
         held["ids"],
     )
+
+
+def _inside(path: str, folder: str) -> bool:
+    path, folder = os.path.realpath(path), os.path.realpath(folder)
+    return os.path.commonpath([path, folder]) == folder

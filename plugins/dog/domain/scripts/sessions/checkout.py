@@ -65,6 +65,13 @@ def remove(checkout: str, worktree: str) -> None:
     _must(checkout, "worktree", "remove", worktree)
 
 
+def last_pushed(checkout: str, branch: str) -> str | None:
+    """The commit that this computer last saw on GitHub's branch, which a push from any worktree
+    of the checkout moves."""
+    found = _git(checkout, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}")
+    return found.out.strip() if found.code == 0 else None
+
+
 def unpushed(worktree: str) -> str | None:
     if _must(worktree, "status", "--porcelain").strip():
         return "changes not committed"

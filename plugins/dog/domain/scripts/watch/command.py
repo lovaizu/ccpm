@@ -1,84 +1,79 @@
-"""Decides what watch's `pulls` takes and gives: the repositories it watches until it's stopped,
-and each look's news as one JSON line of its output, so that dog's conversation takes each as it
-comes."""
+"""Decides what watch's `pulls` takes and gives: the pull requests of the pieces that run on this
+computer and of their mends, looked at until it's stopped, and each finding as one JSON line of its
+output, so that dog's conversation takes each as it comes."""
 
 from __future__ import annotations
 
 import json
-import re
 import sys
-import time
 from collections.abc import Sequence
-from typing import Any, Callable, NamedTuple, NoReturn, TextIO
+from typing import Any, NamedTuple, NoReturn, TextIO
 
-from records.command import Outside
-from records.fault import CantRun, Refused
+from clock import SYSTEM, Clock
+from records.command import Answer, Outside
+from records.fault import Refused
+from sessions import register
 
 from watch import github, pace
 from watch.findings import Met
 
-# TODO(rn@ccpm): only the pull requests of the pieces that run on this computer and of their mends,
-# their merge or close, each time that GitHub can't be reached, and how each finding wakes dog's
-# conversation, as dev/dog/architecture.md's S1 and S5 give them.
-USAGE = "usage: watch pulls <owner>/<repository>...\n"
-_REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
-
-Answer = tuple[int, str, str]
+USAGE = "usage: watch pulls   (dog's data folder in CLAUDE_PLUGIN_DATA)\n"
+_DATA = "CLAUDE_PLUGIN_DATA"
 
 
-class Clock(NamedTuple):
-    now: Callable[[], float]
-    """Seconds since the epoch, as GitHub's rate limit gives its reset."""
-    pause: Callable[[float], None]
+class _Watched(NamedTuple):
+    repository: str
+    branch: str
+    is_a_mend: bool
 
 
-_SYSTEM = Clock(time.time, time.sleep)
-
-
-def main(argv: Sequence[str], _: TextIO, __: Outside, clock: Clock = _SYSTEM) -> Answer:
-    if list(argv[:1]) != ["pulls"] or len(argv) < 2:
+def main(argv: Sequence[str], _: TextIO, outside: Outside, clock: Clock = SYSTEM) -> Answer:
+    if list(argv) != ["pulls"]:
         return 2, "", USAGE
     try:
-        _watch(list(argv[1:]), clock)
+        _watch(_data(outside), clock)
     except Refused as refused:
         return 1, "", f"watch: {refused}\n"
-    except CantRun as stopped:
-        return 2, "", f"watch: {stopped}\n"
 
 
-def _watch(repositories: list[str], clock: Clock) -> NoReturn:
-    for repository in repositories:
-        if not _REPOSITORY.match(repository):
-            raise Refused(
-                f"{repository} isn't a repository named as <owner>/<repository>: name it so, such"
-                " as lovaizu/ccpm."
-            )
+def _watch(data: str, clock: Clock) -> NoReturn:
+    """Each look reads anew which pieces and mends lie here, so that a piece started or ended while
+    the watch runs is watched or left from its next look."""
     met = Met()
-    _look(repositories, met, first=True)
     while True:
-        clock.pause(pace.pause_seconds(github.rate(), len(repositories), clock.now()))
-        _look(repositories, met, first=False)
+        watched = _watched(data)
+        _look(watched, met)
+        clock.pause(pace.pause_seconds(github.rate(), len(watched), clock.now()))
 
 
-def _look(repositories: list[str], met: Met, first: bool) -> None:
-    for repository in repositories:
+def _watched(data: str) -> list[_Watched]:
+    return [
+        _Watched(each.piece.repository, each.piece.branch, kept == register.MENDS)
+        for kept in (register.FOLDER, register.MENDS)
+        for each in register.listed(data, kept)
+    ]
+
+
+def _look(watched: list[_Watched], met: Met) -> None:
+    for each in watched:
         try:
-            pulls = github.pulls(repository)
+            pull = github.pull_of(each.repository, each.branch)
         except github.Unreached as unreached:
-            # A first look that gh can't make most likely names a repository wrong, which whoever
-            # started the watch can mend. A later one met GitHub out of reach for a while, so the
-            # next look makes it again.
-            if first:
-                raise CantRun(
-                    f"gh can't list the open pull requests of {repository}: {unreached}. Name each"
-                    " repository as GitHub does, and start the watch again once gh reaches GitHub."
-                ) from unreached
-            continue
-        for news in met.news(repository, pulls):
-            _tell(news)
+            # Each other pull request of the look is out of reach too, so the next look tries again.
+            _tell(met.unreached(str(unreached)))
+            return
+        _tell(met.reached() + met.news(each.repository, pull, each.is_a_mend))
 
 
-def _tell(news: dict[str, Any]) -> None:
-    # Flushed at once, as the watch runs until it's stopped and its output would otherwise wait.
-    sys.stdout.write(json.dumps(news) + "\n")
-    sys.stdout.flush()
+def _tell(news: list[dict[str, Any]]) -> None:
+    for each in news:
+        # Flushed at once, as the watch runs until it's stopped and its output would otherwise wait.
+        sys.stdout.write(json.dumps(each) + "\n")
+        sys.stdout.flush()
+
+
+def _data(outside: Outside) -> str:
+    data = outside.environ.get(_DATA)
+    if not data:
+        raise Refused(f"{_DATA} isn't set: run watch with dog's data folder in it.")
+    return data

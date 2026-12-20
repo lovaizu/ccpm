@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from private_bench import (
     ARRANGED,
+    EVALUATED,
     GH_LOGIN,
     KNOWLEDGE,
     KNOWLEDGE_WRITTEN,
@@ -115,6 +116,27 @@ def test_sync_prints_the_arrangements_for_every_piece_after_the_values(github: s
         "arrangements for every piece, which a piece's own hold over where the two differ:\n"
         "- The user reviews each deliverable through a spot URL on its files, which rn gives"
         " them.\n"
+        "- When the user is to try something for real, rn tells them the exact steps.\n"
+    )
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
+
+
+def test_sync_prints_the_evaluations_for_every_piece_between_values_and_arrangements(
+    github: str, tmp_path: Any
+):
+    """Given a computer that kept the user's value with an evaluation and an arrangement for every
+    piece
+    When records runs `repository sync` there
+    Then it prints under the clone's folder the value, then the evaluation, with a piece's own
+    holding beside it, then the arrangement"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "knowledge", "keep", given=EVALUATED)
+    shown = (
+        "values:\n"
+        "- 目的とあるべき姿から判断する\n"
+        "evaluations for every piece, beside which a piece's own hold too:\n"
+        "- Each command in the README runs as written.\n"
+        "arrangements for every piece, which a piece's own hold over where the two differ:\n"
         "- When the user is to try something for real, rn tells them the exact steps.\n"
     )
     assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")

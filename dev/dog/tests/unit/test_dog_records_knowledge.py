@@ -1,6 +1,6 @@
-"""The unit cases of records' `knowledge keep`, by which the user's few values, and the arrangements
-for every piece, reach every computer of theirs in words they agreed to, in the form that dog reads,
-with no secret in them."""
+"""The unit cases of records' `knowledge keep`, by which the user's few values, and the evaluations
+and arrangements for every piece, reach every computer of theirs in words they agreed to, in the
+form that dog reads, with no secret in them."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ import pytest
 from private_bench import (
     ARRANGED,
     ARRANGED_WRITTEN,
+    EVALUATED,
+    EVALUATED_WRITTEN,
     KNOWLEDGE,
     KNOWLEDGE_WRITTEN,
     LATER,
@@ -22,10 +24,11 @@ from private_bench import (
 
 _FORM = (
     "records: the knowledge must be a JSON object of values, a list of the user's values in their"
-    " words, a string each, with or without arrangements, how every piece's work goes as a list"
-    ' of a sentence each, such as {"values": ["Judge from the purpose"], "arrangements": ["When'
-    ' the user is to try something for real, rn tells them the exact steps."]}, as'
-    " domain/schemas/knowledge.schema.json gives it.\n"
+    " words, a string each, with or without evaluations, what the user checks before each merge"
+    " of every piece, and arrangements, how every piece's work goes, each a list of a sentence"
+    ' each, such as {"values": ["Judge from the purpose"], "evaluations": ["Each command in the'
+    ' README runs as written."], "arrangements": ["When the user is to try something for real, rn'
+    ' tells them the exact steps."]}, as domain/schemas/knowledge.schema.json gives it.\n'
 )
 
 
@@ -67,6 +70,22 @@ def test_keep_puts_the_arrangements_for_every_piece_on_github_beside_the_values(
         "",
     )
     assert on_github(github, "knowledge.json") == ARRANGED_WRITTEN
+
+
+def test_keep_puts_the_evaluations_for_every_piece_on_github_between_values_and_arrangements(
+    github: str, tmp_path: Any
+):
+    """Given a computer and the private repository, empty
+    When records keeps the user's value with an evaluation and an arrangement for every piece
+    Then it exits 0 printing that knowledge.json was sent, and GitHub holds the value, the
+    evaluation, and the arrangement"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "knowledge", "keep", given=EVALUATED) == (
+        0,
+        "sent: knowledge.json\n",
+        "",
+    )
+    assert on_github(github, "knowledge.json") == EVALUATED_WRITTEN
 
 
 def test_keep_without_arrangements_drops_the_arrangements_kept_before(github: str, tmp_path: Any):
@@ -114,6 +133,13 @@ def test_keep_out_of_github_s_reach_commits_the_knowledge_and_the_next_write_sen
             id="arrangements as one string",
         ),
         pytest.param(
+            '{"values": ["目的から判断する"], "evaluations": "Each command runs."}',
+            id="evaluations as one string",
+        ),
+        pytest.param(
+            '{"values": ["目的から判断する"], "evaluations": [""]}', id="an empty evaluation"
+        ),
+        pytest.param(
             '{"values": ["目的から判断する"], "arrangements": ["Tell the exact steps.", " "]}',
             id="a blank arrangement",
         ),
@@ -124,8 +150,8 @@ def test_keep_out_of_github_s_reach_commits_the_knowledge_and_the_next_write_sen
     ],
 )
 def test_keep_refuses_knowledge_out_of_its_form(github: str, tmp_path: Any, given: str):
-    """Given knowledge that isn't an object of a non-empty list of values, with or without a list of
-    arrangements, each a string with words
+    """Given knowledge that isn't an object of a non-empty list of values, with or without lists of
+    evaluations and arrangements, each a string with words
     When records keeps it
     Then it exits 1 saying the form, and GitHub holds no knowledge"""
     desktop = computer(github, str(tmp_path), "desktop")

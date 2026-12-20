@@ -1,5 +1,5 @@
 """The unit cases of records' `piece` subcommands, by which every computer knows where each piece
-of work stands, and a piece runs on one computer at a time."""
+of work stands and what the user settled for it, and a piece runs on one computer at a time."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from private_bench import (
     ARRANGEMENTS,
     BRANCH,
     ENDED,
+    EVALUATIONS,
     KNOWLEDGE,
     LATER_PROGRESS,
     PROGRESS,
@@ -22,8 +23,8 @@ from private_bench import (
     computer,
     holding_pushes,
     on_github,
+    pairs_record,
     pushed_by_hand,
-    record_before_notes,
     record_of,
     records,
     turning_down,
@@ -31,203 +32,88 @@ from private_bench import (
 )
 
 _OUT_OF_FORM = (
-    "isn't a piece's record of dog's, which holds computer, waiting, and pushed, with or without"
-    " arrangements and progress, and nothing else.\n"
+    "isn't a piece's record of dog's, which holds computer, with or without evaluations,"
+    " arrangements, and progress, and nothing else.\n"
 )
 _NOTE_FORM = (
-    "records: the note must be a JSON object of arrangements, how the piece's work goes as a list"
-    " of a sentence each, progress, how far the piece got and what's next as a string, or both,"
-    ' such as {"progress": "The CSV export is built; its tests come next."}, as'
+    "records: the note must be a JSON object of one or more of evaluations, what the user checks"
+    " before the piece's merge, and arrangements, how the piece's work goes, each a list of a"
+    " sentence each, and progress, how far the piece got and what's next as a string, such as"
+    ' {"progress": "The CSV export is built; its tests come next."}, as'
     " domain/schemas/piece.schema.json gives them.\n"
 )
+_SENT = (0, f"sent: {RECORD}\n", "")
 
 
-def _note(arrangements: tuple[str, ...] | None = None, progress: str | None = None) -> str:
-    given = {"arrangements": arrangements, "progress": progress}
+def _note(
+    evaluations: tuple[str, ...] | None = None,
+    arrangements: tuple[str, ...] | None = None,
+    progress: str | None = None,
+) -> str:
+    given = {"evaluations": evaluations, "arrangements": arrangements, "progress": progress}
     return json.dumps({field: value for field, value in given.items() if value is not None})
 
 
 def test_take_of_a_new_piece_puts_its_record_on_github_at_once(github: str, tmp_path: Any):
     """Given a computer named desktop, and no record of the piece lovaizu/shop 12-invoice-csv
     When records runs `piece take` for it there
-    Then it exits 0 printing that its record was sent, and GitHub's record names desktop, not
-    waiting on its user, with nothing unpushed"""
+    Then it exits 0 printing that its record was sent, and GitHub's record names desktop, with no
+    evaluation, arrangement, or progress"""
     desktop = computer(github, str(tmp_path), "desktop")
-    assert records(desktop, "piece", "take", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
+    assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("desktop")
 
 
 def test_take_again_on_the_computer_that_runs_the_piece_leaves_its_record_as_it_was(
     github: str, tmp_path: Any
 ):
-    """Given a piece that the desktop runs, waiting on its user with all it made pushed
-    When the desktop's next conversation of dog runs `piece take` for it
+    """Given a piece that the desktop runs, with its evaluations, arrangements, and progress noted
+    When the desktop's next /dog:up runs `piece take` for it
     Then it exits 0 printing that its record was sent, and GitHub's record is as it was"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    assert records(desktop, "piece", "take", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=True)
-
-
-def test_wait_records_that_the_piece_waits_on_its_user_with_all_it_made_pushed(
-    github: str, tmp_path: Any
-):
-    """Given a piece that the desktop runs
-    When a turn of its session ends there with all it made pushed, and records runs `piece wait`
-    with pushed
-    Then it exits 0 printing that its record was sent, and GitHub's record says it waits on its
-    user with all it made pushed"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    assert records(desktop, "piece", "wait", SHOP, BRANCH, "pushed") == (
-        0,
-        f"sent: {RECORD}\n",
-        "",
+    records(
+        desktop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
     )
-    assert on_github(github, RECORD) == record_of("desktop", waiting=True, pushed=True)
+    assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
 
 
-def test_take_of_a_piece_that_waits_on_another_computer_with_all_pushed_moves_it_here(
+def test_take_of_a_piece_stopped_on_another_computer_moves_it_here_with_what_it_holds(
     github: str, tmp_path: Any
 ):
-    """Given a piece that the desktop runs, waiting on its user with all it made pushed
-    When the user says to move it, and records runs `piece take` for it on the laptop
-    Then it exits 0 printing that its record was sent, and GitHub's record names the laptop, still
-    waiting on its user with all it made pushed"""
+    """Given a piece that /dog:dn stopped on the desktop, with its evaluations, arrangements, and
+    progress noted
+    When the laptop's /dog:up runs `piece take` for it, with no word of the user's
+    Then it exits 0, and GitHub's record names the laptop, with what it held as it was"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    assert records(laptop, "piece", "take", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of("laptop", waiting=True, pushed=True)
+    records(
+        desktop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
+    )
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("laptop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
 
 
-@pytest.mark.parametrize(
-    ("ended", "record"),
-    [
-        pytest.param((), record_of("desktop", waiting=False, pushed=True), id="its turn runs"),
-        pytest.param(
-            ("unpushed",),
-            record_of("desktop", waiting=True, pushed=False),
-            id="it waits with what it made unpushed",
-        ),
-    ],
-)
-def test_take_of_a_piece_that_another_computer_hasn_t_left_whole_is_refused(
-    github: str, tmp_path: Any, ended: tuple[str, ...], record: str
-):
-    """Given a piece that the desktop runs, whose turn runs, or that waits on its user with what it
-    made unpushed
+def test_take_of_a_piece_that_another_computer_runs_is_refused(github: str, tmp_path: Any):
+    """Given a piece that the desktop runs
     When records runs `piece take` for it on the laptop
-    Then it exits 1 saying that the desktop runs it, and GitHub's record is as it was"""
+    Then it exits 1 saying that the desktop runs it until /dog:dn there stops it, and GitHub's
+    record still names the desktop"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    for pushed in ended:
-        records(desktop, "piece", "wait", SHOP, BRANCH, pushed)
     assert records(laptop, "piece", "take", SHOP, BRANCH) == (
         1,
         "",
         (
-            f"records: {SHOP} {BRANCH} runs on desktop, and moves only once it waits on its user"
-            " with all it made pushed.\n"
+            f"records: {SHOP} {BRANCH} runs on desktop, and moves to this computer only once"
+            " /dog:dn there has left all it made on GitHub.\n"
         ),
     )
-    assert on_github(github, RECORD) == record
-
-
-def test_stop_records_that_the_piece_runs_on_no_computer_with_all_it_made_pushed(
-    github: str, tmp_path: Any
-):
-    """Given a piece whose turn runs on the desktop
-    When /dog:dn stops its session there once all it made is pushed, and records runs
-    `piece stop` for it
-    Then it exits 0 printing that its record was sent, and GitHub's record names no computer, not
-    waiting on its user, with all it made pushed"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "run", SHOP, BRANCH)
-    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of(None, waiting=False, pushed=True)
-
-
-def test_take_of_a_piece_stopped_on_another_computer_moves_it_here(github: str, tmp_path: Any):
-    """Given a piece whose turn ran on the desktop until /dog:dn stopped it there
-    When the laptop's /dog:up runs `piece take` for it, with no word of the user's
-    Then it exits 0 printing that its record was sent, and GitHub's record names the laptop, not
-    waiting on its user, with all it made pushed"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    laptop = computer(github, str(tmp_path), "laptop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "run", SHOP, BRANCH)
-    records(desktop, "piece", "stop", SHOP, BRANCH)
-    assert records(laptop, "piece", "take", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of("laptop", waiting=False, pushed=True)
-
-
-def test_stop_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
-    """Given a piece that the laptop took from the desktop
-    When the desktop's /dog:dn runs `piece stop` for it there
-    Then it exits 1 saying that the laptop runs it, and GitHub's record still names the laptop"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    laptop = computer(github, str(tmp_path), "laptop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    records(laptop, "piece", "take", SHOP, BRANCH)
-    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (
-        1,
-        "",
-        f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
-    )
-    assert on_github(github, RECORD) == record_of("laptop", waiting=True, pushed=True)
-
-
-def test_run_of_a_stopped_piece_before_its_take_is_refused(github: str, tmp_path: Any):
-    """Given a piece that /dog:dn stopped on the desktop
-    When records runs `piece run` for it there before any computer takes it
-    Then it exits 1 saying that it was stopped and runs on no computer, and GitHub's record still
-    names no computer"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "stop", SHOP, BRANCH)
-    assert records(desktop, "piece", "run", SHOP, BRANCH) == (
-        1,
-        "",
-        f"records: {SHOP} {BRANCH} was stopped and runs on no computer: take it first.\n",
-    )
-    assert on_github(github, RECORD) == record_of(None, waiting=False, pushed=True)
-
-
-def test_run_on_the_computer_that_runs_the_piece_puts_its_turn_on_github_at_once(
-    github: str, tmp_path: Any
-):
-    """Given a piece that the desktop runs, waiting on its user with all it made pushed
-    When a turn of its session starts there, and records runs `piece run` for it
-    Then it exits 0 printing that its record was sent, and GitHub's record says that it doesn't
-    wait on its user, and that what it makes isn't pushed"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    assert records(desktop, "piece", "run", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=False)
-
-
-def test_run_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
-    """Given a piece that the laptop took from the desktop
-    When a turn of its session on the desktop starts, and records runs `piece run` for it there
-    Then it exits 1 saying that the laptop runs it, and GitHub's record still names the laptop"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    laptop = computer(github, str(tmp_path), "laptop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    records(laptop, "piece", "take", SHOP, BRANCH)
-    assert records(desktop, "piece", "run", SHOP, BRANCH) == (
-        1,
-        "",
-        f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
-    )
-    assert on_github(github, RECORD) == record_of("laptop", waiting=True, pushed=True)
+    assert on_github(github, RECORD) == record_of("desktop")
 
 
 def test_take_out_of_github_s_reach_is_refused_and_leaves_nothing_to_send(
@@ -267,19 +153,108 @@ def test_take_that_github_turns_down_is_refused_and_leaves_nothing_to_send(
     assert on_github(github, RECORD) is None
 
 
-def test_end_moves_the_piece_s_record_to_archive(github: str, tmp_path: Any):
-    """Given a piece that the desktop runs, waiting on its user with all it made pushed
-    When it merges, and records runs `piece end` for it there
-    Then it exits 0 printing that its record was sent to archive/, and GitHub holds the record in
-    archive/ alone"""
+def test_stop_records_that_the_piece_runs_on_no_computer(github: str, tmp_path: Any):
+    """Given a piece that the desktop runs, with its progress noted
+    When /dog:dn stops its session there, and records runs `piece stop` for it
+    Then it exits 0 printing that its record was sent, and GitHub's record names no computer, with
+    the progress as it was"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    assert records(desktop, "piece", "end", SHOP, BRANCH) == (0, f"sent: {ENDED}\n", "")
-    assert (on_github(github, RECORD), on_github(github, ENDED)) == (
-        None,
-        record_of("desktop", waiting=True, pushed=True),
+    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS)
+
+
+def test_stop_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
+    """Given a piece that the laptop took once /dog:dn stopped it on the desktop
+    When the desktop runs `piece stop` for it
+    Then it exits 1 saying that the laptop runs it, and GitHub's record still names the laptop"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    records(laptop, "piece", "take", SHOP, BRANCH)
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
     )
+    assert on_github(github, RECORD) == record_of("laptop")
+
+
+def test_stop_of_a_piece_that_runs_on_no_computer_is_refused(github: str, tmp_path: Any):
+    """Given a piece that /dog:dn stopped on the desktop
+    When records runs `piece stop` for it again
+    Then it exits 1 saying that it was stopped and to take it first, and GitHub's record still
+    names no computer"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} was stopped and runs on no computer: take it first.\n",
+    )
+    assert on_github(github, RECORD) == record_of(None)
+
+
+def test_stop_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
+    """Given a computer, and no record of the piece
+    When records runs `piece stop` for it
+    Then it exits 1 saying that the piece isn't under way, and GitHub holds no record of it"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "piece", "stop", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} isn't under way: take it first.\n",
+    )
+    assert on_github(github, RECORD) is None
+
+
+def test_the_computer_keeps_its_first_name_while_the_network_renames_its_host(
+    github: str, tmp_path: Any
+):
+    """Given a piece that the desktop took while its host was named desktop.local
+    When its host is named desktop-2.lan, and records runs `piece stop` for it there
+    Then it exits 0, as the record still names this computer"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    renamed = desktop._replace(hostname="desktop-2.lan")
+    assert records(renamed, "piece", "stop", SHOP, BRANCH) == _SENT
+
+
+@pytest.mark.parametrize(
+    "stopped",
+    [pytest.param(False, id="it runs here"), pytest.param(True, id="it runs on no computer")],
+)
+def test_end_moves_the_piece_s_record_to_archive(github: str, tmp_path: Any, stopped: bool):
+    """Given a piece that the desktop runs, or that /dog:dn stopped, with its progress noted
+    When its pull request is merged, and records runs `piece end` for it on the desktop
+    Then it exits 0 printing that its record was sent to archive/, and GitHub holds the record in
+    archive/ alone, as it was"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
+    if stopped:
+        records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(desktop, "piece", "end", SHOP, BRANCH) == (0, f"sent: {ENDED}\n", "")
+    held = record_of(None if stopped else "desktop", progress=PROGRESS)
+    assert (on_github(github, RECORD), on_github(github, ENDED)) == (None, held)
+
+
+def test_end_of_a_piece_that_another_computer_runs_is_refused(github: str, tmp_path: Any):
+    """Given a piece that the desktop runs
+    When records runs `piece end` for it on the laptop
+    Then it exits 1 saying that the desktop runs it, and GitHub's record stays under way"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    assert records(laptop, "piece", "end", SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} runs on desktop, not on this computer, laptop.\n",
+    )
+    assert (on_github(github, RECORD), on_github(github, ENDED)) == (record_of("desktop"), None)
 
 
 def test_end_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
@@ -325,15 +300,18 @@ def test_a_piece_named_out_of_form_is_refused(
     "held",
     [
         pytest.param("{", id="not JSON"),
-        pytest.param(
-            '{"computer": null, "waiting": false, "pushed": true, "arrangements": "Rebuilds."}',
-            id="arrangements as one string",
-        ),
+        pytest.param('{"progress": null}', id="no computer"),
+        pytest.param('{"computer": null, "said": "直して"}', id="a field that the form hasn't"),
+        pytest.param('{"computer": ""}', id="an empty computer"),
+        pytest.param('{"computer": null, "evaluations": "Opens."}', id="evaluations as one string"),
+        pytest.param('{"computer": null, "arrangements": [""]}', id="an empty arrangement"),
+        pytest.param('{"computer": null, "progress": ""}', id="empty progress"),
+        pytest.param('{"computer": null, "waiting": "yes"}', id="pair's waiting not a boolean"),
     ],
 )
 def test_a_record_out_of_form_on_github_stops_the_take(github: str, tmp_path: Any, held: str):
-    """Given GitHub holding a record of the piece that isn't JSON, or whose arrangements aren't a
-    list, as another writer put it
+    """Given GitHub holding a record of the piece out of the form that dog and pair write, as
+    another writer put it
     When records runs `piece take` for it
     Then it exits 2 saying that the record isn't one of dog's, and where it lies"""
     pushed_by_hand(github, str(tmp_path), RECORD, held)
@@ -346,18 +324,6 @@ def test_a_record_out_of_form_on_github_stops_the_take(github: str, tmp_path: An
     )
 
 
-def test_the_computer_keeps_its_first_name_while_the_network_renames_its_host(
-    github: str, tmp_path: Any
-):
-    """Given a piece that the desktop took while its host was named desktop.local
-    When its host is named desktop-2.lan, and records runs `piece run` for it there
-    Then it exits 0, as the record still names this computer"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    renamed = desktop._replace(hostname="desktop-2.lan")
-    assert records(renamed, "piece", "run", SHOP, BRANCH) == (0, f"sent: {RECORD}\n", "")
-
-
 def test_list_with_no_piece_under_way_prints_nothing(github: str, tmp_path: Any):
     """Given a computer, and no piece under way
     When records runs `piece list` there
@@ -367,28 +333,33 @@ def test_list_with_no_piece_under_way_prints_nothing(github: str, tmp_path: Any)
 
 
 def test_list_prints_each_piece_under_way_with_where_it_stands(github: str, tmp_path: Any):
-    """Given lovaizu/shop 12-invoice-csv waiting on its user on the desktop with all it made
-    pushed, its arrangements and progress noted, and lovaizu/blog feature/rss, whose branch holds a
-    slash, stopped by /dog:dn
+    """Given lovaizu/shop 12-invoice-csv that the desktop runs, its evaluations, arrangements, and
+    progress noted, and lovaizu/blog feature/rss, whose branch holds a slash, stopped by /dog:dn
     When records runs `piece list` on the laptop
     Then it exits 0 printing a JSON line for each piece, by repository and branch, with the
-    computer that runs it or null, whether it waits on its user, whether all it made is pushed,
-    and its arrangements and progress, none for the piece that has none noted"""
+    computer that runs it or null, and its evaluations, arrangements, and progress, none for the
+    piece that has none noted"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "wait", SHOP, BRANCH, "pushed")
-    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS[:1], PROGRESS))
+    records(
+        desktop,
+        "piece",
+        "note",
+        SHOP,
+        BRANCH,
+        given=_note(EVALUATIONS, ARRANGEMENTS[:1], PROGRESS),
+    )
     records(desktop, "piece", "take", "lovaizu/blog", "feature/rss")
     records(desktop, "piece", "stop", "lovaizu/blog", "feature/rss")
     assert records(laptop, "piece", "list") == (
         0,
         (
             '{"repository": "lovaizu/blog", "branch": "feature/rss", "computer": null,'
-            ' "waiting": false, "pushed": true, "arrangements": [], "progress": null}\n'
+            ' "evaluations": [], "arrangements": [], "progress": null}\n'
             f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "computer": "desktop",'
-            f' "waiting": true, "pushed": true, "arrangements": ["{ARRANGEMENTS[0]}"],'
-            f' "progress": "{PROGRESS}"}}\n'
+            f' "evaluations": {json.dumps(list(EVALUATIONS))},'
+            f' "arrangements": ["{ARRANGEMENTS[0]}"], "progress": "{PROGRESS}"}}\n'
         ),
         "",
     )
@@ -412,11 +383,7 @@ def test_a_record_out_of_form_on_github_stops_the_list(github: str, tmp_path: An
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "repository", "sync")
     path = os.path.join(clone_of(desktop), RECORD)
-    assert records(desktop, "piece", "list") == (
-        2,
-        "",
-        f"records: {path} {_OUT_OF_FORM}",
-    )
+    assert records(desktop, "piece", "list") == (2, "", f"records: {path} {_OUT_OF_FORM}")
 
 
 def test_a_file_in_work_named_by_no_repository_and_branch_stops_the_list(
@@ -461,82 +428,68 @@ def test_a_write_waits_for_the_one_under_way_on_the_same_computer(github: str, t
         release()
         keep.join()
         take.join()
-    assert answers == [
-        (0, "sent: knowledge.json\n", ""),
-        (0, f"sent: {RECORD}\n", ""),
-    ]
+    assert answers == [(0, "sent: knowledge.json\n", ""), _SENT]
 
 
-def test_note_puts_the_piece_s_arrangements_and_progress_on_github(github: str, tmp_path: Any):
+def test_note_puts_the_piece_s_evaluations_arrangements_and_progress_on_github(
+    github: str, tmp_path: Any
+):
     """Given a piece that the desktop runs
-    When dog notes its arrangements and progress by `piece note` there
-    Then it exits 0 printing that its record was sent, and GitHub's record holds them, the rest as
-    it was"""
+    When dog notes its evaluations, arrangements, and progress by `piece note` there
+    Then it exits 0 printing that its record was sent, and GitHub's record holds them"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    assert records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS, PROGRESS)) == (
-        0,
-        f"sent: {RECORD}\n",
-        "",
-    )
-    assert on_github(github, RECORD) == record_of(
-        "desktop", waiting=False, pushed=True, arrangements=ARRANGEMENTS, progress=PROGRESS
-    )
+    note = _note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
+    assert records(desktop, "piece", "note", SHOP, BRANCH, given=note) == _SENT
+    assert on_github(github, RECORD) == record_of("desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
 
 
-def test_note_of_progress_alone_replaces_the_progress_and_keeps_the_arrangements(
-    github: str, tmp_path: Any
+@pytest.mark.parametrize(
+    ("note", "record"),
+    [
+        pytest.param(
+            _note(progress=LATER_PROGRESS),
+            record_of("desktop", EVALUATIONS, ARRANGEMENTS, LATER_PROGRESS),
+            id="progress",
+        ),
+        pytest.param(
+            _note(arrangements=ARRANGEMENTS[1:]),
+            record_of("desktop", EVALUATIONS, ARRANGEMENTS[1:], PROGRESS),
+            id="arrangements",
+        ),
+        pytest.param(
+            _note(evaluations=()),
+            record_of("desktop", (), ARRANGEMENTS, PROGRESS),
+            id="evaluations",
+        ),
+    ],
+)
+def test_note_of_one_field_replaces_it_and_keeps_the_others(
+    github: str, tmp_path: Any, note: str, record: str
 ):
-    """Given a piece that the desktop runs, with its arrangements and progress noted
-    When a turn of its session ends, and dog notes its progress alone
-    Then it exits 0, and GitHub's record holds the new progress with the arrangements as they
-    were"""
+    """Given a piece that the desktop runs, with its evaluations, arrangements, and progress noted
+    When dog notes its progress alone, its arrangements alone, one fewer, or its evaluations alone,
+    none, as the user dropped the one
+    Then it exits 0, and GitHub's record holds the field noted, with the others as they were"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS, PROGRESS))
-    assert records(
-        desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=LATER_PROGRESS)
-    ) == (0, f"sent: {RECORD}\n", "")
-    assert on_github(github, RECORD) == record_of(
-        "desktop", waiting=False, pushed=True, arrangements=ARRANGEMENTS, progress=LATER_PROGRESS
+    records(
+        desktop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
     )
-
-
-def test_note_of_arrangements_alone_replaces_the_arrangements_and_keeps_the_progress(
-    github: str, tmp_path: Any
-):
-    """Given a piece that the desktop runs, with its arrangements and progress noted
-    When an arrangement changes, and dog notes the arrangements alone, one fewer
-    Then it exits 0, and GitHub's record holds the new arrangements with the progress as it was"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS, PROGRESS))
-    assert records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS[1:])) == (
-        0,
-        f"sent: {RECORD}\n",
-        "",
-    )
-    assert on_github(github, RECORD) == record_of(
-        "desktop", waiting=False, pushed=True, arrangements=ARRANGEMENTS[1:], progress=PROGRESS
-    )
+    assert records(desktop, "piece", "note", SHOP, BRANCH, given=note) == _SENT
+    assert on_github(github, RECORD) == record
 
 
 def test_note_of_a_stopped_piece_keeps_it_on_no_computer(github: str, tmp_path: Any):
     """Given a piece that /dog:dn stopped on the desktop
-    When the user settles a new arrangement, and dog notes it by `piece note` on the laptop
-    Then it exits 0, and GitHub's record holds the arrangement and still names no computer"""
+    When the user settles a new evaluation, and dog notes it by `piece note` on the laptop
+    Then it exits 0, and GitHub's record holds the evaluation and still names no computer"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "piece", "take", SHOP, BRANCH)
     records(desktop, "piece", "stop", SHOP, BRANCH)
-    assert records(laptop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS)) == (
-        0,
-        f"sent: {RECORD}\n",
-        "",
-    )
-    assert on_github(github, RECORD) == record_of(
-        None, waiting=False, pushed=True, arrangements=ARRANGEMENTS
-    )
+    assert records(laptop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS)) == _SENT
+    assert on_github(github, RECORD) == record_of(None, EVALUATIONS)
 
 
 def test_note_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
@@ -553,7 +506,7 @@ def test_note_on_a_computer_after_another_took_the_piece_is_refused(github: str,
         "",
         f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
     )
-    assert on_github(github, RECORD) == record_of("laptop", waiting=False, pushed=True)
+    assert on_github(github, RECORD) == record_of("laptop")
 
 
 def test_note_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
@@ -573,29 +526,29 @@ def test_note_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
     "given",
     [
         pytest.param(f'["{PROGRESS}"]', id="a list, not an object"),
-        pytest.param("{}", id="neither arrangements nor progress"),
+        pytest.param("{}", id="no field"),
         pytest.param(
             f'{{"progress": "{PROGRESS}", "said": "直して"}}', id="a field that the form hasn't"
         ),
+        pytest.param(f'{{"evaluations": "{EVALUATIONS[0]}"}}', id="evaluations as one string"),
+        pytest.param('{"evaluations": [1]}', id="an evaluation that isn't a string"),
         pytest.param(f'{{"arrangements": "{ARRANGEMENTS[0]}"}}', id="arrangements as one string"),
         pytest.param(f'{{"arrangements": ["{ARRANGEMENTS[0]}", ""]}}', id="an empty arrangement"),
-        pytest.param(
-            f'{{"arrangements": ["{ARRANGEMENTS[0]}", 1]}}', id="an arrangement that isn't a string"
-        ),
         pytest.param('{"progress": ""}', id="empty progress"),
         pytest.param('{"progress": null}', id="progress of null"),
         pytest.param(f'{{"progress": ["{PROGRESS}"]}}', id="progress as a list"),
     ],
 )
 def test_note_out_of_its_form_is_refused(github: str, tmp_path: Any, given: str):
-    """Given a piece that the desktop runs, and a note that isn't an object of arrangements as a
-    list of non-empty strings, progress as a non-empty string, or both, alone
+    """Given a piece that the desktop runs, and a note that isn't an object of one or more of
+    evaluations and arrangements as lists of non-empty strings and progress as a non-empty string,
+    alone
     When dog notes it by `piece note`
     Then it exits 1 saying the form, and GitHub's record is as it was"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
     assert records(desktop, "piece", "note", SHOP, BRANCH, given=given) == (1, "", _NOTE_FORM)
-    assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
+    assert on_github(github, RECORD) == record_of("desktop")
 
 
 def test_note_that_isn_t_json_is_refused(github: str, tmp_path: Any):
@@ -607,11 +560,11 @@ def test_note_that_isn_t_json_is_refused(github: str, tmp_path: Any):
     code, printed, said = records(desktop, "piece", "note", SHOP, BRANCH, given=PROGRESS)
     assert (code, printed) == (1, "")
     assert said.startswith("records: the note isn't JSON: ")
-    assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
+    assert on_github(github, RECORD) == record_of("desktop")
 
 
 def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
-    """Given a piece that the desktop runs, and progress on the note's third line that holds a
+    """Given a piece that the desktop runs, and an evaluation on the note's third line that holds a
     GitHub token
     When dog notes it by `piece note`
     Then it exits 1 naming the kind of secret and its line, without the secret, and GitHub's
@@ -619,8 +572,8 @@ def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
     given = (
-        '{\n  "arrangements": [],\n'
-        '  "progress": "Pushed with GH_TOKEN=ghp_0123456789abcdefghijABCDEFGHIJ012345."\n}\n'
+        '{\n  "evaluations": [\n'
+        '    "Pushes with GH_TOKEN=ghp_0123456789abcdefghijABCDEFGHIJ012345."\n  ]\n}\n'
     )
     assert records(desktop, "piece", "note", SHOP, BRANCH, given=given) == (
         1,
@@ -630,95 +583,50 @@ def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
             " secret in the private repository. Write the note without it.\n"
         ),
     )
-    assert on_github(github, RECORD) == record_of("desktop", waiting=False, pushed=True)
+    assert on_github(github, RECORD) == record_of("desktop")
 
 
 @pytest.mark.parametrize(
-    ("turn", "record"),
+    ("written", "listed"),
     [
         pytest.param(
-            ("run",),
-            record_of(
-                "desktop", waiting=False, pushed=False, arrangements=ARRANGEMENTS, progress=PROGRESS
-            ),
-            id="a turn starts",
+            pairs_record(None, waiting=False, pushed=True, arrangements=ARRANGEMENTS[:1]),
+            f'"computer": null, "evaluations": [], "arrangements": ["{ARRANGEMENTS[0]}"],'
+            ' "progress": null',
+            id="with its arrangements",
         ),
         pytest.param(
-            ("wait", "pushed"),
-            record_of(
-                "desktop", waiting=True, pushed=True, arrangements=ARRANGEMENTS, progress=PROGRESS
-            ),
-            id="a turn ends",
+            '{\n  "computer": "desktop",\n  "waiting": true,\n  "pushed": true\n}\n',
+            '"computer": "desktop", "evaluations": [], "arrangements": [], "progress": null',
+            id="before arrangements and progress",
         ),
     ],
 )
-def test_a_turn_of_the_piece_keeps_its_arrangements_and_progress(
-    github: str, tmp_path: Any, turn: tuple[str, ...], record: str
+def test_list_reads_a_record_that_pair_wrote_without_what_pair_alone_kept(
+    github: str, tmp_path: Any, written: str, listed: str
 ):
-    """Given a piece that the desktop runs, with its arrangements and progress noted
-    When a turn of its session starts or ends there, and records runs `piece run` or `piece wait`
-    Then GitHub's record holds the arrangements and progress as they were"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS, PROGRESS))
-    records(desktop, "piece", turn[0], SHOP, BRANCH, *turn[1:])
-    assert on_github(github, RECORD) == record
-
-
-def test_take_on_another_computer_keeps_the_piece_s_arrangements_and_progress(
-    github: str, tmp_path: Any
-):
-    """Given a piece that /dog:dn stopped on the desktop, with its arrangements and progress noted
-    When the user says to start it again on the laptop, and records runs `piece take` there
-    Then GitHub's record names the laptop, with the arrangements and progress as they were"""
-    desktop = computer(github, str(tmp_path), "desktop")
-    laptop = computer(github, str(tmp_path), "laptop")
-    records(desktop, "piece", "take", SHOP, BRANCH)
-    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(ARRANGEMENTS, PROGRESS))
-    records(desktop, "piece", "stop", SHOP, BRANCH)
-    records(laptop, "piece", "take", SHOP, BRANCH)
-    assert on_github(github, RECORD) == record_of(
-        "laptop", waiting=False, pushed=True, arrangements=ARRANGEMENTS, progress=PROGRESS
-    )
-
-
-def test_list_reads_a_record_that_an_earlier_pair_wrote_as_one_with_none_noted(
-    github: str, tmp_path: Any
-):
-    """Given GitHub holding a record of the piece that a pair before arrangements and progress
-    wrote, waiting on its user on the desktop with all it made pushed
+    """Given GitHub holding a record of the piece that pair wrote, with or without arrangements and
+    progress, beside its waiting and pushed
     When records runs `piece list` on the laptop
-    Then it exits 0 printing the piece as that record holds it, with no arrangements and no
-    progress"""
-    pushed_by_hand(
-        github, str(tmp_path), RECORD, record_before_notes("desktop", waiting=True, pushed=True)
-    )
+    Then it exits 0 printing the piece as dog reads it, with no evaluation, and nothing of waiting
+    or pushed"""
+    pushed_by_hand(github, str(tmp_path), RECORD, written)
     laptop = computer(github, str(tmp_path), "laptop")
     assert records(laptop, "piece", "list") == (
         0,
-        (
-            f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "computer": "desktop",'
-            ' "waiting": true, "pushed": true, "arrangements": [], "progress": null}\n'
-        ),
+        f'{{"repository": "{SHOP}", "branch": "{BRANCH}", {listed}}}\n',
         "",
     )
 
 
-def test_note_of_a_record_that_an_earlier_pair_wrote_keeps_what_it_held(github: str, tmp_path: Any):
-    """Given GitHub holding a record of a stopped piece that a pair before arrangements and
-    progress wrote
-    When dog notes its progress by `piece note` on the desktop
-    Then it exits 0, and GitHub's record holds the progress, with no computer, not waiting on its
-    user, all it made pushed, and no arrangements"""
-    pushed_by_hand(
-        github, str(tmp_path), RECORD, record_before_notes(None, waiting=False, pushed=True)
-    )
-    desktop = computer(github, str(tmp_path), "desktop")
-    assert records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS)) == (
-        0,
-        f"sent: {RECORD}\n",
-        "",
-    )
-    assert on_github(github, RECORD) == record_of(
-        None, waiting=False, pushed=True, progress=PROGRESS
-    )
+def test_take_of_a_record_that_pair_wrote_rewrites_it_in_dog_s_form(github: str, tmp_path: Any):
+    """Given GitHub holding a record of a piece that /pair:dn stopped, with its arrangements and
+    progress
+    When dog's first /dog:up on the laptop runs `piece take` for it
+    Then it exits 0, and GitHub's record names the laptop, with the arrangements and progress as
+    they were, and no waiting or pushed"""
+    written = pairs_record(None, False, True, ARRANGEMENTS, PROGRESS)
+    pushed_by_hand(github, str(tmp_path), RECORD, written)
+    laptop = computer(github, str(tmp_path), "laptop")
+    assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("laptop", (), ARRANGEMENTS, PROGRESS)

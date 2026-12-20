@@ -4,13 +4,15 @@
 
 ### Changed
 
-- pair is now dog: on each of your computers, stop pair by `/pair:dn`, install `dog@ccpm`, uninstall `pair@ccpm`, and start dog by `/dog:up`.
-
-<!-- TODO(rn@ccpm): dog's entry for what it does now, as dev/dog/architecture.md gives it. -->
+- pair is now dog: on each of your computers, stop pair by `/pair:dn`, install `dog@ccpm`, start dog by `/dog:up`, and only then uninstall `pair@ccpm`, as uninstalling deletes what dog takes over from pair.
+- You talk with each piece's rn yourself, in the worktree and session that `/dog:up` readies for it, and dog answers and relays nothing in your place.
+- `/dog:dn` stops each piece's session once all it made is on GitHub, and the next `/dog:up` on any of your computers starts the piece again where it stood.
+- dog watches CI only on the pull requests of the pieces on its computer and of their mends.
 
 ### Added
 
-- Tell pair once how it handles every piece of your work, such as how you review what a piece made, and pair handles each piece that way in every later conversation.
+- Tell dog once what you value, what you check before each merge, and how your work goes, for every piece or for one piece, and each piece's rn goes by it from its start, and again after Claude Code compacts or clears its context.
+- In a piece's session, ask dog to review its pull request before you merge it, and the review comes back to that session.
 
 ## [0.3.1] - 2026-12-20
 

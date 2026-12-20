@@ -60,3 +60,18 @@ def test_the_guard_hook_of_records_lets_a_write_outside_the_private_repository_g
         "cwd": str(tmp_path),
     }
     assert _run("records", "guard", given=json.dumps(call), environ=environ) == (0, "", "")
+
+
+def test_the_knowledge_hook_of_sessions_in_a_session_of_no_piece_adds_nothing(tmp_path: Any):
+    """Given sessions and the subcommand that its hook in hooks.json runs, session renew, with the
+    environment that Claude Code gives a plugin's hook
+    When python3 runs its folder from the repository's top with that subcommand, and Claude Code's
+    input of SessionStart at a clear of a conversation that runs no piece on stdin
+    Then it exits 0, having written nothing on stdout or stderr, so that the conversation goes on"""
+    environ = {"CLAUDE_PLUGIN_DATA": os.path.join(str(tmp_path), "data")}
+    call = {"hook_event_name": "SessionStart", "source": "clear", "cwd": str(tmp_path)}
+    assert _run("sessions", "session", "renew", given=json.dumps(call), environ=environ) == (
+        0,
+        "",
+        "",
+    )

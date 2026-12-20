@@ -1,5 +1,6 @@
 """sessions, as dog's orchestrator runs it to start and stop the session of a piece of work, and to
-make and remove a mend's worktree: `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions`. It runs
+make and remove a mend's worktree, and as Claude Code runs it by dog's knowledge hook at each
+compaction and clear of a session: `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions`. It runs
 the code of this folder, whose `command` module says what it takes and gives."""
 
 from __future__ import annotations
