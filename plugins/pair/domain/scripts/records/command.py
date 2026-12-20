@@ -12,7 +12,7 @@ from records import about, clone, computer, guard, knowledge, name, piece
 from records.fault import CantRun, Refused
 
 USAGE = (
-    "usage: records repository sync\n"
+    "usage: records repository sync   (prints the clone's folder, then the user's values)\n"
     "       records repository name [<owner>/<name>]\n"
     "       records knowledge keep       (the knowledge's JSON on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"
@@ -78,13 +78,14 @@ def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
     private = _private_of(outside)
     with clone.held(private.data, private.repository, private.url) as folder:
         unreached = _take_in(folder) or clone.send(folder)
+        printed = folder + "\n" + knowledge.shown(folder)
     if unreached:
         warned = (
             "records: GitHub can't be reached, so the clone may miss what other computers kept"
             f" since its last sync: {unreached}\n"
         )
-        return 0, folder + "\n", warned
-    return 0, folder + "\n", ""
+        return 0, printed, warned
+    return 0, printed, ""
 
 
 def _kept_name(_: list[str], __: TextIO, outside: Outside) -> Answer:
