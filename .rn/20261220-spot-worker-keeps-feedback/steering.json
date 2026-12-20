@@ -1,6 +1,11 @@
 {
   "tasks": [],
-  "decisions": [],
+  "decisions": [
+    "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. Each new worker gets the words that the user wrote in the page's earlier threads on the same work (comments and replies), and not the main session's conversation, which holds only the three-line handover notes.",
+    "The user's words outlive the thread's resolve, as a resolved thread's feedback still holds for later comments; the orchestrator decided this from the purpose, as the user asked.",
+    "Talk in Japanese; deliverables in English, the repository's language.",
+    "The issue's Situation was corrected to the facts at the user's word: feedback reaches only its thread's worker, and the main session holds only handover notes."
+  ],
   "flow": {
     "stages": [
       {
