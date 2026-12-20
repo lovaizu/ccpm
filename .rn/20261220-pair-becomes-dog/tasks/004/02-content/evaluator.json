@@ -1,0 +1,75 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N2",
+   "lines": [
+    "def check_runs_here(outside: Outside, repository: str, branch: str) -> None:",
+    "def take_back(outside: Outside, repository: str, branch: str, never_started: bool) -> None:",
+    "def ended(session: Session, say: Say, clock: Clock) -> None:",
+    "\"\"\"`named` as `<owner>/<repository> <branch>`, and `session` as the name of dog's session.\"\"\"",
+    "\"\"\"Seconds since the epoch, as GitHub's rate limit gives its reset.\"\"\""
+   ]
+  },
+  {
+   "condition": "code N3",
+   "lines": [
+    "\"\"\"Where a piece's session failed to start, so that no record holds the piece on a computer",
+    "\"\"\"How a piece's session ends at /dog:dn: rn's stop given as its user's word, and the session",
+    "\"\"\"Sent before the piece goes on, and refused where GitHub's record isn't known, so that when"
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "# -D, as a squash merge leaves the branch's commits out of the branch it went into.",
+    "# Long enough for rn's stop to write where the piece stands and push it, and for a turn that runs",
+    "# The user may have deleted the session in agent view, which leaves the worktree of the",
+    "# A value of eight characters or more, as a shorter one, such as \"password: ask\", is more"
+   ]
+  },
+  {
+   "condition": "code N6",
+   "lines": [
+    "from records.command import Outside, main",
+    "from sessions.command import main",
+    "from watch.command import USAGE, main"
+   ]
+  },
+  {
+   "condition": "code N7",
+   "lines": [
+    "assert sessions(shop, False, \"session\", \"check\", SHOP, BRANCH, shop.checkout) == (0, \"\", \"\")",
+    "fail_under = 100",
+    "branch = true"
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "settings = os.path.join(str(tmp_path), \"gitconfig\")",
+    "monkeypatch.setenv(\"GIT_CONFIG_NOSYSTEM\", \"1\")",
+    "requires-python = \">=3.9\""
+   ]
+  },
+  {
+   "condition": "code N9",
+   "lines": [
+    "raise Refused(f\"{branch!r} isn't a branch's name, such as 12-invoice-csv.\")",
+    "f\"{name} runs on {held.computer}, and moves to this computer only once /dog:dn there\"",
+    "f\"{checkout} isn't a checkout of {repository} from GitHub: {said}. Name the folder\"",
+    "f\"the note holds what looks like {held_secret}, and dog keeps no secret in the\""
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N1",
+   "good_when": "A maintainer who opens dev/dog/tests/unit/conftest.py reads, at its top as in every other module of dog's, the one thing it alone decides: that each unit case's git reads only the case's own settings and has a GitHub of its own. Now it opens straight on its imports."
+  },
+  {
+   "condition": "code N5",
+   "good_when": "Two cases of the architecture have a test that the code passes, so that the maintainer sees them hold. (1) The knowledge hook's renewal gives the piece's rn a change kept since its start, from any computer of the user's (architecture's 'a change kept since its start reaches it', P2.6). In the trial, the user kept a new value on one computer and GitHub took it ('sent: knowledge.json'). A compaction of a piece's session running on the other computer then gave rn the old values alone, as that computer's clone takes in GitHub only at its own next write. (2) dog reads pair's data folder without loss (Test strategy's Data compatibility testing; S6's 'copies into its own data folder what pair kept there'). In the trial, pair's clone held a write that pair kept but couldn't send ('[ahead 1]', a new arrangement). dog's first start took over the repository's name, cloned afresh, and listed the arrangements without that one, with no word that it was left behind."
+  }
+ ]
+}
