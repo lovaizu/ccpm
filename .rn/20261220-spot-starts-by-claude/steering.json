@@ -16,15 +16,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Let both Claude and the user run /spot:up and /spot:dn: in plugins/spot/skills/up/SKILL.md and plugins/spot/skills/dn/SKILL.md, drop `disable-model-invocation: true` and review the rest of the frontmatter, so that each description says when Claude uses the skill (up: when it asks the user to review or try something on spot's page, or the user asks for the page; dn: when the user asks to stop the page) and each body reads right whoever ran it; then mend what the change reaches, keeping each place's form: the tool descriptions of mcp__spot__start and mcp__spot__stop in plugins/spot/hooks/register.ts, the README's lines that say only the user runs them (plugins/spot/README.md), the component line of /spot:up, /spot:dn in dev/spot/architecture.md, and one line under Unreleased in plugins/spot/CHANGELOG.md. .claude/rules/plugin-development.md, The caller approves what is theirs, already says a skill that starts or pauses work stays one an AI can call.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Issue #307: Claude starts and stops spot's page as /spot:up and /spot:dn do when the user runs them, so that a request to review or try something on the page comes with its address.",
     "Both /spot:up and /spot:dn are callable by Claude and by the user, as the user decided.",

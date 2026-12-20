@@ -5,6 +5,7 @@
 ### Added
 
 - spot's tabs show spot's pink icon, so you find them among your other tabs.
+- Claude starts spot's page when it asks you to check something there, and stops it when you ask.
 
 ### Fixed
 
