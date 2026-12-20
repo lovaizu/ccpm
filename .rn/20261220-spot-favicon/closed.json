@@ -9,6 +9,15 @@
       "next": "orchestrator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "In dev/spot/DESIGN.md's color table, the row of `spot`, `on-spot` names the tab's icon among the places these colors appear, as the icon now takes them.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
