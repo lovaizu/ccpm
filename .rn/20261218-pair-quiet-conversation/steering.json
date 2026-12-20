@@ -37,6 +37,13 @@
   },
   "tasks": [
     {
+      "id": "041",
+      "task": "bell keeps every row of pair's own tool calls out of the user's conversation: a Bash call that runs a script in pair's domain/scripts/, a Read of pair's data folder, and mcp__pair__stop, besides end_turn and not_answer, and a folded group made only of such calls; the ctrl+o detail view still shows them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -105,7 +112,8 @@
     "sessions/checkout.py:37 fetching into a branch checked out in an existing worktree fails as on main: it is off #279's purpose, and its own issue waits on the user's word.",
     "The conversation holds only the user's exchange with pair: no row of pair's own tool calls shows in it (user, 2026-12-20).",
     "A session that pair starts keeps every tool that another plugin in it needs, such as spot's SendMessage to its own thread's worker; only a message to the user's conversation is stopped (user, 2026-12-20).",
-    "Sessions that the installed pair started stay unseen by the pair loaded by --plugin-dir, as each has its own data folder; the user tries on as it is and that gap doesn't count in judging #279 (user, 2026-12-20)."
+    "Sessions that the installed pair started stay unseen by the pair loaded by --plugin-dir, as each has its own data folder; the user tries on as it is and that gap doesn't count in judging #279 (user, 2026-12-20).",
+    "pair's own tool calls leave no row in the conversation by bell telling them apart by what they run, as the orchestrator writes each script's path in full: a Bash call that runs a script in pair's domain/scripts/, a Read of pair's data folder, and mcp__pair__stop, besides end_turn and not_answer, marked at tool.call and drawn as nothing in ToolUse and ToolResult, and a folded group drawn as nothing only where all its calls are pair's own. The ctrl+o detail view still shows them, as the purpose is only that they leave the conversation and the open point doesn't scroll away (user, 2026-12-20)."
   ],
   "flow": {
     "stages": [
