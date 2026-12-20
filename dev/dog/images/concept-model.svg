@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 600">
-  <title>pair&#x27;s concepts</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 820">
+  <title>dog&#x27;s concepts</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -46,83 +46,115 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" width="1360" height="600"/>
-  <rect class="box" x="60" y="60" width="180" height="60" rx="6"/>
-  <text class="name" x="150.0" y="95.0">Value</text>
-  <rect class="box" x="420" y="60" width="180" height="60" rx="6"/>
-  <text class="name" x="510.0" y="95.0">Arrangement</text>
-  <rect class="box" x="780" y="60" width="180" height="60" rx="6"/>
-  <text class="name" x="870.0" y="95.0">Repository</text>
-  <rect class="box" x="60" y="260" width="180" height="60" rx="6"/>
-  <text class="name" x="150.0" y="295.0">Private repository</text>
-  <rect class="box" x="420" y="260" width="180" height="60" rx="6"/>
-  <text class="name" x="510.0" y="295.0">Piece of work</text>
-  <rect class="box" x="780" y="260" width="180" height="60" rx="6"/>
-  <text class="name" x="870.0" y="295.0">Issue</text>
-  <rect class="box" x="60" y="460" width="180" height="60" rx="6"/>
-  <text class="name" x="150.0" y="495.0">Computer</text>
-  <rect class="box" x="420" y="460" width="180" height="60" rx="6"/>
-  <text class="name" x="510.0" y="495.0">Session</text>
-  <rect class="box" x="780" y="460" width="180" height="60" rx="6"/>
-  <text class="name" x="870.0" y="495.0">Notice</text>
-  <path class="line" d="M150,260 L150,120"/>
-  <text class="label halo start" x="160" y="195">holds</text>
-  <text class="label small halo start" x="160" y="252">1</text>
-  <text class="label small halo start" x="160" y="140">1..*</text>
-  <path class="line" d="M240,270 L420,120"/>
-  <text class="label halo start" x="336" y="206">holds for every piece</text>
-  <text class="label small halo end" x="236" y="254">0..1</text>
-  <text class="label small halo end" x="408" y="138">*</text>
-  <path class="line" d="M510,260 L510,120"/>
-  <text class="label halo start" x="520" y="195">holds for itself</text>
-  <text class="label small halo start" x="520" y="252">0..1</text>
-  <text class="label small halo start" x="520" y="140">*</text>
-  <path class="line" d="M240,290 L420,290"/>
-  <text class="label halo mid" x="330" y="310">holds</text>
-  <text class="label small halo start" x="252" y="282">1</text>
-  <text class="label small halo end" x="408" y="282">*</text>
-  <path class="line" d="M580,260 L820,120"/>
-  <text class="label halo start" x="724" y="214">lies in</text>
-  <text class="label small halo start" x="592" y="248">*</text>
-  <text class="label small halo end" x="808" y="140">1</text>
-  <path class="line" d="M600,290 L780,290"/>
-  <text class="label halo mid" x="690" y="280">answers</text>
-  <text class="label small halo start" x="612" y="282">*</text>
-  <text class="label small halo end" x="768" y="282">0..1</text>
-  <path class="line" d="M900,120 L900,260"/>
-  <text class="label halo start" x="910" y="195">holds</text>
-  <text class="label small halo start" x="910" y="140">1</text>
-  <text class="label small halo start" x="910" y="252">*</text>
-  <path class="line" d="M510,460 L510,320"/>
-  <text class="label halo start" x="520" y="400">runs</text>
-  <text class="label small halo start" x="520" y="452">0..1</text>
-  <text class="label small halo start" x="520" y="340">1</text>
-  <path class="line" d="M420,490 L240,490"/>
-  <text class="label halo mid" x="330" y="480">runs on</text>
-  <text class="label small halo end" x="408" y="482">*</text>
-  <text class="label small halo start" x="252" y="482">1</text>
-  <path class="line" d="M600,490 L780,490"/>
-  <text class="label halo mid" x="690" y="480">sends</text>
-  <text class="label small halo start" x="612" y="482">1</text>
-  <text class="label small halo end" x="768" y="482">*</text>
-  <path class="line" d="M150,320 L150,460"/>
-  <text class="label halo start" x="160" y="395">is cloned on</text>
-  <text class="label small halo start" x="160" y="340">0..1</text>
-  <text class="label small halo start" x="160" y="452">*</text>
-  <rect class="box" x="1140" y="60" width="180" height="60" rx="6"/>
-  <text class="name" x="1230.0" y="95.0">CI failure</text>
-  <rect class="box" x="1140" y="260" width="180" height="60" rx="6"/>
-  <text class="name" x="1230.0" y="295.0">Mend</text>
-  <path class="line" d="M1140,90 L960,90"/>
-  <text class="label halo mid" x="1050" y="80">lies in</text>
-  <text class="label small halo end" x="1128" y="82">*</text>
-  <text class="label small halo start" x="972" y="82">1</text>
-  <path class="line" d="M1230,260 L1230,120"/>
-  <text class="label halo start" x="1240" y="195">mends</text>
-  <text class="label small halo start" x="1240" y="252">0..1</text>
-  <text class="label small halo start" x="1240" y="140">1..*</text>
-  <path class="line" d="M1230,320 L1230,400 L570,400 L570,320"/>
-  <text class="label halo mid" x="900" y="392">is taken in by</text>
-  <text class="label small halo start" x="1240" y="340">*</text>
-  <text class="label small halo start" x="580" y="340">0..1</text>
+  <rect class="bg" width="1560" height="820"/>
+  <rect class="box" x="40" y="60" width="200" height="64" rx="0"/>
+  <text class="name mid" x="140.0" y="97">Value</text>
+  <rect class="box" x="40" y="260" width="200" height="64" rx="0"/>
+  <text class="name mid" x="140.0" y="297">Private repository</text>
+  <rect class="box" x="360" y="60" width="200" height="64" rx="0"/>
+  <text class="name mid" x="460.0" y="97">Arrangement</text>
+  <rect class="box" x="360" y="460" width="200" height="64" rx="0"/>
+  <text class="name mid" x="460.0" y="497">Evaluation</text>
+  <rect class="box" x="360" y="660" width="200" height="64" rx="0"/>
+  <text class="name mid" x="460.0" y="697">Review</text>
+  <rect class="box" x="680" y="60" width="200" height="64" rx="0"/>
+  <text class="name mid" x="780.0" y="97">Session</text>
+  <rect class="box" x="680" y="260" width="200" height="64" rx="0"/>
+  <text class="name mid" x="780.0" y="297">Piece of work</text>
+  <rect class="box" x="680" y="460" width="200" height="64" rx="0"/>
+  <text class="name mid" x="780.0" y="497">Pull request</text>
+  <rect class="box" x="1000" y="60" width="200" height="64" rx="0"/>
+  <text class="name mid" x="1100.0" y="97">Computer</text>
+  <rect class="box" x="1000" y="460" width="200" height="64" rx="0"/>
+  <text class="name mid" x="1100.0" y="497">CI failure</text>
+  <rect class="box" x="1000" y="660" width="200" height="64" rx="0"/>
+  <text class="name mid" x="1100.0" y="697">Mend</text>
+  <rect class="box" x="1320" y="60" width="200" height="64" rx="0"/>
+  <text class="name mid" x="1420.0" y="97">Issue</text>
+  <rect class="box" x="1320" y="260" width="200" height="64" rx="0"/>
+  <text class="name mid" x="1420.0" y="297">Repository</text>
+  <path class="line" d="M140,260 L140,124"/>
+  <path class="head" d="M140.0,260.0 L145.0,251.0 L140.0,242.0 L135.0,251.0 Z"/>
+  <text class="label small halo start" x="150" y="195">holds</text>
+  <text class="label small halo mid" x="126" y="248">1</text>
+  <text class="label small halo mid" x="126" y="142">*</text>
+  <path class="line" d="M240,262 L360,124"/>
+  <path class="head" d="M240.0,262.0 L249.7,258.5 L251.8,248.4 L242.1,251.9 Z"/>
+  <text class="label small halo start" x="316" y="196">holds for every piece</text>
+  <text class="label small halo mid" x="264" y="236">0..1</text>
+  <text class="label small halo mid" x="366" y="146">*</text>
+  <path class="line" d="M240,322 L360,462"/>
+  <path class="head" d="M240.0,322.0 L242.1,332.1 L251.7,335.7 L249.7,325.6 Z"/>
+  <text class="label small halo start" x="318" y="392">holds for every piece</text>
+  <text class="label small halo mid" x="266" y="352">0..1</text>
+  <text class="label small halo mid" x="366" y="446">*</text>
+  <path class="line" d="M240,292 L680,292"/>
+  <path class="head" d="M240.0,292.0 L249.0,297.0 L258.0,292.0 L249.0,287.0 Z"/>
+  <text class="label small halo mid" x="460" y="284">holds</text>
+  <text class="label small halo mid" x="262" y="284">1</text>
+  <text class="label small halo mid" x="664" y="284">*</text>
+  <path class="line" d="M680,262 L560,124"/>
+  <path class="head" d="M680.0,262.0 L677.9,251.9 L668.2,248.4 L670.3,258.5 Z"/>
+  <text class="label small halo start" x="628" y="196">holds for itself</text>
+  <text class="label small halo mid" x="660" y="238">0..1</text>
+  <text class="label small halo mid" x="556" y="146">*</text>
+  <path class="line" d="M680,322 L560,462"/>
+  <path class="head" d="M680.0,322.0 L670.3,325.6 L668.3,335.7 L677.9,332.1 Z"/>
+  <text class="label small halo start" x="628" y="396">holds for itself</text>
+  <text class="label small halo mid" x="658" y="350">0..1</text>
+  <text class="label small halo mid" x="556" y="446">*</text>
+  <path class="line" d="M780,124 L780,260"/>
+  <text class="label small halo start" x="790" y="196">runs</text>
+  <text class="label small halo mid" x="800" y="144">0..1</text>
+  <text class="label small halo mid" x="792" y="250">1</text>
+  <path class="line" d="M880,92 L1000,92"/>
+  <text class="label small halo mid" x="940" y="84">runs on</text>
+  <text class="label small halo mid" x="892" y="110">*</text>
+  <text class="label small halo mid" x="988" y="110">1</text>
+  <path class="line" d="M1420,260 L1420,124"/>
+  <path class="head" d="M1420.0,260.0 L1425.0,251.0 L1420.0,242.0 L1415.0,251.0 Z"/>
+  <text class="label small halo start" x="1430" y="196">holds</text>
+  <text class="label small halo mid" x="1406" y="248">1</text>
+  <text class="label small halo mid" x="1406" y="142">*</text>
+  <path class="line" d="M880,262 L1320,118"/>
+  <text class="label small halo start" x="1150" y="206">answers</text>
+  <text class="label small halo mid" x="896" y="248">*</text>
+  <text class="label small halo mid" x="1296" y="140">0..1</text>
+  <path class="line" d="M880,292 L1320,292"/>
+  <text class="label small halo mid" x="1100" y="284">lies in</text>
+  <text class="label small halo mid" x="894" y="284">*</text>
+  <text class="label small halo mid" x="1306" y="284">1</text>
+  <path class="line" d="M780,324 L780,460"/>
+  <text class="label small halo start" x="790" y="396">opens</text>
+  <text class="label small halo mid" x="792" y="342">1</text>
+  <text class="label small halo mid" x="800" y="450">0..1</text>
+  <path class="line" d="M1000,668 L880,520"/>
+  <text class="label small halo start" x="950" y="610">opens</text>
+  <text class="label small halo mid" x="1010" y="650">1</text>
+  <text class="label small halo mid" x="896" y="540">1</text>
+  <path class="line" d="M1000,492 L880,492"/>
+  <text class="label small halo mid" x="940" y="484">fails</text>
+  <text class="label small halo mid" x="988" y="484">*</text>
+  <text class="label small halo mid" x="894" y="484">1</text>
+  <path class="line" d="M1100,660 L1100,524"/>
+  <text class="label small halo start" x="1110" y="596">mends</text>
+  <text class="label small halo mid" x="1124" y="652">0..1</text>
+  <text class="label small halo mid" x="1124" y="542">1..*</text>
+  <path class="line" d="M1200,692 L1260,692 L1260,312 L880,312"/>
+  <text class="label small halo start" x="1270" y="500">is taken in by</text>
+  <text class="label small halo mid" x="1214" y="684">*</text>
+  <text class="label small halo mid" x="894" y="330">1</text>
+  <path class="line" d="M560,668 L680,520"/>
+  <text class="label small halo start" x="628" y="612">meets</text>
+  <text class="label small halo mid" x="574" y="650">*</text>
+  <text class="label small halo mid" x="664" y="540">1</text>
+  <path class="line" d="M460,660 L460,524"/>
+  <text class="label small halo start" x="470" y="596">checks</text>
+  <text class="label small halo mid" x="446" y="652">*</text>
+  <text class="label small halo mid" x="446" y="542">*</text>
+  <text class="frame-name start" x="40" y="785">Legend</text>
+  <text class="label small start" x="115" y="785">a number at a line&#x27;s end: how many of the data at that end the other joins</text>
+  <path class="head" d="M700,780 L709,774 L718,780 L709,786 Z"/>
+  <path class="line" d="M718,780 L750,780"/>
+  <text class="label small start" x="760" y="785">at the whole, which holds its parts</text>
 </svg>

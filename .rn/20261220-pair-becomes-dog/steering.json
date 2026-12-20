@@ -25,7 +25,8 @@
       "task": "Make dev/dog/architecture.md and its two figures hold dog whole, its test strategy included: what dog keeps of each piece, how /dog:up restores each worktree and starts rn in it with the values, evaluations, and arrangements, how dog takes pair's data over, how the CI agent tells a piece's session, how a piece's session asks for an evaluation and gets it back, and how /dog:dn stops and cleans; with pair's relaying, answering, notices that wake, and restarts gone.",
       "kind": "architecture",
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",

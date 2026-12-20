@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 860">
+  <title>dog&#x27;s components for each piece&#x27;s place</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1700" height="860"/>
+  <circle class="ext" cx="620.0" cy="40" r="11"/>
+  <rect class="ext" x="480" y="50" width="280" height="80" rx="22"/>
+  <text class="name mid" x="620.0" y="84">user</text>
+  <text class="kind mid" x="620.0" y="104">[who has rn make their work]</text>
+  <rect class="ext" x="40" y="240" width="280" height="90" rx="6"/>
+  <text class="name mid" x="180.0" y="279">piece&#x27;s session</text>
+  <text class="kind mid" x="180.0" y="299">[Claude Code, running rn]</text>
+  <rect class="box" x="480" y="240" width="280" height="90" rx="0"/>
+  <text class="name mid" x="620.0" y="279">orchestrator</text>
+  <text class="kind mid" x="620.0" y="299">[prompt]</text>
+  <rect class="box" x="920" y="240" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1060.0" y="279">guard</text>
+  <text class="kind mid" x="1060.0" y="299">[hook]</text>
+  <rect class="box" x="40" y="460" width="280" height="90" rx="0"/>
+  <text class="name mid" x="180.0" y="499">knowledge</text>
+  <text class="kind mid" x="180.0" y="519">[hook]</text>
+  <rect class="box" x="480" y="460" width="280" height="90" rx="0"/>
+  <text class="name mid" x="620.0" y="499">sessions</text>
+  <text class="kind mid" x="620.0" y="519">[script]</text>
+  <rect class="box" x="920" y="460" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1060.0" y="499">records</text>
+  <text class="kind mid" x="1060.0" y="519">[script]</text>
+  <rect class="ext" x="1360" y="460" width="280" height="90" rx="6"/>
+  <text class="name mid" x="1500.0" y="499">private repository</text>
+  <text class="kind mid" x="1500.0" y="519">[on GitHub]</text>
+  <rect class="ext" x="480" y="670" width="280" height="90" rx="6"/>
+  <text class="name mid" x="620.0" y="709">herdr or Claude Code</text>
+  <text class="kind mid" x="620.0" y="729">[where sessions run]</text>
+  <rect class="store" x="920" y="670" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1060.0" y="709">dog&#x27;s data folder</text>
+  <text class="kind mid" x="1060.0" y="729">[the clone, and what holds for this computer]</text>
+  <rect class="store" x="1360" y="670" width="280" height="90" rx="0"/>
+  <text class="name mid" x="1500.0" y="709">pair&#x27;s data folder</text>
+  <text class="kind mid" x="1500.0" y="729">[what pair kept on this computer]</text>
+  <path class="line" d="M620,130 L620,236" marker-end="url(#arrow)"/>
+  <text class="label small start" x="630" y="172">starts and stops dog; says what holds once</text>
+  <text class="data start" x="630" y="188">(Value, Evaluation, Arrangement)</text>
+  <path class="line" d="M480,90 L180,90 L180,236" marker-end="url(#arrow)"/>
+  <text class="label small start" x="190" y="160">talks with rn about the piece</text>
+  <text class="data start" x="190" y="176">(Piece of work)</text>
+  <path class="line" d="M620,330 L620,456" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="630" y="382">starts and stops each session,</text>
+  <text class="label small halo start" x="630" y="398">and removes each worktree</text>
+  <text class="data halo start" x="630" y="414">(Session, Mend)</text>
+  <path class="line" d="M760,270 L916,270" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="838" y="260">asks before each write</text>
+  <text class="data halo mid" x="838" y="288">(Private repository)</text>
+  <path class="line" d="M760,320 L930,456" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="852" y="344">keeps, and asks</text>
+  <text class="data halo start" x="852" y="360">(Value, Evaluation,</text>
+  <text class="data halo start" x="852" y="376">Arrangement, Piece of work)</text>
+  <path class="line" d="M480,470 L330,330" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="430" y="368">gives rn&#x27;s start and stop,</text>
+  <text class="label small halo start" x="430" y="384">as its user</text>
+  <text class="data halo start" x="430" y="400">(Value, Evaluation,</text>
+  <text class="data halo start" x="430" y="416">Arrangement)</text>
+  <path class="line" d="M180,330 L180,456" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="170" y="372">runs it at each</text>
+  <text class="label small halo end" x="170" y="388">compaction or clear,</text>
+  <text class="label small halo end" x="170" y="404">and takes the text back</text>
+  <text class="data halo end" x="170" y="420">(Session)</text>
+  <path class="line" d="M320,520 L476,520" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="398" y="510">hands on the renewal</text>
+  <text class="data halo mid" x="398" y="538">(Session)</text>
+  <path class="line" d="M760,505 L916,505" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="838" y="495">asks the piece&#x27;s text</text>
+  <text class="data halo mid" x="838" y="523">(Piece of work)</text>
+  <path class="line" d="M620,550 L620,666" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="630" y="600">runs each session and worktree in</text>
+  <text class="data halo start" x="630" y="616">(Session)</text>
+  <path class="line" d="M1060,550 L1060,666" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="1070" y="600">keeps the clone</text>
+  <text class="data halo start" x="1070" y="616">(Private repository)</text>
+  <path class="line" d="M1200,505 L1356,505" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="1278" y="495">sends, and takes in</text>
+  <text class="data halo mid" x="1278" y="523">(Private repository)</text>
+  <path class="line" d="M1200,545 L1370,666" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="1300" y="590">takes over, once</text>
+  <text class="data halo start" x="1300" y="606">(Private repository, Computer, Session, Mend)</text>
+  <text class="frame-name start" x="40" y="825">Legend</text>
+  <rect class="box" x="110" y="810" width="36" height="22" rx="0"/>
+  <text class="label small start" x="154" y="825">component</text>
+  <rect class="store" x="250" y="810" width="36" height="22" rx="0"/>
+  <text class="label small start" x="294" y="825">store of data</text>
+  <rect class="ext" x="410" y="810" width="36" height="22" rx="6"/>
+  <text class="label small start" x="454" y="825">outside the product, with a head: the user</text>
+  <text class="label small start" x="780" y="817">a box: name and [type], or a store by its data</text>
+  <text class="data start" x="780" y="833">data handed on, named as in Concept model</text>
+</svg>
