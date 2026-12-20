@@ -37,6 +37,13 @@
   },
   "tasks": [
     {
+      "id": "040",
+      "task": "Keep each session that pair starts from messaging the user's conversation without taking away what spot needs: spot gives a reply to its thread's worker by $.session.send, which failed in the #25 session (pair-w24-p1) on 2026-12-20 with \"spot: the thread's worker didn't take the reply: this session has no SendMessage tool\", as plugins/pair/domain/scripts/sessions/isolation.py denies SendMessage and ListAgents to the whole session. Sessions that the installed pair 0.3.0 started had no such deny, and spot's replies worked there.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -104,7 +111,8 @@
     "The point shows in the conversation as a system row of the mod's, as belltrial showed it there on 2026-12-18 (orchestrator).",
     "The user's try on 2026-12-20 found that sessions started by the installed pair (data folder pair-ccpm) were unknown to the pair loaded by --plugin-dir (data folder pair-inline), as Claude Code gives each its own CLAUDE_PLUGIN_DATA; this comes from the try's setup, not the branch's change. How the try goes on with it waits on the user's word.",
     "sessions/checkout.py:37 fetching into a branch checked out in an existing worktree fails as on main: it is off #279's purpose, and its own issue waits on the user's word.",
-    "The conversation holds only the user's exchange with pair: no row of pair's own tool calls shows in it (user, 2026-12-20)."
+    "The conversation holds only the user's exchange with pair: no row of pair's own tool calls shows in it (user, 2026-12-20).",
+    "A session that pair starts keeps every tool that another plugin in it needs, such as spot's SendMessage to its own thread's worker; only a message to the user's conversation is stopped (user, 2026-12-20)."
   ],
   "flow": {
     "stages": [
