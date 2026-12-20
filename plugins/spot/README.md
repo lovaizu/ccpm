@@ -217,14 +217,18 @@ table, or words that you select, and the prompt names the source lines it comes 
 
 ### "Can you review a JSON file as it reads?"
 
-Yes. A JSON file opens as a document, whatever its shape: a nested object as a heading with its
-names and values, a list of records with the same fields and plain values as a table, any other
-list as a bulleted list, and a long string as a paragraph. You comment on any part of it, and the
-prompt names the part's path in the JSON, such as `values[2]`, beside its source lines, so Claude
-Code changes the very value that you mean.
+Yes. A JSON file opens as a document, whatever its shape:
 
-A `.json` file that isn't strict JSON, such as a `tsconfig.json` with comments, opens as code, and
-so does the diff of a JSON file.
+- A nested object shows as a heading with its names and values.
+- A list of records with the same fields and plain values shows as a table.
+- Any other list shows as a bulleted list.
+- A long string shows as a paragraph.
+
+You comment on any part of the document. The prompt names the part's path in the JSON, such as
+`values[2]`, beside its source lines, so Claude Code changes the very part that you mean.
+
+A `.json` file that isn't strict JSON, such as a `tsconfig.json` with comments, opens as code. The
+diff of a JSON file opens as code too.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 

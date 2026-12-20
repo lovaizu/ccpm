@@ -24,20 +24,13 @@
       "kind": "code",
       "refactor": "refactor-code",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "006",
       "task": "Refactor dev/spot/architecture.md, whole.",
       "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "007",
-      "task": "Refactor plugins/spot/README.md, whole.",
-      "kind": "readme",
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
