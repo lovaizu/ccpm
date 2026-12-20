@@ -24,8 +24,8 @@
       "task": "Build the design in dev/spot/src, plugins/spot/server, and plugins/spot/hooks, with unit tests in dev/spot/tests, and rebuild plugins/spot/dist; add the change under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "003",
@@ -49,7 +49,8 @@
     "The user checks the behavior on the page: feedback in one thread, then another comment whose worker follows it, and the main session knowing the exchange in the terminal. Logic is checked by unit tests.",
     "Talk in Japanese; deliverables in English, the repository's language.",
     "The review lasts as long as the working tree's .spot/ and is never cleared by itself, decided from the purpose (each piece of feedback given once): a /clear or a new session keeps it, and the main loop is given it again as each conversation starts. With herdr's worktree per pull request, a review is in practice one pull request's.",
-    "The user agreed to the design of dev/spot/architecture.md as it stands at acdfa507f, P1 to P8 kept as they are and rn's architecture template untouched; the code, the prompts, and the README are built on it."
+    "The user agreed to the design of dev/spot/architecture.md as it stands at acdfa507f, P1 to P8 kept as they are and rn's architecture template untouched; the code, the prompts, and the README are built on it.",
+    "Code Round 1's findings, weighed: both N2 (Threads.all() now means the open threads while review() means all, and Heard.first's asked reads only by its doc comment) and N3 (a comment held behind another work, whose turn comes after /spot:dn, starts with no review) are mended in Round 2."
   ],
   "flow": {
     "stages": [

@@ -1,0 +1,81 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "code N1",
+      "lines": [
+        "// Which of what was said on spot's page each thread's worker has heard, so that each thing said",
+        "// reaches it once.",
+        "// How what was said on spot's page reads to Claude Code, so that the main loop and each worker read",
+        "// it in the same words.",
+        "// Which threads of feedback the page shows, which of them the review keeps, and where what's in them",
+        "// stands."
+      ]
+    },
+    {
+      "condition": "code N4",
+      "lines": [
+        "// The main loop is told the comment in the words that its worker is given.",
+        "// Taken before the main loop is told, so that a stop sent meanwhile finds the work.",
+        "  // The main loop is told the review once in each conversation, as the server first runs in it.",
+        "    // The session's first conversation starts before any server runs.",
+        "  // context then stands otherwise. A compaction leaves the main loop Claude Code's summary of what",
+        "  // it was told, as the review told again would fill the conversation again at once.",
+        "    // A comment that never reached the session leaves the review too, as no worker heard it."
+      ]
+    },
+    {
+      "condition": "code N5",
+      "lines": [
+        "test(\"Given a review that holds a resolved thread, when a comment comes, then its worker starts with that thread's talk before the comment\", async () => {",
+        "test(\"Given a comment waiting behind one on its file, when feedback is given meanwhile and the worker before reports, then the waiting comment's worker starts with the review as it stands then\", async () => {",
+        "test(\"Given a comment's worker that started with the review and reported, when a reply comes after feedback in another thread, then the worker gets that feedback alone before the reply\", async () => {",
+        "test(\"Given the server running and a review, when the conversation is compacted, then the main loop is told nothing, as it holds Claude Code's summary\", async () => {",
+        "test(\"Given the review told as the server started, when /spot:dn and /spot:up run in the same conversation, then the main loop isn't told it again\", async () => {",
+        "test(\"Given a thread, when it is resolved, then it leaves the page, stays in the review marked resolved, resolved is told, and it gives true\", () => {",
+        "test(\"Given a resolved thread and an open one that the last run kept, when the server starts and the mod asks for the review, then the page starts with the open one and the review holds both in the order they opened\", async () => {"
+      ]
+    },
+    {
+      "condition": "code N6",
+      "lines": [
+        "  await engine.raise(\"tool.call mcp__spot__thread\", eventOf(\"tool.run, thread of a worker\"));",
+        "  const review = await bodyOf(await server.tell(\"/review\"));",
+        "  expect(wordsIn(heard.since(\"t2\", talkOf(later, own)))).toEqual(["
+      ]
+    },
+    {
+      "condition": "code N7",
+      "lines": [
+        "  expect(spawnedPrompts(engine)).toEqual([",
+        "    `What was said on spot's page before this comment, each thread in the order it opened, its talk in the order said:\\n\\n<review>\\n${EARLIER_WORDS}\\n</review>\\n\\n${COMMENT_PROMPT}`,",
+        "  expect([review, kept.threads]).toEqual(["
+      ]
+    },
+    {
+      "condition": "code N8",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test",
+        "3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds"
+      ]
+    },
+    {
+      "condition": "code N9",
+      "lines": [
+        "const REVIEW = \"the server's review must be the list of the threads that it keeps\";",
+        "    $.ui.toast(`spot: what was said on the page didn't reach the session: ${error.message}`);"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "code N2",
+      "good_when": "A maintainer who calls a method of Threads or Heard knows from its name what it gives or takes: the method that gives only the threads that the page shows reads as that, apart from the one that gives the whole review with its resolved threads, and Heard.first's third parameter reads as the id of the comment that the worker is given apart, so that no caller takes `threads.all()` for every thread, as a maintainer reading `for (const thread of this.all())` in #exchange would now, or must open a doc comment to learn what a parameter is."
+    },
+    {
+      "condition": "code N3",
+      "good_when": "A maintainer traces each behavior of the mod's review to P9.2, including a comment held behind another work on its file whose turn comes after /spot:dn: today that worker starts with no review at all (register.ts reviewFrom: `if (state.running === undefined) return [];`, pinned by register-worker.test.ts's case 'Given a comment waiting behind one on its file and the server stopped since', whose prompt holds the comment alone), though P9.2 says each work is given all that was said on the page up to the moment it starts; once good, such a worker either gets the feedback given so far or the case is one that the architecture document names, with its test saying so."
+    }
+  ]
+}
