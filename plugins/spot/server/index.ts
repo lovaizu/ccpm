@@ -320,8 +320,9 @@ function waitForDecision(
   });
 }
 
-function give(pathname: string, relay: Relay, kept: Kept): Response | undefined {
+function give(pathname: string, relay: Relay, threads: Threads, kept: Kept): Response | undefined {
   if (pathname === "/commands") return Response.json(relay.take());
+  if (pathname === "/review") return Response.json(threads.review());
   if (pathname !== "/model") return undefined;
   const { model } = kept.preferences;
   return Response.json(model === undefined ? {} : { model });
@@ -339,7 +340,7 @@ function serveMod(
     unix: settings.socket,
     async fetch(request) {
       const { pathname } = new URL(request.url);
-      const given = request.method === "GET" ? give(pathname, relay, kept) : undefined;
+      const given = request.method === "GET" ? give(pathname, relay, threads, kept) : undefined;
       if (given !== undefined) return given;
       if (pathname === "/permissions" && request.method === "POST") {
         // The answer waits for as long as the user takes to decide.
@@ -417,7 +418,7 @@ const kept: Kept = {
   session: { isBusy: false },
   view: work.view,
   preferences,
-  keepWork: () => writeWork(folder, { threads: threads.all(), view: kept.view }),
+  keepWork: () => writeWork(folder, { threads: threads.review(), view: kept.view }),
   keepPreferences: () => writePreferences(settings.data, kept.preferences),
 };
 const undecided: Undecided = new Map();

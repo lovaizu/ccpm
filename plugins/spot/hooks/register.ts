@@ -8,8 +8,10 @@ import type { Session } from "../server/session";
 import type { Ending, Said, State as Stand } from "../server/thread";
 import { routeOf, type Asked } from "./commands";
 import { headerOf } from "./header";
+import { Heard } from "./heard";
 import { isPublished } from "./published";
 import { keepServed, takeServed, type Served } from "./resume";
+import { messageTold, reviewOf, reviewTold, withNews, withReview, type Talk } from "./review";
 import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf } from "./said";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
 import { Untold, type Post } from "./untold";
@@ -59,6 +61,9 @@ type State = {
   session: Session;
   isPulling: boolean;
   workers: Workers<Asked>;
+  heard: Heard;
+  // The main loop is told the review once in each conversation, as the server first runs in it.
+  isReviewOwed: boolean;
   untold: Untold;
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
@@ -197,6 +202,38 @@ async function modelOf($: EngineInterface, socket: string): Promise<{ model?: st
   return model === undefined ? {} : { model };
 }
 
+async function reviewFrom($: EngineInterface, state: State): Promise<Talk[]> {
+  if (state.running === undefined) return [];
+  const answered = await $.http.fetch(`${SOCKET_URL}/review`, {
+    socketPath: state.running.socket,
+  });
+  return reviewOf(answered.text);
+}
+
+async function tellMainLoop($: EngineInterface, text: string, what: string): Promise<void> {
+  if (text.trim() === "") return;
+  const appended = await $.session.append({
+    message: { type: "user", content: [{ type: "text", text }] },
+  });
+  if (appended.deny !== undefined) {
+    $.ui.toast(`spot: ${what} didn't reach the session: ${appended.deny}`);
+  }
+}
+
+async function tellReview($: EngineInterface, state: State): Promise<void> {
+  state.isReviewOwed = false;
+  let told: string | undefined;
+  try {
+    told = reviewTold(await reviewFrom($, state));
+  } catch (error) {
+    /* istanbul ignore if -- the engine and spot's code throw Error alone */
+    if (!(error instanceof Error)) throw error;
+    $.ui.toast(`spot: what was said on the page didn't reach the session: ${error.message}`);
+    return;
+  }
+  if (told !== undefined) await tellMainLoop($, told, "what was said on the page");
+}
+
 // A worker that the user stops tells the page so itself as it reports.
 function stopWorker($: EngineInterface, agentId: string): void {
   void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
@@ -208,10 +245,11 @@ async function spawnWorker(
   work: Asked & { prompt: string },
 ): Promise<Ending | undefined> {
   const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
+  const review = state.heard.first(work.thread, await reviewFrom($, state), work.id);
   if (state.workers.isStopped(work)) return { stopped: true };
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
-    prompt: work.prompt,
+    prompt: withReview(work.prompt, review),
     description: `spot's comment on ${work.path ?? "no file"}`,
     ...chosen,
   });
@@ -236,8 +274,9 @@ async function sendReply(
         "spot: no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.",
     };
   }
+  const news = state.heard.since(work.thread, await reviewFrom($, state));
   state.workers.started(work, agentId);
-  const sent = await $.session.send({ to: { agentId }, text: work.reply });
+  const sent = await $.session.send({ to: { agentId }, text: withNews(work.reply, news) });
   return sent.isDelivered
     ? undefined
     : { failed: `spot: the thread's worker didn't take the reply: ${sent.reason}` };
@@ -259,9 +298,12 @@ async function startWork($: EngineInterface, state: State, work: Asked): Promise
   if (following !== undefined) await startWork($, state, following);
 }
 
-function takeWork($: EngineInterface, state: State, work: Asked): { taken: true } {
+// Taken before the main loop is told, so that a stop sent meanwhile finds the work.
+async function takeWork($: EngineInterface, state: State, work: Asked): Promise<{ taken: true }> {
   state.untold.took(work.id);
-  if (state.workers.take(work)) void startWork($, state, work);
+  const isFirst = state.workers.take(work);
+  await tellMainLoop($, work.told, "a comment or reply of the page");
+  if (isFirst) void startWork($, state, work);
   return { taken: true };
 }
 
@@ -390,6 +432,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
     ended,
   };
   await tellKept($, state);
+  if (state.isReviewOwed) await tellReview($, state);
   void refresh($, state);
   return url;
 }
@@ -463,21 +506,14 @@ function endingOf(e: AgentReportInput): Ending | undefined {
   return undefined;
 }
 
-async function handOver($: EngineInterface, note: string): Promise<void> {
-  if (note.trim() === "") return;
-  const appended = await $.session.append({
-    message: { type: "user", content: [{ type: "text", text: note }] },
-  });
-  if (appended.deny !== undefined) {
-    $.ui.toast(`spot: a worker's handover note didn't reach the session: ${appended.deny}`);
-  }
-}
-
 export const register: Register = (on) => {
   const state: State = {
     session: { isBusy: false },
     isPulling: false,
     workers: new Workers(),
+    heard: new Heard(),
+    // The session's first conversation starts before any server runs.
+    isReviewOwed: true,
     untold: new Untold(),
     calls: new Set(),
     permissionsEnded: [],
@@ -527,6 +563,7 @@ export const register: Register = (on) => {
       message: { id: work.id, ...said },
       lost: "a worker's message",
     });
+    await tellMainLoop($, messageTold(work.where, said), "a worker's message");
     return { result: "It's in the thread." };
   });
 
@@ -609,7 +646,7 @@ export const register: Register = (on) => {
     const ending = endingOf(e);
     if (ending === undefined) {
       await postState($, state, work.id, "done");
-      await handOver($, e.text);
+      await tellMainLoop($, e.text, "a worker's handover note");
     } else {
       await postEnding($, state, work.id, ending);
     }
@@ -618,13 +655,20 @@ export const register: Register = (on) => {
 
   // In a new process, `claude --resume` of a session that ran the server starts it again. A /clear,
   // a compaction, or a /resume in this process leaves the server running, and the conversation's
-  // context then stands otherwise.
+  // context then stands otherwise. A compaction leaves the main loop Claude Code's summary of what
+  // it was told, as the review told again would fill the conversation again at once.
   on("classic.SessionStart", ($, e, next) => {
-    if (e.source === "resume" && state.running === undefined) {
-      void startAgain($, state, e.session_id);
-    } else {
+    if (e.source === "compact") {
       void refresh($, state);
+      return next(e);
     }
+    if (state.running !== undefined) {
+      void tellReview($, state);
+      void refresh($, state);
+      return next(e);
+    }
+    state.isReviewOwed = true;
+    if (e.source === "resume") void startAgain($, state, e.session_id);
     return next(e);
   });
 

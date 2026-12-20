@@ -498,10 +498,10 @@ test("Given no thread holds the id, when its work ends, then nothing is told", (
   expect(told).toEqual([]);
 });
 
-test("Given a thread that a comment opened, when the comment is withdrawn, then the thread leaves the page and resolved is told", () => {
+test("Given a thread that a comment opened, when the comment is withdrawn, then the thread leaves the page and the review, and resolved is told", () => {
   const { threads, told } = openedWaiting();
   threads.withdraw("t1", "spot: Claude Code didn't take the comment");
-  expect([threads.all(), told]).toEqual([[], [["resolved", { id: "t1" }]]]);
+  expect([threads.all(), threads.review(), told]).toEqual([[], [], [["resolved", { id: "t1" }]]]);
 });
 
 test("Given a thread with a reply, when the reply is withdrawn, then the thread keeps its comment alone and is told", () => {
@@ -518,13 +518,60 @@ test("Given no thread holds the id, when it is withdrawn, then nothing is told",
   expect(told).toEqual([]);
 });
 
-test("Given a thread, when it is resolved, then it leaves the page, resolved is told, and it gives true", () => {
+test("Given a thread, when it is resolved, then it leaves the page, stays in the review marked resolved, resolved is told, and it gives true", () => {
   const { threads, told } = openedWaiting();
-  expect([threads.resolve("t1"), threads.all(), told]).toEqual([
+  expect<unknown>([threads.resolve("t1"), threads.all(), threads.review(), told]).toEqual([
     true,
     [],
+    [{ ...standing("waiting"), resolved: true }],
     [["resolved", { id: "t1" }]],
   ]);
+});
+
+test("Given a resolved thread, when it is resolved again, then it gives false and nothing is told", () => {
+  const { threads, told } = openedWaiting();
+  threads.resolve("t1");
+  told.length = 0;
+  expect([threads.resolve("t1"), told]).toEqual([false, []]);
+});
+
+test("Given a resolved thread, when a reply to it comes, then it is refused, naming the thread", () => {
+  const { threads } = openedWaiting();
+  threads.resolve("t1");
+  expect(
+    thrown(() =>
+      threads.take("r1", { command: "reply", params: { thread: "t1", comment: "And?" } }),
+    ),
+  ).toEqual({
+    type: WrongMessage,
+    message: 'a reply\'s "thread" must be the id of a thread on the page',
+  });
+});
+
+test("Given a resolved thread whose work goes on, when its worker writes, then the review keeps the thread as it was resolved and nothing is told", () => {
+  const { threads, told } = openedWaiting();
+  threads.resolve("t1");
+  told.length = 0;
+  threads.say("t1", { text: "Done." });
+  expect<unknown>([threads.review(), told]).toEqual([
+    [{ ...standing("waiting"), resolved: true }],
+    [],
+  ]);
+});
+
+test("Given threads that the last run kept, the first resolved, when the server starts with them, then the page shows the open one and the review holds both in the order they opened", () => {
+  const resolved: Thread = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [{ id: "t1", comment: "No commas here.", state: "done" }],
+    resolved: true,
+  };
+  const open: Thread = {
+    id: "t2",
+    exchanges: [{ id: "t2", comment: "How?", state: "done" }],
+  };
+  const { threads } = threadsOf([resolved, open]);
+  expect([threads.all(), threads.review()]).toEqual([[open], [resolved, open]]);
 });
 
 test("Given no thread of the id, when it is resolved, then it gives false and nothing is told", () => {
@@ -768,6 +815,12 @@ test("Given a thread whose comment is done, when its work is asked for, then it 
 test("Given no thread of the id, when its work is asked for, then it gives undefined", () => {
   const { threads } = openedWaiting();
   expect(threads.working("x")).toBeUndefined();
+});
+
+test("Given a resolved thread, when its works are asked for, then it has none to give, as the page shows it no more", () => {
+  const { threads } = openedWaiting();
+  threads.resolve("t1");
+  expect(threads.working("t1")).toBeUndefined();
 });
 
 test("Given a thread with an ended permission request and two open, when its open ones are asked for, then it gives the open ones in the order made", () => {

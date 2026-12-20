@@ -4,7 +4,7 @@ import { register } from "../../../../../plugins/spot/hooks/register";
 import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/said";
 import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, resultOf, settle, type Engine } from "./engine";
-import { postedTo, pull, spawnedEnv, started, up } from "./mod";
+import { postedTo, pull, resumeKept, spawnedEnv, started, up } from "./mod";
 
 const SOCKET = "/home/user/.claude/plugins/data/spot-inline/0bce34a5.sock";
 const DATA = "/home/user/.claude/plugins/data/spot-inline";
@@ -471,12 +471,7 @@ test("Given the server running, when the conversation is compacted, then the hea
 
 test("Given a server kept as the session ended, when claude --resume resumes it, then the server starts again with the same address, port and token", async () => {
   const engine = await started();
-  engine.answer("store.get", "store.get, the server kept");
-  engine.answer("store.delete", "store.delete");
-  engine.answer("process.hookEnv", "process.hookEnv");
-  engine.answer("process.spawn", "process.spawn, the server ready, then stopped by /stop");
-  await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));
-  await settle();
+  await resumeKept(engine);
   expect([engine.argsOf("store.get"), engine.argsOf("process.spawn")[0]?.[0]]).toEqual([
     [["served:5066d301-66c0-4818-a2e0-6e37a2989cd9"]],
     {
