@@ -9,6 +9,16 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make plugins/pair/README.md tell the user that pair keeps arrangements for every piece and how they say one.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }

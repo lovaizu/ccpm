@@ -34,15 +34,6 @@
       "next": "generator"
     },
     {
-      "id": "004",
-      "task": "Make plugins/pair/README.md tell the user that pair keeps arrangements for every piece and how they say one.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "005",
       "task": "Refactor dev/pair/architecture.md whole.",
       "kind": "architecture",
