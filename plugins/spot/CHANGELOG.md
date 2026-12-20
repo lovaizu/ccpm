@@ -6,6 +6,7 @@
 
 - spot's tabs show spot's pink icon, so you find them among your other tabs.
 - Claude Code follows the feedback you gave in any thread on the page, resolved ones too, in every later comment.
+- Claude starts spot's page when it asks you to check something there, and stops it when you ask.
 
 ### Changed
 

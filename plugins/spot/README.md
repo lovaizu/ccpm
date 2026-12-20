@@ -94,6 +94,9 @@ browser.
 When you're done, run `/spot:dn`. The next `/spot:up`, in this session or a later one, opens the
 page where you left off.
 
+Claude also runs `/spot:up` when it asks you to review or try something on the page, and gives the
+address with its request. To stop the page, you can also ask Claude, which then runs `/spot:dn`.
+
 ## Walkthrough
 
 At the end, you have the README of your project fixed on the line you pointed at, after one comment

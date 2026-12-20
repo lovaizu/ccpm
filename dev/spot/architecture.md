@@ -174,7 +174,7 @@ Strategies:
   Answers for the threads that the page shows and the review that they make, and for what of the
   repository the page and a shown HTML file reach.
 - /spot:up, /spot:dn (skill)\
-  Let the user start spot for the session and stop it.
+  Let the user or Claude start spot for the session and stop it.
 - mod (mod)\
   Answers for which work takes each comment and reply, and when, and for what the session and each
   worker read of the page, as the one part that reaches Claude Code's engine.
