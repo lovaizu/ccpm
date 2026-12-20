@@ -25,9 +25,9 @@
       "task": "Make dev/dog/architecture.md and its two figures hold dog whole, its test strategy included: what dog keeps of each piece, how /dog:up restores each worktree and starts rn in it with the values, evaluations, and arrangements, how dog takes pair's data over, how the CI agent tells a piece's session, how a piece's session asks for an evaluation and gets it back, and how /dog:dn stops and cleans; with pair's relaying, answering, notices that wake, and restarts gone.",
       "kind": "architecture",
       "stage": "design",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -101,7 +101,10 @@
     "The deliverables: dev/dog/architecture.md and its two figures, rewritten whole; plugins/dog/ (README.md, CHANGELOG.md keeping pair's history with the rename under Unreleased and no version raise, plugin.json, images/overview.svg, skills up and dn, agents, domain orchestrator.md, evaluator.md, ci-agent.md, schemas, scripts, hooks.json); dev/dog/tests/; and the name in .claude-plugin/marketplace.json, README.md, dev/README.md, the Vale vocabulary accept.txt, and dev/rn/tests/unit/test_rn_role_command.py.",
     "pair's existing files may be reused, but each maker reads every file of pair it keeps, changes, or drops whole before it does, as the user asked.",
     "evaluations start empty, for every piece and for each piece; the evaluator judges as pair's does now and also checks each evaluation there is; the user adds them by their word when they see what to check, as with #300's arrangements.",
-    "#300's work under .rn/20261220-pair-common-arrangements stopped before its refactoring; this work's refactoring takes that tidying in, refactoring each deliverable whole."
+    "#300's work under .rn/20261220-pair-common-arrangements stopped before its refactoring; this work's refactoring takes that tidying in, refactoring each deliverable whole.",
+    "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
+    "dog doesn't support going back to pair: the user moves each computer from pair to dog and uninstalls pair, so dog's records need not stay readable by pair.",
+    "The takeover from pair adopts no pair session still running; the user stops pair with /pair:dn first, and /dog:up starts each piece anew."
   ],
   "flow": {
     "stages": [
