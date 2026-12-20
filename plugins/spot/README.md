@@ -11,9 +11,8 @@ spot is in development: what it does may still change.
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
 through in a thread beside them, give each piece of feedback once for every later comment, and see
-the fix on the page once Claude Code makes it, without
-waiting for a pull request review, for Claude Code to finish its turn in the terminal, or for one
-answer before you send the next comment.
+the fix on the page once Claude Code makes it, without waiting for a pull request review, for Claude
+Code to finish its turn in the terminal, or for one answer before you send the next comment.
 
 You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
 opens as your browser shows it, and you point at an element of it as you see it. spot finds the

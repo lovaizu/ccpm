@@ -48,6 +48,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "In plugins/spot/README.md, the opening paragraph's line \"the fix on the page once Claude Code makes it, without\" stops short of the lines around it: rewrap the paragraph to the width of the rest, words unchanged.",
+      "kind": "readme",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
