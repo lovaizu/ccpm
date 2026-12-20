@@ -18,26 +18,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "Bring plugins/spot/domain/main-loop.md and plugins/spot/agents/worker.md to the design: the main loop takes the page's exchanges that flow in as what was said on the page, and the worker follows the feedback in the earlier exchanges given with its comment. The mod's words that each reads are in plugins/spot/hooks/review.ts and plugins/spot/hooks/commands.ts: the worker's prompt opens with the review in <review><thread>… with <user> and <worker> blocks, a reply may open with what other threads said since; the main loop gets each comment, reply, and worker message as it comes, and the whole review as a conversation starts.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
-      "id": "004",
-      "task": "Bring plugins/spot/README.md's answer to \"Does Claude Code know what you've talked through in the session?\" and each other part that the change reaches to the design.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. What's shared is every exchange on the page (UI): each comment and reply of the user's and each message of the worker's, with the file and lines it's on. Workers don't read earlier threads themselves, and get no fork of the main session's conversation.",
     "Two flows, as the user put it: (1) each exchange on the page flows into the main session as it happens, in its own words, beside each worker's handover note, so the main session knows what was said on the page; (2) the page keeps the exchanges and adds them to each new comment as it's sent, so its worker gets them. The user judged the amount small enough to send whole.",
@@ -45,9 +26,7 @@
     "The user checks the behavior on the page: feedback in one thread, then another comment whose worker follows it, and the main session knowing the exchange in the terminal. Logic is checked by unit tests.",
     "Talk in Japanese; deliverables in English, the repository's language.",
     "The review lasts as long as the working tree's .spot/ and is never cleared by itself, decided from the purpose (each piece of feedback given once): a /clear or a new session keeps it, and the main loop is given it again as each conversation starts. With herdr's worktree per pull request, a review is in practice one pull request's.",
-    "The user agreed to the design of dev/spot/architecture.md as it stands at acdfa507f, P1 to P8 kept as they are and rn's architecture template untouched; the code, the prompts, and the README are built on it.",
-    "Prompt Round 1, weighed: N4 is mended, as worker.md says the later of two differing pieces of feedback wins while <review> orders the threads by when they opened, so across threads the order said isn't known; the worker may lean only on what the review shows.",
-    "README Round 1, weighed: N2 (Non-goals sends the reader to gh pr checkout another pull request in the same working tree, which carries one pull request's feedback into the next) and N8 (the answer that the terminal knows what was said on the page sits under a heading that asks the other way) are mended; N6 (a walkthrough of feedback given once) is cut, as the walkthrough's media would have to be made anew for a claim How it works already states."
+    "The user agreed to the design of dev/spot/architecture.md as it stands at acdfa507f, P1 to P8 kept as they are and rn's architecture template untouched; the code, the prompts, and the README are built on it."
   ],
   "flow": {
     "stages": [

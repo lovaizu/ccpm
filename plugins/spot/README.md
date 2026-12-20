@@ -164,7 +164,8 @@ that `git worktree add` makes.
 Not what you said in the terminal. Each subagent starts with spot's guide to answering on the page,
 the talk on the page, and your comment, and not with the conversation of your session. The
 subagent reads only what a comment on the page needs, so each answer comes sooner and costs less.
-Write in the comment what Claude Code needs to know from the terminal.
+To bring a decision from the terminal to the page, write it once in a comment or a reply, and the
+answers to your later comments follow it, as they follow any talk on the page.
 
 ### "Do you tell your session again what you said on the page?"
 
