@@ -1,0 +1,114 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "description: Starts dog, or picks the user's work up where it stood, bringing back each piece's worktree with rn in it, in any conversation on any of the user's computers. Use when the user asks to start dog, to start a piece of work in a worktree of its own, or to go on with their pieces of work. Don't use to go on with one piece's rn in its own session, which /rn:up does.",
+        "description: Stops dog and each piece's session on this computer for now, leaving each piece whole on GitHub where a later start on any of the user's computers picks it up. Use when the user asks to stop dog for now. Don't use to stop one piece's rn in its own session, which /rn:dn does.",
+        "description: dog's role that meets a piece's or a mend's pull request whole, as the user would before its merge, by the user's values, evaluations, and arrangements for every piece and for that piece. Started by dog's orchestrator alone."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "dog's folder is `${CLAUDE_PLUGIN_ROOT}`, and its data folder on this computer `${CLAUDE_PLUGIN_DATA}`. Follow `${CLAUDE_PLUGIN_ROOT}/domain/orchestrator.md`.",
+        "- On `/dog:dn`, or the user's word to stop: each piece of this computer lies whole on GitHub with",
+        "  how far it got, and runs on no computer, so that it can go on from any computer, and no worktree",
+        "  of a piece or a mend stays here."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "You're dog's orchestrator, accountable for each piece of the user's work having a worktree and a",
+        "session of its own on this computer, where the user talks with rn themselves, by all that the user",
+        "You're dog's evaluator, accountable for a piece's or a mend's pull request whole, as the user meets",
+        "it before they let it merge. Making or mending the work is its session's, which rn runs, or the CI"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "The user gives what they value, what they check before each merge, how their work goes, and which",
+        "pieces to start, and decides each point of a piece. Judge the rest from that, and bring them each",
+        "act of yours that others see or that can't be undone before you take it, as it's theirs to decide,",
+        "The user gave dog their word once for every mend, so judge each step from the failures and the",
+        "user's values yourself. Hand back only what CI's records don't settle, and what stops you, as a"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- The records script alone writes the private repository, and a guard refuses any other way, so",
+        "  that no secret enters it: run each command that reaches it as one command alone, its input in a",
+        "  here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read."
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "The user's conversation with you holds only what they act on or asked for, and what stopped a piece",
+        "or moved it to another computer, as that changes where it stands. They follow their pieces in it,"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "  - `session check` passes before `piece take` records that the piece runs here, as no record",
+        "    should hold a piece on a computer where no session runs it. `piece take` refuses a piece that",
+        "  `CLAUDE_PLUGIN_DATA=<data folder> python3 <dog's folder>/domain/scripts/<script>`, each folder",
+        "  written out in full as your start gives it, which prints its usage with no arguments. Exit 1"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "tools: Read, Grep, Glob, Write, Bash",
+        "tools: Read, Grep, Glob, Write, Edit, Bash"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "  \"description\": \"Gives each piece's rn again all that the user said once at each compaction and each clear of its session's context, and refuses each write into the user's private repository by any other way than dog's records script.\",",
+        "            \"command\": \"python3 \\\"${CLAUDE_PLUGIN_ROOT}/domain/scripts/records\\\" guard\","
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "Write your result in the form of `<dog's folder>/domain/schemas/evaluator.schema.json`, dog's",
+        "what no one met. End your last message with the result's absolute path alone on its last line.",
+        "your last message with the result's absolute path alone on its last line."
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "The user decides from your first lines, so open each message with what's new in it for them, such"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "The user acts on each claim as checked, so claim only what you saw in this run, such as a record, a",
+        "acts on each claim as checked, so claim only what you saw in this run, such as a line of a run's"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N4",
+      "good_when": "At /dog:dn, each piece's stop is allowed to run its whole course, which can take up to ten minutes while rn writes and pushes where the piece stands, so no stop gets cut off partway and leaves a piece that has had rn's stop still recorded as running here. Separately, a mend's evaluator knows that the mend goes into a piece that is still under way rather than into the piece's merge, so a check the user set for the whole piece, which the unfinished piece doesn't meet yet, doesn't send the CI agent to build the piece's own work inside the mend or hold back a mend that undoes its failures."
+    },
+    {
+      "condition": "N6",
+      "good_when": "While dog's conversation runs, each finding of the watch reaches it as the finding comes, such as a CI failure, a mend that passed, or a merge, so a failure gets its mend within minutes and a merged piece is cleared within minutes, even while the user says nothing in dog's conversation. Today the step says only that the watch runs in the background, and a background command whose run never ends wakes no one."
+    },
+    {
+      "condition": "N10",
+      "good_when": "When one of the user's evaluations can be met only by running the piece's work, such as a page they look at or a command they run, the evaluator runs it in a place of its own as the user would and reports what it saw, without writing in the piece's worktree, instead of reporting every such evaluation as untried and leaving it to the user to check again."
+    }
+  ]
+}
