@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/pair/domain/orchestrator.md",
-    "plugins/pair/domain/evaluator.md",
-    "plugins/pair/domain/ci-agent.md",
-    "plugins/pair/CHANGELOG.md"
-  ]
-}

@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Make plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md handle each piece by the arrangements for every piece as by its own, keep and change them on the user's word, and drop them from a piece's own.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
       "task": "Refactor dev/pair/architecture.md whole.",
       "kind": "architecture",
