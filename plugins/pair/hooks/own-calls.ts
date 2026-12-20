@@ -7,8 +7,10 @@ export type Marked = Set<string>;
 
 export const newMarked = (): Marked => new Set();
 
+const LEADING_ASSIGNMENTS = /^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+)+/;
+
 function runsScriptIn(command: string, scriptsDir: string): boolean {
-  const words = command.split(/\s+/);
+  const words = command.replace(LEADING_ASSIGNMENTS, "").split(/\s+/);
   return (
     words[0] === "python3" &&
     words.some((word) => word.replace(/^["']/, "").startsWith(`${scriptsDir}/`))

@@ -192,12 +192,22 @@ async function ownCallsOf(
     {
       tool: "Bash",
       tool_use_id: "own-bash",
-      command: `python3 ${root}/domain/scripts/points close p1`,
+      command: `CLAUDE_PLUGIN_DATA=/data python3 ${root}/domain/scripts/points close p1`,
     },
     {
       tool: "Bash",
       tool_use_id: "own-quoted",
-      command: `python3 "${root}/domain/scripts/records" sync`,
+      command: `CLAUDE_PLUGIN_DATA="/my data" python3 "${root}/domain/scripts/records" sync`,
+    },
+    {
+      tool: "Bash",
+      tool_use_id: "own-plain",
+      command: `python3 ${root}/domain/scripts/points close p1`,
+    },
+    {
+      tool: "Bash",
+      tool_use_id: "other-assigned",
+      command: "CLAUDE_PLUGIN_DATA=/data python3 /elsewhere/domain/scripts/x",
     },
     { tool: "Read", tool_use_id: "own-read", file_path: "/data/records/a.md" },
     { tool: "Bash", tool_use_id: "user-bash", command: "ls -la" },
@@ -217,6 +227,7 @@ test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that 
     ["mcp__pair__stop", "t1", {}],
     ["Bash", "own-bash", { command: "python3 pair points close p1" }],
     ["Bash", "own-quoted", { command: "x" }],
+    ["Bash", "own-plain", { command: "x" }],
     ["Read", "own-read", { file_path: "/data/records/a.md" }],
   ];
   for (const [tool, id, input] of own) {
@@ -227,7 +238,7 @@ test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that 
 
 test("Given a user's own Bash and Read, a script outside pair's folder, and a Read beside the data folder, when ui.render of each one's call and result is raised, then it is not drawn as nothing", async ($, on) => {
   await ownCallsOf($, on);
-  for (const id of ["user-bash", "other-script", "user-read", "near-read"]) {
+  for (const id of ["user-bash", "other-script", "other-assigned", "user-read", "near-read"]) {
     const tool = id.endsWith("read") ? "Read" : "Bash";
     for (const row of [USE(tool, id, {}), RESULT(tool, id)]) {
       const kept = await $.ui.render(row);

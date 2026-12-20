@@ -340,6 +340,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "042",
+      "task": "bell hides pair's script runs in the form the orchestrator writes them, `CLAUDE_PLUGIN_DATA=<path> python3 <pair's folder>/domain/scripts/<script> …`, not only those that start with python3.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
