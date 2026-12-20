@@ -1,0 +1,120 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S2: the user wants each piece to go by what they value, what they check before each merge, and",
+    "- S4: the user wants a piece's pull request met as they would meet it, by what they check before",
+    "- S6: the user who worked with pair wants to go on with what they gave it, their private"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "dog readies and keeps a place of its own for each piece of the user's work, where the user talks",
+    "with rn themselves, and gives rn there all that the user said once for every piece and for that",
+    "piece, kept in a repository of the user's own, so that any conversation on any of their computers",
+    "picks each piece up where it stood."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- guard (hook)\\",
+    "  Keeps each write into the private repository to the records script.",
+    "  Readies and keeps each piece's place on this computer, keeps what the user says once, and brings"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "- records (script)\\",
+    "- sessions (script)\\",
+    "- The sessions script alone holds how sessions and worktrees run. [P4.2]\\",
+    "- The records script alone makes the text that a piece's rn is given. [P2.2]\\"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- orchestrator (prompt)\\",
+    "- evaluator (prompt)\\",
+    "- CI agent (prompt)\\",
+    "- knowledge (hook)\\",
+    "- watch (script)\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/dog/                          what Claude Code installs for the user, with rn as its dependency",
+    "dev/dog/                              what only dog's developers use",
+    "<dog's data folder>/                  what dog keeps on each computer, outlasting its updates",
+    "<private repository>/                 the user's own, private, on GitHub"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |",
+    "| Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that dog's scripts run gives the same result as its double. |",
+    "| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that dog supports. |"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "- A failure is new when its check failed on a commit that the watch hasn't met failing. [P6.1]\\",
+    "- The records script sends to GitHub at once each record that a piece runs on a computer or on",
+    "- `/dog:dn` stops each session by rn's own stop, waits until a push since the stop holds all that"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- Where a piece's own evaluation or arrangement says otherwise than one for every piece, the",
+    "  piece's holds for it. [P2.3]\\",
+    "  Intent: the user handles one piece apart and leaves every other piece unchanged.\\",
+    "  Over: the one for every piece holding, as the user could except one piece only by changing every"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- Each piece has a record of its own, named by its repository and branch, and the record moves",
+    "  - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N4",
+   "good_when": "A maker who builds from Principles alone decides two cases as the sequences do: P1.4 already says whether removing a merged piece's session, worktree, and branch needs the user's yes, as S1 removes them unasked while the call-off strategy keeps the same removal for the user because it \"can't be undone\"; and P1.2 already allows the knowledge hook's renewal text, which comes neither as the user's words nor as another session's message."
+  },
+  {
+   "condition": "N5",
+   "good_when": "A maker who builds the records from Concept model sees that a piece of work runs on one computer or on none even while no session runs it, as S3's pick-up and the record strategy rely on, and reads each concept's purpose without a role's name, such as \"the evaluator\" in Value."
+  },
+  {
+   "condition": "N8",
+   "good_when": "A maker who builds each path from its sequence sees every branch that the strategies settle: in S5, a mend whose own CI fails going back to a CI agent on the same mend; in S4, a piece's session that finds no dog session to reach and tells the user that `/dog:up` starts it; and in S2, the write that is kept and sent, beside the secret and the offline branches."
+  },
+  {
+   "condition": "N9",
+   "good_when": "A maker knows what dog does when a second conversation on the same computer runs `/dog:up` while one already runs, so that two watches don't start two CI agents on one failing branch, and what happens when the watch can't reach GitHub or stops, so that the user hears that CI failures aren't being found instead of meeting them later on GitHub."
+  },
+  {
+   "condition": "N10",
+   "good_when": "A maker reads one account of the watch's restarts: either a start of the watch meets each standing failure anew, which the watch strategy turns down, or the watch starts again with each new piece, as S1's strategy says; never both, so that a failure that a CI agent is already mending doesn't get a second CI agent when another piece starts."
+  },
+  {
+   "condition": "N11",
+   "good_when": "A maker who sets dog up on a computer sees in Deployment where the watch runs while dog's conversation runs, and what the computer needs besides Claude Code for dog's scripts to reach GitHub and git, such as the GitHub command-line tool logged in, without P4.2 saying that dog needs nothing beyond Claude Code."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A skeleton and its test cases made from the document find no piece left without a path: a piece whose pull request was merged or closed while no dog conversation ran isn't started again at the next `/dog:up` from a branch that may be gone; a called-off piece whose worktree the user kept isn't started again by every `/dog:up`; and the arrangements that pair kept, worded as what pair does for the user, reach each piece's rn as how the work goes under dog, without the user saying them again."
+  }
+ ]
+}
