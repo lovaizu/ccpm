@@ -16,7 +16,7 @@ import type { Diff } from "../../state/pullRequest";
 import { THEMES } from "../sheet/highlight";
 import { languageOfDiff } from "./colors";
 import { linesSelected, type Selected } from "../sheet/textPick";
-import { diffPicker, framesOfDiff } from "./diffPick";
+import { diffPicker, framesOfDiff, isInDiff } from "./diffPick";
 import type { Row } from "./rows";
 
 // The page's tokens, which the diff's shadow tree inherits, in place of @pierre/diffs's own face,
@@ -50,8 +50,9 @@ export default function DiffLines(props: {
   const selected = (): Selected | undefined => {
     const shown = shownRows();
     const selection = getSelection();
-    const range = shown && selection?.getComposedRanges({ shadowRoots: [shown] })[0];
-    if (selection === null || range === undefined || range.collapsed) return undefined;
+    if (shown === undefined || selection === null) return undefined;
+    const range = selection.getComposedRanges({ shadowRoots: [shown] })[0];
+    if (range === undefined || range.collapsed || !isInDiff(shown, range)) return undefined;
     return { range, backward: selection.direction === "backward" };
   };
   const pick = ({ lineNumber, lineType, event }: OnDiffLineClickProps) => {
