@@ -102,6 +102,10 @@ Each step says what holds once it's done and why; how is yours.
        every computer, tells where it stood and what waits with it, and raise a point whose
        question asks whether to start the piece again here, with what each option leads to. The
        user's yes starts it, and the failure then gets its mend as any failure here.
+       That is the one point a CI failure leads to, and it never asks whether to mend: every
+       failure gets its mend with nothing asked, so `notice raise` refuses a CI notice's point
+       for any other failure, which you settle by the rules here. Give each option's label
+       without a number, as the script numbers them.
      - `ci` is `failed` otherwise: a new CI agent takes the failure, started as the rules below say, with the
        notice, the user's checkout of the repository, pair's folder and data folder, and the
        clone's `knowledge.json`. Where the branch has a mend under way here, or the pull request is

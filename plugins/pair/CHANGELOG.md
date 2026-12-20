@@ -10,6 +10,7 @@
 - Nothing shows over your prompt. Where each piece stands, pair tells you in the conversation only when you ask, a piece that runs on no computer among them with where it stood and each CI failure that waits with it, and a point asks whether to start it again; pair starts it only on your word.
 - A point about a piece that comes from its evaluator's or CI agent's result, or from the CI of its pull request, names that piece, so that pair tells you the piece waits for your answer while the point is open, never that pair is handling it.
 - The calls that pair's tools make to hold or end a turn, and their results, no longer show in your conversation, so that a send that isn't the answer to a point shows only your words and pair's answer.
+- pair mends each CI failure without asking you whether to.
 - pair needs Claude Code 2.1.352 or later.
 
 ## [0.3.0] - 2026-12-18

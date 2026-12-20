@@ -146,6 +146,10 @@ Each was left open by the architecture or the mod API.
   (`domain/schemas/point-input.schema.json`), and the script composes the text. A point with no
   options, with no recommendation, or with no grounds can't be raised, which stops the fifth trouble
   of #279 by the script, not by the agent's care.
+  The script also refuses a label that starts with its own number, as it numbers each option itself,
+  and a point of a CI notice other than a failure that waits with a piece whose record holds
+  `computer` null (`becoming.py`, reading the record through `glance.runs_on_no_computer`), as every
+  CI failure gets its mend with nothing asked.
 - **How a point answers.** `session say <repository> <branch> --answers <point id>` delivers the word,
   then closes the point; with a delivery that fails the point stays open. A word with no `--answers`,
   such as the notice agent's, closes nothing. `points close <id>` exists only for a point that holds no

@@ -37,13 +37,6 @@
   },
   "tasks": [
     {
-      "id": "039",
-      "task": "Never ask the user whether to mend a CI failure: every CI failure of a piece gets its mend by a CI agent with nothing asked, as the notice agent's role already says, and a point never offers options that this rule settles. On 2026-12-20 the notice agent raised a point asking whether to let a CI agent mend #276's PR #291 (recommending that the user rerun the jobs themselves), as it found no record of #276's session in the data folder; the point also numbered its options twice (\"1. 1.\").",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",

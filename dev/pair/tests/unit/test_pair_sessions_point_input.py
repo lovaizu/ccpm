@@ -119,3 +119,16 @@ def test_read_runs_a_form_with_a_field_the_schema_refuses() -> None:
     extra = [{"label": "Merge", "leadsTo": "x", "hint": "y"}, _OPTIONS[1]]
     with pytest.raises(Refused, match="options.*label and leadsTo"):
         point_input.read(json.dumps(_form(options=extra)))
+
+
+def test_read_runs_a_label_that_starts_with_its_own_number() -> None:
+    r"""Given a form whose first label starts with "1.", and one that holds a number only inside.
+    When read runs for each.
+    Then the first refuses naming the number, as text_of numbers each option itself, and the
+        second is read.
+    """
+    first = {"label": "1. Merge", "leadsTo": "feat-x goes to main"}
+    with pytest.raises(Refused, match="starts with a number"):
+        point_input.read(json.dumps(_form(options=[first, *_OPTIONS[1:]])))
+    inside = {"label": "Merge in 2 days", "leadsTo": "feat-x goes to main"}
+    assert point_input.read(json.dumps(_form(options=[inside, *_OPTIONS[1:]])))

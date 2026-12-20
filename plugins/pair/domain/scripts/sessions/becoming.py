@@ -6,17 +6,36 @@ from __future__ import annotations
 import words
 from points import store
 from points.store import PieceRef
+from records.fault import Refused
 
-from sessions import ledger, register
+from sessions import glance, ledger, register
 from sessions.ledger import Notice
 from sessions.point_input import PointInput, text_of
 
 
 def raise_agents_point(data: str, notice_id: str, point: PointInput, now_ns: int) -> str:
     notice = ledger.open_notice(data, notice_id)
+    _refuse_a_ci_point_the_rule_settles(data, notice)
     point_id = _add(data, notice, text_of(point), now_ns)
     ledger.raise_(data, notice_id, point_id)
     return point_id
+
+
+def _refuse_a_ci_point_the_rule_settles(data: str, notice: Notice) -> None:
+    """Every CI failure gets its mend with nothing asked, so a point of a CI notice is for one
+    thing only: a failure that waits with a piece that runs on no computer, which starts again
+    on the user's word."""
+    if "ci" not in notice:
+        return
+    waits = notice["ci"] == "failed" and glance.runs_on_no_computer(
+        data, notice["repository"], notice["branch"]
+    )
+    if not waits:
+        raise Refused(
+            f"notice {notice['id']} is a CI notice whose piece runs on a computer or on none that"
+            " waits: every failure gets its mend by a CI agent with nothing asked, so settle it"
+            " by its rule instead of raising a point."
+        )
 
 
 def raise_as_came(

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from points import store
+from records import clone, name
 from records.fault import Refused
 from sessions import becoming, ledger, register
 from sessions.point_input import OptionInput, PointInput, text_of
@@ -201,3 +202,37 @@ def test_raiseascame_runs_a_ci_notice_of_a_mend_s_branch(tmp_path: Path) -> None
     ci = {**_CI, "branch": "mend-x", "into": "feat-x", "ci": "failed", "checks": ["tests"]}
     becoming.raise_as_came(data, [ledger.keep(data, ci, 1)], 5, "en")
     assert _waiting(tmp_path)[0]["piece"] == {"repository": "owner/repo", "branch": "feat-x"}
+
+
+def test_raiseagentspoint_refuses_a_ci_failure_of_a_piece_that_a_session_runs_on(
+    tmp_path: Path,
+) -> None:
+    r"""Given a session of a piece that runs here, and a notice of its branch's CI failure.
+    When raise_agents_point runs with the notice's id.
+    Then it refuses, as each failure gets its mend with nothing asked, and no point is made.
+    """
+    data = str(tmp_path)
+    register.write(data, Session(Piece("owner/repo", "feat-x", "/checkout"), "/w", "claude", {}))
+    notice_id = ledger.keep(data, {**_CI, "ci": "failed", "checks": ["tests"]}, 1)
+    with pytest.raises(Refused, match="nothing asked"):
+        becoming.raise_agents_point(data, notice_id, _POINT, 3)
+    assert store.listing(data) == []
+
+
+def test_raiseagentspoint_runs_a_ci_failure_that_waits_with_a_piece_on_no_computer(
+    tmp_path: Path,
+) -> None:
+    r"""Given a piece whose record holds computer null, and a notice of its branch's CI failure.
+    When raise_agents_point runs with the notice's id.
+    Then the point is made, as the piece starts again only on the user's word.
+    """
+    data = str(tmp_path)
+    name.keep(data, "me/private")
+    work = Path(clone.folder_of(data, "me/private")) / "work" / "owner" / "repo"
+    work.mkdir(parents=True)
+    (work / "feat-x.json").write_text(
+        json.dumps({"computer": None, "waiting": True, "pushed": True, "progress": None})
+    )
+    notice_id = ledger.keep(data, {**_CI, "ci": "failed", "checks": ["tests"]}, 1)
+    becoming.raise_agents_point(data, notice_id, _POINT, 3)
+    assert len(store.listing(data)) == 1

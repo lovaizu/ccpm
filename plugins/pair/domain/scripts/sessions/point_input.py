@@ -5,6 +5,7 @@ user's language, so this module adds a mark and no word."""
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +15,8 @@ from records.fault import Refused
 _LEAST_OPTIONS = 2
 _FIELDS = ("question", "options", "recommendedFrom1", "grounds")
 _OPTION_FIELDS = ("label", "leadsTo")
+# The script numbers each option itself, so a number the agent writes shows twice, as "1. 1.".
+_NUMBERED = re.compile(r"\s*[(（]?\d+\s*[.)）:：、．]")
 _FORM = "the point is given as JSON in the form of point-input.schema.json on stdin"
 
 
@@ -51,6 +54,12 @@ def read(given: str) -> PointInput:
     if not (isinstance(options, list) and all(_is_option(each) for each in options)):
         raise Refused(
             f"options must each hold a label and leadsTo, both text, and nothing else: {_FORM}."
+        )
+    numbered = [each["label"] for each in options if _NUMBERED.match(each["label"])]
+    if numbered:
+        raise Refused(
+            f"the label {numbered[0]!r} starts with a number: the script numbers each option,"
+            " so give the label without one."
         )
     if len(options) < _LEAST_OPTIONS:
         raise Refused(f"options holds {len(options)}: give {_LEAST_OPTIONS} or more.")

@@ -86,6 +86,12 @@ def _asked_since(data: str) -> dict[tuple[str, str], int]:
     return asked
 
 
+def runs_on_no_computer(data: str, repository: str, branch: str) -> bool:
+    return any(
+        each.repository == repository and each.branch == branch for each in _on_no_computer(data)
+    )
+
+
 def _on_no_computer(data: str) -> list[records_piece.UnderWay]:
     """Read from the clone as it lies, with no sync, as a look every few seconds costs no send; a
     record caught half written shows at the next look."""
