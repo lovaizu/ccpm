@@ -96,11 +96,21 @@ def taken(held: Record | None, name: str, computer: str) -> Record:
     return held._replace(computer=computer)
 
 
-def stopped(held: Record | None, name: str, computer: str) -> Record:
+def running_here(held: Record | None, name: str, computer: str) -> Record:
     under_way = _under_way(held, name)
     if under_way.computer is None:
         raise Refused(f"{name} was stopped and runs on no computer: take it first.")
-    return _here(under_way, name, computer)._replace(computer=None)
+    return _here(under_way, name, computer)
+
+
+def stopped(held: Record | None, name: str, computer: str) -> Record:
+    return running_here(held, name, computer)._replace(computer=None)
+
+
+def never_started(held: Record | None, name: str, computer: str) -> None:
+    """No record, as the take before the piece's first start made the one held, and a piece whose
+    session never started holds nothing more."""
+    running_here(held, name, computer)
 
 
 def ended(held: Record | None, name: str, computer: str) -> Record:

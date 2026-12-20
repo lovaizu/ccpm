@@ -33,28 +33,26 @@ def prepare(checkout: str, branch: str) -> None:
     """The branch brought up to all that GitHub holds of it, or made from the default branch for a
     new piece, so that the worktree starts where the piece stands."""
     _fetch(checkout, "a piece's session starts from all that the piece pushed")
-    if _has(checkout, f"refs/remotes/origin/{branch}"):
-        _must(checkout, "fetch", "--quiet", "origin", f"refs/heads/{branch}:refs/heads/{branch}")
-        _must(checkout, "branch", "--quiet", f"--set-upstream-to=origin/{branch}", branch)
-    elif not _has(checkout, f"refs/heads/{branch}"):
-        _must(checkout, "branch", "--quiet", "--no-track", branch, "origin/HEAD")
+    _bring(checkout, branch, "origin/HEAD")
 
 
-def cut(checkout: str, repository: str, branch: str, base: str) -> None:
-    """The branch made from the base as GitHub holds it, as the base's own branch here may hold
-    what its session hasn't pushed."""
+def prepare_mend(checkout: str, repository: str, branch: str, base: str) -> None:
+    """The mend's branch as GitHub holds it, where an earlier conversation of dog left the mend
+    open, so that the mend goes on with its pull request; else made from the base as GitHub holds
+    it, as the base's own branch here may hold what its session hasn't pushed."""
     _fetch(checkout, "a mend starts from the failing branch as GitHub holds it")
     if not _has(checkout, f"refs/remotes/origin/{base}"):
         raise Refused(
             f"GitHub holds no branch {base} of {repository}: name the branch of the pull request"
             " that fails."
         )
-    _must(checkout, "branch", "--quiet", "--no-track", branch, f"origin/{base}")
+    _bring(checkout, branch, f"origin/{base}")
 
 
 def delete(checkout: str, branch: str) -> None:
-    # -D, as a squash merge leaves the branch's commits out of the branch it went into.
-    _must(checkout, "branch", "--quiet", "-D", branch)
+    if _has(checkout, f"refs/heads/{branch}"):
+        # -D, as a squash merge leaves the branch's commits out of the branch it went into.
+        _must(checkout, "branch", "--quiet", "-D", branch)
 
 
 def add(checkout: str, branch: str, worktree: str) -> None:
@@ -72,17 +70,31 @@ def last_pushed(checkout: str, branch: str) -> str | None:
     return found.out.strip() if found.code == 0 else None
 
 
+def uncommitted(worktree: str) -> bool:
+    return bool(_must(worktree, "status", "--porcelain").strip())
+
+
 def unpushed(worktree: str) -> str | None:
-    if _must(worktree, "status", "--porcelain").strip():
+    if uncommitted(worktree):
         return "changes not committed"
     count = int(_must(worktree, "rev-list", "--count", "HEAD", "--not", "--remotes=origin"))
     return f"{count} commits not on GitHub" if count else None
 
 
 def _fetch(checkout: str, why: str) -> None:
-    fetched = _git(checkout, "fetch", "--quiet", "origin")
+    # --prune, so that a branch that GitHub deleted at its merge, as a mend's is, isn't taken for
+    # one that it still holds.
+    fetched = _git(checkout, "fetch", "--quiet", "--prune", "origin")
     if fetched.code:
         raise CantRun(f"GitHub can't be reached, and {why}: {fetched.said}")
+
+
+def _bring(checkout: str, branch: str, start: str) -> None:
+    if _has(checkout, f"refs/remotes/origin/{branch}"):
+        _must(checkout, "fetch", "--quiet", "origin", f"refs/heads/{branch}:refs/heads/{branch}")
+        _must(checkout, "branch", "--quiet", f"--set-upstream-to=origin/{branch}", branch)
+    elif not _has(checkout, f"refs/heads/{branch}"):
+        _must(checkout, "branch", "--quiet", "--no-track", branch, start)
 
 
 def _has(checkout: str, ref: str) -> bool:

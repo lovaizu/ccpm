@@ -188,23 +188,45 @@ def _end(args: list[str], _: TextIO, outside: Outside) -> Answer:
 
 
 def _take(args: list[str], _: TextIO, outside: Outside) -> Answer:
-    return _at_once(args, outside, piece.taken, "runs on")
+    path = _at_once(_private_of(outside), args[0], args[1], piece.taken, "runs on")
+    return 0, f"sent: {path}\n", ""
 
 
 def _stop(args: list[str], _: TextIO, outside: Outside) -> Answer:
-    return _at_once(args, outside, piece.stopped, "stops on")
+    path = _at_once(_private_of(outside), args[0], args[1], piece.stopped, "stops on")
+    return 0, f"sent: {path}\n", ""
+
+
+def check_runs_here(outside: Outside, repository: str, branch: str) -> None:
+    """Read in the clone as the last take left it, so that a piece's session starts only where
+    dog's records hold the piece on this computer."""
+    path = f"{piece.WORK}/{piece.path_of(repository, branch)}"
+    private = _private_of(outside)
+    with clone.held(private.data, private.repository, private.url) as folder:
+        held = piece.read(os.path.join(folder, path))
+    piece.running_here(held, f"{repository} {branch}", private.computer)
+
+
+def take_back(outside: Outside, repository: str, branch: str, never_started: bool) -> None:
+    """Where a piece's session failed to start, so that no record holds the piece on a computer
+    where no session runs it."""
+    if never_started:
+        _at_once(_private_of(outside), repository, branch, piece.never_started, "never started on")
+    else:
+        _at_once(_private_of(outside), repository, branch, piece.stopped, "stops on")
 
 
 def _at_once(
-    args: list[str],
-    outside: Outside,
-    decide: Callable[[piece.Record | None, str, str], piece.Record],
+    private: _Private,
+    repository: str,
+    branch: str,
+    decide: Callable[[piece.Record | None, str, str], piece.Record | None],
     what: str,
-) -> Answer:
+) -> str:
     """Sent before the piece goes on, and refused where GitHub's record isn't known, so that when
     two computers act on one piece at once, one alone goes on with it."""
-    path = f"{piece.WORK}/{piece.path_of(args[0], args[1])}"
-    private = _private_of(outside)
+    path = f"{piece.WORK}/{piece.path_of(repository, branch)}"
+    named = f"{repository} {branch}"
     with clone.held(private.data, private.repository, private.url) as folder:
         unreached = _take_in(folder)
         if unreached:
@@ -213,14 +235,17 @@ def _at_once(
                 f" took the piece: {unreached}"
             )
         before = clone.head(folder)
-        held = piece.read(os.path.join(folder, path))
-        piece.write(os.path.join(folder, path), decide(held, _named(args), private.computer))
-        clone.commit(folder, f"{_named(args)} {what} {private.computer}")
+        decided = decide(piece.read(os.path.join(folder, path)), named, private.computer)
+        if decided is None:
+            os.remove(os.path.join(folder, path))
+        else:
+            piece.write(os.path.join(folder, path), decided)
+        clone.commit(folder, f"{named} {what} {private.computer}")
         turned_down = clone.send(folder)
         if turned_down:
             clone.back_to(folder, before)
             raise CantRun(f"GitHub didn't take {path}: {turned_down}")
-    return 0, f"sent: {path}\n", ""
+    return path
 
 
 def _kept(private: _Private, path: str, message: str, write: Callable[[str], None]) -> Answer:

@@ -1,6 +1,7 @@
 """The unit cases of sessions' `mend` subcommands, by which dog's CI agent makes a mend's worktree
-on a branch cut from the failing branch, where the user has herdr and where they don't, and the
-orchestrator removes it with its branch once the mend is merged."""
+on a branch cut from the failing branch, or on the open mend's own, where the user has herdr and
+where they don't, and the orchestrator removes it with its branch once the mend is merged, or once
+all of an open mend lies on GitHub at /dog:dn."""
 
 from __future__ import annotations
 
@@ -36,8 +37,23 @@ def _remove(shop: Bench, herdr: bool) -> tuple[int, str, str]:
     return sessions(shop, herdr, "mend", "remove", SHOP, MEND)
 
 
+def _stop(shop: Bench, herdr: bool) -> tuple[int, str, str]:
+    return sessions(shop, herdr, "mend", "stop", SHOP, MEND)
+
+
+def _bare(shop: Bench) -> str:
+    return os.path.join(shop.github, f"{SHOP}.git")
+
+
+def _mended(worktree: str) -> str:
+    """The CI agent's commit of the mend, pushed for its pull request."""
+    git(worktree, "commit", "--quiet", "--allow-empty", "--message", "mended")
+    git(worktree, "push", "--quiet", "origin", MEND)
+    return git(worktree, "rev-parse", "HEAD")
+
+
 def _failing(shop: Bench) -> str:
-    return git(os.path.join(shop.github, f"{SHOP}.git"), "rev-parse", BRANCH)
+    return git(_bare(shop), "rev-parse", BRANCH)
 
 
 def _branches(shop: Bench) -> list[str]:
@@ -72,6 +88,35 @@ def test_make_without_herdr_makes_the_worktree_in_dogs_data_folder(shop: Bench):
     assert git(worktree, "branch", "--show-current") == MEND
     assert git(worktree, "rev-parse", "HEAD") == _failing(shop)
     assert shop.double.calls() == []
+
+
+def test_make_of_a_mend_whose_branch_github_holds_goes_on_with_it(shop: Bench):
+    """Given a mend of 12-invoice-csv whose pull request /dog:dn left open, its commit on GitHub's
+    12-invoice-csv-ci, and no worktree of it here
+    When sessions runs `mend make` for it again
+    Then it exits 0 printing the worktree, which holds the mend's commit on 12-invoice-csv-ci,
+    tracking GitHub's"""
+    _make(shop, herdr=False)
+    mended = _mended(own_worktree(shop, MEND))
+    _stop(shop, herdr=False)
+    worktree = own_worktree(shop, MEND)
+    assert _make(shop, herdr=False) == (0, worktree + "\n", "")
+    assert git(worktree, "rev-parse", "HEAD") == mended
+    assert git(worktree, "rev-parse", "--abbrev-ref", "@{upstream}") == f"origin/{MEND}"
+
+
+def test_make_after_a_merged_mend_whose_branch_github_deleted_cuts_a_new_one(shop: Bench):
+    """Given a mend of 12-invoice-csv that was merged, its branch deleted on GitHub at the merge,
+    and its worktree removed here
+    When sessions runs `mend make` for the failing branch's next mend, of the same name
+    Then it exits 0, and the new worktree starts at GitHub's 12-invoice-csv, not at the merged
+    mend"""
+    _make(shop, herdr=False)
+    _mended(own_worktree(shop, MEND))
+    _remove(shop, herdr=False)
+    git(_bare(shop), "branch", "--quiet", "-D", MEND)
+    assert _make(shop, herdr=False)[0] == 0
+    assert git(own_worktree(shop, MEND), "rev-parse", "HEAD") == _failing(shop)
 
 
 def test_make_of_a_mend_whose_worktree_lies_here_is_refused(shop: Bench):
@@ -187,3 +232,41 @@ def test_remove_of_a_mend_with_no_worktree_here_is_refused(shop: Bench):
         "",
         f"sessions: no worktree of the mend {SHOP} {MEND} lies on this computer.\n",
     )
+
+
+def test_stop_with_herdr_of_a_mend_whole_on_github_removes_it_here_and_keeps_its_branch_there(
+    shop: Bench,
+):
+    """Given a mend's worktree that herdr made, whose commit lies on GitHub's 12-invoice-csv-ci,
+    with its pull request open
+    When sessions runs `mend stop` for it at /dog:dn
+    Then it exits 0, having had herdr remove the workspace and its worktree, with the branch gone
+    from the checkout, GitHub's branch as it was, and the mend no longer known here"""
+    _make(shop, herdr=True)
+    mended = _mended(herdr_worktree(shop, MEND))
+    assert _stop(shop, herdr=True) == (0, "", "")
+    assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
+    assert not os.path.exists(herdr_worktree(shop, MEND))
+    assert _branches(shop) == ["main"]
+    assert git(_bare(shop), "rev-parse", MEND) == mended
+    assert _stop(shop, herdr=True)[0] == 1
+
+
+def test_stop_of_a_mend_with_commits_not_on_github_is_refused_leaving_its_worktree(shop: Bench):
+    """Given a mend's worktree whose branch holds a commit that its CI agent hasn't pushed
+    When sessions runs `mend stop` for it
+    Then it exits 1 saying that the mend isn't whole on GitHub, and the worktree and branch stay"""
+    _make(shop, herdr=False)
+    worktree = own_worktree(shop, MEND)
+    git(worktree, "commit", "--quiet", "--allow-empty", "--message", "not pushed")
+    assert _stop(shop, herdr=False) == (
+        1,
+        "",
+        (
+            f"sessions: the mend {SHOP} {MEND} isn't whole on GitHub, as {worktree} holds 1"
+            " commits not on GitHub: stop it once its CI agent has pushed them to the mend's"
+            " branch.\n"
+        ),
+    )
+    assert os.path.isdir(worktree)
+    assert _branches(shop) == [BRANCH + "-ci", "main"]

@@ -8,6 +8,7 @@
 - You talk with each piece's rn yourself, in the worktree and session that `/dog:up` readies for it, and dog answers and relays nothing in your place.
 - `/dog:dn` stops each piece's session once all it made is on GitHub, and the next `/dog:up` on any of your computers starts the piece again where it stood.
 - dog watches CI only on the pull requests of the pieces on its computer and of their mends.
+- When you close a piece's pull request without merging it, dog removes only what you confirm of its session, worktree, and branch.
 
 ### Added
 

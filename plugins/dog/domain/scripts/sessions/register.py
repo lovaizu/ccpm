@@ -53,7 +53,7 @@ class Launch(NamedTuple):
         word, as trusting the checkout trusts each worktree of it."""
         return (
             "Claude Code asks a question as it starts, such as whether to trust the repository:"
-            f" run claude in {self.piece.checkout} once, answer it, and start the session again"
+            f" have the user run claude in {self.piece.checkout} once and answer it"
         )
 
 

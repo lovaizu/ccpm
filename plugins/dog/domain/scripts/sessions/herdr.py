@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from records.fault import CantRun
+from records.fault import CantRun, Refused
 
 from sessions import checkout
 from sessions.program import run
@@ -61,6 +61,14 @@ def say(session: Session, word: str) -> bool:
             f" {session.piece.branch}: {failed}"
         ) from None
     return True
+
+
+def end(session: Session) -> None:
+    raise Refused(
+        f"herdr ends the session of {session.piece.named} only with its workspace, which holds its"
+        " worktree: remove the worktree with it, or have the user close the session's pane in"
+        " herdr."
+    )
 
 
 def stop(session: Session) -> None:

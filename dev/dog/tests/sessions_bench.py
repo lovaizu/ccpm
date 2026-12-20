@@ -6,6 +6,7 @@ and claude as the doubles of outside_double.py on the PATH."""
 from __future__ import annotations
 
 import io
+import json
 import os
 import subprocess
 from typing import NamedTuple
@@ -70,6 +71,13 @@ def text(bench: Bench) -> str:
     return records(outside(bench, False), "piece", "text", SHOP, BRANCH)[1]
 
 
+def start_given(bench: Bench, request: str | None = REQUEST) -> str:
+    """What dog's orchestrator gives `session start`: the piece's text as records gives it, and
+    the request of a piece whose session never started."""
+    held = {"text": text(bench)}
+    return json.dumps(held if request is None else {"request": request, **held})
+
+
 def first_word(bench: Bench) -> str:
     """rn's start with the request and the piece's text, as the session gets it."""
     return f"/rn:up {REQUEST}\n\n{text(bench)}"
@@ -100,8 +108,9 @@ def sessions(
     return main(list(argv), io.StringIO(given), outside(bench, herdr), clock or NO_WAIT)
 
 
-def start(bench: Bench, herdr: bool, request: str = REQUEST) -> tuple[int, str, str]:
-    return sessions(bench, herdr, "session", "start", SHOP, BRANCH, bench.checkout, given=request)
+def start(bench: Bench, herdr: bool, request: str | None = REQUEST) -> tuple[int, str, str]:
+    argv = ("session", "start", SHOP, BRANCH, bench.checkout)
+    return sessions(bench, herdr, *argv, given=start_given(bench, request))
 
 
 def _never(_: float) -> None:

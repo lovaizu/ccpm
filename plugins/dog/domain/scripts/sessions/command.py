@@ -8,30 +8,32 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Sequence
-from typing import Any, Callable, TextIO
+from typing import Any, Callable, NamedTuple, TextIO
 
 from clock import SYSTEM, Clock
-from records.command import Answer, Outside, text_of
+from records.command import Answer, Outside, check_runs_here, take_back, text_of
 from records.fault import CantRun, Refused
 
-from sessions import background, checkout, ending, herdr, mend, register
+from sessions import background, checkout, clearing, ending, herdr, mend, register
 from sessions.register import Launch, Piece, Session
 
 USAGE = (
     "usage: sessions session check <owner>/<repository> <branch> <checkout>\n"
     "       sessions session start <owner>/<repository> <branch> <checkout>\n"
-    "                                    (the request on stdin, or nothing to go on where the\n"
-    "                                    piece stood)\n"
+    "                                    (on stdin, the piece's text and, for a piece whose\n"
+    "                                    session never started, its request, as JSON)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
+    "       sessions session end <owner>/<repository> <branch> <checkout> [session] [worktree]\n"
+    "                                    [branch]   (once the piece ended, the parts that go)\n"
     "       sessions session renew   (Claude Code's input of SessionStart on stdin)\n"
     "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
+    "       sessions mend stop <owner>/<repository> <mend's branch>   (its pull request open)\n"
     "       sessions mend remove <owner>/<repository> <mend's branch>   (once the mend is merged)\n"
     "Each takes dog's data folder in CLAUDE_PLUGIN_DATA.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
 _WAYS = {herdr.WAY: herdr, background.WAY: background}
-# rn's own start, which takes the request, or nothing where rn goes on with the run that the
-# worktree's records hold.
+_ENDS = {name: clearing.Way(way.end, way.stop) for name, way in _WAYS.items()}
 _START = "/rn:up"
 # The data folder that Claude Code gives dog where dog's conversation loads it by --plugin-dir,
 # as dog@inline. Each piece's session then loads dog by the same folder, so that its hooks read
@@ -41,6 +43,12 @@ _PLUGIN = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
 _WORKTREES = "worktrees"
+_GIVEN_FORM = (
+    "must be a JSON object of text, the piece's text as records piece text prints it, and, for a"
+    " piece whose session never started, request, its issue's URL and what the user said of it,"
+    ' such as {"request": "https://github.com/lovaizu/shop/issues/12 The invoices go out as CSV'
+    ' too.", "text": "dog gives rn this for the piece lovaizu/shop 12-invoice-csv: ..."}.'
+)
 
 _Run = Callable[[list[str], TextIO, Outside, Clock], Answer]
 
@@ -62,19 +70,72 @@ def _check(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
     return 0, "", ""
 
 
+class _Given(NamedTuple):
+    text: str
+    request: str | None
+    """None for a piece that goes on where it stood, which rn takes from the records on its
+    branch."""
+
+
 def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer:
     data = _data(outside)
     piece = _piece(args)
+    start = _given(given.read())
     _startable(data, piece)
-    request = given.read().strip()
-    start = f"{_START} {request}" if request else _START
-    word = f"{start}\n\n{text_of(outside, piece.repository, piece.branch)}"
-    checkout.prepare(piece.checkout, piece.branch)
-    worktree = _own_worktree(data, piece.repository, piece.branch)
-    way = herdr if _in_herdr(outside) else background
-    session = way.start(Launch(piece, word, _claude(data), worktree))
+    check_runs_here(outside, piece.repository, piece.branch)
+    try:
+        checkout.prepare(piece.checkout, piece.branch)
+        worktree = _own_worktree(data, piece.repository, piece.branch)
+        way = herdr if _in_herdr(outside) else background
+        session = way.start(Launch(piece, _first_word(start), _claude(data), worktree))
+    except CantRun as failed:
+        raise CantRun(_taken_back(outside, piece, start, failed)) from None
     register.write(data, session)
     return 0, session.worktree + "\n", ""
+
+
+def _taken_back(outside: Outside, piece: Piece, start: _Given, failed: CantRun) -> str:
+    said = str(failed).rstrip(".")
+    try:
+        # A request goes only to a piece whose session never started, whose record the take
+        # before this start made.
+        take_back(outside, piece.repository, piece.branch, start.request is not None)
+    except (Refused, CantRun) as kept:
+        return (
+            f"{said}. dog's records still hold {piece.named} on this computer, where no session"
+            f" runs it, as taking it back failed: {kept}"
+        )
+    return (
+        f"{said}. dog's records no longer hold {piece.named} on this computer: take it again by"
+        " records piece take before its session starts again."
+    )
+
+
+def _given(read: str) -> _Given:
+    try:
+        held = json.loads(read)
+    except ValueError as error:
+        raise Refused(f"the start isn't JSON: {error}. It {_GIVEN_FORM}") from None
+    in_form = (
+        isinstance(held, dict)
+        and set(held) <= {"text", "request"}
+        and _is_said(held.get("text"))
+        and ("request" not in held or _is_said(held["request"]))
+    )
+    if not in_form:
+        raise Refused(f"the start {_GIVEN_FORM}")
+    return _Given(held["text"], held["request"].strip() if "request" in held else None)
+
+
+def _is_said(held: object) -> bool:
+    return isinstance(held, str) and held.strip() != ""
+
+
+def _first_word(start: _Given) -> str:
+    """rn's start, which takes the request, or nothing where rn goes on with the run that the
+    worktree's records hold, then the piece's text."""
+    opening = f"{_START} {start.request}" if start.request else _START
+    return f"{opening}\n\n{start.text}"
 
 
 def _stop(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
@@ -85,6 +146,24 @@ def _stop(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
     way.stop(session)
     register.remove(data, session.piece)
     return 0, "", ""
+
+
+def _end(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
+    data = _data(outside)
+    piece = _piece(args[:3])
+    parts = _parts(args[3:])
+    checkout.check(piece.checkout, piece.repository)
+    clearing.clear(data, piece, parts, _ENDS)
+    return 0, "", ""
+
+
+def _parts(named: list[str]) -> set[str]:
+    if not set(named) <= set(clearing.PARTS) or len(set(named)) < len(named):
+        raise Refused(
+            f"{' '.join(named)!r} isn't a list of the parts of a piece that go, each of session,"
+            " worktree, and branch at most once, such as session worktree branch at its merge."
+        )
+    return set(named)
 
 
 def _renew(_: list[str], given: TextIO, outside: Outside, __: Clock) -> Answer:
@@ -112,6 +191,11 @@ def _make(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
 
 def _remove(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
     mend.remove_merged(_data(outside), *args)
+    return 0, "", ""
+
+
+def _stop_mend(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
+    mend.stop_open(_data(outside), *args)
     return 0, "", ""
 
 
@@ -160,7 +244,9 @@ _SUBCOMMANDS: dict[tuple[object, ...], _Run] = {
     ("session", "check", 5): _check,
     ("session", "start", 5): _start,
     ("session", "stop", 4): _stop,
+    **{("session", "end", 5 + count): _end for count in range(len(clearing.PARTS) + 1)},
     ("session", "renew", 2): _renew,
     ("mend", "make", 6): _make,
+    ("mend", "stop", 4): _stop_mend,
     ("mend", "remove", 4): _remove,
 }
