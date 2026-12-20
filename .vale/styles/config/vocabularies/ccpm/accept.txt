@@ -8,6 +8,7 @@ ccpm
 rn
 spot
 pair
+dog
 E2E
 # The verb by which rn's design tree best practice says a change reaches a
 # node, as `tree touched` lists them, not a tap on a screen.
