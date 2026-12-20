@@ -37,6 +37,14 @@
   },
   "tasks": [
     {
+      "id": "045",
+      "task": "A notice or point that no longer waits on the user, its piece's work ended or its session moved on past it, is settled or closed without reaching the user or the notice agent; one that still waits reaches them, from an earlier conversation too.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -110,7 +118,9 @@
     "A Read of a file under pair's own folder ($.plugin.root), such as orchestrator.md or a schema at /pair:up, is pair's own call and leaves no row, as a Read of its data folder (user, 2026-12-20).",
     "bell's three tools are registered with isDeferred: false, so the model never loads them by ToolSearch and no ToolSearch row shows: a mod's tool waits behind ToolSearch unless it says so (claude-code.d.ts 2.1.352, ToolSpec isDeferred), and this session listed spot's registered tools as deferred (orchestrator, 2026-12-20).",
     "The 'Stop hook feedback' row of bell's Stop block stays: no ui.render component draws it (the 28 components of claude-code.d.ts 2.1.352 hold none for a hook's note), and turn.complete can't send the model back, so nothing hides or replaces it; it shows only when the model ends a turn after the user's send while a point is open and neither gave the answer nor called not_answer, where the block keeps the answer from being lost. Not seen on screen (orchestrator, 2026-12-20).",
-    "The user's try on 2026-12-20 found four faults: an old notice of a long-ended piece (#24's article) shown as a point right after /pair:up; that point's text shown twice, as its body and under 「作業側の発言:」; folded rows such as 'Read 1 file' and 'Ran 4 shell commands' of pair's own compound commands; and the row of pair's own command denied by its records guard. Each is to leave the conversation (user, 2026-12-20)."
+    "The user's try on 2026-12-20 found four faults: an old notice of a long-ended piece (#24's article) shown as a point right after /pair:up; that point's text shown twice, as its body and under 「作業側の発言:」; folded rows such as 'Read 1 file' and 'Ran 4 shell commands' of pair's own compound commands; and the row of pair's own command denied by its records guard. Each is to leave the conversation (user, 2026-12-20).",
+    "At /pair:up and after, a notice or point that no longer waits on the user, its piece's work ended or its session moved on past it, is put away unshown; one that still waits on them shows, from an earlier conversation too, so that a question a piece asked while the user was away isn't lost (user, 2026-12-20).",
+    "The user left the means for the folded rows and the guard's denied row to the orchestrator (2026-12-20). While pair is up, every tool call of the conversation's main loop is pair's own work, as the user's words there go to pair, so bell draws none of their rows, results, or folded groups, and the ctrl+o detail view still shows them. This replaces telling pair's calls apart by what they run (own-calls.ts), which missed compound commands and the guard's denials (orchestrator, 2026-12-20)."
   ],
   "flow": {
     "stages": [

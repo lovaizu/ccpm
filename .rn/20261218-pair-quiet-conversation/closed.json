@@ -367,6 +367,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "046",
+      "task": "While pair is up in a conversation, bell draws no row of the conversation's tool calls, their results, or their folded groups, denied or failed ones included, as every call there is pair's own work; the ctrl+o detail view still shows them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -180,110 +180,53 @@ const GROUP = (ids: [string, string][], isExpanded = false) => ({
   },
 });
 
-async function ownCallsOf(
-  $: Parameters<Parameters<typeof test>[1]>[0],
-  on: Parameters<Parameters<typeof test>[1]>[1],
-) {
-  const world = worldOf($, on);
-  await world.up();
-  const root = (world.children[0]?.argv[1] ?? "").replace(/\/domain\/scripts\/sessions$/, "");
-  expect(root).not.toBe("");
-  const calls = [
-    {
-      tool: "Bash",
-      tool_use_id: "own-bash",
-      command: `CLAUDE_PLUGIN_DATA=/data python3 ${root}/domain/scripts/points close p1`,
-    },
-    {
-      tool: "Bash",
-      tool_use_id: "own-quoted",
-      command: `CLAUDE_PLUGIN_DATA="/my data" python3 "${root}/domain/scripts/records" sync`,
-    },
-    {
-      tool: "Bash",
-      tool_use_id: "own-plain",
-      command: `python3 ${root}/domain/scripts/points close p1`,
-    },
-    {
-      tool: "Bash",
-      tool_use_id: "other-assigned",
-      command: "CLAUDE_PLUGIN_DATA=/data python3 /elsewhere/domain/scripts/x",
-    },
-    { tool: "Read", tool_use_id: "own-read", file_path: "/data/records/a.md" },
-    { tool: "Read", tool_use_id: "root-read", file_path: `${root}/domain/orchestrator.md` },
-    { tool: "Read", tool_use_id: "root-near-read", file_path: `${root}-other/a.md` },
-    { tool: "Bash", tool_use_id: "user-bash", command: "ls -la" },
-    { tool: "Bash", tool_use_id: "other-script", command: "python3 /elsewhere/domain/scripts/x" },
-    { tool: "Read", tool_use_id: "user-read", file_path: "/work/README.md" },
-    { tool: "Read", tool_use_id: "near-read", file_path: "/data-other/a.md" },
-  ];
-  for (const call of calls) await $.tool.call(call);
-  return root;
-}
+const FAILED = <T extends { props: object }>(row: T): T => ({
+  ...row,
+  props: { ...row.props, isErrored: true, isInterrupted: true },
+});
+const PROGRESS = {
+  surface: "terminal" as const,
+  component: "ToolProgress" as const,
+  requestId: "c1:progress",
+  plugin: "*",
+  props: {
+    tool_use_id: "c1",
+    kind: "background_hint" as const,
+    hint: "(ctrl+b to run in background)",
+  },
+};
+const rowsOf = (isExpanded = false) => [
+  ...(isExpanded ? [] : [PROGRESS]),
+  USE("Bash", "c1", { command: "records piece list | ls -R" }, isExpanded),
+  FAILED(USE("Read", "c2", { file_path: "/work/a" }, isExpanded)),
+  RESULT("Bash", "c1", isExpanded),
+  FAILED(RESULT("Bash", "c2", isExpanded)),
+  GROUP(
+    [
+      ["Bash", "c1"],
+      ["Read", "c2"],
+    ],
+    isExpanded,
+  ),
+];
+const isNothing = (drawn: unknown) =>
+  expect(drawn).toEqual(expect.objectContaining({ children: [] }));
 
-test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that runs a script of pair's domain/scripts, and a Read under the data folder or under pair's own folder, when ui.render of each one's call and result is raised, then none draws any text", async ($, on) => {
-  await ownCallsOf($, on);
-  const own: [string, string, unknown][] = [
-    ["mcp__pair__end_turn", "t1", {}],
-    ["mcp__pair__not_answer", "t1", {}],
-    ["mcp__pair__stop", "t1", {}],
-    ["Bash", "own-bash", { command: "python3 pair points close p1" }],
-    ["Bash", "own-quoted", { command: "x" }],
-    ["Bash", "own-plain", { command: "x" }],
-    ["Read", "own-read", { file_path: "/data/records/a.md" }],
-    ["Read", "root-read", { file_path: "/root/domain/orchestrator.md" }],
-  ];
-  for (const [tool, id, input] of own) {
-    expect(textsOf(await $.ui.render(USE(tool, id, input)))).toEqual([]);
-    expect(textsOf(await $.ui.render(RESULT(tool, id)))).toEqual([]);
+test("Given pair is up, when ui.render of a tool call, its result, errored or interrupted ones, and a folded group of any calls is raised, then each draws nothing", async ($, on) => {
+  await worldOf($, on).up();
+  for (const row of rowsOf()) isNothing(await $.ui.render(row));
+});
+
+test("Given pair isn't up, when ui.render of a tool call, its result, and a folded group is raised, then none is drawn as nothing", async ($, on) => {
+  worldOf($, on);
+  for (const row of rowsOf()) {
+    expect(await $.ui.render(row)).not.toEqual(expect.objectContaining({ children: [] }));
   }
 });
 
-test("Given a user's own Bash and Read, a script outside pair's folder, a Read beside the data folder, and a Read beside pair's own folder, when ui.render of each one's call and result is raised, then it is not drawn as nothing", async ($, on) => {
-  await ownCallsOf($, on);
-  for (const id of [
-    "user-bash",
-    "other-script",
-    "other-assigned",
-    "user-read",
-    "near-read",
-    "root-near-read",
-  ]) {
-    const tool = id.endsWith("read") ? "Read" : "Bash";
-    for (const row of [USE(tool, id, {}), RESULT(tool, id)]) {
-      const kept = await $.ui.render(row);
-      expect(kept).not.toEqual(expect.objectContaining({ children: [] }));
-    }
-  }
-});
-
-test("Given a folded group, when ui.render of it is raised, then it draws nothing where every call is pair's own, and stays where one call is another's", async ($, on) => {
-  await ownCallsOf($, on);
-  const own = await $.ui.render(
-    GROUP([
-      ["Bash", "own-bash"],
-      ["Read", "own-read"],
-    ]),
-  );
-  expect(own).toEqual(expect.objectContaining({ children: [] }));
-  const mixed = await $.ui.render(
-    GROUP([
-      ["Bash", "own-bash"],
-      ["Bash", "user-bash"],
-    ]),
-  );
-  expect(mixed).not.toEqual(expect.objectContaining({ children: [] }));
-});
-
-test("Given pair's own calls and an own group, when ui.render of each is raised with isExpanded true, as in ctrl+o, then none is drawn as nothing", async ($, on) => {
-  await ownCallsOf($, on);
-  const rows = [
-    USE("Bash", "own-bash", {}, true),
-    RESULT("Bash", "own-bash", true),
-    USE("mcp__pair__end_turn", "t1", {}, true),
-    GROUP([["Bash", "own-bash"]], true),
-  ];
-  for (const row of rows) {
+test("Given pair is up, when ui.render of each of those rows is raised with isExpanded true, as in ctrl+o, then none is drawn as nothing", async ($, on) => {
+  await worldOf($, on).up();
+  for (const row of rowsOf(true)) {
     expect(await $.ui.render(row)).not.toEqual(expect.objectContaining({ children: [] }));
   }
 });
