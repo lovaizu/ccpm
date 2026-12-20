@@ -174,6 +174,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "An open card in the lane of threads shows as much of its JSON path as the card's width holds, cutting only the leading steps that don't fit: at 1400px in steering.json, the open card for line 9, ost.opportunities[0].solutions[0].solution shows only 'line 9, …on' before its state 'Doing', with room left unused between the state and the arrow. Name and Row in dev/spot/src/features/feedback/ThreadLane.tsx lay the header out; a closed card keeps the look commit e914071f5 gave it.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
