@@ -260,7 +260,10 @@ token, a key, or a password. A hook refuses each write into it by any other way.
 ### "Does it need herdr?"
 
 No. With herdr, each piece's session runs in herdr, where you open it. Without it, each runs as a
-background session of Claude Code, and dog works the same way.
+background session of Claude Code, named for its repository and branch, such as
+`lovaizu/shop 12-invoice-csv`. You open it in Claude Code's agent view, which `claude agents`
+shows, or in your terminal by part of its name, such as `claude attach 12-invoice-csv`, and talk
+with rn there. dog works the same way with herdr and without it.
 
 ## Documentation
 
