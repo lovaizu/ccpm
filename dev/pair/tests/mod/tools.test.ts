@@ -18,6 +18,12 @@ test("Given a mod that starts, when registerTools runs, then three tools are reg
   expect(world.tools).toEqual(["end_turn", "not_answer", "stop"]);
 });
 
+test("Given a mod that starts, when registerTools runs, then each of the three tools is registered with isDeferred false, so that no ToolSearch call loads them", async ($, on) => {
+  const world = worldOf($, on);
+  await world.up();
+  expect(world.deferrals).toEqual([false, false, false]);
+});
+
 test("Given hold.mayEnd saying the turn may end, when endTurn runs, then it gives { result, isEnd: true } and calls nothing else of the engine", async ($, on) => {
   const world = worldOf($, on);
   await world.up();

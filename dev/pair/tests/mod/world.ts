@@ -27,6 +27,7 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
   const runs: Run[] = [];
   const children: Child[] = [];
   const tools: string[] = [];
+  const deferrals: unknown[] = [];
   const states: { key: string; value: unknown; lasts?: string }[] = [];
   const printed = printing();
   const world = {
@@ -35,6 +36,7 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
     runs,
     children,
     tools,
+    deferrals,
     states,
     /** What a script prints, by `key` "script noun verb ...": `print` at its next runs, `always` at every run after. */
     print: printed.print,
@@ -88,6 +90,7 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
   });
   on("tool.register", (_$, e) => {
     tools.push(e.name);
+    deferrals.push(e.isDeferred);
     return { value: { tool: `mcp__pair__${e.name}` } };
   });
   on("state.get", { plugin: "pair" }, (_$, e, next) =>

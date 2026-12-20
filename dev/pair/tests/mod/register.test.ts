@@ -210,6 +210,8 @@ async function ownCallsOf(
       command: "CLAUDE_PLUGIN_DATA=/data python3 /elsewhere/domain/scripts/x",
     },
     { tool: "Read", tool_use_id: "own-read", file_path: "/data/records/a.md" },
+    { tool: "Read", tool_use_id: "root-read", file_path: `${root}/domain/orchestrator.md` },
+    { tool: "Read", tool_use_id: "root-near-read", file_path: `${root}-other/a.md` },
     { tool: "Bash", tool_use_id: "user-bash", command: "ls -la" },
     { tool: "Bash", tool_use_id: "other-script", command: "python3 /elsewhere/domain/scripts/x" },
     { tool: "Read", tool_use_id: "user-read", file_path: "/work/README.md" },
@@ -219,7 +221,7 @@ async function ownCallsOf(
   return root;
 }
 
-test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that runs a script of pair's domain/scripts, and a Read under the data folder, when ui.render of each one's call and result is raised, then none draws any text", async ($, on) => {
+test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that runs a script of pair's domain/scripts, and a Read under the data folder or under pair's own folder, when ui.render of each one's call and result is raised, then none draws any text", async ($, on) => {
   await ownCallsOf($, on);
   const own: [string, string, unknown][] = [
     ["mcp__pair__end_turn", "t1", {}],
@@ -229,6 +231,7 @@ test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that 
     ["Bash", "own-quoted", { command: "x" }],
     ["Bash", "own-plain", { command: "x" }],
     ["Read", "own-read", { file_path: "/data/records/a.md" }],
+    ["Read", "root-read", { file_path: "/root/domain/orchestrator.md" }],
   ];
   for (const [tool, id, input] of own) {
     expect(textsOf(await $.ui.render(USE(tool, id, input)))).toEqual([]);
@@ -236,9 +239,16 @@ test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that 
   }
 });
 
-test("Given a user's own Bash and Read, a script outside pair's folder, and a Read beside the data folder, when ui.render of each one's call and result is raised, then it is not drawn as nothing", async ($, on) => {
+test("Given a user's own Bash and Read, a script outside pair's folder, a Read beside the data folder, and a Read beside pair's own folder, when ui.render of each one's call and result is raised, then it is not drawn as nothing", async ($, on) => {
   await ownCallsOf($, on);
-  for (const id of ["user-bash", "other-script", "other-assigned", "user-read", "near-read"]) {
+  for (const id of [
+    "user-bash",
+    "other-script",
+    "other-assigned",
+    "user-read",
+    "near-read",
+    "root-near-read",
+  ]) {
     const tool = id.endsWith("read") ? "Read" : "Bash";
     for (const row of [USE(tool, id, {}), RESULT(tool, id)]) {
       const kept = await $.ui.render(row);

@@ -19,18 +19,21 @@ export async function registerTools($: Engine): Promise<void> {
     description:
       "Ends this turn, once pair's orchestrator has nothing more to do in it. Call it as pair's orchestrator steps say.",
     inputSchema: NO_INPUT,
+    isDeferred: false,
   });
   await $.tool.register({
     name: "not_answer",
     description:
       "Says that the user's last send isn't the answer to the point that is open, so that the turn may end after the model answers the user.",
     inputSchema: NO_INPUT,
+    isDeferred: false,
   });
   await $.tool.register({
     name: "stop",
     description:
       "Stops pair's wait and CI watch for /pair:dn, once the sessions of the pieces are stopped, after the notices that the stops made are settled.",
     inputSchema: NO_INPUT,
+    isDeferred: false,
   });
 }
 

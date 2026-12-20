@@ -349,6 +349,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "043",
+      "task": "bell keeps out of the conversation pair's Reads of its own folder (its steps and schemas), and its three tools stand in the prompt's tool list, so no ToolSearch row comes to load them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

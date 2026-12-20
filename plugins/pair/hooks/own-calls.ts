@@ -38,7 +38,7 @@ export async function mark(
       marked.add(call.tool_use_id);
   } else if (call.tool === "Read" && typeof call.file_path === "string") {
     const data = (await $.process.hookEnv()).CLAUDE_PLUGIN_DATA;
-    if (data !== undefined && data !== "" && call.file_path.startsWith(`${data}/`))
-      marked.add(call.tool_use_id);
+    const isInData = data !== undefined && data !== "" && call.file_path.startsWith(`${data}/`);
+    if (isInData || call.file_path.startsWith(`${$.plugin.root}/`)) marked.add(call.tool_use_id);
   }
 }
