@@ -25,7 +25,7 @@
       "task": "Make plugins/dog/README.md and images/overview.svg tell the user what dog does for them and how they use it.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

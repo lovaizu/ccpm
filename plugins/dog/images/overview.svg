@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="604" viewBox="0 0 420 604">
-  <!-- TODO(rn@ccpm): the user's work without dog beside it with dog, drawing the one point that dog changes, as dev/dog/architecture.md gives it. -->
-  <title>Without pair, every question of every rn session comes to you. With pair, pair answers them by your values, and only your decisions come to you</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="630" viewBox="0 0 420 630">
+  <title>Without dog, you ready each worktree yourself and tell each rn session again what you value, what you check, and how your work goes. With dog, dog readies each worktree with rn started and given all you said once, and you talk with each rn session yourself</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -47,44 +46,52 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="420" height="604"/>
-  <text class="name start" x="20" y="28">Without pair</text>
-  <rect class="box" x="20" y="46" width="110" height="40" rx="8"/>
-  <text class="name" x="75" y="71">rn session</text>
-  <rect class="box" x="155" y="46" width="110" height="40" rx="8"/>
-  <text class="name" x="210" y="71">rn session</text>
-  <rect class="box" x="290" y="46" width="110" height="40" rx="8"/>
-  <text class="name" x="345" y="71">rn session</text>
-  <path class="line" d="M75,86 L175,160" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="125" y="127">question</text>
-  <path class="line" d="M210,86 V160" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="210" y="127">question</text>
-  <path class="line" d="M345,86 L245,160" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="295" y="127">question</text>
-  <rect class="box" x="145" y="160" width="130" height="44" rx="8"/>
-  <text class="name" x="210" y="187">You</text>
-  <text class="kind" x="210" y="230">You answer every question of every rn session yourself</text>
-  <path class="line" d="M20,250 H400"/>
-  <text class="name start" x="20" y="282">With pair</text>
-  <rect class="box" x="20" y="300" width="110" height="40" rx="8"/>
-  <text class="name" x="75" y="325">rn session</text>
-  <rect class="box" x="155" y="300" width="110" height="40" rx="8"/>
-  <text class="name" x="210" y="325">rn session</text>
-  <rect class="box" x="290" y="300" width="110" height="40" rx="8"/>
-  <text class="name" x="345" y="325">rn session</text>
-  <path class="line" d="M75,340 L165,404" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="120" y="376">question</text>
-  <path class="line" d="M210,340 V404" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="210" y="376">question</text>
-  <path class="line" d="M345,340 L255,404" marker-end="url(#arrow)"/>
-  <text class="data mid halo" x="300" y="376">question</text>
-  <rect class="unit" x="135" y="404" width="150" height="54" rx="8"/>
-  <text class="name" x="210" y="427">pair</text>
-  <text class="kind" x="210" y="447">answers by your values</text>
-  <path class="line" d="M210,458 V500" marker-end="url(#arrow)"/>
-  <text class="data start" x="220" y="483">only your decisions</text>
-  <rect class="box" x="145" y="500" width="130" height="44" rx="8"/>
-  <text class="name" x="210" y="527">You</text>
-  <text class="kind" x="210" y="570">pair answers each question by your values,</text>
-  <text class="kind" x="210" y="586">and only the decisions that are yours reach you</text>
+  <rect class="bg" x="0" y="0" width="420" height="630"/>
+  <text class="name start" x="20" y="28">Without dog</text>
+  <rect class="box" x="145" y="46" width="130" height="44" rx="8"/>
+  <text class="name" x="210" y="73">You</text>
+  <path class="line" d="M175,90 L75,160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="112" y="129">say it again</text>
+  <path class="line" d="M210,90 V160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="210" y="129">say it again</text>
+  <path class="line" d="M245,90 L345,160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="308" y="129">say it again</text>
+  <rect class="box" x="20" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="75" y="185">rn session</text>
+  <rect class="box" x="155" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="210" y="185">rn session</text>
+  <rect class="box" x="290" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="345" y="185">rn session</text>
+  <text class="kind" x="210" y="226">You ready each worktree, and tell each rn again</text>
+  <text class="kind" x="210" y="242">what you value, check, and arranged</text>
+  <path class="line" d="M20,262 H400"/>
+  <text class="name start" x="20" y="294">With dog</text>
+  <rect class="store" x="20" y="312" width="170" height="54" rx="8"/>
+  <text class="name" x="105" y="335">Private repository</text>
+  <text class="kind" x="105" y="355">all you said once</text>
+  <path class="line" d="M190,339 H250" marker-end="url(#arrow)"/>
+  <rect class="unit" x="250" y="312" width="150" height="54" rx="8"/>
+  <text class="name" x="325" y="335">dog</text>
+  <text class="kind" x="325" y="355">readies each worktree</text>
+  <path class="line" d="M290,366 L75,424" marker-end="url(#arrow)"/>
+  <path class="line" d="M325,366 L210,424" marker-end="url(#arrow)"/>
+  <path class="line" d="M360,366 L345,424" marker-end="url(#arrow)"/>
+  <text class="data start halo" x="20" y="389">rn started with</text>
+  <text class="data start halo" x="20" y="404">all you said once</text>
+  <rect class="box" x="20" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="75" y="449">rn session</text>
+  <rect class="box" x="155" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="210" y="449">rn session</text>
+  <rect class="box" x="290" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="345" y="449">rn session</text>
+  <path class="line" d="M75,464 L175,524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="125" y="498">talk</text>
+  <path class="line" d="M210,464 V524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="210" y="498">talk</text>
+  <path class="line" d="M345,464 L245,524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="295" y="498">talk</text>
+  <rect class="box" x="145" y="524" width="130" height="44" rx="8"/>
+  <text class="name" x="210" y="551">You</text>
+  <text class="kind" x="210" y="594">Each rn starts with all you said once,</text>
+  <text class="kind" x="210" y="610">and you talk with each yourself</text>
 </svg>
