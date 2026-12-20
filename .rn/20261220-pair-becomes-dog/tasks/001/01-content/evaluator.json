@@ -1,0 +1,134 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- S1: the user wants several pieces of their work going at once, from their request to the merge,",
+        "- S2: the user wants each piece to go by what they value, what they check before each merge, and",
+        "- S3: the user wants to stop their work for now and pick it up later, on any of their computers,",
+        "- S4: the user wants a piece's pull request met as they would meet it, by what they check before",
+        "- S5: the user wants each failure of CI on their pieces' pull requests mended up to its merge,",
+        "- S6: the user who worked with pair wants to go on with what they gave it, their private"
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "dog readies and keeps a place of its own for each piece of the user's work, where the user talks",
+        "with rn themselves, and gives rn there all that the user said once for every piece and for that",
+        "piece, kept in a repository of the user's own, so that any conversation on any of their computers",
+        "picks each piece up where it stood."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- P1: the user's own talk with each piece",
+        "  Readies and keeps each piece's place on this computer, keeps what the user says once, and brings",
+        "  Hands the sessions script each compaction and each clear of a piece's session, so that rn there",
+        "  A change that undoes the CI failures of one piece's branch, made apart from the piece until the"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "- P2: said once, held for every piece",
+        "  - P2.3: what the user said of one piece holds for that piece over what they said of every piece,",
+        "  - P3.2: a piece runs on one computer at a time, and moves to another only once a stop has left",
+        "  - P5.3: dog hands on each review as it came, and weighs none of it."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "![dog's concepts](images/concept-model.svg)",
+        "  One thing that the user checks before each merge, as they settled it: for every piece, or for one",
+        "  A check of CI that failed on a commit of a piece's open pull request, kept as one thing so that"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- The records script alone makes the text that a piece's rn is given. [P2.2]\\",
+        "- The sessions script alone holds how sessions and worktrees run. [P4.2]\\",
+        "  Finds, with no model, each change of a piece's pull request that dog acts on: a new CI failure, a"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- orchestrator (prompt)\\",
+        "- records (script)\\",
+        "- knowledge (hook)\\"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- The records script alone writes the private repository, one write at a time on a computer. It",
+        "- The records script refuses each write that holds a secret, and the guard refuses each write by",
+        "- The watch looks at each watched pull request every five minutes or so, and widens the interval so",
+        "- The records script sends to GitHub at once each record that a piece runs on a computer or on"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "![dog's deployment](images/deployment.svg)",
+        "The user installs dog from ccpm's marketplace, which installs rn with it, and types `/dog:up` in",
+        "- Each piece's session and worktree runs in herdr where the user has it. Where they don't, a"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "plugins/dog/                          what Claude Code installs for the user, with rn as its dependency",
+        "dev/dog/                              what only dog's developers use",
+        "<private repository>/                 the user's own, private, on GitHub"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "- records (script)\\",
+        "- sessions (script)\\",
+        "- watch (script)\\",
+        "| Unit testing | Parts | Quality | During the work | Every case passes. |"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "- The CI agent makes each mend in a worktree of its own, with a branch cut from the failing branch",
+        "  Over: the piece's own session, as the user had the mend made apart; a commit on the failing",
+        "- A piece moves to another computer only once `/dog:dn` has left it on no computer. [P3.2]\\"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "- orchestrator (prompt)\\",
+        "  Holds the private repository and what dog keeps of the user on this computer: the form of each"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N8",
+      "good_when": "A maker building S2 sees how a change to the user's values goes, from the user's word to what is kept and when each piece's rn gets it, as it sees now for an evaluation or an arrangement. Today the S2 sequence carries only evaluations and arrangements, values appear only when none are kept (S3's pick-up), and a strategy says only \"as for the values\", which points to no flow."
+    },
+    {
+      "condition": "N10",
+      "good_when": "The user who calls a piece off in its rn session keeps what they told rn to keep. rn's call-off (dev/rn/architecture.md S5) asks the user what goes, such as the branch or the worktree, and P1.4 holds back each act that can't be undone until the user says yes. Yet S1 has dog stop the session and remove the worktree and branch once the watch finds the pull request \"merged or closed\". So a close takes away, unasked, what the user chose to keep, and work that was never pushed goes with it."
+    },
+    {
+      "condition": "N13",
+      "good_when": "The user who goes back to pair, as S6's strategy says they still can, finds pair reading every record and knowledge.json that dog wrote, and the Migration row checks that way back as the guide's criterion asks. Today the row checks only the way forward. dog's record keeps no `waiting` or `pushed`, which pair's piece schema requires. A computer still on pair, or a return to pair, would then refuse each piece that dog wrote."
+    },
+    {
+      "condition": "N15",
+      "good_when": "The makers of the sessions script and the orchestrator find each of these settled in the document, with no question left to ask: (1) /dog:dn: with turn-end notices gone, how dog learns that rn's stop has ended its turn in a piece's session, and where it reads what that stop said of where the piece stands (S3's stop has \"P-->>S ends the turn\" and \"giving what rn's stop said\" but no component that hears either). (2) A pair session that the takeover adopts while it runs never got dog's text, so its rn lacks the values, the evaluations, and how to ask dog for a review. S3 sends such a session only dog's new name, so the user's first review request from it goes nowhere until a compaction. (3) dog's conversation ending without /dog:dn leaves the pieces' sessions running. The document says what the user meets then when they ask a piece for a review, or when CI fails, as today the request and the failure go unanswered with no word to the user. (4) When the S1 start is refused after \"records that the piece runs here, sent at once\" because the clone is missing or Claude Code asks a question, the record still says that the piece runs on this computer, though no session runs it. Each other computer then leaves the piece alone until this computer starts dog again."
+    }
+  ]
+}
