@@ -18,7 +18,11 @@ Each step says what holds once it's done and why; how is yours.
    it names, as `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says,
    so that it rests on the practice, not on what you recall of the kind.
 2. The deliverable brings its people to the outcome by what the task says, made by the steering's
-   decisions, so that it's what the user means. What the last
+   decisions, so that it's what the user means.
+   <!-- TODO(rn@ccpm): task 004 writes that the deliverable is made by the steering's purpose and
+   intent beside its decisions, so that a case that no decision names is met as the user means
+   it. -->
+   What the last
    Round's `evaluator.json` found short, and the remedies the steering holds, are mended, and each
    part that its people already use or a trial found serving them stays as it is, as they rely on
    it. Each thing it says or does holds in the repository as it stands, or is marked

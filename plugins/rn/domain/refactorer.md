@@ -23,6 +23,10 @@ Each step says what holds once it's done and why; how is yours.
    template keeps its fixed text and order, as its people find each thing where every deliverable of
    the kind keeps it, and each `TODO(rn@ccpm):` mark stays where it stands, as a later task fills
    it.
+   <!-- TODO(rn@ccpm): task 004 writes that the deliverable is refactored by the steering's purpose
+   and intent beside its decisions, so that a case that no decision names is met as the user means
+   it. -->
+
 3. What you hand back answers yes to each necessary condition of the refactor best practice as the
    deliverable's people would, and passes the checks that the repository runs before a push.
 

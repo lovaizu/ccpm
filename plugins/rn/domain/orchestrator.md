@@ -98,6 +98,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     steering's `rn` isn't this rn's version, first bring the work up to this rn as you read it
     whole, with the user where it's theirs, as the user updates rn for what the new one does, and no
     version's number shows what changed.
+    <!-- TODO(rn@ccpm): task 004 writes what holds at the pickup: a steering that holds no purpose,
+    as an older rn's, has the purpose and intent that the user agreed to, proposed from the work's
+    outcome and decisions and given in the aim with each decision weighed by them; and where what
+    the user said bears on what's due, the journal that `steering journal` shows is read first. -->
+
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
@@ -137,6 +142,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
        later work makes that kind the same way, or else making it by `general`. Keep each only where
        the goal can't be reached without it. `steering aim` takes what's settled as it's settled, so
        that a stop loses none, but not each answer, as each line spends their attention.
+       <!-- TODO(rn@ccpm): task 004 writes that each answer of the user's goes to
+       `steering note <work> said` as they said it, and that the aim takes an answer as a decision
+       only where it brings the work closer to its purpose. -->
+
     3. The aim they agreed to is the work's: `steering aim <work>` takes it on stdin, in the form of
        `<rn's folder>/domain/schemas/aim.schema.json`. It holds the stages they chose, each task in
        the stage that makes it, such as one task of the design for the software design and the test
@@ -147,6 +156,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
        the first Round. It's committed and pushed, with its draft pull request opened by
        `gh pr create --draft` naming each issue it closes or refers to, so that any conversation
        picks it up.
+       <!-- TODO(rn@ccpm): task 004 writes that the user agrees to the work's purpose and intent
+       with what it aims at, and that the aim gives them in its `purpose` once they agree, each
+       decision weighed by them. -->
 - What's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
   one stage of its flow, which steering alone moves on, and the line for the user follows what's
   due.
@@ -181,6 +193,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as a new
     target, whose hearing opens the flow anew, with the stages' names alone. Then propose the merge,
     which stays the user's.
+    <!-- TODO(rn@ccpm): task 004 writes that the journal's removal, which steering makes as it
+    moves the flow to its end, is committed and pushed before the merge is proposed, and that a new
+    target's hearing starts a journal again. -->
+
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role sees only its
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
@@ -195,10 +211,19 @@ Take the steps of what started you. Each says what holds once it's done and why;
   than the mend itself, as the work never moves back and the refactoring is a stage of its own.
   Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
   at is theirs, and each deliverable made on the old one is made anew.
+  <!-- TODO(rn@ccpm): task 004 writes that the user's words go to `steering note <work> said` as
+  they said them; that where they change what the work is for, the purpose and intent as changed
+  are proposed and given in the aim once the user agrees; and that each decision that the plan
+  drops, as it no longer brings the work closer to its purpose, goes to
+  `steering note <work> course` with why. -->
+
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   line for the user that `steering due` prints where they ask where the work stands, from the
   steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
   it, and nothing has changed, as a question isn't a correction.
+  <!-- TODO(rn@ccpm): task 004 writes that a question of what the user said, or of the course that
+  the work took, is answered from `steering journal` with the words as the user said them. -->
+
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
@@ -229,10 +254,19 @@ rn's rules for these steps:
   branch changed or one section, as it judges only what you name and leaves the rest as it was.
   Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
+  <!-- TODO(rn@ccpm): task 004 writes what each role is given of the purpose and intent: the
+  generator, the refactorer, and the fixer read them in the steering beside the decisions; the
+  evaluator and the inspector are not given them; and no role is given the journal. -->
+
 - Give `steering aim` as decisions only what the user or you decided that the plan from here turns
   on, as each conversation that picks the work up reads them whole and judges by them; a record of
   what happened, and a decision of theirs or yours that a later one replaced or the work carried
   out, such as showing the user the README before the code once they saw it, is the commits'.
+  <!-- TODO(rn@ccpm): task 004 rewrites this rule: the aim gives again the whole list of decisions
+  that bring the work closer to its purpose as the facts stand now, and the record of what happened,
+  a dropped decision with why among it, goes to `steering note <work> course`, not to the
+  commits. -->
+
 
 ## Output
 

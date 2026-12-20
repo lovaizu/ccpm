@@ -19,6 +19,10 @@ Each step says what holds once it's done and why; how is yours.
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,
    each `TODO(rn@ccpm):` mark among them, as a later task fills it.
+   <!-- TODO(rn@ccpm): task 004 writes that the mend rests on the steering's purpose and intent
+   beside the problem and the decisions, so that a case that no decision names is met as the user
+   means it. -->
+
 3. What you hand back passes the checks that the repository runs before a push, and the confirmation
    of step 1 holds again, so that the mend removed the problem and broke nothing.
 
