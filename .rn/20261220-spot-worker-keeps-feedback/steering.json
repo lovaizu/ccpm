@@ -24,8 +24,9 @@
       "task": "In dev/spot/architecture.md, design the two flows of the target: each exchange on the page (the user's comments and replies, the workers' messages, with file and lines) flows into the main session as it happens, beside the handover notes; and the page keeps the exchanges past a thread's resolve and adds them to each new comment as it's sent, so the new worker gets them, alone and never a fork of the main session. Settle where the kept exchanges live and how long, what /compact, /clear, /spot:dn, and a new session do to them, the concept model, components, sequences, and the test strategy, and bring each part of the document that the change reaches into step, such as the strategy that each worker starts with its comment alone.",
       "kind": "architecture",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -55,7 +56,8 @@
     "The kept exchanges outlive a thread's resolve, as a resolved thread's feedback still holds for later comments.",
     "The user checks the behavior on the page: feedback in one thread, then another comment whose worker follows it, and the main session knowing the exchange in the terminal. Logic is checked by unit tests.",
     "Talk in Japanese; deliverables in English, the repository's language.",
-    "The user sees dev/spot/architecture.md once made, and development starts only on their word after it."
+    "The user sees dev/spot/architecture.md once made, and development starts only on their word after it.",
+    "Round 1's findings, weighed: N15 holds, so the review that a worker gets is what was said up to the moment the worker starts, a comment held behind another work on its file included. N4: say plainly what a compaction leaves the main loop (Claude Code's summary of what the mod added) while each worker still gets the review whole from the server. N10: P9.4 promises no more than the design keeps; drop the claim that resuming an earlier conversation after a /clear brings its review back."
   ],
   "flow": {
     "stages": [

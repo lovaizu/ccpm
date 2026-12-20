@@ -1,0 +1,139 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- S7: the user wants each piece of feedback that they give on the page followed in every later",
+        "  answer, without giving it again.",
+        "- S8: the user wants to talk in the terminal about what they said on the page, without telling it",
+        "  again."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "spot hands each comment, with the exact place that it's on and all that the page has said so far,",
+        "to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so",
+        "that the user reviews on without waiting, leaving the page, or saying a thing twice."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "- P9: said once",
+        "- Review\\",
+        "  All that was said on the page in one conversation of the session, the resolved threads' talk",
+        "  among it, which each comment's work starts with."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "![spot's concepts of what was said on the page](images/concept-model-said.svg)",
+        "  All that was said on the page in one conversation of the session, the resolved threads' talk",
+        "  among it, which each comment's work starts with."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "  Answers for the threads that the page shows and the review that they make, and for what of the",
+        "  Answers for which work takes each comment and reply, and when, and for what the session and each",
+        "  worker read of the page, as the one part that reaches Claude Code's engine.",
+        "  Answers for one comment's work, as the feedback of the review asks, and for all that its thread"
+      ]
+    },
+    {
+      "condition": "N7",
+      "lines": [
+        "- server (Bun server)\\",
+        "- mod (mod)\\",
+        "- worker (agent)\\",
+        "- main loop (prompt)\\"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "#### S7: each piece of feedback followed in later answers",
+        "  M->>W: starts a worker with the comment and the review alone (Comment, Review) [P9.2]",
+        "#### S8: what was said on the page known in the terminal",
+        "  M->>L: adds it, with its file and lines, with no turn (Comment, Reply) [P9.1]",
+        "  M->>L: adds it, with its thread's file and lines, with no turn (Message) [P9.1]"
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "- The server keeps the review, with its threads, and the view in `.spot/` at the repository's top,",
+        "  which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.4]\\",
+        "- A review belongs to one conversation of the session, and the review of the next conversation",
+        "  starts with the threads still open. [P9.4]\\"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "![spot's deployment](images/deployment.svg)",
+        "  Intent: the review and the view belong to one repository, the review outlives a stop of spot and",
+        "  the session's end with the conversation that it belongs to, the preferences hold alike in every"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "├── agents/worker.md         the worker",
+        "├── domain/main-loop.md      the main loop",
+        "├── hooks/                   the mod",
+        "├── server/                  the server"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "- The server keeps the review, and adds it to each comment and reply as it takes it. The mod words",
+        "  each comment, reply, and message, and the review, for Claude Code. [P9.2, P9.3, P9.5]\\",
+        "| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |"
+      ]
+    },
+    {
+      "condition": "N16",
+      "lines": [
+        "  Over: the handover notes alone, as the main loop then held three lines of each work and none of",
+        "  the feedback that the user gave (issue #298).\\",
+        "  Over: a fork of the main loop, as it reads the main loop's whole conversation at each step, so it",
+        "  Over: a summary of the feedback, as it spends a model's call on each comment and may drop the",
+        "  Over: one review for the repository until the user starts a new one on the page, as it asks a"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "  - P9.4: what was said on the page lasts as long as the session's conversation: a compaction, a",
+        "    stop and a start of spot, and the conversation resumed later keep it, and a cleared conversation",
+        "    or a new one starts from the threads still open."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N15",
+      "good_when": "A developer who builds the review from the document gives a comment that waits behind another work on its file the feedback said while it waited, so P9.2's 'each comment's work starts with all that was said on the page' holds for it. As written, the server adds the review as it takes the comment (S7: 'Note over B: adds the review to it' before 'M->>B: pulls it'), and the mod then holds the comment until the work on the same file ends (S1: 'holds the comment until that work ends'). So a reply that the user gives in the earlier thread on that same file while the comment waits doesn't reach the new worker, though that feedback is the one it needs most. When the user sends two comments on one file in quick succession, they then give that feedback again."
+    },
+    {
+      "condition": "N4",
+      "good_when": "Two developers decide the same way what the terminal's session still knows of the page after a compaction, so that S8 holds in a long review. P9.4 says a compaction 'keeps it', and the S7 conversation sequence keeps the review only in the server ('alt the review is this conversation's ... keeps the review') and adds nothing to the main loop. One developer leaves the main loop with Claude Code's summary of what the mod added, and another adds the review again. Every comment, reply, and message now goes into the main loop's conversation, so a long review makes compaction likely. After it, the user who asks in the terminal about an earlier thread either gets an answer or has to tell it again, depending on which developer built it."
+    },
+    {
+      "condition": "N10",
+      "good_when": "A developer reads one answer to what a conversation resumed later gets back. P9.4 says 'the conversation resumed later keep it', but the strategy keeps a single review, and the next conversation replaces it ('Where the review is another conversation's, the server starts a new one with the open threads'). Take a user who runs /clear or starts a new session, reviews other work, and then resumes the earlier conversation. P9.4 promises them the earlier feedback, but the design has already let it go. Once the two agree, that user knows whether to give the earlier feedback again, and the developer knows what to build and test."
+    }
+  ]
+}
