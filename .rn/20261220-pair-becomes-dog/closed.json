@@ -9,6 +9,16 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Move plugins/pair and dev/pair to plugins/dog and dev/dog, rename pair to dog in every name and in each place outside them, drop the parts that relay, answer, wake by notices, or restart, and mark each part that a later task makes TODO(rn@ccpm):, so that the repository's checks pass.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
