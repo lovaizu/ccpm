@@ -24,7 +24,8 @@
       "task": "In dev/spot/architecture.md, design the two flows of the target: each exchange on the page (the user's comments and replies, the workers' messages, with file and lines) flows into the main session as it happens, beside the handover notes; and the page keeps the exchanges past a thread's resolve and adds them to each new comment as it's sent, so the new worker gets them, alone and never a fork of the main session. Settle where the kept exchanges live and how long, what /compact, /clear, /spot:dn, and a new session do to them, the concept model, components, sequences, and the test strategy, and bring each part of the document that the change reaches into step, such as the strategy that each worker starts with its comment alone.",
       "kind": "architecture",
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",

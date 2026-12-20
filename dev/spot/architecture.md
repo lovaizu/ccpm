@@ -14,14 +14,18 @@
   they left off.
 - S6: the user wants their code to reach no one else, and no site that a file they review loads
   from.
+- S7: the user wants each piece of feedback that they give on the page followed in every later
+  answer, without giving it again.
+- S8: the user wants to talk in the terminal about what they said on the page, without telling it
+  again.
 
 ## Solution strategy
 
 ### Principles
 
-spot hands each comment, with the exact place that it's on, to a Claude Code worker of its own,
-and keeps the talk and the fix beside that place on the page, so that the user reviews on without
-waiting or leaving the page.
+spot hands each comment, with the exact place that it's on and all that the page has said so far,
+to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so
+that the user reviews on without waiting, leaving the page, or saying a thing twice.
 
 - P1: the exact place
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
@@ -38,8 +42,8 @@ waiting or leaving the page.
     on the answer.
   - P2.4: a fix shows on the page the moment that the file changes: the page draws that file anew
     wherever it shows it, and draws no other file anew.
-  - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what each work
-    changed.
+  - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what was said on
+    the page and what each work changed.
 - P3: what the user sees and types, kept
   - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
     drawn: the threads and each message in them, with the user's selection, images, and diagrams.
@@ -77,12 +81,25 @@ waiting or leaving the page.
     lies in one place.
   - P8.5: each value's type holds what the value is, and data from outside the code that comes in
     a wrong shape fails where it comes in, saying what came.
+- P9: said once
+  - P9.1: each comment, reply, and message on the page reaches the terminal's session as it's said,
+    in its own words, with the file and lines that its thread is on.
+  - P9.2: each comment's work starts with all that was said on the page in the session's
+    conversation, a resolved thread's talk among it, and with nothing else of that conversation.
+  - P9.3: each reply brings its work what was said in other threads since that work last heard from
+    the page.
+  - P9.4: what was said on the page lasts as long as the session's conversation: a compaction, a
+    stop and a start of spot, and the conversation resumed later keep it, and a cleared conversation
+    or a new one starts from the threads still open.
+  - P9.5: the terminal's session was told all that a work is given of what was said on the page.
 
 ### Concept model
 
 ![spot's concepts of a comment and its work](images/concept-model-review.svg)
 
 ![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)
+
+![spot's concepts of what was said on the page](images/concept-model-said.svg)
 
 - Pick\
   The lines that the user points at or selects, with the words selected, named in the version of
@@ -99,6 +116,9 @@ waiting or leaving the page.
   One run of Claude Code on a comment or a reply.
 - Handover note\
   What a work tells the terminal's session as it ends: what it changed, and what it left open.
+- Review\
+  All that was said on the page in one conversation of the session, the resolved threads' talk
+  among it, which each comment's work starts with.
 - File\
   A file of the repository as the working tree holds it.
 - Diff\
@@ -134,6 +154,18 @@ Strategies:
   Over: the address alone, as each `/spot:up` then opened in Local mode.
 - A translation is found by its language, the block's form, and the block's text. [P6.1]\
   Intent: a file opened again, or changed by Claude Code, sends only the blocks not yet translated.
+- A review holds each thread from its comment on, and a thread that the user resolves leaves the
+  page but stays in the review. [P9.2]\
+  Intent: feedback given in a resolved thread still holds for each later comment.\
+  Over: the thread let go as it's resolved, as each later worker then knew nothing of its feedback,
+  and the user gave the same feedback again in each thread (issue #298).
+- A review belongs to one conversation of the session, and the review of the next conversation
+  starts with the threads still open. [P9.4]\
+  Intent: feedback holds for the work that the conversation is on, and a `/clear` or a new session,
+  by which the user starts other work, starts without it, as the terminal's session does.\
+  Over: one review for the repository until the user starts a new one on the page, as it asks a
+  step that the user must remember, and a step forgotten carries one work's feedback into the
+  next, while the terminal's session no longer holds it.
 
 ### Components
 
@@ -146,27 +178,28 @@ Strategies:
 - picker (script)\
   Tells the page what the user picked in an HTML file, and where they were in it.
 - server (Bun server)\
-  Answers for the threads that the page shows, and for what of the repository the page and a shown
-  HTML file reach.
+  Answers for the threads that the page shows and the review that they make, and for what of the
+  repository the page and a shown HTML file reach.
 - /spot:up, /spot:dn (skill)\
   Let the user start spot for the session and stop it.
 - mod (mod)\
-  Answers for which work takes each comment and reply, and when, as the one part that reaches
-  Claude Code's engine.
+  Answers for which work takes each comment and reply, and when, and for what the session and each
+  worker read of the page, as the one part that reaches Claude Code's engine.
 - worker (agent)\
-  Answers for one comment's work, and for all that its thread says.
+  Answers for one comment's work, as the feedback of the review asks, and for all that its thread
+  says.
 - main loop (prompt)\
-  Keeps the user's talk in the terminal apart from the page's comments, and takes in what each work
-  changed.
+  Keeps the user's talk in the terminal apart from the page's comments, and takes in what was said
+  on the page and what each work changed.
 - scripts (script)\
   Read the repository's files, its tree, and its pull request's diffs from git and GitHub.
 
 Strategies:
 
-- The mod starts a worker of its own for each comment, a subagent in the background, and resumes it
-  for each reply. [P2.1]\
-  Intent: a comment starts at once, whatever the main loop does, and each step reads only what its
-  comment needs.\
+- The mod starts a worker of its own for each comment, a subagent in the background, given the
+  comment and the review alone, and resumes it for each reply. [P2.1, P9.2]\
+  Intent: a comment starts at once, whatever the main loop does, and each step reads only its
+  comment and what was said on the page.\
   Over: the comment as a prompt of the main loop, as it waited behind the main loop's turns, and
   Claude Code ran no hook of a mod's own on it (issue #209).\
   Over: a fork of the main loop, as it reads the main loop's whole conversation at each step, so it
@@ -174,10 +207,25 @@ Strategies:
 - The worker's agent holds what each worker must know of spot and of what the user expects of the
   page. [P4.1]\
   Intent: Claude Code makes an agent's body the subagent's system prompt, so it reaches each worker.
-- `/spot:up` tells the main loop of the workers, and the mod adds each worker's handover note to the
-  main loop's conversation with no turn. [P2.5]\
-  Intent: the main loop neither takes a comment on again nor writes over a worker's change, and
-  only the worker knows what it left open.
+- `/spot:up` tells the main loop of the workers. The mod adds to the main loop's conversation, with
+  no turn, each comment and reply as it takes it, each message as a worker writes it, and each
+  worker's handover note. [P2.5, P9.1]\
+  Intent: the main loop knows what was said on the page when the user talks in the terminal,
+  neither takes a comment on again nor writes over a worker's change, and only the worker knows
+  what it left open.\
+  Over: the handover notes alone, as the main loop then held three lines of each work and none of
+  the feedback that the user gave (issue #298).\
+  Over: the main loop reading the threads once the user asks of the page, as it then knows nothing
+  of the page until it thinks to ask.
+- The server keeps the review, and adds it to each comment and reply as it takes it. The mod words
+  each comment, reply, and message, and the review, for Claude Code. [P9.2, P9.3, P9.5]\
+  Intent: the review lies with the threads that it holds, and the main loop and each worker read
+  what was said on the page in the same words.
+- The mod names the session's conversation to the server as the server starts and as the
+  conversation starts anew. Where the review is another conversation's, the server starts a new one
+  with the open threads, and the mod adds their talk to the main loop's conversation. [P9.4, P9.5]\
+  Intent: only the mod hears from Claude Code which conversation the session holds, and the main
+  loop knows the talk that each later worker is given.
 - The model that the page picks runs the workers, the session's by default. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
@@ -257,7 +305,7 @@ sequenceDiagram
   opt a work on the same file still runs [P2.2]
     Note over M: holds the comment until that work ends [P2.2]
   end
-  M->>W: starts a worker in the background (Comment) [P2.1]
+  M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]
   Note over W: runs on the model that the page picked [P7.2]
   M->>B: says that the comment runs (Thread) [P4.2]
   B-->>P: streams the thread (Event) [P3.1]
@@ -273,7 +321,7 @@ sequenceDiagram
     W->>M: asks on a card, then ends (Message) [P2.3]
     U->>P: picks an option, or writes an answer [P2.3]
     P->>B: sends it as a reply (Command, Reply) [P2.3]
-    M->>W: resumes the worker in its file's turn (Reply) [P2.2]
+    M->>W: resumes the worker in its file's turn (Reply, Review) [P2.2, P9.3]
   else the work asks to use a tool [P2.3]
     M->>B: asks, and waits for the answer (Message) [P2.3]
     B-->>P: streams the card (Event) [P2.3]
@@ -577,6 +625,102 @@ sequenceDiagram
   Note over P: opens at most the comment form [P5.2]
 ```
 
+#### S7: each piece of feedback followed in later answers
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  U->>P: gives feedback in a thread's comment or reply, as in S1 (Comment, Reply) [S7]
+  P->>B: sends it (Command) [S7]
+  Note over B: keeps it in the thread, in the review [P9.2]
+  U->>P: resolves the thread [S1]
+  P->>B: resolves it (Thread) [S1]
+  Note over B: lets the thread leave the page, and keeps it in the review [P9.2]
+  U->>P: writes a comment on other lines (Pick, Comment) [S7]
+  P->>B: sends it (Command) [P1.1]
+  Note over B: adds the review to it, each thread with its file and lines [P9.2]
+  M->>B: pulls it (Command, Review) [P9.2]
+  M->>W: starts a worker with the comment and the review alone (Comment, Review) [P9.2]
+  Note over W: follows the feedback in the review, and goes on as in S1 [S7]
+  opt the user replies in a thread whose worker took its comment earlier [P9.3]
+    P->>B: sends the reply (Command) [S7]
+    Note over B: adds what was said in other threads since its worker last heard [P9.3]
+    M->>B: pulls it (Command, Review) [P9.3]
+    M->>W: resumes the thread's worker with it (Reply, Review) [P9.3]
+  end
+```
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant C as Claude Code
+  participant M as mod
+  participant B as server
+  participant L as main loop
+  U->>C: compacts, clears, or resumes the conversation, or starts a new session [P9.4]
+  C->>M: says that a conversation starts, and which [P9.4]
+  opt no server runs [P9.4]
+    Note over M: waits for /spot:up to start the server, as in S5 [P9.4]
+  end
+  M->>B: names the conversation [P9.4]
+  alt the review is this conversation's [P9.4]
+    Note over B: keeps the review, the resolved threads among it [P9.4]
+  else another conversation's [P9.4]
+    Note over B: starts a new review with the threads still open [P9.4]
+    B-->>M: the new review (Review) [P9.5]
+    M->>L: adds it, with no turn (Review) [P9.5]
+  end
+```
+
+Strategies:
+
+- The review goes whole with each comment: each thread with its file and lines, and its talk in
+  the order said, the threads in the order they opened. [P9.2]\
+  Intent: a worker reads each piece of feedback with the talk that led to it, and the talk of one
+  review is small enough to send whole.\
+  Over: a summary of the feedback, as it spends a model's call on each comment and may drop the
+  very feedback that the comment needs.\
+  Over: a worker that reads the earlier threads itself, as it then chooses what to read and misses
+  feedback that it didn't look for.
+- A reply brings its worker only what was said in other threads since that worker last heard from
+  the page. [P9.3]\
+  Intent: feedback given in another thread while a worker's talk goes on reaches it too, and
+  nothing reaches a worker twice.
+
+#### S8: what was said on the page known in the terminal
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  participant L as main loop
+  U->>P: sends a comment or a reply, as in S1 (Comment, Reply) [S8]
+  P->>B: sends it (Command) [S8]
+  M->>B: pulls it (Command) [P2.1]
+  M->>L: adds it, with its file and lines, with no turn (Comment, Reply) [P9.1]
+  M->>W: starts or resumes the worker, as in S1 (Comment, Reply, Review) [P2.1]
+  W->>M: writes in its thread (Message) [P4.1]
+  M->>L: adds it, with its thread's file and lines, with no turn (Message) [P9.1]
+  W->>M: ends, with its handover note (Handover note) [P2.5]
+  M->>L: adds the note, with no turn (Handover note) [P2.5]
+  U->>L: asks in the terminal about what was said on the page [S8]
+  L-->>U: answers from what the mod added, and from the files and the Git log [S8]
+```
+
+Strategies:
+
+- A card reaches the main loop with its questions and options, and the user's pick comes as the
+  reply that it is. [P9.1]\
+  Intent: the main loop knows what the user chose on the page, as it knows each other thing said
+  there.
+
 ### Deployment
 
 ![spot's deployment](images/deployment.svg)
@@ -613,9 +757,10 @@ Strategies:
   Intent: the user publishes the ten ports to a sandbox's host once, then opens each page that
   they run there with no other command.\
   Over: one port, as each page after the first would need its own publishing.
-- The server keeps the threads and the view in `.spot/` at the repository's top, which ignores
-  itself in git, and the preferences in spot's data folder. [P3.4]\
-  Intent: the threads and the view belong to one repository, the preferences hold alike in every
+- The server keeps the review, with its threads, and the view in `.spot/` at the repository's top,
+  which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.4]\
+  Intent: the review and the view belong to one repository, the review outlives a stop of spot and
+  the session's end with the conversation that it belongs to, the preferences hold alike in every
   one, and the user's own `.gitignore` stays untouched.
 - The page is built ahead into the plugin, and the server hands it to the browser. [S1]\
   Intent: the user gets the page by installing spot, as a plugin installs no packages.
@@ -687,7 +832,7 @@ Strategies:
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
