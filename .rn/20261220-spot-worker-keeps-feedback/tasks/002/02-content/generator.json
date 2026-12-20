@@ -1,0 +1,11 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/tests/unit/hooks/register-said.test.ts",
+    "dev/spot/tests/unit/server/threads.test.ts",
+    "plugins/spot/hooks/heard.ts",
+    "plugins/spot/hooks/register.ts",
+    "plugins/spot/server/index.ts",
+    "plugins/spot/server/threads.ts"
+  ]
+}

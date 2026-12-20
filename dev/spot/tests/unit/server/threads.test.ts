@@ -46,7 +46,7 @@ test("Given threads that the last run left with a comment waiting, one being don
     },
     { id: "t2", path: "b.md", exchanges: [{ id: "t2", comment: "How?", state: "waiting" }] },
   ]);
-  expect(threads.all()).toEqual([
+  expect(threads.shown()).toEqual([
     {
       id: "t1",
       path: "a.md",
@@ -72,7 +72,7 @@ test("Given threads that the last run left with two comments being done, when th
     ],
     ["t1"],
   );
-  expect(threads.all()).toEqual([
+  expect(threads.shown()).toEqual([
     { id: "t1", path: "a.md", exchanges: [{ id: "t1", comment: "Why?", state: "doing" }] },
     {
       id: "t2",
@@ -94,7 +94,7 @@ test("Given a comment on lines with spaces at its ends, when the server takes it
     lines: { start: 2, end: 3 },
     exchanges: [{ id: "c1", comment: "Why?", state: "waiting" }],
   };
-  expect<unknown>([asked, told, threads.all()]).toEqual([
+  expect<unknown>([asked, told, threads.shown()]).toEqual([
     { command: "comment", params: { path: "a.md", start: 2, end: 3, comment: "Why?" } },
     [["thread", opened]],
     [opened],
@@ -134,7 +134,7 @@ test("Given a comment on lines with selected text, when the server takes it, the
     command: "comment",
     params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
   });
-  expect<unknown>([asked, threads.all()]).toEqual([
+  expect<unknown>([asked, threads.shown()]).toEqual([
     {
       command: "comment",
       params: { path: "a.md", start: 3, end: 4, text: "the words", comment: "Why?" },
@@ -156,7 +156,7 @@ test("Given a comment on removed lines of the pull request's diff, when the serv
     command: "comment",
     params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
   });
-  expect<unknown>([asked, threads.all()]).toEqual([
+  expect<unknown>([asked, threads.shown()]).toEqual([
     {
       command: "comment",
       params: { path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" },
@@ -179,7 +179,7 @@ test("Given a comment on a whole file of the pull request's diff, when the serve
     command: "comment",
     params: { path: "a.ts", diff: true, comment: "Split it." },
   });
-  expect<unknown>([asked, threads.all()]).toEqual([
+  expect<unknown>([asked, threads.shown()]).toEqual([
     { command: "comment", params: { path: "a.ts", diff: true, comment: "Split it." } },
     [
       {
@@ -232,7 +232,7 @@ test("Given a question on no file, when the server takes it, then it opens a thr
     { command: "comment", params: { comment: "Where to start?" } },
     [["thread", opened]],
   ]);
-  expect<unknown>(threads.all()).toEqual([opened]);
+  expect<unknown>(threads.shown()).toEqual([opened]);
 });
 
 test("Given an answered question on no file, when the server takes a reply to it, then the mod gets the thread's id and the reply, with no place", () => {
@@ -398,7 +398,7 @@ test("Given a comment waiting, when word of done comes before word of doing, the
   const { threads } = openedWaiting();
   threads.advance("t1", "done");
   threads.advance("t1", "doing");
-  expect(threads.all()).toEqual([standing("done")]);
+  expect(threads.shown()).toEqual([standing("done")]);
 });
 
 test("Given a comment doing, when word of waiting comes late, then it stays doing and nothing is told", () => {
@@ -406,7 +406,7 @@ test("Given a comment doing, when word of waiting comes late, then it stays doin
   threads.advance("t1", "doing");
   told.length = 0;
   threads.advance("t1", "waiting");
-  expect([told, threads.all()]).toEqual([[], [standing("doing")]]);
+  expect([told, threads.shown()]).toEqual([[], [standing("doing")]]);
 });
 
 test("Given a comment doing, when word of doing comes again, then nothing more is told", () => {
@@ -440,7 +440,7 @@ test("Given a comment doing, when its worker writes its first word, then it hold
       },
     ],
   };
-  expect<unknown>([told, threads.all()]).toEqual([[["thread", changed]], [changed]]);
+  expect<unknown>([told, threads.shown()]).toEqual([[["thread", changed]], [changed]]);
 });
 
 test("Given a comment with its worker's first word, when the worker writes its result and then a card, then it holds the three in the order they came, each under an id of its own", () => {
@@ -448,7 +448,7 @@ test("Given a comment with its worker's first word, when the worker writes its r
   threads.say("t1", { text: "Looking." });
   threads.say("t1", { text: "Changed it." });
   threads.say("t1", { questions: [COLOR] });
-  const messages = threads.all()[0]?.exchanges[0]?.messages ?? [];
+  const messages = threads.shown()[0]?.exchanges[0]?.messages ?? [];
   expect<unknown>([messages, new Set(messages.map((message) => message.id)).size]).toEqual([
     [
       { id: aString, text: "Looking." },
@@ -487,7 +487,7 @@ test("Given a comment doing, when its work fails, then it stands done with why a
 test("Given a comment waiting, when the user stops it, then it stands done and stopped", () => {
   const { threads } = openedWaiting();
   threads.end("t1", { stopped: true });
-  expect(threads.all()[0]?.exchanges).toEqual([
+  expect(threads.shown()[0]?.exchanges).toEqual([
     { id: "t1", comment: "Why?", state: "done", stopped: true },
   ]);
 });
@@ -501,7 +501,7 @@ test("Given no thread holds the id, when its work ends, then nothing is told", (
 test("Given a thread that a comment opened, when the comment is withdrawn, then the thread leaves the page and the review, and resolved is told", () => {
   const { threads, told } = openedWaiting();
   threads.withdraw("t1", "spot: Claude Code didn't take the comment");
-  expect([threads.all(), threads.review(), told]).toEqual([[], [], [["resolved", { id: "t1" }]]]);
+  expect([threads.shown(), threads.review(), told]).toEqual([[], [], [["resolved", { id: "t1" }]]]);
 });
 
 test("Given a thread with a reply, when the reply is withdrawn, then the thread keeps its comment alone and is told", () => {
@@ -520,7 +520,7 @@ test("Given no thread holds the id, when it is withdrawn, then nothing is told",
 
 test("Given a thread, when it is resolved, then it leaves the page, stays in the review marked resolved, resolved is told, and it gives true", () => {
   const { threads, told } = openedWaiting();
-  expect<unknown>([threads.resolve("t1"), threads.all(), threads.review(), told]).toEqual([
+  expect<unknown>([threads.resolve("t1"), threads.shown(), threads.review(), told]).toEqual([
     true,
     [],
     [{ ...standing("waiting"), resolved: true }],
@@ -571,7 +571,7 @@ test("Given threads that the last run kept, the first resolved, when the server 
     exchanges: [{ id: "t2", comment: "How?", state: "done" }],
   };
   const { threads } = threadsOf([resolved, open]);
-  expect([threads.all(), threads.review()]).toEqual([[open], [resolved, open]]);
+  expect([threads.shown(), threads.review()]).toEqual([[open], [resolved, open]]);
 });
 
 test("Given no thread of the id, when it is resolved, then it gives false and nothing is told", () => {
@@ -605,7 +605,7 @@ test("Given threads that the last run left with a permission request still open 
       ],
     },
   ]);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+  expect(threads.shown()[0]?.exchanges[0]?.permissions).toEqual([
     denied,
     { ...BASH, after: 0, ended: true },
   ]);
@@ -620,21 +620,21 @@ test("Given a comment doing, when its worker makes a permission request, then it
       { id: "c1", comment: "Make it.", state: "doing", permissions: [{ ...BASH, after: 0 }] },
     ],
   };
-  expect<unknown>([opened, told, threads.all()]).toEqual([true, [["thread", thread]], [thread]]);
+  expect<unknown>([opened, told, threads.shown()]).toEqual([true, [["thread", thread]], [thread]]);
 });
 
 test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message", () => {
   const { threads } = doing();
   threads.say("c1", { text: "Looking at it." });
   threads.requestPermission("c1", BASH);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, after: 1 }]);
+  expect(threads.shown()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, after: 1 }]);
 });
 
 test("Given a comment with an open permission request, when its worker makes another, then both are open, the new one after", () => {
   const { threads } = doing();
   threads.requestPermission("c1", BASH);
   threads.requestPermission("c1", EDIT);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+  expect(threads.shown()[0]?.exchanges[0]?.permissions).toEqual([
     { ...BASH, after: 0 },
     { ...EDIT, after: 0 },
   ]);
@@ -666,7 +666,9 @@ test("Given an open permission request, when it is settled elsewhere, then the c
   const { threads } = doing();
   threads.requestPermission("c1", BASH);
   threads.endPermission("c1", "p1", undefined);
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([{ ...BASH, after: 0, ended: true }]);
+  expect(threads.shown()[0]?.exchanges[0]?.permissions).toEqual([
+    { ...BASH, after: 0, ended: true },
+  ]);
 });
 
 test("Given two open permission requests, when the page denies the second, then only the second ends", () => {
@@ -674,7 +676,7 @@ test("Given two open permission requests, when the page denies the second, then 
   threads.requestPermission("c1", BASH);
   threads.requestPermission("c1", EDIT);
   threads.endPermission("c1", "p2", "deny");
-  expect(threads.all()[0]?.exchanges[0]?.permissions).toEqual([
+  expect(threads.shown()[0]?.exchanges[0]?.permissions).toEqual([
     { ...BASH, after: 0 },
     { ...EDIT, after: 0, decision: "deny", ended: true },
   ]);
@@ -781,7 +783,7 @@ test("Given a reply sent again, when the session doesn't take it, then it stays 
   const { threads } = replyEnded({ failed: "spot: it failed." });
   threads.sendAgain({ exchange: "r1" });
   threads.withdraw("r1", "spot: Claude Code didn't take the reply");
-  expect(threads.all()[0]?.exchanges[1]).toEqual({
+  expect(threads.shown()[0]?.exchanges[1]).toEqual({
     id: "r1",
     comment: "Change it.",
     state: "done",
@@ -794,7 +796,7 @@ test("Given a reply sent again whose work then ended, when the same id is withdr
   threads.sendAgain({ exchange: "r1" });
   threads.end("r1", { stopped: true });
   threads.withdraw("r1", "spot: Claude Code didn't take the reply");
-  expect(threads.all()[0]?.exchanges.map((exchange) => exchange.id)).toEqual(["t1"]);
+  expect(threads.shown()[0]?.exchanges.map((exchange) => exchange.id)).toEqual(["t1"]);
 });
 
 test("Given a thread whose comment is done, one reply doing, and one waiting, when its work is asked for, then it gives the two replies' ids, oldest first", () => {

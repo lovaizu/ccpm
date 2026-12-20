@@ -90,8 +90,7 @@ export class Threads {
     this.#tell = tell;
   }
 
-  /** The threads that the page shows. */
-  all(): Thread[] {
+  shown(): Thread[] {
     return this.review().filter((thread) => thread.resolved !== true);
   }
 
@@ -100,7 +99,7 @@ export class Threads {
   }
 
   // A resolved thread is the review's alone, so no change reaches it, nor the page through it.
-  #shown(id: string): Thread | undefined {
+  #onPage(id: string): Thread | undefined {
     const thread = this.#threads.get(id);
     return thread?.resolved === true ? undefined : thread;
   }
@@ -138,7 +137,7 @@ export class Threads {
 
   #reply(id: string, params: Record<string, unknown>): Asked {
     const named = parsed(JsonObject({ thread: v.string(REPLY) }, REPLY), params);
-    const thread = this.#shown(named.thread);
+    const thread = this.#onPage(named.thread);
     if (thread === undefined) throw new WrongMessage(REPLY);
     const exchange = waiting(id, commentOf(params));
     thread.exchanges.push(exchange);
@@ -159,7 +158,7 @@ export class Threads {
   }
 
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
-    for (const thread of this.all()) {
+    for (const thread of this.shown()) {
       const exchange = thread.exchanges.find((each) => each.id === id);
       if (exchange !== undefined) return { thread, exchange };
     }
@@ -238,13 +237,13 @@ export class Threads {
   }
 
   working(id: string): string[] | undefined {
-    return this.#shown(id)
+    return this.#onPage(id)
       ?.exchanges.filter(isWorking)
       .map((exchange) => exchange.id);
   }
 
   openPermissions(id: string): Array<{ id: string; request: string }> {
-    return (this.#shown(id)?.exchanges ?? []).flatMap((exchange) =>
+    return (this.#onPage(id)?.exchanges ?? []).flatMap((exchange) =>
       (exchange.permissions ?? [])
         .filter((permission) => permission.ended !== true)
         .map(({ request }) => ({ id: exchange.id, request })),
@@ -252,7 +251,7 @@ export class Threads {
   }
 
   resolve(id: string): boolean {
-    const thread = this.#shown(id);
+    const thread = this.#onPage(id);
     if (thread === undefined) return false;
     thread.resolved = true;
     this.#tell("resolved", { id });

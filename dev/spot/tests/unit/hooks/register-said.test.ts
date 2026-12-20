@@ -150,6 +150,46 @@ test("Given a comment waiting behind one on its file, when feedback is given mea
   );
 });
 
+async function down(engine: Engine): Promise<unknown> {
+  engine.answer("http.fetch /stop", "http.fetch, a post to the server");
+  engine.during("http.fetch /stop", () => engine.stopProcesses());
+  const result = await engine.raise("tool.run mcp__spot__stop", eventOf("tool.run, stop"));
+  await settle();
+  return result;
+}
+
+test("Given a comment waiting behind one on its file and feedback given meanwhile, when /spot:dn stops the server and the worker before reports, then the waiting comment's worker starts with the review as the server stopped", async () => {
+  const engine = await started();
+  await up(engine);
+  await commentWorking(engine);
+  await pullCommands(engine, [NEXT_COMMENT]);
+  reviewIs(engine, [EARLIER]);
+  await down(engine);
+  await reports(engine);
+  engine.answer("agent.spawn", "agent.spawn, a worker started");
+  await afterTheHook(engine);
+  expect(spawnedPrompts(engine).at(-1)).toBe(
+    `What was said on spot's page before this comment, each thread in the order it opened, its talk in the order said:\n\n<review>\n${EARLIER_WORDS}\n</review>\n\nA comment from spot's page on README.md, line 5:\n\nAnd this one?`,
+  );
+});
+
+test("Given the server whose review can't be read, when /spot:dn stops it, then the server stops and the user is told that waiting work starts with the review that spot read earlier", async () => {
+  const engine = await started();
+  await up(engine);
+  engine.answerWith("http.fetch /review", "http.fetch, the commands, none", { text: "{}" });
+  expect([await down(engine), engine.argsOf("ui.toast")]).toEqual([
+    {
+      result:
+        "spot's server stopped, and port 7612 is free. The next /spot:up goes on where you left off.",
+    },
+    [
+      [
+        "spot: the review wasn't read before the server stopped, so work that waits behind another work on its file starts with the review as spot read it earlier: the server's review must be the list of the threads that it keeps, not {}",
+      ],
+    ],
+  ]);
+});
+
 test("Given a comment's worker that started with the review and reported, when a reply comes after feedback in another thread, then the worker gets that feedback alone before the reply", async () => {
   const engine = await started();
   await up(engine);

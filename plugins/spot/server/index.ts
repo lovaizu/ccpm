@@ -245,7 +245,7 @@ function servePage(
         // The stream stays open for as long as the page follows it.
         server.timeout(request, 0);
         const ready = {
-          threads: threads.all(),
+          threads: threads.shown(),
           view: kept.view,
           preferences: kept.preferences,
           session: kept.session,

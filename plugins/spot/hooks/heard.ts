@@ -16,12 +16,10 @@ export class Heard {
     return cut;
   }
 
-  /**
-   * A worker that starts on `thread` hears the whole review but what it's given apart, `asked`, its
-   * own comment, and so does one started again on the thread.
-   */
-  first(thread: string, review: Talk[], asked: string): Talk[] {
-    this.#keys.set(thread, new Set([asked]));
+  // A worker started again on its thread hears the whole review again, as it starts knowing none of
+  // it.
+  first(thread: string, review: Talk[], ownCommentId: string): Talk[] {
+    this.#keys.set(thread, new Set([ownCommentId]));
     return this.#cut(thread, review);
   }
 

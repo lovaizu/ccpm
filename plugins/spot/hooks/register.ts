@@ -62,6 +62,7 @@ type State = {
   isPulling: boolean;
   workers: Workers<Asked>;
   heard: Heard;
+  review: Talk[];
   // The main loop is told the review once in each conversation, as the server first runs in it.
   isReviewOwed: boolean;
   untold: Untold;
@@ -202,12 +203,27 @@ async function modelOf($: EngineInterface, socket: string): Promise<{ model?: st
   return model === undefined ? {} : { model };
 }
 
+// While no server runs, the page takes nothing new, so the review as the mod last read it stands
+// for work that waited behind another work on its file.
 async function reviewFrom($: EngineInterface, state: State): Promise<Talk[]> {
-  if (state.running === undefined) return [];
+  if (state.running === undefined) return state.review;
   const answered = await $.http.fetch(`${SOCKET_URL}/review`, {
     socketPath: state.running.socket,
   });
-  return reviewOf(answered.text);
+  state.review = reviewOf(answered.text);
+  return state.review;
+}
+
+async function keepReview($: EngineInterface, state: State): Promise<void> {
+  try {
+    await reviewFrom($, state);
+  } catch (error) {
+    /* istanbul ignore if -- the engine and spot's code throw Error alone */
+    if (!(error instanceof Error)) throw error;
+    $.ui.toast(
+      `spot: the review wasn't read before the server stopped, so work that waits behind another work on its file starts with the review as spot read it earlier: ${error.message}`,
+    );
+  }
 }
 
 async function tellMainLoop($: EngineInterface, text: string, what: string): Promise<void> {
@@ -488,6 +504,7 @@ async function runStop($: EngineInterface, state: State): Promise<{ result: stri
     return { result: "spot's server doesn't run in this session, so there was nothing to stop." };
   }
   running.isStopping = true;
+  await keepReview($, state);
   try {
     await $.http.fetch(`${SOCKET_URL}/stop`, { method: "POST", socketPath: running.socket });
   } catch {
@@ -512,6 +529,7 @@ export const register: Register = (on) => {
     isPulling: false,
     workers: new Workers(),
     heard: new Heard(),
+    review: [],
     // The session's first conversation starts before any server runs.
     isReviewOwed: true,
     untold: new Untold(),
