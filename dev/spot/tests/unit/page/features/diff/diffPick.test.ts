@@ -90,7 +90,7 @@ test("Given text selected on a line of the diff, when the page reads the selecti
   expect(isInDiff(root, rangeOf([line, 0], [line, 4]))).toBe(true);
 });
 
-test("Given the caret in a thread's reply field, which Chromium gives as a range around the field, when the page reads the selection, then it doesn't lie in the diff", () => {
+test("Given the caret in a thread's reply field, which getComposedRanges() gives as a range around the field, when the page reads the selection, then it doesn't lie in the diff", () => {
   const { root, lane } = diffAndReply();
   expect(isInDiff(root, rangeOf([lane, 0], [lane, 1]))).toBe(false);
 });

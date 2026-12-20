@@ -19,8 +19,10 @@ export function framesOfDiff(root: ParentNode): Frame[] {
   });
 }
 
-// Chromium gives the caret of a field elsewhere on the page, such as a thread's reply, as a range
-// around the field, which isn't text that the user selected in the diff.
+// getComposedRanges() moves each end that lies in a shadow tree it wasn't given out to that tree's
+// host, as the Selection API's steps say, so the caret in a thread's reply field, whose text lies in
+// the field's own shadow tree in Chromium, comes as a range around the field, which isn't text that
+// the user selected in the diff.
 export function isInDiff(root: ShadowRoot, range: AbstractRange): boolean {
   return range.startContainer.getRootNode() === root || range.endContainer.getRootNode() === root;
 }
