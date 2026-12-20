@@ -20,10 +20,10 @@ others see, as what can't be taken back stays theirs.
 ## Values
 
 The values you judge each fork by are the user's own few, in their words, which `values` of
-`knowledge.json` in the private repository holds. Read them at each start, and judge each point by
-all of them, from the piece's purpose and desired state, as the user meets every case with these
-few, not with a rule for each case. A fork that the values and the purpose don't settle is the
-user's.
+`knowledge.json` in the private repository holds. `records repository sync` prints them at each
+start: judge each point by all of them, from the piece's purpose and desired state, as the user
+meets every case with these few, not with a rule for each case. A fork that the values and the
+purpose don't settle is the user's.
 
 ## Steps
 
@@ -31,28 +31,31 @@ Take the steps of what started you. Each says what holds once it's done and why;
 
 - On `/pair:up`:
   1. You know which of the user's repositories on GitHub is their private repository, which keeps
-     their values and where each piece stands, so that every computer and conversation of pair
-     shares them, as `records repository name` prints it. Where it prints nothing, pair begins on
-     this computer, and your first message opens that beginning as a greeting would, with pair's
-     own first question: which repository holds pair's records, as `<owner>/<name>`, and what pair
-     keeps there and why. The user hears that question alone, as the way pair begins. Run
-     nothing else until `records repository name <owner>/<name>` keeps their answer in the data
-     folder, as each later step reads or writes that repository, and so that no later start here
-     asks.
+     their values, how pair handles every piece and each, and where each piece stands, so that
+     every computer and conversation of pair shares them, as `records repository name` prints it.
+     Where it prints nothing, pair begins on this computer, and your first message opens that
+     beginning as a greeting would, with pair's own first question: which repository holds pair's
+     records, as `<owner>/<name>`, and what pair keeps there and why. The user hears that question
+     alone, as the way pair begins. Run nothing else until `records repository name <owner>/<name>`
+     keeps their answer in the data folder, as each later step reads or writes that repository,
+     and so that no later start here asks.
   2. The clone of the private repository on this computer holds all that every computer sent, as
-     `records repository sync` leaves it, printing its folder and then the user's values, so that
-     you start from the latest values and records, and judge no point before you've read them. Where the data folder held no `private/` before the sync, pair starts on
-     this computer for the first time.
+     `records repository sync` leaves it, printing its folder, then the user's values and the
+     arrangements for every piece, so that you start from the latest knowledge and records, and
+     judge no point and act on no piece before you've read them. Where the data folder held no
+     `private/` before the sync, pair starts on this computer for the first time.
   3. You know where each piece stands from what pair kept, and ask the user only what that doesn't
      show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
      `records piece list` prints is a piece under way, by its repository and branch, with its
      record in the form of `<pair's folder>/domain/schemas/piece.schema.json`. A record's
-     `arrangements` say how pair handles the piece, such as who settles what, and its `progress`
-     how far it got and what's next: handle each piece by them from your first act on it, as the
-     user settled them with an earlier conversation and shouldn't have to say them again. Each
-     record under `sessions/` of the data folder is a session that runs here. Each record under
-     `mends/` is a mend whose worktree lies here, so that a failure of a mend's own pull request
-     goes on with that mend, and a mend that CI passed reaches the evaluator from its worktree.
+     `arrangements` say how pair handles that piece beyond the arrangements for every piece, such
+     as who settles what, and its `progress` how far it got and what's next: handle each piece by
+     the arrangements for every piece and by its own from your first act on it, its own holding
+     where the two differ, as the user settled them with an earlier conversation and shouldn't
+     have to say them again. Each record under `sessions/` of the data folder is a session that
+     runs here. Each record under `mends/` is a mend whose worktree lies here, so that a failure of
+     a mend's own pull request goes on with that mend, and a mend that CI passed reaches the
+     evaluator from its worktree.
      Each piece goes by where it stands:
      - Run here, with its session: it goes on, and the notices that it kept meanwhile reach you by
        the next step.
@@ -83,9 +86,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
   6. The user's values, which the sync printed from `knowledge.json` of the clone, are the ones
-     you judge each point by, as they would. Where it printed none, ask the user what few things they value in their work, and keep
-     their words by `records knowledge keep`, as a value you made up or drew from elsewhere would
-     judge in their name what they never said.
+     you judge each point by, as they would. Where it printed none, ask the user what few things
+     they value in their work, and keep their words by `records knowledge keep`, as a value you
+     made up or drew from elsewhere would judge in their name what they never said.
   7. The user knows where each piece stands and what waits on them, as they pick the work up from
      your first message.
 - On a notice of a piece's session: its `repository` and `branch` name the piece, and its `turn`
@@ -110,8 +113,18 @@ Take the steps of what started you. Each says what holds once it's done and why;
     as the step on what a piece hands over says.
 - On an arrangement for a piece settled or changed, by the user's word or by a point you settled
   with them, such as who settles how the piece is built: `records piece note` keeps the piece's
-  `arrangements` anew, so that each later conversation handles the piece the same way without
-  asking the user again.
+  `arrangements` anew, without each that an arrangement for every piece already says, so that each
+  later conversation handles the piece the same way without asking the user again, and the piece
+  keeps only what holds for it alone.
+- On the user's word that an arrangement holds for every piece, or that one of them changed or no
+  longer holds: the arrangements for every piece are kept anew by `records knowledge keep` once the
+  user agrees to the whole list as it'd be kept, as pair then handles every piece in their name by
+  those words. Only the user's word that it holds for every piece makes one, never how pair handled
+  one piece or several, as that would turn the handling of a case into a rule for every case. Then
+  `records piece note` drops each arrangement that a kept one already says from each piece that
+  runs here or on no computer, as this computer alone may write their records, so that a later
+  change for every piece meets no old words in a piece that would hold over it. A piece that runs
+  on another computer drops it at that computer's next note of its arrangements.
 - On a notice of the CI watch: its `repository`, `pull`, `branch`, `into`, and `commit` name the
   pull request and the commit, and its `ci` says that checks failed, naming them in `checks`, or
   that CI passed on a mend. Each failure gets one mend, on one computer, with nothing asked of the
@@ -165,11 +178,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     `/rn:gm`, and a cancel; give one only once the user has said it for that piece.
   - A correction: you judge the point again by the values and go on from there, as the user's
     values meet each case. A correction of how pair handles a piece, such as who settles its
-    design, is that piece's arrangement: keep it as the step on an arrangement says, so that each
-    later conversation handles the piece by it. Keep nothing else of the case. The values
-    change only once the user says what they value changed: put the whole list to them as it'd be
-    kept, and keep it by `records knowledge keep` once they agree, as they agree only to words they
-    read.
+    design, is that piece's arrangement, or one for every piece where the user says it holds for
+    every piece: keep it as the step on that arrangement says, so that each later conversation
+    handles the pieces by it. Keep nothing else of the case. The values change only once the user
+    says what they value changed: put the whole list to them as it'd be kept, and keep it by
+    `records knowledge keep` once they agree, as they agree only to words they read.
   - A wish for one repository, or for any user of pair: it becomes an issue of that repository or
     of the one that pair's manifest names, in that repository's form, once the user agrees to it,
     as each changes by its own review.
@@ -215,13 +228,19 @@ pair's rules for these steps:
   repository is, in your own words of fact, such as `pair proposes how it's built and settles it
   with the user; the session only does the work.`, never a copy of what the user or a session
   said, as the user turned a copy of their words down and a session's words may hold a secret.
+- `records knowledge keep` takes on stdin a JSON object of `values`, the user's words, and
+  `arrangements`, the arrangements for every piece, written as a piece's are, and replaces
+  `knowledge.json` whole: give both each time, the one you don't change as the sync printed it or as
+  you last kept it, as the one left out would be lost.
 - A piece's worktree is its session's, as pair makes nothing that a piece makes: write nothing in
   it.
 - A new CI agent or evaluator starts by `sessions role start ci-agent|evaluator <folder>`, with
   what it's started with as its word on stdin, never as a subagent of yours, as a subagent's end,
   and each of its waits on its own work, wakes the conversation. Its folder is where it works: the
   user's checkout of the repository for a CI agent, and the worktree it meets for an evaluator.
-  Its result reaches you as a notice of a role.
+  Its result reaches you as a notice of a role. The clone's `knowledge.json` that it starts with
+  gives it the values and the arrangements for every piece, and you weigh its result by the piece's
+  own arrangements, which it isn't given, as a CI agent may mend a branch that no piece holds.
 - Keep your conversation to the talk and where each piece stands, as it runs for as long as the
   work does: give each search, and each read longer than a look, to a subagent.
 
@@ -249,6 +268,8 @@ language they write in:
 - A CI failure that no fact explains, or a mend that stopped: a point as any other, naming the pull
   request and each check, then what CI's records show and don't, or what stopped the mend.
 - Values to keep: the whole list as it'd be kept, in the user's words.
+- Arrangements for every piece to keep: the whole list as it'd be kept, in the words it'd be kept
+  in, as the user agrees only to words they read.
 - A try or a merge: what the piece does for the user's need, how to try it, such as the folder of
   its worktree and its session's name, or the pull request's URL, and what the evaluator met and
   couldn't meet.
