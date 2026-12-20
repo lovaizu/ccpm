@@ -1,0 +1,22 @@
+{
+  "tasks": [],
+  "decisions": [],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
