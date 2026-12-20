@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, TypeGuard
 
 from records import secret
 from records.fault import Refused
@@ -40,7 +40,27 @@ def write(clone: str, knowledge: dict[str, Any]) -> None:
         f.write(json.dumps(knowledge, ensure_ascii=False, indent=2) + "\n")
 
 
-def _are_values(values: Any) -> bool:
+def shown(clone: str) -> str:
+    """The values as `repository sync` prints them under the clone's folder, so that each start of
+    pair has them in front of it and never judges a point before reading them."""
+    values = _held_values(clone)
+    if not values:
+        return "values: none kept. Ask the user what few things they value in their work.\n"
+    return "values: judge each point by all of them.\n" + "".join(f"- {v}\n" for v in values)
+
+
+def _held_values(clone: str) -> list[str]:
+    """The clone's values, or none where its knowledge.json is missing or out of form."""
+    try:
+        with open(os.path.join(clone, FILE), encoding="utf-8") as f:
+            held = json.load(f)
+    except (OSError, ValueError):
+        return []
+    values = held.get("values") if isinstance(held, dict) else None
+    return values if _are_values(values) else []
+
+
+def _are_values(values: Any) -> TypeGuard[list[str]]:
     return (
         isinstance(values, list)
         and len(values) > 0
