@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make dev/pair/architecture.md hold arrangements for every piece: how they stand with P3.1, where the private repository keeps them, how /pair:up reads them, how the user keeps and changes them, how each piece's arrangements drop the common ones, and how the roles that pair starts get them.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

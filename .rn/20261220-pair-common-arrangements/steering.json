@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Make dev/pair/architecture.md hold arrangements for every piece: how they stand with P3.1, where the private repository keeps them, how /pair:up reads them, how the user keeps and changes them, how each piece's arrangements drop the common ones, and how the roles that pair starts get them.",
-      "kind": "architecture",
-      "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "002",
       "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
       "kind": "code",
@@ -111,7 +103,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
