@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from functools import partial
 from typing import Any, Callable
 
-from sessions import ledger
+from sessions import last_turn, ledger
 
 FOLDER = "notices"
 # Where a notice is written before it moves among the notices whole, so that a restart never reads
@@ -31,8 +31,10 @@ def keep_of_session(data: str, notice: dict[str, Any], now_ns: int) -> None:
     repository, branch = notice["repository"], notice["branch"]
     if restarting(data, repository, branch):
         _put(data, os.path.join(_restart(data, repository, branch), FOLDER), notice)
-    elif _acted_on(notice):
-        ledger.keep(data, notice, now_ns)
+    else:
+        if _acted_on(notice):
+            ledger.keep(data, notice, now_ns)
+        last_turn.record(data, repository, branch, now_ns)
 
 
 @contextlib.contextmanager

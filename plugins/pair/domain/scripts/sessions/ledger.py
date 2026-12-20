@@ -71,6 +71,11 @@ def open_ones(data: str) -> list[Notice]:
     return sorted(both, key=lambda notice: notice["id"])
 
 
+def kept(data: str) -> list[Notice]:
+    _migrate(data)
+    return [_read(data, _KEPT, name) for name in _names(data, _KEPT)]
+
+
 def open_notice(data: str, notice_id: str) -> Notice:
     return _read(data, _open_state(data, notice_id), notice_id)
 

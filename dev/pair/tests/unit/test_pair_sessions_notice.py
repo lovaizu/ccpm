@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from private_bench import BRANCH, RECORD, SHOP, computer, on_github, record_of, records
 from records.command import Outside
+from sessions import ledger
 from sessions_bench import (
     RECORDED_TOKENS,
     SUBAGENT_RUNNING,
@@ -243,21 +244,21 @@ def test_the_notice_hook_with_another_event_is_refused(shop: Bench, github: str)
     )
 
 
-def test_wait_gives_each_notice_kept_in_the_order_they_came_and_once(
-    shop: Bench, github: str, tmp_path: Any
-):
-    """Given a piece that the laptop took, whose old session on the desktop started a turn and
-    then ended it, each with records' words, while no wait ran
+def test_wait_gives_each_notice_kept_in_the_order_they_came_and_once(shop: Bench, github: str):
+    """Given two pieces that the desktop took, each with a turn's end kept in the order the later
+    piece's came first, while no wait ran
     When pair's conversation runs `notice wait`
-    Then it gives the start and then the end, a line each, and a wait after it gives neither"""
-    records(computer(github, str(tmp_path), "laptop"), "piece", "take", SHOP, BRANCH)
-    _keep(shop, github, "UserPromptSubmit")
-    _keep(shop, github, "Stop")
-    assert [each["turn"] for each in _wait(shop)] == ["start", "end"]
+    Then it gives the two in the order they were kept, and a wait after it gives neither"""
+    desktop = _desktop(shop, github)
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "take", SHOP, "13-other")
+    for number, branch in ((1, BRANCH), (2, "13-other")):
+        ledger.keep(shop.data, {**ended(waits=True), "branch": branch}, number)
+    assert [each["branch"] for each in _wait(shop)] == [BRANCH, "13-other"]
     later = _waiting(shop)
     assert later.is_alive()
     _keep(shop, github, "Stop")
-    assert _notices(later) == [{**ended(waits=True), "trouble": TAKEN_BY_LAPTOP}]
+    assert _notices(later) == [ended(waits=True)]
 
 
 def test_wait_goes_on_past_each_turn_that_needs_nothing_until_a_turn_that_waits(

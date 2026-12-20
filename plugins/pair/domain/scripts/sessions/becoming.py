@@ -58,10 +58,10 @@ def raise_trouble(data: str, text: str, now_ns: int) -> str:
 
 
 def _add(data: str, notice: Notice, text: str, said: list[str], now_ns: int) -> str:
-    return store.add(data, {"piece": _piece_of(data, notice), "text": text, "said": said}, now_ns)
+    return store.add(data, {"piece": piece_of(data, notice), "text": text, "said": said}, now_ns)
 
 
-def _piece_of(data: str, notice: Notice) -> PieceRef | None:
+def piece_of(data: str, notice: Notice) -> PieceRef | None:
     """The piece whose session the user's answer goes to: that of a turn of a session, or the one
     that a role was started for. A CI notice belongs to the piece whose session runs here on its
     branch, or, where the branch is a mend's, to the failing branch that the mend goes into, whose

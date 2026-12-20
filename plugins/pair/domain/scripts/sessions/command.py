@@ -26,6 +26,7 @@ from sessions import (
     glance,
     herdr,
     isolation,
+    last_turn,
     ledger,
     mend,
     notice,
@@ -36,6 +37,7 @@ from sessions import (
     role,
     single,
     turn,
+    waiting,
 )
 from sessions.register import Launch, Piece, Session
 
@@ -188,7 +190,9 @@ def _restarting(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> A
             "turn": "restart",
             "trouble": str(stopped),
         }
-        ledger.keep(data, told, _ns(clock))
+        now_ns = _ns(clock)
+        ledger.keep(data, told, now_ns)
+        last_turn.record(data, args[0], args[1], now_ns)
         raise
     return 0, "", ""
 
@@ -260,6 +264,7 @@ def _remove(args: list[str], _: TextIO, outside: Outside, _clock: Clock) -> Answ
 def _wait(_: list[str], __: TextIO, outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
     with single.held(data, "wait"):
+        waiting.put_away_notices(data, _ns(clock))
         handed = ledger.hand(data)
         while not handed:
             clock.pause(_LOOK_SECONDS)

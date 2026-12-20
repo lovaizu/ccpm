@@ -1,4 +1,4 @@
-"""What gh tells of the open pull requests' CI and of GitHub's rate limit, read into the form that
+"""What gh tells of the pull requests' CI and of GitHub's rate limit, read into the form that
 the watch works with, so that a change of gh's output touches this module alone."""
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ _FAILED = "FAILURE"
 # skipped, such as ccpm's prose, and for a check that found nothing to say, such as CodeQL's.
 _PASSING = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 _COMPLETED = "COMPLETED"
+_OPEN = "OPEN"
 
 
 class Pull(NamedTuple):
@@ -46,6 +47,18 @@ def pulls(repository: str) -> list[Pull]:
     if ran.code:
         raise Unreached(ran.said)
     return [_pull(each) for each in json.loads(ran.out)]
+
+
+def pull_ended(repository: str, branch: str) -> bool:
+    """The branch has had a pull request, and none of them is open."""
+    ran = run(
+        ["gh", "pr", "list", "--repo", repository, "--head", branch, "--state", "all"]
+        + ["--limit", _LIMIT, "--json", "state"]
+    )
+    if ran.code:
+        raise Unreached(ran.said)
+    states = [each["state"] for each in json.loads(ran.out)]
+    return bool(states) and _OPEN not in states
 
 
 def rate() -> Rate | None:

@@ -8,6 +8,7 @@ from typing import Callable, TextIO
 
 from records.command import SYSTEM, Answer, Clock, Outside
 from records.fault import Refused
+from sessions import waiting
 
 from points import store
 
@@ -32,8 +33,10 @@ def main(argv: Sequence[str], _: TextIO, outside: Outside, clock: Clock = SYSTEM
         return 1, "", f"points: {refused}\n"
 
 
-def _next(args: list[str], outside: Outside, _: Clock) -> Answer:
-    point = store.next_(_data(outside), args == ["--again"])
+def _next(args: list[str], outside: Outside, clock: Clock) -> Answer:
+    data = _data(outside)
+    waiting.put_away_points(data, int(clock.now() * 1e9))
+    point = store.next_(data, args == ["--again"])
     return 0, _lines([point] if point else []), ""
 
 

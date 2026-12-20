@@ -376,6 +376,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "045",
+      "task": "A notice or point that no longer waits on the user, its piece's work ended or its session moved on past it, is settled or closed without reaching the user or the notice agent; one that still waits reaches them, from an earlier conversation too.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

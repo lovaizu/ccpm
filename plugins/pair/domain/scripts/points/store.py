@@ -69,6 +69,15 @@ def close(data: str, point_id: str, answered_to: PieceRef | None, now_ns: int) -
     os.remove(_path(data, _OPEN, point_id))
 
 
+def put_away(data: str, point_id: str, now_ns: int) -> None:
+    """Closes a point that no answer is to close, as its piece has nothing to answer it."""
+    for state in (_OPEN, _WAITING):
+        if os.path.isfile(_path(data, state, point_id)):
+            point = _read(data, state, point_id)
+            _write(data, _CLOSED, {**point, "closedAt": now_ns})
+            os.remove(_path(data, state, point_id))
+
+
 def listing(data: str) -> list[Point]:
     held = opened(data)
     waiting = [_read(data, _WAITING, name) for name in _names(data, _WAITING)]

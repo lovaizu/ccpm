@@ -187,7 +187,7 @@ def test_restart_whose_rn_stop_another_computer_refused_ends_and_gives_pair_the_
     pushed, so that the laptop took the piece meanwhile
     When the notice hook blocks that prompt with records' words
     Then the restart exits 2 with them, giving nothing more, and a wait gives the turn's start with
-    them after the end that the restart began at"""
+    them alone, as the session moved on past the end that the restart began at"""
     worktree = _started(shop, github, herdr=True)
     git(worktree, "push", "--quiet", "--set-upstream", "origin", BRANCH)
     keep(shop, github, "Stop", worktree)
@@ -201,7 +201,7 @@ def test_restart_whose_rn_stop_another_computer_refused_ends_and_gives_pair_the_
         f"sessions: the session of {SHOP} {BRANCH} didn't start anew: {TAKEN_BY_LAPTOP}\n",
     )
     assert _words(shop) == [WORD, STOP]
-    assert Waiting(environ(shop, True)).given()[1].splitlines()[1:] == [
+    assert Waiting(environ(shop, True)).given()[1].splitlines() == [
         json.dumps(
             {"repository": SHOP, "branch": BRANCH, "turn": "start", "trouble": TAKEN_BY_LAPTOP}
         )
