@@ -236,3 +236,17 @@ def test_raiseagentspoint_runs_a_ci_failure_that_waits_with_a_piece_on_no_comput
     notice_id = ledger.keep(data, {**_CI, "ci": "failed", "checks": ["tests"]}, 1)
     becoming.raise_agents_point(data, notice_id, _POINT, 3)
     assert len(store.listing(data)) == 1
+
+
+def test_raiseascame_runs_a_notice_whose_said_holds_its_message(tmp_path: Path) -> None:
+    r"""Given an open notice whose said holds its message as the last text of the turn.
+    When raise_as_came runs with its id.
+    Then the point's text is the message and its said holds the other texts, so the message shows
+        once.
+    """
+    data = str(tmp_path)
+    notice_id = ledger.keep(data, _turn(["first", "I am done; merge?"]), 1)
+    becoming.raise_as_came(data, [notice_id], 5, "en")
+    assert [(each["text"], each["said"]) for each in _waiting(tmp_path)] == [
+        ("I am done; merge?", ["first"])
+    ]

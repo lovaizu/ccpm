@@ -16,7 +16,7 @@ from sessions.point_input import PointInput, text_of
 def raise_agents_point(data: str, notice_id: str, point: PointInput, now_ns: int) -> str:
     notice = ledger.open_notice(data, notice_id)
     _refuse_a_ci_point_the_rule_settles(data, notice)
-    point_id = _add(data, notice, text_of(point), now_ns)
+    point_id = _add(data, notice, text_of(point), notice.get("said") or [], now_ns)
     ledger.raise_(data, notice_id, point_id)
     return point_id
 
@@ -45,7 +45,9 @@ def raise_as_came(
     point_ids = []
     for notice_id in notice_ids:
         if notice_id in opened:
-            point_id = _add(data, opened[notice_id], _as_came(opened[notice_id], language), now_ns)
+            notice = opened[notice_id]
+            said = [each for each in notice.get("said") or [] if each != notice.get("message")]
+            point_id = _add(data, notice, _as_came(notice, language), said, now_ns)
             ledger.raise_(data, notice_id, point_id)
             point_ids.append(point_id)
     return point_ids
@@ -55,8 +57,7 @@ def raise_trouble(data: str, text: str, now_ns: int) -> str:
     return store.add(data, {"piece": None, "text": text, "said": []}, now_ns)
 
 
-def _add(data: str, notice: Notice, text: str, now_ns: int) -> str:
-    said = notice.get("said") or []
+def _add(data: str, notice: Notice, text: str, said: list[str], now_ns: int) -> str:
     return store.add(data, {"piece": _piece_of(data, notice), "text": text, "said": said}, now_ns)
 
 

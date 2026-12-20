@@ -358,6 +358,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "044",
+      "task": "A point raised from a notice as it came shows each text of its session's turn once: the session's last message isn't shown again under the piece-said line.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
