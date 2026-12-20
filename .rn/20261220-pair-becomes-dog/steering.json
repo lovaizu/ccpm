@@ -21,15 +21,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Make plugins/dog/README.md and images/overview.svg tell the user what dog does for them and how they use it.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "004",
       "task": "Make dog's records and sessions scripts, schemas, and hooks keep each piece's state, evaluations for every piece and for each, take pair's data over, restore each worktree and start rn in it with the values, evaluations, and arrangements, carry an evaluation's request and result, and stop and clean at /dog:dn, with their tests under dev/dog/tests/ and dog's CHANGELOG entry.",
       "kind": "code",
