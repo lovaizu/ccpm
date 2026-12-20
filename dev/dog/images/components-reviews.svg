@@ -96,6 +96,9 @@
   <text class="label small halo start" x="466" y="416">finds each change of</text>
   <text class="label small halo start" x="466" y="432">a piece&#x27;s pull request</text>
   <text class="data halo start" x="466" y="448">(CI failure, Mend, Pull request)</text>
+  <path class="line" d="M556,318 L292,456" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="400" y="368">hands it each piece&#x27;s pull request</text>
+  <text class="data halo end" x="400" y="384">(Pull request)</text>
   <path class="line" d="M840,505 L1076,505" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="958" y="495">makes the mend&#x27;s worktree</text>
   <text class="data halo mid" x="958" y="523">(Mend)</text>

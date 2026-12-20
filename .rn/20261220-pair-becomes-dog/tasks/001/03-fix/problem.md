@@ -1,8 +1,0 @@
-A maker who builds dog's code and prompts from dev/dog/architecture.md alone would build behavior the user meets as wrong, as the document contradicts itself or leaves a piece with no path in these places:
-1. Components' strategy turns down restarting the watch, as each start finds standing failures anew, while S1's strategy says "The watch starts again with each piece that starts here"; a second CI agent would start on a failure already being mended.
-2. A piece whose pull request was merged or closed while dog's conversation was down, and a piece that was called off with its worktree kept, are started again at the next /dog:up, the first maybe on a branch that's gone.
-3. Arrangements that pair kept are worded as what pair does ("pair gives them ...") and reach rn as written after the takeover.
-4. P1.2 says dog gives a session words as its user only to start rn and to stop it, while the knowledge hook gives the values again after a compaction or clear; and P1.4 leaves unclear whether removing a merged piece's worktree, branch, and session needs the user's yes, which the steering's decision says it doesn't.
-5. P4.2 says dog needs nothing beyond Claude Code, while it runs gh, git, and Python, and Deployment doesn't show where the watch runs.
-6. S5's sequence has no branch for a mend whose own CI fails, and S4's none for a review asked while dog's session isn't there, which a strategy already covers; and nothing says what the user sees when the watch can't reach GitHub.
-Mend each with the least change, keep all that holds, and run the repository's prose check on the file until no warning or error stays, as the commit hook stops on them.

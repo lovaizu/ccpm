@@ -52,10 +52,11 @@
   <rect class="unit" x="40" y="60" width="600" height="170" rx="8"/>
   <text class="frame-name start" x="56" y="82">Claude Code</text>
   <rect class="box" x="52" y="100" width="250" height="110" rx="0"/>
-  <text class="name mid" x="177.0" y="133">dog&#x27;s conversation</text>
-  <text class="kind mid" x="177.0" y="153">[main conversation]</text>
-  <text class="kind mid" x="177.0" y="169">orchestrator; evaluator and</text>
-  <text class="kind mid" x="177.0" y="185">CI agent as subagents</text>
+  <text class="name mid" x="177.0" y="125">dog&#x27;s conversation</text>
+  <text class="kind mid" x="177.0" y="145">[main conversation]</text>
+  <text class="kind mid" x="177.0" y="161">orchestrator; evaluator and</text>
+  <text class="kind mid" x="177.0" y="177">CI agent as subagents; the</text>
+  <text class="kind mid" x="177.0" y="193">watch as a background command</text>
   <rect class="box" x="390" y="100" width="238" height="110" rx="0"/>
   <text class="name mid" x="509.0" y="141">each piece&#x27;s session</text>
   <text class="kind mid" x="509.0" y="161">[rn, in a pane of herdr</text>
@@ -106,8 +107,8 @@
   <path class="line" d="M620,230 L690,286" marker-end="url(#arrow)"/>
   <text class="data halo start" x="664" y="250">keeps</text>
   <path class="line" d="M640,212 L1056,212" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests,</text>
-  <text class="data halo mid" x="850" y="248">merges mends, reads CI&#x27;s runs and rn&#x27;s records</text>
+  <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests, merges mends,</text>
+  <text class="data halo mid" x="850" y="248">watches pull requests, reads CI&#x27;s runs and rn&#x27;s records</text>
   <path class="line" d="M830,410 L830,456" marker-end="url(#arrow)"/>
   <text class="data halo start" x="840" y="438">takes over, once</text>
   <path class="line" d="M980,330 L1020,330 L1020,280 L1056,280" marker-end="url(#arrow)"/>
