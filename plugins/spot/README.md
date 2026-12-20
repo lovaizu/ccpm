@@ -25,8 +25,9 @@ without a browser translator.
 
 ## Non-goals
 
-- spot doesn't review a pull request other than your branch's: check out the other one's branch,
-  such as by `gh pr checkout <number>`, and run `/spot:up` there.
+- spot doesn't review a pull request other than your branch's: make a working tree for the other
+  one, such as by `git worktree add <folder>` and then `gh pr checkout <number>` in that folder, and
+  run `/spot:up` there, so that the feedback on your branch doesn't steer the answers on it.
 - spot doesn't post your comments on the pull request: the comments and their threads stay on the
   page, and only the fixes reach the pull request, as commits that Claude Code pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the thread.
@@ -165,14 +166,15 @@ the talk on the page, and your comment, and not with the conversation of your se
 subagent reads only what a comment on the page needs, so each answer comes sooner and costs less.
 Write in the comment what Claude Code needs to know from the terminal.
 
-Your session, for its part, hears all the talk on the page. Each of your comments and replies and
-each message of a subagent comes into your session in its own words the moment it shows on the
-page, and each subagent ends with a note on what it changed and what it left open. These come in
-without a turn of their own, so your session's work goes on, and when you next talk in the
-terminal, Claude Code knows the talk on the page and what changed. After `/clear`, or in a new
-session once you run `/spot:up`, your session gets all the talk on the page again. Your session
-knows that subagents take the page's comments, so it doesn't take a comment on again or write over
-their changes.
+### "Do you tell your session again what you said on the page?"
+
+No. Your session hears all the talk on the page. Each of your comments and replies and each
+message of a subagent comes into your session in its own words the moment it shows on the page, and
+each subagent ends with a note on what it changed and what it left open. These come in without a
+turn of their own, so your session's work goes on, and when you next talk in the terminal, Claude
+Code knows the talk on the page and what changed. After `/clear`, or in a new session once you run
+`/spot:up`, your session gets all the talk on the page again. Your session knows that subagents
+take the page's comments, so it doesn't take a comment on again or write over their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 
