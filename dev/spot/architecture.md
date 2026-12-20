@@ -210,34 +210,25 @@ Strategies:
   the feedback that the user gave (issue #298).\
   Over: the main loop reading the threads once the user asks of the page, as it then knows nothing
   of the page until it thinks to ask.
-- The server keeps the review, and gives it to the mod each time the mod starts or resumes a
-  worker: the whole review for a comment, and for a reply what was said in other threads since the
-  server last gave that thread's work the review. The mod words each comment, reply, and message,
-  and the review, for Claude Code. [P9.1, P9.2]\
-  Intent: the review lies with the threads that it holds. Work held behind another work on its file
-  still gets the feedback given while it waited. The main loop and each worker read what was said on
-  the page in the same words.\
+- The server keeps the review, and the mod takes it from the server as it starts or resumes a
+  work. The mod alone words what was said on the page for Claude Code. [P9.1, P9.2]\
+  Intent: the review lies with the threads that it holds, work held behind another work on its file
+  still gets the feedback given while it waited, and the main loop and each worker read the same
+  words.\
   Over: the review added as the server takes the comment, as a comment that waited behind another
   work on its file then missed the feedback given meanwhile, which is the feedback that it needs
   most.
-- The mod adds the review whole to the main loop's conversation, with no turn, as each
-  conversation of the session starts: a cleared one, a new session, or a resumed one. Where no
-  server runs then, it adds the review as `/spot:up` starts the server. [P9.1]\
+- The mod adds the review whole to the main loop's conversation, with no turn, as each of the
+  session's conversations starts, or as `/spot:up` starts the server where none ran then. [P9.1]\
   Intent: only the mod hears from Claude Code that a conversation starts, and the main loop knows
-  from its start the talk that each later worker is given, the talk of earlier conversations among
-  it.
+  from its start the talk that each later worker is given.
 - The model that the page picks runs the workers, the session's by default. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
 - The page shows its words in English or Japanese, the one that the user picks or else the
   browser's, and translates a file into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
-- The page meets each kind of case that Solid 2 has a way for by that way. For a value that comes
-  later, it takes a deferred value. For a change of what a holder keeps, it takes a setter given a
-  function. For what loads again when the server says that something changed, it takes an async
-  computation and its refresh. For what loads once a part first needs it, it takes an async
-  computation of its own. For a step that acts on what the page drew, it waits for the page to
-  settle. [P8.1]\
+- The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
   holds the cases that a hand-written way had to check, such as an answer that comes after a newer
   one was asked for.\
@@ -263,27 +254,18 @@ Strategies:
   Over: two holders kept in step by hand, as one written alone then showed a value that the server
   didn't keep.\
   Over: the record read at each link, as it took back each change made while the link was down.
-- The server holds the one list of its events, each event's name with the form of its data. The
-  page hands each event to the holder of what it says, by one table made from that list. Each holder
-  exists from the page's start. [P8.3]\
-  Intent: a developer follows each event to its holder in one line, the type check finds an event
-  that one side alone changed, and no event comes before what takes it.\
+- The server holds the one list of its events, each with the form of its data, and the page hands
+  each event to its holder by that list, each holder there from the page's start. [P8.3]\
+  Intent: a developer follows each event to its holder at once, the type check finds an event that
+  one side alone changed, and no event comes before what takes it.\
   Over: a listener of each holder on the stream, as a holder that began to listen late lost what
   came before (issue #239).\
   Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
-- The server, the mod, the scripts, and the page check each piece of data from outside the code
-  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,
-  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use
-  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by
-  the server's own checks. The plugin carries only the part of valibot that the server, the mod,
-  and the scripts name, bundled into `plugins/spot/packages/`, and the page's build takes valibot
-  from the page's packages in its place. [P8.5]\
-  Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
-  and whoever sent a wrong shape, Claude Code, the page, the server, or a file in `.spot/`, reads
-  what to fix. A plugin installs no packages, and the page carries valibot once.\
-  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
-  Over: the type-aware rules in the mod, as Claude Code's declarations, which type what the engine
-  gives the mod, lie outside the repository, so each such value reads as untyped there.
+- Each part checks each piece of data from outside the code where it comes in, by a valibot
+  schema whose type the code takes, and the linter refuses a type taken on the code's word. [P8.5]\
+  Intent: a developer of spot trusts each type in its code, and whoever sent a wrong shape reads
+  what to fix.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.
 
 ### Sequences
 
@@ -308,7 +290,6 @@ sequenceDiagram
   M->>B: asks for the review as it stands (Review) [P9.2]
   B-->>M: the review (Review) [P9.2]
   M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]
-  Note over W: runs on the model that the page picked [P7.2]
   M->>B: says that the comment runs (Thread) [P4.2]
   B-->>P: streams the thread (Event) [P3.1]
   W->>M: writes a first word, then its result (Message) [P4.1]
@@ -420,21 +401,17 @@ Strategies:
   diff. [S2]\
   Intent: the user reviews a Markdown file as it reads.\
   Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
-- A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
-  rendered diff, each added and removed word marked where it stands, as the browser segments the
-  text's language into words. A table, a code block, a diagram, a block only added or only removed,
-  a block rewritten for the most part, and any block while Translate is on show as a removed block
-  and an added block. A comment on a block shown once names its lines in the working tree. [S2]\
-  Intent: the user reads each changed word in its sentence, Japanese text among them, which puts no
-  space between its words. Marks over most of a paragraph read worse than two copies, a translation
-  has no place for the words that the pull request changed, and Claude Code makes the fix in the
-  working tree.\
+- A block of prose that the pull request changes in part shows once, each changed word marked
+  where it stands, and any other changed block shows as a removed block and an added one. A comment
+  on a block shown once names its lines in the working tree. [S2]\
+  Intent: the user reads each changed word in its sentence, where word marks read better than two
+  copies, and Claude Code makes the fix in the working tree.\
   Over: a removed block and an added block for every change, as the user then found a one-word
   change only by comparing the two copies by eye.
 - A comment in PR mode says that it's on the pull request. [S2]\
   Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
 - The page asks for the pull request's files one request at a time, and the changes that come
-  meanwhile share the next request, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
+  meanwhile share the next request. [P2.4]\
   Intent: each request reaches GitHub over the network, and one fix writes many files at once.
 
 #### S3: an HTML file reviewed as it looks
@@ -559,8 +536,7 @@ Strategies:
   written.\
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
-- Only prose goes to Haiku, each block alone, from a Markdown file or any file that the page doesn't
-  color as code, and a few blocks at a time down the file. [P1.2, S4]\
+- Only prose goes to Haiku, each block alone, a few at a time down the file. [P1.2, S4]\
   Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
   block names the lines that it comes from, and the top of the file reads first.
 - The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
@@ -580,7 +556,6 @@ sequenceDiagram
   U->>D: /spot:dn [S5]
   D->>M: stops the server [S5]
   M->>B: stops it [S5]
-  Note over M: keeps each message and ending of the works that still run [P3.4]
   U->>D: /spot:up, in this session or a later one [S5]
   D->>M: starts the server [S5]
   alt the session was resumed [P3.4]
@@ -588,7 +563,6 @@ sequenceDiagram
   else
     M->>B: starts it with a new token, and what it kept of the works (Message) [P3.4]
   end
-  Note over B: takes up the review that the last server kept, the resolved threads among it [P9.3]
   opt the conversation started while no server ran [P9.1]
     M->>B: asks for the review as it stands (Review) [P9.1]
     B-->>M: the review (Review) [P9.1]
@@ -599,10 +573,7 @@ sequenceDiagram
   U->>P: opens it, or keeps the page left open [S5]
   P->>B: follows the server's events [S5]
   B-->>P: what the page starts from (Event, Thread, View, Preferences, Session status) [P3.4]
-  Note over P: hands each event to the one holder of what it says [P8.3]
-  alt the page's first link [P8.2]
-    Note over P: takes the view and the preferences from the record [P8.2]
-  else a link again [P8.2]
+  opt a link again after the page lost it [P8.2]
     P->>B: keeps the view and the preferences that it holds (View, Preferences) [P8.2]
   end
 ```
@@ -649,10 +620,8 @@ sequenceDiagram
   participant W as worker
   U->>P: gives feedback in a thread's comment or reply, as in S1 (Comment, Reply) [S7]
   P->>B: sends it (Command) [S7]
-  Note over B: keeps it in the thread, in the review [P9.2]
   U->>P: resolves the thread [S1]
   P->>B: resolves it (Thread) [S1]
-  Note over B: lets the thread leave the page, and keeps it in the review [P9.2]
   U->>P: writes a comment on other lines (Pick, Comment) [S7]
   P->>B: sends it (Command) [P1.1]
   M->>B: pulls it (Command) [P2.1]
@@ -660,7 +629,6 @@ sequenceDiagram
     Note over M: holds the comment until that work ends, as in S1 [P2.2]
     U->>P: gives more feedback meanwhile, in any thread (Comment, Reply) [S7]
     P->>B: sends it (Command) [S7]
-    Note over B: keeps it in the review [P9.2]
   end
   M->>B: asks for the review as it stands (Review) [P9.2]
   B-->>M: the review, each thread with its file and lines (Review) [P9.2]
@@ -685,7 +653,6 @@ sequenceDiagram
   participant L as main loop
   U->>C: clears, resumes, or compacts the conversation, or starts a new session [P9.3]
   C->>M: says that a conversation starts, and how [P9.1]
-  Note over B: keeps the review, the resolved threads among it [P9.3]
   alt a compaction [P9.1]
     Note over L: holds Claude Code's summary of what the mod added [P9.1]
   else no server runs [P9.1]
