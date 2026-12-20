@@ -14,7 +14,17 @@ import pytest
 from clock import Clock
 from dog_files import TOP
 from outside_double import PANE, SHORT_ID, WORKSPACE, record
-from private_bench import BRANCH, RECORD, SHOP, on_github, record_of, records
+from private_bench import (
+    BRANCH,
+    LATER,
+    RECORD,
+    SHOP,
+    computer,
+    on_github,
+    record_of,
+    records,
+    unreachable,
+)
 from records.command import Outside
 from sessions.command import main
 from sessions_bench import (
@@ -708,6 +718,40 @@ def test_renew_in_a_piece_s_session_gives_the_piece_s_text_as_context(shop: Benc
         json.dumps({"hookSpecificOutput": renewed}) + "\n",
         "",
     )
+
+
+def test_renew_gives_what_another_computer_kept_since_the_session_started(shop: Bench):
+    """Given a piece's session that herdr runs on the desktop, and a laptop where the user kept
+    other values since the session started
+    When the knowledge hook runs `session renew` in the session
+    Then it exits 0 giving the piece's text with the values that the laptop kept"""
+    start(shop, herdr=True)
+    started = text(shop)
+    laptop = computer(shop.github, shop.folder, "laptop")
+    records(laptop, "knowledge", "keep", given=LATER)
+    renewed = {
+        "hookEventName": "SessionStart",
+        "additionalContext": started.replace("- 推測せず事実ベースで判断する\n", ""),
+    }
+    hook = _hook(herdr_worktree(shop, BRANCH))
+    assert sessions(shop, True, "session", "renew", given=hook) == (
+        0,
+        json.dumps({"hookSpecificOutput": renewed}) + "\n",
+        "",
+    )
+
+
+def test_renew_out_of_github_s_reach_gives_the_text_that_the_clone_holds(shop: Bench):
+    """Given a piece's session that herdr runs, and GitHub out of the computer's reach
+    When the knowledge hook runs `session renew` in the session
+    Then it exits 0 giving the piece's text as the clone holds it, so that the session goes on"""
+    start(shop, herdr=True)
+    renewed = {"hookEventName": "SessionStart", "additionalContext": text(shop)}
+    with unreachable(shop.github):
+        renewal = sessions(
+            shop, True, "session", "renew", given=_hook(herdr_worktree(shop, BRANCH))
+        )
+    assert renewal == (0, json.dumps({"hookSpecificOutput": renewed}) + "\n", "")
 
 
 def test_renew_in_a_session_of_no_piece_adds_nothing(shop: Bench, tmp_path: Any):

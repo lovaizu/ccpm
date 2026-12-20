@@ -1,13 +1,14 @@
 """What dog takes over from pair's data folder on this computer at its first start there: the
-private repository's name and the computer's name, so that the user names nothing again, and none
-of pair's running sessions, whose rn never got dog's text."""
+private repository's name, the computer's name, and pair's clone with any write it couldn't send
+yet, so that the user names nothing again and loses nothing, and none of pair's running sessions,
+whose rn never got dog's text."""
 
 from __future__ import annotations
 
 import os
 import shutil
 
-from records import computer, name
+from records import clone, computer, name
 from records.fault import Refused
 
 # Claude Code names a plugin's data folder <plugin>-<marketplace>, so pair's lies beside dog's.
@@ -30,6 +31,10 @@ def take_over(data: str) -> None:
             " user stop pair by /pair:dn in pair's conversation, then start dog again."
         )
     os.makedirs(data, exist_ok=True)
+    clones = os.path.join(pairs, clone.PRIVATE)
+    if os.path.isdir(clones):
+        # Over what a takeover that stopped halfway copied, so that the next start copies it whole.
+        shutil.copytree(clones, os.path.join(data, clone.PRIVATE), dirs_exist_ok=True)
     for file in _TAKEN:
         kept = os.path.join(pairs, file)
         if os.path.isfile(kept):

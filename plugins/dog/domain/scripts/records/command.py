@@ -142,7 +142,9 @@ def _note(args: list[str], given: TextIO, outside: Outside) -> Answer:
 
 
 def text_of(outside: Outside, repository: str, branch: str) -> str:
-    """What `piece text` prints, which the sessions script gives the piece's session too."""
+    """What `piece text` prints, which the sessions script gives the piece's session too, taken in
+    from GitHub first, so that what another computer kept reaches the piece at its next renewal,
+    and as the clone holds it where GitHub can't be reached, so that the session goes on."""
     path = f"{piece.WORK}/{piece.path_of(repository, branch)}"
     private = _private_of(outside)
     session = name.of(private.data, name.SESSION)
@@ -152,6 +154,7 @@ def text_of(outside: Outside, repository: str, branch: str) -> str:
             " for a review: keep it by records session name <name> first."
         )
     with clone.held(private.data, private.repository, private.url) as folder:
+        _take_in(folder)
         held = knowledge.held(folder)
         record = piece.given(piece.read(os.path.join(folder, path)), f"{repository} {branch}")
     return text.of(held, record, f"{repository} {branch}", session)

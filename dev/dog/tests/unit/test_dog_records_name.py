@@ -8,7 +8,17 @@ import json
 import os
 from typing import Any
 
-from private_bench import BRANCH, REPOSITORY, SHOP, github, records
+from private_bench import (
+    BRANCH,
+    KNOWLEDGE,
+    KNOWLEDGE_WRITTEN,
+    REPOSITORY,
+    SHOP,
+    github,
+    on_github,
+    records,
+    unreachable,
+)
 from records.command import Outside
 
 ASK = (
@@ -132,6 +142,28 @@ def test_the_computer_s_name_that_pair_kept_names_the_computer_in_dog_s_records(
     records(desktop, "piece", "take", SHOP, BRANCH)
     code, printed, _ = records(desktop, "piece", "list")
     assert (code, json.loads(printed)["computer"]) == (0, "studio")
+
+
+def test_a_write_that_pair_kept_but_couldn_t_send_reaches_github_at_dog_s_first_sync(
+    tmp_path: Any,
+):
+    """Given a computer where pair kept the user's knowledge in its clone while GitHub was out of
+    its reach, and stopped each of its sessions, and where dog runs for the first time
+    When records runs `repository name`, then `repository sync`
+    Then GitHub holds the knowledge that pair kept"""
+    folder = str(tmp_path)
+    hub = github(folder)
+    pairs = os.path.join(folder, "data", "pair-ccpm")
+    # pair's records script, which dog's grew from, keeps its clone in the same form.
+    paired = Outside({"CLAUDE_PLUGIN_DATA": pairs}, "studio.local", hub)
+    records(paired, "repository", "name", REPOSITORY)
+    records(paired, "repository", "sync")
+    with unreachable(hub):
+        records(paired, "knowledge", "keep", given=KNOWLEDGE)
+    desktop = _first_start(folder)._replace(github=hub)
+    records(desktop, "repository", "name")
+    records(desktop, "repository", "sync")
+    assert on_github(hub, "knowledge.json") == KNOWLEDGE_WRITTEN
 
 
 def test_the_name_that_pair_kept_is_refused_while_pair_runs_a_session(tmp_path: Any):
