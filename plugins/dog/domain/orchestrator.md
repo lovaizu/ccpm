@@ -64,11 +64,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
      - Otherwise, it runs here without its session or on no computer: it goes on in a session of
        its own here, started as a new piece's is but given no request, so that rn goes on from the
        records on its branch.
-  6. One `watch pulls` runs in the background for as long as you run, as it finds within minutes
+  6. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
      each change of the pull requests of the pieces and mends here that dog acts on, each as a JSON
-     line. It reads at each look which sessions and mends lie here, so that one run serves every
-     piece that starts or ends meanwhile, and its first look meets each failure that came while dog
-     didn't run.
+     line that Monitor brings to you as it comes. The watch never exits, so a Bash call in the
+     background, which wakes you only at an exit, would hold each finding back. It reads at each
+     look which sessions and mends lie here, so that one run serves every piece that starts or ends
+     meanwhile, and its first look meets each failure that came while dog didn't run. Monitor ends
+     each watch at its deadline, 30 minutes at most, with a notice to you, so start it again at each
+     notice until `/dog:dn`. Each new watch prints again every failure that stands, and a finding on
+     a commit that you already acted on needs nothing more, as a second CI agent would clash with
+     the first.
   7. The user knows where each piece stands and where to talk with each, as they pick the work up
      from your first message.
 - On the user's word of a piece to start: its session runs here with rn started on its request,
@@ -126,8 +131,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
     pull request is that mend's own, the CI agent goes on with that mend's branch, pull request,
     and worktree, as a second mend would clash with the first.
   - `ci` `passed`, which comes only of a mend: a new evaluator meets the mend's pull request whole,
-    started with its repository, branch, worktree, and pull request's URL, and the text of the
-    piece it goes into. Each fault goes to a new CI agent, started as for a failure with the fault
+    started with its repository, branch, worktree, and pull request's URL, the text of the piece it
+    goes into, and that it's a mend into that piece's branch. Each fault goes to a new CI agent, started as for a failure with the fault
     in place of the finding, that goes on with that mend. Once the evaluator finds none, the mend is
     merged the way the repository merges, and its branch on GitHub goes at the merge, as the mend
     is dog's own and the failing branch's next mend takes the same name. `sessions mend remove`
@@ -151,9 +156,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - On `/dog:dn`, or the user's word to stop: each piece of this computer lies whole on GitHub with
   how far it got, and runs on no computer, so that it can go on from any computer, and no worktree
   of a piece or a mend stays here.
-  - `session stop` gives each session rn's stop, waits until a push holds all that its worktree
-    holds, then ends it and removes its worktree. Where it refuses, the piece stays here, and the
-    user hears what keeps it.
+  - `session stop` gives each session rn's stop, waits up to ten minutes until a push holds all
+    that its worktree holds, then ends it and removes its worktree. That's longer than Bash waits in
+    the foreground, so run each in the background, whose exit wakes you, and take where its piece
+    stands from that exit alone, as the piece of a call cut short may have taken rn's stop
+    already. Where it refuses, the piece stays here, and the user hears what keeps it.
   - Each stopped piece keeps how far it got, as rn's records under `.rn/` on its branch on GitHub
     show it, by `records piece note`, then `records piece stop` records that it runs on no
     computer.

@@ -1,5 +1,0 @@
-The prompts leave the user's pieces unserved where Claude Code's tools meet the scripts, and the evaluator misjudges:
-1. orchestrator.md runs `watch pulls` only "in the background"; the watch never ends, so a background run that wakes the conversation at its exit never delivers a finding, and CI failures and merges wait until the user next types in dog's conversation. The architecture has each line the watch prints wake the conversation as an event of Claude Code's.
-2. `session stop` can wait up to ten minutes for each piece (`_LIMIT_SECONDS = 600.0` in sessions/ending.py), and the prompt doesn't say so; a call that the tool cuts off early leaves a piece that already got rn's stop recorded as running here.
-3. evaluator.md, met on a mend's pull request into a piece still under way, judges it by the user's checks for the whole piece, so a "no" there sends the CI agent to build the piece's own work inside the mend, or holds the mend back.
-4. The evaluator changes only its own result and meets a pull request by reading it, so each of the user's checks that needs the work run comes back untried.
