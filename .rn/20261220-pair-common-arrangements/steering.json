@@ -1,0 +1,27 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "pair keeps arrangements that hold for every piece in the user's private repository, and /pair:up reads them, so that pair handles each piece by them as by the piece's own arrangements (#300).",
+    "The first common arrangement pair keeps once released: pair's CI agent mends each CI failure without asking the user.",
+    "The work ends with its pull request and pair released, as the user asked."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
