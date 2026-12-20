@@ -9,6 +9,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "In dev/spot/architecture.md and its figures, the review lasts as long as the working tree's .spot/ and is never cleared by itself: a /clear, a new session, a resume, /spot:dn and /spot:up all keep it, and as each conversation of the session starts the mod adds the review to the main loop's conversation, so the main loop knows it too. Drop the tie of the review to one conversation and all that follows from it, and show in the sequences what the review does as /spot:up starts the server.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

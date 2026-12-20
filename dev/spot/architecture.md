@@ -84,15 +84,16 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - P9: said once
   - P9.1: each comment, reply, and message on the page reaches the terminal's session as it's said,
     in its own words, with the file and lines that its thread is on.
-  - P9.2: each comment's work starts with all that was said on the page in the session's
-    conversation up to the moment that the work starts, a resolved thread's talk among it, and with
-    nothing else of that conversation.
+  - P9.2: each comment's work starts with all that was said on the page in the working tree up to
+    the moment that the work starts, a resolved thread's talk among it, and with nothing of the
+    terminal's conversation.
   - P9.3: each reply brings its work what was said in other threads from the moment that work last
     heard from the page up to the moment that it goes on.
-  - P9.4: what was said on the page lasts as long as the session's conversation that it was said
-    in: a stop and a start of spot, and that conversation resumed in a later session, keep it, and a
-    cleared conversation, a new one, or any other one resumed starts from the threads still open.
-  - P9.5: the terminal's session was told all that a work is given of what was said on the page.
+  - P9.4: what was said on the page lasts as long as the working tree that it was said in, and
+    nothing clears it by itself: a cleared conversation, a new session, a resumed one, and a stop
+    and a start of spot all keep it.
+  - P9.5: each conversation of the terminal's session, from its start, was told all that a work is
+    given of what was said on the page.
   - P9.6: after a compaction, each work is still given all that was said on the page, and the
     terminal's session holds of it what Claude Code's summary keeps, as of any other talk.
 
@@ -120,8 +121,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - Handover note\
   What a work tells the terminal's session as it ends: what it changed, and what it left open.
 - Review\
-  All that was said on the page in one conversation of the session, the resolved threads' talk
-  among it, which each comment's work starts with.
+  All that was said on the page in the working tree, the resolved threads' talk among it, which
+  each comment's work starts with.
 - File\
   A file of the repository as the working tree holds it.
 - Diff\
@@ -162,13 +163,12 @@ Strategies:
   Intent: feedback given in a resolved thread still holds for each later comment.\
   Over: the thread let go as it's resolved, as each later worker then knew nothing of its feedback,
   and the user gave the same feedback again in each thread (issue #298).
-- A review belongs to one conversation of the session, and the review of the next conversation
-  starts with the threads still open. [P9.4]\
-  Intent: feedback holds for the work that the conversation is on, and a `/clear` or a new session,
-  by which the user starts other work, starts without it, as the terminal's session does.\
-  Over: one review for the repository until the user starts a new one on the page, as it asks a
-  step that the user must remember, and a step forgotten carries one work's feedback into the
-  next, while the terminal's session no longer holds it.
+- A working tree holds one review, which nothing clears by itself. [P9.4]\
+  Intent: each piece of feedback holds for every later comment on the work that the working tree
+  is for, and a working tree of its own for each pull request gives each pull request a review of
+  its own.\
+  Over: a review for each conversation of the session, as a `/clear` or a new session within the
+  same work then dropped the feedback given, and the user gave it again.
 
 ### Components
 
@@ -230,12 +230,12 @@ Strategies:
   Over: the review added as the server takes the comment, as a comment that waited behind another
   work on its file then missed the feedback given meanwhile, which is the feedback that it needs
   most.
-- The mod names the session's conversation to the server as the server starts and as the
-  conversation starts anew. Where the review is another conversation's, the server starts a new one
-  with the open threads, and the mod adds their talk to the main loop's conversation. [P9.4, P9.5]\
-  Intent: only the mod hears from Claude Code which conversation the session holds, the main loop
-  knows the talk that each later worker is given, and feedback given for one piece of work stays
-  out of the next, which a `/clear`, a new session, or an earlier conversation resumed starts.
+- The mod adds the review whole to the main loop's conversation, with no turn, as each
+  conversation of the session starts: a cleared one, a new session, or a resumed one. Where no
+  server runs then, it adds the review as `/spot:up` starts the server. [P9.5]\
+  Intent: only the mod hears from Claude Code that a conversation starts, and the main loop knows
+  from its start the talk that each later worker is given, the talk of earlier conversations among
+  it.
 - The model that the page picks runs the workers, the session's by default. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
@@ -586,6 +586,7 @@ sequenceDiagram
   participant M as mod
   participant B as server
   participant P as page
+  participant L as main loop
   U->>D: /spot:dn [S5]
   D->>M: stops the server [S5]
   M->>B: stops it [S5]
@@ -596,6 +597,12 @@ sequenceDiagram
     M->>B: starts it on the same address, with the same token (Message) [P3.4]
   else
     M->>B: starts it with a new token, and what it kept of the works (Message) [P3.4]
+  end
+  Note over B: takes up the review that the last server kept, the resolved threads among it [P9.4]
+  opt the conversation started while no server ran [P9.5]
+    M->>B: asks for the review as it stands (Review) [P9.5]
+    B-->>M: the review (Review) [P9.5]
+    M->>L: adds it, with no turn (Review) [P9.5]
   end
   M-->>D: the page's address [S5]
   D-->>U: the page's address [S5]
@@ -686,20 +693,16 @@ sequenceDiagram
   participant M as mod
   participant B as server
   participant L as main loop
-  U->>C: compacts, clears, or resumes the conversation, or starts a new session [P9.4]
-  C->>M: says that a conversation starts, and which [P9.4]
-  opt no server runs [P9.4]
-    Note over M: waits for /spot:up to start the server, as in S5 [P9.4]
-  end
-  M->>B: names the conversation [P9.4]
-  alt the review is this conversation's: a compaction, or this conversation resumed [P9.4]
-    Note over B: keeps the review, the resolved threads among it [P9.4]
-    opt the conversation was compacted [P9.6]
-      Note over L: holds Claude Code's summary of what the mod added [P9.6]
-    end
-  else another conversation's: a cleared one, a new one, or another one resumed [P9.4]
-    Note over B: starts a new review with the threads still open [P9.4]
-    B-->>M: the new review (Review) [P9.5]
+  U->>C: clears, resumes, or compacts the conversation, or starts a new session [P9.4]
+  C->>M: says that a conversation starts, and how [P9.5]
+  Note over B: keeps the review, the resolved threads among it [P9.4]
+  alt a compaction [P9.6]
+    Note over L: holds Claude Code's summary of what the mod added [P9.6]
+  else no server runs [P9.5]
+    Note over M: adds the review as /spot:up starts the server, as in S5 [P9.5]
+  else a cleared conversation, a new session, or a resumed one [P9.5]
+    M->>B: asks for the review as it stands (Review) [P9.5]
+    B-->>M: the review (Review) [P9.5]
     M->>L: adds it, with no turn (Review) [P9.5]
   end
 ```
@@ -791,11 +794,11 @@ Strategies:
   Intent: the user publishes the ten ports to a sandbox's host once, then opens each page that
   they run there with no other command.\
   Over: one port, as each page after the first would need its own publishing.
-- The server keeps the review, with its threads, and the view in `.spot/` at the repository's top,
-  which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.4]\
-  Intent: the review and the view belong to one repository, the review outlives a stop of spot and
-  the session's end with the conversation that it belongs to, the preferences hold alike in every
-  one, and the user's own `.gitignore` stays untouched.
+- The server keeps the review, with its threads, and the view in `.spot/` at the working tree's
+  top, which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.4]\
+  Intent: the review and the view belong to one working tree, the review outlives a stop of spot,
+  a cleared conversation, and the session's end, the preferences hold alike in every repository,
+  and the user's own `.gitignore` stays untouched.
 - The page is built ahead into the plugin, and the server hands it to the browser. [S1]\
   Intent: the user gets the page by installing spot, as a plugin installs no packages.
 

@@ -96,7 +96,7 @@
   <path class="line" d="M610,330 L746,330" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="678" y="320" text-anchor="middle">keeps</text>
   <path class="line" d="M500,470 L500,374" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="510" y="404" text-anchor="start">pulls, names the conversation, gets the review</text>
+  <text class="label halo start" x="510" y="404" text-anchor="start">pulls, gets the review</text>
   <text class="data halo start" x="510" y="420" text-anchor="start">Command, Review</text>
   <text class="label halo start" x="510" y="436" text-anchor="start">answers</text>
   <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation</text>
