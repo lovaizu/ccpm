@@ -1,5 +1,6 @@
-"""The unit cases of records' `knowledge keep`, by which the user's few values reach every computer
-of theirs in their words, in the form that pair reads, with no secret in them."""
+"""The unit cases of records' `knowledge keep`, by which the user's few values, and how pair handles
+every piece, reach every computer of theirs in words they agreed to, in the form that pair reads,
+with no secret in them."""
 
 from __future__ import annotations
 
@@ -7,6 +8,8 @@ from typing import Any
 
 import pytest
 from private_bench import (
+    ARRANGED,
+    ARRANGED_WRITTEN,
     KNOWLEDGE,
     KNOWLEDGE_WRITTEN,
     LATER,
@@ -18,8 +21,10 @@ from private_bench import (
 )
 
 _FORM = (
-    "records: the knowledge must be a JSON object of values alone, a list of the user's values in"
-    ' their words, a string each, such as {"values": ["Judge from the purpose"]}, as'
+    "records: the knowledge must be a JSON object of values, a list of the user's values in their"
+    " words, a string each, with or without arrangements, how pair handles every piece as a list"
+    ' of a sentence each, such as {"values": ["Judge from the purpose"], "arrangements": ["When'
+    ' the user is to try something for real, pair tells them the exact steps."]}, as'
     " domain/schemas/knowledge.schema.json gives it.\n"
 )
 
@@ -44,6 +49,32 @@ def test_keep_replaces_the_knowledge_whole(github: str, tmp_path: Any):
     Then GitHub holds the one value alone"""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "knowledge", "keep", given=KNOWLEDGE)
+    records(desktop, "knowledge", "keep", given=LATER)
+    assert on_github(github, "knowledge.json") == LATER_WRITTEN
+
+
+def test_keep_puts_the_arrangements_for_every_piece_on_github_beside_the_values(
+    github: str, tmp_path: Any
+):
+    """Given a computer and the private repository, empty
+    When records keeps the user's value with two arrangements for every piece
+    Then it exits 0 printing that knowledge.json was sent, and GitHub holds the value and both
+    arrangements in their order"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "knowledge", "keep", given=ARRANGED) == (
+        0,
+        "sent: knowledge.json\n",
+        "",
+    )
+    assert on_github(github, "knowledge.json") == ARRANGED_WRITTEN
+
+
+def test_keep_without_arrangements_drops_the_arrangements_kept_before(github: str, tmp_path: Any):
+    """Given a computer that kept a value with two arrangements for every piece
+    When records keeps the value alone, as the user said that neither holds any more
+    Then GitHub holds the value alone"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "knowledge", "keep", given=ARRANGED)
     records(desktop, "knowledge", "keep", given=LATER)
     assert on_github(github, "knowledge.json") == LATER_WRITTEN
 
@@ -78,10 +109,23 @@ def test_keep_out_of_github_s_reach_commits_the_knowledge_and_the_next_write_sen
             '{"values": ["目的から判断する"], "lessons": ["円は小数なし"]}',
             id="a field that the form hasn't",
         ),
+        pytest.param(
+            '{"values": ["目的から判断する"], "arrangements": "Tell the exact steps."}',
+            id="arrangements as one string",
+        ),
+        pytest.param(
+            '{"values": ["目的から判断する"], "arrangements": ["Tell the exact steps.", " "]}',
+            id="a blank arrangement",
+        ),
+        pytest.param(
+            '{"values": ["目的から判断する"], "arrangements": ["Tell the exact steps.", 1]}',
+            id="an arrangement that isn't a string",
+        ),
     ],
 )
 def test_keep_refuses_knowledge_out_of_its_form(github: str, tmp_path: Any, given: str):
-    """Given knowledge that isn't an object of a non-empty list of non-empty strings alone
+    """Given knowledge that isn't an object of a non-empty list of values, with or without a list of
+    arrangements, each a string with words
     When records keeps it
     Then it exits 1 saying the form, and GitHub holds no knowledge"""
     desktop = computer(github, str(tmp_path), "desktop")
@@ -131,7 +175,28 @@ def test_keep_refuses_knowledge_that_holds_a_secret(
         "",
         (
             f"records: the knowledge holds what looks like {secret} on line 3, and pair keeps no"
-            " secret in the private repository. Keep the values without it.\n"
+            " secret in the private repository. Keep the knowledge without it.\n"
+        ),
+    )
+    assert on_github(github, "knowledge.json") is None
+
+
+def test_keep_refuses_an_arrangement_that_holds_a_secret(github: str, tmp_path: Any):
+    """Given knowledge whose arrangement on its sixth line holds a GitHub token
+    When records keeps it
+    Then it exits 1 naming the kind of secret and its line, without the secret, and GitHub holds
+    no knowledge"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    given = (
+        '{\n  "values": [\n    "目的から判断する"\n  ],\n  "arrangements": [\n'
+        '    "pair pushes with GH_TOKEN=ghp_0123456789abcdefghijABCDEFGHIJ012345."\n  ]\n}\n'
+    )
+    assert records(desktop, "knowledge", "keep", given=given) == (
+        1,
+        "",
+        (
+            "records: the knowledge holds what looks like a GitHub token on line 6, and pair keeps"
+            " no secret in the private repository. Keep the knowledge without it.\n"
         ),
     )
     assert on_github(github, "knowledge.json") is None

@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from private_bench import (
+    ARRANGED,
     GH_LOGIN,
     KNOWLEDGE,
     KNOWLEDGE_WRITTEN,
@@ -103,6 +104,61 @@ def test_sync_takes_in_the_knowledge_that_another_computer_kept_since_its_last(
     )
     assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n" + shown, "")
     assert _read(os.path.join(clone_of(laptop), "knowledge.json")) == KNOWLEDGE_WRITTEN
+
+
+def test_sync_prints_the_arrangements_for_every_piece_after_the_values(github: str, tmp_path: Any):
+    """Given a computer that kept the user's value with two arrangements for every piece
+    When records runs `repository sync` there
+    Then it prints under the clone's folder the value, then each arrangement, with how pair handles
+    a piece by them, so that pair's start reads them before it acts on any piece"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "knowledge", "keep", given=ARRANGED)
+    shown = (
+        "values: judge each point by all of them.\n"
+        "- 目的とあるべき姿から判断する\n"
+        "arrangements for every piece: handle each piece by all of them, and by the piece's own"
+        " where it says otherwise.\n"
+        "- The user reviews each deliverable through a spot URL on its files, which pair gives"
+        " them.\n"
+        "- When the user is to try something for real, pair tells them the exact steps.\n"
+    )
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
+
+
+def test_sync_reads_the_knowledge_of_an_earlier_pair_as_one_with_no_arrangements(
+    github: str, tmp_path: Any
+):
+    """Given GitHub holding knowledge.json with values alone, as pair 0.3.1 wrote it
+    When records runs `repository sync`
+    Then it prints the values alone under the clone's folder, and GitHub's knowledge.json is as it
+    was"""
+    pushed_by_hand(github, str(tmp_path), "knowledge.json", KNOWLEDGE_WRITTEN)
+    desktop = computer(github, str(tmp_path), "desktop")
+    shown = (
+        "values: judge each point by all of them.\n"
+        "- 目的とあるべき姿から判断する\n"
+        "- 推測せず事実ベースで判断する\n"
+    )
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
+    assert on_github(github, "knowledge.json") == KNOWLEDGE_WRITTEN
+
+
+def test_sync_prints_the_values_alone_once_no_arrangement_for_every_piece_is_kept(
+    github: str, tmp_path: Any
+):
+    """Given a computer that kept the user's value with an empty list of arrangements, as the user
+    said that the last one no longer holds
+    When records runs `repository sync` there
+    Then it prints the value alone under the clone's folder"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(
+        desktop,
+        "knowledge",
+        "keep",
+        given='{"values": ["目的とあるべき姿から判断する"], "arrangements": []}',
+    )
+    shown = "values: judge each point by all of them.\n- 目的とあるべき姿から判断する\n"
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
 
 
 def test_sync_sends_the_knowledge_kept_out_of_reach_over_another_computer_s(

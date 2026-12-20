@@ -23,7 +23,7 @@
       "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

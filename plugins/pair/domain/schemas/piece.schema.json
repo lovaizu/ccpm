@@ -20,7 +20,7 @@
       "type": "boolean"
     },
     "arrangements": {
-      "description": "How pair handles the piece, as the user settled it, one sentence each, such as \"pair proposes how it's built and settles it with the user; the session only does the work.\", rewritten whole only when an arrangement is settled or changes, so that no conversation of pair asks the user again.",
+      "description": "How pair handles the piece, as the user settled it, beyond what an arrangement for every piece in knowledge.json already says, one sentence each, such as \"pair proposes how it's built and settles it with the user; the session only does the work.\", rewritten whole only when an arrangement is settled or changes, so that no conversation of pair asks the user again.",
       "type": "array",
       "items": {
         "type": "string",

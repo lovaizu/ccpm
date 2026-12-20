@@ -12,7 +12,8 @@ from records import about, clone, computer, guard, knowledge, name, piece
 from records.fault import CantRun, Refused
 
 USAGE = (
-    "usage: records repository sync   (prints the clone's folder, then the user's values)\n"
+    "usage: records repository sync   (prints the clone's folder, then the user's values and\n"
+    "                                    how pair handles every piece)\n"
     "       records repository name [<owner>/<name>]\n"
     "       records knowledge keep       (the knowledge's JSON on stdin)\n"
     "       records piece take|run|stop|end <owner>/<repository> <branch>\n"

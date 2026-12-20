@@ -29,6 +29,22 @@ KNOWLEDGE_WRITTEN = """{
   ]
 }
 """
+# The knowledge with the arrangements for every piece that the user gave pair first.
+ARRANGED = (
+    '{"values": ["目的とあるべき姿から判断する"], "arrangements": ['
+    '"The user reviews each deliverable through a spot URL on its files, which pair gives them.",'
+    ' "When the user is to try something for real, pair tells them the exact steps."]}'
+)
+ARRANGED_WRITTEN = """{
+  "values": [
+    "目的とあるべき姿から判断する"
+  ],
+  "arrangements": [
+    "The user reviews each deliverable through a spot URL on its files, which pair gives them.",
+    "When the user is to try something for real, pair tells them the exact steps."
+  ]
+}
+"""
 # Arrangements and progress as pair's orchestrator notes them for a piece.
 ARRANGEMENTS = (
     "Rebuilds pair itself, tried in the user's conversation of pair as it goes.",

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "the user's knowledge",
-  "description": "What pair knows of its user, kept by the records script in the user's private repository as knowledge.json, so that every computer of the user's judges by the same. It holds no rule for each case, as such rules pile up into the trivial many.",
+  "description": "What pair knows of its user, kept by the records script in the user's private repository as knowledge.json, so that every computer of the user's judges and handles every piece by the same. It holds no rule for each case, as such rules pile up into the trivial many.",
   "type": "object",
   "required": ["values"],
   "additionalProperties": false,
@@ -10,6 +10,14 @@
       "description": "The few things that the user values, each in their own words, by which pair judges each point that a piece's session brings, and which change only on the user's word.",
       "type": "array",
       "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "arrangements": {
+      "description": "How pair handles every piece, as the user said it holds for every piece, one sentence each in pair's own words of fact in English, such as \"When the user is to try something for real, pair tells them the exact steps.\", by which pair handles each piece as by its own, and which change only on the user's word. A piece's own arrangement that says otherwise holds for that piece. A knowledge.json that a pair before them wrote holds none, and reads as one with none.",
+      "type": "array",
       "items": {
         "type": "string",
         "minLength": 1

@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Tell pair once how it handles every piece of your work, such as how you review what a piece made, and pair handles each piece that way in every later conversation.
+<!-- TODO(rn@ccpm): orchestrator.md keeps the arrangements for every piece on the user's word and handles each piece by them, as task 003 of #300 makes it. -->
+
 ## [0.3.1] - 2026-12-20
 
 ### Fixed
