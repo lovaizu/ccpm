@@ -14,7 +14,8 @@ keeps for its user, so that each of their computers picks up the same knowledge 
 - `knowledge.json`: the few values that pair judges each point by, in the user's own words, so that
   pair judges as the user does.
 - `work/`: a record of each piece of work under way, by its repository and branch, so that every
-  computer knows where the piece stands and which computer runs it.
+  computer knows which computer runs the piece, how pair handles it, and how far it got and what's
+  next.
 - `archive/`: the record of each piece once it ends, for the user to look back on.
 
 Only pair's records script writes here, so that each record keeps its form and holds no secret.

@@ -1,0 +1,81 @@
+{
+  "ost": {
+    "outcome": "Every conversation of pair, on any of the user's computers, goes on with each piece as the last one left it, so that the user never tells pair again what a piece is for or who settles what, and no piece moves without their word.",
+    "opportunities": [
+      {
+        "opportunity": "リポジトリの意味ないね: a new conversation of pair can't learn how a piece is to be handled or where it stood, so it resumed pieces the user never asked for and handed a piece's session a decision that pair and the user settle.",
+        "solutions": [
+          {
+            "solution": "Each piece's record in the private repository holds arrangements, how pair handles the piece, and progress, how far it got and what's next, in pair's own English words; the orchestrator reads them at /pair:up, writes them by `records piece note`, and starts a piece that runs on no computer again only on the user's word.",
+            "target": true,
+            "assumptions": [
+              "With arrangements and progress in each record, a new conversation of pair on any computer handles each piece as the last one did, without asking the user again.",
+              "Starting a piece that runs on no computer only on the user's word keeps every piece the user didn't name still."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Refactor pair's records script whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor pair's orchestrator whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the repository is.",
+    "Issue #282's desired state is the request. How it's built is proposed to pair's orchestrator, which settles each design fork with the user; a way other than the one settled is asked before it's made.",
+    "The user settled the way through pair: a piece's record (plugins/pair/domain/schemas/piece.schema.json) gains arrangements, how pair handles the piece, an array of one sentence each, rewritten only when an arrangement changes, such as for #279 \"Rebuilds pair itself, tried in the user's conversation of pair as it goes.\" and \"pair proposes how it's built and settles it with the user; the session only does the work.\", and progress, how far the piece got and what's next, one or two sentences, rewritten at each turn end of its session.",
+    "The record is written in English, as the repository is, in pair's own words of fact, never a copy of what the user said (the user turned that down: 「私が言ったこと？あり得ない」), and still no word of a session, as such words may hold a secret.",
+    "The records script alone writes them, by `records piece note <owner>/<repository> <branch>` with the JSON of arrangements and progress on stdin, each write passing the same secret check as knowledge.json.",
+    "The orchestrator reads each piece's arrangements and progress at /pair:up before it acts, writes arrangements when one is settled or changes and progress at a turn end of the piece's session, and starts a piece that runs on no computer again only on the user's word.",
+    "`piece note` takes arrangements, progress, or both, each given one replacing the held, as arrangements change seldom and progress at each turn; it's refused only where another computer runs the piece, so that a stopped piece's arrangements can still be kept.",
+    "A record that an earlier pair wrote holds neither and reads as none held, as the architecture's data compatibility testing asks.",
+    "The stages are development and tests, the refactoring, and the inspection, as the way is settled. The user checks it by /pair:up after the change: stopped pieces wait for their word, and each piece goes on by its arrangements and progress; the records script's logic is checked by unit tests.",
+    "No plugin.json version raise; the CHANGELOG line goes under Unreleased, as the user batches releases.",
+    "The user decided (fork 2): a CI failure on the pull request of a piece that runs on no computer is told to the user with that piece where /pair:up lists the stopped pieces, and is mended only once the user says to start the piece again, so that a stopped piece moves only on their word and no failure goes untold.",
+    "The architecture's fixer mends only: S1 also says the user doesn't tell pair again how each piece is handled; P6 says a failure of a piece that runs on no computer waits for the user to start it; P2.7 says 'a piece that runs on no computer' in place of 'a piece that the user stopped'. No sequence figure is added, as the document has none."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}

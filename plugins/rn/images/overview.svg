@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="488" viewBox="0 0 420 488">
+  <title>With Claude Code alone, you step in at every step: you prompt, review what it made, and have it redone, again and again. With rn, you give the purpose once, rn makes, tries, and mends by itself, and only the questions that are yours come to you.</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="420" height="488"/>
+  <text class="name start" x="20" y="28">Claude Code alone</text>
+  <rect class="box" x="20" y="46" width="110" height="150" rx="8"/>
+  <text class="name" x="75" y="126">You</text>
+  <rect class="box" x="290" y="46" width="110" height="150" rx="8"/>
+  <text class="name" x="345" y="126">Claude Code</text>
+  <path class="line" d="M130,66 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="60">prompt</text>
+  <path class="line" d="M290,96 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="90">what it made</text>
+  <path class="line" d="M130,126 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="120">review</text>
+  <path class="line" d="M290,156 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="150">redone</text>
+  <path class="line" d="M130,186 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="180">review again</text>
+  <text class="kind" x="210" y="222">You step in at every step</text>
+  <path class="line" d="M20,242 H400"/>
+  <text class="name start" x="20" y="274">With rn</text>
+  <rect class="box" x="20" y="292" width="110" height="150" rx="8"/>
+  <text class="name" x="75" y="372">You</text>
+  <rect class="unit" x="290" y="292" width="110" height="150" rx="8"/>
+  <text class="name" x="345" y="352">rn</text>
+  <text class="kind" x="345" y="374">makes, tries,</text>
+  <text class="kind" x="345" y="390">and mends</text>
+  <path class="line" d="M130,312 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="306">the purpose</text>
+  <path class="line" d="M290,402 H130" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="396">only your questions</text>
+  <path class="line" d="M130,432 H290" marker-end="url(#arrow)"/>
+  <text class="data mid" x="210" y="426">your answers</text>
+  <text class="kind" x="210" y="474">You give the purpose and answer only what's yours</text>
+</svg>

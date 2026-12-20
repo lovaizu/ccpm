@@ -3,7 +3,8 @@
 ## User stories
 
 - S1: the user wants to stop their work for now and pick it up later, in a new conversation on any
-  of their computers, where each piece of it stood, without telling pair again what they value.
+  of their computers, where each piece of it stood, without telling pair again what they value or
+  how each piece is handled, and with only the pieces they pick going on.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
@@ -19,8 +20,9 @@
 ### Principles
 
 pair stands in the user's place toward each piece of work and brings the user only what's theirs
-to decide, keeping their values and where each piece stands in a repository of their own, so
-that any conversation on any of their computers goes on where the last one stopped.
+to decide, keeping their values, and where each piece stands and how pair handles it, in a
+repository of their own, so that any conversation on any of their computers goes on where the last
+one stopped.
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
@@ -39,17 +41,19 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
     as they would meet it and each fault has gone back to the piece.
 - P2: nothing lost between conversations and computers
-  - P2.1: the user's values and where each piece stands live in a private repository of the
-    user's own, which outlasts every conversation and every computer.
+  - P2.1: the user's values, and where each piece stands and how pair handles it, live in a
+    private repository of the user's own, which outlasts every conversation and every computer.
   - P2.2: each change to them is kept on the computer at once, and reaches every other computer
     with the first send that the network lets through.
-  - P2.3: pair, started in any conversation, learns where each piece stands from what it kept, and
-    asks the user only what that doesn't show.
+  - P2.3: pair, started in any conversation, learns from what it kept where each piece stands,
+    what it's for, and who settles what in it, and asks the user only what that doesn't show.
   - P2.4: a piece runs in one session on one computer at a time.
   - P2.5: a piece moves to another computer only on the user's word, and only once all it made lies
     where every computer reaches it.
   - P2.6: a piece's session whose context runs large starts anew only while it waits at a turn's
     end. It goes on from where it stood, with no other piece held up and nothing asked of the user.
+  - P2.7: a piece that runs on no computer starts again only on the user's word, and each piece
+    they don't name stays as it stood.
 - P3: the user's few values, in their own words
   - P3.1: pair judges each point by the user's few values, and keeps no rule for each case, as such
     rules pile up into the trivial many that no one can use.
@@ -74,7 +78,7 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P5.3: each need that no piece holds becomes an issue in the repository where it lies, in that
     repository's form.
   - P5.4: a need kept as an issue becomes a piece only once the user says to start it.
-- P6: each CI failure mended without the user
+- P6: each CI failure mended with no help from the user
   - P6.1: pair finds each new failure of CI on an open pull request within minutes, and spends no
     model use while nothing fails.
   - P6.2: pair takes each failure's cause as a fact from CI's own records, and says that a cause
@@ -84,14 +88,16 @@ reason for each departure from the guide or from rn, and each strategy that depa
     once pair has checked it.
   - P6.5: pair merges each mend that it has checked and asks the user nothing for it, as the user
     gave their word once for every mend.
+  - P6.6: a failure on the pull request of a piece that runs on no computer waits for the user to
+    start the piece again.
 
 ### Concept model
 
 ![pair's concepts](images/concept-model.svg)
 
 - Private repository\
-  Holds the user's values and where each piece stands, for every computer of the user's and no one
-  else.
+  Holds the user's values, and where each piece stands and how pair handles it, for every computer
+  of the user's and no one else.
 - Value\
   One thing that the user values in their work, in their own words, by which pair judges each point.
 - Piece of work\
@@ -141,10 +147,21 @@ Strategies:
   Intent: no two writers ever write the same file, a pick-up reads only the pieces under way, and
   the ended stay for the user to look back on.\
   Over: one file of all pieces, as two computers' writes would clash in it.
-- Each notice stays on its computer. The piece's record keeps only whether the piece waits on its
-  user and whether all it made is pushed. [P4.2, P2.5, P3.4]\
-  Intent: every computer sees what each piece waits on, and a session's words, which may hold a
-  secret, never enter the private repository.
+- Each notice stays on its computer. The piece's record keeps whether the piece waits on its user
+  and whether all it made is pushed. It also keeps the piece's arrangements, each a sentence on how
+  pair handles the piece, and its progress, a sentence or two on how far it got and what comes
+  next. [P4.2, P2.5, P2.3, P3.4]\
+  Intent: every computer sees what each piece waits on, and any conversation of pair goes on with
+  each piece as the last one left it, without the user telling pair again what the piece is for or
+  who settles what.\
+  Over: the notices kept in the record, as a session's words may hold a secret.
+- pair writes a piece's arrangements and progress in English, in its own words of fact, never in
+  words that the user or a session said, and each write passes the same check for secrets as the
+  values. [P2.3, P3.4]\
+  Intent: the record holds only pair's account of what's settled and where the piece stood, and no
+  secret reaches the private repository through it.\
+  Over: the user's words kept as they said them, as the user turned that down; a session's own
+  words, such as its last reply, as they may hold a secret.
 
 ### Components
 
@@ -307,7 +324,8 @@ Strategies:
 - pair watches each open pull request on every computer. The pair of the computer that runs a
   failing branch's piece handles that branch's failures. For a branch that no piece holds, the pair
   that first opens a mend's pull request into it handles them, as no pair cuts a mend for a branch
-  whose mend's pull request is open on GitHub. [P2.4, P6.1, P6.4]\
+  whose mend's pull request is open on GitHub. A branch whose piece runs on no computer waits for
+  the user to start the piece again. [P2.4, P6.1, P6.4, P2.7, P6.6]\
   Intent: every open pull request's failure gets a mend, whoever opened it, and no two computers
   mend one branch. A piece's mend, its check, and the word to its session lie on one computer.\
   Over: each computer watching only the pull requests of the pieces that run there, as a pull
@@ -380,6 +398,21 @@ Strategies:
   P4.2]\
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
+- The orchestrator rewrites a piece's arrangements each time pair and the user settle or change
+  one, the user's correction of how pair handled the piece among them. It rewrites the piece's
+  progress at each turn's end of the piece's session that reaches pair's conversation, and at
+  `/pair:dn` from the last turn of the session's stop. [P2.2, P2.3]\
+  Intent: the record shows how pair handles the piece and where it stood at the last moment that
+  pair knew of it, as a conversation can end without `/pair:dn`, and a piece stopped while it's
+  being made keeps no progress of an earlier wait.
+- pair starts a piece that runs on no computer again only on the user's word, and until then tells
+  the user where it stood, with each CI failure of its pull request. pair mends such a failure only
+  once the user says to start the piece again. [P2.7, P6.6, S1]\
+  Intent: the user picks the pieces that go on, no piece moves without their word, and no failure
+  goes untold.\
+  Over: every stopped piece going on at the next start, as pair then started pieces that the user
+  never asked for; a stopped piece's failure mended as any other, as the mend would move the piece
+  without the user's word.
 - pair runs in one conversation on a computer at a time. [P2.4, P1.2]\
   Intent: each notice reaches one conversation, and no two start a session for the same piece.\
   Over: the notices shared among conversations, as the user would talk with two partners about the
@@ -483,7 +516,7 @@ dev/pair/                             what only pair's developers use
 | Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

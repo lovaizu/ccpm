@@ -1,6 +1,6 @@
 // Which lines of the diff a pick of a line selects, on one side alone, as a comment's lines lie on
-// one side of the diff, and which line each row of the unified diff shows, for a mouse selection of
-// text over them.
+// one side of the diff, and which line each row of the unified diff shows, and whether a selection
+// lies in the diff, for a mouse selection of text over them.
 import type { LineRange } from "../../state/feedback";
 import { linePicker } from "../sheet/linePick";
 import type { Frame } from "../sheet/textPick";
@@ -17,6 +17,14 @@ export function framesOfDiff(root: ParentNode): Frame[] {
     const line = Number(element.dataset.line);
     return { element, lines: { start: line, end: line, side: sideOf(element.dataset.lineType) } };
   });
+}
+
+// getComposedRanges() moves each end that lies in a shadow tree it wasn't given out to that tree's
+// host, as the Selection API's steps say, so the caret in a thread's reply field, whose text lies in
+// the field's own shadow tree in Chromium, comes as a range around the field, which isn't text that
+// the user selected in the diff.
+export function isInDiff(root: ShadowRoot, range: AbstractRange): boolean {
+  return range.startContainer.getRootNode() === root || range.endContainer.getRootNode() === root;
 }
 
 export function diffPicker(): (lineFrom1: number, kind: LineKind, extending: boolean) => LineRange {

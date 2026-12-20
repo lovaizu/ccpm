@@ -1,0 +1,119 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Put each deliverable in place: in .claude/rules/plugin-development.md, the rule that each plugin's README shows in its first view a GIF or a figure of what the plugin does, and the images/ line allowing GIF beside SVG; spot's GIF, click-feedback.en.gif from lovaizu/articles en/images/spot-claude-code-feedback/, copied to plugins/spot/images/ and shown under spot's opening sentence with its alt text; and under rn, pair, and overnight's opening sentences, each a figure in plugins/<plugin>/images/ that stands marked TODO(rn@ccpm): for its later task.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make rn's first-view figure, plugins/rn/images/, setting what the reader does beside what rn does, styled by dev/images/figures.css, with its alt text in rn's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make pair's first-view figure, plugins/pair/images/, setting what the reader does beside what pair does, styled by dev/images/figures.css, with its alt text in pair's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make overnight's first-view figure, plugins/overnight/images/, setting what the reader does beside what overnight does, styled by dev/images/figures.css, with its alt text in overnight's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make pair's first-view figure anew, plugins/pair/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that pair changes, styled by dev/images/figures.css, with its alt text in pair's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make rn's first-view figure anew, plugins/rn/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that rn changes, styled by dev/images/figures.css, with its alt text in rn's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Make overnight's first-view figure anew, plugins/overnight/images/overview.svg, in the before-and-after shape that the decisions give, with only the one point that overnight changes, styled by dev/images/figures.css, with its alt text in overnight's README.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Bring the first-view rule in .claude/rules/plugin-development.md, under 'A README that opens with what the plugin does', to the before-and-after figure that the decisions give: it still says the SVG figure 'sets what the reader does beside what the plugin does', the shape the user found not essential, where rn, pair, and overnight's figures now set the reader's work without the plugin beside it with the plugin, drawing only the one point that the plugin changes.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, draws 'Resumes by itself', overnight's part, in gray (box), where pair's figure marks the plugin's part blue (unit) and 'You' gray, and .claude/rules/figures.md has a reader read the next figure by the colors learned from the last. Mark overnight's part blue as pair's figure does.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "rn's first-view figure, plugins/rn/images/overview.svg, doesn't show its difference at a glance: its 'With rn' row draws rn's steps (Makes, Tries it, Mends it, and the way back) in one lane, so it reads as two rows of five boxes like the 'Claude Code alone' row, and whether you step in at every step or only at the start and at your own questions shows only in its labels and captions; .claude/rules/plugin-development.md:459-460, added in this pull request, steers away from a lane of each step. Its colors also run opposite to pair's figure: rn's makes 'You' blue (unit), where pair's makes pair blue and 'You' gray. At a phone's width, 358px, its small text shrinks to about 5px and can't be read without zooming. Draw it anew so that the difference shows by its shape, with rn's part blue and 'You' gray as in pair's figure, and its alt text in rn's README to match.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "pair's first-view figure, plugins/pair/images/overview.svg, is still 760 wide, so on GitHub on a phone, 390px wide, it shrinks to about 47% and its 12px text shows at 5 to 6px and can't be read (such as 'question' and 'only your decisions'). Narrow it as rn's figure was narrowed, so that its text reads at a phone's width.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "overnight's first-view figure, plugins/overnight/images/overview.svg, is still 760 wide, so on GitHub on a phone, 390px wide, it shrinks to about 47% and its 12px text shows at 5 to 6px and can't be read (such as 'Usage limit', 'Limit lifts', and 'Waits for you'). Narrow it as rn's figure was narrowed, so that its text reads at a phone's width.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
