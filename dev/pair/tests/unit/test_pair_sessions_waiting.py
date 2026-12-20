@@ -303,6 +303,26 @@ def test_a_point_stays_where_gh_cant_answer(
     assert json.loads(_points_next(tmp_path))["id"] == point_id
 
 
+def test_a_poll_with_a_point_already_shown_asks_gh_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r"""Given a point of a piece under way that points next already opened, and a gh that logs each
+        call.
+    When points next runs again.
+    Then it prints nothing and gh was not called.
+    """
+    _records(tmp_path, "feat-x")
+    _gh(tmp_path, monkeypatch, _pulls("OPEN"))
+    calls = tmp_path / "calls"
+    script = tmp_path / "bin" / "gh"
+    script.write_text(f"#!/bin/sh\necho call >> {calls}\necho '{_pulls('OPEN')}'\n")
+    store.add(str(tmp_path), {"piece": _PIECE, "text": "q", "said": []}, _NOW)
+    _points_next(tmp_path)
+    calls.unlink(missing_ok=True)
+    assert _points_next(tmp_path) == ""
+    assert not calls.exists()
+
+
 def _closed(data: Path) -> list[dict[str, object]]:
     folder = data / "points" / "closed"
     return [json.loads(each.read_text()) for each in sorted(folder.iterdir())]

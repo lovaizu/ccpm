@@ -35,8 +35,7 @@ def main(argv: Sequence[str], _: TextIO, outside: Outside, clock: Clock = SYSTEM
 
 def _next(args: list[str], outside: Outside, clock: Clock) -> Answer:
     data = _data(outside)
-    waiting.put_away_points(data, int(clock.now() * 1e9))
-    point = store.next_(data, args == ["--again"])
+    point = waiting.next_point(data, args == ["--again"], int(clock.now() * 1e9))
     return 0, _lines([point] if point else []), ""
 
 

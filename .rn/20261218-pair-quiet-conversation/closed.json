@@ -385,6 +385,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "047",
+      "task": "pair tells whether a point still waits on the user only as it is about to show it, so that bell's poll every two seconds asks GitHub nothing while no point is about to show.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

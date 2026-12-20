@@ -36,16 +36,30 @@ def put_away_notices(data: str, now_ns: int) -> None:
             ledger.settle(data, notice["id"], reason, now_ns)
 
 
-def put_away_points(data: str, now_ns: int) -> None:
-    ended: dict[tuple[str, str], str | None] = {}
-    for point in store.listing(data):
-        if point["piece"] is None:
+def next_point(data: str, again: bool, now_ns: int) -> store.Point | None:
+    """The point that `points next` shows, asking GitHub only for a point about to show: the held
+    one stays unasked about on a poll that shows no point, as the poll runs every two seconds."""
+    while True:
+        held = store.opened(data)
+        if held is not None and not again:
+            if not _ended(data, held, asks_github=False):
+                return None
+            store.put_away(data, held["id"], now_ns)
             continue
-        key = (point["piece"]["repository"], point["piece"]["branch"])
-        if key not in ended:
-            ended[key] = _work_ended(data, *key)
-        if ended[key] or _moved_on(data, point["id"], key):
-            store.put_away(data, point["id"], now_ns)
+        point = store.next_(data, again)
+        if point is None or not _ended(data, point, asks_github=True):
+            return point
+        store.put_away(data, point["id"], now_ns)
+        again = False
+
+
+def _ended(data: str, point: store.Point, asks_github: bool) -> bool:
+    if point["piece"] is None:
+        return False
+    key = (point["piece"]["repository"], point["piece"]["branch"])
+    if _holds_no_piece(data, *key) or _moved_on(data, point["id"], key):
+        return True
+    return asks_github and _pull_ended(*key)
 
 
 def _moved_on(data: str, item_id: str, key: tuple[str, str]) -> bool:
