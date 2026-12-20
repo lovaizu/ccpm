@@ -2,6 +2,7 @@
 import type { Register } from "claude-code";
 import { calledOf, isUp, markUp } from "./conversation";
 import { drawNothing, drawPoint } from "./look";
+import { refusedSend } from "./messaging";
 import { deniedWhy } from "./reserved";
 import { newRunning, start, stopRunning } from "./running";
 import { END_TURN, NOT_ANSWER, QUIET_TOOLS, STOP } from "./tool-names";
@@ -45,6 +46,8 @@ export const register: Register = (on) => {
     const why = deniedWhy(e);
     return why === undefined ? next(e) : { deny: why };
   });
+
+  on("session.send", async ($, e, next) => (await refusedSend($, e)) ?? next(e));
 
   on("tool.run", { tool: END_TURN }, ($, e, next) => {
     const parts = running.parts;

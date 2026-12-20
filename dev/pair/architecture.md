@@ -289,7 +289,7 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   Claude Code's, as the sessions script starts a role. When none runs, bell starts one with the
   notice as its task, and it gives each later notice once the session's turn has ended, as the
   sessions script gives a background session a word. The agent's definition, from
-  `domain/notice-agent.md`, asks the user nothing, and the session withholds SendMessage as the
+  `domain/notice-agent.md`, asks the user nothing, and the session sends no message to the conversation as the
   strategy on messaging says. [P1.1, P1.7]\
   Intent: no notice waits for an agent that isn't there, the agent settles at once whatever a
   point holds open, as only points wait on the user, and nothing of its work, nor any line that
@@ -467,46 +467,44 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   from its last.\
   Over: the hook's last message alone, as a session that says its question in an earlier text and
   closes with a tool call would send only the close.
-- No piece's session can message the user's conversation: pair starts each session of a piece, of
-  the CI agent, of the evaluator, and of the notice agent with `--settings` that denies `SendMessage` and
-  `ListAgents`, in both ways that sessions run, with herdr and as a background session of Claude
-  Code. [P1.8, P4.4]\
+- No piece's session can message the user's conversation, and each can still message the agents it
+  started: pair starts each session of a piece, of the CI agent, of the evaluator, and of the
+  notice agent with `--settings` that sets the variable `PAIR_SESSION` in `env`, in both ways that
+  sessions run, with herdr and as a background session of Claude Code, and bell's hook on
+  `session.send` refuses the model's own send there to any name or id that `$.agent.list()` doesn't
+  list. A plugin's `$.session.send`, such as spot's reply to its thread's worker, passes.
+  [P1.8, P4.4]\
   Intent: the one way left for a piece's question to reach the user is a point, one at a time, by
-  the user's own terms.\
-  Rests on: `deny` rules naming `SendMessage` and `ListAgents` remove both tools
-  (https://code.claude.com/docs/en/cross-session-messaging.md, section Turn off cross-session
-  messaging); deny rules are checked first, and a PreToolUse hook's decision doesn't bypass them
-  (https://code.claude.com/docs/en/permissions.md). With no deny, the page says that where no
-  `crossSessionInbound` setting applies, Claude Code decides from the two sessions' permission
-  modes: a receiving session that bypasses prompts holds a message for approval and delivers it
-  only when the sender identifies itself as also bypassing; a receiving session that prompts
-  delivers each message and holds one only when the sender bypasses
+  the user's own terms, while spot gives each reply to its worker.\
+  Rests on: the hook `session.send` fires for the SendMessage tool and for `$.session.send` alike,
+  `e.origin.kind` says `model` for the first and `plugin` for the second, `e.to` is a name, an
+  agent id, or a session's address, and `{ isDelivered: false, reason }` without `next` refuses
+  the send and gives the model `reason` (`SessionSendInput` and `SessionSendResult` of Claude
+  Code's mod API types, read 2026-12-20); `$.agent.list()` lists the session's subagents and
+  teammates with their `id` and `name`; `$.settings.read({ key: "env" })` reads the `env` that
+  `--settings` gives, as the settings read holds each source, `--settings` among them. Without
+  the refusal, where no `crossSessionInbound` setting applies, Claude Code decides from the two
+  sessions' permission modes: a receiving session that bypasses prompts holds a message for
+  approval and delivers it only when the sender identifies itself as also bypassing; a receiving
+  session that prompts delivers each message and holds one only when the sender bypasses
   (https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages). A piece's
   session runs bypassing, and pair can't know the user's mode, so in either case something enters
-  the user's conversation: if it bypasses, the message is delivered, and Claude reads it as a prompt
-  and answers it; if it prompts, the message is held and an approval dialog opens there. The user's
-  own `crossSessionInbound` of `hold` or `refuse` would also keep the message out, but pair doesn't
-  write it.\
-  Seen here, 2026-12-18, Claude Code 2.1.352: `claude -p --permission-mode bypassPermissions
-  --settings '{"permissions":{"deny":["SendMessage","ListAgents"]}}'` has no SendMessage
-  (ToolSearch: `No matching deferred tools found`), and does with no deny. `claude --bg --name
-  t279deny --permission-mode bypassPermissions --settings '{"permissions":{"deny":["SendMessage",
-  "ListAgents"]}}' -- 'Use ToolSearch with query "select:SendMessage" and then reply with exactly one
-  line: SENDMESSAGE=present or SENDMESSAGE=absent. Do nothing else.'` answered
-  `SENDMESSAGE=absent` in `claude logs`, the same without `--settings` answered
-  `SENDMESSAGE=present`, and after `claude stop` and `claude --resume <session id> --bg` the denied
-  one answered `SENDMESSAGE=absent` again. With herdr, `herdr agent start t279h --kind claude --pane
-  <pane> -- --permission-mode bypassPermissions --settings '{"permissions":{"deny":["SendMessage",
-  "ListAgents"]}}'`, then `herdr agent prompt <pane> '<the same question>' --wait`, `herdr pane
-  read <pane>` showed `SENDMESSAGE=absent` and `bypass permissions on`.\
-  Not seen: herdr's session without the deny, which answers present in the other two ways; a
-  session that the user starts themselves, which pair doesn't hold; and a whole rn run under the
-  deny. Denying `SendMessage` also removes messaging to subagents, and the files of rn 0.17.0 name
-  no SendMessage (`grep -rn SendMessage` over them found nothing), so rn's own steps don't use it.\
-  Over: a PreToolUse hook that knows the sessions pair registered, as it needs a lookup of each
-  call that can fail open, where a setting given at a session's start has none, and as the setting
-  holds in both ways with one value; the user's own `crossSessionInbound` of `refuse`, as it's
-  a setting of theirs that pair doesn't write.
+  the user's conversation.\
+  Seen: on 2026-12-20 in the #25 session, spot's reply failed with "the thread's worker didn't take
+  the reply: this session has no SendMessage tool", as the earlier `--settings` of
+  `{"permissions":{"deny":["SendMessage","ListAgents"]}}` removes the tool for `$.session.send`
+  too. The mod's cases (`register.test.ts`) run the hook on the engine's test double.\
+  Not seen: the hook in a live session, which a live run alone shows: that a model's SendMessage
+  reaches `session.send` with `origin.kind` `model` in a session started by `--settings`, that
+  `$.settings.read({ key: "env" })` then holds `PAIR_SESSION`, that a reply from spot there is
+  delivered, and what `e.to` holds for a teammate. Whether anything needs `ListAgents`: none of
+  pair's, spot's, or rn 0.17.0's files names it (`grep -rn` found only pair's own setting), and it
+  is no longer removed, so a session can list its agents.\
+  Over: the `deny` of `SendMessage` and `ListAgents`, which removes the tool, so that
+  `$.session.send` fails as in the #25 session and the model can't message its own subagents; a
+  PreToolUse hook on SendMessage, as `session.send` also sees a plugin's send and says who sends;
+  the user's own `crossSessionInbound` of `refuse`, as it's a setting of theirs that pair doesn't
+  write.
 - At each turn's end, pair takes the session's context from Claude Code's transcript of the
   session, as its last reply records it, and carries it to pair's conversation with the notice of
   that end. [P2.6, P4.2]\
@@ -837,7 +835,7 @@ dev/pair/                             what only pair's developers use
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does, and each call of the mod API that bell makes answers as the files' types say where its double does. |
 | Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the user's conversation holding no line of pair's own work, the notice agent's work showing nothing in it, each point reaching them whole and alone in the conversation, the last thing in it until they answer, and each piece's progress told in the conversation when the user asks, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
-| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has no SendMessage in each of them. |
+| Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports, and a session that pair starts has its model's SendMessage refused to any session that isn't its own agent in each of them. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes, and the check of the mod's source reports each call that bell makes. |
 | Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once and goes on with each piece. |
 

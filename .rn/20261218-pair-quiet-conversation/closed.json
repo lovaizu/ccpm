@@ -322,6 +322,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "040",
+      "task": "Keep each session that pair starts from messaging the user's conversation without taking away what spot needs: spot gives a reply to its thread's worker by $.session.send, which failed in the #25 session (pair-w24-p1) on 2026-12-20 with \"spot: the thread's worker didn't take the reply: this session has no SendMessage tool\", as plugins/pair/domain/scripts/sessions/isolation.py denies SendMessage and ListAgents to the whole session. Sessions that the installed pair 0.3.0 started had no such deny, and spot's replies worked there.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

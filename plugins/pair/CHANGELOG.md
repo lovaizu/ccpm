@@ -11,6 +11,7 @@
 - A point about a piece that comes from its evaluator's or CI agent's result, or from the CI of its pull request, names that piece, so that pair tells you the piece waits for your answer while the point is open, never that pair is handling it.
 - The calls that pair's tools make to hold or end a turn, and their results, no longer show in your conversation, so that a send that isn't the answer to a point shows only your words and pair's answer.
 - pair mends each CI failure without asking you whether to.
+- A session that pair starts can still give spot's replies to its thread's worker and message its own agents, and only a message to another session, which would reach your conversation, is refused.
 - pair needs Claude Code 2.1.352 or later.
 
 ## [0.3.0] - 2026-12-18

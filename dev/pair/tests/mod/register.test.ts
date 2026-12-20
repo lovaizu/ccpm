@@ -196,3 +196,38 @@ test("Given a classic.Stop of the main conversation, when it is raised with hold
   await $.classic.Stop({ ...STOP, agent_id: "sub-1" });
   expect(world.ranOf("points open")).toHaveLength(asked);
 });
+
+const SEND = (to: string, origin: { kind: "model" } | { kind: "plugin"; name: string }) =>
+  ({ to, text: "Which one?", origin }) as const;
+
+test("Given a session that pair started and its model's SendMessage to a name that no agent of the session carries, when session.send is raised, then it is refused and the reason tells the model to ask by ending its turn", async ($, on) => {
+  const world = worldOf($, on);
+  world.env = { PAIR_SESSION: "1" };
+  world.agents = [{ id: "a1", name: "helper" }];
+  const sent = await $.session.send(SEND("pair-w24-p1", { kind: "model" }));
+  expect(sent.isDelivered).toBe(false);
+  expect(String(sent.reason)).toContain("ending your turn with the question");
+});
+
+test("Given a session that pair started and its model's SendMessage to an agent of the session by its id and by its name, when session.send is raised, then each passes", async ($, on) => {
+  const world = worldOf($, on);
+  world.env = { PAIR_SESSION: "1" };
+  world.agents = [{ id: "a1", name: "helper" }];
+  expect((await $.session.send(SEND("a1", { kind: "model" }))).isDelivered).toBe(true);
+  expect((await $.session.send(SEND("helper", { kind: "model" }))).isDelivered).toBe(true);
+});
+
+test("Given a session that pair started and a plugin's send, such as spot's reply to its worker, when session.send is raised, then it passes", async ($, on) => {
+  const world = worldOf($, on);
+  world.env = { PAIR_SESSION: "1" };
+  world.agents = [];
+  const sent = await $.session.send(SEND("a1", { kind: "plugin", name: "spot" }));
+  expect(sent.isDelivered).toBe(true);
+});
+
+test("Given a session that pair didn't start, when its model's SendMessage to another session is raised, then it passes", async ($, on) => {
+  const world = worldOf($, on);
+  world.env = {};
+  const sent = await $.session.send(SEND("other", { kind: "model" }));
+  expect(sent.isDelivered).toBe(true);
+});

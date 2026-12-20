@@ -42,6 +42,10 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
     fail: printed.fail,
     /** The `language` of Claude Code's settings, which a case sets before the mod reads it; none reads as English. */
     language: undefined as unknown,
+    /** The `env` of the settings that the session runs under, as `--settings` gives it. */
+    env: undefined as Record<string, string> | undefined,
+    /** The agents that the session started, as `$.agent.list()` gives them. */
+    agents: [] as { id: string; name?: string }[],
     /** `/pair:up` typed, and what it started settled. */
     up: async () => {
       await $.skill.prompt(skillOf("up"));
@@ -51,9 +55,15 @@ export function worldOf($: Engine, on: On, primed: Record<string, unknown> = {})
       runs.filter((run) => [run.script, ...run.args].join(" ") === key),
     lastWait: (): Child | undefined => children.find((child) => child.argv.includes("wait")),
   };
-  on("settings.read", () => ({
-    value: world.language === undefined ? {} : { language: world.language },
-  }));
+  on("settings.read", (_$, e) => {
+    const all = {
+      ...(world.language === undefined ? {} : { language: world.language }),
+      ...(world.env === undefined ? {} : { env: world.env }),
+    };
+    return { value: e.key === undefined ? all : Reflect.get(all, e.key) };
+  });
+  on("session.send", () => ({ isDelivered: true }));
+  on("agent.list", () => ({ value: world.agents }));
   on("process.hookEnv", () => ({ value: { CLAUDE_PLUGIN_DATA: "/data" } }));
   on("process.run", (_$, e) => {
     const [, path = "", ...args] = e.argv;

@@ -181,6 +181,7 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/hold.ts` | Which turn may not end while a point is open, and what lets it end. |
 | `hooks/tools.ts` | The tools of bell that the orchestrator calls, and what each call does. |
 | `hooks/reserved.ts` | Which commands of pair's scripts only bell runs. |
+| `hooks/messaging.ts` | Which sends of a session that pair started bell refuses. |
 | `hooks/words.ts` | What bell says to the user itself, in the user's language. |
 | `hooks/look.tsx` | How a point's row draws, and the row that draws nothing. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
@@ -191,7 +192,7 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `sessions/becoming.py` | How a notice becomes a point. |
 | `words.py` | What the scripts say to the user themselves, in the user's language. |
 | `sessions/glance.py` | How each piece goes, in stages. |
-| `sessions/isolation.py` | What every session that pair starts carries so that it can't message the user's conversation. |
+| `sessions/isolation.py` | What every session that pair starts carries so that bell can tell it from the user's own. |
 | `sessions/single.py` | That one process of a kind runs on a computer at a time. |
 | `sessions/notice_agent.py` | How the notice agent's session is started, woken with notices, and stopped, and how its turn's end becomes known. |
 | `points/store.py` | The state of each point on this computer, and that at most one is open. |
@@ -544,6 +545,23 @@ export function deniedWhy(_call: ToolCallInput): string | undefined {
 }
 ```
 
+`plugins/pair/hooks/messaging.ts`
+
+```ts
+// Which sends of a session that pair started bell refuses.
+import type { SessionSendInput, SessionSendResult } from "claude-code";
+import type { Engine } from "./kinds";
+
+export const PAIR_SESSION = "PAIR_SESSION";
+
+export function refusedSend(
+  _$: Engine,
+  _send: SessionSendInput,
+): Promise<SessionSendResult | undefined> {
+  throw new Error("messaging.refusedSend");
+}
+```
+
 `plugins/pair/hooks/look.tsx`
 
 ```ts
@@ -851,12 +869,12 @@ def stage_to(data: str, repository: str, branch: str, stage: Stage, now_ns: int)
 `plugins/pair/domain/scripts/sessions/isolation.py`
 
 ```python
-"""What every session that pair starts carries so that it cannot message the user's conversation."""
+"""What every session that pair starts carries so that bell can tell it from the user's own."""
 
 from __future__ import annotations
 
-SETTINGS = '{"permissions":{"deny":["SendMessage","ListAgents"]}}'
-"""Claude Code's `--settings` value that removes both tools, as seen in a run of 2026-12-18."""
+SETTINGS = '{"env":{"PAIR_SESSION":"1"}}'
+"""Claude Code's `--settings` value that sets the variable which bell's hooks/messaging.ts reads."""
 
 
 def flags() -> tuple[str, str]:
@@ -1555,7 +1573,7 @@ that it supports. The user watches the conversation and the task list.
 - **E2, a piece's question reaches the user only as a point.** Supports: a piece's session sends its
   question straight to the user's conversation. Given a piece whose session wants the user's word;
   when its turn ends with the question; then the question shows only as a point, and the piece's
-  session has no `SendMessage` to the conversation, whether started under herdr or `claude --bg`.
+  session's `SendMessage` to the conversation is refused, whether started under herdr or `claude --bg`.
 - **E3, one point at a time.** Supports: more points come while one waits on the user's answer. Given
   two pieces that need the user within seconds; when the first point shows and the user has not
   answered; then no second point shows, in any form, until the user's answer has reached its piece,
@@ -1603,6 +1621,7 @@ the pause after an end that brought nothing; the stage that a turn's hook record
 | `hooks/hold.ts` | `dev/pair/tests/mod/hold.test.ts` | 7 |
 | `hooks/tools.ts` | `dev/pair/tests/mod/tools.test.ts` | 9 |
 | `hooks/reserved.ts` | `dev/pair/tests/mod/reserved.test.ts` | 5 |
+| `hooks/messaging.ts` | `dev/pair/tests/mod/register.test.ts` | 4 |
 | `hooks/words.ts` | `dev/pair/tests/hooks/words.test.ts` | 3 |
 | `hooks/look.tsx` | `dev/pair/tests/mod/look.test.ts` | 1 |
 | `hooks/running.ts` | `dev/pair/tests/mod/running.test.ts` | 11 |
@@ -1674,7 +1693,7 @@ case keeps its Given, When, and Then in the title or the docstring:
 | Trouble | Cases that show it stopped |
 | --- | --- |
 | Each end of the wait leaves a line, during the exchange too | `register.test.ts`: a notice leaves no row, no prompt, no notification, and a piece's session starts nothing; `running.test.ts`: the wait is bell's, and no agent of the conversation is started; `handover.test.ts` and `test_pair_sessions_notice_agent.py`: the notice agent is a session of the script's, started by `claude --bg`, and its end keeps no notice; `reserved.test.ts`: the model can't run the wait or the notice agent's commands |
-| A piece's session sends its question straight to the user | `test_pair_sessions_isolation.py` and the starts in `test_pair_sessions_command.py`: each way a session starts denies `SendMessage` and `ListAgents`, the roles too |
+| A piece's session sends its question straight to the user | `test_pair_sessions_isolation.py` and the starts in `test_pair_sessions_command.py`: each way a session starts sets `PAIR_SESSION`, the roles too; `register.test.ts`: a pair session's model can't send to a name that no agent of the session carries, while its own agents, a plugin's send such as spot's, and a session that pair didn't start pass |
 | More points come while one waits | `test_pair_points_store.py`: at most one open; `point.test.ts`: no second line while one is open, none while a turn runs, and none for a point whose id the conversation's state already holds (a reload); `test_pair_sessions_command.py`: the point closes only when its answer is delivered; `hold.test.ts`, `tools.test.ts`, and `register.test.ts`: a turn that begins with a point open ends only once it is closed or the model said the send isn't its answer, so that no point stays open and none is stuck |
 | pair tells what it settled for the user | `agent-end.test.ts` and `handover.test.ts`: a settled notice leaves no row and no line, and a sent notice still open is retried once before it is a point; `test_pair_sessions_ledger.py` and `test_pair_sessions_command.py`: the reason is kept and listed on asking |
 | A point reaches the user cut short | `test_pair_sessions_point_input.py`: no point without options, recommendation, and grounds; `test_pair_sessions_said.py`: every text of the turn; `point.test.ts`: the orchestrator's line and the row hold the text and the texts whole; `register.test.ts`: the row draws every line whole |
