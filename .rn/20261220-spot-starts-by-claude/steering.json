@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "Issue #307: Claude starts and stops spot's page as /spot:up and /spot:dn do when the user runs them, so that a request to review or try something on the page comes with its address.",
+    "The talk is in Japanese and the deliverables are in English, as the user asked and the repository is written in English; English deliverables are told to the user in Japanese by their main points.",
+    "The user alone marks the pull request ready and merges it."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}
