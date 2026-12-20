@@ -6,6 +6,10 @@
 
 - spot's tabs show spot's pink icon, so you find them among your other tabs.
 
+### Fixed
+
+- Pressing a line of a pull request's diff opens its comment form each time, even while a thread's reply box holds the cursor.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

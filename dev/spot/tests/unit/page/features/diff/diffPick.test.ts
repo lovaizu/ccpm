@@ -1,6 +1,6 @@
 import "../../browser";
 import { expect, test } from "bun:test";
-import { diffPicker, framesOfDiff } from "../../../../../src/features/diff/diffPick";
+import { diffPicker, framesOfDiff, isInDiff } from "../../../../../src/features/diff/diffPick";
 
 test("Given a removed line, when it's picked without Shift, then it selects that line alone on the old side", () => {
   expect(diffPicker()(8, "change-deletion", false)).toEqual({ start: 8, end: 8, side: "old" });
@@ -58,4 +58,44 @@ test("Given the rows of the unified diff, when their frames are read, then a rem
     ["removed", { start: 10, end: 10, side: "old" }],
     ["added", { start: 10, end: 10, side: "new" }],
   ]);
+});
+
+// The diff's shadow tree, and a thread's reply field beside it in the page, as the page lays them.
+function diffAndReply(): { root: ShadowRoot; line: Text; lane: HTMLElement } {
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "open" });
+  const line = document.createTextNode("pipx install tidy");
+  root.append(line);
+  const field = document.createElement("textarea");
+  const lane = document.createElement("div");
+  lane.append(field);
+  document.body.append(host, lane);
+  return { root, line, lane };
+}
+
+// happy-dom has no StaticRange, which getComposedRanges() gives, so the range is its four fields
+// and whether it's collapsed, as the DOM Standard's "Interface AbstractRange" defines them.
+function rangeOf(start: [Node, number], end: [Node, number]): AbstractRange {
+  return {
+    startContainer: start[0],
+    startOffset: start[1],
+    endContainer: end[0],
+    endOffset: end[1],
+    collapsed: false,
+  };
+}
+
+test("Given text selected on a line of the diff, when the page reads the selection, then it lies in the diff", () => {
+  const { root, line } = diffAndReply();
+  expect(isInDiff(root, rangeOf([line, 0], [line, 4]))).toBe(true);
+});
+
+test("Given the caret in a thread's reply field, which getComposedRanges() gives as a range around the field, when the page reads the selection, then it doesn't lie in the diff", () => {
+  const { root, lane } = diffAndReply();
+  expect(isInDiff(root, rangeOf([lane, 0], [lane, 1]))).toBe(false);
+});
+
+test("Given text selected from the page into a line of the diff, when the page reads the selection, then it lies in the diff", () => {
+  const { root, line, lane } = diffAndReply();
+  expect(isInDiff(root, rangeOf([lane, 0], [line, 4]))).toBe(true);
 });
