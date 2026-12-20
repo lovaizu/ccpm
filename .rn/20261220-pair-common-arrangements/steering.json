@@ -5,7 +5,7 @@
     "pair keeps arrangements that hold for every piece in the user's private repository, and /pair:up reads them, so that pair handles each piece by them as by the piece's own arrangements (#300).",
     "The first common arrangement pair keeps once released: pair's CI agent mends each CI failure without asking the user.",
     "The work ends with its pull request and pair released, as the user asked.",
-    "The ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e already stops it, so #300 adds only the place for common arrangements and its reading; whether #300 is built on main and released after #281 merges, released before it, or built on #281's branch is the user's open question, with the first recommended."
+    "#300 adds only the place for common arrangements and its reading, as the ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e stops it; #300 is built on main and released after #281 merges, as the user chose."
   ],
   "flow": {
     "stages": [
