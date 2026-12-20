@@ -1,0 +1,98 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "dev/README.md の How it works に、push ごとに変更が届くプラグインのテストだけを走らせ、全体を毎晩走らせる CI のソフトウェア設計とテスト設計を書く。",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "04-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "設計に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、合わせて直すと決めた記述を直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "設計（dev/README.md の How it works）に沿って .github/workflows/tests.yml、dev/checks/tests.sh、dev/checks/python/pyproject.toml を変え、dev/checks/tests/unit/test_checks_tests_sh.py の xfail の印と README の TODO(rn@ccpm) を外し、合わせて直すと決めた記述を直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "02-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "この PR が変えた CI のコード（tests.yml、tests.sh、pyproject.toml、dev/checks/tests/unit/test_checks_tests_sh.py）を全体としてリファクタリングする。",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "dev/README.md 全体をリファクタリングする。",
+      "kind": "software-design",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "dev/checks/tests/unit/test_checks_tests_sh.py の各テストに、.claude/rules/plugin-development.md の「Each case a test with its Given, When, and Then」が求める Given・When・Then の docstring を戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "この PR が書き換えた lefthook-repo.yml と dev/spot/README.md の行を、それぞれのファイルの折り返し幅に戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": ".github/workflows/tests.yml の concurrency を、main では実行ごとの group にして取り消しも順番待ちもさせず、ブランチでは新しい push が前を取り消すようにし、その理由のコメントを直す。",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "dev/README.md の Handoffs 1 に、main の Tests の実行は取り消さず最後まで走らせることとその理由を、tests.yml の concurrency に合わせて書く。",
+      "kind": "software-design",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": ".github/workflows/tests.yml の permissions のコメントを main のとおりに戻す。",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
