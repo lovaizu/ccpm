@@ -1,21 +1,80 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A user who reviews a piece of work on spot's page gives each piece of feedback once: every later comment's answer follows it, and the main session knows in the terminal what was said on the page.",
+    "opportunities": [
+      {
+        "opportunity": "I give the same feedback again in each thread, as each worker knows only its own thread, and the main session holds only three-line notes of what happened on the page.",
+        "solutions": [
+          {
+            "solution": "Every exchange on the page (the user's comments and replies and the workers' messages, each with its file and lines) flows into the main session as it happens, in its own words; and the page keeps the exchanges, past a thread's resolve, and adds them to each new comment as it's sent, so its worker gets them and follows the feedback in them.",
+            "target": true,
+            "assumptions": [
+              "A worker given the earlier exchanges follows the feedback in them, such as how to place Japanese commas, without being told again.",
+              "The main session, given each exchange, answers in the terminal about what was said on the page.",
+              "The exchanges of one review are small enough to send whole with each comment."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In dev/spot/architecture.md, design the two flows of the target: each exchange on the page (the user's comments and replies, the workers' messages, with file and lines) flows into the main session as it happens, beside the handover notes; and the page keeps the exchanges past a thread's resolve and adds them to each new comment as it's sent, so the new worker gets them, alone and never a fork of the main session. Settle where the kept exchanges live and how long, what /compact, /clear, /spot:dn, and a new session do to them, the concept model, components, sequences, and the test strategy, and bring each part of the document that the change reaches into step, such as the strategy that each worker starts with its comment alone.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Build the design in dev/spot/src, plugins/spot/server, and plugins/spot/hooks, with unit tests in dev/spot/tests, and rebuild plugins/spot/dist; add the change under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Bring plugins/spot/domain/main-loop.md and plugins/spot/agents/worker.md to the design: the main loop takes the page's exchanges that flow in as what was said on the page, and the worker follows the feedback in the earlier exchanges given with its comment.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Bring plugins/spot/README.md's answer to \"Does Claude Code know what you've talked through in the session?\" and each other part that the change reaches to the design.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. What's shared is every exchange on the page (UI): each comment and reply of the user's and each message of the worker's, with the file and lines it's on. Workers don't read earlier threads themselves, and get no fork of the main session's conversation.",
     "Two flows, as the user put it: (1) each exchange on the page flows into the main session as it happens, in its own words, beside each worker's handover note, so the main session knows what was said on the page; (2) the page keeps the exchanges and adds them to each new comment as it's sent, so its worker gets them. The user judged the amount small enough to send whole.",
     "The kept exchanges outlive a thread's resolve, as a resolved thread's feedback still holds for later comments.",
+    "The user checks the behavior on the page: feedback in one thread, then another comment whose worker follows it, and the main session knowing the exchange in the terminal. Logic is checked by unit tests.",
     "Talk in Japanese; deliverables in English, the repository's language.",
-    "The issue's Situation and Desired state were corrected to the facts and to the user's intent at their word.",
-    "Stages chosen by the user: design, development and tests, inspection. The user sees the architecture document once made, and development starts only on their word after it."
+    "The user sees dev/spot/architecture.md once made, and development starts only on their word after it."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
