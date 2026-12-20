@@ -1,10 +1,10 @@
 // Which event of Claude Code goes to which module of bell.
 import type { Register } from "claude-code";
 import { calledOf, isUp, markUp } from "./conversation";
-import { drawPoint } from "./look";
+import { drawNothing, drawPoint } from "./look";
 import { deniedWhy } from "./reserved";
 import { newRunning, start, stopRunning } from "./running";
-import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
+import { END_TURN, NOT_ANSWER, QUIET_TOOLS, STOP } from "./tool-names";
 import { endTurn, notAnswer, stop } from "./tools";
 
 export const register: Register = (on) => {
@@ -66,6 +66,14 @@ export const register: Register = (on) => {
     const text = e.props.text;
     return typeof text === "string" ? drawPoint(text) : next(e);
   });
+
+  on("ui.render", { plugin: "*", component: "ToolUse" }, (_$, e, next) =>
+    QUIET_TOOLS.includes(e.props.tool) ? drawNothing() : next(e),
+  );
+
+  on("ui.render", { plugin: "*", component: "ToolResult" }, (_$, e, next) =>
+    QUIET_TOOLS.includes(e.props.tool) ? drawNothing() : next(e),
+  );
 
   on("classic.Stop", async (_$, e, next) => {
     const parts = running.parts;

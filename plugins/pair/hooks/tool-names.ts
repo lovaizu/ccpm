@@ -2,3 +2,7 @@
 export const END_TURN = "mcp__pair__end_turn";
 export const NOT_ANSWER = "mcp__pair__not_answer";
 export const STOP = "mcp__pair__stop";
+
+// The tools whose call and result leave no row in the user's conversation: the model calls them only
+// to hold or end its turn, which the user has no use to read.
+export const QUIET_TOOLS: readonly string[] = [END_TURN, NOT_ANSWER];

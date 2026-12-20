@@ -304,6 +304,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "038",
+      "task": "Leave no row of pair's own tool calls, such as mcp__pair__not_answer and mcp__pair__end_turn with their results (\"Noted: the point stays open. Answer the user now.\"), in the user's conversation, by a mechanism such as bell drawing nothing for them or a hold that needs no call, so that a send that doesn't answer the open point shows only the user's words and pair's answer. The user's try on 2026-12-20 showed the call and its result after each such send, which they found noise they didn't understand.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

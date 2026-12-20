@@ -423,7 +423,8 @@ and open with the words A prototype mod, pairbell and The user's trial of belltr
   answers it, and the point stays open. A turn that begins while a point is open ends only once the
   point is closed or the orchestrator has said the send isn't the answer, held by bell: its tool
   that ends the turn answers a held turn with no `isEnd`, and a turn that ends in text is sent back by
-  the Stop hook. [P1.2, P1.7, P5.1]\
+  the Stop hook. Neither of the two tools leaves a row of its call or its result in the
+  conversation. [P1.2, P1.7, P5.1]\
   Intent: a turn with nothing to tell the user ends with no text, so that the conversation holds no
   progress line such as 「再開しました」, and the user's answer reaches its piece word for word; and
   no point stays open for want of the model's answer, which the model alone gives by the script, as

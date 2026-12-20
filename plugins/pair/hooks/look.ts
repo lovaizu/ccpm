@@ -13,3 +13,8 @@ function column(children: RenderElement[]): RenderElement {
 export function drawPoint(text: string): RenderElement {
   return column(text.split("\n").map((line) => textOf(line)));
 }
+
+/** A row that draws nothing, where the user's conversation holds no trace of pair's own tool call. */
+export function drawNothing(): RenderElement {
+  return column([]);
+}

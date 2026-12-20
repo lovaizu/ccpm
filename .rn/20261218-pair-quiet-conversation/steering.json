@@ -37,13 +37,6 @@
   },
   "tasks": [
     {
-      "id": "038",
-      "task": "Leave no row of pair's own tool calls, such as mcp__pair__not_answer and mcp__pair__end_turn with their results (\"Noted: the point stays open. Answer the user now.\"), in the user's conversation, by a mechanism such as bell drawing nothing for them or a hold that needs no call, so that a send that doesn't answer the open point shows only the user's words and pair's answer. The user's try on 2026-12-20 showed the call and its result after each such send, which they found noise they didn't understand.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "039",
       "task": "Never ask the user whether to mend a CI failure: every CI failure of a piece gets its mend by a CI agent with nothing asked, as the notice agent's role already says, and a point never offers options that this rule settles. On 2026-12-20 the notice agent raised a point asking whether to let a CI agent mend #276's PR #291 (recommending that the user rerun the jobs themselves), as it found no record of #276's session in the data folder; the point also numbered its options twice (\"1. 1.\").",
       "kind": "code",

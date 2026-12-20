@@ -110,7 +110,7 @@ Each was left open by the architecture or the mod API.
   (`claude-code.d.ts:20922-20927`), so `tools.endTurn` answers a held turn with a result that says
   what to do and no `isEnd`; a turn that ends in text goes by the `classic.Stop` hook, whose answer
   `{ block: reason }` is the settings hook's `decision: "block"` (`claude-code.d.ts:1936-1945`), so
-  the model goes on with that reason. The model still gives the answer by `session say`; the mod only
+  the model goes on with that reason. Neither tool leaves a row in the conversation: `register.ts` answers `ui.render` of `ToolUse` and `ToolResult` (`{ plugin: "*" }`, as a tool row has no plugin of its own) for these two tools with `look.drawNothing`, an empty column, which the types say a site where no hook drew is (`claude-code.d.ts:3483`); the model still reads each result. The model still gives the answer by `session say`; the mod only
   refuses the end. Where the points script fails, the turn is let go with one trouble point, as no
   failure may hold a turn that the model can't free. Not tried: that the engine raises `classic.Stop`
   of a mod with no settings hook configured, which the types say it does (`claude-code.d.ts:1892-1895`).
@@ -178,7 +178,7 @@ The decision that each module alone hides. TypeScript lies in `plugins/pair/hook
 | `hooks/tools.ts` | The tools of bell that the orchestrator calls, and what each call does. |
 | `hooks/reserved.ts` | Which commands of pair's scripts only bell runs. |
 | `hooks/words.ts` | What bell says to the user itself, in the user's language. |
-| `hooks/look.tsx` | How a point's row draws. |
+| `hooks/look.tsx` | How a point's row draws, and the row that draws nothing. |
 | `hooks/running.ts` | What runs while the conversation is up: it starts and stops with the conversation. |
 | `hooks/register.ts` | Which event of Claude Code goes to which module. |
 | `sessions/ledger.py` | The state of each notice on this computer, and who may change it. |
@@ -237,6 +237,7 @@ Handoffs of S2's sequence, with the module that answers each:
 | the model ends a turn (`tool.run`) or says the send isn't the answer | `tools.endTurn` and `tools.notAnswer`, each by `hold.mayEnd` or `hold.notAnswer` |
 | a turn that ends in text (`classic.Stop`) | `hold.mayEnd` |
 | a point's row (`ui.render` of pair's `point`) | `look.drawPoint` |
+| the call and the result of `end_turn` or `not_answer` (`ui.render` of `ToolUse` and `ToolResult`) | `look.drawNothing` |
 | `/pair:dn`'s last step | `tools.stop` (with `scripts.agentStop`), `running.stopRunning` |
 | the model runs the wait, the watch, or the notice agent's commands itself (`tool.call`) | `reserved.deniedWhy` |
 
@@ -475,6 +476,7 @@ import type { Engine } from "./kinds";
 export const END_TURN = "mcp__pair__end_turn";
 export const NOT_ANSWER = "mcp__pair__not_answer";
 export const STOP = "mcp__pair__stop";
+export const QUIET_TOOLS: readonly string[] = [END_TURN, NOT_ANSWER];
 
 // The longest that /pair:dn waits for the notices that the stops make before it leaves them open for
 // the next conversation.
@@ -548,6 +550,11 @@ import type { Engine } from "./kinds";
 /** A point's row whole, one `Text` for each line of its text, in a column. */
 export function drawPoint(_text: string): RenderElement {
   throw new Error("look.drawPoint");
+}
+
+/** A row that draws nothing: an empty column. */
+export function drawNothing(): RenderElement {
+  throw new Error("look.drawNothing");
 }
 ```
 
@@ -1642,7 +1649,7 @@ case keeps its Given, When, and Then in the title or the docstring:
   `$.state` with `lasts: "transcript"`; a state that holds the point's id appends nothing (a reload);
   none while a turn runs, none for a second point while one is open, and a refused append asks `--again`.
 - `look.test.ts`: a point's text draws as one text for each line in a column, a blank line too.
-- `register.test.ts`: `ui.render` of pair's `point` draws every line of the row's text whole.
+- `register.test.ts`: `ui.render` of pair's `point` draws every line of the row's text whole; `ui.render` of `ToolUse` and `ToolResult` for `end_turn` and `not_answer` draws no text.
 - `running.test.ts`: no agent is registered at the start; the look at the agent runs each
   `AGENT_LOOK_MS` only while `isBusy`.
 - `tools.test.ts`: `stop` stops the notice agent's session after the loops, and says which notices

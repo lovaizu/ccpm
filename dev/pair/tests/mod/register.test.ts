@@ -133,6 +133,32 @@ test("Given the text of a point's row, when ui.render of pair's point is raised,
   ]);
 });
 
+test("Given the rows of a call and a result of mcp__pair__end_turn, of mcp__pair__not_answer, when ui.render of each is raised, then none draws any text", async ($, on) => {
+  worldOf($, on);
+  for (const component of ["ToolUse", "ToolResult"] as const) {
+    for (const tool of ["mcp__pair__end_turn", "mcp__pair__not_answer"]) {
+      const quiet = await $.ui.render({
+        surface: "terminal",
+        component,
+        requestId: "t1",
+        plugin: "*",
+        props:
+          component === "ToolUse"
+            ? {
+                tool_use_id: "t1",
+                tool,
+                input: {},
+                isRunning: false,
+                isErrored: false,
+                isInterrupted: false,
+              }
+            : { tool_use_id: "t1", tool, output: "Noted", isErrored: false },
+      });
+      expect(textsOf(quiet)).toEqual([]);
+    }
+  }
+});
+
 test("Given a point that waits and the user's turn ended, when turn.complete is raised, then the point's line and its row are appended once to the conversation", async ($, on) => {
   const world = worldOf($, on);
   await world.up();
