@@ -59,7 +59,8 @@
     "#300 adds only the place for common arrangements and its reading, as the ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e stops it; #300 is built on main and released after #281 merges, as the user chose.",
     "The design first settles how arrangements for every piece stand with P3.1 of dev/pair/architecture.md, which says pair keeps no rule for each case, as the user asked.",
     "The user sees dev/pair/architecture.md once the design makes it, and development starts on their word after it.",
-    "The user checks the work with the real pair: the three kept as common, dropped from one piece, then /pair:up; rn hands them the exact steps. Faults in reading and writing are checked by tests."
+    "The user checks the work with the real pair: the three kept as common, dropped from one piece, then /pair:up; rn hands them the exact steps. Faults in reading and writing are checked by tests.",
+    "This branch leaves notices/ of pair's data folder as main reads it: the folders that #281's build leaves there are #281's ledger, which #281's own reading takes, and they reach this branch with #281's merge; the user's try moves them aside and back."
   ],
   "flow": {
     "stages": [
