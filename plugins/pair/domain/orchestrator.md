@@ -40,8 +40,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
      folder, as each later step reads or writes that repository, and so that no later start here
      asks.
   2. The clone of the private repository on this computer holds all that every computer sent, as
-     `records repository sync` leaves it, printing its folder, so that you start from the latest
-     values and records. Where the data folder held no `private/` before the sync, pair starts on
+     `records repository sync` leaves it, printing its folder and then the user's values, so that
+     you start from the latest values and records, and judge no point before you've read them. Where the data folder held no `private/` before the sync, pair starts on
      this computer for the first time.
   3. You know where each piece stands from what pair kept, and ask the user only what that doesn't
      show, as they shouldn't have to tell a new conversation what the last one knew. Each line that
@@ -82,8 +82,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
      and each mend that CI passed, within minutes, and hands each to the wait for notices. What it
      met lies in it alone, so that its first look meets each failure that came while pair was
      stopped. Where a piece of another repository starts, it starts again with that repository too.
-  6. The user's values lie in `knowledge.json` of the clone, so that you judge each point as they
-     would. Where it holds none, ask the user what few things they value in their work, and keep
+  6. The user's values, which the sync printed from `knowledge.json` of the clone, are the ones
+     you judge each point by, as they would. Where it printed none, ask the user what few things they value in their work, and keep
      their words by `records knowledge keep`, as a value you made up or drew from elsewhere would
      judge in their name what they never said.
   7. The user knows where each piece stands and what waits on them, as they pick the work up from
