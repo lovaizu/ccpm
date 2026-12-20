@@ -1,0 +1,82 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "code N1",
+      "lines": [
+        "\"\"\"Decides what each of records' subcommands does with the user's private repository, so that each",
+        "\"\"\"Decides what each of sessions' subcommands does with a piece's session or a mend's worktree on",
+        "\"\"\"The piece's text: what dog gives each piece's rn of all that the user said once, for every piece",
+        "\"\"\"What dog takes over from pair's data folder on this computer at its first start there: the",
+        "\"\"\"How a piece's session ends at /dog:dn: rn's stop given as its user's word, and the session"
+      ]
+    },
+    {
+      "condition": "code N2",
+      "lines": [
+        "def of(held: dict[str, Any], record: Record, named: str, session: str) -> str:",
+        "    \"\"\"`named` as `<owner>/<repository> <branch>`, and `session` as the name of dog's session.\"\"\"",
+        "    now: Callable[[], float]",
+        "    \"\"\"Seconds since the epoch, as GitHub's rate limit gives its reset.\"\"\"",
+        "def ended(session: Session, say: Say, clock: Clock) -> None:"
+      ]
+    },
+    {
+      "condition": "code N4",
+      "lines": [
+        "# Long enough for rn's stop to write where the piece stands and push it, and for a turn that runs",
+        "# as the stop comes to end first, while /dog:dn still ends within minutes.",
+        "# What pair's records held for its notice hooks, read so that each piece that pair kept goes on,",
+        "# and left out of each record that dog writes, as dog reads neither.",
+        "    # -D, as a squash merge leaves the branch's commits out of the branch it went into."
+      ]
+    },
+    {
+      "condition": "code N6",
+      "lines": [
+        "from records.command import Outside, main",
+        "from sessions.command import main",
+        "    assert sessions(shop, False, \"session\", \"check\", SHOP, BRANCH, shop.checkout) == (0, \"\", \"\")"
+      ]
+    },
+    {
+      "condition": "code N7",
+      "lines": [
+        "    assert _stop(shop, True, waits) == (0, \"\", \"\")",
+        "    assert calls(shop)[-2:] == [",
+        "        (\"herdr\", [\"agent\", \"prompt\", PANE, STOP]),",
+        "        (\"herdr\", [\"worktree\", \"remove\", \"--workspace\", WORKSPACE]),",
+        "    assert waits.paused == [5.0]"
+      ]
+    },
+    {
+      "condition": "code N8",
+      "lines": [
+        "@pytest.fixture(autouse=True)",
+        "def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:",
+        "    monkeypatch.setenv(\"GIT_CONFIG_NOSYSTEM\", \"1\")",
+        "# Far longer than a push to a folder takes, so that a case whose push never comes fails, not hangs."
+      ]
+    },
+    {
+      "condition": "code N9",
+      "lines": [
+        "            f\"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as\"",
+        "            \"the session's name is empty: give dog's session's name as ListAgents lists it.\"",
+        "            f\"the note holds what looks like {held_secret}, and dog keeps no secret in the\"",
+        "            \"pair still runs the session of \" + \", \".join(running) + \" on this computer: have the\"",
+        "            f\"{checkout} isn't a checkout of {repository} from GitHub: {said}. Name the folder\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "code N3",
+      "good_when": "A maintainer who reads dev/dog/architecture.md's S1 and then `session check` and `session start` finds the code doing what the agreed sequence says, or the agreed sequence saying what the code does. Today they disagree in two places. First, S1 has `session check` refuse when Claude Code would ask a question as the session starts, before the orchestrator records that the piece runs here. In the code only `session start` meets the question, so by then the piece's record already names this computer while no session runs it, which S1's strategy rules out ('no record holds a piece on a computer where no session runs it'). Second, S1 has the orchestrator ask records for the piece's text and hand it to sessions, but `session start` reads the text itself through records' code. A maintainer who changes either part can't tell which of the two the code is meant to keep."
+    },
+    {
+      "condition": "code N5",
+      "good_when": "Every case in dev/dog/architecture.md's S1 has a test that says the case by its name, and a behavior that the test shows. Today three cases have neither. (1) `session check` refusing where Claude Code would ask its question; the only tests for that case are named for `session start`. (2) A piece whose pull request the user merged: S1 says 'stops its session, and removes its worktree and branch'. The only way to end a session is `session stop`, which gives /rn:dn and waits for a push since the stop. In the trial, a merged piece whose branch GitHub had deleted, with rn pushing nothing after its stop, was refused after the ten minutes: \"isn't whole on GitHub ten minutes after rn's stop, as no push of its branch came since rn's stop\". Its worktree and its branch 14-merged stayed in the user's checkout. No subcommand removes a piece's branch. (3) A pull request closed without a merge: here dog removes only the parts of the session, worktree, and branch that the user confirms, and no subcommand does that."
+    }
+  ]
+}

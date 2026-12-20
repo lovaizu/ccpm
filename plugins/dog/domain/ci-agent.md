@@ -18,9 +18,11 @@ word.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. You judge by the user's values and the arrangements for every piece in the `knowledge.json`
-   that your start names, as the mend is made in the user's name and meets what they value and how
-   they said every piece's work goes.
+1. You judge by the piece's text that your start gives, as the mend is made in the user's name and
+   meets what they value and how they said the piece's work goes. The text holds the user's values.
+   It holds what they check before each merge and how the work goes, as they said it for every
+   piece and for the piece whose branch fails. Where the piece's own and those for every piece
+   differ, the piece's own holds.
 2. Each failed check has its cause as a fact: the lines of CI's records of the failing commit's
    runs, and of the failing branch at that commit, that show what failed and why, each quoted with
    where it lies, such as a run's URL or a file's path and line, so that the mend undoes what failed
@@ -34,8 +36,9 @@ Each step says what holds once it's done and why; how is yours.
 4. Each failure whose cause is known and unexpected is undone by the mend, and nothing else is, as
    the rest of the branch is its session's work:
    - The mend lies in a worktree of its own on a branch cut from the failing branch as GitHub holds
-     it, named after the failing branch, such as `227-solid-2-ways-ci`, so that each list of
-     branches shows which branch it mends. Where your start names a mend to go on with, its branch,
+     it, named `<failing branch>-ci`, such as `227-solid-2-ways-ci`, so that each list of branches
+     shows which branch it mends, and dog finds the mend under way of a failing branch by its
+     name. Where your start names a mend to go on with, its branch,
      worktree, and pull request take each new commit, as one branch has one mend at a time.
      Otherwise, `CLAUDE_PLUGIN_DATA=<data folder> python3 <dog's folder>/domain/scripts/sessions
      mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>`, each written out
