@@ -1,9 +1,9 @@
 {
   "tasks": [],
   "decisions": [
-    "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. The feedback that the user gives in each thread on the page reaches the main session (the main agent) and accumulates there; the main session gives the accumulated feedback to each new worker. Workers don't read earlier threads themselves. A worker gets that feedback alone, not a fork of the main session's conversation.",
-    "This pull request also ends the main session getting only three-line notes: each comment and reply that the user sends on the page reaches the main session in the user's own words, with the file and lines it's on, and each worker's handover note still comes as now. So the main session knows what the user said on the page and answers about it in the terminal.",
-    "Since the feedback reaches the main session as it's given, a thread's resolve doesn't lose it; whether it survives the main session's /compact, /clear, and a new session is for the design to settle.",
+    "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. What's shared is every exchange on the page (UI): each comment and reply of the user's and each message of the worker's, with the file and lines it's on. Workers don't read earlier threads themselves, and get no fork of the main session's conversation.",
+    "Two flows, as the user put it: (1) each exchange on the page flows into the main session as it happens, in its own words, beside each worker's handover note, so the main session knows what was said on the page; (2) the page keeps the exchanges and adds them to each new comment as it's sent, so its worker gets them. The user judged the amount small enough to send whole.",
+    "The kept exchanges outlive a thread's resolve, as a resolved thread's feedback still holds for later comments.",
     "Talk in Japanese; deliverables in English, the repository's language.",
     "The issue's Situation and Desired state were corrected to the facts and to the user's intent at their word.",
     "Stages chosen by the user: design, development and tests, inspection. The user sees the architecture document once made, and development starts only on their word after it."
