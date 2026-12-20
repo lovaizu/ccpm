@@ -18,6 +18,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Build the design in dev/spot/src, plugins/spot/server, and plugins/spot/hooks, with unit tests in dev/spot/tests, and rebuild plugins/spot/dist; add the change under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
