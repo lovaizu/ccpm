@@ -5,7 +5,7 @@ import type { Lines, Scalar, Value } from "./parse";
 import { pathOf, type Step } from "./path";
 
 /** `path` is left out for the file's whole value, which its lines name alone. */
-type Placed = { path?: string; linesFrom1: Lines };
+export type Placed = { path?: string; linesFrom1: Lines };
 
 /** `depth` is 1 for a name at the file's top. */
 type Heading = Placed & { type: "heading"; depth: number; name: string; parts: Part[] };
@@ -33,7 +33,11 @@ export type Part =
 // beside its name.
 const LONGEST_VALUE = 80;
 
-type Holder = Value & { type: "object" | "array" };
+type ObjectValue = Extract<Value, { type: "object" }>;
+
+type ArrayValue = Extract<Value, { type: "array" }>;
+
+type Holder = ObjectValue | ArrayValue;
 
 function placed(steps: Step[], linesFrom1: Lines): Placed {
   const [first, ...rest] = steps;
@@ -83,34 +87,31 @@ function rowsOf(items: Value[], steps: Step[]): { columns: string[]; rows: Row[]
   return { columns, rows };
 }
 
-function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
-  const empty = emptyOf(value);
-  if (empty !== undefined) {
-    return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
-  }
-  if (value.type === "object") {
-    // A heading's section runs to the next heading of its level or above, so a pair after a nested
-    // heading would read as the nested object's, on the page and in the headings' outline.
-    const parts = value.entries.map((entry): Part => {
-      const at = placed([...steps, entry.key], entry.linesFrom1);
-      const inner = entry.value;
-      const leaf = isPlain(inner) ? inner : emptyOf(inner);
-      if (leaf !== undefined && !isLong(leaf)) {
-        return { type: "pair", ...at, name: entry.key, value: leaf };
-      }
-      return {
-        type: "heading",
-        ...at,
-        depth,
-        name: entry.key,
-        parts: partsAt(inner, [...steps, entry.key], depth + 1),
-      };
-    });
-    return [
-      ...parts.filter((part) => part.type !== "heading"),
-      ...parts.filter((part) => part.type === "heading"),
-    ];
-  }
+// A heading's section runs to the next heading of its level or above, so a pair after a nested
+// heading would read as the nested object's, on the page and in the headings' outline.
+function partsOfObject(value: ObjectValue, steps: Step[], depth: number): Part[] {
+  const parts = value.entries.map((entry): Part => {
+    const at = placed([...steps, entry.key], entry.linesFrom1);
+    const inner = entry.value;
+    const leaf = isPlain(inner) ? inner : emptyOf(inner);
+    if (leaf !== undefined && !isLong(leaf)) {
+      return { type: "pair", ...at, name: entry.key, value: leaf };
+    }
+    return {
+      type: "heading",
+      ...at,
+      depth,
+      name: entry.key,
+      parts: partsAt(inner, [...steps, entry.key], depth + 1),
+    };
+  });
+  return [
+    ...parts.filter((part) => part.type !== "heading"),
+    ...parts.filter((part) => part.type === "heading"),
+  ];
+}
+
+function partsOfArray(value: ArrayValue, steps: Step[], depth: number): Part[] {
   const at = placed(steps, value.linesFrom1);
   const table = rowsOf(value.items, steps);
   if (table !== undefined) return [{ type: "table", ...at, ...table }];
@@ -124,6 +125,16 @@ function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
       })),
     },
   ];
+}
+
+function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
+  const empty = emptyOf(value);
+  if (empty !== undefined) {
+    return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
+  }
+  return value.type === "object"
+    ? partsOfObject(value, steps, depth)
+    : partsOfArray(value, steps, depth);
 }
 
 function partsAt(value: Value, steps: Step[], depth: number): Part[] {

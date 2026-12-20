@@ -6,11 +6,13 @@ import Pickable, { PickableGroup } from "../../../elements/Pickable";
 import { classOf } from "../../../elements/prose";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet } from "../../sheet/PickedMarkdown";
-import type { Leaf, Part } from "./document";
-
-type Placed = Pick<Part, "path" | "linesFrom1">;
+import type { Leaf, Part, Placed } from "./document";
 
 type Pair = Extract<Part, { type: "pair" }>;
+
+type TablePart = Extract<Part, { type: "table" }>;
+
+type ListPart = Extract<Part, { type: "list" }>;
 
 type Run = Exclude<Part, Pair> | Pair[];
 
@@ -93,13 +95,13 @@ function Titled(props: { depth: number; name: string; parts: Part[]; picking: Pi
 // An item that is one value or one paragraph shows it as the item's own text, as both name the same
 // place in the file.
 function Item(props: { parts: Part[]; picking: Picking }) {
-  const only = () => (props.parts.length === 1 ? props.parts[0] : undefined);
+  const text = () => (props.parts.length === 1 ? textOf(props.parts[0]) : undefined);
   return (
     <Show
-      when={only()?.type === "value" || only()?.type === "paragraph"}
+      when={text() !== undefined}
       fallback={<Parts parts={props.parts} picking={props.picking} />}
     >
-      <span class="whitespace-pre-wrap">{textOf(only())}</span>
+      <span class="whitespace-pre-wrap">{text()}</span>
     </Show>
   );
 }
@@ -109,9 +111,66 @@ function shownOf(value: Leaf): string {
   return value.type === "string" && value.text === "" ? '""' : value.text;
 }
 
-function textOf(part: Part | undefined): string {
+function textOf(part: Part | undefined): string | undefined {
   if (part?.type === "value") return shownOf(part.value);
-  return part?.type === "paragraph" ? part.text : "";
+  return part?.type === "paragraph" ? part.text : undefined;
+}
+
+function Table(props: { table: TablePart; picking: Picking }) {
+  return (
+    <div class={classOf("table.frame", "document")}>
+      <table class={classOf("table", "document")}>
+        <thead>
+          <tr class={classOf("tr", "document")}>
+            <For each={props.table.columns}>
+              {(column) => <th class={classOf("th", "document")}>{column}</th>}
+            </For>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={props.table.rows}>
+            {(row) => (
+              // A frame for a selection across the row's cells and for the row's threads, as a
+              // row has no element of its own to pick.
+              <tr
+                class={classOf("tr", "document")}
+                data-line={row.linesFrom1.start}
+                data-start={row.linesFrom1.start}
+                data-end={row.linesFrom1.end}
+                data-json-path={row.path}
+              >
+                <For each={row.cells}>
+                  {(cell) => (
+                    <td class={classOf("td.cell", "document")}>
+                      <Frame part={cell} picking={props.picking} kind="cell">
+                        <div class={classOf("td.content", "document")}>{shownOf(cell.value)}</div>
+                      </Frame>
+                    </td>
+                  )}
+                </For>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function List(props: { list: ListPart; picking: Picking }) {
+  return (
+    <ul class={classOf("ul.json", "document")}>
+      <For each={props.list.items}>
+        {(item) => (
+          <li class={classOf("li", "document")}>
+            <Frame part={item} picking={props.picking} kind="cell">
+              <Item parts={item.parts} picking={props.picking} />
+            </Frame>
+          </li>
+        )}
+      </For>
+    </ul>
+  );
 }
 
 // Each part is drawn once, as the parts of a changed file are new parts that draw anew.
@@ -124,60 +183,9 @@ function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
     case "paragraph":
       return <p class={[classOf("p", "document"), "whitespace-pre-wrap"]}>{part.text}</p>;
     case "table":
-      return (
-        <div class={classOf("table.frame", "document")}>
-          <table class={classOf("table", "document")}>
-            <thead>
-              <tr class={classOf("tr", "document")}>
-                <For each={part.columns}>
-                  {(column) => <th class={classOf("th", "document")}>{column}</th>}
-                </For>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={part.rows}>
-                {(row) => (
-                  // A frame for a selection across the row's cells and for the row's threads, as a
-                  // row has no element of its own to pick.
-                  <tr
-                    class={classOf("tr", "document")}
-                    data-line={row.linesFrom1.start}
-                    data-start={row.linesFrom1.start}
-                    data-end={row.linesFrom1.end}
-                    data-json-path={row.path}
-                  >
-                    <For each={row.cells}>
-                      {(cell) => (
-                        <td class={classOf("td.cell", "document")}>
-                          <Frame part={cell} picking={picking} kind="cell">
-                            <div class={classOf("td.content", "document")}>
-                              {shownOf(cell.value)}
-                            </div>
-                          </Frame>
-                        </td>
-                      )}
-                    </For>
-                  </tr>
-                )}
-              </For>
-            </tbody>
-          </table>
-        </div>
-      );
+      return <Table table={part} picking={picking} />;
     case "list":
-      return (
-        <ul class={classOf("ul.json", "document")}>
-          <For each={part.items}>
-            {(item) => (
-              <li class={classOf("li", "document")}>
-                <Frame part={item} picking={picking} kind="cell">
-                  <Item parts={item.parts} picking={picking} />
-                </Frame>
-              </li>
-            )}
-          </For>
-        </ul>
-      );
+      return <List list={part} picking={picking} />;
   }
 }
 

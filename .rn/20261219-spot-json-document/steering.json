@@ -19,15 +19,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Refactor the code that the pull request changed, whole.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "006",
       "task": "Refactor dev/spot/architecture.md, whole.",
       "kind": "architecture",
