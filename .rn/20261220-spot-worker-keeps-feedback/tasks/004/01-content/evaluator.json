@@ -1,0 +1,70 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "readme N1",
+      "lines": [
+        "spot is a Claude Code plugin that lets you comment on any lines of any file in your repository, or",
+        "spot is for you when you have Claude Code make a document or code in your repository and you review",
+        "through in a thread beside them, give each piece of feedback once for every later comment, and see"
+      ]
+    },
+    {
+      "condition": "readme N3",
+      "lines": [
+        "spot is in development: what it does may still change."
+      ]
+    },
+    {
+      "condition": "readme N4",
+      "lines": [
+        "[MIT](LICENSE)",
+        "under Apache-2.0, and elkjs under EPL-2.0 or GPL-3.0. [dist/LICENSES.md](dist/LICENSES.md) gives"
+      ]
+    },
+    {
+      "condition": "readme N5",
+      "lines": [
+        "### \"Do you give the same feedback again in each comment?\"",
+        "### \"Does Claude Code know what you've talked through in the session?\"",
+        "### \"Do you wait for one answer before you send the next comment?\""
+      ]
+    },
+    {
+      "condition": "readme N7",
+      "lines": [
+        "spot hands each comment, with its file and lines and all the talk on the page before it, to a",
+        "Claude Code subagent that works on it in the background. spot keeps the talk as a thread beside the"
+      ]
+    },
+    {
+      "condition": "readme N9",
+      "lines": [
+        "claude plugin marketplace add lovaizu/ccpm",
+        "claude plugin install spot@ccpm",
+        "Start Claude Code in your repository and run `/spot:up`. Open the address that its answer gives"
+      ]
+    },
+    {
+      "condition": "readme N10",
+      "lines": [
+        "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+        "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "readme N2",
+      "good_when": "A reader who wants to review another pull request follows the Non-goals' way to do it and still gets what How it works promises: the Non-goals now say to check the other branch out and run /spot:up there, in the same working tree, while How it works says the talk on the page stays for the working tree and that each pull request gets feedback of its own only in a working tree of its own. Once good, the two places send the reader the same way, so the feedback for one pull request doesn't steer the answers on another unless the reader wants it to."
+    },
+    {
+      "condition": "readme N6",
+      "good_when": "The reader sees in the walkthrough, as on their own review, the promise the opening now makes: feedback given once in one comment's thread shows in the answer to a later comment without being said again, and the terminal's session can say what was said on the page. Now the walkthrough follows one comment to its fix, so the reader meets the feedback-once result only as a claim in How it works."
+    },
+    {
+      "condition": "readme N8",
+      "good_when": "A reader whose doubt is whether they must repeat in the terminal what they said on the page finds the answer under a heading that asks that. Now the answer (that the session hears every comment, reply, and message as it shows, and all of it again after /clear or in a new session) sits as the second paragraph under \"Does Claude Code know what you've talked through in the session?\", whose heading and first paragraph ask and answer the opposite direction, whether the page's subagents know the terminal's talk."
+    }
+  ]
+}
