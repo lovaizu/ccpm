@@ -1,25 +1,116 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user says once how pair handles every piece, and pair handles each piece by it in every later conversation, without being told again.",
+    "opportunities": [
+      {
+        "opportunity": "I have to tell each piece the same arrangements again, so every piece holds the same three sentences.",
+        "solutions": [
+          {
+            "solution": "pair keeps the user's arrangements for every piece in their private repository, reads them at /pair:up, and handles each piece by them as by its own; each piece holds only its own arrangements.",
+            "target": true,
+            "assumptions": [
+              "With the three dropped from a piece, pair still gives a spot URL on the files of each deliverable, tells the exact steps for a real try, and puts to the user nothing that a test can show.",
+              "An arrangement for every piece that the user says once in a conversation holds for each piece in every later conversation."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make dev/pair/architecture.md hold arrangements for every piece: how they stand with P3.1, where the private repository keeps them, how /pair:up reads them, how the user keeps and changes them, how each piece's arrangements drop the common ones, and how the roles that pair starts get them.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md handle each piece by the arrangements for every piece as by its own, keep and change them on the user's word, and drop them from a piece's own.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make plugins/pair/README.md tell the user that pair keeps arrangements for every piece and how they say one.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Refactor dev/pair/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "006",
+      "task": "Refactor pair's records scripts, schemas, and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "pair keeps arrangements that hold for every piece in the user's private repository, and /pair:up reads them, so that pair handles each piece by them as by the piece's own arrangements (#300).",
     "The first common arrangements are the three that every piece now holds in the same words, none of which pair does by default: 'The user reviews each deliverable through a spot URL on its files, which pair gives them.' 'When the user is to try something for real, pair tells them the exact steps.' 'Faults and bugs that a test can show are checked by tests and never put to the user to check.' The CI agent's mend without asking stays in orchestrator.md, as pair already does it for every piece.",
     "Once these three are common, each piece's arrangements can drop them, as the user asked.",
     "The work ends with its pull request and pair released, as the user asked.",
     "#300 adds only the place for common arrangements and its reading, as the ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e stops it; #300 is built on main and released after #281 merges, as the user chose.",
-    "The stages the user chose: design, development and tests, refactoring, inspection, with no requirements, as #300 and these decisions settle what's asked.",
     "The design first settles how arrangements for every piece stand with P3.1 of dev/pair/architecture.md, which says pair keeps no rule for each case, as the user asked.",
     "The user sees dev/pair/architecture.md once the design makes it, and development starts on their word after it.",
-    "The work changes dev/pair/architecture.md, pair's records scripts and schemas, orchestrator.md, evaluator.md, ci-agent.md, about.py, pair's README and CHANGELOG, and the tests under dev/pair/tests/."
+    "The user checks the work with the real pair: the three kept as common, dropped from one piece, then /pair:up; rn hands them the exact steps. Faults in reading and writing are checked by tests."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
