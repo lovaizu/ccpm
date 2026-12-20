@@ -1,0 +1,59 @@
+{
+  "ost": {
+    "outcome": "A user who reviews a piece of work on spot's page gives each piece of feedback once: every later comment's answer follows it, and the main session knows in the terminal what was said on the page.",
+    "opportunities": [
+      {
+        "opportunity": "I give the same feedback again in each thread, as each worker knows only its own thread, and the main session holds only three-line notes of what happened on the page.",
+        "solutions": [
+          {
+            "solution": "Every exchange on the page (the user's comments and replies and the workers' messages, each with its file and lines) flows into the main session as it happens, in its own words; and the page keeps the exchanges, past a thread's resolve, and adds them to each new comment as it's sent, so its worker gets them and follows the feedback in them.",
+            "target": true,
+            "assumptions": [
+              "A worker given the earlier exchanges follows the feedback in them, such as how to place Japanese commas, without being told again.",
+              "The main session, given each exchange, answers in the terminal about what was said on the page.",
+              "The exchanges of one review are small enough to send whole with each comment."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "Issue #298: the user's trouble is that feedback stays per thread, so they give the same feedback again and again. What's shared is every exchange on the page (UI): each comment and reply of the user's and each message of the worker's, with the file and lines it's on. Workers don't read earlier threads themselves, and get no fork of the main session's conversation.",
+    "Two flows, as the user put it: (1) each exchange on the page flows into the main session as it happens, in its own words, beside each worker's handover note, so the main session knows what was said on the page; (2) the page keeps the exchanges and adds them to each new comment as it's sent, so its worker gets them. The user judged the amount small enough to send whole.",
+    "The kept exchanges outlive a thread's resolve, as a resolved thread's feedback still holds for later comments.",
+    "The user checks the behavior on the page: feedback in one thread, then another comment whose worker follows it, and the main session knowing the exchange in the terminal. Logic is checked by unit tests.",
+    "Talk in Japanese; deliverables in English, the repository's language.",
+    "The review lasts as long as the working tree's .spot/ and is never cleared by itself, decided from the purpose (each piece of feedback given once): a /clear or a new session keeps it, and the main loop is given it again as each conversation starts. With herdr's worktree per pull request, a review is in practice one pull request's.",
+    "The user agreed to the design of dev/spot/architecture.md as it stands at acdfa507f, P1 to P8 kept as they are and rn's architecture template untouched; the code, the prompts, and the README are built on it."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}

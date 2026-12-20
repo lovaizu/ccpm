@@ -10,9 +10,9 @@ spot is in development: what it does may still change.
 
 spot is for you when you have Claude Code make a document or code in your repository and you review
 what it made. With it, you point at the exact lines that your feedback is about, talk the fix
-through in a thread beside them, and see the fix on the page once Claude Code makes it, without
-waiting for a pull request review, for Claude Code to finish its turn in the terminal, or for one
-answer before you send the next comment.
+through in a thread beside them, give each piece of feedback once for every later comment, and see
+the fix on the page once Claude Code makes it, without waiting for a pull request review, for Claude
+Code to finish its turn in the terminal, or for one answer before you send the next comment.
 
 You review an HTML file the same way, such as a slide deck or a diagram that Claude Code makes. It
 opens as your browser shows it, and you point at an element of it as you see it. spot finds the
@@ -24,8 +24,9 @@ without a browser translator.
 
 ## Non-goals
 
-- spot doesn't review a pull request other than your branch's: check out the other one's branch,
-  such as by `gh pr checkout <number>`, and run `/spot:up` there.
+- spot doesn't review a pull request other than your branch's: make a working tree for the other
+  one, such as by `git worktree add <folder>` and then `gh pr checkout <number>` in that folder, and
+  run `/spot:up` there, so that the feedback on your branch doesn't steer the answers on it.
 - spot doesn't post your comments on the pull request: the comments and their threads stay on the
   page, and only the fixes reach the pull request, as commits that Claude Code pushes.
 - spot doesn't edit files on the page: Claude Code makes each change as you talk in the thread.
@@ -127,9 +128,9 @@ Claude Code says in the thread what it changed.
 
 ## How it works
 
-spot hands each comment, with its file and lines, to a Claude Code subagent that works on it in
-the background. spot keeps the talk as a thread beside the lines, and shows the file again each
-time it changes.
+spot hands each comment, with its file and lines and all the talk on the page before it, to a
+Claude Code subagent that works on it in the background. spot keeps the talk as a thread beside the
+lines, and shows the file again each time it changes.
 
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
@@ -147,17 +148,36 @@ those words alone.
 Yes. With no file open, the plus at the top of the lane asks Claude Code a question on no file, and
 its answer shows in a thread in that lane. Close the file to see those threads again.
 
+### "Do you give the same feedback again in each comment?"
+
+No. Each subagent starts with all the talk on the page in your working tree before its comment.
+That talk holds each of your comments and replies and each of Claude Code's messages, each on its
+file and lines, in the threads you resolved too. So once you say in one thread how you want
+something done, such as where a Japanese sentence takes its commas, the answers to your later
+comments follow it. A reply brings its subagent what the other threads said since it last heard
+from the page.
+
+The talk on the page stays as long as your working tree does, and nothing clears it by itself. For
+each pull request to get feedback of its own, review each in a working tree of its own, such as one
+that `git worktree add` makes.
+
 ### "Does Claude Code know what you've talked through in the session?"
 
-No. Each subagent starts with spot's guide to answering on the page and your comment, and not with
-the conversation of your session. The subagent reads only what a comment on the page needs, so each
-answer comes sooner and costs less. Write in the comment what Claude Code needs to know from the
-terminal.
+Not what you said in the terminal. Each subagent starts with spot's guide to answering on the page,
+the talk on the page, and your comment, and not with the conversation of your session. The
+subagent reads only what a comment on the page needs, so each answer comes sooner and costs less.
+To bring a decision from the terminal to the page, write it once in a comment or a reply, and the
+answers to your later comments follow it, as they follow any talk on the page.
 
-Each subagent ends with a note to your session on what it changed and what it left open. The note
-comes in without a turn of its own, so your session's work goes on, and when you next talk in the
-terminal, Claude Code knows what changed. Your session knows that subagents take the page's
-comments, so it doesn't take a comment on again or write over their changes.
+### "Do you tell your session again what you said on the page?"
+
+No. Your session hears all the talk on the page. Each of your comments and replies and each
+message of a subagent comes into your session in its own words the moment it shows on the page, and
+each subagent ends with a note on what it changed and what it left open. These come in without a
+turn of their own, so your session's work goes on, and when you next talk in the terminal, Claude
+Code knows the talk on the page and what changed. After `/clear`, or in a new session once you run
+`/spot:up`, your session gets all the talk on the page again. Your session knows that subagents
+take the page's comments, so it doesn't take a comment on again or write over their changes.
 
 ### "Do you wait for one answer before you send the next comment?"
 
@@ -271,11 +291,12 @@ where a result falls short or speed comes first.
 
 ### "What stays after a reload or `/spot:dn`?"
 
-Each thread that you haven't resolved stays with its answers in the folder `.spot/` at the top of
-your repository, and that folder keeps itself out of git. What you set on the page stays the same in
-every repository. Where you resume the session by `claude --resume`, the server starts again on the
-same address, and the page that you left open links to it again. A thread from before the resume
-takes no reply, so write what you'd reply as a new comment.
+Each thread that you haven't resolved stays on the page with its answers, and all the talk on the
+page, in resolved threads too, stays in the folder `.spot/` at the top of your repository. That
+folder keeps itself out of git. What you set on the page stays the same in every repository. Where
+you resume the session by `claude --resume`, the server starts again on the same address, and the
+page that you left open links to it again. A thread from before the resume takes no reply, so write
+what you'd reply as a new comment.
 
 ### "Can someone else read your code through the page?"
 

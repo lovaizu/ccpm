@@ -51,7 +51,8 @@ test("Given a name of Object's own, when its route is read, then there is none",
   expect(routeOf("toString")).toBeUndefined();
 });
 
-test("Given a comment on one line, when its work is made, then its prompt names the file and the line, then the comment without its spaces at either end, under its id, its thread's, and its file", () => {
+test("Given a comment on one line, when its work is made, then its prompt names the file and the line, then the comment without its spaces at either end, under its id, its thread's, its file, and where it lies, and the main loop is told the same words", () => {
+  const prompt = "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?";
   expect(
     workOf("comment", {
       path: "README.md",
@@ -63,7 +64,9 @@ test("Given a comment on one line, when its work is made, then its prompt names 
     id: ID,
     thread: ID,
     path: "README.md",
-    prompt: "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?",
+    where: "README.md, line 3",
+    prompt,
+    told: prompt,
   });
 });
 
@@ -127,10 +130,11 @@ test("Given a comment on no file, when its work is made, then its prompt names n
     id: ID,
     thread: ID,
     prompt: "A comment from spot's page:\n\nWhere to start?",
+    told: "A comment from spot's page:\n\nWhere to start?",
   });
 });
 
-test("Given a reply on lines of a file, when its work is made, then it carries the user's words alone, under its id, its thread's, and its file", () => {
+test("Given a reply on lines of a file, when its work is made, then it carries the user's words alone, under its id, its thread's, its file, and where it lies, and the main loop is told them with the thread's place", () => {
   expect(
     workOf("reply", {
       path: "calc.py",
@@ -144,15 +148,18 @@ test("Given a reply on lines of a file, when its work is made, then it carries t
     id: ID,
     thread: "t1",
     path: "calc.py",
+    where: "calc.py, lines 1-2",
     reply: "The user's reply in the thread:\n\nYes",
+    told: "The user's reply on spot's page, in the thread on calc.py, lines 1-2:\n\nYes",
   });
 });
 
-test("Given a reply to a comment on no file, when its work is made, then it has no file", () => {
+test("Given a reply to a comment on no file, when its work is made, then it has no file, and the main loop is told its thread is on no file", () => {
   expect(workOf("reply", { thread: "t1", comment: "And?" })).toEqual({
     id: ID,
     thread: "t1",
     reply: "The user's reply in the thread:\n\nAnd?",
+    told: "The user's reply on spot's page, in the thread on no file:\n\nAnd?",
   });
 });
 

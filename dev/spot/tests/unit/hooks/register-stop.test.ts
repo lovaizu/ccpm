@@ -3,6 +3,7 @@ import { eventOf, settle, type Engine } from "./engine";
 import {
   chooseModel,
   COMMENT,
+  COMMENT_PROMPT,
   commentWorking,
   NEXT,
   NEXT_COMMENT,
@@ -10,6 +11,7 @@ import {
   pull,
   pullCommands,
   started,
+  toldMainLoop,
   up,
   WORKER,
 } from "./mod";
@@ -70,10 +72,10 @@ test("Given a worker stopped from the page, when its report comes stopped, then 
   await pullStop(engine, [COMMENT]);
   const reported = await engine.raise("agent.report", STOPPED);
   await settle();
-  expect([reported, postedTo(engine, "/endings"), engine.argsOf("session.append")]).toEqual([
+  expect([reported, postedTo(engine, "/endings"), toldMainLoop(engine)]).toEqual([
     { consumed: "spot took the worker's report for the page and the session" },
     [{ id: COMMENT, stopped: true }],
-    [],
+    [COMMENT_PROMPT],
   ]);
 });
 
