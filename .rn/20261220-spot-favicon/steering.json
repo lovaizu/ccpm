@@ -17,16 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "003",
-      "task": "The branch merges origin/main (#301) in: plugins/spot/CHANGELOG.md holds one ## [Unreleased] with ### Added (the tab's icon) and main's ### Fixed, in Keep a Changelog's order, and plugins/spot/dist is rebuilt from the merged source by dev/spot's build, never merged by hand.",
-      "kind": "code",
-      "stage": "inspection",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Issue #294: each tab of spot's page shows spot's own icon beside its title, readable at tab size in light and dark browser themes.",
     "The user decides by seeing the icon on spot's tab in the real browser; no unit test restates the head's markup.",

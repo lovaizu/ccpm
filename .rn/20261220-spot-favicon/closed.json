@@ -18,6 +18,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "The branch merges origin/main (#301) in: plugins/spot/CHANGELOG.md holds one ## [Unreleased] with ### Added (the tab's icon) and main's ### Fixed, in Keep a Changelog's order, and plugins/spot/dist is rebuilt from the merged source by dev/spot's build, never merged by hand.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
