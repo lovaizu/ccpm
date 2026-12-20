@@ -26,9 +26,11 @@ picks the work up where it stopped, judging by your values.
   with what the records do show, for you to decide.
 - pair doesn't watch CI while no conversation of pair runs: the next `/pair:up` meets each failure
   that stands.
-- pair doesn't share your values with anyone: your private repository holds them for you alone.
+- pair doesn't share your values, or how you said it handles your work, with anyone: your private
+  repository holds them for you alone.
 - pair doesn't keep a rule for each case that you correct: it judges the case again by your values,
-  and changes them only when you say what you value changed.
+  and changes them only when you say what you value changed. Nor does it turn how it handled one
+  piece into how it handles every piece: that changes only when you say so.
 - pair doesn't keep a secret, such as a token, a key, or a password: it refuses to write one to
   your private repository.
 - pair doesn't run one piece of work on two computers at once. `/pair:dn` stops each piece's
@@ -170,15 +172,23 @@ gave there, and you tell it nothing of #15 again.
 
 ## How it works
 
-pair talks with each rn session in your place, and writes your values and where each piece of your
-work stands to your private GitHub repository the moment either changes.
+pair talks with each rn session in your place, and writes your values, how you said it handles
+every piece and each, and where each piece of your work stands to your private GitHub repository the
+moment any of them changes.
 
-### "Do your values outlast the conversation?"
+### "Does what you told pair outlast the conversation?"
 
-Yes. pair keeps your values in `knowledge.json`, and in a file of its own for each piece, how pair
-handles it and where it stood, in your private repository, commits each change at once, and pushes
-it. On GitHub, the repository's README says what each file holds. `/pair:up`, in any conversation
-on any computer of yours, reads them there, and asks you only what they don't show.
+Yes. pair keeps your values in `knowledge.json`, with how it handles every piece beside them, and in
+a file of its own for each piece, how pair handles that piece and where it stood, in your private
+repository, commits each change at once, and pushes it. On GitHub, the repository's README says what
+each file holds. `/pair:up`, in any conversation on any computer of yours, reads them there, handles
+each piece by them from its first act on it, and asks you only what they don't show.
+
+To have pair handle every piece one way, tell pair so in its conversation, such as `For every piece,
+when I'm to try something, tell me the exact steps`. pair shows you all it would then keep of how it
+handles every piece, and keeps it once you agree. From then on, it handles by it each piece under
+way and each that starts later. You never say it to a piece again, and no piece keeps the same words
+of its own. Change or drop one the same way. Where you tell pair to handle one piece otherwise, that piece's way holds for it alone.
 
 ### "Does the work go on from another computer, or offline?"
 
@@ -196,9 +206,11 @@ there, or the next one to start there does.
 
 ### "Does every session's question come to you?"
 
-No. pair settles each point that the piece's purpose settles, judged by your values, and brings
-you each other point, such as options that serve the purpose equally, one at a time, in your terms,
-with its recommendation. Your answer reaches the session word for word, as your own.
+No. pair settles each point that the piece's purpose settles, judged by your values, and handles
+the piece as you told it to handle every piece and that one, such as leaving to tests what a test
+can show. It brings you each other point, such as options that serve the purpose equally, one at a
+time, in your terms, with its recommendation. Your answer reaches the session word for word, as
+your own.
 
 ### "Does a session that waits on you go unseen until you look?"
 
@@ -241,9 +253,10 @@ and the other pieces go on meanwhile, and you're asked nothing.
 
 No. pair judges by your few values alone, and keeps no rule for each case you correct, as a pile of
 such rules becomes the trivial many that no one can use. Your values change only when you say what
-you value changed, and pair keeps them only in words you agree to. A wish for one repository, and
-each need that the work turns up, becomes an issue of that repository once you agree, so you lose
-none.
+you value changed, and pair keeps them only in words you agree to. How pair handles every piece
+isn't a value, and changes only when you say that a way holds for every piece, never from how pair
+handled one piece. A wish for one repository, and each need that the work turns up, becomes an
+issue of that repository once you agree, so you lose none.
 
 ### "Could a secret end up in your private repository?"
 
