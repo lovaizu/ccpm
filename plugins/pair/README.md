@@ -1,8 +1,9 @@
 # pair
 
 pair is a Claude Code plugin that stands in your place toward each rn session, judges by the few
-things you value, brings you only your own decisions, and keeps your values and where each piece of
-your work stands in a private GitHub repository of yours.
+things you value, brings you only your own decisions, and handles every piece of your work the way
+you told it once. It keeps your values, those ways, and where each piece stands in a private GitHub
+repository of yours.
 
 ![Without pair, every rn session's questions come to you, and you answer each yourself. With pair, the questions go to pair, which answers them by your values, and only the decisions that are yours come to you.](images/overview.svg)
 
@@ -10,9 +11,10 @@ pair is in development: what it does may still change.
 
 pair is for you when you have [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) make several things at once in your GitHub
 repositories, and you go on with that work across conversations and computers. With it, you give
-only the purpose and your own decisions, pair mends without you each CI failure of the open pull
+only the purpose and your own decisions, and you say once what you'd otherwise tell each session
+again, such as how to have you try a piece. pair mends without you each CI failure of the open pull
 requests in the repositories where your work runs, and a new conversation on any of your computers
-picks the work up where it stopped, judging by your values.
+picks the work up where it stopped, judging by your values and handling each piece as you said.
 
 ## Non-goals
 
@@ -76,9 +78,10 @@ as `<owner>/<name>`, and goes on with your answer. pair keeps the name on that c
 name it once on each computer. To keep your work in another private repository later, tell pair so
 in its conversation.
 
-`/pair:dn` stops pair and each piece's session, and keeps how pair handles each piece and where it
-stood. The next `/pair:up`, in a new conversation on any of your computers, lists the stopped pieces
-with where each stood, and starts each again only once you say so.
+`/pair:dn` stops pair and each piece's session, and keeps how you told pair to handle every piece,
+how you told it to handle any one piece otherwise, and where each piece stood. The next
+`/pair:up`, in a new conversation on any of your computers, lists the stopped pieces with where each
+stood, and starts each again only once you say so.
 
 ## Walkthrough
 
@@ -172,9 +175,9 @@ gave there, and you tell it nothing of #15 again.
 
 ## How it works
 
-pair talks with each rn session in your place, and writes your values, how you said it handles
-every piece and each, and where each piece of your work stands to your private GitHub repository the
-moment any of them changes.
+pair talks with each rn session in your place, and writes your values, how you told it to handle
+every piece, how you told it to handle any one piece otherwise, and where each piece of your work
+stands to your private GitHub repository the moment any of them changes.
 
 ### "Does what you told pair outlast the conversation?"
 
@@ -207,10 +210,10 @@ there, or the next one to start there does.
 ### "Does every session's question come to you?"
 
 No. pair settles each point that the piece's purpose settles, judged by your values, and handles
-the piece as you told it to handle every piece and that one, such as leaving to tests what a test
-can show. It brings you each other point, such as options that serve the purpose equally, one at a
-time, in your terms, with its recommendation. Your answer reaches the session word for word, as
-your own.
+the piece as you told it to handle every piece, or that piece otherwise, such as leaving to tests
+what a test can show. It brings you each other point, such as options that serve the purpose
+equally, one at a time, in your terms, with its recommendation. Your answer reaches the session
+word for word, as your own.
 
 ### "Does a session that waits on you go unseen until you look?"
 
