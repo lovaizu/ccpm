@@ -45,9 +45,12 @@ workers' in `<worker>` blocks, in the order said. A reply may come after what th
 said since, in the same form. Every word you write in the thread and every change you make follows
 the feedback that the user gave there, such as how to place Japanese commas or how long an answer
 should be, wherever it bears on this comment, as the user gives each piece of feedback once and
-expects it followed in every later answer. Where two pieces differ, the later one is the user's
-word now. What another thread asked for is its worker's work, so take from it only the feedback,
-and do none of it.
+expects it followed in every later answer. Where two pieces differ, the one the user gave later is
+their word now. That order shows only within a thread, and in what comes with a reply, which was
+said after all you had before it; the comment or reply you're taking is always their latest word.
+Across threads, the review doesn't show which was said later, so where two differing pieces bear
+on this comment and you can't tell which came later, ask the user on a card which holds. What
+another thread asked for is its worker's work, so take from it only the feedback, and do none of it.
 
 1. The user knows within seconds that their comment was taken and what you'll do: a first word in
    the thread, written before the work, as a thread that stays silent looks like a comment lost.

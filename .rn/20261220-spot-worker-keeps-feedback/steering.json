@@ -25,7 +25,8 @@
       "kind": "prompt",
       "stage": "development-and-tests",
       "evaluated": 1,
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "02-content"
     },
     {
       "id": "004",
@@ -33,7 +34,8 @@
       "kind": "readme",
       "stage": "development-and-tests",
       "evaluated": 1,
-      "next": "generator"
+      "next": "generator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
