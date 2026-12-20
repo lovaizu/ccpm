@@ -19,6 +19,16 @@
       "next": "orchestrator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

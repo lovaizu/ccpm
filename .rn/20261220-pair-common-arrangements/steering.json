@@ -19,14 +19,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "003",
       "task": "Make plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md handle each piece by the arrangements for every piece as by its own, keep and change them on the user's word, and drop them from a piece's own.",
       "kind": "prompt",
