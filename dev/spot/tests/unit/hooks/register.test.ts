@@ -37,7 +37,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
         {
           name: "start",
           description:
-            "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says.",
+            "Starts spot's server for /spot:up, or finds the one this session runs, and gives what /spot:up tells the user, for /spot:up to say in the user's language. Call it only as /spot:up says, and run /spot:up to start spot's page.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false },
         },
       ],
@@ -45,7 +45,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
         {
           name: "stop",
           description:
-            "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says.",
+            "Stops spot's server that this session runs, for /spot:dn, and gives what /spot:dn tells the user, for /spot:dn to say in the user's language. Call it only as /spot:dn says, and run /spot:dn to stop spot's page.",
           inputSchema: { type: "object", properties: {}, additionalProperties: false },
         },
       ],
