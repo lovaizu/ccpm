@@ -1,0 +1,1 @@
+PR #295 no longer merges into main: origin/main dc7ead4c6 (#301) changed plugins/spot/CHANGELOG.md (its own ## [Unreleased] / ### Fixed) and rebuilt plugins/spot/dist with new asset hashes; git merge-tree reports content conflicts in plugins/spot/CHANGELOG.md and plugins/spot/dist/index.html.
