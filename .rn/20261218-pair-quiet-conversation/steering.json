@@ -37,6 +37,20 @@
   },
   "tasks": [
     {
+      "id": "038",
+      "task": "Leave no row of pair's own tool calls, such as mcp__pair__not_answer and mcp__pair__end_turn with their results (\"Noted: the point stays open. Answer the user now.\"), in the user's conversation, by a mechanism such as bell drawing nothing for them or a hold that needs no call, so that a send that doesn't answer the open point shows only the user's words and pair's answer. The user's try on 2026-12-20 showed the call and its result after each such send, which they found noise they didn't understand.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "039",
+      "task": "Never ask the user whether to mend a CI failure: every CI failure of a piece gets its mend by a CI agent with nothing asked, as the notice agent's role already says, and a point never offers options that this rule settles. On 2026-12-20 the notice agent raised a point asking whether to let a CI agent mend #276's PR #291 (recommending that the user rerun the jobs themselves), as it found no record of #276's session in the data folder; the point also numbered its options twice (\"1. 1.\").",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor the code that the pull request changed, whole.",
       "kind": "code",
@@ -101,7 +115,10 @@
     "The user revoked on 2026-12-19 the choice of 2026-12-18 to show a point above the prompt: a point shows in the conversation, one at a time, and until the user answers it, neither the next point nor any of pair's background work enters the conversation, so the open point stays last and doesn't scroll away. It scrolled away in the first trial only as that wasn't kept, so no other means keeps it in sight and it moves nowhere else (user, 2026-12-19).",
     "Having tried it, the user found the state lines above the prompt unneeded and not asked for by #279: pair shows nothing above the prompt, and answers how each piece stands only in the conversation, when the user asks: 「pair はプロンプトの上に何も表示せず、各作業の状況は会話の中でユーザーに聞かれたときだけ答える」 (user, 2026-12-19). `session glance` stays, as the orchestrator answers that question from it.",
     "That fault's cause, read in the code: a point from a role's result names no piece (becoming.py _piece_of), so glance.py doesn't count it as asking the user; the same gap made it a point the user only acknowledges, with no word to a session (point.ts:20, hold.ts:30).",
-    "The point shows in the conversation as a system row of the mod's, as belltrial showed it there on 2026-12-18 (orchestrator)."
+    "The point shows in the conversation as a system row of the mod's, as belltrial showed it there on 2026-12-18 (orchestrator).",
+    "The user's try on 2026-12-20 found that sessions started by the installed pair (data folder pair-ccpm) were unknown to the pair loaded by --plugin-dir (data folder pair-inline), as Claude Code gives each its own CLAUDE_PLUGIN_DATA; this comes from the try's setup, not the branch's change. How the try goes on with it waits on the user's word.",
+    "sessions/checkout.py:37 fetching into a branch checked out in an existing worktree fails as on main: it is off #279's purpose, and its own issue waits on the user's word.",
+    "The conversation holds only the user's exchange with pair: no row of pair's own tool calls shows in it (user, 2026-12-20)."
   ],
   "flow": {
     "stages": [
