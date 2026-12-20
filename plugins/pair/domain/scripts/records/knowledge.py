@@ -5,10 +5,14 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any, TypeGuard
+from typing import TYPE_CHECKING, Any
 
 from records import secret
 from records.fault import Refused
+
+if TYPE_CHECKING:
+    # typing has TypeGuard from Python 3.10 on, and pair runs on 3.9 too.
+    from typing import TypeGuard
 
 FILE = "knowledge.json"
 # The fields that the form takes, so that a field that pair doesn't read never lies in it unseen.
