@@ -85,13 +85,16 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P9.1: each comment, reply, and message on the page reaches the terminal's session as it's said,
     in its own words, with the file and lines that its thread is on.
   - P9.2: each comment's work starts with all that was said on the page in the session's
-    conversation, a resolved thread's talk among it, and with nothing else of that conversation.
-  - P9.3: each reply brings its work what was said in other threads since that work last heard from
-    the page.
-  - P9.4: what was said on the page lasts as long as the session's conversation: a compaction, a
-    stop and a start of spot, and the conversation resumed later keep it, and a cleared conversation
-    or a new one starts from the threads still open.
+    conversation up to the moment that the work starts, a resolved thread's talk among it, and with
+    nothing else of that conversation.
+  - P9.3: each reply brings its work what was said in other threads from the moment that work last
+    heard from the page up to the moment that it goes on.
+  - P9.4: what was said on the page lasts as long as the session's conversation that it was said
+    in: a stop and a start of spot, and that conversation resumed in a later session, keep it, and a
+    cleared conversation, a new one, or any other one resumed starts from the threads still open.
   - P9.5: the terminal's session was told all that a work is given of what was said on the page.
+  - P9.6: after a compaction, each work is still given all that was said on the page, and the
+    terminal's session holds of it what Claude Code's summary keeps, as of any other talk.
 
 ### Concept model
 
@@ -217,15 +220,22 @@ Strategies:
   the feedback that the user gave (issue #298).\
   Over: the main loop reading the threads once the user asks of the page, as it then knows nothing
   of the page until it thinks to ask.
-- The server keeps the review, and adds it to each comment and reply as it takes it. The mod words
-  each comment, reply, and message, and the review, for Claude Code. [P9.2, P9.3, P9.5]\
-  Intent: the review lies with the threads that it holds, and the main loop and each worker read
-  what was said on the page in the same words.
+- The server keeps the review, and gives it to the mod each time the mod starts or resumes a
+  worker: the whole review for a comment, and for a reply what was said in other threads since the
+  server last gave that thread's work the review. The mod words each comment, reply, and message,
+  and the review, for Claude Code. [P9.2, P9.3, P9.5, P9.6]\
+  Intent: the review lies with the threads that it holds. Work held behind another work on its file
+  still gets the feedback given while it waited. The main loop and each worker read what was said on
+  the page in the same words.\
+  Over: the review added as the server takes the comment, as a comment that waited behind another
+  work on its file then missed the feedback given meanwhile, which is the feedback that it needs
+  most.
 - The mod names the session's conversation to the server as the server starts and as the
   conversation starts anew. Where the review is another conversation's, the server starts a new one
   with the open threads, and the mod adds their talk to the main loop's conversation. [P9.4, P9.5]\
-  Intent: only the mod hears from Claude Code which conversation the session holds, and the main
-  loop knows the talk that each later worker is given.
+  Intent: only the mod hears from Claude Code which conversation the session holds, the main loop
+  knows the talk that each later worker is given, and feedback given for one piece of work stays
+  out of the next, which a `/clear`, a new session, or an earlier conversation resumed starts.
 - The model that the page picks runs the workers, the session's by default. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
@@ -305,6 +315,8 @@ sequenceDiagram
   opt a work on the same file still runs [P2.2]
     Note over M: holds the comment until that work ends [P2.2]
   end
+  M->>B: asks for the review as it stands (Review) [P9.2]
+  B-->>M: the review (Review) [P9.2]
   M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]
   Note over W: runs on the model that the page picked [P7.2]
   M->>B: says that the comment runs (Thread) [P4.2]
@@ -321,7 +333,11 @@ sequenceDiagram
     W->>M: asks on a card, then ends (Message) [P2.3]
     U->>P: picks an option, or writes an answer [P2.3]
     P->>B: sends it as a reply (Command, Reply) [P2.3]
-    M->>W: resumes the worker in its file's turn (Reply, Review) [P2.2, P9.3]
+    M->>B: pulls it (Command) [P2.1]
+    Note over M: holds the reply until its file's turn [P2.2]
+    M->>B: asks what was said in other threads since the worker last heard (Review) [P9.3]
+    B-->>M: that talk (Review) [P9.3]
+    M->>W: resumes the worker (Reply, Review) [P9.3]
   else the work asks to use a tool [P2.3]
     M->>B: asks, and waits for the answer (Message) [P2.3]
     B-->>P: streams the card (Event) [P2.3]
@@ -642,15 +658,24 @@ sequenceDiagram
   Note over B: lets the thread leave the page, and keeps it in the review [P9.2]
   U->>P: writes a comment on other lines (Pick, Comment) [S7]
   P->>B: sends it (Command) [P1.1]
-  Note over B: adds the review to it, each thread with its file and lines [P9.2]
-  M->>B: pulls it (Command, Review) [P9.2]
+  M->>B: pulls it (Command) [P2.1]
+  opt a work on the same file still runs [P2.2]
+    Note over M: holds the comment until that work ends, as in S1 [P2.2]
+    U->>P: gives more feedback meanwhile, in any thread (Comment, Reply) [S7]
+    P->>B: sends it (Command) [S7]
+    Note over B: keeps it in the review [P9.2]
+  end
+  M->>B: asks for the review as it stands (Review) [P9.2]
+  B-->>M: the review, each thread with its file and lines (Review) [P9.2]
   M->>W: starts a worker with the comment and the review alone (Comment, Review) [P9.2]
   Note over W: follows the feedback in the review, and goes on as in S1 [S7]
   opt the user replies in a thread whose worker took its comment earlier [P9.3]
     P->>B: sends the reply (Command) [S7]
-    Note over B: adds what was said in other threads since its worker last heard [P9.3]
-    M->>B: pulls it (Command, Review) [P9.3]
-    M->>W: resumes the thread's worker with it (Reply, Review) [P9.3]
+    M->>B: pulls it (Command) [P2.1]
+    Note over M: holds the reply until its file's turn, as in S1 [P2.2]
+    M->>B: asks what was said in other threads since its worker last heard (Review) [P9.3]
+    B-->>M: that talk (Review) [P9.3]
+    M->>W: resumes the thread's worker with the reply and that talk (Reply, Review) [P9.3]
   end
 ```
 
@@ -667,9 +692,12 @@ sequenceDiagram
     Note over M: waits for /spot:up to start the server, as in S5 [P9.4]
   end
   M->>B: names the conversation [P9.4]
-  alt the review is this conversation's [P9.4]
+  alt the review is this conversation's: a compaction, or this conversation resumed [P9.4]
     Note over B: keeps the review, the resolved threads among it [P9.4]
-  else another conversation's [P9.4]
+    opt the conversation was compacted [P9.6]
+      Note over L: holds Claude Code's summary of what the mod added [P9.6]
+    end
+  else another conversation's: a cleared one, a new one, or another one resumed [P9.4]
     Note over B: starts a new review with the threads still open [P9.4]
     B-->>M: the new review (Review) [P9.5]
     M->>L: adds it, with no turn (Review) [P9.5]
@@ -690,6 +718,12 @@ Strategies:
   the page. [P9.3]\
   Intent: feedback given in another thread while a worker's talk goes on reaches it too, and
   nothing reaches a worker twice.
+- A compaction leaves the main loop Claude Code's summary of what the mod added, and the mod adds
+  nothing again, while the server still gives each worker the review whole. [P9.6]\
+  Intent: the workers, which follow the feedback, read it word for word, and the main loop's
+  conversation, which a long review fills, starts after a compaction with room for the user's talk.\
+  Over: the review added again whole after each compaction, as the talk that filled the
+  conversation would then fill it again at once.
 
 #### S8: what was said on the page known in the terminal
 
@@ -711,7 +745,7 @@ sequenceDiagram
   W->>M: ends, with its handover note (Handover note) [P2.5]
   M->>L: adds the note, with no turn (Handover note) [P2.5]
   U->>L: asks in the terminal about what was said on the page [S8]
-  L-->>U: answers from what the mod added, and from the files and the Git log [S8]
+  L-->>U: answers from what the mod added, or Claude Code's summary of it after a compaction, and from the files and the Git log [S8, P9.6]
 ```
 
 Strategies:
