@@ -25,9 +25,9 @@
       "category": "development"
     },
     {
-      "name": "pair",
-      "description": "pair is your partner for your work through rn: it runs several pieces of your work at once, judges by the few things you value, brings you only your own decisions, and keeps your values and where each piece stands in a private repository of yours, so that a new conversation on any of your computers picks the work up where it stopped.",
-      "source": "./plugins/pair",
+      "name": "dog",
+      "description": "dog readies a place of its own for each piece of your work, where you talk with rn yourself, gives rn there what you value, check, and arranged once, for every piece and for that piece, mends each CI failure of its pull request, and keeps it all in a private repository of yours, so that any of your computers picks each piece up where it stood.",
+      "source": "./plugins/dog",
       "category": "development"
     }
   ]

@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "TODO(rn@ccpm): the piece's own evaluations, and the record without waiting and pushed, as dev/dog/architecture.md's concept model gives it.",
+  "title": "a piece's record",
+  "description": "Where one piece of work stands, and its own arrangements, kept by the records script in the user's private repository at work/<owner>/<repository>/, named by the piece's branch, and moved to archive/<owner>/<repository>/ once the piece ends, so that each conversation of dog, on any computer, goes on with the piece as the last one left it. It holds no word of the piece's session or of the user's, only dog's own words of fact in English, as a session's words may hold a secret. A record that a pair before arrangements and progress wrote holds neither, and reads as one with none.",
+  "type": "object",
+  "required": ["computer", "waiting", "pushed"],
+  "additionalProperties": false,
+  "properties": {
+    "computer": {
+      "description": "The computer that runs the piece, by the name that dog keeps for it in its data folder there, so that a piece runs on one computer at a time, or null where /dog:dn stopped its session with all it made pushed, so that any computer picks it up.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "waiting": {
+      "description": "Whether the piece waits on its user, its session's turn having ended, so that every computer sees what each piece waits on.",
+      "type": "boolean"
+    },
+    "pushed": {
+      "description": "Whether all the piece made is pushed, so that it moves to another computer only whole.",
+      "type": "boolean"
+    },
+    "arrangements": {
+      "description": "How the piece's work goes, as the user settled it, beyond what an arrangement for every piece in knowledge.json already says, one sentence each, such as \"rn proposes how it's built and settles it with the user.\", rewritten whole only when an arrangement is settled or changes, so that no conversation asks the user again.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "progress": {
+      "description": "How far the piece got and what comes next, in one or two sentences, or null where none is noted yet, so that a conversation of dog picks the piece up where it stood.",
+      "type": ["string", "null"],
+      "minLength": 1
+    }
+  }
+}

@@ -66,7 +66,7 @@ def test_an_agent_that_isnt_rns_is_left_alone(made: WorkPlace) -> None:
     assert git(made.worktree, "rev-parse", "HEAD") == before
 
 
-@pytest.mark.parametrize("agent", ["pair:evaluator", "evaluator"])
+@pytest.mark.parametrize("agent", ["dog:evaluator", "evaluator"])
 def test_an_agent_named_like_one_of_rns_roles_is_left_alone(made: WorkPlace, agent: str) -> None:
     """Given the work whose worktree holds a change.
     When another plugin's agent, or the user's own, named like one of rn's roles ends.
