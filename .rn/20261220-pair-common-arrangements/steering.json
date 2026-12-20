@@ -3,7 +3,8 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "pair keeps arrangements that hold for every piece in the user's private repository, and /pair:up reads them, so that pair handles each piece by them as by the piece's own arrangements (#300).",
-    "The first common arrangement pair keeps once released: pair's CI agent mends each CI failure without asking the user.",
+    "The first common arrangements are the three that every piece now holds in the same words, none of which pair does by default: 'The user reviews each deliverable through a spot URL on its files, which pair gives them.' 'When the user is to try something for real, pair tells them the exact steps.' 'Faults and bugs that a test can show are checked by tests and never put to the user to check.' The CI agent's mend without asking stays in orchestrator.md, as pair already does it for every piece.",
+    "Once these three are common, each piece's arrangements can drop them, as the user asked.",
     "The work ends with its pull request and pair released, as the user asked.",
     "#300 adds only the place for common arrangements and its reading, as the ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e stops it; #300 is built on main and released after #281 merges, as the user chose.",
     "The stages the user chose: design, development and tests, refactoring, inspection, with no requirements, as #300 and these decisions settle what's asked.",
