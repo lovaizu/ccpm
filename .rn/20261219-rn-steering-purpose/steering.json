@@ -24,7 +24,7 @@
       "task": "Design, on that architecture, the steering's purpose and intent in steering.schema.json and aim.schema.json, the new record's schema, the steering subcommand that appends to it and the step that removes it before the merge, how older records read, what each role is given of the purpose and intent, and the orchestrator steps that change, with the test cases for each.",
       "kind": "software-design",
       "stage": "design",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

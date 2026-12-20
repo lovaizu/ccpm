@@ -9,7 +9,8 @@ from steering.stages import Flow
 
 
 def open_for(flow: Flow) -> None:
-    # TODO(rn@ccpm): task 003 builds the refusal of an entry once the flow has ended.
+    # TODO(rn@ccpm): task 003 builds the refusal of an entry once the flow has ended, which
+    # journal.added asks before it adds one.
     raise NotImplementedError("steering.lasting.open_for")
 
 

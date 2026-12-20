@@ -19,6 +19,8 @@ EARLIER = [
     {"kind": "said", "words": "請求書は月末に一度だけ。"},
     {"kind": "course", "words": "Dropped: a second page, as the invoice rules allow one."},
 ]
+# The flow in development and tests, where the user tries the work and says what to change.
+GOING = rn_files.standing_at("development-and-tests")
 
 
 @pytest.fixture
@@ -47,21 +49,30 @@ def files_of(work: WorkPlace) -> dict[str, str]:
 
 @NOT_BUILT
 def test_the_first_entry_makes_the_journal_with_the_words_as_said(work: WorkPlace) -> None:
-    """Given the work with no journal.
+    """Given the work in development and tests with no journal.
     When the user's words of two lines are added as said.
-    Then the journal holds that one entry, its words as given, the line breaks and all."""
-    added(work, "said", SAID, rn_files.SCHEMAS)
-    assert read(work) == {"entries": [{"kind": "said", "words": SAID}]}
+    Then the journal's path is given, and the journal holds that one entry, its words as given,
+    the line breaks and all."""
+    path = added(work, GOING, "said", SAID, rn_files.SCHEMAS)
+    assert (path, read(work)) == (
+        journal_of(work),
+        {"entries": [{"kind": "said", "words": SAID}]},
+    )
 
 
 @NOT_BUILT
 def test_an_entry_goes_after_those_before(work: WorkPlace) -> None:
-    """Given the work whose journal holds the user's words, then a turn of the course.
+    """Given the work in development and tests whose journal holds the user's words, then a turn
+    of the course.
     When a turn of the course is added.
-    Then the journal holds the two before as they were, then the new one."""
+    Then the journal's path is given, and the journal holds the two before as they were, then the
+    new one."""
     rn_files.write_json(journal_of(work), {"entries": EARLIER})
-    added(work, "course", COURSE, rn_files.SCHEMAS)
-    assert read(work) == {"entries": [*EARLIER, {"kind": "course", "words": COURSE}]}
+    path = added(work, GOING, "course", COURSE, rn_files.SCHEMAS)
+    assert (path, read(work)) == (
+        journal_of(work),
+        {"entries": [*EARLIER, {"kind": "course", "words": COURSE}]},
+    )
 
 
 @NOT_BUILT
@@ -74,7 +85,7 @@ def test_an_entry_of_another_kind_is_refused(work: WorkPlace, kind: str) -> None
     rn_files.write_json(journal_of(work), {"entries": EARLIER})
     before = files_of(work)
     with pytest.raises(Wrong, match="said or course"):
-        added(work, kind, SAID, rn_files.SCHEMAS)
+        added(work, GOING, kind, SAID, rn_files.SCHEMAS)
     assert files_of(work) == before
 
 
@@ -85,7 +96,7 @@ def test_empty_words_are_refused(work: WorkPlace, words: str) -> None:
     When no words, a line break alone, or blanks alone are added as said.
     Then Wrong is raised saying that the words are empty, and no journal is made."""
     with pytest.raises(Wrong, match="the words are empty"):
-        added(work, "said", words, rn_files.SCHEMAS)
+        added(work, GOING, "said", words, rn_files.SCHEMAS)
     assert files_of(work) == {}
 
 
@@ -105,7 +116,7 @@ def test_a_journal_that_can_not_be_read_is_refused_on_adding(
     with open(journal_of(work), "w", encoding="utf-8") as f:
         f.write(held)
     with pytest.raises(Wrong, match=says) as raised:
-        added(work, "said", SAID, rn_files.SCHEMAS)
+        added(work, GOING, "said", SAID, rn_files.SCHEMAS)
     assert (journal_of(work) in str(raised.value), files_of(work)) == (
         True,
         {"journal.json": held},

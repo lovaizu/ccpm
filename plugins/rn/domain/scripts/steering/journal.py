@@ -5,10 +5,14 @@ from __future__ import annotations
 
 from place import WorkPlace
 
+from steering.stages import Flow
 
-def added(work: WorkPlace, kind: str, words: str, schemas: str) -> None:
-    """The words stay as given, as the user reads their own words again, not a summary of them."""
-    # TODO(rn@ccpm): task 003 builds the entry's addition.
+
+def added(work: WorkPlace, flow: Flow, kind: str, words: str, schemas: str) -> str:
+    """The words stay as given, as the user reads their own words again, not a summary of them.
+    Gives the journal's path, so that the orchestrator can tell the user where their words lie."""
+    # TODO(rn@ccpm): task 003 builds the entry's addition, taken only while lasting.open_for finds
+    # the flow going on.
     raise NotImplementedError("steering.journal.added")
 
 

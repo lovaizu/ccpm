@@ -1,0 +1,23 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/schemas/steering.schema.json",
+  "plugins/rn/domain/schemas/aim.schema.json",
+  "plugins/rn/domain/schemas/journal.schema.json",
+  "plugins/rn/domain/scripts/place.py",
+  "plugins/rn/domain/scripts/steering/__init__.py",
+  "plugins/rn/domain/scripts/steering/command.py",
+  "plugins/rn/domain/scripts/steering/journal.py",
+  "plugins/rn/domain/scripts/steering/lasting.py",
+  "plugins/rn/domain/scripts/steering/kept.py",
+  "plugins/rn/domain/scripts/steering/record.py",
+  "dev/rn/tests/building.py",
+  "dev/rn/tests/rn_files.py",
+  "dev/rn/tests/unit/test_rn_place.py",
+  "dev/rn/tests/unit/test_rn_steering_command.py",
+  "dev/rn/tests/unit/test_rn_steering_journal.py",
+  "dev/rn/tests/unit/test_rn_steering_kept.py",
+  "dev/rn/tests/unit/test_rn_steering_lasting.py",
+  "dev/rn/tests/unit/test_rn_steering_record.py"
+ ]
+}

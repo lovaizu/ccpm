@@ -14,7 +14,7 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, flow, journal, kept, lasting, older, record, rounds, start
+from steering import closed, due, flow, journal, kept, older, record, rounds, start
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
@@ -132,9 +132,8 @@ def _next(steering: dict[str, Any], task: str) -> str:
 
 def _note(work: WorkPlace, kind: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     schemas = os.path.join(plugin_root, "domain", "schemas")
-    lasting.open_for(kept.held(work, schemas)["flow"])
-    journal.added(work, kind, stdin(), schemas)
-    return 0, "", ""
+    held = kept.held(work, schemas)
+    return 0, f"{journal.added(work, held['flow'], kind, stdin(), schemas)}\n", ""
 
 
 def _journal(work: WorkPlace, plugin_root: str) -> Answer:

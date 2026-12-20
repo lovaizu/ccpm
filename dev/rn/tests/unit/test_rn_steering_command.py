@@ -632,10 +632,10 @@ def journal_of(work: WorkPlace) -> str:
 def test_the_users_words_go_to_the_journal_and_the_steering_stays(made: WorkPlace) -> None:
     """Given the walkthrough's steering, in development and tests, and no journal.
     When the user's words are given to `steering note` as said.
-    Then it gives 0 and prints nothing, the journal holds the words as given, and the steering
-    stays as it was, so no decision is kept only to hold the user's words."""
+    Then it gives 0 and prints the journal's path, the journal holds the words as given, and the
+    steering stays as it was, so no decision is kept only to hold the user's words."""
     steering(made, rn_files.steering())
-    assert call(made, "note", "said", words=SAID) == (0, "", "")
+    assert call(made, "note", "said", words=SAID) == (0, f"{journal_of(made)}\n", "")
     with open(journal_of(made), encoding="utf-8") as f:
         journal = json.load(f)
     assert (journal, held(made)) == (
