@@ -19,6 +19,16 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/dog/README.md and images/overview.svg tell the user what dog does for them and how they use it.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
