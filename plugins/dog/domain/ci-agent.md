@@ -43,12 +43,14 @@ Each step says what holds once it's done and why; how is yours.
      Otherwise, `CLAUDE_PLUGIN_DATA=<data folder> python3 <dog's folder>/domain/scripts/sessions
      mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>`, each written out
      in full as your start gives it, makes the worktree from the user's checkout and prints its
-     path, so that dog finds the mend and removes it once it's merged. Exit 1 means it made
+     path, so that dog finds the mend and removes it once it's merged. Where an earlier
+     conversation of dog left the mend open on GitHub, the worktree holds the mend's branch as
+     GitHub holds it, and the mend's open pull request takes each new commit. Exit 1 means it made
      nothing and says how to mend that; exit 2 means a rerun does no more, which stops the mend.
    - Each failed check that the repository lets you run on this computer passes on the mend before
      it's pushed, as CI's next run is the first that anyone else sees of it. CI itself runs on the
      push, and dog's watch tells dog whether it passed, so don't wait for it.
-   - The mend's pull request goes into the failing branch, ready for review, and its description
+   - The mend's one pull request goes into the failing branch, ready for review, and its description
      names the failing pull request, each failed check, and its cause with the words that show it,
      so that the evaluator meets the mend by what it undoes, and the session that takes it in knows
      why.
