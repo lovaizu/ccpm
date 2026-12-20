@@ -3,8 +3,8 @@
 ## User stories
 
 - S1: the user wants to stop their work for now and pick it up later, in a new conversation on any
-  of their computers, where each piece of it stood, without telling pair again what they value or
-  how each piece is handled, and with only the pieces they pick going on.
+  of their computers, where each piece of it stood, without telling pair again what they value, or
+  how pair handles every piece or any one of them, and with only the pieces they pick going on.
 - S2: the user wants several pieces of work going at once from their request to the merge, in the
   tools they already have, whether herdr is among them or not. They give only the purpose and
   their own decisions, and each piece that waits on one of those decisions reaches them at the
@@ -20,9 +20,9 @@
 ### Principles
 
 pair stands in the user's place toward each piece of work and brings the user only what's theirs
-to decide, keeping their values, and where each piece stands and how pair handles it, in a
-repository of their own, so that any conversation on any of their computers goes on where the last
-one stopped.
+to decide, keeping their values, how pair handles every piece and each, and where each piece
+stands, in a repository of their own, so that any conversation on any of their computers goes on
+where the last one stopped.
 
 pair is built by [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
@@ -41,12 +41,14 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P1.6: the user is asked to try what a piece made, or to let it merge, only once it has been met
     as they would meet it and each fault has gone back to the piece.
 - P2: nothing lost between conversations and computers
-  - P2.1: the user's values, and where each piece stands and how pair handles it, live in a
-    private repository of the user's own, which outlasts every conversation and every computer.
+  - P2.1: the user's values, how pair handles every piece and each, and where each piece stands,
+    live in a private repository of the user's own, which outlasts every conversation and every
+    computer.
   - P2.2: each change to them is kept on the computer at once, and reaches every other computer
     with the first send that the network lets through.
   - P2.3: pair, started in any conversation, learns from what it kept where each piece stands,
-    what it's for, and who settles what in it, and asks the user only what that doesn't show.
+    what it's for, and who settles what in it, by what the user said of every piece and of that
+    piece, and asks the user only what that doesn't show.
   - P2.4: a piece runs in one session on one computer at a time.
   - P2.5: a piece moves to another computer only on the user's word, and only once all it made lies
     where every computer reaches it.
@@ -54,6 +56,9 @@ reason for each departure from the guide or from rn, and each strategy that depa
     end. It goes on from where it stood, with no other piece held up and nothing asked of the user.
   - P2.7: a piece that runs on no computer starts again only on the user's word, and each piece
     they don't name stays as it stood.
+  - P2.8: what the user said of how pair handles every piece holds for each piece, under way or
+    started later, as what they said of that piece alone does, and where the two differ, what they
+    said of the piece holds for it.
 - P3: the user's few values, in their own words
   - P3.1: pair judges each point by the user's few values, and keeps no rule for each case, as such
     rules pile up into the trivial many that no one can use.
@@ -61,6 +66,9 @@ reason for each departure from the guide or from rn, and each strategy that depa
   - P3.3: a wish that holds for one repository, or for any user of pair, lies in that repository's
     or pair's own review, as an issue.
   - P3.4: no secret enters the private repository, whoever writes it.
+  - P3.5: how pair handles every piece is kept or changed only on the user's word that it holds
+    for every piece, never drawn from how pair handled one piece, and each piece keeps only what
+    holds for it alone.
 - P4: many pieces at once, none waiting unseen
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
   - P4.2: pair hears, without looking at any piece, of each piece that starts to wait on the user:
@@ -96,10 +104,13 @@ reason for each departure from the guide or from rn, and each strategy that depa
 ![pair's concepts](images/concept-model.svg)
 
 - Private repository\
-  Holds the user's values, and where each piece stands and how pair handles it, for every computer
-  of the user's and no one else.
+  Holds the user's values, how pair handles every piece and each, and where each piece stands, for
+  every computer of the user's and no one else.
 - Value\
   One thing that the user values in their work, in their own words, by which pair judges each point.
+- Arrangement\
+  One sentence on what pair does as it handles pieces of work, as the user settled it: for every
+  piece, or for one piece alone, where it holds over one for every piece.
 - Piece of work\
   One request run through rn, from its start to its merge or its cancel.
 - Session\
@@ -131,13 +142,30 @@ Strategies:
   reads either; each piece's branch, as it holds no value, and a new conversation would have to
   know every branch first; a branch for each change, as each change is already the user's word, and
   a branch would hide it from the next conversation until a merge.
-- The values lie in one JSON file, `knowledge.json`, as the field `values`, checked by a schema,
-  and each keep replaces the file whole. [P3.1, P3.2]\
-  Intent: pair reads all the values at each start, as it judges each point by all of them; the
-  file is named for what pair knows of its user, so that it can hold more than the values later.\
+- The values and the arrangements for every piece lie in one JSON file, `knowledge.json`, as the
+  fields `values` and `arrangements`, checked by a schema, and each keep replaces the file whole. A
+  `knowledge.json` that an earlier pair wrote holds no arrangements, and reads as one with none.
+  [P3.1, P3.2, P3.5, P2.8]\
+  Intent: pair reads all that it knows of its user at each start, as it judges each point by all
+  the values and handles each piece by all the arrangements for every piece.\
   Over: a file for each lesson with an index, as the lessons piled up a rule for each case, nine on
-  one user's first day, most restating one value; Markdown, as only JSON lets a script check the
-  form.
+  one user's first day, most restating one value; a file of the arrangements for every piece apart,
+  as it's read and kept with the values, and `knowledge.json` was named to hold more than the
+  values; Markdown, as only JSON lets a script check the form.
+- A value says what pair judges a point by, and an arrangement what pair does as it handles a
+  piece, such as how the user reviews what the piece made. An arrangement holds for every piece only
+  once the user says that it does, and pair never draws one from a case. [P3.1, P3.5]\
+  Intent: the user says once what holds for every piece, and the values stay the few by which pair
+  judges, with no rule for each case among them or beside them.\
+  Over: such an arrangement kept as a value, as each act that pair does for every piece would join
+  the values, and they would stop being few; pair lifting to every piece an arrangement that it
+  meets in several pieces, as the handling of a case would then become a rule for every case,
+  which P3.1 keeps out.
+- Where a piece's own arrangement says otherwise than one for every piece, the piece's holds for
+  it. [P2.8]\
+  Intent: the user handles one piece apart and leaves every other as it is.\
+  Over: the one for every piece holding, as the user could except one piece only by changing how
+  pair handles every piece.
 - Where the private repository holds no README.md, pair writes one that says what each file holds
   and why. [P2.1]\
   Intent: the user reads their records on GitHub, which opens the repository on its README.\
@@ -149,15 +177,15 @@ Strategies:
   Over: one file of all pieces, as two computers' writes would clash in it.
 - Each notice stays on its computer. The piece's record keeps whether the piece waits on its user
   and whether all it made is pushed. It also keeps the piece's arrangements, each a sentence on how
-  pair handles the piece, and its progress, a sentence or two on how far it got and what comes
-  next. [P4.2, P2.5, P2.3, P3.4]\
+  pair handles the piece that no arrangement for every piece already says, and its progress, a
+  sentence or two on how far it got and what comes next. [P4.2, P2.5, P2.3, P3.4, P3.5]\
   Intent: every computer sees what each piece waits on, and any conversation of pair goes on with
   each piece as the last one left it, without the user telling pair again what the piece is for or
   who settles what.\
   Over: the notices kept in the record, as a session's words may hold a secret.
-- pair writes a piece's arrangements and progress in English, in its own words of fact, never in
-  words that the user or a session said, and each write passes the same check for secrets as the
-  values. [P2.3, P3.4]\
+- pair writes the arrangements, for every piece and for each, and a piece's progress in English, in
+  its own words of fact, never in words that the user or a session said, and each write passes the
+  same check for secrets as the values. [P2.3, P3.4]\
   Intent: the record holds only pair's account of what's settled and where the piece stood, and no
   secret reaches the private repository through it.\
   Over: the user's words kept as they said them, as the user turned that down; a session's own
@@ -297,6 +325,15 @@ Strategies:
   Intent: the user meets only what's ready, and pair's conversation keeps room for the talk.\
   Over: the orchestrator trying itself, as the tries would fill its conversation; the piece's own
   session, as it made what it would try.
+- The orchestrator starts each CI agent and evaluator with the clone's `knowledge.json`, and so
+  with the arrangements for every piece beside the values. It weighs each role's result by the
+  piece's own arrangements. [P2.8, P1.1]\
+  Intent: each role works in the user's name by what holds for every piece, with nothing of it
+  given anew at each start, and what holds for one piece alone stays with the one who handles that
+  piece.\
+  Over: each role given the piece's own arrangements too, as a CI agent may mend a branch that no
+  piece holds, and an evaluator answers only what the user would meet, which the orchestrator then
+  weighs.
 - The records script alone writes the private repository, one write at a time on a computer. It
   commits each write at once, and sends a write that can't be sent with the next one. [P2.2,
   P2.3]\
@@ -399,9 +436,10 @@ Strategies:
   Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
   piece its run.
 - The orchestrator rewrites a piece's arrangements each time pair and the user settle or change
-  one, the user's correction of how pair handled the piece among them. It rewrites the piece's
-  progress at each turn's end of the piece's session that reaches pair's conversation, and at
-  `/pair:dn` from the last turn of the session's stop. [P2.2, P2.3]\
+  one, the user's correction of how pair handled the piece among them, and leaves out each that an
+  arrangement for every piece already says. It rewrites the piece's progress at each turn's end of
+  the piece's session that reaches pair's conversation, and at `/pair:dn` from the last turn of the
+  session's stop. [P2.2, P2.3, P3.5]\
   Intent: the record shows how pair handles the piece and where it stood at the last moment that
   pair knew of it, as a conversation can end without `/pair:dn`, and a piece stopped while it's
   being made keeps no progress of an earlier wait.
@@ -434,6 +472,30 @@ Strategies:
   [rn's P2.2](../rn/architecture.md#principles) has it. [P5.2, P5.3]\
   Intent: each need gets one issue, opened by the one that holds it.\
   Over: pair opening an issue for each need that a session names, as rn would open a second one.
+- At each start, the records script's sync prints the arrangements for every piece with the
+  values, and the orchestrator handles each piece by them and by the piece's own from its first act
+  on it. [P2.3, P2.8]\
+  Intent: no conversation acts on a piece before it knows how pair handles every piece, and the
+  user says none of it again.\
+  Over: the orchestrator reading `knowledge.json` itself when it needs it, as a start could act on
+  a piece before it read it.
+- pair keeps the arrangements for every piece anew once the user says that an arrangement holds for
+  every piece, or that one of them changed or no longer holds, a correction of one piece among
+  them only where the user says so. It puts the whole list to the user as it would keep it, and
+  keeps it once they agree, as for the values. [P3.5, P3.2]\
+  Intent: the user says once how pair handles every piece, in words they read, and how pair
+  handled one piece never becomes how it handles every piece.\
+  Over: an arrangement for every piece kept without the user reading it, as pair would then handle
+  every piece in the user's name by words they never saw.
+- Once pair keeps an arrangement for every piece, it takes that arrangement out of the arrangements
+  of each piece that runs on this computer and of each piece that runs on no computer, as this
+  computer may write their records. A piece that runs on another computer drops it at that
+  computer's next rewrite of its arrangements. [P3.5, P2.4]\
+  Intent: each piece holds only what holds for it alone, as the user asked, while each record keeps
+  the one writer of the computer that runs its piece.\
+  Over: each piece keeping the arrangement too, as a change to the one for every piece would leave
+  the old words in each piece, where they would hold over it; every record rewritten from this
+  computer, as two computers would then write one piece's record at once.
 - pair asks the user for their values where the private repository holds none, and draws none from
   elsewhere. [P3.2]\
   Intent: pair judges in the user's name only by what they said.\
@@ -499,7 +561,7 @@ dev/pair/                             what only pair's developers use
 
 <private repository>/                 the user's own, private, on GitHub
 ├── README.md                         what the repository holds and why, where the user made none
-├── knowledge.json                    the user's values
+├── knowledge.json                    the user's values, and how pair handles every piece
 ├── work/<owner>/<repository>/        each piece under way
 └── archive/<owner>/<repository>/     each piece ended
 ```
@@ -513,11 +575,11 @@ dev/pair/                             what only pair's developers use
 | Complexity analysis | Parts | Quality | During the work | Per function, McCabe 10, cognitive 15, 6 returns, 12 branches, 5 arguments, 50 statements at most. |
 | Unit testing | Parts | Quality | During the work | A case for each class of input that an interface's contract treats apart, and every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
-| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
+| Data compatibility testing | Parts | Quality | During the work | pair reads, without loss, each piece's record and each `knowledge.json` that each earlier version of pair wrote, and leaves the lessons of an earlier pair as they were. |
 | Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that pair's scripts run gives the same result as its double, and each session's transcript of Claude Code holds the context's use where its double does. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, and the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: several pieces at once from request to merge, with points settled or brought to the user, the user's values asked for and kept, a need kept as an issue, a new CI failure of an open pull request mended and merged with nothing asked of the user, a piece's session whose context ran large started anew at a pause and gone on from where it stood, the work stopped and picked up on another computer, each piece going on from its arrangements and progress, and only once the user names it, and an arrangement for every piece said once, dropped from each piece's own, and each piece handled by it after a pick-up. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists pair, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that pair supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
-| Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once and goes on with each piece. |
+| Migration testing | Product | Quality | At stages | A private repository that an earlier pair wrote keeps its lessons and records as they were, and pair asks for the user's values once, keeps its first arrangement for every piece beside them, and goes on with each piece. |
