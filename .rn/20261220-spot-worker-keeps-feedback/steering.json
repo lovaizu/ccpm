@@ -24,7 +24,7 @@
       "task": "Bring plugins/spot/domain/main-loop.md and plugins/spot/agents/worker.md to the design: the main loop takes the page's exchanges that flow in as what was said on the page, and the worker follows the feedback in the earlier exchanges given with its comment. The mod's words that each reads are in plugins/spot/hooks/review.ts and plugins/spot/hooks/commands.ts: the worker's prompt opens with the review in <review><thread>… with <user> and <worker> blocks, a reply may open with what other threads said since; the main loop gets each comment, reply, and worker message as it comes, and the whole review as a conversation starts.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
