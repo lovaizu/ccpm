@@ -2,14 +2,16 @@
 import type { Register } from "claude-code";
 import { calledOf, isUp, markUp } from "./conversation";
 import { drawNothing, drawPoint } from "./look";
+import { isEveryOwn, isOwn, mark, newMarked } from "./own-calls";
 import { refusedSend } from "./messaging";
 import { deniedWhy } from "./reserved";
 import { newRunning, start, stopRunning } from "./running";
-import { END_TURN, NOT_ANSWER, QUIET_TOOLS, STOP } from "./tool-names";
+import { END_TURN, NOT_ANSWER, STOP } from "./tool-names";
 import { endTurn, notAnswer, stop } from "./tools";
 
 export const register: Register = (on) => {
   const running = newRunning();
+  const marked = newMarked();
 
   on("skill.prompt", async ($, e, next) => {
     if (calledOf(e) === "up") {
@@ -42,6 +44,11 @@ export const register: Register = (on) => {
     return next(e);
   });
 
+  on("tool.call", async ($, e, next) => {
+    await mark($, marked, e);
+    return next(e);
+  });
+
   on("tool.call", { tool: "Bash" }, (_$, e, next) => {
     const why = deniedWhy(e);
     return why === undefined ? next(e) : { deny: why };
@@ -70,12 +77,14 @@ export const register: Register = (on) => {
     return typeof text === "string" ? drawPoint(text) : next(e);
   });
 
-  on("ui.render", { plugin: "*", component: "ToolUse" }, (_$, e, next) =>
-    QUIET_TOOLS.includes(e.props.tool) ? drawNothing() : next(e),
-  );
+  for (const component of ["ToolUse", "ToolResult"] as const) {
+    on("ui.render", { plugin: "*", component }, (_$, e, next) =>
+      !e.props.isExpanded && isOwn(marked, e.props) ? drawNothing() : next(e),
+    );
+  }
 
-  on("ui.render", { plugin: "*", component: "ToolResult" }, (_$, e, next) =>
-    QUIET_TOOLS.includes(e.props.tool) ? drawNothing() : next(e),
+  on("ui.render", { plugin: "*", component: "ToolGroup" }, (_$, e, next) =>
+    !e.props.isExpanded && isEveryOwn(marked, e.props.calls) ? drawNothing() : next(e),
   );
 
   on("classic.Stop", async (_$, e, next) => {

@@ -133,29 +133,137 @@ test("Given the text of a point's row, when ui.render of pair's point is raised,
   ]);
 });
 
-test("Given the rows of a call and a result of mcp__pair__end_turn, of mcp__pair__not_answer, when ui.render of each is raised, then none draws any text", async ($, on) => {
-  worldOf($, on);
-  for (const component of ["ToolUse", "ToolResult"] as const) {
-    for (const tool of ["mcp__pair__end_turn", "mcp__pair__not_answer"]) {
-      const quiet = await $.ui.render({
-        surface: "terminal",
-        component,
-        requestId: "t1",
-        plugin: "*",
-        props:
-          component === "ToolUse"
-            ? {
-                tool_use_id: "t1",
-                tool,
-                input: {},
-                isRunning: false,
-                isErrored: false,
-                isInterrupted: false,
-              }
-            : { tool_use_id: "t1", tool, output: "Noted", isErrored: false },
-      });
-      expect(textsOf(quiet)).toEqual([]);
+const USE = (tool: string, id: string, input: unknown, isExpanded?: boolean) => ({
+  surface: "terminal" as const,
+  component: "ToolUse" as const,
+  requestId: id,
+  plugin: "*",
+  props: {
+    tool_use_id: id,
+    tool,
+    input,
+    isRunning: false,
+    isErrored: false,
+    isInterrupted: false,
+    ...(isExpanded === undefined ? {} : { isExpanded }),
+  },
+});
+const RESULT = (tool: string, id: string, isExpanded?: boolean) => ({
+  surface: "terminal" as const,
+  component: "ToolResult" as const,
+  requestId: id,
+  plugin: "*",
+  props: {
+    tool_use_id: id,
+    tool,
+    output: "Noted",
+    isErrored: false,
+    ...(isExpanded === undefined ? {} : { isExpanded }),
+  },
+});
+const GROUP = (ids: [string, string][], isExpanded = false) => ({
+  surface: "terminal" as const,
+  component: "ToolGroup" as const,
+  requestId: "g1",
+  plugin: "*",
+  props: {
+    isActive: false,
+    isExpanded,
+    calls: ids.map(([tool, id]) => ({
+      tool,
+      tool_use_id: id,
+      input: {},
+      isRunning: false,
+      isErrored: false,
+      isInterrupted: false,
+    })),
+  },
+});
+
+async function ownCallsOf(
+  $: Parameters<Parameters<typeof test>[1]>[0],
+  on: Parameters<Parameters<typeof test>[1]>[1],
+) {
+  const world = worldOf($, on);
+  await world.up();
+  const root = (world.children[0]?.argv[1] ?? "").replace(/\/domain\/scripts\/sessions$/, "");
+  expect(root).not.toBe("");
+  const calls = [
+    {
+      tool: "Bash",
+      tool_use_id: "own-bash",
+      command: `python3 ${root}/domain/scripts/points close p1`,
+    },
+    {
+      tool: "Bash",
+      tool_use_id: "own-quoted",
+      command: `python3 "${root}/domain/scripts/records" sync`,
+    },
+    { tool: "Read", tool_use_id: "own-read", file_path: "/data/records/a.md" },
+    { tool: "Bash", tool_use_id: "user-bash", command: "ls -la" },
+    { tool: "Bash", tool_use_id: "other-script", command: "python3 /elsewhere/domain/scripts/x" },
+    { tool: "Read", tool_use_id: "user-read", file_path: "/work/README.md" },
+    { tool: "Read", tool_use_id: "near-read", file_path: "/data-other/a.md" },
+  ];
+  for (const call of calls) await $.tool.call(call);
+  return root;
+}
+
+test("Given pair's own calls, which are end_turn, not_answer, stop, a Bash that runs a script of pair's domain/scripts, and a Read under the data folder, when ui.render of each one's call and result is raised, then none draws any text", async ($, on) => {
+  await ownCallsOf($, on);
+  const own: [string, string, unknown][] = [
+    ["mcp__pair__end_turn", "t1", {}],
+    ["mcp__pair__not_answer", "t1", {}],
+    ["mcp__pair__stop", "t1", {}],
+    ["Bash", "own-bash", { command: "python3 pair points close p1" }],
+    ["Bash", "own-quoted", { command: "x" }],
+    ["Read", "own-read", { file_path: "/data/records/a.md" }],
+  ];
+  for (const [tool, id, input] of own) {
+    expect(textsOf(await $.ui.render(USE(tool, id, input)))).toEqual([]);
+    expect(textsOf(await $.ui.render(RESULT(tool, id)))).toEqual([]);
+  }
+});
+
+test("Given a user's own Bash and Read, a script outside pair's folder, and a Read beside the data folder, when ui.render of each one's call and result is raised, then it is not drawn as nothing", async ($, on) => {
+  await ownCallsOf($, on);
+  for (const id of ["user-bash", "other-script", "user-read", "near-read"]) {
+    const tool = id.endsWith("read") ? "Read" : "Bash";
+    for (const row of [USE(tool, id, {}), RESULT(tool, id)]) {
+      const kept = await $.ui.render(row);
+      expect(kept).not.toEqual(expect.objectContaining({ children: [] }));
     }
+  }
+});
+
+test("Given a folded group, when ui.render of it is raised, then it draws nothing where every call is pair's own, and stays where one call is another's", async ($, on) => {
+  await ownCallsOf($, on);
+  const own = await $.ui.render(
+    GROUP([
+      ["Bash", "own-bash"],
+      ["Read", "own-read"],
+    ]),
+  );
+  expect(own).toEqual(expect.objectContaining({ children: [] }));
+  const mixed = await $.ui.render(
+    GROUP([
+      ["Bash", "own-bash"],
+      ["Bash", "user-bash"],
+    ]),
+  );
+  expect(mixed).not.toEqual(expect.objectContaining({ children: [] }));
+});
+
+test("Given pair's own calls and an own group, when ui.render of each is raised with isExpanded true, as in ctrl+o, then none is drawn as nothing", async ($, on) => {
+  await ownCallsOf($, on);
+  const rows = [
+    USE("Bash", "own-bash", {}, true),
+    RESULT("Bash", "own-bash", true),
+    USE("mcp__pair__end_turn", "t1", {}, true),
+    GROUP([["Bash", "own-bash"]], true),
+  ];
+  for (const row of rows) {
+    expect(await $.ui.render(row)).not.toEqual(expect.objectContaining({ children: [] }));
   }
 });
 
