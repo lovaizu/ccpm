@@ -240,7 +240,8 @@ Strategies:
 - The first word is rn's start, with the request where the piece is new, and the text that the
   records script makes of the piece's knowledge. The text holds the values, then the evaluations and
   arrangements, both those for every piece and the piece's own, then how to ask dog's session for a
-  review. [P2.2, P2.3, P5.1]\
+  review, and that where dog's session doesn't run, rn tells the user that `/dog:up` starts it.
+  [P2.2, P2.3, P5.1]\
   Intent: rn settles each point from its start by all that the user said once, as rn takes from
   its first word what its user already settled.\
   Over: a file in the worktree for rn to read, as rn reads none, and a change to rn would be
@@ -373,21 +374,22 @@ sequenceDiagram
   participant P as piece's session
   participant W as watch
   U->>O: names a request to start (Issue) [S1]
-  O->>R: records that the piece runs here, sent at once (Piece of work) [P3.2]
-  alt another computer runs the piece [P3.2]
-    R-->>O: refuses, naming that computer (Piece of work) [P3.2]
-    O->>U: says where the piece runs (Piece of work) [P3.2]
-  else the piece runs here now [P3.2]
-    O->>R: asks what the piece is given (Piece of work) [P2.2]
-    R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
-    O->>S: starts its session, with rn's start, the request, and the text (Session) [P4.1]
-    alt the user's clone of the repository isn't where it was named [P4.1]
-      S-->>O: refuses, naming the folder (Session) [P4.1]
-      O->>U: asks where the clone lies (Repository) [P4.1]
-    else Claude Code asks a question as the session starts [P4.2]
-      S-->>O: stops, saying where to answer it once (Session) [P4.2]
-      O->>U: asks them to answer it, then starts the session again (Session) [P4.2]
-    else the session runs [P4.1]
+  O->>S: checks that its session can start here (Session) [P4.1]
+  alt the user's clone of the repository isn't where it was named [P4.1]
+    S-->>O: refuses, naming the folder (Session) [P4.1]
+    O->>U: asks where the clone lies (Repository) [P4.1]
+  else Claude Code would ask a question as the session starts [P4.2]
+    S-->>O: refuses, saying where to answer it once (Session) [P4.2]
+    O->>U: asks them to answer it, then checks again (Session) [P4.2]
+  else the session can start here [P4.1]
+    O->>R: records that the piece runs here, sent at once (Piece of work) [P3.2]
+    alt another computer runs the piece [P3.2]
+      R-->>O: refuses, naming that computer (Piece of work) [P3.2]
+      O->>U: says where the piece runs (Piece of work) [P3.2]
+    else the piece runs here now [P3.2]
+      O->>R: asks what the piece is given (Piece of work) [P2.2]
+      R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
+      O->>S: starts its session, with rn's start, the request, and the text (Session) [P4.1]
       S->>P: gives rn's start, the request, and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
       S-->>O: gives where its worktree lies (Session) [P4.1]
       O->>W: watches its pull request too (Pull request) [P6.1]
@@ -395,10 +397,22 @@ sequenceDiagram
     end
   end
   U->>P: talks with rn about the piece, up to the merge (Piece of work) [P1.1]
-  U->>P: marks the pull request ready and merges it (Pull request) [P1.3]
-  W->>O: finds the piece's pull request merged or closed (Pull request) [P4.3]
-  O->>S: stops its session, and removes its worktree and branch (Session) [P4.3]
-  O->>R: moves the piece among the ended (Piece of work) [P4.3]
+  alt the user merges the pull request [P1.3]
+    U->>P: marks the pull request ready and merges it (Pull request) [P1.3]
+    W->>O: finds the piece's pull request merged (Pull request) [P4.3]
+    O->>S: stops its session, and removes its worktree and branch (Session) [P4.3]
+    O->>R: moves the piece among the ended (Piece of work) [P4.3]
+  else the pull request is closed without a merge [P1.4]
+    W->>O: finds the piece's pull request closed (Pull request) [P1.4]
+    opt its session, worktree, or branch remains [P1.4]
+      O->>U: asks which of them goes, naming what isn't on GitHub (Piece of work) [P1.4]
+      U->>O: confirms what goes (Piece of work) [P1.4]
+      O->>S: removes only what the user confirmed (Session) [P1.4]
+    end
+    opt the user let its worktree go [P4.3]
+      O->>R: moves the piece among the ended (Piece of work) [P4.3]
+    end
+  end
 ```
 
 Strategies:
@@ -406,9 +420,23 @@ Strategies:
 - `/dog:up` and a request to start a piece run in dog's conversation, and the piece's place is
   ready once its session has rn's start. [S1, P1.1]\
   Intent: the user hears from dog only where to talk with each piece.
-- A piece ends once the watch finds its pull request merged or closed: its session stops, its
-  worktree and branch go, and its record moves among the ended. [P4.3]\
+- A piece ends once the watch finds its pull request merged: its session stops, its worktree and
+  branch go, and its record moves among the ended. [P4.3]\
   Intent: a piece leaves nothing on the user's computers, and no later start brings it back.
+- Where the watch finds a piece's pull request closed without a merge, dog asks the user which of
+  the piece's session, worktree, and branch that remain goes, as rn's call-off asks, and removes
+  only what they confirm. The piece ends once the user lets its worktree go, and stays under way
+  while they keep it. [P1.4, P4.3]\
+  Intent: the user keeps what they chose to keep of a piece they called off, and work that never
+  reached GitHub stays theirs.\
+  Over: removing them as at a merge, as removing them can't be undone, and the user may have told
+  rn to keep them.
+- dog records that a piece runs here only once the checks that its session can start here have
+  passed. [P3.2, P4.1]\
+  Intent: no record says that a piece runs on a computer where no session runs it, which would keep
+  every other computer from it.\
+  Over: recording first and checking after, as a refused start would leave the piece held here
+  until this computer starts dog again.
 - The watch starts again with each piece that starts here. [P6.1]\
   Intent: the watch meets the new piece's pull request from its first push.
 
@@ -423,20 +451,20 @@ sequenceDiagram
   participant P as piece's session
   participant K as knowledge
   participant S as sessions
-  U->>O: says that an evaluation or an arrangement holds for every piece, or for one piece (Evaluation, Arrangement) [S2]
-  O->>U: puts the whole list as it'd be kept (Evaluation, Arrangement) [P2.4]
+  U->>O: says what they value, or that an evaluation or an arrangement holds for every piece or for one piece (Value, Evaluation, Arrangement) [S2]
+  O->>U: puts the whole list as it'd be kept (Value, Evaluation, Arrangement) [P2.4]
   alt the user changes it [P2.4]
-    U->>O: says what to change (Evaluation, Arrangement) [P2.4]
+    U->>O: says what to change (Value, Evaluation, Arrangement) [P2.4]
   else the user agrees [P2.4]
-    U->>O: agrees (Evaluation, Arrangement) [P2.4]
-    alt for every piece [P2.4]
+    U->>O: agrees (Value, Evaluation, Arrangement) [P2.4]
+    alt a value, or for every piece [P2.4]
       O->>R: keeps the knowledge anew (Value, Evaluation, Arrangement) [P2.1]
       O->>R: drops each it says from each piece that runs here or on no computer (Piece of work) [P2.4]
     else for one piece [P2.3]
       O->>R: keeps the piece's own anew (Evaluation, Arrangement) [P2.3]
     end
     alt the write holds a secret [P2.7]
-      R-->>O: refuses, naming the line (Evaluation, Arrangement) [P2.7]
+      R-->>O: refuses, naming the line (Value, Evaluation, Arrangement) [P2.7]
     else GitHub can't be reached [P3.1]
       R-->>O: keeps it here, for the next write to send (Private repository) [P3.1]
     end
@@ -455,10 +483,12 @@ sequenceDiagram
 
 Strategies:
 
-- dog keeps what holds for every piece anew once the user says that an evaluation or an
-  arrangement holds for every piece, or that one of them changed or no longer holds, a correction
+- dog keeps the values anew once the user says what they value, or that a value changed or no
+  longer holds, and keeps what holds for every piece anew once the user says that an evaluation or
+  an arrangement holds for every piece, or that one of them changed or no longer holds, a correction
   of one piece among them only where the user says so. It puts the whole list to the user as it
-  would keep it, and keeps it once they agree, as for the values. [P2.4, P2.5]\
+  would keep it, the values or what holds for every piece, and keeps it once they agree.
+  [P2.4, P2.5]\
   Intent: the user says once what holds for every piece, in words they read, and how one piece
   went never becomes how every piece goes.\
   Over: a list kept without the user reading it, as every piece would then go in the user's name by
@@ -470,8 +500,9 @@ Strategies:
   the computer that runs its piece.\
   Over: each piece keeping it too, as a later change for every piece would meet the old words in
   each piece, where they would hold over it.
-- The user tells dog's conversation what holds once. A change reaches each piece's rn at its next
-  start or its next renewal, and dog tells no session of it. [P2.6, P1.2]\
+- The user tells dog's conversation what holds once, a value as well as an evaluation or an
+  arrangement. A change reaches each piece's rn at its next start or its next renewal, in the text
+  that the records script makes, and dog tells no session of it. [P2.6, P1.2]\
   Intent: the user keeps the words in one place, and each session goes on undisturbed.\
   Over: dog telling each running session by a message, as rn takes no decision from another
   session.
@@ -493,16 +524,19 @@ sequenceDiagram
   participant P as piece's session
   participant R as records
   participant W as watch
+  participant GH as GitHub
   U->>O: stops dog for now (Piece of work) [S3]
   loop each piece that runs here [P3.5]
     O->>S: stops its session (Session) [P3.5]
     S->>P: gives rn's stop, as its user's (Session) [P1.2]
-    P-->>S: ends the turn, all it made pushed (Piece of work) [P3.5]
-    alt something it made isn't on GitHub [P3.5]
+    P->>GH: pushes all it made, rn's records with where the piece stands among it (Piece of work) [P3.5]
+    S->>GH: waits, up to a limit, for a push since the stop that holds all the worktree holds (Piece of work) [P3.5]
+    alt the limit passes, or something it made isn't on GitHub [P3.5]
       S-->>O: refuses, naming what isn't (Session) [P3.5]
       O->>U: says what keeps the piece here (Piece of work) [P3.5]
     else all it made is on GitHub [P3.5]
-      S-->>O: removes the worktree, giving what rn's stop said of where the piece stands (Piece of work) [P3.3]
+      S-->>O: ends the session and removes the worktree (Session) [P3.5]
+      O->>GH: reads where the piece stands in rn's records on its branch (Piece of work) [P3.3]
       O->>R: keeps how far the piece got (Piece of work) [P3.3]
       O->>R: records that it runs on no computer, sent at once (Piece of work) [P3.2]
     end
@@ -536,12 +570,17 @@ sequenceDiagram
     alt it runs on another computer [P3.2]
       O->>U: says where it runs (Piece of work) [P3.2]
     else it runs here, with its session [P3.3]
-      O->>P: tells, as another session, where dog's session now is (Session) [P5.1]
+      O->>P: tells, as another session, where dog's session now is, and to ask again for each review that didn't come back (Session) [P5.1]
     else it runs here without its session, or on no computer [P3.3]
-      O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
-      O->>R: asks what the piece is given (Piece of work) [P2.2]
-      O->>S: starts its session in its worktree, from all it pushed, with rn's start and the text (Session) [P3.3]
-      S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
+      O->>S: checks that its session can start here, as in S1 (Session) [P4.1]
+      alt the session can't start here [P4.1]
+        O->>U: asks what S1 asks, and leaves the piece where it runs (Session) [P4.1]
+      else the session can start here [P4.1]
+        O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
+        O->>R: asks what the piece is given (Piece of work) [P2.2]
+        O->>S: starts its session in its worktree, from all it pushed, with rn's start and the text (Session) [P3.3]
+        S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
+      end
     end
   end
   O->>W: watches the pull requests of the pieces here (Pull request) [P6.1]
@@ -550,11 +589,24 @@ sequenceDiagram
 
 Strategies:
 
-- `/dog:dn` stops each session by rn's own stop, keeps how far the piece got from what that stop
-  says, and removes each worktree that dog made here, the mends' included. A conversation that ends
-  without it leaves each session running on this computer. [S3, P3.5]\
-  Intent: every piece lies on GitHub whole for a pick-up anywhere, and closing a window costs no
-  piece its run.
+- `/dog:dn` stops each session by rn's own stop, waits until a push since the stop holds all that
+  the session's worktree holds, ends the session, and removes each worktree that dog made here, the
+  mends' included. [S3, P3.5]\
+  Intent: every piece lies on GitHub whole for a pick-up anywhere, and dog knows that rn's stop has
+  ended from what reached GitHub.\
+  Over: a notice of each turn's end, as pair took, as the user had the notices go; waiting for the
+  session to say that it stopped, as no part of dog hears a session's words.
+- A conversation of dog's that ends without `/dog:dn` leaves each session running on this
+  computer, and the watch and the roles end with it. Until `/dog:up` starts dog again, the user
+  meets each CI failure only on GitHub, and a review that a piece's session asks for reaches no one,
+  so rn there tells the user that dog's session doesn't run and that `/dog:up` starts it, as the
+  piece's text says. The next `/dog:up` tells each running session where dog's session now is, and
+  to ask again for each review that didn't come back, and its watch meets each standing failure
+  anew. [S3, P5.1, P6.1]\
+  Intent: closing a window costs no piece its run, and no review or failure goes unanswered without
+  the user hearing why.\
+  Over: dog keeping each review asked until it's answered, as rn in the piece's session already
+  holds what it asked.
 - `/dog:up` brings back, with no word asked, each piece that runs on no computer and each that runs
   here without its session, and leaves each that runs on another computer there. [P3.3, P3.2]\
   Intent: the user picks the work up by one command, on the computer where they're working.\
@@ -570,9 +622,10 @@ Strategies:
   Intent: the piece goes on from all it made, and one session alone makes it.\
   Over: moving a piece that waits on its user with all it made pushed, as pair did, as dog hears no
   turn's end that says that the piece waits.
-- At a stop's end, dog keeps the piece's progress in its own words of fact, from what rn's stop said
-  of where the piece stands. [P3.3]\
-  Intent: each later start tells the user where each piece stood, on any computer.\
+- At a stop's end, dog keeps the piece's progress in its own words of fact, from where rn's records
+  on the piece's branch say it stands. [P3.3]\
+  Intent: each later start tells the user where each piece stood, on any computer, from the
+  records that rn keeps of the piece.\
   Over: progress kept at each turn's end, as pair did, as it took a notice of each turn.
 
 #### S4: a pull request met before its merge
@@ -660,29 +713,36 @@ sequenceDiagram
   participant D as pair's data folder
   U->>O: starts dog, for the first time on this computer [S6]
   O->>R: asks the private repository's name (Private repository) [P3.4]
-  R->>D: takes over what pair kept here (Private repository, Computer, Session, Mend) [P3.4]
-  alt pair kept no name here [P3.4]
-    R-->>O: gives no name (Private repository) [P3.4]
-    O->>U: asks which private repository keeps their work (Private repository) [P3.4]
-    U->>O: names it (Private repository) [P3.4]
-    O->>R: keeps the name (Private repository) [P3.4]
-  else pair kept the name [P3.4]
-    R-->>O: gives the name taken over (Private repository) [P3.4]
+  R->>D: reads what pair kept here (Private repository, Computer, Session) [P3.4]
+  alt pair still runs a session here [P3.4]
+    R-->>O: refuses, naming each such session (Session) [P3.4]
+    O->>U: asks them to stop pair with /pair:dn first, then start dog again (Session) [P3.4]
+  else pair runs no session here [P3.4]
+    alt pair kept no name here [P3.4]
+      R-->>O: gives no name (Private repository) [P3.4]
+      O->>U: asks which private repository keeps their work (Private repository) [P3.4]
+      U->>O: names it (Private repository) [P3.4]
+      O->>R: keeps the name (Private repository) [P3.4]
+    else pair kept the name [P3.4]
+      R-->>O: gives the name taken over (Private repository) [P3.4]
+    end
+    Note over U,D: the start goes on as the pick-up of S3, each piece started anew [S3]
   end
-  Note over U,D: the start goes on as the pick-up of S3 [S3]
 ```
 
 Strategies:
 
-- At its first start on a computer, dog takes into its own data folder what pair kept there of
-  the user: the private repository's name, this computer's name, the clone, and each session and
-  each mend that runs here. It takes none of what pair kept only for its notices, and leaves pair's
-  data folder as it was. [P3.4, S6]\
-  Intent: the user names nothing again, each piece that pair ran here goes on as this computer's,
-  and the user can still go back to pair.\
+- At its first start on a computer, dog takes into its own data folder the private repository's
+  name and this computer's name that pair kept there, and leaves pair's data folder as it was. It
+  takes over no session of pair's, and refuses while pair still runs one here, so that the user
+  stops pair with `/pair:dn` first and dog's pick-up starts each piece anew. [P3.4, S6]\
+  Intent: the user names nothing again, each piece that pair ran goes on from all it pushed with
+  dog's text in its rn, and a takeover that stops halfway goes again at the next start.\
   Over: asking the user again, as they gave pair the name; reading pair's data folder at each
-  start, as Claude Code deletes it when the user uninstalls pair; moving the folder, as pair could
-  then no longer run.
+  start, as Claude Code deletes it when the user uninstalls pair; adopting a running session of
+  pair's, as its rn never got dog's text, and so lacks the evaluations and how to ask dog for a
+  review; moving the folder, as a takeover that stopped halfway would leave neither plugin its
+  data.
 
 ### Deployment
 
@@ -711,9 +771,11 @@ Strategies:
   Intent: the user opens and talks with each session in the tools they already use, as herdr shows
   only the worktrees that it makes, and needs nothing more without herdr.\
   Over: a session that runs only for dog, as the user couldn't talk with it.
-- Each of the user's computers moves from pair to dog. [P2.1]\
+- Each of the user's computers moves from pair to dog, and the user uninstalls pair there, with no
+  way back to pair. dog's records need not stay readable by pair. [P2.1]\
   Intent: no evaluation is lost, as a pair that keeps `knowledge.json` writes it whole without the
-  evaluations.
+  evaluations, and dog's records take the form that dog needs.\
+  Over: records that pair reads too, as the user decided that dog doesn't go back to pair.
 
 ### Directory structure
 
@@ -763,4 +825,4 @@ dev/dog/                              what only dog's developers use
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists dog, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that dog supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
-| Migration testing | Product | Quality | At stages | dog's first start on a computer where pair ran takes over the private repository's name, this computer's name, and each piece that pair ran here, asks the user for none of them, and leaves pair's data folder as it was. |
+| Migration testing | Product | Quality | At stages | dog's first start on a computer where pair ran takes over the private repository's name and this computer's name, asks the user for neither, refuses while pair runs a session here, starts each piece that pair ran anew, and leaves pair's data folder as it was, so that a takeover that stops goes again at the next start. No move back, as the user decided that dog doesn't go back to pair. |

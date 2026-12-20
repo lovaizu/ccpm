@@ -125,7 +125,7 @@
   <text class="data halo mid" x="1278" y="523">(Private repository)</text>
   <path class="line" d="M1200,545 L1370,666" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="1300" y="590">takes over, once</text>
-  <text class="data halo start" x="1300" y="606">(Private repository, Computer, Session, Mend)</text>
+  <text class="data halo start" x="1300" y="606">(Private repository, Computer, Session)</text>
   <text class="frame-name start" x="40" y="825">Legend</text>
   <rect class="box" x="110" y="810" width="36" height="22" rx="0"/>
   <text class="label small start" x="154" y="825">component</text>

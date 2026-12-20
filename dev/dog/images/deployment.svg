@@ -107,7 +107,7 @@
   <text class="data halo start" x="664" y="250">keeps</text>
   <path class="line" d="M640,212 L1056,212" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests,</text>
-  <text class="data halo mid" x="850" y="248">merges mends, reads CI&#x27;s runs</text>
+  <text class="data halo mid" x="850" y="248">merges mends, reads CI&#x27;s runs and rn&#x27;s records</text>
   <path class="line" d="M830,410 L830,456" marker-end="url(#arrow)"/>
   <text class="data halo start" x="840" y="438">takes over, once</text>
   <path class="line" d="M980,330 L1020,330 L1020,280 L1056,280" marker-end="url(#arrow)"/>
