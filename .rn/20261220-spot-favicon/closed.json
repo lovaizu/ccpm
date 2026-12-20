@@ -1,0 +1,32 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give spot's page its favicon: in dev/spot/src/Document.tsx, a <link rel=\"icon\" type=\"image/svg+xml\"> whose href is a data: URL of the SVG mark; rebuild and commit plugins/spot/dist; add the change under ## [Unreleased] / ### Added in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "In dev/spot/DESIGN.md's color table, the row of `spot`, `on-spot` names the tab's icon among the places these colors appear, as the icon now takes them.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "The branch merges origin/main (#301) in: plugins/spot/CHANGELOG.md holds one ## [Unreleased] with ### Added (the tab's icon) and main's ### Fixed, in Keep a Changelog's order, and plugins/spot/dist is rebuilt from the merged source by dev/spot's build, never merged by hand.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
