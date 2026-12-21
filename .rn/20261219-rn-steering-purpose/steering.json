@@ -47,22 +47,10 @@
     ]
   },
   "purpose": {
-    "why": "In a long work the steering grows, and the next conversation stops judging as the user means, unless the user points out that it grew.",
-    "intent": [
-      "The steering holds only the least that the next conversation judges by: the purpose, the intent, and the decisions that bear now.",
-      "The AI articulates the user's words and holds them folded, never as said.",
-      "No count is made the target.",
-      "Each role makes and mends as the user decided."
-    ]
+    "what": "Keep a long rn work's steering few, so that the next conversation goes on judging as the user means it.",
+    "why": "A steering that grows leads the next conversation away from what the user means, and the user has to point it out again and again."
   },
   "tasks": [
-    {
-      "id": "025",
-      "task": "Mend plugins/rn/domain/schemas/steering.schema.json, aim.schema.json, the steering scripts, and their unit tests in dev/rn/tests/ so that the steering's purpose holds the purpose, what the user wants to do, and the intent, why they want it, one non-empty sentence each, as dev/rn/architecture.md defines them.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
     {
       "id": "023",
       "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended, and so that the hearing settles the purpose as what the user wants to do and the intent as why they want it, as dev/rn/architecture.md defines them.",

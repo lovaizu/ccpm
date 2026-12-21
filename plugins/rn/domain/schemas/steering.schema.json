@@ -35,27 +35,23 @@
    }
   },
   "purpose": {
-   "description": "Why the user asks for the work and what they intend by it, as they agreed to it, against which each decision is weighed, as the outcome says what the people get, but not why now or within what. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended, as once the flow has ended a new target's hearing has the user agree to it. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions, so that a case that no decision names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as they agreed to them, against which each decision is weighed. It isn't the outcome, what the work's people get. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended, as once the flow has ended a new target's hearing has the user agree to it. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions, so that a case that no decision names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
    "type": "object",
    "required": [
-    "why",
-    "intent"
+    "what",
+    "why"
    ],
    "additionalProperties": false,
    "properties": {
-    "why": {
-     "description": "The trouble that the work ends, in the user's terms.",
+    "what": {
+     "description": "The purpose: what the user wants to do by the work, a sentence.",
      "type": "string",
      "minLength": 1
     },
-    "intent": {
-     "description": "What the user intends by the work, a line each: what it keeps as it is, and what it never takes on, such as a count made its target.",
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
+    "why": {
+     "description": "The intent: why the user wants to do it, a sentence.",
+     "type": "string",
+     "minLength": 1
     }
    }
   },

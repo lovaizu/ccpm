@@ -637,11 +637,11 @@ def test_a_round_of_the_design_is_judged_by_each_of_its_kinds(made: WorkPlace) -
 
 
 def test_an_aim_whose_purpose_has_no_intent_is_refused(made: WorkPlace) -> None:
-    """Given the walkthrough's steering, and an aim whose purpose says why but not what the user
-    intends.
+    """Given the walkthrough's steering, and an aim whose purpose says what the user wants to do
+    but not why.
     When it's given to `steering aim`.
-    Then it gives 1 naming the purpose's intent as required, and changes nothing."""
+    Then it gives 1 naming the purpose's why as required, and changes nothing."""
     steering(made, rn_files.steering())
-    aim = {**rn_files.aim(rn_files.tasks()), "purpose": {"why": rn_files.PURPOSE["why"]}}
+    aim = {**rn_files.aim(rn_files.tasks()), "purpose": {"what": rn_files.PURPOSE["what"]}}
     code, _, err = call(made, "aim", words=json.dumps(aim))
-    assert (code, "/purpose/intent: is required" in err, unchanged(made)) == (1, True, True)
+    assert (code, "/purpose/why: is required" in err, unchanged(made)) == (1, True, True)

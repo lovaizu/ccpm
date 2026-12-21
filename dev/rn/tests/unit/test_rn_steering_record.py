@@ -324,8 +324,8 @@ def test_a_tree_with_no_target_has_none() -> None:
 
 
 CHANGED = {
-    "why": rn_files.PURPOSE["why"],
-    "intent": [*rn_files.PURPOSE["intent"], "Each invoice prints in the user's language."],
+    **rn_files.PURPOSE,
+    "why": "The accountants wait each month's end, and print in a language that isn't theirs.",
 }
 
 

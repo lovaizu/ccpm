@@ -222,6 +222,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Mend plugins/rn/domain/schemas/steering.schema.json, aim.schema.json, the steering scripts, and their unit tests in dev/rn/tests/ so that the steering's purpose holds the purpose, what the user wants to do, and the intent, why they want it, one non-empty sentence each, as dev/rn/architecture.md defines them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
