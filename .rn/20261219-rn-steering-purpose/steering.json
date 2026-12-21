@@ -30,8 +30,8 @@
       "task": "Change dev/rn/architecture.md to the target solution: no journal; the steering holds the purpose and intent and only the decisions that bring the work closer now; the orchestrator articulates the user's answers and feedback into them, folds like ones into one general decision, and drops what the deliverable carried out or no longer serves, the course being the commits'; with the concepts, strategies, sequences, figures, .rn/ tree, and test strategy kept in step.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "011",
