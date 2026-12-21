@@ -77,9 +77,6 @@
   <text class="kind mid" x="830.0" y="356">and clone, this computer&#x27;s name, dog&#x27;s</text>
   <text class="kind mid" x="830.0" y="372">session&#x27;s name, the sessions and</text>
   <text class="kind mid" x="830.0" y="388">mends here]</text>
-  <rect class="store" x="680" y="460" width="300" height="80" rx="0"/>
-  <text class="name mid" x="830.0" y="494">pair&#x27;s data folder</text>
-  <text class="kind mid" x="830.0" y="514">[taken over once, at dog&#x27;s first start]</text>
   <rect class="ext" x="1060" y="40" width="260" height="60" rx="6"/>
   <text class="name mid" x="1190.0" y="64">Claude</text>
   <text class="kind mid" x="1190.0" y="84">[the model]</text>
@@ -109,8 +106,6 @@
   <path class="line" d="M640,212 L1056,212" marker-end="url(#arrow)"/>
   <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests, merges mends,</text>
   <text class="data halo mid" x="850" y="248">watches pull requests, reads CI&#x27;s runs and rn&#x27;s records</text>
-  <path class="line" d="M830,410 L830,456" marker-end="url(#arrow)"/>
-  <text class="data halo start" x="840" y="438">takes over, once</text>
   <path class="line" d="M980,330 L1020,330 L1020,280 L1056,280" marker-end="url(#arrow)"/>
   <text class="data halo start" x="1028" y="350">pulls, pushes</text>
   <text class="frame-name start" x="340" y="665">Legend</text>

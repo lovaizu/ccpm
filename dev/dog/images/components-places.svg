@@ -75,9 +75,6 @@
   <rect class="store" x="920" y="670" width="280" height="90" rx="0"/>
   <text class="name mid" x="1060.0" y="709">dog&#x27;s data folder</text>
   <text class="kind mid" x="1060.0" y="729">[the clone, and what holds for this computer]</text>
-  <rect class="store" x="1360" y="670" width="280" height="90" rx="0"/>
-  <text class="name mid" x="1500.0" y="709">pair&#x27;s data folder</text>
-  <text class="kind mid" x="1500.0" y="729">[what pair kept on this computer]</text>
   <path class="line" d="M620,130 L620,236" marker-end="url(#arrow)"/>
   <text class="label small start" x="630" y="172">starts and stops dog; says what holds once</text>
   <text class="data start" x="630" y="188">(Value, Evaluation, Arrangement)</text>
@@ -117,9 +114,6 @@
   <path class="line" d="M1200,505 L1356,505" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="1278" y="495">sends, and takes in</text>
   <text class="data halo mid" x="1278" y="523">(Private repository)</text>
-  <path class="line" d="M1200,545 L1370,666" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="1300" y="590">takes over, once</text>
-  <text class="data halo start" x="1300" y="606">(Private repository, Computer, Session)</text>
   <text class="frame-name start" x="40" y="825">Legend</text>
   <rect class="box" x="110" y="810" width="36" height="22" rx="0"/>
   <text class="label small start" x="154" y="825">component</text>
