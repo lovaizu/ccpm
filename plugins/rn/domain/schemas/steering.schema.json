@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "Why the user asks for the work and what they intend by it, as they agreed to it, against which each decision is weighed, as the outcome says what the people get, but not why now or within what. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions, so that a case that no decision names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "Why the user asks for the work and what they intend by it, as they agreed to it, against which each decision is weighed, as the outcome says what the people get, but not why now or within what. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended, as once the flow has ended a new target's hearing has the user agree to it. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions, so that a case that no decision names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
    "type": "object",
    "required": [
     "why",

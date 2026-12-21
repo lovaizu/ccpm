@@ -204,6 +204,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Mend dev/rn/architecture.md so that the orchestrator proposes the purpose and intent of an older rn's work, which holds none, only while the work's flow hasn't ended, in the strategy and in S4's sequence alike, and the schemas' descriptions of the purpose in plugins/rn/domain/schemas/ where they say otherwise.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

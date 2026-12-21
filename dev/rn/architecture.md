@@ -274,13 +274,16 @@ Strategies:
   Over: going on with no flow, as each part of rn would then keep a second way of leading the work
   that no flow holds. Over: the basic flow whole, as the user would then go through stages that no
   hearing of theirs chose.
-- steering reads a steering that an older rn wrote with no purpose as one that awaits its purpose,
-  and at the pickup the orchestrator proposes it to the user from the work's outcome and
-  decisions. [P7.5]\
+- steering reads a steering that an older rn wrote with no purpose as one that awaits its purpose
+  while its flow hasn't ended, and at the pickup the orchestrator proposes it to the user from the
+  work's outcome and decisions. Once the flow has ended, the work awaits none, and a new target's
+  hearing has the user agree to it. [P5.3, P7.5, P8.3]\
   Intent: the work goes on weighed by a purpose that the user gave their word to, as only their
-  word sets it.\
+  word sets it, and rn asks the user only for a purpose that the work still judges by and its
+  steering records.\
   Over: steering deriving the purpose from the outcome, as the purpose would then be one that the
-  user never agreed to.
+  user never agreed to. Over: proposing it once the flow has ended, as an ended work judges nothing
+  more by it, and steering takes no aim that would record it.
 - steering takes a task that names a refactor to its refactorer once its trial finds it good, in
   any stage, while in a flow only the refactoring's tasks name one. [P7.5]\
   Intent: a task that an older rn's record holds part way goes on along that rn's course, which
@@ -678,7 +681,7 @@ sequenceDiagram
     N->>S: gives the aim, with the stages' names in the language of the talk (Steering) [P2.5]
     S-->>N: names the stage where the work stands again, with the line in them (Stage) [P2.5]
   end
-  opt an older rn's steering, which holds no purpose [P7.5]
+  opt an older rn's steering, which holds no purpose, while the flow hasn't ended [P7.5]
     N->>U: proposes the purpose and intent, from the work's outcome and decisions (Purpose) [P5.3]
     U->>N: agrees (Purpose) [P5.3]
     N->>S: gives the aim, with the purpose and intent, each decision weighed by them (Steering) [P5.4]

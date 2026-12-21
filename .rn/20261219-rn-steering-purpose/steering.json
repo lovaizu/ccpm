@@ -57,15 +57,22 @@
   },
   "tasks": [
     {
-      "id": "022",
-      "task": "Mend dev/rn/architecture.md so that the orchestrator proposes the purpose and intent of an older rn's work, which holds none, only while the work's flow hasn't ended, in the strategy and in S4's sequence alike, and the schemas' descriptions of the purpose in plugins/rn/domain/schemas/ where they say otherwise.",
+      "id": "024",
+      "task": "Mend dev/rn/architecture.md so that the work's purpose is what the user wants to do and its intent is why they want it, one sentence each, in the Purpose concept, the strategy on the steering's purpose, P5.3, and wherever else it defines them, with what the work keeps or never takes on held as a decision where the plan turns on it, and the purpose told apart from the outcome: the purpose is what the user wants to do by the work, the outcome what its people get.",
       "kind": "architecture",
       "stage": "development-and-tests",
       "next": "fixer"
     },
     {
+      "id": "025",
+      "task": "Mend plugins/rn/domain/schemas/steering.schema.json, aim.schema.json, the steering scripts, and their unit tests in dev/rn/tests/ so that the steering's purpose holds the purpose, what the user wants to do, and the intent, why they want it, one non-empty sentence each, as dev/rn/architecture.md defines them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "023",
-      "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended.",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended, and so that the hearing settles the purpose as what the user wants to do and the intent as why they want it, as dev/rn/architecture.md defines them.",
       "kind": "prompt",
       "stage": "development-and-tests",
       "next": "fixer"
@@ -77,7 +84,8 @@
     "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
-    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, and only the orchestrator holds the context behind them, so a role gets them only put into clear words, never as said, as the user said on 2026-12-21; the change goes in this pull request."
+    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, and only the orchestrator holds the context behind them, so a role gets them only put into clear words, never as said, as the user said on 2026-12-21; the change goes in this pull request.",
+    "The purpose is what the user wants to do, and the intent is why they want it, one sentence each, as the user decided on 2026-12-21: both are the measure by which each decision is weighed and the ground on which a role meets a case that no decision names, and neither serves unless it says what and why. What the work keeps or never takes on is a decision where the plan turns on it."
   ],
   "flow": {
     "stages": [

@@ -13,7 +13,7 @@
    "$ref": "steering.schema.json#/properties/ost"
   },
   "purpose": {
-   "description": "The work's purpose and intent, given only once the user agrees to them, at the hearing, at the pickup of a work that awaits them, or once the user's words change what the work is for. Absent, the steering keeps the purpose it holds.",
+   "description": "The work's purpose and intent, given only once the user agrees to them, at the hearing, at the pickup of an older rn's work that awaits them while its flow hasn't ended, or once the user's words change what the work is for. Absent, the steering keeps the purpose it holds.",
    "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
