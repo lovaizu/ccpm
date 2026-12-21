@@ -17,15 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "027",
-      "task": "plugins/spot/dist is built from dependencies installed by dev/checks/typescript/bun.lock: the built vendor chunk and dist/LICENSES.md:1487 carry @solidjs/signals 2.0.6 while the lock at :445 holds 2.0.5. Build it again after a frozen-lockfile install, once the other mends of this stage are in.",
-      "kind": "code",
-      "stage": "inspection",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
     "ユーザーは早く使いたい(依頼の言葉)。",
