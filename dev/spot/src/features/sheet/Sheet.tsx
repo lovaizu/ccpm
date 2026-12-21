@@ -181,7 +181,7 @@ export function useKindSheet<P extends Parts>(
         onPressed={setTranslated}
       />
       {ownHeader?.(parts())}
-      <ViewSwitch when={parts().renders === true} rendered={rendered()} />
+      <ViewSwitch when={parts().renders?.() === true} rendered={rendered()} />
     </>
   );
   return {

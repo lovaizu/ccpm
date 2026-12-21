@@ -1,8 +1,11 @@
-// Which lines of a file, and which of its text, a mouse selection of text on a view of the file
-// names, for a comment on the words that the user selected.
+// What a mouse selection of text on a view of a file names for a comment on the words that the user
+// selected: its lines, its text, and the part of a JSON file that holds it.
 import type { LineRange } from "../../state/feedback";
 
-export type Frame = { element: Element; lines: Pick<LineRange, "start" | "end" | "side"> };
+export type Frame = {
+  element: Element;
+  lines: Pick<LineRange, "start" | "end" | "side" | "jsonPath">;
+};
 
 export type Selected = { range: AbstractRange; backward: boolean };
 
@@ -17,12 +20,14 @@ export function selectedOf(selection: Selection): Selected | undefined {
 export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
   return [...root.querySelectorAll<HTMLElement>("[data-start]")].map((element) => {
     const side = element.closest('[data-side="old"]') === null ? "new" : "old";
+    const jsonPath = element.dataset.jsonPath;
     return {
       element,
       lines: {
         start: Number(element.dataset.start),
         end: Number(element.dataset.end),
         ...(onDiff && { side }),
+        ...(jsonPath !== undefined && { jsonPath }),
       },
     };
   });
@@ -71,10 +76,23 @@ export function linesSelected(
   if (start === undefined) return undefined;
   const side = start.lines.side;
   const named = counted.filter((frame) => frame.lines.side === side);
+  const jsonPath = holderOf(reached, counted)?.lines.jsonPath;
   return {
     start: Math.min(...named.map((frame) => frame.lines.start)),
     end: Math.max(...named.map((frame) => frame.lines.end)),
     ...(side !== undefined && { side }),
+    ...(jsonPath !== undefined && { jsonPath }),
     text: counted.map((frame) => frame.text).join("\n"),
   };
+}
+
+// The innermost frame that holds every frame counted, so that words selected across two parts of a
+// JSON file name the part that holds both.
+function holderOf(reached: Frame[], counted: Frame[]): Frame | undefined {
+  const holders = reached.filter((frame) =>
+    counted.every((part) => frame.element.contains(part.element)),
+  );
+  return holders.find(
+    (frame) => !holders.some((other) => other !== frame && frame.element.contains(other.element)),
+  );
 }

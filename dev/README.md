@@ -50,9 +50,94 @@ take minutes.
 - Before each push, the hook runs `check.sh` and the unit tests of what your branch changed since
   it left main, which a change most likely breaks: spot's that `bun test --changed` picks, and the
   Python test files that pytest-picked picks.
-- On each push, CI runs `check.sh` and `tests.sh`, and main takes a pull request only once CI
-  passes. Only CI checks that spot's built page matches its source, checks every Markdown file, and
-  runs the scripts on the oldest Python that users run, as the plugins run on it too.
+- On each push, CI runs `check.sh` whole and `tests.sh` for the plugins that the push reaches, and
+  main takes a pull request only once CI passes. Only CI checks that spot's built page matches its
+  source, checks every Markdown file, and runs the scripts on the oldest Python that users run, as
+  the plugins run on it too.
+- Each night, CI runs `check.sh` and all of `tests.sh` on main and on each open pull request's
+  branch, so that what a push left unrun is still checked within a day.
+
+### CI runs the tests of the plugins a push reaches
+
+A developer waits, on a push, for the tests of the plugins their change reaches, not for spot's
+tests after a change to pair, which take about three minutes. Everything still runs each night.
+`check.sh` and the `dist` job take seconds, so they run whole on every push. Only `tests.sh` and the
+install of Chromium for spot's E2E test vary with the push.
+
+#### Where each decision lies
+
+| Place | The one decision it holds |
+| --- | --- |
+| `changes` job of [tests.yml](../.github/workflows/tests.yml) | Which plugins a push reaches, and the commit that it compares the push with. |
+| `check` job of tests.yml | That each Python runs `check.sh` whole and the tests of the reached plugins only, and that only a push reaching spot installs Chromium. |
+| `tests` job of tests.yml | What main requires: every job passed. It stays unchanged. |
+| [tests.sh](checks/tests.sh) | How to run the tests of one plugin or of the checks, how to count a plugin's coverage for that plugin alone, and that no name means every one. Its valid names are the folders `dev/<name>/tests` that the repository holds, so it keeps no list of plugins. |
+| [pyproject.toml](checks/python/pyproject.toml) | The bar, 100%, and that the code under `plugins` counts. Coverage's settings can't give a bar for each plugin, so `tests.sh` holds each plugin to it. |
+| [nightly.yml](../.github/workflows/nightly.yml) | That everything runs each night. It calls `tests.sh` with no name. |
+
+The `changes` job holds the reach in one filter of
+[dorny/paths-filter](https://github.com/dorny/paths-filter) (MIT), so that a plugin that joins or a
+dependency that changes is one edit in one place:
+
+| Plugin | Reached by a change under |
+| --- | --- |
+| overnight | `dev/overnight/**`, `plugins/overnight/**` |
+| rn | `dev/rn/**`, `plugins/rn/**` |
+| pair | `dev/pair/**`, `plugins/pair/**`, and whatever reaches rn, as pair depends on rn in its `plugin.json` |
+| spot | `dev/spot/**`, `plugins/spot/**` |
+| every plugin | `dev/checks/**`, `.github/workflows/**`, `lefthook*.yml`, `.config/**`, which set how every test runs |
+| checks | `dev/checks/**` alone, as the tests of `dev/checks/tests` belong to no plugin and only a change to the checks can break them |
+
+`checks` is a name beside the plugins' in the filter. A change under `dev/checks` reaches it and
+every plugin, and a change under `.github/workflows` reaches every plugin but not `checks`. A path
+that reaches nothing, such as the top README, runs no tests. A plugin that joins brings its folder
+`dev/<name>/tests`, which `tests.sh` takes as a valid name, so the filter is the only file that
+lists it. A reach that the filter misses shows at the night's run, so the filter is the one place to
+mend it.
+
+#### Handoffs
+
+1. A push gives the filter the files it changed. On a branch they're the files changed since it
+   left main, and on main those since the commit before the push, which paths-filter does by
+   default. They're not the files since the previous push, so `concurrency` in tests.yml treats the
+   two differently. On a branch a newer push cancels the older run, as the newer run tests all that
+   the cancelled one would have. On main each run goes to its end, never cancelled or left pending,
+   as a cancelled run would leave its reach untested until the nightly run while main shows green.
+2. The `changes` job gives the `check` job `plugins`, the JSON array of the names reached, such as
+   `["pair","rn"]`, which is paths-filter's `changes` output. Each shared path lies in the filter of
+   each plugin, so that the array names each plugin and carries no separate value for all. `[]`
+   means none.
+3. The `check` job gives `tests.sh` the names as its arguments, joined by a space:
+   `sh dev/checks/tests.sh [name ...]`. A valid name is the `<name>` of a folder `dev/<name>/tests`
+   that the repository holds, which `tests.sh` finds itself. No name runs everything, `checks`
+   included, and a name that isn't valid stops it with a nonzero exit before any test runs. The job
+   calls it only where the array isn't `[]`, as an empty argument list would run everything.
+4. `tests.sh` runs the tests of each name and reports coverage for each Python plugin by
+   `coverage report --include="plugins/<name>/*"`, each at the bar of pyproject.toml, so that no
+   plugin leans on another's tests for its 100%. overnight, pair, and rn hold pytest tests alone,
+   and spot holds bun unit tests and the Playwright E2E test alone. `checks` holds pytest tests
+   alone and gets no coverage report, as the coverage counts only the code under `plugins`. Each
+   folder `dev/<name>/tests` runs in a pytest of its own, and `coverage combine` merges their data.
+   Overnight's tests import `conftest` by that name, so one pytest that held its folder with rn's or
+   pair's would load two `conftest.py` files under that name, and overnight's tests couldn't
+   collect. Where the names hold only spot, pytest and the coverage report don't run, as they'd have
+   no data. Where they hold only `checks`, pytest runs and the coverage report doesn't.
+5. A failed `changes` job leaves the `check` job skipped, which the `tests` job counts as a failure,
+   so that a push whose reach isn't known is never green.
+
+One `check` job per Python stays, not one job per plugin, since a job per plugin would install the
+tools and run `check.sh` again for each. A job per plugin may come later with #265, which this work
+leaves out.
+
+#### Tests of the CI
+
+No test code can run a workflow, so the CI's own jobs on a pull request and the nightly run show
+whether the CI works. They run the real suites, which take minutes. Test code in
+[test_checks_tests_sh.py](checks/tests/unit/test_checks_tests_sh.py) checks `tests.sh` where its
+arguments end it before any test runs, or where one name runs a suite that the double of a tool
+stands in for, as those cases take a moment. Pytest and the hook before a push run them like each
+plugin's tests. The testing has no property tests, as no input of a user reaches it, and no trace
+script, as no key result names its parts.
 
 ### A missing tool fails the check
 

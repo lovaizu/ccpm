@@ -1,6 +1,22 @@
 # Changelog
 
-## [Unreleased]
+## [0.6.0] - 2026-12-21
+
+### Added
+
+- A JSON file opens as a document, and a comment on any part of it names the part's path in the JSON.
+
+## [0.5.0] - 2026-12-20
+
+### Added
+
+- spot's tabs show spot's pink icon, so you find them among your other tabs.
+- Claude Code follows the feedback you gave in any thread on the page, resolved ones too, in every later comment.
+- Claude starts spot's page when it asks you to check something there, and stops it when you ask.
+
+### Changed
+
+- The terminal's session knows each comment, reply, and answer on the page as it comes, and all of them again after `/clear`, or in a new session once you run `/spot:up`.
 
 ### Fixed
 

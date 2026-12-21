@@ -2,7 +2,7 @@ import "../../browser";
 import { expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { nameOf, nameOfThread } from "../../../../../src/features/feedback/place";
+import { nameOf, namePartsOf, nameOfThread } from "../../../../../src/features/feedback/place";
 
 test("Given each kind of place, when the page names it in English, then the file, a line, lines, a cell by its header, and a cell by its column", () => {
   expect([
@@ -45,4 +45,39 @@ test("Given a thread on a file's lines and a question on no file, when the page 
     nameOfThread({ id: "t2", path: "a.md", exchanges: [] }),
     nameOfThread({ id: "q1", exchanges: [] }),
   ]).toEqual(["lines 5-9", "the file", "your question"]);
+});
+
+test("Given a part of a JSON file on a line and on lines, when the page names it in English, then its lines, then its path in the JSON", () => {
+  expect([
+    nameOf({ start: 5, end: 5, jsonPath: "server.port" }),
+    nameOf({ start: 5, end: 9, jsonPath: "values[2]" }),
+  ]).toEqual(["line 5, server.port", "lines 5-9, values[2]"]);
+});
+
+test("Given a part of a JSON file, when the page names it in Japanese, then its lines, then its path in the JSON", () => {
+  setLanguage("ja");
+  flush();
+  const named = nameOf({ start: 5, end: 9, jsonPath: "values[2]" });
+  setLanguage("en");
+  flush();
+  expect(named).toBe("5〜9 行目の values[2]");
+});
+
+test("Given a part of a JSON file and lines of a file, when the page splits each name, then the JSON part's path stands apart from the rest of its name, and the lines have no path", () => {
+  expect([
+    namePartsOf({ start: 10, end: 10, jsonPath: "ost.opportunities[0].solutions[0].target" }),
+    namePartsOf({ start: 5, end: 9 }),
+  ]).toEqual([
+    { head: "line 10, ", path: "ost.opportunities[0].solutions[0].target" },
+    { head: "lines 5-9", path: "" },
+  ]);
+});
+
+test("Given a part of a JSON file, when the page splits its name in Japanese, then its path stands last, apart from its lines", () => {
+  setLanguage("ja");
+  flush();
+  const parts = namePartsOf({ start: 5, end: 9, jsonPath: "values[2]" });
+  setLanguage("en");
+  flush();
+  expect(parts).toEqual({ head: "5〜9 行目の ", path: "values[2]" });
 });

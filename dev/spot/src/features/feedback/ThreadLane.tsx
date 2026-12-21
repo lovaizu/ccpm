@@ -11,19 +11,43 @@ import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
 import { t } from "../../i18n/language";
-import { hasUnseenMessage, resolveAll, stateOfThread, type Thread } from "../../state/feedback";
+import {
+  hasUnseenMessage,
+  type LineRange,
+  resolveAll,
+  stateOfThread,
+  type Thread,
+} from "../../state/feedback";
 import { showError } from "../../state/notices";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
-import { nameOf } from "./place";
+import { namePartsOf } from "./place";
 import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
+
+// On one line beside the state and the arrow, which stay in view: the path gives up its room first,
+// cut short from its start, as a box written right to left puts the ellipsis there.
+function Name(props: { range: LineRange | undefined }) {
+  const parts = () => namePartsOf(props.range);
+  return (
+    <span class="flex min-w-0 font-semibold">
+      <span class="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
+        {parts().head}
+      </span>
+      <Show when={parts().path !== ""}>
+        <span dir="rtl" class="min-w-0 truncate">
+          <bdi dir="ltr">{parts().path}</bdi>
+        </span>
+      </Show>
+    </span>
+  );
+}
 
 function Row(props: { thread: Thread }) {
   return (
     <span class="flex min-w-0 flex-1 items-center gap-2 py-2">
       <Show when={props.thread.path !== undefined}>
-        <span class="shrink-0 font-semibold">{nameOf(props.thread.lines)}</span>
+        <Name range={props.thread.lines} />
       </Show>
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}

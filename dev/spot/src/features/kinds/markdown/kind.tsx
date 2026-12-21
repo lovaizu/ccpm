@@ -38,7 +38,7 @@ export const markdown: Kind = {
       />
     );
     return {
-      renders: true,
+      renders: () => true,
       translates: handed.rendered,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
@@ -77,7 +77,7 @@ export const markdown: Kind = {
       return laid === undefined ? undefined : onShown(laid);
     });
     return {
-      renders: true,
+      renders: () => true,
       translates: () => shown() !== undefined,
       look: () => (shown() === undefined ? "written" : "rendered"),
       body: () => (shown() === undefined ? undefined : rendered),

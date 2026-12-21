@@ -296,6 +296,53 @@ test("Given a thread on the page, when the page resolves it, then the server ans
   expect([status, events[1]]).toEqual([204, { event: "resolved", data: { id: "t 1" } }]);
 });
 
+test("Given a thread on the page, when the page resolves it and the mod asks for the review, then the mod gets the thread marked resolved, and .spot/state.json keeps it so", async () => {
+  const top = newRepository();
+  const thread = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [{ id: "t1", comment: "Why?", state: "done" }],
+  };
+  mkdirSync(join(top, ".spot"));
+  writeFileSync(
+    join(top, ".spot", "state.json"),
+    JSON.stringify({ threads: [thread], view: { seen: [] } }),
+  );
+  const server = await startServer(top);
+  await server.ask("/api/threads/t1", { method: "DELETE" });
+  const review = await bodyOf(await server.tell("/review"));
+  await server.stop();
+  const kept = v.parse(
+    HasThreads,
+    JSON.parse(readFileSync(join(top, ".spot", "state.json"), "utf8")),
+  );
+  expect([review, kept.threads]).toEqual([
+    [{ ...thread, resolved: true }],
+    [{ ...thread, resolved: true }],
+  ]);
+});
+
+test("Given a resolved thread and an open one that the last run kept, when the server starts and the mod asks for the review, then the page starts with the open one and the review holds both in the order they opened", async () => {
+  const top = newRepository();
+  const resolved = {
+    id: "t1",
+    path: "a.md",
+    exchanges: [{ id: "t1", comment: "No commas here.", state: "done" }],
+    resolved: true,
+  };
+  const open = { id: "t2", exchanges: [{ id: "t2", comment: "How?", state: "done" }] };
+  mkdirSync(join(top, ".spot"));
+  writeFileSync(
+    join(top, ".spot", "state.json"),
+    JSON.stringify({ threads: [resolved, open], view: { seen: [] } }),
+  );
+  const server = await startServer(top);
+  const [ready] = await eventsOf(server, 1);
+  const review = await bodyOf(await server.tell("/review"));
+  await server.stop();
+  expect([v.parse(HasThreads, ready?.data).threads, review]).toEqual([[open], [resolved, open]]);
+});
+
 test("Given no thread of the id, when the page resolves it, then it is refused with 404", async () => {
   const server = await startServer(newRepository());
   const read = await answerOf(await server.ask("/api/threads/none", { method: "DELETE" }));

@@ -3,6 +3,7 @@ import { eventOf, nextOf, resultOf, settle, type Engine } from "./engine";
 import {
   chooseModel,
   COMMENT,
+  COMMENT_PROMPT,
   commentWorking,
   NEXT,
   NEXT_COMMENT,
@@ -10,11 +11,13 @@ import {
   pull,
   pullCommands,
   started,
+  toldMainLoop,
   up,
   WORKER,
 } from "./mod";
 
-const PROMPT = "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?";
+const PROMPT = COMMENT_PROMPT;
+const NO_SOCKET = "http.fetch, a socket that isn't there";
 const NOTE = eventOf("agent.report, a worker").text;
 const CONSUMED = { consumed: "spot took the worker's report for the page and the session" };
 const ON_CALC = "0d7f3c2a-8b9e-4f1d-a6c5-3e2b1a0f9d8c";
@@ -186,10 +189,14 @@ test("Given a comment's worker at work, when it reports, then the comment stands
   await up(engine);
   await commentWorking(engine);
   const reported = await reports(engine);
-  expect([reported, postedTo(engine, "/states").at(-1), engine.argsOf("session.append")]).toEqual([
+  expect([
+    reported,
+    postedTo(engine, "/states").at(-1),
+    engine.argsOf("session.append").at(-1),
+  ]).toEqual([
     CONSUMED,
     { id: COMMENT, state: "done" },
-    [[{ message: { type: "user", content: [{ type: "text", text: NOTE }] } }]],
+    [{ message: { type: "user", content: [{ type: "text", text: NOTE }] } }],
   ]);
 });
 
@@ -199,9 +206,9 @@ test("Given a worker whose last message is spaces alone, when it reports, then t
   await commentWorking(engine);
   await engine.raise("agent.report", eventOf("agent.report, a worker", { text: " \n" }));
   await settle();
-  expect([postedTo(engine, "/states").at(-1), engine.argsOf("session.append")]).toEqual([
+  expect([postedTo(engine, "/states").at(-1), toldMainLoop(engine)]).toEqual([
     { id: COMMENT, state: "done" },
-    [],
+    [PROMPT],
   ]);
 });
 
@@ -223,9 +230,9 @@ test("Given a comment's worker at work, when it fails, then its thread shows it 
   await commentWorking(engine);
   await engine.raise("agent.report", eventOf("agent.report, a worker", { status: "failed" }));
   await settle();
-  expect([postedTo(engine, "/endings"), engine.argsOf("session.append")]).toEqual([
+  expect([postedTo(engine, "/endings"), toldMainLoop(engine)]).toEqual([
     [{ id: COMMENT, failed: "spot: the worker that worked on it failed." }],
-    [],
+    [PROMPT],
   ]);
 });
 
@@ -312,22 +319,34 @@ test("Given an agent that Claude Code refuses to start, when a comment comes, th
   ]);
 });
 
-test("Given the server that can't tell the workers' model, when a comment comes, then its thread shows it failed with the engine's words, and no worker starts", async () => {
-  const engine = await started();
-  await up(engine);
-  engine.answer("http.fetch /model", "http.fetch, a socket that isn't there");
-  await pull(engine, "http.fetch, the commands, a comment");
-  expect([postedTo(engine, "/endings"), engine.argsOf("agent.spawn")]).toEqual([
-    [
-      {
-        id: COMMENT,
-        failed:
-          "spot: HooksError: spot: $.http.fetch(http://spot/commands) over /nonexistent/spot.sock failed: ENOENT: ENOENT: Was there a typo in the url or port?",
-      },
-    ],
-    [],
-  ]);
-});
+test.each([
+  ["the workers' model", (engine: Engine) => engine.answer("http.fetch /model", NO_SOCKET)],
+  [
+    "the review",
+    (engine: Engine) => {
+      chooseModel(engine);
+      engine.answer("http.fetch /review", NO_SOCKET);
+    },
+  ],
+] as const)(
+  "Given the server that can't give %s, when a comment comes, then its thread shows it failed with the engine's words, and no worker starts",
+  async (_, fails) => {
+    const engine = await started();
+    await up(engine);
+    fails(engine);
+    await pull(engine, "http.fetch, the commands, a comment");
+    expect([postedTo(engine, "/endings"), engine.argsOf("agent.spawn")]).toEqual([
+      [
+        {
+          id: COMMENT,
+          failed:
+            "spot: HooksError: spot: $.http.fetch(http://spot/commands) over /nonexistent/spot.sock failed: ENOENT: ENOENT: Was there a typo in the url or port?",
+        },
+      ],
+      [],
+    ]);
+  },
+);
 
 test("Given a comment with no words, when it comes, then the page hears it was refused, naming the comment, and no worker starts", async () => {
   const engine = await started();
@@ -372,9 +391,9 @@ test("Given a comment's worker at work, when a reply to its thread comes, then i
 test("Given a reply that its thread's worker took, when the worker reports again, then the reply stands done and its note goes to the main loop", async () => {
   const engine = await replyTaken();
   await reports(engine);
-  expect([postedTo(engine, "/states").at(-1), engine.argsOf("session.append").length]).toEqual([
+  expect([postedTo(engine, "/states").at(-1), toldMainLoop(engine).at(-1)]).toEqual([
     { id: REPLY, state: "done" },
-    2,
+    NOTE,
   ]);
 });
 

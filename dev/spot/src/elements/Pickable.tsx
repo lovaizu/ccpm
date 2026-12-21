@@ -1,5 +1,6 @@
 // How an element of a file looks and acts as the user points at it and picks it for a comment, a
 // line, a rendered block, a line of a rendered code block, or a cell of a rendered table alike.
+import type { JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import LineNumber from "./LineNumber";
 
@@ -22,49 +23,78 @@ const CONTENT: Record<Kind, string> = {
   cell: "h-full",
 };
 
-/**
- * A press that ends a drag selecting text picks nothing, so that the drag leaves its text to copy.
- * The frame carries `data-line`, so what lies beside the file finds where the element is.
- */
-export default function Pickable(
-  props: ParentProps<{
-    linesFrom1: { start: number; end: number };
-    selected: boolean;
-    kind?: Kind;
-    onPick: (event: MouseEvent) => void;
-  }>,
-) {
+// The glow shows on the element under the cursor alone, not on one that holds it.
+const GLOW = "[&:hover:not(:has([data-line]:hover))]:shadow-glow";
+
+type Picked = {
+  linesFrom1: { start: number; end: number };
+  jsonPath?: string;
+  selected: boolean;
+  onPick: (event: MouseEvent) => void;
+};
+
+// A press that ends a drag selecting text picks nothing, so that the drag leaves its text to copy.
+function pickOnClick(props: Picked) {
+  return (event: MouseEvent) => {
+    if (getSelection()?.isCollapsed === false) return;
+    event.stopPropagation();
+    props.onPick(event);
+  };
+}
+
+function numberOf(props: Picked, kind: Kind) {
+  return (
+    <LineNumber
+      class={kind === "line" ? "shrink-0" : "absolute left-0"}
+      linesFrom1={props.linesFrom1}
+      selected={props.selected}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onPick(event);
+      }}
+    />
+  );
+}
+
+/** The frame carries `data-line`, so what lies beside the file finds where the element is. */
+export default function Pickable(props: ParentProps<Picked & { kind?: Kind }>) {
   const kind = () => props.kind ?? "line";
   return (
     <div
-      class={[
-        FRAME[kind()],
-        // The glow shows on the element under the cursor alone, not on one that holds it.
-        "[&:hover:not(:has([data-line]:hover))]:shadow-glow",
-        { "bg-mark": props.selected },
-      ]}
+      class={[FRAME[kind()], GLOW, { "bg-mark": props.selected }]}
       data-line={props.linesFrom1.start}
     >
-      {kind() === "cell" ? undefined : (
-        <LineNumber
-          class={kind() === "line" ? "shrink-0" : "absolute left-0"}
-          linesFrom1={props.linesFrom1}
-          selected={props.selected}
-          onClick={(event) => props.onPick(event)}
-        />
-      )}
+      {kind() === "cell" ? undefined : numberOf(props, kind())}
       <div
         class={["cursor-pointer", CONTENT[kind()]]}
         data-start={props.linesFrom1.start}
         data-end={props.linesFrom1.end}
-        onClick={(event) => {
-          if (getSelection()?.isCollapsed === false) return;
-          event.stopPropagation();
-          props.onPick(event);
-        }}
+        data-json-path={props.jsonPath}
+        onClick={pickOnClick(props)}
       >
         {props.children}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A block that is its own frame, as a group of a description list must hold its term and its
+ * description alone, so the margin's number goes where `children` puts it.
+ */
+export function PickableGroup(
+  props: Picked & { class: string; children: (number: JSX.Element) => JSX.Element },
+) {
+  return (
+    <div
+      class={[FRAME.block, GLOW, "cursor-pointer", props.class, { "bg-mark": props.selected }]}
+      data-line={props.linesFrom1.start}
+      data-start={props.linesFrom1.start}
+      data-end={props.linesFrom1.end}
+      data-json-path={props.jsonPath}
+      onClick={pickOnClick(props)}
+    >
+      {props.children(numberOf(props, "block"))}
     </div>
   );
 }

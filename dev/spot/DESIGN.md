@@ -102,7 +102,7 @@ the pink read as one palette.
 | `input`            | The edges of fields, the border that the developer drags, and a rewritten block's bar    |
 | `hover`            | What the pointer rests on, the open file in the tree, and quiet buttons                  |
 | `hover-deep`       | A quiet button under the pointer, and a file's count of threads                          |
-| `spot`, `on-spot`  | The selected numbers, the button that sends or agrees, and a new answer                  |
+| `spot`, `on-spot`  | The selected numbers, the button that sends or agrees, a new answer, and the tab's icon  |
 | `mark`             | The selected lines, blocks, and cells, and the open thread's element                     |
 | `focus`            | The keyboard focus                                                                       |
 | `warn`             | The context used once it runs low                                                        |

@@ -1,0 +1,263 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md in step with a JSON kind: P1.2 and the user stories say that a pick on a drawn JSON part names its JSON path beside its source lines, the comment's place (Lines in plugins/spot/server/thread.ts) holds that path, and the folder figure shows features/kinds/json/; the rest stays as main has it.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the JSON kind in dev/spot/src/features/kinds/json/ registered before code in kinds/registry.ts: parsing with source ranges by the yaml package spot already holds, the rules that turn any JSON value into headings, name–value pairs, tables, lists, and paragraphs, each drawn part carrying its JSON path and data-line; the optional JSON path in the comment's place through server/thread.ts, hooks/commands.ts, and features/feedback/place.ts, with old saved threads still read; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Say in S7's strategy of dev/spot/architecture.md that an array of objects of one shape shows as a table where its values are plain, and as a list where an object in it holds an object or an array, as a table cell can't hold them readably.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Say in plugins/spot/README.md that spot shows a JSON file as a document and that a comment on it reaches the worker with its JSON path, beside the questions on Markdown and HTML files.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Build the designed JSON kind and the JSON path in the comment's place, implement the designed tests with the page's non-drawing .ts modules at full coverage, and add the change under Unreleased in plugins/spot/CHANGELOG.md, with every existing test and E2E passing, and remove each test.failing mark that the design put on a case reaching an unbuilt body, moving the registry's JSON, code, and text cases back beside the Markdown and HTML ones. An object nested deeper than the sixth heading level shows as a sixth-level heading, with a case for it. Remove the TODO(rn@ccpm): comment that the README's JSON answer carries, once the JSON kind works.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "In a JSON file drawn as a document, the margin's line numbers of parts that start on the same or the next line, such as a list item and its first heading, are drawn over each other; each number reads on its own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "In a JSON file drawn as a document, an empty string, such as \"stdout\": \"\", shows as a name with nothing after it, which reads as a missing value; it reads as an empty string.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "In a JSON file drawn as a document, an empty object or array shows as {} or [], as an empty string shows as \"\".",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "In a JSON file drawn as a document, the name–value pairs that stand together are one description list, each pair a group in it, as MDN's model of <dl> has it, each pair still picked on its own.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "In a JSON file drawn as a document, the headings follow the HTML outline's practice, with no more than one top-level heading on the page and no skipped level, and a hierarchy deeper than HTML's six heading levels still shows each level, by the rule that the orchestrator gives with its grounds.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Say in S7's strategy of dev/spot/architecture.md how a JSON document's headings stand under the page's own and how a level deeper than HTML's sixth shows, with its intent and what it was chosen over.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "In a JSON document, an object's name–value pairs that are no heading come first, and its names that are headings (nested objects, arrays, long strings) after them, each in the file's order, so that a name that follows a nested object in the file no longer reads as part of it: in package.json, license and author no longer stand under scripts. dev/spot/src/features/kinds/json/document.ts builds the parts; placesOf's places then no longer run in line order, and elementHolding in dev/spot/src/features/sheet/element.ts takes the last place whose start is at or before a line, so a thread on a moved pair must still lie beside that pair.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Say in S7's strategies of dev/spot/architecture.md that an object's pairs that are no heading show before its names that are headings, as a heading's section runs to the next heading of its level or above, so a parent's pair after a nested heading reads as the nested one's, on the page and in the headings' outline; Over: the file's order with nested sections indented, which leaves the outline wrong.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "The lane of a file's threads orders its cards, and places the comment form among them, by where each element is drawn on the page (topPx), not by its line number, so that a thread lies beside its part where a JSON document draws an object's pairs before its headings: in a package.json with build on line 6, react on line 10, and license on line 12, license's thread stands first, beside license, which is drawn near the top. dev/spot/src/features/feedback/cards.ts (groupsOf, cardsOf) holds the order; an element whose place isn't known keeps its line's order.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "In a JSON document, no heading is smaller or fainter than a pair's bold name, and none stands out more than its parent's: h3 keeps text-heading-3; h4, h5, h6, and the bold labels past h6 take one size between text-document and text-heading-3, in the text's own color, semibold. Each heading's content, at every level, stands indented behind a line at its left, as the levels past h6 already do, so that each name's level shows by its left edge: in steering.json, the pair target true no longer stands out over the heading solution at its level. The look lives in dev/spot/src/features/kinds/json/JsonDocument.tsx and the document look of dev/spot/src/elements/prose.ts, which Markdown also uses and keeps as it is.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Bring S7's heading strategy in dev/spot/architecture.md in step with the JSON document's headings: every level's content indented behind a line at its left, not only past the sixth; h4 and deeper, and the labels past the sixth, one size above the text and below h3, as a heading smaller or fainter than a bold name, or a deeper label more prominent than its parent, hides which name is at which level. Over: a size for each level, as six sizes leave too little between the deepest and the text.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Pressing the line number beside a nested heading of a JSON document picks that heading's part, with its own path, not its parent's: in deep.json, b's number picks a.b, not a; in mixed.json, mitigation's picks risks[0].mitigation, not risks[0]; in steering.json, solution's and assumptions' pick their own paths, not solutions[0]. A top-level heading and a selection of a heading's words already pick the right path. The numbers come from PickableGroup and Pickable in dev/spot/src/elements/Pickable.tsx, framed in dev/spot/src/features/kinds/json/JsonDocument.tsx.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "A card in the lane of threads keeps its state (such as Waiting) and its arrow in view whatever the length of its label, and the label fits on one line: a long JSON path loses its leading steps first, as its last steps name the part, so that at 1400px in steering.json the card for line 10, ost.opportunities[0].solutions[0].target shows its tail, its state, and its arrow. The card's header lives in dev/spot/src/features/feedback/.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "In a JSON document, one level of depth costs one narrow step beside its line, about 0.75rem, and a list indents only as far as its bullet needs, so that a deep file keeps room for its words in a narrow pane: at a 900px window, steering.json's deepest paragraphs no longer wrap a word or two to a line, and deep.json's deepest value no longer one letter to a line. The indents live in dev/spot/src/features/kinds/json/JsonDocument.tsx and the document look of dev/spot/src/elements/prose.ts, whose Markdown lists keep their indent.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "An open card in the lane of threads shows as much of its JSON path as the card's width holds, cutting only the leading steps that don't fit: at 1400px in steering.json, the open card for line 9, ost.opportunities[0].solutions[0].solution shows only 'line 9, …on' before its state 'Doing', with room left unused between the state and the arrow. Name and Row in dev/spot/src/features/feedback/ThreadLane.tsx lay the header out; a closed card keeps the look commit e914071f5 gave it.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Refactor plugins/spot/README.md, whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Refactor the code that the pull request changed, whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/spot/architecture.md, whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Merge origin/main into the branch and resolve its conflicts, keeping what both sides give: main's #305 took S7 and S8 in dev/spot/architecture.md, so this branch's JSON story and each of its [S7] tags, its P-numbers that hang on it, and its sequence become S9; plugins/spot/CHANGELOG.md gets an ## [Unreleased] above main's ## [0.5.0] holding this branch's JSON entry; plugins/spot/dist is built again from the merged source, not merged by hand. The merged branch passes the repository's checks.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "plugins/spot/server/view.ts tells what the code does for JSON files: the doc comment at :26 and the \"rendered\" description at :38 still say only 'a Markdown or an HTML file', though this pull request gave a JSON file Source and Rendered too, and OPEN at :19 lists \"cell\" and \"text\" as ranges but not the new \"jsonPath\".",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "The size of a JSON document's deep headings comes from a token in dev/spot/src/App.css, as dev/spot/DESIGN.md:7-8 asks of every value: \"h.deep\" at dev/spot/src/elements/prose.ts:75 sets text-[1.125rem]/7 itself, and App.css's --text-heading-* tokens hold no such size.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "plugins/spot/dist is built from dependencies installed by dev/checks/typescript/bun.lock: the built vendor chunk and dist/LICENSES.md:1487 carry @solidjs/signals 2.0.6 while the lock at :445 holds 2.0.5. Build it again after a frozen-lockfile install, once the other mends of this stage are in.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "plugins/spot/README.md:257-258 tells which files offer Translate truly now that a JSON file opens as a document: it says Translate is in the header of a rendered Markdown file 'or of any other text file that the page doesn't color as code', and a JSON document isn't colored as code, yet dev/spot/src/features/kinds/json/kind.tsx:30-38 gives it no Translate.",
+      "kind": "readme",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

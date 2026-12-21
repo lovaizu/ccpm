@@ -70,6 +70,12 @@ const LOOKS: Record<Look, Record<string, string>> = {
     h4: "mt-6 mb-4 font-semibold",
     h5: "mt-6 mb-4 text-body font-semibold",
     h6: "mt-6 mb-4 text-body font-semibold text-ink-muted",
+    // A heading of a JSON document below the third level, whose level shows by its indent, as
+    // Markdown's smaller and fainter h5 and h6 would read below a pair's bold name.
+    "h.deep": "mt-6 mb-4 text-heading-deep font-semibold",
+    // A list of a JSON document, indented only as far as its bullet needs, as each of its levels
+    // already takes an indent and a deep file in a narrow pane would leave its words no room.
+    "ul.json": "list-disc pl-5",
     block: "mb-4",
     hr: "my-6 h-0.5 border-0 bg-rule",
     section: "mt-8",
@@ -91,6 +97,7 @@ const LOOKS: Record<Look, Record<string, string>> = {
 const BLOCKS = new Set([
   "p",
   "ul",
+  "ul.json",
   "ol",
   "blockquote",
   "details",

@@ -65,7 +65,8 @@
   <text class="data mid" x="140.0" y="343.0" text-anchor="middle">Translation</text>
   <rect class="store" x="750" y="290" width="220" height="80" rx="0"/>
   <text class="name mid" x="860.0" y="325.0" text-anchor="middle">work kept</text>
-  <text class="data mid" x="860.0" y="343.0" text-anchor="middle">Thread, View, Preferences</text>
+  <text class="data mid" x="860.0" y="343.0" text-anchor="middle">Review, Thread,</text>
+  <text class="data mid" x="860.0" y="359.0" text-anchor="middle">View, Preferences</text>
   <rect class="box" x="390" y="470" width="220" height="70" rx="0"/>
   <text class="name mid" x="500.0" y="500.0" text-anchor="middle">mod</text>
   <text class="kind mid" x="500.0" y="520.0" text-anchor="middle">[mod]</text>
@@ -95,8 +96,8 @@
   <path class="line" d="M610,330 L746,330" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="678" y="320" text-anchor="middle">keeps</text>
   <path class="line" d="M500,470 L500,374" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="510" y="404" text-anchor="start">pulls</text>
-  <text class="data halo start" x="510" y="420" text-anchor="start">Command</text>
+  <text class="label halo start" x="510" y="404" text-anchor="start">pulls, gets the review</text>
+  <text class="data halo start" x="510" y="420" text-anchor="start">Command, Review</text>
   <text class="label halo start" x="510" y="436" text-anchor="start">answers</text>
   <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation</text>
   <text class="frame-name start" x="40" y="580" text-anchor="start">Legend</text>

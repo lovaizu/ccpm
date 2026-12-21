@@ -48,6 +48,18 @@ test("Given the form open on a cell, when viewOf reads it, then it gives the for
   ).toEqual({ seen: [], open: { kind: "form", range: { start: 3, end: 3, cell: CELL } } });
 });
 
+test("Given the form open on a part of a JSON file, when viewOf reads it, then it gives the form on the part's lines with its path", () => {
+  expect(
+    viewOf({
+      seen: [],
+      open: { kind: "form", range: { start: 5, end: 9, jsonPath: "values[2]" } },
+    }),
+  ).toEqual({
+    seen: [],
+    open: { kind: "form", range: { start: 5, end: 9, jsonPath: "values[2]" } },
+  });
+});
+
 test("Given the form open on text selected on lines, when viewOf reads it, then it gives the form on those lines with the text", () => {
   expect(
     viewOf({ seen: [], open: { kind: "form", range: { start: 2, end: 4, text: "a few\nwords" } } }),
@@ -58,7 +70,7 @@ test("Given the form open on text selected on lines, when viewOf reads it, then 
 });
 
 const OPEN =
-  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
+  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "jsonPath": <the path in the JSON, such as values[2]> where it is on a part of a JSON file, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
 
 test("Given a thread card with an empty id, when viewOf reads it, then it refuses, naming the card's forms", () => {
   expect(thrown(() => viewOf({ seen: [], open: { kind: "thread", id: "" } }))).toEqual({
@@ -136,7 +148,7 @@ test("Given rendered as text, when viewOf reads the view, then it refuses, namin
   expect(thrown(() => viewOf({ seen: [], rendered: "yes" }))).toEqual({
     type: WrongMessage,
     message:
-      'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered, not "yes"',
+      'a view\'s "rendered" must be false where a Markdown, an HTML, or a JSON file shows its source lines, true or left out where it shows rendered, not "yes"',
   });
 });
 

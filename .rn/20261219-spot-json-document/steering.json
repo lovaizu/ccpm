@@ -1,0 +1,66 @@
+{
+  "ost": {
+    "outcome": "A person who reviews a JSON file through spot reads what the file says as a document, whatever its shape, and comments on any part of it, so that the worker changes the JSON itself at the place the comment means, without the person reading braces and quotes.",
+    "opportunities": [
+      {
+        "opportunity": "spot shows a JSON file as highlighted source, so the person reads braces and quotes rather than what the file says, and a comment can name only lines, not the place in the JSON.",
+        "solutions": [
+          {
+            "solution": "spot's JSON kind draws any JSON file as a document: nested objects as headings with name–value pairs, arrays of objects of one shape as tables, other arrays as lists, and long strings as paragraphs; each drawn part carries its JSON path and its source lines, and a comment on it reaches the worker with both, such as values[2] on lines 5-9. The diff view stays as code.",
+            "target": true,
+            "assumptions": [
+              "A person reads JSON files of shapes not known ahead as documents on spot's page, without reading the source.",
+              "A comment on any drawn part reaches the worker with the JSON path it refers to, and the worker changes the JSON file at that place."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
+    "ユーザーは早く使いたい(依頼の言葉)。",
+    "要件は Issue #278 の Desired state で決まっている: どんな形の JSON も読める文書として見せ(入れ子のオブジェクトは見出しと名前–値、同じ形のオブジェクトの配列は表、他の配列は箇条書き、長い文字列は段落)、見た目のどこへのコメントも JSON の場所(例 values[2])と共にワーカーに届き、ワーカーが JSON そのものを直す。",
+    "段階は 設計 → 開発とテスト → リファクタリング → 検査。設計はユーザーに見せずに開発へ進み、最初に見せるのは spot に JSON が文書として出る実物(ユーザーの言葉: 1 で進めてください)。",
+    "差分表示は今のままコードとして見せる。JSON の位置は spot が持つ yaml パッケージで読み、新しい依存は足さない(ユーザーが提案 1 に同意)。",
+    "確かめ方: 見た目と使い勝手はユーザーが spot のページで試し、変換とパスの正しさはユニットテストで示す。",
+    "JSON の場所は既存の cell と同じく、コメントの場所(Lines)の省略できる欄として足し、それがない古いスレッドもそのまま読める。",
+    "厳密な JSON として読めない .json ファイル(コメント入りの tsconfig.json など)は、今と同じくコードとして見せる。今の見え方を失わず、最小で済むため。",
+    "設計で中身がまだない本体に届くテストは bun の test.failing で印を付け、--no-verify を使わずに push を通す。印は開発とテストの段階で外す(ユーザーの言葉: 3。#276・#280 と同じやり方)。",
+    "同じ形のオブジェクトの配列は、値がすべて単純なときだけ表にし、入れ子を持つときは箇条書きにする(表のセルに入れ子は読めないため)。",
+    "JSON を開いてワーカーが値を直すまでの通しの確認は、ユーザーが spot で試すことで行い、E2E のケースは足さない。",
+    "一般的な作法から外れている点はすべてあるべき姿に直す: 中身のない {}・[] は \"\" と同じく {}・[] と表示し、名前–値の組は一つの dl にまとめ、見出しは h1 を一つ以下・段を飛ばさず、6 段より深い入れ子も各段が見えるようにする。作法の見つからない深い入れ子のあるべき姿は進行役が根拠とともに決める(ユーザーの言葉: あるべき姿にして。先の「このままで構いません」は取り消し)。",
+    "見出しの段: JSON 文書の最上位の見出しはページ自身の見出し(ペインのファイル名)の一段下から始め、段を飛ばさず h6 まで。それより深い段は見出し要素も aria-level も使わず、名前を太字のラベルにし、一段ごとに字下げと左の縦線で囲んで階層を見せる。根拠: HTML は h1–h6 のみ(WHATWG)、ARIA 1.3 草案が aria-level 7 以上は利用者を困らせうると注記し JAWS は 7 以上を扱えない(Roselli 2026-02)、Redoc は深い入れ子を字下げと縦線で、json-schema-for-humans は h6 止めとパンくずで見せる(進行役が決めた、ユーザーの言葉: あるべき姿にして)。",
+    "ネストの後に続く名前: オブジェクトの中では、見出しにならない名前–値の組を先に、見出しになる名前(入れ子のオブジェクト・配列・長い文字列)をその後に、それぞれファイルの順で並べる。根拠: HTML の見出しの区切りは次の同じか上の段の見出しまで続くため、入れ子の見出しの後に親の組を置くと、画面でもアウトラインでもその入れ子の中身になる(WHATWG の heading content / Markdown の節と同じ)。字下げだけでは画面読み上げの見出しのアウトラインが直らない。ファイルの順とずれる分は、コメントのラベルの行番号とパスで場所が伝わる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かるよう、あるべき姿に直して)。",
+    "スレッド欄の並び: スレッド欄のカードとコメント欄は、行番号の順ではなく、ページに描かれた位置の順に並べる。JSON 文書では組を見出しの前に並べ替えたため、行番号の順ではスレッドが対象の横に来ない(ユーザーの言葉: スレッドが対象の横に来なくなります。あるべき姿に直して)。",
+    "JSON 文書の見出しの見た目: どの段の見出しも、組の名前(本文の太字)より小さくも薄くもせず、親の見出しより目立たせない。h3 は今の大きさ、h4 から下と h6 より深いラベルは、本文と h3 の間の同じ一つの大きさ・本文の色の太字にする。段の深さは大きさではなく、各見出しの中身を字下げと左の縦線で囲むことで、どの段でも同じように見せる(これまで h6 より深い段だけにしていた見せ方を全段に広げる)。根拠: Markdown 用の h5・h6 は本文より小さく h6 は灰色で、本文の太字の名前より弱く見え、深いラベルが親の h6 より目立っていた。段の数だけ大きさを変えると本文との差がなくなるため、深さは字下げで、見出しか組かは大きさで見せる(進行役が決めた、ユーザーの言葉: どの名前がどの階層かが目で分かりません。あるべき姿に直して)。",
+    "入れ子の見出しの横の行番号を押すと、その見出しの部分(パス)が選ばれ、コメントもそのパスで届く。親の部分になるのは誤り(ユーザーの言葉: 実際に困る点。あるべき姿に直して)。",
+    "スレッドのカードの見出し: 名前が長くても状態と開閉の矢印は常に見え、名前は一行に収まるよう切り詰める。パスは先頭の段から省き、部分を名指す末尾の段を残す(進行役が決めた、ユーザーの言葉: 名前がカードの外へはみ出します。あるべき姿に直して)。",
+    "JSON 文書の字下げ: 段の深さは縦線で見せ、一段の字下げは縦線の横の狭い一歩(約 0.75rem)にとどめ、JSON 文書の中のリストは中黒が収まるだけ字下げする。段ごとに広く字下げすると深いファイルや狭い幅で本文が数文字幅になるため(900px 幅で steering.json の最も深い段落が 19px)。900px 幅で本文が約 190px になるのは、ファイル一覧とスレッド欄の幅による main からの挙動で、README.md も同じ幅になる。この PR の目的の外なので、直すなら別の Issue にするかをユーザーに諮る(進行役が決めた、ユーザーの言葉: 字下げが幅を食っているなら、あるべき姿を考えて直して)。",
+    "狭い幅で本文が細くなる件(ファイル一覧とスレッド欄の幅による main からの挙動)は、この PR では直さず、別の Issue #297 にした(ユーザーの言葉: 狭い幅で本文が細くなる件は、別の Issue にしてください)。",
+    "main の #305 が architecture.md の S7・S8 を使ったため、この PR の JSON のストーリーは次の空き番号 S9 にする(main を取り込むときの衝突の解消、進行役が決めた)。",
+    "この PR で spot 0.6.0 としてリリースする: plugin.json の版を 0.6.0 に上げ、CHANGELOG の Unreleased を [0.6.0] - 2026-12-21 にし、PR のタイトルを spot 0.6.0: … にする。#305 と同じ形(ユーザーの言葉: リリースします)。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.17.0"
+}

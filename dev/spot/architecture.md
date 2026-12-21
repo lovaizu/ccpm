@@ -14,20 +14,27 @@
   they left off.
 - S6: the user wants their code to reach no one else, and no site that a file they review loads
   from.
+- S7: the user wants each piece of feedback that they give on the page followed in every later
+  answer, without giving it again.
+- S8: the user wants to talk in the terminal about what they said on the page, without telling it
+  again.
+- S9: the user wants to read a JSON file of any shape as a document, without reading braces and
+  quotes, and give feedback on any part of it.
 
 ## Solution strategy
 
 ### Principles
 
-spot hands each comment, with the exact place that it's on, to a Claude Code worker of its own,
-and keeps the talk and the fix beside that place on the page, so that the user reviews on without
-waiting or leaving the page.
+spot hands each comment, with the exact place that it's on and all that the page has said so far,
+to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so
+that the user reviews on without waiting, leaving the page, or saying a thing twice.
 
 - P1: the exact place
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
     saw, with the words that they selected there.
   - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
-    translated paragraph, names the source lines that it comes from.
+    translated paragraph, names the source lines that it comes from. A pick on a part of a JSON file
+    names that part's path in the JSON, such as `values[2]`, beside its lines.
   - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
 - P2: no waiting
   - P2.1: each comment and reply starts the moment it's sent, whatever the terminal's session is
@@ -38,8 +45,8 @@ waiting or leaving the page.
     on the answer.
   - P2.4: a fix shows on the page the moment that the file changes: the page draws that file anew
     wherever it shows it, and draws no other file anew.
-  - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what each work
-    changed.
+  - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what was said on
+    the page and what each work changed.
 - P3: what the user sees and types, kept
   - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
     drawn: the threads and each message in them, with the user's selection, images, and diagrams.
@@ -77,6 +84,11 @@ waiting or leaving the page.
     lies in one place.
   - P8.5: each value's type holds what the value is, and data from outside the code that comes in
     a wrong shape fails where it comes in, saying what came.
+- P9: said once
+  - P9.1: the terminal's session knows all that was said on the page, as it's said.
+  - P9.2: each work is given all that was said on the page up to the moment that it starts or goes
+    on, and nothing of the terminal's conversation.
+  - P9.3: what was said on the page lasts as long as the working tree that it was said in.
 
 ### Concept model
 
@@ -84,9 +96,11 @@ waiting or leaving the page.
 
 ![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)
 
+![spot's concepts of what was said on the page](images/concept-model-said.svg)
+
 - Pick\
   The lines that the user points at or selects, with the words selected, named in the version of
-  the file that they saw.
+  the file that they saw, and with the part's path where it's on a part of a JSON file.
 - Comment\
   What the user asks about a pick, or with no file at all.
 - Reply\
@@ -99,6 +113,9 @@ waiting or leaving the page.
   One run of Claude Code on a comment or a reply.
 - Handover note\
   What a work tells the terminal's session as it ends: what it changed, and what it left open.
+- Review\
+  All that was said on the page in the working tree, the resolved threads' talk among it, which
+  each comment's work starts with.
 - File\
   A file of the repository as the working tree holds it.
 - Diff\
@@ -127,6 +144,10 @@ Strategies:
   Intent: a line's number names a line only in its version of the file, and Claude Code reads every
   word that the user selected.\
   Over: one range across both sides, as no range of line numbers names it.
+- A pick on a part of a JSON file names the part's path in the JSON beside its lines. [P1.2]\
+  Intent: Claude Code changes the very value that the user meant, which a JSON file names by its
+  path.\
+  Over: the lines alone, as one line of a JSON file may hold many values.
 - The view keeps the file and the mode for the next visit, and the page's address holds them during
   a visit. [P3.4]\
   Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
@@ -134,6 +155,17 @@ Strategies:
   Over: the address alone, as each `/spot:up` then opened in Local mode.
 - A translation is found by its language, the block's form, and the block's text. [P6.1]\
   Intent: a file opened again, or changed by Claude Code, sends only the blocks not yet translated.
+- A review holds each thread from its comment on, and a thread that the user resolves leaves the
+  page but stays in the review. [P9.2]\
+  Intent: feedback given in a resolved thread still holds for each later comment.\
+  Over: the thread let go as it's resolved, as each later worker then knew nothing of its feedback,
+  and the user gave the same feedback again in each thread (issue #298).
+- A working tree holds one review, which nothing clears by itself. [P9.3]\
+  Intent: each piece of feedback holds for every later comment on the work that the working tree
+  is for, and a working tree of its own for each pull request gives each pull request a review of
+  its own.\
+  Over: a review for each conversation of the session, as a `/clear` or a new session within the
+  same work then dropped the feedback given, and the user gave it again.
 
 ### Components
 
@@ -142,31 +174,33 @@ Strategies:
 ![spot's components in the Claude Code session](images/components-session.svg)
 
 - page (Solid web app)\
-  Answers for what the user sees and types, and for the lines that each pick names.
+  Answers for what the user sees and types, and for the lines that each pick names, with the path
+  of a part of a JSON file.
 - picker (script)\
   Tells the page what the user picked in an HTML file, and where they were in it.
 - server (Bun server)\
-  Answers for the threads that the page shows, and for what of the repository the page and a shown
-  HTML file reach.
+  Answers for the threads that the page shows and the review that they make, and for what of the
+  repository the page and a shown HTML file reach.
 - /spot:up, /spot:dn (skill)\
-  Let the user start spot for the session and stop it.
+  Let the user or Claude start spot for the session and stop it.
 - mod (mod)\
-  Answers for which work takes each comment and reply, and when, as the one part that reaches
-  Claude Code's engine.
+  Answers for which work takes each comment and reply, and when, and for what the session and each
+  worker read of the page, as the one part that reaches Claude Code's engine.
 - worker (agent)\
-  Answers for one comment's work, and for all that its thread says.
+  Answers for one comment's work, as the feedback of the review asks, and for all that its thread
+  says.
 - main loop (prompt)\
-  Keeps the user's talk in the terminal apart from the page's comments, and takes in what each work
-  changed.
+  Keeps the user's talk in the terminal apart from the page's comments, and takes in what was said
+  on the page and what each work changed.
 - scripts (script)\
   Read the repository's files, its tree, and its pull request's diffs from git and GitHub.
 
 Strategies:
 
-- The mod starts a worker of its own for each comment, a subagent in the background, and resumes it
-  for each reply. [P2.1]\
-  Intent: a comment starts at once, whatever the main loop does, and each step reads only what its
-  comment needs.\
+- The mod starts a worker of its own for each comment, a subagent in the background, given the
+  comment and the review alone, and resumes it for each reply. [P2.1, P9.2]\
+  Intent: a comment starts at once, whatever the main loop does, and each step reads only its
+  comment and what was said on the page.\
   Over: the comment as a prompt of the main loop, as it waited behind the main loop's turns, and
   Claude Code ran no hook of a mod's own on it (issue #209).\
   Over: a fork of the main loop, as it reads the main loop's whole conversation at each step, so it
@@ -174,22 +208,35 @@ Strategies:
 - The worker's agent holds what each worker must know of spot and of what the user expects of the
   page. [P4.1]\
   Intent: Claude Code makes an agent's body the subagent's system prompt, so it reaches each worker.
-- `/spot:up` tells the main loop of the workers, and the mod adds each worker's handover note to the
-  main loop's conversation with no turn. [P2.5]\
-  Intent: the main loop neither takes a comment on again nor writes over a worker's change, and
-  only the worker knows what it left open.
+- `/spot:up` tells the main loop of the workers. The mod adds to the main loop's conversation, with
+  no turn, each comment and reply as it takes it, each message as a worker writes it, and each
+  worker's handover note. [P2.5, P9.1]\
+  Intent: the main loop knows what was said on the page when the user talks in the terminal,
+  neither takes a comment on again nor writes over a worker's change, and only the worker knows
+  what it left open.\
+  Over: the handover notes alone, as the main loop then held three lines of each work and none of
+  the feedback that the user gave (issue #298).\
+  Over: the main loop reading the threads once the user asks of the page, as it then knows nothing
+  of the page until it thinks to ask.
+- The server keeps the review, and the mod takes it from the server as it starts or resumes a
+  work. The mod alone words what was said on the page for Claude Code. [P9.1, P9.2]\
+  Intent: the review lies with the threads that it holds, work held behind another work on its file
+  still gets the feedback given while it waited, and the main loop and each worker read the same
+  words.\
+  Over: the review added as the server takes the comment, as a comment that waited behind another
+  work on its file then missed the feedback given meanwhile, which is the feedback that it needs
+  most.
+- The mod adds the review whole to the main loop's conversation, with no turn, as each of the
+  session's conversations starts, or as `/spot:up` starts the server where none ran then. [P9.1]\
+  Intent: only the mod hears from Claude Code that a conversation starts, and the main loop knows
+  from its start the talk that each later worker is given.
 - The model that the page picks runs the workers, the session's by default. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
 - The page shows its words in English or Japanese, the one that the user picks or else the
   browser's, and translates a file into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
-- The page meets each kind of case that Solid 2 has a way for by that way. For a value that comes
-  later, it takes a deferred value. For a change of what a holder keeps, it takes a setter given a
-  function. For what loads again when the server says that something changed, it takes an async
-  computation and its refresh. For what loads once a part first needs it, it takes an async
-  computation of its own. For a step that acts on what the page drew, it waits for the page to
-  settle. [P8.1]\
+- The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
   holds the cases that a hand-written way had to check, such as an answer that comes after a newer
   one was asked for.\
@@ -215,27 +262,18 @@ Strategies:
   Over: two holders kept in step by hand, as one written alone then showed a value that the server
   didn't keep.\
   Over: the record read at each link, as it took back each change made while the link was down.
-- The server holds the one list of its events, each event's name with the form of its data. The
-  page hands each event to the holder of what it says, by one table made from that list. Each holder
-  exists from the page's start. [P8.3]\
-  Intent: a developer follows each event to its holder in one line, the type check finds an event
-  that one side alone changed, and no event comes before what takes it.\
+- The server holds the one list of its events, each with the form of its data, and the page hands
+  each event to its holder by that list, each holder there from the page's start. [P8.3]\
+  Intent: a developer follows each event to its holder at once, the type check finds an event that
+  one side alone changed, and no event comes before what takes it.\
   Over: a listener of each holder on the stream, as a holder that began to listen late lost what
   came before (issue #239).\
   Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
-- The server, the mod, the scripts, and the page check each piece of data from outside the code
-  where it comes in, by a valibot schema whose type the code takes. Oxlint refuses `as`, `any`,
-  and `!` in that code and its tests, and, in all of them but the mod and the mod's tests, any use
-  of a value typed `any`, such as what `JSON.parse` gives. The page reads what the server keeps by
-  the server's own checks. The plugin carries only the part of valibot that the server, the mod,
-  and the scripts name, bundled into `plugins/spot/packages/`, and the page's build takes valibot
-  from the page's packages in its place. [P8.5]\
-  Intent: a developer of spot trusts each type in its code, as none is taken on someone's word,
-  and whoever sent a wrong shape, Claude Code, the page, the server, or a file in `.spot/`, reads
-  what to fix. A plugin installs no packages, and the page carries valibot once.\
-  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
-  Over: the type-aware rules in the mod, as Claude Code's declarations, which type what the engine
-  gives the mod, lie outside the repository, so each such value reads as untyped there.
+- Each part checks each piece of data from outside the code where it comes in, by a valibot
+  schema whose type the code takes, and the linter refuses a type taken on the code's word. [P8.5]\
+  Intent: a developer of spot trusts each type in its code, and whoever sent a wrong shape reads
+  what to fix.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.
 
 ### Sequences
 
@@ -257,8 +295,9 @@ sequenceDiagram
   opt a work on the same file still runs [P2.2]
     Note over M: holds the comment until that work ends [P2.2]
   end
-  M->>W: starts a worker in the background (Comment) [P2.1]
-  Note over W: runs on the model that the page picked [P7.2]
+  M->>B: asks for the review as it stands (Review) [P9.2]
+  B-->>M: the review (Review) [P9.2]
+  M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]
   M->>B: says that the comment runs (Thread) [P4.2]
   B-->>P: streams the thread (Event) [P3.1]
   W->>M: writes a first word, then its result (Message) [P4.1]
@@ -273,7 +312,11 @@ sequenceDiagram
     W->>M: asks on a card, then ends (Message) [P2.3]
     U->>P: picks an option, or writes an answer [P2.3]
     P->>B: sends it as a reply (Command, Reply) [P2.3]
-    M->>W: resumes the worker in its file's turn (Reply) [P2.2]
+    M->>B: pulls it (Command) [P2.1]
+    Note over M: holds the reply until its file's turn [P2.2]
+    M->>B: asks what was said in other threads since the worker last heard (Review) [P9.2]
+    B-->>M: that talk (Review) [P9.2]
+    M->>W: resumes the worker (Reply, Review) [P9.2]
   else the work asks to use a tool [P2.3]
     M->>B: asks, and waits for the answer (Message) [P2.3]
     B-->>P: streams the card (Event) [P2.3]
@@ -366,21 +409,17 @@ Strategies:
   diff. [S2]\
   Intent: the user reviews a Markdown file as it reads.\
   Over: the unified diff alone, as it shows a Markdown file's source, not how it reads.
-- A paragraph, a heading, or a list item's text that the pull request rewrites shows once in the
-  rendered diff, each added and removed word marked where it stands, as the browser segments the
-  text's language into words. A table, a code block, a diagram, a block only added or only removed,
-  a block rewritten for the most part, and any block while Translate is on show as a removed block
-  and an added block. A comment on a block shown once names its lines in the working tree. [S2]\
-  Intent: the user reads each changed word in its sentence, Japanese text among them, which puts no
-  space between its words. Marks over most of a paragraph read worse than two copies, a translation
-  has no place for the words that the pull request changed, and Claude Code makes the fix in the
-  working tree.\
+- A block of prose that the pull request changes in part shows once, each changed word marked
+  where it stands, and any other changed block shows as a removed block and an added one. A comment
+  on a block shown once names its lines in the working tree. [S2]\
+  Intent: the user reads each changed word in its sentence, where word marks read better than two
+  copies, and Claude Code makes the fix in the working tree.\
   Over: a removed block and an added block for every change, as the user then found a one-word
   change only by comparing the two copies by eye.
 - A comment in PR mode says that it's on the pull request. [S2]\
   Intent: Claude Code commits and pushes its fix to the pull request with no word from the user.
 - The page asks for the pull request's files one request at a time, and the changes that come
-  meanwhile share the next request, by Solid 2's refresh of an async computation. [P8.1, P2.4]\
+  meanwhile share the next request. [P2.4]\
   Intent: each request reaches GitHub over the network, and one fix writes many files at once.
 
 #### S3: an HTML file reviewed as it looks
@@ -505,8 +544,7 @@ Strategies:
   written.\
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
-- Only prose goes to Haiku, each block alone, from a Markdown file or any file that the page doesn't
-  color as code, and a few blocks at a time down the file. [P1.2, S4]\
+- Only prose goes to Haiku, each block alone, a few at a time down the file. [P1.2, S4]\
   Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
   block names the lines that it comes from, and the top of the file reads first.
 - The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
@@ -522,10 +560,10 @@ sequenceDiagram
   participant M as mod
   participant B as server
   participant P as page
+  participant L as main loop
   U->>D: /spot:dn [S5]
   D->>M: stops the server [S5]
   M->>B: stops it [S5]
-  Note over M: keeps each message and ending of the works that still run [P3.4]
   U->>D: /spot:up, in this session or a later one [S5]
   D->>M: starts the server [S5]
   alt the session was resumed [P3.4]
@@ -533,15 +571,17 @@ sequenceDiagram
   else
     M->>B: starts it with a new token, and what it kept of the works (Message) [P3.4]
   end
+  opt the conversation started while no server ran [P9.1]
+    M->>B: asks for the review as it stands (Review) [P9.1]
+    B-->>M: the review (Review) [P9.1]
+    M->>L: adds it, with no turn (Review) [P9.1]
+  end
   M-->>D: the page's address [S5]
   D-->>U: the page's address [S5]
   U->>P: opens it, or keeps the page left open [S5]
   P->>B: follows the server's events [S5]
   B-->>P: what the page starts from (Event, Thread, View, Preferences, Session status) [P3.4]
-  Note over P: hands each event to the one holder of what it says [P8.3]
-  alt the page's first link [P8.2]
-    Note over P: takes the view and the preferences from the record [P8.2]
-  else a link again [P8.2]
+  opt a link again after the page lost it [P8.2]
     P->>B: keeps the view and the preferences that it holds (View, Preferences) [P8.2]
   end
 ```
@@ -576,6 +616,168 @@ sequenceDiagram
   H->>P: sends a message of the picker's form [P5.2]
   Note over P: opens at most the comment form [P5.2]
 ```
+
+#### S7: each piece of feedback followed in later answers
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  U->>P: gives feedback in a thread's comment or reply, as in S1 (Comment, Reply) [S7]
+  P->>B: sends it (Command) [S7]
+  U->>P: resolves the thread [S1]
+  P->>B: resolves it (Thread) [S1]
+  U->>P: writes a comment on other lines (Pick, Comment) [S7]
+  P->>B: sends it (Command) [P1.1]
+  M->>B: pulls it (Command) [P2.1]
+  opt a work on the same file still runs [P2.2]
+    Note over M: holds the comment until that work ends, as in S1 [P2.2]
+    U->>P: gives more feedback meanwhile, in any thread (Comment, Reply) [S7]
+    P->>B: sends it (Command) [S7]
+  end
+  M->>B: asks for the review as it stands (Review) [P9.2]
+  B-->>M: the review, each thread with its file and lines (Review) [P9.2]
+  M->>W: starts a worker with the comment and the review alone (Comment, Review) [P9.2]
+  Note over W: follows the feedback in the review, and goes on as in S1 [S7]
+  opt the user replies in a thread whose worker took its comment earlier [P9.2]
+    P->>B: sends the reply (Command) [S7]
+    M->>B: pulls it (Command) [P2.1]
+    Note over M: holds the reply until its file's turn, as in S1 [P2.2]
+    M->>B: asks what was said in other threads since its worker last heard (Review) [P9.2]
+    B-->>M: that talk (Review) [P9.2]
+    M->>W: resumes the thread's worker with the reply and that talk (Reply, Review) [P9.2]
+  end
+```
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant C as Claude Code
+  participant M as mod
+  participant B as server
+  participant L as main loop
+  U->>C: clears, resumes, or compacts the conversation, or starts a new session [P9.3]
+  C->>M: says that a conversation starts, and how [P9.1]
+  alt a compaction [P9.1]
+    Note over L: holds Claude Code's summary of what the mod added [P9.1]
+  else no server runs [P9.1]
+    Note over M: adds the review as /spot:up starts the server, as in S5 [P9.1]
+  else a cleared conversation, a new session, or a resumed one [P9.1]
+    M->>B: asks for the review as it stands (Review) [P9.1]
+    B-->>M: the review (Review) [P9.1]
+    M->>L: adds it, with no turn (Review) [P9.1]
+  end
+```
+
+Strategies:
+
+- The review goes whole with each comment: each thread with its file and lines, and its talk in
+  the order said, the threads in the order they opened. [P9.2]\
+  Intent: a worker reads each piece of feedback with the talk that led to it, and the talk of one
+  review is small enough to send whole.\
+  Over: a summary of the feedback, as it spends a model's call on each comment and may drop the
+  very feedback that the comment needs.\
+  Over: a worker that reads the earlier threads itself, as it then chooses what to read and misses
+  feedback that it didn't look for.
+- A reply brings its worker only what was said in other threads since that worker last heard from
+  the page. [P9.2]\
+  Intent: feedback given in another thread while a worker's talk goes on reaches it too, and
+  nothing reaches a worker twice.
+- A compaction leaves the main loop Claude Code's summary of what the mod added, and the mod adds
+  nothing again, while the server still gives each worker the review whole. [P9.1, P9.2]\
+  Intent: the workers, which follow the feedback, read it word for word, and the main loop's
+  conversation, which a long review fills, starts after a compaction with room for the user's talk.\
+  Over: the review added again whole after each compaction, as the talk that filled the
+  conversation would then fill it again at once.
+
+#### S8: what was said on the page known in the terminal
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  participant L as main loop
+  U->>P: sends a comment or a reply, as in S1 (Comment, Reply) [S8]
+  P->>B: sends it (Command) [S8]
+  M->>B: pulls it (Command) [P2.1]
+  M->>L: adds it, with its file and lines, with no turn (Comment, Reply) [P9.1]
+  M->>W: starts or resumes the worker, as in S1 (Comment, Reply, Review) [P2.1]
+  W->>M: writes in its thread (Message) [P4.1]
+  M->>L: adds it, with its thread's file and lines, with no turn (Message) [P9.1]
+  W->>M: ends, with its handover note (Handover note) [P2.5]
+  M->>L: adds the note, with no turn (Handover note) [P2.5]
+  U->>L: asks in the terminal about what was said on the page [S8]
+  L-->>U: answers from what the mod added, or Claude Code's summary of it after a compaction, and from the files and the Git log [S8, P9.1]
+```
+
+Strategies:
+
+- A card reaches the main loop with its questions and options, and the user's pick comes as the
+  reply that it is. [P9.1]\
+  Intent: the main loop knows what the user chose on the page, as it knows each other thing said
+  there.
+
+#### S9: a JSON file read as a document
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  U->>P: opens a JSON file [S9]
+  P->>B: asks for the file (Command) [S9]
+  M->>S: runs the command (Command) [S9]
+  S-->>M: the file as it stands (File) [S9]
+  M->>B: answers with it (File) [S9]
+  B-->>P: streams the answer (Event) [S9]
+  Note over P: draws the file as a document, each part with its path in the JSON and its lines [S9]
+  U->>P: picks a part [S9]
+  Note over P: opens the comment form on the part's lines and path, as in S1 [P1.2]
+```
+
+Strategies:
+
+- Each name whose value is an object, an array, or a long string shows as a heading over its value.
+  An object's other names show as name–value pairs. An array of objects of one shape shows as a
+  table where none of its values is an object or an array, any other array as a list, and a long
+  string as a paragraph. [S9]\
+  Intent: the user reads what the file says, whatever its shape. A table cell can't hold an object
+  or an array readably.\
+  Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
+- A top-level name's heading is one level below the pane's heading that names the file, and each
+  deeper name's heading one level below its parent's, down to HTML's sixth level. Past the sixth
+  level, a name is a bold label, not a heading. [S9]\
+  Intent: the page's outline keeps one top heading and skips no level.\
+  Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes that they can
+  trouble users, and the JAWS screen reader can't handle them.\
+  Over: every deeper level as a sixth-level heading, as it hides the hierarchy.
+- At every level, a name's content sits indented behind a line at its left. The headings from the
+  fourth level down, and the labels past the sixth, take one size between the text's and the
+  third level's, in the text's color. [S9]\
+  Intent: the user sees at a glance which name is at which level in a file of any depth. A heading
+  smaller or fainter than a bold name, or a label more prominent than its parent's heading, would
+  hide the levels.\
+  Over: a size for each level, as six sizes leave too little between the deepest and the text.
+- Within an object, the name–value pairs show first, then the headings, each group in the file's
+  order. [S9]\
+  Intent: each pair reads as its own object's. A heading's section runs until the next heading of
+  the same or a higher level, so a parent's pair after a nested heading would read as the nested
+  object's, on the page and in the headings' outline.\
+  Over: the file's order with each nested section indented, as an indent leaves the headings'
+  outline wrong for a screen reader.
+- A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
+  as code. [S9]\
+  Intent: no file shows worse than it did before spot drew JSON files as documents.\
+  Over: a looser parse that draws it as a document too, as it takes more than the JSON that the
+  user asked for.
 
 ### Deployment
 
@@ -613,10 +815,11 @@ Strategies:
   Intent: the user publishes the ten ports to a sandbox's host once, then opens each page that
   they run there with no other command.\
   Over: one port, as each page after the first would need its own publishing.
-- The server keeps the threads and the view in `.spot/` at the repository's top, which ignores
-  itself in git, and the preferences in spot's data folder. [P3.4]\
-  Intent: the threads and the view belong to one repository, the preferences hold alike in every
-  one, and the user's own `.gitignore` stays untouched.
+- The server keeps the review, with its threads, and the view in `.spot/` at the working tree's
+  top, which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.3]\
+  Intent: the review and the view belong to one working tree, the review outlives a stop of spot,
+  a cleared conversation, and the session's end, the preferences hold alike in every repository,
+  and the user's own `.gitignore` stays untouched.
 - The page is built ahead into the plugin, and the server hands it to the browser. [S1]\
   Intent: the user gets the page by installing spot, as a plugin installs no packages.
 
@@ -644,6 +847,7 @@ dev/spot/                    what only spot's developers use
 │   │   ├── file/            a file
 │   │   ├── diff/            a diff of the pull request
 │   │   ├── kinds/           each file kind's code, in a folder of its own
+│   │   │   ├── json/        a JSON file drawn as a document
 │   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
@@ -687,7 +891,7 @@ Strategies:
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real comment reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

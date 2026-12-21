@@ -54,7 +54,7 @@ export const html: Kind = {
       />
     );
     return {
-      renders: true,
+      renders: () => true,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>

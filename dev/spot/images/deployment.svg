@@ -58,8 +58,8 @@
   <text class="name mid" x="175" y="285" text-anchor="middle">server</text>
   <text class="kind mid" x="175" y="305" text-anchor="middle">[Bun process]</text>
   <rect class="store" x="340" y="240" width="270" height="70" rx="6"/>
-  <text class="name mid" x="475" y="268" text-anchor="middle">the repository&#x27;s .spot/</text>
-  <text class="data mid" x="475" y="290" text-anchor="middle">Thread, View</text>
+  <text class="name mid" x="475" y="268" text-anchor="middle">the working tree&#x27;s .spot/</text>
+  <text class="data mid" x="475" y="290" text-anchor="middle">Review, Thread, View</text>
   <rect class="store" x="340" y="340" width="270" height="70" rx="6"/>
   <text class="name mid" x="475" y="368" text-anchor="middle">spot&#x27;s data folder</text>
   <text class="data mid" x="475" y="390" text-anchor="middle">Preferences</text>

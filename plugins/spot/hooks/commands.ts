@@ -8,8 +8,9 @@ import type { Work } from "./workers";
 /** A command's parameters, as the page sent them. */
 export type Params = Record<string, unknown>;
 
-/** A comment or reply of the page as its worker takes it. */
-export type Asked = Work & ({ prompt: string } | { reply: string });
+/** A comment or reply of the page as its worker takes it, and what the main loop is `told` of it. */
+export type Asked = Work &
+  Partial<Pick<Place, "where">> & { told: string } & ({ prompt: string } | { reply: string });
 
 /** `model` runs through the session's own client, which counts toward the session's cost. */
 export type Route =
@@ -38,27 +39,31 @@ function cellOf(cell: Cell): string {
 function linesOf(params: Params): string {
   const lines = linesIn(params);
   if (lines === undefined) return onDiffIn(params, lines) ? " in the pull request's diff" : "";
-  const { start, end, side, cell } = lines;
+  const { start, end, side, cell, jsonPath } = lines;
   return (
     (start === end ? `, line ${start}` : `, lines ${start}-${end}`) +
     (side === undefined ? "" : ` of the ${side} side of the pull request's diff`) +
-    (cell === undefined ? "" : cellOf(cell))
+    (cell === undefined ? "" : cellOf(cell)) +
+    (jsonPath === undefined ? "" : `, the value at the JSON path ${jsonPath}`)
   );
 }
 
 type Kind = "comment" | "reply";
 
-function placeOf(kind: Kind, params: Params): { path?: string; place: string } {
+/** `where` names the file and its lines in words, as the thread lies there. */
+export type Place = { path: string; where: string };
+
+export function placeOf(kind: Kind, params: Params): Place | undefined {
   const file = `a ${kind}'s "path" must be the path of a file from the repository's top`;
   const isOnLines = linesIn(params) !== undefined;
   const { path } = parsed(
     JsonObject({ path: isOnLines ? Text(file) : v.optional(Text(file)) }, file),
     params,
   );
-  return path === undefined ? { place: "" } : { path, place: ` on ${path}${linesOf(params)}` };
+  return path === undefined ? undefined : { path, where: `${path}${linesOf(params)}` };
 }
 
-function selectedOf(params: Params): string {
+export function selectedOf(params: Params): string {
   const text = linesIn(params)?.text;
   return text === undefined
     ? ""
@@ -70,29 +75,35 @@ function commentOf(kind: Kind, params: Params): string {
   return parsed(JsonObject({ comment: Words(wrote) }, wrote), params).comment;
 }
 
+// The main loop is told the comment in the words that its worker is given.
 function commentWork(params: Params, id: string): Asked {
-  const { path, place } = placeOf("comment", params);
+  const place = placeOf("comment", params);
   const comment = commentOf("comment", params);
+  const prompt = `A comment from spot's page${place === undefined ? "" : ` on ${place.where}`}:${selectedOf(params)}\n\n${comment}`;
   return {
     id,
     thread: id,
-    ...(path !== undefined && { path }),
-    prompt: `A comment from spot's page${place}:${selectedOf(params)}\n\n${comment}`,
+    ...place,
+    prompt,
+    told: prompt,
   };
 }
 
 // The worker reads the reply in the conversation where it took the comment, which names the file
 // and the lines, so the reply names neither. The engine gives it to the worker as the coordinator's
-// message, so it says whose words it carries.
+// message, so it says whose words it carries. The main loop holds every thread, so it's told the
+// reply's.
 function replyWork(params: Params, id: string): Asked {
-  const { path } = placeOf("reply", params);
+  const place = placeOf("reply", params);
   const named = 'a reply\'s "thread" must be the id of its thread';
   const { thread } = parsed(JsonObject({ thread: Text(named) }, named), params);
+  const reply = commentOf("reply", params);
   return {
     id,
     thread,
-    ...(path !== undefined && { path }),
-    reply: `The user's reply in the thread:\n\n${commentOf("reply", params)}`,
+    ...place,
+    reply: `The user's reply in the thread:\n\n${reply}`,
+    told: `The user's reply on spot's page, in the thread on ${place?.where ?? "no file"}:\n\n${reply}`,
   };
 }
 
