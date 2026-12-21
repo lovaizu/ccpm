@@ -16,16 +16,16 @@ const Open = v.union([
 export type Open = v.InferOutput<typeof Open>;
 
 const OPEN =
-  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
+  'a view\'s "open" must be { "kind": "thread", "id": <a thread\'s id> }, or { "kind": "form" } with "range": { "start": <line>, "end": <line> } where it is on lines, and "cell": { "column": <column>, "header": <text>, "text": <text> } where it is on a table\'s cell, and "jsonPath": <the path in the JSON, such as values[2]> where it is on a part of a JSON file, and "text": <text> where it is on the text that the user selected on them, or left out where no card is open';
 
 const SEEN = 'a view\'s "seen" must be a list of the ids of messages';
 
 /**
  * Where the user stands in the work, as the page tells it: the ids of the workers' messages that
  * the user has seen, the path of the file picked, from the repository's top, the
- * card open in the lane of that file, whether a Markdown or an HTML file shows rendered, true or
- * absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the pull
- * request's diff, or absent where it shows the repository's files, Local.
+ * card open in the lane of that file, whether a Markdown, an HTML, or a JSON file shows rendered,
+ * true or absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the
+ * pull request's diff, or absent where it shows the repository's files, Local.
  */
 const View = JsonObject(
   {
@@ -35,7 +35,7 @@ const View = JsonObject(
     ),
     rendered: v.optional(
       v.boolean(
-        'a view\'s "rendered" must be false where a Markdown or an HTML file shows its source lines, true or left out where it shows rendered',
+        'a view\'s "rendered" must be false where a Markdown, an HTML, or a JSON file shows its source lines, true or left out where it shows rendered',
       ),
     ),
     mode: v.optional(
