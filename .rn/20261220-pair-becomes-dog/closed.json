@@ -112,6 +112,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Review dev/dog/architecture.md and its figures (concept-model.svg, components-places.svg, components-reviews.svg, deployment.svg) whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: S6, P3.4, the S6 sequence, the takeover decisions, the compatibility and migration test rows, and each Over that compares with pair.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
