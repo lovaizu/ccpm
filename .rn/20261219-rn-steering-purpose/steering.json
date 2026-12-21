@@ -20,15 +20,6 @@
   },
   "tasks": [
     {
-      "id": "005",
-      "task": "Change plugins/rn/README.md so that what rn keeps of the user's answers and feedback reads as the design settles.",
-      "kind": "readme",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "006",
       "task": "Add the user-visible change to plugins/rn/CHANGELOG.md under Unreleased, in one short sentence.",
       "kind": "general",

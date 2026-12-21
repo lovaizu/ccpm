@@ -39,6 +39,16 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Change plugins/rn/README.md so that what rn keeps of the user's answers and feedback reads as the design settles.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
