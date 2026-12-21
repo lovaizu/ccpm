@@ -26,14 +26,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Change plugins/rn/domain/orchestrator.md and the role parts to that architecture: no journal; each answer and feedback of the user's articulated into the purpose, the intent, or a decision that brings the work closer, like ones folded into one; a decision carried out or no longer serving dropped, the course being the commits'; and the hearing's rule that the aim takes what's settled as it's settled so that a stop loses none made to hold only what the next conversation needs to judge.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "013",
       "task": "Change the walkthrough paragraph at plugins/rn/README.md:141 to the target solution, with no journal.",
       "kind": "readme",
