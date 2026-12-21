@@ -18,11 +18,9 @@ Each step says what holds once it's done and why; how is yours.
 2. The deliverable is mended to the problem by the least change, and still meets each necessary
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,
-   each `TODO(rn@ccpm):` mark among them, as a later task fills it.
-   <!-- TODO(rn@ccpm): task 004 writes that the mend rests on the steering's purpose and intent
-   beside the problem and the decisions, so that a case that no decision names is met as the user
-   means it. -->
-
+   each `TODO(rn@ccpm):` mark among them, as a later task fills it. The mend rests on the
+   steering's purpose and intent beside the problem and the decisions, so that a case that no
+   decision names is met as the user means it.
 3. What you hand back passes the checks that the repository runs before a push, and the confirmation
    of step 1 holds again, so that the mend removed the problem and broke nothing.
 
@@ -32,7 +30,7 @@ rn's rules for these steps:
   `Best practice`, one for each kind that the deliverable takes.
   `<fix>/problem.md` holds the problem in the words that raised it. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`.
-  Leave the Rounds unread, as your mend rests on the problem and the decisions alone.
+  Leave the Rounds unread, as your mend rests on the problem and the steering alone.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
   such as code's unit tests, and write `<fix>/fixer.json`. Leave each other file as it stands, as
   another deliverable is another task's to change where its people see it, and each record of the
