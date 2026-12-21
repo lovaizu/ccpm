@@ -21,36 +21,11 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Refactor dev/dog/architecture.md whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "007",
-      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole.",
+      "id": "011",
+      "task": "Release dog as 0.4.0 in this pull request, in the form of the repository's recent releases such as spot 0.6.0 (#292): plugins/dog/.claude-plugin/plugin.json's version from 0.3.1 to 0.4.0, and plugins/dog/CHANGELOG.md's Unreleased section made [0.4.0] - 2026-12-21. Where pair's last release (0.3.1) had the guard hook that this work dropped, the 0.4.0 section says in one line that dog no longer refuses writes into the private repository by other ways than its records script.",
       "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "008",
-      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "009",
-      "task": "Refactor plugins/dog/README.md whole.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
+      "stage": "inspection",
+      "next": "fixer"
     }
   ],
   "decisions": [
@@ -61,14 +36,14 @@
     "The user agreed to this picture: /dog:up restores each piece's worktree, starts Claude Code in it with /rn:up, and gives rn the values, evaluations, and arrangements, and the user talks with rn there; dog keeps only each piece's state; relaying, answering for the user, waking by notices, and restarting at large context all go; the CI agent stays, mends as now, and tells the piece's session; the evaluator runs only when the user asks from the piece's session, which messages dog's session, and dog returns the result to it; /dog:dn stops each session and cleans its worktree, keeping how far each got; dog takes the private repository's name and the computer's name over from pair's data folder rather than asking again.",
     "The stages are the hearing, the design, development and tests, the refactoring, and the inspection; the user reads dev/dog/architecture.md's points in Japanese once the design makes it, and development starts on their word after it, as pair's role changes so much.",
     "The user checks the work with the real dog, with the exact steps given at the try: /dog:up restores a real piece's worktree; rn there gets the values and arrangements and starts; an evaluation asked from the piece's session comes back to it; /dog:dn stops, and /dog:up again goes on from where it stopped. Faults of the records, the takeover, and the worktrees are checked by unit tests.",
-    "The deliverables: dev/dog/architecture.md and its two figures, rewritten whole; plugins/dog/ (README.md, CHANGELOG.md keeping pair's history with the rename under Unreleased and no version raise, plugin.json, images/overview.svg, skills up and dn, agents, domain orchestrator.md, evaluator.md, ci-agent.md, schemas, scripts, hooks.json); dev/dog/tests/; and the name in .claude-plugin/marketplace.json, README.md, dev/README.md, the Vale vocabulary accept.txt, and dev/rn/tests/unit/test_rn_role_command.py.",
     "pair's existing files may be reused, but each maker reads every file of pair it keeps, changes, or drops whole before it does, as the user asked.",
     "evaluations start empty, for every piece and for each piece; the evaluator judges as pair's does now and also checks each evaluation there is; the user adds them by their word when they see what to check, as with #300's arrangements.",
-    "#300's work under .rn/20261220-pair-common-arrangements stopped before its refactoring; this work's refactoring takes that tidying in, refactoring each deliverable whole.",
     "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
     "dog doesn't support going back to pair: the user moves each computer from pair to dog and uninstalls pair, so dog's records need not stay readable by pair.",
     "The takeover from pair adopts no pair session still running; the user stops pair with /pair:dn first, and /dog:up starts each piece anew.",
-    "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays."
+    "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
+    "The deliverables: dev/dog/architecture.md and its two figures, rewritten whole; plugins/dog/ (README.md, CHANGELOG.md keeping pair's history, plugin.json, images/overview.svg, skills up and dn, agents, domain orchestrator.md, evaluator.md, ci-agent.md, schemas, scripts, hooks.json); dev/dog/tests/; and the name in .claude-plugin/marketplace.json, README.md, dev/README.md, the Vale vocabulary accept.txt, and dev/rn/tests/unit/test_rn_role_command.py.",
+    "The user decided to release dog now as 0.4.0 in this pull request, as the user used it a morning with no fault: the refactoring of dog's deliverables, #300's tidying included, is left out of this work, and the inspection still runs before the merge."
   ],
   "flow": {
     "stages": [
@@ -91,7 +66,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

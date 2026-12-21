@@ -58,6 +58,42 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/dog/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Refactor plugins/dog/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
     }
   ]
 }
