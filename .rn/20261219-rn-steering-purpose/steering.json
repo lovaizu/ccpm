@@ -50,15 +50,7 @@
     "what": "Keep a long rn work's steering few, so that the next conversation goes on judging as the user means it.",
     "why": "A steering that grows leads the next conversation away from what the user means, and the user has to point it out again and again."
   },
-  "tasks": [
-    {
-      "id": "023",
-      "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended, and so that the hearing settles the purpose as what the user wants to do and the intent as why they want it, as dev/rn/architecture.md defines them.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
@@ -66,7 +58,8 @@
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
     "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, and only the orchestrator holds the context behind them, so a role gets them only put into clear words, never as said, as the user said on 2026-12-21; the change goes in this pull request.",
-    "The purpose is what the user wants to do, and the intent is why they want it, one sentence each, as the user decided on 2026-12-21: both are the measure by which each decision is weighed and the ground on which a role meets a case that no decision names, and neither serves unless it says what and why. What the work keeps or never takes on is a decision where the plan turns on it."
+    "The purpose is what the user wants to do, and the intent is why they want it, one sentence each, as the user decided on 2026-12-21: both are the measure by which each decision is weighed and the ground on which a role meets a case that no decision names, and neither serves unless it says what and why. What the work keeps or never takes on is a decision where the plan turns on it.",
+    "No count, such as the steering's lines or decisions, is made the work's target; the user judges in real work whether the steering stays few, as they agreed on 2026-12-21."
   ],
   "flow": {
     "stages": [

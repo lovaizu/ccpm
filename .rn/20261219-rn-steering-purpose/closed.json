@@ -231,6 +231,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended, and so that the hearing settles the purpose as what the user wants to do and the intent as why they want it, as dev/rn/architecture.md defines them.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

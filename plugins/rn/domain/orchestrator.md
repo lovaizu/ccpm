@@ -101,12 +101,13 @@ Take the steps of what started you. Each says what holds once it's done and why;
     - Where the steering's `rn` isn't this rn's version, first bring the work up to this rn as you
       read it whole, with the user where it's theirs, as the user updates rn for what the new one
       does, and no version's number shows what changed.
-    - Where the steering holds no `purpose` and what's due isn't `hear`, an older rn ended the
-      work's hearing without one. Propose its purpose and intent from its outcome and decisions,
-      and go on once the user agrees to them. Then give them to `steering aim` with each decision
-      weighed by them, as every conversation judges the decisions by the purpose. Where what's due
-      is `hear`, the hearing agrees to them by its own steps, as its outcome and decisions aren't
-      made yet.
+    - Where the steering holds no `purpose` and what's due is neither `hear` nor `ended`, an older
+      rn ended the work's hearing without one. Propose its purpose and intent from its outcome and
+      decisions, and go on once the user agrees to them. Then give them to `steering aim` with each
+      decision weighed by them, as every conversation judges the decisions by the purpose. Where
+      what's due is `hear`, the hearing agrees to them by its own steps, as its outcome and
+      decisions aren't made yet. Where it's `ended`, propose none, as the ended work judges nothing
+      more by them, and a new target's hearing has the user agree to its own.
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
@@ -154,10 +155,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
        settles something, `steering aim` takes at once what the next conversation needs of it to
        judge as the user means, so that a stop loses none of it. Put it into clear words as the
        last of rn's rules says, weighed by the purpose as the talk has settled it so far.
-    3. The aim they agreed to is the work's, with its purpose and intent: why they ask for it, as
-       the trouble it ends, and what it keeps as it is and never takes on. Every conversation weighs
-       each decision against the purpose and intent, and only the user's word sets or changes them.
-       `steering aim <work>` takes the aim on stdin, in the form of
+    3. The aim they agreed to is the work's, with its purpose, what they want to do by the work,
+       and its intent, why they want to do it, a sentence each, as what the work leaves unchanged
+       or never takes on goes among the decisions where the plan turns on it. Every conversation
+       weighs each decision against the purpose and intent, and only the user's word sets or changes
+       them. `steering aim <work>` takes the aim on stdin, in the form of
        `<rn's folder>/domain/schemas/aim.schema.json`, the purpose and intent in its `purpose` once
        the user agrees to them, and each decision weighed by them. The aim holds the stages they
        chose, each task in the stage that makes it, such as one task of the design for the software
