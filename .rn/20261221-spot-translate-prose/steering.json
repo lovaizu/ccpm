@@ -18,16 +18,13 @@
     ]
   },
   "purpose": {
-    "why": "spot は Markdown とプレーンテキストしか訳さないので、それ以外のファイルの文章を読むときに困る(JSON はその一例)。",
-    "intent": [
-      "できるだけすべてを訳す。",
-      "やり方はシンプルにする。"
-    ]
+    "what": "spot でレビューするどのファイルも、その文章をできるだけすべて、シンプルなやり方でページの言語に訳す。",
+    "why": "spot は Markdown とプレーンテキストしか訳さないので、それ以外のファイルの文章を読むときに困る(JSON はその一例)。"
   },
   "tasks": [
     {
       "id": "012",
-      "task": "Mend the JSON translation so that a run whose translation breaks the file costs only that run: in a real Haiku answer for plugins/rn/domain/schemas/steering.schema.json, the run of lines 12 to 35 came back with each line led by its number, such as \"1 \", which kept the line count and broke the JSON, so the whole file stayed as written, and the runs of lines 62 to 117 and 202 to 232 came back inside a fence of backticks.",
+      "task": "Take each Haiku translation's reply as structured output through $.model.complete's schema, for each form in plugins/spot/hooks/translate.ts: a run of source lines comes back as an array of its lines, and a Markdown block as its text, so that no line number or fence of backticks reaches the page. A run whose reply has another number of lines, or whose lines break the JSON file's paths, stays as written while every other run of the file shows its translation. In a real Haiku answer for plugins/rn/domain/schemas/steering.schema.json, the run of lines 12 to 35 came back with each line led by its number, which kept the line count and broke the JSON, so the whole file stayed as written, and the runs of lines 62 to 117 and 202 to 232 came back inside a fence of backticks.",
       "kind": "code",
       "stage": "development-and-tests",
       "next": "fixer"
@@ -89,7 +86,7 @@
     "Markdown は描画したファイルと差分を今どおり段落と見出しごとに訳す。それ以外の見せ方(Markdown の行表示も含む)は中身を行のまとまりで訳す(進行役が決めた)。",
     "差分は、元と今の両側のファイルをそれぞれ行のまとまりで訳し、差分は元の中身で取り、各行の文字をその側の訳の同じ行番号から描く。行がそろうので、消した行も足した行も元の行を名指す(進行役が決めた)。",
     "行のまとまりは空行で切り、長いまとまりは字下げの最も浅い行の前で切る。一か所を直しても、送り直すのはその直しが触れるまとまりだけになるため(進行役が決めた)。",
-    "JSON は訳した中身が、元と同じパスの並びで読めるときだけ訳を描く。キーが訳されるなどで崩れたら、ファイルは書かれたまま見せ、その理由を言う。パスがずれるとコメントが別の場所を名指すため(進行役が決めた)。",
+    "JSON は訳したまとまりが、元と同じパスの並びで読めるときだけ、そのまとまりの訳を描く。キーが訳されるなどでパスを崩したまとまりだけ書かれたまま見せ、ほかのまとまりは訳す。一か所の崩れでファイル全体が英語に戻らず「できるだけすべて訳す」に合い、パスがずれたまとまりを描くとコメントが別の場所を名指すため(進行役が決めた、ユーザーが同意: 1)。",
     "プレーンテキストのファイルも中身を行のまとまりで訳す(アーキテクチャ文書の形)。空行で切るのは今の段落と同じで、訳し方が二つで済むため(進行役が決めた)。",
     "HTML で訳すまとまりは、ブロック要素ごとの本文で、リンクや太字などのインラインの印はその中に残す(Markdown の段落と同じ)。Translate が入っている間は、スクリプトが後から描いた本文も、ファイルが変わって開き直した枠の本文も訳す。スライドデッキの次のスライドも読めるため(進行役が決めた)。",
     "HTML のピッカーは本文だけを渡し、行は渡さない。訳した本文を選んだときの行は、そのブロック自身の印で決まるため。アーキテクチャ文書の S4 から「最も近い印の行と共に」を除く(進行役が決めた)。",
@@ -97,7 +94,7 @@
     "中身を行のまとまりで訳すときは、ファイルがすでにページの言語かを判定しない。文字のあるまとまりはすべて Haiku に送り、Haiku がページの言語の文章をそのまま残す。中身ではコードとキーの語が文章より多く、ファイル全体の文字では文章の言語を判定できないため(英語のコードに日本語のコメントがあるファイルが、英語のページで訳されない)。訳は覚えておくので、送るのは一度だけ(進行役が決めた)。",
     "行の字下げは文章ではないので、訳の各行の行頭の空白は元の行のものに戻す。実際の Haiku の答えで 1 行目の空白が 5 から 4 に減っていたため(進行役が決めた)。",
     "004 は、ユーザーが JSON を試して次へと言うまで始めない(spot の訳の土台を変えるため)。ユーザーは写しの spot で試すので、骨組みの直しは worktree で進めてよい(進行役が決めた)。",
-    "JSON の訳の崩れ(実際の Haiku の答えで、行番号を付けたまとまりがファイル全体の訳を消し、``` で囲んだまとまりが書かれたままになった)の直し方は、ユーザーが選ぶまで直す役を始めない。示した候補: 1(推奨) 崩れたまとまりだけ書かれたままにし、確認をまとまりごとにし、囲みだけの答えは外し、指示にも行番号と囲みを付けないと足す、2 指示に足すだけ、3 今のまま。1 なら『崩れたらファイル全体を書かれたまま』の決めごとを変える(進行役が調べた、spot のサーバーに一度送った答えから)。"
+    "Haiku の訳の答えは、どの訳し方(Markdown の段落、行のまとまり)も構造化出力(`$.model.complete` の `schema`)で受け取る。行のまとまりは行ごとの配列で受け取り、行の数が合わないまとまりだけ書かれたまま見せる。答えの形はスキーマで決めるのがモデルの出力をプログラムが読むときの作法で、行番号や ``` の囲みが混じらず、後から外す処理も指示の禁止も要らない。訳し方は Markdown の段落と行のまとまりの二つで、描画した HTML は Markdown の段落、プレーンテキストは 004 で行のまとまりに入るので、すべての種類が二つのどちらかを通る。構造化出力を使えないモデルや組織では `isSchemaApplied` が偽になるので、形は指示にも書く(進行役が調べた、ユーザーが同意: 1)。"
   ],
   "flow": {
     "stages": [
