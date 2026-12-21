@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
+    "spot の Issue は #290, #257, #288, #256 の順に一つずつ進める(dog が渡したユーザーの言葉)。",
+    "一般的な作法から外れる点は些細とせず作法に合わせる(dog が渡したユーザーの言葉)。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.17.0"
+}
