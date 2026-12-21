@@ -23,8 +23,9 @@
       "task": "Design, on that architecture, the translation of a file's source: a source form in plugins/spot/hooks/translate.ts with its system prompt, the cutting of a source into runs of whole lines at blank lines and, for a long run, before its least indented line, the rule that a run whose translation has another number of lines stays as written, the JSON check that the translated file reads with the same paths, each kind's translates for its file and diff views (json document and lines, code and settings files, Markdown's lines, the diffs drawn from each side's translation), and the HTML picker handing the page the frame's text and putting each translation in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
       "kind": "software-design",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "003",
@@ -93,7 +94,9 @@
     "行のまとまりは空行で切り、長いまとまりは字下げの最も浅い行の前で切る。一か所を直しても、送り直すのはその直しが触れるまとまりだけになるため(進行役が決めた)。",
     "JSON は訳した中身が、元と同じパスの並びで読めるときだけ訳を描く。キーが訳されるなどで崩れたら、ファイルは書かれたまま見せ、その理由を言う。パスがずれるとコメントが別の場所を名指すため(進行役が決めた)。",
     "プレーンテキストのファイルも中身を行のまとまりで訳す(アーキテクチャ文書の形)。空行で切るのは今の段落と同じで、訳し方が二つで済むため(進行役が決めた)。",
-    "HTML で訳すまとまりは、ブロック要素ごとの本文で、リンクや太字などのインラインの印はその中に残す(Markdown の段落と同じ)。Translate が入っている間は、スクリプトが後から描いた本文も、ファイルが変わって開き直した枠の本文も訳す。スライドデッキの次のスライドも読めるため(進行役が決めた)。"
+    "HTML で訳すまとまりは、ブロック要素ごとの本文で、リンクや太字などのインラインの印はその中に残す(Markdown の段落と同じ)。Translate が入っている間は、スクリプトが後から描いた本文も、ファイルが変わって開き直した枠の本文も訳す。スライドデッキの次のスライドも読めるため(進行役が決めた)。",
+    "HTML のピッカーは本文だけを渡し、行は渡さない。訳した本文を選んだときの行は、そのブロック自身の印で決まるため。アーキテクチャ文書の S4 から「最も近い印の行と共に」を除く(進行役が決めた)。",
+    "E2E は足さない。Haiku が行とキーを保つかは、003 で実際の Haiku の答えを記録してユニットテストで再生し、ユーザーが spot で試して確かめる(進行役が決めた、#278 と同じ)。"
   ],
   "flow": {
     "stages": [

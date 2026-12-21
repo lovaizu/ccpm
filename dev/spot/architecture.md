@@ -515,7 +515,7 @@ sequenceDiagram
   else
     alt a rendered HTML file [S4]
       P->>H: asks for the text that the frame draws [S4]
-      H-->>P: each text, its scripts' among them, with the line of its nearest marked element [P1.2]
+      H-->>P: each text, its scripts' among them [S4]
     else a rendered Markdown file or diff [S4]
       Note over P: takes each paragraph and heading as a block [S4]
     else any other view of a file or a diff [S4]
@@ -569,8 +569,8 @@ Strategies:
   Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
   block names the lines that it comes from, and the top of the file reads first.
 - A rendered HTML file translates the text that its frame draws. The picker hands the page each
-  text with the line of its nearest marked element, the page translates each as a paragraph, and
-  the picker puts each translation in its text's place. [P5.2, S4]\
+  text alone, the page translates each as a paragraph, and the picker puts each translation in its
+  text's place, where a pick on it names its lines through the mark of its element. [P5.2, S4]\
   Intent: the frame still loads the file from the server in its sandbox, the text that the file's
   scripts draw reads in the page's language too, and a pick names the same lines as on the file as
   written.\

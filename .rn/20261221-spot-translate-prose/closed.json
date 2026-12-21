@@ -9,6 +9,15 @@
       "next": "orchestrator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "In S4 of dev/spot/architecture.md, say that the picker hands the page each text of a rendered HTML file alone, without the line of its nearest marked element, as a pick on a translated block names its lines through the block's own mark.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
