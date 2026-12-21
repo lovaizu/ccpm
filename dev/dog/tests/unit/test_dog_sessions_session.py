@@ -253,6 +253,100 @@ def test_ready_of_a_kept_worktree_brings_it_up_to_github_and_makes_none(shop: Be
     assert git(worktree, "rev-parse", "HEAD") == pushed
 
 
+def _held_before_dog(shop: Bench, folder: str) -> str:
+    """A worktree of the checkout that holds the piece's branch, as GitHub holds it, which the
+    user or a tool made before dog, so that no record of dog's keeps it."""
+    git(shop.checkout, "branch", BRANCH)
+    git(shop.checkout, "push", "--quiet", "origin", BRANCH)
+    worktree = os.path.join(folder, "made-before-dog")
+    git(shop.checkout, "worktree", "add", "--quiet", worktree, BRANCH)
+    return worktree
+
+
+def test_ready_with_herdr_of_a_branch_another_worktree_holds_opens_it_brought_up_to_github(
+    shop: Bench, tmp_path: Any
+):
+    """Given dog's conversation in herdr, a worktree of the checkout made before dog that holds
+    12-invoice-csv, and a commit that another computer pushed to the branch since
+    When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, then `session start`
+    Then ready exits 0 printing that worktree, which holds the pushed commit, having had herdr open
+    it, and start exits 0 printing the same worktree, with claude started in its pane"""
+    worktree = _held_before_dog(shop, str(tmp_path))
+    pushed = _pushed_elsewhere(shop, str(tmp_path))
+    assert _ready(shop, herdr=True) == (0, worktree + "\n", "")
+    assert calls(shop) == [
+        (
+            "herdr",
+            ["worktree", "open", "--cwd", shop.checkout, "--path", worktree, "--no-focus"],
+        ),
+    ]
+    assert git(worktree, "rev-parse", "HEAD") == pushed
+    assert start(shop, herdr=True) == (0, worktree + "\n", "")
+    assert calls(shop)[1:] == [
+        (
+            "herdr",
+            ["worktree", "open", "--cwd", shop.checkout, "--path", worktree, "--no-focus"],
+        ),
+        ("herdr", ["agent", "start", "dog-w8-p1", "--kind", "claude", "--pane", PANE]),
+        ("herdr", ["agent", "prompt", PANE, first_word(shop)]),
+    ]
+
+
+def test_ready_without_herdr_of_a_branch_another_worktree_holds_uses_it_brought_up_to_github(
+    shop: Bench, tmp_path: Any
+):
+    """Given dog's conversation outside herdr, a worktree of the checkout made before dog that
+    holds 12-invoice-csv, and a commit that another computer pushed to the branch since
+    When sessions runs `session ready` for lovaizu/shop 12-invoice-csv
+    Then it exits 0 printing that worktree, which holds the pushed commit, having run no herdr and
+    no claude, and made no worktree in dog's data folder"""
+    worktree = _held_before_dog(shop, str(tmp_path))
+    pushed = _pushed_elsewhere(shop, str(tmp_path))
+    assert _ready(shop, herdr=False) == (0, worktree + "\n", "")
+    assert shop.double.calls() == []
+    assert git(worktree, "rev-parse", "HEAD") == pushed
+    assert not os.path.exists(own_worktree(shop, BRANCH))
+
+
+def test_ready_of_a_branch_another_worktree_holds_with_commits_github_lacks_gives_gits_words(
+    shop: Bench, tmp_path: Any
+):
+    """Given a worktree of the checkout made before dog that holds 12-invoice-csv with a commit
+    GitHub lacks, and another commit that another computer pushed to the branch since
+    When sessions runs `session ready` for it
+    Then it exits 2 with git's words on the merge in that worktree, whose commit stays as it was"""
+    worktree = _held_before_dog(shop, str(tmp_path))
+    git(worktree, "commit", "--quiet", "--allow-empty", "--message", "not pushed")
+    made = git(worktree, "rev-parse", "HEAD")
+    _pushed_elsewhere(shop, str(tmp_path))
+    code, printed, said = _ready(shop, herdr=False)
+    assert (code, printed) == (2, "")
+    assert said.startswith(
+        f"sessions: git merge --quiet --ff-only origin/{BRANCH} in {worktree} failed: "
+    )
+    assert git(worktree, "rev-parse", "HEAD") == made
+
+
+def test_ready_with_herdr_of_a_branch_another_worktree_holds_that_herdr_cant_open_gives_its_words(
+    shop: Bench, tmp_path: Any
+):
+    """Given dog's conversation in herdr, and a worktree of the checkout made before dog that
+    holds 12-invoice-csv, which herdr doesn't open
+    When sessions runs `session ready` for it
+    Then it exits 2 with herdr's words, and dog's records keep no worktree of it, so that start
+    makes none"""
+    worktree = _held_before_dog(shop, str(tmp_path))
+    shop.double.answer("herdr worktree open", "worktree open, of a worktree that isn't there")
+    assert _ready(shop, herdr=True) == (
+        2,
+        "",
+        (
+            f"sessions: herdr didn't open the worktree {worktree} that holds the branch of"
+            f" {SHOP} {BRANCH}: worktree path not found.\n"
+        ),
+    )
+
+
 def test_ready_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
     """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
     When sessions runs `session ready` for it

@@ -38,14 +38,27 @@ def prepare(checkout: str, branch: str) -> None:
 
 
 def prepare_kept(checkout: str, worktree: str, branch: str) -> None:
-    """The kept worktree brought up to all that GitHub holds of its branch, which another computer
-    may have pushed to since the stop, so that the session goes on where the piece stands. git
-    refuses to fetch into a branch that a worktree holds, so the worktree takes it by a merge that
-    only moves it on, as the stop left nothing there that GitHub lacks. A new piece's branch, in
-    the worktree that session ready made, isn't on GitHub yet, and has nothing to take."""
+    """The kept worktree, or one that held the branch before dog, brought up to all that GitHub
+    holds of its branch, which another computer may have pushed to since, so that the session goes
+    on where the piece stands. git refuses to fetch into a branch that a worktree holds, so the
+    worktree takes it by a merge that only moves it on, which leaves the user's work as it was
+    where it holds what GitHub lacks. A new piece's branch, in the worktree that session ready
+    made, isn't on GitHub yet, and has nothing to take."""
     _fetch(checkout, "a piece's session starts from all that the piece pushed")
     if _has(checkout, f"refs/remotes/origin/{branch}"):
         _must(worktree, "merge", "--quiet", "--ff-only", f"origin/{branch}")
+
+
+def held(checkout: str, branch: str) -> str | None:
+    """The worktree of the checkout that holds the branch, which the user or a tool made before
+    dog, so that the piece goes on in it as in a kept one. The checkout itself isn't one, as the
+    end of a piece removes its worktree."""
+    listed = _must(checkout, "worktree", "list", "--porcelain").split("\n\n")
+    for entry in listed[1:]:
+        lines = entry.splitlines()
+        if f"branch refs/heads/{branch}" in lines:
+            return lines[0].removeprefix("worktree ")
+    return None
 
 
 def prepare_mend(checkout: str, repository: str, branch: str, base: str) -> None:

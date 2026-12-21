@@ -178,6 +178,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Make session ready take a piece whose branch a worktree of the checkout already holds, which dog didn't keep, such as one made before dog or by the user: today prepare fetches into that branch and git refuses (\"refusing to fetch into branch 'refs/heads/304-pair-becomes-dog' checked out at '/home/agent/.herdr/worktrees/ccpm/304-pair-becomes-dog'\"), so /dog:up stops. ready uses that worktree, brought up to GitHub by a merge that only moves on, as it does a kept one, and prints it, so the session starts there. Add the test that git's refusal would have failed, and say it in the architecture's readying decision where it bears.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

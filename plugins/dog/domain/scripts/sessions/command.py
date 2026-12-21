@@ -87,6 +87,12 @@ def _ready(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
 def _readied(data: str, outside: Outside, piece: Piece) -> Session:
     """A worktree with no session in it, kept as a stop keeps one, so that the orchestrator sets
     up the repository's environment in it before rn starts there, and the start goes on in it."""
+    held = checkout.held(piece.checkout, piece.branch)
+    if held is not None:
+        checkout.prepare_kept(piece.checkout, held, piece.branch)
+        if _in_herdr(outside):
+            return herdr.opened(piece, held)
+        return Session(piece, held, background.WAY, {})
     checkout.prepare(piece.checkout, piece.branch)
     if _in_herdr(outside):
         return herdr.worktree(piece)

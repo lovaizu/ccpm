@@ -337,6 +337,8 @@ Strategies:
   setup they give in the worktree. It gives the computer what it can that the setup lacks, such as
   a system library, and else starts the session and tells rn there, as another session, what's
   missing. The sessions script readies the worktree apart from the start, and holds no setup.
+  Where a worktree of the user's checkout already holds the piece's branch, such as one made
+  before dog, the script readies that worktree as a kept one, opened in herdr where herdr runs it.
   [P4.5, P4.2, P1.2]\
   Intent: a piece's first commit or push works even after the computer is made anew, for any of
   the user's repositories, and the user sets nothing up by hand.\

@@ -41,16 +41,28 @@ def start(launch: Launch) -> Session:
 def resume(launch: Launch) -> Session:
     """The session started again in the worktree that a stop kept, in its workspace where it stays
     open, or in one that herdr opens anew where the user closed it, which left the worktree."""
-    piece = launch.piece
     try:
-        opened = _herdr(
-            "worktree", "open", "--cwd", piece.checkout, "--path", launch.worktree, "--no-focus"
-        )
-        session = _session(piece, opened)
+        session = _session(launch.piece, _open(launch.piece, launch.worktree))
         _run_agent(session, launch)
     except _Failed as failed:
         raise _not_started(launch, failed) from None
     return session
+
+
+def opened(piece: Piece, worktree: str) -> Session:
+    """herdr's workspace of a worktree that held the piece's branch before dog, so that the user
+    sees it in herdr as they see the worktrees that herdr made."""
+    try:
+        return _session(piece, _open(piece, worktree))
+    except _Failed as failed:
+        raise CantRun(
+            f"herdr didn't open the worktree {worktree} that holds the branch of {piece.named}:"
+            f" {failed}."
+        ) from None
+
+
+def _open(piece: Piece, worktree: str) -> dict[str, Any]:
+    return _herdr("worktree", "open", "--cwd", piece.checkout, "--path", worktree, "--no-focus")
 
 
 def _run_agent(session: Session, launch: Launch) -> None:
