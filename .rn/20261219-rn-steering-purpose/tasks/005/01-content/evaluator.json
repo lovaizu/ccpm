@@ -1,0 +1,43 @@
+{
+  "result": "evaluated",
+  "good": [
+    {"condition": "N1", "lines": [
+      "rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.",
+      "rn is for you when you have Claude Code make something in a GitHub repository for other people to",
+      "use. With it, you see what you asked for work early, and you decide only what's yours: you"
+    ]},
+    {"condition": "N2", "lines": [
+      "- rn doesn't put the deliverable in front of real people: you try it as they would, and its AI",
+      "- rn doesn't make all of your request at once: it makes the least that runs for the need you pick.",
+      "- rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.",
+      "- rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to"
+    ]},
+    {"condition": "N4", "lines": ["[MIT](LICENSE)"]},
+    {"condition": "N5", "lines": [
+      "## Non-goals", "## Requirements", "## Installation", "## Walkthrough", "## How it works", "## Documentation", "## License"
+    ]},
+    {"condition": "N6", "lines": [
+      "At the end, you hold a command that prints an invoice from your accounting team's statement, made",
+      "You run it, and the printer gives one invoice with the customer, the lines, and the total. You",
+      "You type `1`. rn keeps your words as you gave them, these answers and each word you say later on",
+      "what you try, in a journal on the branch, so that you can ask it what you said. It removes the",
+      "journal before it proposes the merge, so that the merge brings none of it. Of your answers, rn"
+    ]},
+    {"condition": "N7", "lines": [
+      "rn puts in your hands, early, the least that runs for the one need you pick."
+    ]},
+    {"condition": "N9", "lines": [
+      "claude plugin marketplace add lovaizu/ccpm",
+      "claude plugin install rn@ccpm",
+      "On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with."
+    ]},
+    {"condition": "N10", "lines": [
+      "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+      "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+    ]}
+  ],
+  "more": [
+    {"condition": "N8", "good_when": "A reader who reads in the walkthrough that rn keeps as decisions only some of their answers, and who doubts whether rn then sets aside or loses what they told it over a long work, finds that doubt answered in How it works: which of their words steer the work from then on, that the rest stays where rn reads it when they give feedback and where they can ask for it, and that none of it reaches the merge, each tied to rn's one way."},
+    {"condition": "N3", "good_when": "A reader learns at the top, before choosing to install, whether this version has been run end to end on work like the walkthrough's, instead of meeting that only in the middle of the walkthrough."}
+  ]
+}
