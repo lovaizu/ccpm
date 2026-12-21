@@ -24,7 +24,8 @@
       "task": "Change plugins/rn/README.md so that what rn keeps of the user's answers and feedback reads as the design settles.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "006",
