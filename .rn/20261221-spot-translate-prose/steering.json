@@ -24,7 +24,7 @@
       "kind": "software-design",
       "stage": "design",
       "evaluated": 1,
-      "next": "generator",
+      "next": "evaluator",
       "entry": "02-content"
     },
     {

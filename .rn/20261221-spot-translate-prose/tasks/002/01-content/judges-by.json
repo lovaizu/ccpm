@@ -1,0 +1,110 @@
+{
+ "goals": {
+  "software-design": {
+   "what": "The developers see, before anyone writes a body, whether the parts that the architecture draws fit together, and whoever decided the architecture mends each place where they don't.",
+   "critical_success_factors": [
+    {
+     "what": "Each decision that the architecture gives a part has one place in the code.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "Module opening",
+       "what": "Does each module state at its top the one decision that it alone hides, and does each decision that the architecture gives a part lie in exactly one module?"
+      }
+     ]
+    },
+    {
+     "what": "Each handoff between the parts has an interface that both sides build to.",
+     "necessary_conditions": [
+      {
+       "id": "N2",
+       "about": "Interface",
+       "what": "Does each handoff that reaches a part have an interface whose types state what it takes and what it gives, with its body left empty, so that the cases through it state each way it refuses?"
+      },
+      {
+       "id": "N3",
+       "about": "Prompt",
+       "what": "Does each part that holds a prompt have a file that states when to use the prompt, what it gives, and the form of what it takes and gives, with its steps left empty?"
+      }
+     ]
+    },
+    {
+     "what": "Each place where the architecture can't be built reaches whoever decided it before anyone builds around it.",
+     "necessary_conditions": [
+      {
+       "id": "N4",
+       "about": "Gaps",
+       "what": "Does the list of gaps name each place where the skeleton can't follow the architecture, each with the element of the architecture that it bears on?"
+      }
+     ]
+    }
+   ]
+  },
+  "test-design": {
+   "what": "The developers see, before anyone builds a part, whether the parts joined as the architecture draws give each key result, and whoever decided the architecture mends each place where they can't.",
+   "critical_success_factors": [
+    {
+     "what": "Each level that the agreed testing names has the cases that check what its target promises.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "E2E cases",
+       "what": "Where the agreed testing runs the product whole, does each key result have an E2E case that runs an objective's main use at the size of a real request, and names the key result?"
+      },
+      {
+       "id": "N2",
+       "about": "Integration cases",
+       "what": "Where the agreed testing names integration testing, does each element of the architecture, each path through each use, each principle of the product, each decision of a part, and each handoff with its data, have an integration case that names it?"
+      },
+      {
+       "id": "N3",
+       "about": "Unit cases",
+       "what": "Does each interface of the skeleton have a unit case for each variation that its requirements name: each class of what it takes and gives, each refusal, each bound, and each transition that the product's use brings about, with no two cases left on the same branch for the same requirement once the body is built?"
+      },
+      {
+       "id": "N4",
+       "about": "Properties",
+       "what": "Where the agreed testing names property-based testing, does each invariant that the requirements state, each that must hold for every input the product's use can bring, have a property that names the element it rests on?"
+      }
+     ]
+    },
+    {
+     "what": "Each case checks the parts through their interfaces, and fails until the parts are built.",
+     "necessary_conditions": [
+      {
+       "id": "N5",
+       "about": "E2E cases, Integration cases, Unit cases, Properties",
+       "what": "Is each case a test in the test code, with its Given, When, and Then stated, that calls the skeleton only through its interfaces and fails on the empty bodies?"
+      }
+     ]
+    },
+    {
+     "what": "No element and no case is left without the other.",
+     "necessary_conditions": [
+      {
+       "id": "N6",
+       "about": "Trace",
+       "what": "Where the agreed testing names traceability, does the script that checks the trace give 0, finding that every element of the architecture has an integration case and every case names something one level up that exists?"
+      }
+     ]
+    },
+    {
+     "what": "Each place where the cases show the architecture can't give a key result reaches whoever decided it before anyone builds around it.",
+     "necessary_conditions": [
+      {
+       "id": "N7",
+       "about": "Gaps",
+       "what": "Does the list of gaps name each place where the cases can't follow the architecture, each with the element of the architecture that it bears on?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "A person who reviews any file through spot, whatever its kind, reads its prose in the page's language, so that they never ask the conversation to translate it.",
+ "solution": "Translate turns on for every kind of file and diff. A file's views other than a rendered Markdown file or diff send its source to Haiku in runs of whole lines; Haiku translates only its prose, such as comments and prose values, keeps code, keys, identifiers, and every other value as written and each line where it was, and the page draws the translated source in the kind's own view, the JSON document, the colored lines, or the diff, so that a comment still names the same lines and path. A rendered HTML file's picker hands the page the text that the frame draws, the page translates it as it does a Markdown paragraph, and the picker puts the translation in its place.",
+ "assumptions": [
+  "The person reads the prose of a JSON, settings, code, or HTML file, and of its diff, in the page's language on spot, with the rest as written.",
+  "Haiku tells prose from what stays as written in any kind of file and keeps each line where it was, so that each view draws the translated source and a comment still reaches the place it names."
+ ]
+}

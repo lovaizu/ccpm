@@ -1,10 +1,10 @@
 // A file's prose in the page's language, in its lines, as the page shows the lines of a file of any
 // kind.
-import { asked, bodiesAsked, commandIdAt, reply } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, reply, replyTimes } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { settle as settleResult } from "../../../../../src/state/commands";
 import { after, choose } from "../../mount";
-import { showFile } from "./shownFile";
+import { changeFile, showFile } from "./shownFile";
 
 let page: HTMLElement | undefined;
 
@@ -118,5 +118,33 @@ test.failing(
         ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
         ?.getAttribute("aria-label"),
     ).toBe("Comment on line 4");
+  },
+);
+
+// TODO(rn@ccpm): task 004 builds what this case reaches, and removes test.failing.
+test.failing(
+  "Given a code file translated, when Claude Code changes a line of its second run, then only that run goes to be translated again, and the first run's lines show from the translation they had",
+  async () => {
+    await show("src/edit.ts", linesOf("edit"), 2);
+    await turnTranslation();
+    await answerRuns("edit");
+    const edited = [...linesOf("edit").slice(0, 3), "// 直しました。edit"];
+    asked.length = 0;
+    // The file's lines, then the changed run's translation.
+    replyTimes("POST /api/commands, tree", 1);
+    await changeFile("src/edit.ts", edited);
+    const sent = bodiesAsked();
+    settleResult(commandIdAt(-1), { text: "// It's mended. edit" });
+    await after(() => {});
+    expect([sent, shownLines()]).toEqual([
+      [
+        { command: "file", params: { path: "src/edit.ts" } },
+        {
+          command: "translate",
+          params: { text: "// 直しました。edit", language: "en", form: "source" },
+        },
+      ],
+      numbered([...translatedOf("edit").slice(0, 3), "// It's mended. edit"]),
+    ]);
   },
 );

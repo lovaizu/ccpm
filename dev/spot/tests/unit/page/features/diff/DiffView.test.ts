@@ -235,3 +235,51 @@ test("Given the diff of a code file that gives no sides and holds neither whole,
   ]);
   expect([rows(), toggle()]).toEqual([["// 古い", "// 新しい"], null]);
 });
+
+// happy-dom's Selection has no getComposedRanges(), which a pick reads to tell a press on a line
+// from a selection of text, so a press selects no text here, as in a browser.
+Object.defineProperty(Selection.prototype, "getComposedRanges", {
+  value: () => [],
+  configurable: true,
+});
+
+// A diff whose removed lines and added line lie at other numbers on their sides, each side one run
+// of its own, named by `tag`, as the page asks for a run once.
+function diffOfLines(tag: string): { diff: string; sides: { old: string; new: string } } {
+  const path = "src/a.ts";
+  return {
+    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n // 一行目 ${tag}\n-// 古い二行目\n-// 古い三行目\n+// 新しい二行目\n run();\n`,
+    sides: {
+      old: `// 一行目 ${tag}\n// 古い二行目\n// 古い三行目\nrun();\n`,
+      new: `// 一行目 ${tag}\n// 新しい二行目\nrun();\n`,
+    },
+  };
+}
+
+// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
+test.failing.each([
+  ["a removed line", "// An old line three", "Comment on line 3 of the old side"],
+  ["an added line", "// A new line two", "Comment on line 2 of the new side"],
+])(
+  "Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
+  async (_, line, place) => {
+    await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
+    await after(() => toggle()?.click());
+    settleResult(commandIdAt(2), {
+      text: `// Line one ${place}\n// An old line two\n// An old line three\nrun();`,
+    });
+    settleResult(commandIdAt(3), { text: `// Line one ${place}\n// A new line two\nrun();` });
+    await after(() => {});
+    const row = [
+      ...(page
+        ?.querySelector("diffs-container")
+        ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
+    ].find((each) => each.textContent === line);
+    await after(() => row?.click());
+    expect(
+      page
+        ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
+        ?.getAttribute("aria-label"),
+    ).toBe(place);
+  },
+);

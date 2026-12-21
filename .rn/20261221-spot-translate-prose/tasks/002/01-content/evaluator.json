@@ -1,0 +1,65 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "software-design N1",
+   "lines": [
+    "// Where a file's source is cut into the runs of whole lines that go to be translated: at each",
+    "// Whether a translation of a JSON file names each of its parts by the same path as the file as",
+    "// How a diff shows in the page's language: its changes as the files as written give them, each of",
+    "// How a file's source and its diff read in the page's language: each run of the source goes to be",
+    "// Which text that the frame of an HTML file draws goes to be translated as one block, and how its",
+    "// A run's translation stands in for the run line for line, so one with another number of lines",
+    "// What Haiku is told of a run of whole lines of a file's source, which the page draws in the file's"
+   ]
+  },
+  {
+   "condition": "software-design N2",
+   "lines": [
+    "export function runsOf(_lines: readonly string[]): Run[] {",
+    "export function hasSamePaths(_written: Value, _translated: Value | undefined): boolean {",
+    "export function translatedDiffOf(_diff: Diff): Diff | undefined {",
+    "export function blockTextsIn(_root: Node): string[] {",
+    "  \"Given a run of a file's source, when its translation comes with %s lines than the run, then the run stays as written, the browser keeps nothing, and the user is told why\",",
+    "  \"Given a translation that translates a key, when its paths are compared with the file's, then they differ\","
+   ]
+  },
+  {
+   "condition": "software-design N3",
+   "lines": [
+    "// What Haiku is told of a run of whole lines of a file's source, which the page draws in the file's",
+    "// own view in place of the run, line for line, so that a comment on a line still names that line",
+    "    \"Give your reply as many lines as the run has, each line holding what its line of the run says and starting with the same spaces.\",",
+    "  params: Record<string, unknown>,",
+    "): { text: string } | { error: string } {"
+   ]
+  },
+  {
+   "condition": "test-design N5",
+   "lines": [
+    "  \"Given a code file translated, when the user picks a line of the translation, then the comment form opens on that line, as on the file as written\",",
+    "  \"Given Translate on, when the file's script draws a block of words, then the page is told its text alone\",",
+    "  throw new Error(\"spot: not built: runs.runsOf\");",
+    "// TODO(rn@ccpm): task 003 builds samePaths.ts, and removes each test.failing here."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "software-design N4",
+   "good_when": "Whoever decided the architecture learns, before task 006 builds the picker's handoff, that the picker hands the page each text alone, while S4 and its strategy say it hands each text with the line of its nearest marked element, and decides which of the two stands, so that the developers of task 006 build to one handoff and the architecture says what the code does."
+  },
+  {
+   "condition": "test-design N7",
+   "good_when": "Whoever decided the architecture learns that the picker's cases expect the texts message without lines, while S4 says each text comes with the line of its nearest marked element, so that task 006's cases and the architecture agree before anyone builds to either."
+  },
+  {
+   "condition": "test-design N1",
+   "good_when": "The developers have a scenario case in which a person opens real files of a project in another language than the page, such as a JSON settings file with prose values, a code file with comments, and the diff of one, turns Translate on, and reads Haiku's answers to their real runs drawn in each view with each line where it was and each key and value of code as written, the case naming the key result that the person reads any file's prose in the page's language. The design's one risky assumption, that Haiku keeps each line and every non-prose value, is then checked by the user's E2E run of the new prompt before the four tasks build on it, where now no case runs the source prompt at all."
+  },
+  {
+   "condition": "test-design N3",
+   "good_when": "The developers of tasks 003 to 005 have a case for each variation that the product's use brings about and that no case states yet: on a translated diff, a pick on a removed line opens the comment on its line in the old side's file and a pick on an added line on its line in the new side's, as the diff strategy's intent promises; a translated file that Claude Code changes sends only the runs that the change touches and keeps the other lines translated, as the run-cutting strategy's intent promises; and a .json file that doesn't parse as strict JSON, such as a tsconfig.json with comments, translates its comments as a code file does rather than going to the check of paths that needs a parsed value."
+  }
+ ]
+}
