@@ -1,0 +1,91 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N1",
+   "lines": [
+    "// What the page does for a JSON file otherwise than for every file: it draws a file that parses as",
+    "// strict JSON as a document, and translates its prose by its source only where the translation",
+    "// keeps each part's path, and leaves the file's diff, and a file that doesn't parse, as code.",
+    "// Whether a translation of a JSON file names each of its parts by the same path as the file as",
+    "// Where a file's source is cut into the runs of whole lines that go to be translated: at each",
+    "// How a file's source and its diff read in the page's language: each run of the source that holds a",
+    "// The words that only a JSON file's view shows, in each language of the page."
+   ]
+  },
+  {
+   "condition": "code N2",
+   "lines": [
+    "export function runsOf(lines: readonly string[]): Run[] {",
+    "export type Run = { text: string; linesFrom1: { start: number; end: number } };",
+    "/** `translated` is undefined where the translation doesn't read as strict JSON. */",
+    "export function hasSamePaths(written: Value, translated: Value | undefined): boolean {",
+    "/** Read where a component runs, as it reads each run's translation again as it comes. */",
+    "export function translatedLinesOf(lines: readonly string[]): string[] {"
+   ]
+  },
+  {
+   "condition": "code N3",
+   "lines": [
+    "    if (writtenIn([run.text]) === undefined) continue;",
+    "    const translation = translationOf(run.text, \"source\");",
+    "      if (keeps === false) toast.info(say(\"otherPaths\"));",
+    "    const shown = () => (keepsPaths() === true ? translated() : undefined);",
+    "  if (given !== lines) throw new Error(t(\"notice.linesMoved\", lines, given));",
+    "    return { text: completed.text.replace(BLANK_LINES_BEFORE, \"\").trimEnd() };",
+    "  const least = Math.min(...indents.slice(1));"
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "    // TODO(rn@ccpm): task 005 gives the file's diff a Translate by translatedDiffOf().",
+    "// Each case reads a run of its own, as the page asks for a run once."
+   ]
+  },
+  {
+   "condition": "code N5",
+   "lines": [
+    "test(\"Given lines that a blank line and a line of spaces part, when the source is cut into runs, then each run ends at a blank line, and no blank line lies in a run\", () => {",
+    "test(\"Given a long run of one line, such as a minified file's, when the source is cut into runs, then it stays whole\", () => {",
+    "test(\"Given a translation that translates a key, when its paths are compared with the file's, then they differ\", async () => {",
+    "test(\"Given a translation that holds the file's keys in another order, when its paths are compared with the file's, then they differ\", async () => {",
+    "test(\"Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes to be translated as source, the English one too, and its comments read from the translation\", async () => {",
+    "test(\"Given a file's run that holds no letter, when its lines are read in the page's language, then they read as written, and the run doesn't go to be translated\", async () => {",
+    "test(\"Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written\", async () => {",
+    "test(\"Given a JSON file shown as Source, when the user turns translation on, then its lines show from the translation, each on its number\", async () => {",
+    "  \"Given a JSON file in its %s view whose translation comes with %s, when it comes, then the file shows as written, and the user is told why\",",
+    "  \"Given a run of a file's source, when its translation comes with %s lines than the run, then the run stays as written, the browser keeps nothing, and the user is told why\","
+   ]
+  },
+  {
+   "condition": "code N6",
+   "lines": [
+    "import { LONGEST_RUN, runsOf } from \"../../../../../src/features/sheet/runs\";",
+    "import { hasSamePaths } from \"../../../../../../src/features/kinds/json/samePaths\";",
+    "  const page = await mount(() => createComponent(FileView, { path, onClose: () => {} }));",
+    "    expect(translatedOf({ isAnswered: true, text: `\\n${completed.text}\\n` }, SOURCE)).toEqual({"
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "(cd ../checks/typescript && bun install --frozen-lockfile)",
+    "    \"test\": \"bun test --isolate --conditions=browser\""
+   ]
+  },
+  {
+   "condition": "code N9",
+   "lines": [
+    "      `spot: a translation of ${lines} lines came as ${given}, so those lines show as written`,",
+    "    \"spot: the translation names this file's parts by other paths, so the file shows as written\","
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N7",
+   "good_when": "A maintainer who changes how the mod reads back Haiku's answer to a run of source sees one failing test for that case, not two: the cases \"in English into Japanese\" and \"in Japanese into English\" in tests/unit/hooks/translate.test.ts run the same line of translatedOf() for the same case, as the language plays no part in what it gives back, so a fault there shows twice and each test asserts nothing the other doesn't."
+  }
+ ]
+}

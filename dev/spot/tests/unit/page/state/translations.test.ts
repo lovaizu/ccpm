@@ -5,6 +5,7 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { translationOf, translatorOf } from "../../../../src/state/translations";
+import recorded from "../../hooks/recorded/claude-code-2.1.353.json";
 
 // What the browser keeps for the page goes with each case, as a case that reads a block kept
 // before says so.
@@ -279,6 +280,34 @@ test("Given a run of a file's source, when its translation comes with as many li
     translationOf(run, "source"),
     localStorage.getItem(`spot.translation:en\nsource\n${run}`),
   ]).toEqual(['{\n  "note": "It reads."\n}', '{\n  "note": "It reads."\n}']);
+});
+
+test("Given a run of a JSON file's source, when Haiku's translation comes with its first line indented less than the run's, then each line of the run reads in it with the spaces that start its line of the run", async () => {
+  const run = [
+    "     {",
+    '      "id": "N1",',
+    '      "about": "Module opening",',
+    '      "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?",',
+    '      "why": "A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.",',
+  ].join("\n");
+  inLanguage("ja");
+  open();
+  reply("POST /api/commands, tree");
+  translationOf(run, "source");
+  await settle();
+  settleResult(commandIdAt(0), {
+    text: recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text,
+  });
+  await settle();
+  expect(translationOf(run, "source")).toBe(
+    [
+      "     {",
+      '      "id": "N1",',
+      '      "about": "モジュールの冒頭",',
+      '      "what": "各モジュールは、保守担当者が最初に目にする箇所で、そのモジュールだけが決める一つのことを何と述べているか？",',
+      '      "why": "一つの振る舞いを変更したい保守担当者は、本体を読まずに、モジュール冒頭の記述から開くべき一つのモジュールを見つけ、そのたった一か所でコードを変更できる。",',
+    ].join("\n"),
+  );
 });
 
 test.each([

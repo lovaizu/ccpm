@@ -75,8 +75,6 @@ const Translation = JsonObject(
   "a translation must be a JSON object",
 );
 
-const BLANK_LINES_BEFORE = /^\s*\n/;
-
 export function translateRequest(params: Record<string, unknown>): Completion {
   const { text, language, form } = parsed(Translation, params);
   return {
@@ -87,19 +85,9 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   };
 }
 
-/**
- * A run of a file's source keeps the spaces that start its first line, as the page draws it in place
- * of the run, where a block of prose reads the same without them.
- */
-export function translatedOf(
-  completed: Completed,
-  params: Record<string, unknown>,
-): { text: string } | { error: string } {
+export function translatedOf(completed: Completed): { text: string } | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
-  }
-  if (parsed(Translation, params).form === "source") {
-    return { text: completed.text.replace(BLANK_LINES_BEFORE, "").trimEnd() };
   }
   return { text: completed.text.trim() };
 }

@@ -7,7 +7,6 @@ import recorded from "./recorded/claude-code-2.1.334.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
 import worked from "./recorded/claude-code-2.1.345.json";
-import ranSource from "./recorded/claude-code-2.1.353.json";
 
 const events = { ...recorded.events, ...permitted.events, ...worked.events };
 const nexts = { ...recorded.next, ...permitted.next };
@@ -16,7 +15,6 @@ const answers = {
   ...permitted.calls,
   ...stopped.calls,
   ...worked.calls,
-  ...ranSource.calls,
 };
 
 type Call = { call: string; args: unknown[] };

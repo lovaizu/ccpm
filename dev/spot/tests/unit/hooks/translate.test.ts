@@ -48,8 +48,6 @@ function sourceSystemFor(language: string): string {
   ].join(" ");
 }
 
-const MARKDOWN = { text: "読めます。", language: "en", form: "markdown" };
-
 const SOURCE = { text: '  "note": "読めます。"', language: "en", form: "source" };
 
 test("Given a block of a Markdown file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as Markdown, the block being the message", () => {
@@ -152,33 +150,20 @@ test("Given no form, when Haiku's request is made, then it fails, saying that th
 });
 
 test("Given Haiku's translation, when the page's result is read, then it is the translation", () => {
-  expect(translatedOf(completedOf("model.complete, Japanese into English"), MARKDOWN)).toEqual({
+  expect(translatedOf(completedOf("model.complete, Japanese into English"))).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a translation with spaces at either end, when the page's result is read, then the spaces are left off", () => {
   const completed = v.parse(Answered, resultOf("model.complete, Japanese into English"));
-  expect(translatedOf({ isAnswered: true, text: `\n ${completed.text} \n` }, MARKDOWN)).toEqual({
+  expect(translatedOf({ isAnswered: true, text: `\n ${completed.text} \n` })).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a completion cut short, when the page's result is read, then it is a refusal that names the reason", () => {
-  expect(translatedOf(completedOf("model.complete, cut short"), SOURCE)).toEqual({
+  expect(translatedOf(completedOf("model.complete, cut short"))).toEqual({
     error: "spot: Haiku didn't translate the block: aborted",
   });
 });
-
-test.each([
-  ["in English into Japanese", "model.complete, a run of JSON in English into Japanese"],
-  ["in Japanese into English", "model.complete, a run of JSON in Japanese into English"],
-] as const)(
-  "Given Haiku's translation of a run of a JSON file's source %s, with a blank line before it and a line end after it, when the page's result is read, then it is the run as Haiku wrote it, the spaces that start it kept",
-  (_, recorded) => {
-    const completed = v.parse(Answered, resultOf(recorded));
-    expect(translatedOf({ isAnswered: true, text: `\n${completed.text}\n` }, SOURCE)).toEqual({
-      text: completed.text,
-    });
-  },
-);

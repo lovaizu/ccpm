@@ -28,12 +28,28 @@ export type Form = "markdown" | "text" | "source";
 // A run's translation stands in for the run line for line, so one with another number of lines
 // would set each line after the first that differs beside another line of the file, and a comment
 // on it would name a line that the user didn't read. It throws an Error that tells the user why the
-// run stays as written.
+// run stays as written. Each line takes the spaces that start its line of the run, as indentation
+// isn't prose, and Haiku doesn't always keep it.
 function inPlace(source: string, translation: string): string {
-  const lines = source.split("\n").length;
-  const given = translation.split("\n").length;
-  if (given !== lines) throw new Error(t("notice.linesMoved", lines, given));
-  return translation;
+  const written = source.split("\n");
+  const translated = translation.split("\n");
+  if (translated.length !== written.length) {
+    throw new Error(t("notice.linesMoved", written.length, translated.length));
+  }
+  return written
+    .map(
+      (line, index) =>
+        indentOf(line) +
+        (
+          translated[index] ??
+          /* istanbul ignore next -- the run and its translation hold as many lines */ ""
+        ).trimStart(),
+    )
+    .join("\n");
+}
+
+function indentOf(line: string): string {
+  return line.slice(0, line.length - line.trimStart().length);
 }
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
