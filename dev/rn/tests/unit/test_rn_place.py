@@ -5,7 +5,6 @@ from datetime import date
 from typing import Any
 
 import pytest
-from building import NOT_BUILT
 from fault import Wrong
 from place import WorkPlace, named, of_folder
 
@@ -72,7 +71,6 @@ def test_a_folder_that_is_not_there_is_refused(tmp_path: Any) -> None:
         of_folder("/", WorkPlace(str(tmp_path), NAME).folder)
 
 
-@NOT_BUILT
 def test_the_journal_lies_in_the_works_folder() -> None:
     """Given the work in the worktree /home/ada/invoices.
     When its journal's path is asked.

@@ -5,14 +5,12 @@ import os
 from typing import Any
 
 import rn_files
-from building import NOT_BUILT
 from place import WorkPlace
 from steering.kept import written
 
 NAME = "20261126-invoice-from-statement"
 
 
-@NOT_BUILT
 def test_a_write_that_ends_the_flow_removes_the_journal(tmp_path: Any) -> None:
     """Given the work in the inspection, its pass given and a mend left, with a journal.
     When the steering is written with its flow ended, as the mend's end moves it there.

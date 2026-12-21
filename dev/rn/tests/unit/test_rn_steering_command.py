@@ -7,7 +7,6 @@ from typing import Any
 
 import pytest
 import rn_files
-from building import NOT_BUILT
 from host import run
 from place import WorkPlace
 from repo_files import git, write_files
@@ -628,7 +627,6 @@ def journal_of(work: WorkPlace) -> str:
     return os.path.join(work.folder, "journal.json")
 
 
-@NOT_BUILT
 def test_the_users_words_go_to_the_journal_and_the_steering_stays(made: WorkPlace) -> None:
     """Given the walkthrough's steering, in development and tests, and no journal.
     When the user's words are given to `steering note` as said.
@@ -644,7 +642,6 @@ def test_the_users_words_go_to_the_journal_and_the_steering_stays(made: WorkPlac
     )
 
 
-@NOT_BUILT
 def test_the_users_words_once_the_flow_has_ended_are_refused(made: WorkPlace) -> None:
     """Given a steering whose flow has ended, and no journal, as the flow's end removed it.
     When the user's words are given to `steering note` as said.
@@ -655,7 +652,6 @@ def test_the_users_words_once_the_flow_has_ended_are_refused(made: WorkPlace) ->
     assert (code, "open the new target's hearing first" in err, unchanged(made)) == (1, True, True)
 
 
-@NOT_BUILT
 def test_the_journal_is_shown_to_the_orchestrator(made: WorkPlace) -> None:
     """Given the walkthrough's steering, and a journal holding the user's words, then a turn of the
     course.

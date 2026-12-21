@@ -6,7 +6,6 @@ from typing import Any
 
 import pytest
 import rn_files
-from building import NOT_BUILT
 from fault import Wrong
 from place import WorkPlace
 from steering.journal import added, shown
@@ -47,7 +46,6 @@ def files_of(work: WorkPlace) -> dict[str, str]:
     return found
 
 
-@NOT_BUILT
 def test_the_first_entry_makes_the_journal_with_the_words_as_said(work: WorkPlace) -> None:
     """Given the work in development and tests with no journal.
     When the user's words of two lines are added as said.
@@ -60,7 +58,6 @@ def test_the_first_entry_makes_the_journal_with_the_words_as_said(work: WorkPlac
     )
 
 
-@NOT_BUILT
 def test_an_entry_goes_after_those_before(work: WorkPlace) -> None:
     """Given the work in development and tests whose journal holds the user's words, then a turn
     of the course.
@@ -75,7 +72,6 @@ def test_an_entry_goes_after_those_before(work: WorkPlace) -> None:
     )
 
 
-@NOT_BUILT
 @pytest.mark.parametrize("kind", ["", "decision", "Said"])
 def test_an_entry_of_another_kind_is_refused(work: WorkPlace, kind: str) -> None:
     """Given the work whose journal holds two entries.
@@ -89,7 +85,6 @@ def test_an_entry_of_another_kind_is_refused(work: WorkPlace, kind: str) -> None
     assert files_of(work) == before
 
 
-@NOT_BUILT
 @pytest.mark.parametrize("words", ["", "\n", " \t\n"])
 def test_empty_words_are_refused(work: WorkPlace, words: str) -> None:
     """Given the work with no journal.
@@ -100,7 +95,6 @@ def test_empty_words_are_refused(work: WorkPlace, words: str) -> None:
     assert files_of(work) == {}
 
 
-@NOT_BUILT
 @pytest.mark.parametrize(
     ("held", "says"),
     [('{"entries": [', "isn't JSON"), ('{"entries": [{"kind": "said"}]}', "/entries/0/words")],
@@ -123,7 +117,6 @@ def test_a_journal_that_can_not_be_read_is_refused_on_adding(
     )
 
 
-@NOT_BUILT
 def test_the_work_with_no_journal_shows_no_entry(work: WorkPlace) -> None:
     """Given the work with no journal.
     When the journal is shown.
@@ -131,7 +124,6 @@ def test_the_work_with_no_journal_shows_no_entry(work: WorkPlace) -> None:
     assert (json.loads(shown(work, rn_files.SCHEMAS)), files_of(work)) == ({"entries": []}, {})
 
 
-@NOT_BUILT
 def test_the_journal_is_shown_with_the_words_as_said(work: WorkPlace) -> None:
     """Given the work whose journal holds the user's words in Japanese, then a turn of the course.
     When the journal is shown.
@@ -142,7 +134,6 @@ def test_the_journal_is_shown_with_the_words_as_said(work: WorkPlace) -> None:
     assert (json.loads(out), EARLIER[0]["words"] in out) == ({"entries": EARLIER}, True)
 
 
-@NOT_BUILT
 @pytest.mark.parametrize(
     ("held", "says"),
     [('{"entries": [', "isn't JSON"), ('{"entries": [{"kind": "heard", "words": "x"}]}', "kind")],

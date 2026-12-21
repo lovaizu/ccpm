@@ -4,7 +4,6 @@ from typing import Any
 
 import pytest
 import rn_files
-from building import NOT_BUILT
 from fault import Wrong
 from steering.record import LIMIT, aimed, moved, taken_in
 
@@ -330,7 +329,6 @@ CHANGED = {
 }
 
 
-@NOT_BUILT
 def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
     """Given a steering at its hearing with no purpose, and the aim that the user agreed to, with
     the purpose and intent, its tasks, and the flow they chose.
@@ -355,7 +353,6 @@ def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
     assert (made, canceled) == (want, [])
 
 
-@NOT_BUILT
 def test_an_aim_with_no_purpose_keeps_the_one_held() -> None:
     """Given a steering holding the purpose and intent, and a later aim with none, as at each
     role's result.
@@ -369,7 +366,6 @@ def test_an_aim_with_no_purpose_keeps_the_one_held() -> None:
     assert made == want
 
 
-@NOT_BUILT
 def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
     """Given a steering holding the purpose and intent, and an aim with the intent changed, as the
     user agreed once their words changed what the work is for.

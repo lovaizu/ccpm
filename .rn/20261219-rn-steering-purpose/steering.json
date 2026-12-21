@@ -24,7 +24,8 @@
       "task": "Build the designed schemas and steering script changes, with the designed unit tests in dev/rn/tests/.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "004",

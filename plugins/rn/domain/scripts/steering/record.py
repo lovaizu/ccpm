@@ -40,8 +40,11 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    # TODO(rn@ccpm): task 003 keeps the purpose: the aim's where it gives one, else the steering's.
     told: Steering = {"tasks": tasks, "decisions": list(aim["decisions"])}
+    # Only the user's word changes the purpose, and an aim gives it only with that word.
+    purpose = aim.get("purpose", steering.get("purpose") if steering else None)
+    if purpose is not None:
+        told = {"purpose": copy.deepcopy(purpose), **told}
     if "ost" in aim:
         told = {"ost": copy.deepcopy(aim["ost"]), **told}
     told["flow"] = stages.heard(steering["flow"] if steering else None, aim.get("flow"))

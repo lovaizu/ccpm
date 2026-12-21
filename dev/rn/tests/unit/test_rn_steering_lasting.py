@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest
 import rn_files
-from building import NOT_BUILT
 from fault import Wrong
 from place import WorkPlace
 from steering.lasting import open_for, removed_at_end
@@ -33,7 +32,6 @@ def files_under(folder: str) -> list[str]:
     )
 
 
-@NOT_BUILT
 @pytest.mark.parametrize(
     "flow",
     [
@@ -51,7 +49,6 @@ def test_an_entry_is_taken_while_the_flow_has_not_ended(flow: dict[str, Any]) ->
     assert open_for(flow) is None
 
 
-@NOT_BUILT
 def test_an_entry_is_refused_once_the_flow_has_ended() -> None:
     """Given a flow that has ended.
     When an entry is asked for.
@@ -61,7 +58,6 @@ def test_an_entry_is_refused_once_the_flow_has_ended() -> None:
         open_for(rn_files.standing_at(None))
 
 
-@NOT_BUILT
 def test_the_journal_goes_as_the_flow_ends_and_each_other_record_stays(tmp_path: Any) -> None:
     """Given a worktree holding the work and an earlier work, each with its steering, closed
     tasks, a task's Round, and a journal.
@@ -82,7 +78,6 @@ def test_the_journal_goes_as_the_flow_ends_and_each_other_record_stays(tmp_path:
     )
 
 
-@NOT_BUILT
 def test_a_flow_that_ends_with_no_journal_leaves_the_work_as_it_was(tmp_path: Any) -> None:
     """Given the work with no journal, as no entry came since a new target's hearing opened.
     When the work's flow has ended.
@@ -96,7 +91,6 @@ def test_a_flow_that_ends_with_no_journal_leaves_the_work_as_it_was(tmp_path: An
     )
 
 
-@NOT_BUILT
 @pytest.mark.parametrize(
     "flow",
     [rn_files.standing_at("inspection", "given"), rn_files.held_flow(rn_files.HEARING, "hearing")],
