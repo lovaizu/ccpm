@@ -28,6 +28,16 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make Translate show a JSON file's prose values in the page's language, in its document view and in its lines, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }

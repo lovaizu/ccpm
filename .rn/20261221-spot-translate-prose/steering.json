@@ -19,15 +19,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Make Translate show a JSON file's prose values in the page's language, in its document view and in its lines, with the tests the design names.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",
