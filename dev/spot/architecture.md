@@ -8,8 +8,8 @@
   moment that it's made.
 - S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
   feedback on what they see.
-- S4: the user wants to read a file's prose in their own language, English or Japanese, and give
-  feedback on what they read.
+- S4: the user wants to read the prose of any file, and of its diff, in their own language,
+  English or Japanese, and give feedback on what they read.
 - S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where
   they left off.
 - S6: the user wants their code to reach no one else, and no site that a file they review loads
@@ -33,7 +33,7 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
     saw, with the words that they selected there.
   - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
-    translated paragraph, names the source lines that it comes from. A pick on a part of a JSON file
+    translation, names the source lines that it comes from. A pick on a part of a JSON file
     names that part's path in the JSON, such as `values[2]`, beside its lines.
   - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
 - P2: no waiting
@@ -134,7 +134,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - Preferences\
   What the user sets on the page, alike in every repository.
 - Translation\
-  One block of a file's prose in the page's language.
+  One block of a file in the page's language, its prose translated: a paragraph or a heading of a
+  Markdown or a text file, or a run of whole lines of any other file's source.
 
 Strategies:
 
@@ -234,7 +235,7 @@ Strategies:
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
 - The page shows its words in English or Japanese, the one that the user picks or else the
-  browser's, and translates a file into that language. [S4]\
+  browser's, and translates the prose of a file or a diff into that language. [S4]\
   Intent: the user reads the page and the file's prose in one language.
 - The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way. [P8.1]\
   Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
@@ -505,29 +506,30 @@ sequenceDiagram
   participant B as server
   participant M as mod
   participant K as Claude Haiku
-  U->>P: turns on Translate on a Markdown or a text file [S4]
+  U->>P: turns on Translate on a file or a diff [S4]
   alt the file's prose is in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
   else
-    loop each paragraph and heading, a few at a time, down the file [S4]
+    loop each block, a few at a time, down the file or the diff [S4]
       P->>T: reads the block's translation (Translation) [P6.1]
       opt the browser keeps none [P6.1]
         P->>B: sends the block, with the page's language (Command) [S4]
         M->>B: pulls it (Command) [S4]
         M->>K: asks for one completion, with no tools (Translation) [P5.3]
-        K-->>M: the block in the page's language, or why not (Translation) [S4]
+        K-->>M: the block with its prose in the page's language, or why not (Translation) [S4]
         M->>B: answers with it (Translation) [S4]
         B-->>P: streams the answer (Event) [S4]
-        alt a translation came [P6.1]
+        alt a translation came, line for line where the block is source [P1.2]
           P->>T: keeps it (Translation) [P6.1]
-        else none came [S4]
+        else none came, or its lines differ in number from the block's [S4]
           Note over P: leaves the block as written, and says why [S4]
         end
       end
     end
+    Note over P: draws the translation in the kind's own view [S4]
   end
-  U->>P: picks a translated block, or selects its words (Pick) [P1.2]
-  Note over P: the comment names the block's source lines, and goes on as in S1 [P1.2]
+  U->>P: picks a translated part, or selects its words (Pick) [P1.2]
+  Note over P: the comment names the same lines, and a JSON part's path, as on the file as written, and goes on as in S1 [P1.2]
 ```
 
 Strategies:
@@ -544,9 +546,22 @@ Strategies:
   written.\
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
-- Only prose goes to Haiku, each block alone, a few at a time down the file. [P1.2, S4]\
+- A Markdown or a text file sends only its prose to Haiku, each paragraph and heading alone, a few
+  at a time down the file. [P1.2, S4]\
   Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
   block names the lines that it comes from, and the top of the file reads first.
+- Every other file and diff sends its source to Haiku in runs of whole lines, a few at a time down
+  the file. Haiku translates only the prose in them, such as comments, prose values, and an HTML
+  page's text, and keeps code, keys, identifiers, tags, and every other value as written, each line
+  where it was. The page draws the translated source in the kind's own view: a JSON file's document
+  and lines, the colored lines, the rendered HTML, or the diff. [P1.2, S4]\
+  Intent: the user reads the prose of a file of any kind where it shows, the model telling prose
+  from the rest as it already does in a Markdown block, and a comment on a translation names the
+  same lines and JSON path as on the file as written.
+- A translation of source whose lines differ in number from its block's leaves the block as
+  written. [P1.2]\
+  Intent: each line of a translation stands where its source line stands, so a pick on it names
+  that line.
 - The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
   no route of the server.
