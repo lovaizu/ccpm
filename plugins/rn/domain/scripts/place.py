@@ -33,10 +33,6 @@ class WorkPlace:
         return os.path.join(self.folder, "closed.json")
 
     @property
-    def journal(self) -> str:
-        return os.path.join(self.folder, "journal.json")
-
-    @property
     def tasks(self) -> str:
         return os.path.join(self.folder, "tasks")
 

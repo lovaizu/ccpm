@@ -12,7 +12,7 @@ from contextlib import contextmanager
 import form
 from place import WorkPlace
 
-from steering import lasting, older
+from steering import older
 from steering.record import Steering
 
 
@@ -43,6 +43,3 @@ def written(work: WorkPlace, steering: Steering) -> None:
         json.dump(steering, f, indent=2, ensure_ascii=False)
         f.write("\n")
     os.replace(writing, work.steering)
-    # Each write that moves the flow to its end passes here, whether an aim's, a mark's, or a
-    # role's end.
-    lasting.removed_at_end(work, steering["flow"])

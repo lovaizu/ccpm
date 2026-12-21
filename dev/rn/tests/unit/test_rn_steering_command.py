@@ -176,10 +176,7 @@ def test_a_mark_on_the_work_with_no_steering_is_refused(made: WorkPlace) -> None
     assert (code, "no the steering lies there" in err) == (1, True)
 
 
-@pytest.mark.parametrize(
-    "argv",
-    [(), ("push", FOLDER), ("due",), ("aim",), ("mark", FOLDER), ("note", FOLDER), ("journal",)],
-)
+@pytest.mark.parametrize("argv", [(), ("push", FOLDER), ("due",), ("aim",), ("mark", FOLDER)])
 def test_arguments_of_another_form_give_the_usage(argv: Sequence[str]) -> None:
     """Given no subcommand, one that isn't steering's, or too few arguments.
     When steering runs.
@@ -618,57 +615,6 @@ def test_a_round_of_the_design_is_judged_by_each_of_its_kinds(made: WorkPlace) -
             "solution": rn_files.SOLUTION,
             "assumptions": solution["assumptions"],
         }
-
-
-SAID = "README を先に見せて。\n"
-
-
-def journal_of(work: WorkPlace) -> str:
-    return os.path.join(work.folder, "journal.json")
-
-
-def test_the_users_words_go_to_the_journal_and_the_steering_stays(made: WorkPlace) -> None:
-    """Given the walkthrough's steering, in development and tests, and no journal.
-    When the user's words are given to `steering note` as said.
-    Then it gives 0 and prints the journal's path, the journal holds the words as given, and the
-    steering stays as it was, so no decision is kept only to hold the user's words."""
-    steering(made, rn_files.steering())
-    assert call(made, "note", "said", words=SAID) == (0, f"{journal_of(made)}\n", "")
-    with open(journal_of(made), encoding="utf-8") as f:
-        journal = json.load(f)
-    assert (journal, held(made)) == (
-        {"entries": [{"kind": "said", "words": SAID}]},
-        rn_files.steering(),
-    )
-
-
-def test_the_users_words_once_the_flow_has_ended_are_refused(made: WorkPlace) -> None:
-    """Given a steering whose flow has ended, and no journal, as the flow's end removed it.
-    When the user's words are given to `steering note` as said.
-    Then it gives 1 saying to open the new target's hearing first, and changes nothing, so the
-    tree that the merge brings holds no journal."""
-    steering(made, rn_files.flowing([], rn_files.standing_at(None)))
-    code, _, err = call(made, "note", "said", words=SAID)
-    assert (code, "open the new target's hearing first" in err, unchanged(made)) == (1, True, True)
-
-
-def test_the_journal_is_shown_to_the_orchestrator(made: WorkPlace) -> None:
-    """Given the walkthrough's steering, and a journal holding the user's words, then a turn of the
-    course.
-    When `steering journal` runs.
-    Then it gives 0 with the journal as held, and changes nothing."""
-    steering(made, rn_files.steering())
-    entries = {
-        "entries": [
-            {"kind": "said", "words": SAID},
-            {"kind": "course", "words": "Dropped: show the README first, as the user saw it."},
-        ]
-    }
-    rn_files.write_json(journal_of(made), entries)
-    git(made.worktree, "add", "-A")
-    git(made.worktree, "commit", "-q", "-m", "journal")
-    code, out, err = call(made, "journal")
-    assert (code, json.loads(out), err, unchanged(made)) == (0, entries, "", True)
 
 
 def test_an_aim_whose_purpose_has_no_intent_is_refused(made: WorkPlace) -> None:

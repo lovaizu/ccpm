@@ -1,5 +1,5 @@
-"""steering's command line, by which the orchestrator writes where the work stands, reads what's
-due, and keeps the journal."""
+"""steering's command line, by which the orchestrator writes where the work stands and reads
+what's due."""
 
 from __future__ import annotations
 
@@ -14,15 +14,13 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, flow, journal, kept, older, record, rounds, start
+from steering import closed, due, flow, kept, older, record, rounds, start
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
        steering start <work> <id>   (a Fix's problem in words on stdin)
        steering mark <work> handed|signed
        steering due <work>
-       steering note <work> said|course   (the words on stdin)
-       steering journal <work>
 """
 
 
@@ -35,13 +33,10 @@ def main(
         return 2, "", USAGE
     if argv[0] == "due":
         return answered("steering", lambda: _due(of_folder(cwd, argv[1]), plugin_root))
-    if argv[0] == "journal":
-        return answered("steering", lambda: _journal(of_folder(cwd, argv[1]), plugin_root))
     writes: dict[str, Callable[[WorkPlace], Answer]] = {
         "aim": lambda work: _aim(work, plugin_root, stdin),
         "start": lambda work: _start(work, argv[2], plugin_root, stdin),
         "mark": lambda work: _mark(work, argv[2], plugin_root, host),
-        "note": lambda work: _note(work, argv[2], plugin_root, stdin),
     }
     return answered("steering", lambda: _alone(argv[1], cwd, plugin_root, writes[argv[0]]))
 
@@ -130,17 +125,6 @@ def _next(steering: dict[str, Any], task: str) -> str:
     return ""
 
 
-def _note(work: WorkPlace, kind: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    schemas = os.path.join(plugin_root, "domain", "schemas")
-    held = kept.held(work, schemas)
-    return 0, f"{journal.added(work, held['flow'], kind, stdin(), schemas)}\n", ""
-
-
-def _journal(work: WorkPlace, plugin_root: str) -> Answer:
-    _aligned(work, plugin_root)
-    return 0, journal.shown(work, os.path.join(plugin_root, "domain", "schemas")), ""
-
-
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
     _aligned(work, plugin_root)
     schemas = os.path.join(plugin_root, "domain", "schemas")
@@ -153,4 +137,4 @@ def _lines(lines: list[str]) -> str:
 
 # The marks that claim each part made, which a part still marked to make belies.
 _MADE = {("handed", "development-and-tests"), ("signed", "inspection")}
-_ARGUMENTS = {"aim": 2, "start": 3, "mark": 3, "due": 2, "note": 3, "journal": 2}
+_ARGUMENTS = {"aim": 2, "start": 3, "mark": 3, "due": 2}

@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point. The user's words and the work's course lie apart from it, in journal.json.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "tasks",
@@ -67,7 +67,7 @@
    }
   },
   "decisions": {
-   "description": "Each choice that brings the work closer to its purpose as the facts stand now, a line each, so that no conversation asks it again while it holds. A choice that no longer does is left out, and its drop goes to the journal with why.",
+   "description": "Each choice that brings the work closer to its purpose as the facts stand now, a line each, so that no conversation asks it again while it holds. A choice that no longer does is left out, and the steering's history on the work's branch keeps it.",
    "type": "array",
    "items": {
     "type": "string",
