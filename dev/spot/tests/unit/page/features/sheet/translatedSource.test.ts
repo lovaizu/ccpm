@@ -64,9 +64,32 @@ test.failing(
 
 // TODO(rn@ccpm): task 003 builds translatedLinesOf(), and removes test.failing.
 test.failing(
-  "Given a file's lines in the page's language, when they're read in the page's language, then they read as written, and none goes to be translated",
+  "Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes to be translated as source, the English one too, and its comments read from the translation",
   async () => {
-    const lines = ["// Reads as written.", "run();"];
+    const lines = ["const limit = 3;", "run(limit);", "", "// 上限まで回します。", "loop(limit);"];
+    const read = await readTracked(
+      () => translatedLinesOf(lines),
+      2,
+      () => {
+        settleResult(commandIdAt(0), { text: "const limit = 3;\nrun(limit);" });
+        settleResult(commandIdAt(1), { text: "// Loops up to the limit.\nloop(limit);" });
+      },
+    );
+    expect(read).toEqual({
+      before: lines,
+      after: ["const limit = 3;", "run(limit);", "", "// Loops up to the limit.", "loop(limit);"],
+      asked: ["const limit = 3;\nrun(limit);", "// 上限まで回します。\nloop(limit);"].map(
+        (text) => ({ command: "translate", params: { text, language: "en", form: "source" } }),
+      ),
+    });
+  },
+);
+
+// TODO(rn@ccpm): task 003 builds translatedLinesOf(), and removes test.failing.
+test.failing(
+  "Given a file's run that holds no letter, when its lines are read in the page's language, then they read as written, and the run doesn't go to be translated",
+  async () => {
+    const lines = ["[", "  1,", "  2", "]"];
     expect(
       await readTracked(
         () => translatedLinesOf(lines),

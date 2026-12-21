@@ -47,6 +47,7 @@ function sourceSystemOf(language: string): string {
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
     `Reply with the run alone, its prose in ${language}, with no word of your own and no mark around it, such as a fence of backticks.`,
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
+    `Keep the prose that is in ${language} already as written.`,
     "Keep everything else as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
     "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
     "Give your reply as many lines as the run has, each line holding what its line of the run says and starting with the same spaces.",

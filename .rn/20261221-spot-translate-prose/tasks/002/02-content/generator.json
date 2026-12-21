@@ -1,9 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "dev/spot/tests/unit/page/features/diff/DiffView.test.ts",
-    "dev/spot/tests/unit/page/features/file/FileView-json.test.ts",
-    "dev/spot/tests/unit/page/features/file/FileView-translated.test.ts",
-    ".rn/20261221-spot-translate-prose/tasks/002/02-content/generator.json"
-  ]
-}

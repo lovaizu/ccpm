@@ -18,6 +18,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the translation of a file's source: a source form in plugins/spot/hooks/translate.ts with its system prompt, the cutting of a source into runs of whole lines at blank lines and, for a long run, before its least indented line, the rule that a run whose translation has another number of lines stays as written, the JSON check that the translated file reads with the same paths, each kind's translates for its file and diff views (json document and lines, code and settings files, Markdown's lines, the diffs drawn from each side's translation), and the HTML picker handing the page the frame's text and putting each translation in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
     }
   ]
 }

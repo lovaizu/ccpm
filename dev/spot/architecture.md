@@ -510,17 +510,17 @@ sequenceDiagram
   participant M as mod
   participant K as Claude Haiku
   U->>P: turns on Translate on a file or a diff [S4]
-  alt the file's prose is in the page's language already [P6.1]
+  alt a rendered HTML file [S4]
+    P->>H: asks for the text that the frame draws [S4]
+    H-->>P: each text, its scripts' among them [S4]
+  else a rendered Markdown file or diff [S4]
+    Note over P: takes each paragraph and heading as a block [S4]
+  else any other view of a file or a diff [S4]
+    Note over P: cuts the source, in a diff each side's file, into runs of whole lines, and takes each run that holds a letter as a block [S4]
+  end
+  alt a rendered file whose prose is in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
   else
-    alt a rendered HTML file [S4]
-      P->>H: asks for the text that the frame draws [S4]
-      H-->>P: each text, its scripts' among them [S4]
-    else a rendered Markdown file or diff [S4]
-      Note over P: takes each paragraph and heading as a block [S4]
-    else any other view of a file or a diff [S4]
-      Note over P: cuts the source, in a diff each side's file, into runs of whole lines [S4]
-    end
     loop each block, a few at a time, down the file or the diff [S4]
       P->>T: reads the block's translation (Translation) [P6.1]
       opt the browser keeps none [P6.1]
@@ -585,6 +585,13 @@ Strategies:
   Intent: the user reads the prose of a file of any kind where it shows, the model telling prose
   from the rest as it already does in a Markdown block, and a comment on a translation names the
   same lines and JSON path as on the file as written.
+- A view that translates by source sends each run that holds a letter, whatever its language, and
+  Haiku keeps the prose that is in the page's language already. [P6.1, S4]\
+  Intent: the prose of a file reads in the page's language wherever it isn't, and a run goes to
+  Haiku once in each language, as the browser keeps its translation.\
+  Over: the file shown as written where its letters are mostly in the page's language, as in source
+  the words of code and keys outnumber the prose, so an English code file with Japanese comments
+  counted as English, and on an English page its comments never translated.
 - A run of lines ends at a blank line, and the page cuts a long run before its least indented line.
   [P6.1]\
   Intent: where a run ends rests on its own lines, not on where it lies in the file, so an edit

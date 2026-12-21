@@ -1,13 +1,14 @@
-// How a file's source and its diff read in the page's language: each run of the source goes to be
-// translated in the form "source", and each of its lines shows from the run's translation once it
-// has come, or as written until then, where the prose is in the page's language already, or where
-// it came with another number of lines.
+// How a file's source and its diff read in the page's language: each run of the source that holds a
+// letter goes to be translated in the form "source", whatever its language, as Haiku keeps the prose
+// that is in the page's language already, and each line of a run shows from the run's translation
+// once it has come, or as written until then, where the run holds no letter, or where its
+// translation came with another number of lines.
 import type { Diff } from "../../state/pullRequest";
 
 /** Read where a component runs, as it reads each run's translation again as it comes. */
 export function translatedLinesOf(_lines: readonly string[]): string[] {
   // TODO(rn@ccpm): task 003 shows each line from its run's translation, by runs.ts and
-  // state/translations.ts.
+  // state/translations.ts's translationOf(), not its translatorOf(), which judges the language.
   throw new Error("spot: not built: translatedSource.translatedLinesOf");
 }
 
