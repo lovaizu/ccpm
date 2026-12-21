@@ -13,7 +13,6 @@
           },
           {
             "solution": "The steering holds the work's purpose and intent, agreed with the user and changed only with their word, and only the decisions that bring the work closer to it now; the orchestrator articulates each of the user's answers and feedback into them, folding like ones into one general decision, drops each decision that the deliverable carried out or that no longer serves, leaving the course to the commits, and keeps no record of the user's words as said.",
-            "target": true,
             "assumptions": [
               "With the purpose and intent as the measure and the user's feedback articulated and folded, the decisions stay few across turns without the user pointing it out.",
               "Nothing that the next conversation needs to judge as the user means is lost.",
@@ -23,8 +22,16 @@
         ]
       },
       {
-        "opportunity": "rn still carries the user's words as said to a role, a fixer's problem and the answer to a role's point, while the user leaves putting their words into clear words to rn (found in #280).",
-        "solutions": []
+        "opportunity": "rn carries the user's words as said to a role, as a fixer's problem and as the answer to a role's point, though they are the user's talk to the orchestrator, written loosely and not meant as instructions, so a role may act on a passing word as an order (found in #280).",
+        "solutions": [
+          {
+            "solution": "The orchestrator gives a role the user's problem and the answer to its point only put into clear words by the purpose, the intent, and the decisions, never as said.",
+            "target": true,
+            "assumptions": [
+              "Each role mends and makes as the user means, not by a passing word of theirs."
+            ]
+          }
+        ]
       }
     ]
   },
@@ -36,29 +43,17 @@
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
     "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
-    "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches."
+    "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
+    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, so passing them to a role as said is a danger, as the user said on 2026-12-21; the work takes the change in this pull request."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
-        "word": "given"
-      },
-      {
-        "stage": "design"
-      },
-      {
-        "stage": "development-and-tests",
-        "word": "given"
-      },
-      {
-        "stage": "refactoring"
-      },
-      {
-        "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "hearing",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
