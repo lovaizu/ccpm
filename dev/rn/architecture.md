@@ -69,9 +69,11 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
     purpose as the facts stand now, and drops each choice that the deliverables already carry out or
     that no longer serves, leaving the course that the work took to the history of its branch.
-  - P5.5: rn puts each answer and each piece of feedback of the user's into clear words, as the
-    purpose, the intent, or a choice that brings the work closer, joins like choices into one that
-    holds them all, and keeps none of the user's words as they said them.
+  - P5.5: what the work keeps to go on from holds each answer and each piece of feedback of the
+    user's put into clear words, as the purpose, the intent, or a choice that brings the work
+    closer, with like choices joined into one that holds them all, and none of the user's words as
+    they said them, which reach only the one who mends or asked, and stay with that mend or
+    making.
   - P5.6: rn makes, mends, and refactors each deliverable by the purpose and the choices that hold
     now, and mends it by the problem raised too.
 - P6: value first, refactoring after
@@ -187,11 +189,12 @@ the stages of development that the user chooses for the work, and cuts everythin
   One mend of a task's deliverables to a problem.
 - Problem\
   What's wrong with a deliverable, in the words that raised it: the user's, a review's, or what the
-  trials left.
+  trials left. It lies with the Fix that mends it, never in the steering.
 - Result\
   What a Round or a Fix ended with: what was made, the trial's answer on each condition, or a point.
 - Point\
-  A question that only the user can settle. It comes with the answer it recommends, and why.
+  A question that only the user can settle. It comes with the answer it recommends, and why, and
+  goes back with the user's answer word for word, which stays with its Round.
 - Trial copy\
   A throwaway copy of the user's repository, without the work's records, in which a deliverable is
   tried as its people would meet it.
@@ -247,6 +250,12 @@ Strategies:
   Over: a journal of the user's words as they said them and of the work's course, apart from the
   steering, as the user set it aside on 2026-12-21: their words as said are noise to whoever judges
   by them, and keeping them leaves the putting into words undone.
+- The role that mends gets its Problem, and the role that asked gets the user's answer to its
+  point, in the words that the user said. Each stays with the task's Fix or Round, never in the
+  steering, which takes from them only what bears on how the work goes on, as decisions in clear
+  words. [P5.5]\
+  Intent: a role mends or answers by what the user said, while what every conversation judges by
+  stays clear and few.
 - steering reads a steering that an older rn wrote with no flow, on each read whatever the version
   it names, as holding the flow hearing, given, › development and tests › inspection, the older
   rn's course: standing in development and tests where tasks remain or the target is in the user's
@@ -347,8 +356,12 @@ Strategies:
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
-  decisions in the steering. [P5.6]\
+  decisions in the steering, at the path that steering names as it starts each of them. [P5.6]\
   Intent: a case that no decision names is met as the user means it, while the decisions stay few.
+- The orchestrator that picks the work up reads the steering whole, its purpose, intent, and
+  decisions among it, before it goes on. [P5.4]\
+  Intent: the conversation that picks the work up judges as the user means from its first step,
+  as what's due names only where the work stands.
 - steering writes the work's record under a lock on the work's folder. [P7.4]\
   Intent: writes that come at the same moment, such as the orchestrator's and a role's end, each
   land, none undoing another's.\
@@ -418,8 +431,8 @@ sequenceDiagram
   participant H as role-ended hook
   participant GH as GitHub
   O->>S: starts the stage's next task (Task) [P8.4]
-  S-->>O: names its next role, with what the role is given (Round) [P10.1]
-  O->>G: makes the Round by the kind's best practice (Round) [P3.1]
+  S-->>O: names its next role, with what the role is given, the steering's path among it (Round) [P10.1]
+  O->>G: makes the Round by the kind's best practice, and by the purpose, intent, and decisions read at the steering's path (Round) [P5.6]
   G->>H: ends, naming its result (Result) [P7.4]
   opt the result is out of its form [P7.4]
     H-->>G: keeps it going, saying what's wrong (Result) [P7.4]
@@ -428,8 +441,11 @@ sequenceDiagram
   G-->>O: gives its result (Result) [P5.1]
   alt the result is a point [P2.6]
     O->>U: puts the point as given (Point) [P2.6]
-    U->>O: answers (Decision) [P2.6]
-    O->>G: gives the answer word for word (Decision) [P2.6]
+    U->>O: answers (Point) [P2.6]
+    opt the answer settles what the plan from here turns on [P5.5]
+      O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
+    end
+    O->>G: gives the answer word for word (Point) [P2.6]
   else the stage is the design, or development and tests [P4.1]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E->>H: ends, naming its result (Result) [P7.4]
@@ -470,7 +486,9 @@ sequenceDiagram
       opt the user's words bear on how the work goes on, beyond this mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      O->>S: gives the aim, with a task in this stage to mend it (Problem) [P9.7]
+      O->>S: gives the aim, with a task in this stage to mend it (Task) [P9.7]
+      O->>S: starts the task, with the problem in the user's words (Problem) [P5.5]
+      S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
       O->>U: hands the mend over (Deliverable) [P5.2]
@@ -504,12 +522,16 @@ sequenceDiagram
   end
   loop each kind of deliverable in the pull request [P10.5]
     O->>S: starts the kind's task of the refactoring (Task) [P10.5]
-    S-->>O: names the refactorer, with each best practice of the kind (Best practice) [P10.5]
+    S-->>O: names the refactorer, with each best practice of the kind and the steering's path (Best practice) [P10.5]
     O->>RF: refactors the kind's deliverables across the pull request (Round) [P6.2]
     RF-->>O: gives its result (Result) [P6.3]
     opt a change would alter what a deliverable does or means, or a large gap shows [P6.3]
       O->>U: puts the point as given (Point) [P6.4]
-      U->>O: answers (Decision) [P2.6]
+      U->>O: answers (Point) [P2.6]
+      opt the answer settles what the plan from here turns on [P5.5]
+        O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
+      end
+      O->>RF: gives the answer word for word (Point) [P2.6]
     end
   end
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
@@ -519,7 +541,9 @@ sequenceDiagram
     O->>I: reviews the pull request as its author would (Work) [P4.1]
     I-->>O: gives each finding (Problem) [P4.1]
     opt a finding worth mending [P5.1]
-      O->>S: gives the aim, with a task to mend it (Problem) [P9.7]
+      O->>S: gives the aim, with a task to mend it (Task) [P9.7]
+      O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.5]
+      S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
       O->>F: mends it, with no refactoring after (Fix) [P10.6]
     end
   end
@@ -550,6 +574,12 @@ Strategies:
   purpose. [P7.2]\
   Intent: nothing that rn makes lies only on the user's computer.\
   Over: one push at the work's end, as a stop before it would leave the work on one computer alone.
+- Where the user's answer to a role's point settles what the plan from here turns on, the
+  orchestrator gives it to the steering in clear words as a decision too, before the role gets the
+  answer word for word. [P5.5]\
+  Intent: a stop after the answer, which starts the role again on what it left half made, still
+  finds what the user settled.\
+  Over: the answer in the role's conversation alone, as a stop ends that conversation.
 
 #### S2: the stages the user chooses
 
@@ -652,6 +682,7 @@ sequenceDiagram
     U->>N: agrees (Purpose) [P5.3]
     N->>S: gives the aim, with the purpose and intent, each decision weighed by them (Steering) [P5.4]
   end
+  N->>D: reads the steering whole, its purpose, intent, and decisions among it (Steering) [P5.4]
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```
@@ -785,3 +816,4 @@ Strategies:
 | Scenario testing | E2E | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | E2E | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Conformance and compliance testing | E2E | Quality | During the work, as the host's validator checks rn's manifests in seconds, without running rn | The host's validator of plugins finds 0 faults. |
+| Alpha and beta testing | E2E | Benchmark | Apart from the work, in rn's next real work, as only a long work shows whether the steering stays few | Whether the steering stays few as the work goes on, which the user judges from their own use, with no automated check that counts the decisions, as a count made the target is what the work's intent rules out. |

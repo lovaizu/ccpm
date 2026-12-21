@@ -88,8 +88,10 @@
   <text class="label small halo mid" x="400" y="312" text-anchor="middle">its result holds</text>
   <text class="data halo mid" x="400" y="328" text-anchor="middle">Result</text>
   <path class="line" d="M180,320 L180,426" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="192" y="370" text-anchor="start">write each result</text>
-  <text class="data halo start" x="192" y="386" text-anchor="start">Result</text>
+  <text class="label small halo start" x="192" y="354" text-anchor="start">write each result; the generator,</text>
+  <text class="label small halo start" x="192" y="370" text-anchor="start">the fixer, and the refactorer read</text>
+  <text class="label small halo start" x="192" y="386" text-anchor="start">the steering, and the fixer its Fix</text>
+  <text class="data halo start" x="192" y="402" text-anchor="start">Result, Steering, Fix</text>
   <path class="line" d="M620,320 L620,426" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="632" y="370" text-anchor="start">hands on the result</text>
   <text class="data halo start" x="632" y="386" text-anchor="start">Result</text>
