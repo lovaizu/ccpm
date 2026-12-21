@@ -26,20 +26,53 @@
         "solutions": [
           {
             "solution": "The orchestrator gives a role the user's problem and the answer to its point only put into clear words by the purpose, the intent, and the decisions, never as said.",
-            "target": true,
             "assumptions": [
               "Each role mends and makes as the user means, not by a passing word of theirs."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "rn asks the user to agree to a purpose and intent for an older rn's work whose flow has ended, though steering takes no aim once the flow has ended, so the user answers a question that records nothing (found at the pickup of #280 on 2026-12-21).",
+        "solutions": [
+          {
+            "solution": "The orchestrator proposes the purpose and intent of an older rn's work only while its flow hasn't ended, as a work that has ended judges nothing more, and a new target's hearing agrees to them by its own steps.",
+            "target": true,
+            "assumptions": [
+              "Picking up an older rn's ended work asks the user nothing that rn can't record."
             ]
           }
         ]
       }
     ]
   },
-  "tasks": [],
+  "purpose": {
+    "why": "In a long work the steering grows, and the next conversation stops judging as the user means, unless the user points out that it grew.",
+    "intent": [
+      "The steering holds only the least that the next conversation judges by: the purpose, the intent, and the decisions that bear now.",
+      "The AI articulates the user's words and holds them folded, never as said.",
+      "No count is made the target.",
+      "Each role makes and mends as the user decided."
+    ]
+  },
+  "tasks": [
+    {
+      "id": "022",
+      "task": "Mend dev/rn/architecture.md so that the orchestrator proposes the purpose and intent of an older rn's work, which holds none, only while the work's flow hasn't ended, in the strategy and in S4's sequence alike, and the schemas' descriptions of the purpose in plugins/rn/domain/schemas/ where they say otherwise.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "023",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that at the pickup it proposes the purpose and intent of a steering that holds none only while what's due is neither hear nor ended.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
-    "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",
-    "The work's intent, agreed on 2026-12-21: the steering holds only the least that the next conversation judges by, the purpose, the intent, and the decisions that bear now; the AI articulates the user's words and holds them folded, never as said; no count is made the target; each role makes and mends as the user decided.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
     "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
@@ -54,16 +87,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "given"
-      },
-      {
-        "stage": "refactoring"
+        "word": "awaited"
       },
       {
         "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
