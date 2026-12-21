@@ -1,16 +1,22 @@
 {
   "ost": {
-    "outcome": "A conversation that picks up an rn work judges by the work's purpose and intent and the few decisions that bring it closer now, however many turns the work takes, without the user pointing out that the steering grew, while the user's feedback and the work's course stay readable until the merge.",
+    "outcome": "A conversation that picks up an rn work judges as the user means it from the work's purpose and intent and the few decisions that bring it closer now, however many turns the work takes, without the user pointing out that the steering grew.",
     "opportunities": [
       {
-        "opportunity": "The steering's decisions are the only lasting store for what the talk settled and for the user's feedback, as problem.md goes when its task closes, and nothing records the purpose and intent that each decision serves, so the decisions pile up (issue #280).",
+        "opportunity": "The steering serves as a store so that nothing said is lost: rn tells the orchestrator to take what's settled as it's settled so that a stop loses none, the user's feedback has no other lasting place, and nothing records the purpose and intent by which to judge what still matters, so the decisions pile up (issue #280).",
         "solutions": [
           {
-            "solution": "The steering holds the work's purpose and intent, written at the hearing and changed only with the user's word, and decisions only that bring the work closer to it now; the user's words and the work's course go, by a script, to a separate record in the work's folder that the user and the orchestrator read while the work goes on and no role is given, and a script removes it before the merge is proposed.",
+            "solution": "The journal, a verbatim record of the user's words and the work's course; set aside on 2026-12-21, as the user's words as said are noise and keeping them leaves the articulation undone.",
+            "assumptions": [
+              "A separate home for the user's words keeps the decisions few."
+            ]
+          },
+          {
+            "solution": "The steering holds the work's purpose and intent, agreed with the user and changed only with their word, and only the decisions that bring the work closer to it now; the orchestrator articulates each of the user's answers and feedback into them, folding like ones into one general decision, drops each decision that the deliverable carried out or that no longer serves, leaving the course to the commits, and keeps no record of the user's words as said.",
             "target": true,
             "assumptions": [
-              "With the purpose and intent beside the decisions and a separate home for the user's words, the decisions stay few across turns without the user pointing it out.",
-              "The user and the orchestrator can read the user's feedback and the work's course while the work goes on, and none of it reaches main.",
+              "With the purpose and intent as the measure and the user's feedback articulated and folded, the decisions stay few across turns without the user pointing it out.",
+              "Nothing that the next conversation needs to judge as the user means is lost.",
               "Each role still makes, mends, and refactors as the user decided."
             ]
           }
@@ -19,6 +25,41 @@
     ]
   },
   "tasks": [
+    {
+      "id": "010",
+      "task": "Change dev/rn/architecture.md to the target solution: no journal; the steering holds the purpose and intent and only the decisions that bring the work closer now; the orchestrator articulates the user's answers and feedback into them, folds like ones into one general decision, and drops what the deliverable carried out or no longer serves, the course being the commits'; with the concepts, strategies, sequences, figures, .rn/ tree, and test strategy kept in step.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "011",
+      "task": "Remove the journal from the code on that architecture: journal.schema.json, steering note and steering journal, steering/journal.py and lasting.py, the journal's path in place.py, and their unit tests in dev/rn/tests/, keeping the purpose in the steering and the aim with its tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "012",
+      "task": "Change plugins/rn/domain/orchestrator.md and the role parts to that architecture: no journal; each answer and feedback of the user's articulated into the purpose, the intent, or a decision that brings the work closer, like ones folded into one; a decision carried out or no longer serving dropped, the course being the commits'; and the hearing's rule that the aim takes what's settled as it's settled so that a stop loses none made to hold only what the next conversation needs to judge.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "013",
+      "task": "Change the walkthrough paragraph at plugins/rn/README.md:141 to the target solution, with no journal.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "014",
+      "task": "Change the Unreleased line of plugins/rn/CHANGELOG.md to the target solution, with no journal.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
     {
       "id": "007",
       "task": "Refactor rn's steering script whole.",
@@ -46,10 +87,10 @@
   ],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
-    "Issue #280's Desired state is the request; the user agreed on 2026-12-19 to the target over only rewording the rules (the feedback would stay in the conversation alone) and over a cap on the number of decisions (a count as the target).",
-    "The record of the user's words and the work's course holds the user's words as they said them, is read by the user and the orchestrator alone, and is gone from the branch before the merge is proposed; the work's records already on main stay as they are.",
-    "The deliverables, agreed on 2026-12-19: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json, aim.schema.json, and the new record's schema; plugins/rn/domain/scripts/steering/ with older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the design gives the roles the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/README.md:141; plugins/rn/CHANGELOG.md.",
-    "The design, the architecture document and the software and test design, is shown to the user before any code is made, and development starts on their word.",
+    "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",
+    "The work's intent, agreed on 2026-12-21: the steering holds only the least that the next conversation judges by, the purpose, the intent, and the decisions that bear now; the AI articulates the user's words and holds them folded, never as said; no count is made the target; each role makes and mends as the user decided.",
+    "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
+    "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/README.md:141; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches."
   ],
