@@ -98,6 +98,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Change the walkthrough paragraph at plugins/rn/README.md:141 to the target solution, with no journal.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }
