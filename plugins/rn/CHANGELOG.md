@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Your work's plan stays short however many turns it takes, and you can ask rn what you said earlier in the work.
+
 ## [0.17.0] - 2026-12-13
 
 ### Added
