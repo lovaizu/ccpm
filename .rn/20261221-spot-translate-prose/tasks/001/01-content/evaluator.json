@@ -1,0 +1,81 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "- S4: the user wants to read the prose of any file, and of its diff, in their own language,",
+        "  English or Japanese, and give feedback on what they read."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "spot hands each comment, with the exact place that it's on and all that the page has said so far,",
+        "to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so",
+        "that the user reviews on without waiting, leaving the page, or saying a thing twice."
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "  and lines, the colored lines, the rendered HTML, or the diff. [P1.2, S4]\\",
+        "- A translation of source whose lines differ in number from its block's leaves the block as",
+        "  written. [P1.2]\\"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "  - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a",
+        "    translation, names the source lines that it comes from. A pick on a part of a JSON file",
+        "    names that part's path in the JSON, such as `values[2]`, beside its lines."
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "- Translation\\",
+        "  One block of a file in the page's language, its prose translated: a paragraph or a heading of a",
+        "  Markdown or a text file, or a run of whole lines of any other file's source."
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "- The page shows its words in English or Japanese, the one that the user picks or else the",
+        "  browser's, and translates the prose of a file or a diff into that language. [S4]\\"
+      ]
+    },
+    {
+      "condition": "N17",
+      "lines": [
+        "  Intent: the user reads the prose of a file of any kind where it shows, the model telling prose",
+        "  from the rest as it already does in a Markdown block, and a comment on a translation names the",
+        "  same lines and JSON path as on the file as written."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N10",
+      "good_when": "A developer who builds Translate on a Markdown file's diff reads one answer for how it translates. Right now S2 says a Markdown file's diff shows rendered with its words marked, the Translation concept says a Markdown file goes by paragraph and heading, and the S4 strategy says that every diff goes to Haiku as runs of whole lines and is drawn in the diff. Read word for word, the S4 strategy takes the Markdown diff that translates by paragraph today and makes it translate by lines."
+    },
+    {
+      "condition": "N8",
+      "good_when": "A developer who builds Translate on an HTML file sees how the translated source reaches the sandboxed frame that S3 loads from the server, and which component hands it there. S4 ends with the page drawing the translation itself, but in S3 the frame, not the page, loads and draws the file, with its tags marked and the picker put first by the server. The developer also sees how the translated page still loads its own folder's files and keeps P5.2's sandbox."
+    },
+    {
+      "condition": "N15",
+      "good_when": "A developer who builds Translate on a unified diff knows what one run of a diff holds and where each translated line lands. For example, they know whether removed and added lines go to Haiku together or each side on its own, and how a translated removed line still names its line in the base file, as the S2 pick strategy needs. As it stands, 'each line where it was' has no meaning yet for a hunk that mixes the two sides, so two developers would build two diffs."
+    },
+    {
+      "condition": "N16",
+      "good_when": "A developer knows where one run of whole lines ends and the next begins, for example at a fixed count, at blank lines, or at the kind's own units, and why. The choice decides whether a comment or a prose value that crosses a run's end gets translated whole. It also decides whether the promise at 'A translation is found by its language, the block's form, and the block's text' still holds: after Claude Code adds one line near the top of a code file, is only that run sent again, or every run below it?"
+    },
+    {
+      "condition": "N14",
+      "good_when": "The promise that a comment on a translated JSON view names the same JSON path as on the file as written rests on a part of the page that a unit test checks, not on Haiku keeping each key as written. Today the only guard that the document names is the count of lines, so a translated key passes the guard and changes the path that the comment names. A developer would also know what the JSON document shows when a translated run no longer parses."
+    }
+  ]
+}
