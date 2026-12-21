@@ -20,14 +20,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Add the user-visible change to plugins/rn/CHANGELOG.md under Unreleased, in one short sentence.",
-      "kind": "general",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "007",
       "task": "Refactor rn's steering script whole.",
       "kind": "code",
