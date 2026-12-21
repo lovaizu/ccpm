@@ -31,7 +31,7 @@
     },
     {
       "id": "018",
-      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole.",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole, including the path by which session start still makes its own worktree, which no step runs now that session ready readies each worktree first.",
       "kind": "code",
       "refactor": "refactor-code",
       "stage": "refactoring",
