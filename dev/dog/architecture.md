@@ -655,7 +655,7 @@ dev/dog/                              what only dog's developers use
 | Unit testing | Parts | Quality | During the work | Every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Data compatibility testing | Parts | Quality | During the work | dog reads, without loss, each piece's record and each `knowledge.json` that pair wrote, and each data folder that pair kept. |
-| Security testing | Architecture | Quality | During the work | Each write into the private repository other than by the records script, and each that holds a token, a key, or a password, is refused. |
+| Security testing | Architecture | Quality | During the work | The records script refuses each write that holds a token, a key, or a password. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that dog's scripts run gives the same result as its double. |
 | Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: `/dog:up` brings back a real piece's worktree, rn there starts with the values, evaluations, and arrangements, a review that the user asks for in the piece's session comes back to it, `/dog:dn` stops, and `/dog:up` again goes on from where it stopped. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists dog, it installs with rn by its README's commands in a fresh home. |

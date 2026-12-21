@@ -103,6 +103,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring what still names pair as a plugin, and the guard's last trace, in step with dog, as main's #291 brought in a CI filter that names pair: .github/workflows/tests.yml's changes filter (the pair entry at :45-48, so dog's filter is reached by dev/dog/** and plugins/dog/** and holds rn's, and the comment at :21); dev/README.md where it names pair as a plugin (:59, the reach table row at :86, :107, :117, :122); dev/checks/tests.sh's comment at :44; and dev/dog/architecture.md:658, whose Security testing row still asks that a write other than by the records script is refused.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
