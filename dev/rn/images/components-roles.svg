@@ -99,13 +99,12 @@
   <text class="label small halo start" x="470" y="150" text-anchor="start">answers</text>
   <text class="data halo start" x="470" y="166" text-anchor="start">Decision</text>
   <path class="line" d="M760,278 L916,278" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="838" y="222" text-anchor="middle">gives the aim, starts a task,</text>
-  <text class="label small halo mid" x="838" y="238" text-anchor="middle">records a word or a turn</text>
-  <text class="data halo mid" x="838" y="254" text-anchor="middle">Steering, Task,</text>
-  <text class="data halo mid" x="838" y="270" text-anchor="middle">Sign-off, Journal</text>
+  <text class="label small halo mid" x="838" y="238" text-anchor="middle">gives the aim,</text>
+  <text class="label small halo mid" x="838" y="254" text-anchor="middle">starts a task, records a word</text>
+  <text class="data halo mid" x="838" y="270" text-anchor="middle">Steering, Task, Sign-off</text>
   <path class="line dashed" d="M916,318 L764,318" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="840" y="334" text-anchor="middle">names what's due</text>
-  <text class="data halo mid" x="840" y="350" text-anchor="middle">Stage, Task, Journal</text>
+  <text class="data halo mid" x="840" y="350" text-anchor="middle">Stage, Task</text>
   <path class="line" d="M700,250 L916,120" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="790" y="172" text-anchor="end">pushes, opens the pull request</text>
   <text class="label small halo end" x="790" y="188" text-anchor="end">and issues</text>

@@ -61,7 +61,7 @@
   <text class="kind mid" x="620.0" y="290" text-anchor="middle">[hook, script]</text>
   <rect class="store" x="40" y="430" width="280" height="90" rx="0"/>
   <text class="name mid" x="180.0" y="470" text-anchor="middle">the work's records</text>
-  <text class="data mid" x="180.0" y="490" text-anchor="middle">Steering, Journal, Round, Fix, Result</text>
+  <text class="data mid" x="180.0" y="490" text-anchor="middle">Steering, Round, Fix, Result</text>
   <rect class="box" x="480" y="430" width="280" height="90" rx="0"/>
   <text class="name mid" x="620.0" y="470" text-anchor="middle">steering</text>
   <text class="kind mid" x="620.0" y="490" text-anchor="middle">[script]</text>
@@ -96,8 +96,7 @@
   <path class="line" d="M476,475 L324,475" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="400" y="494" text-anchor="middle">writes, moving</text>
   <text class="label small halo mid" x="400" y="510" text-anchor="middle">the work on</text>
-  <text class="data halo mid" x="400" y="526" text-anchor="middle">Steering, Flow, Stage,</text>
-  <text class="data halo mid" x="400" y="542" text-anchor="middle">Journal</text>
+  <text class="data halo mid" x="400" y="526" text-anchor="middle">Steering, Flow, Stage</text>
   <path class="line" d="M760,300 L936,426" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="860" y="338" text-anchor="start">has the Round's</text>
   <text class="label small halo start" x="860" y="354" text-anchor="start">trial copy removed</text>
@@ -108,12 +107,11 @@
   <text class="data halo end" x="1068" y="282" text-anchor="end">Trial copy</text>
   <path class="line" d="M580,616 L580,524" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="568" y="556" text-anchor="end">gives the aim, starts a</text>
-  <text class="label small halo end" x="568" y="572" text-anchor="end">task, records a word or a turn</text>
-  <text class="data halo end" x="568" y="588" text-anchor="end">Steering, Task, Sign-off, Journal</text>
+  <text class="label small halo end" x="568" y="572" text-anchor="end">task, records a word</text>
+  <text class="data halo end" x="568" y="588" text-anchor="end">Steering, Task, Sign-off</text>
   <path class="line dashed" d="M660,524 L660,616" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="672" y="556" text-anchor="start">names what's due,</text>
-  <text class="label small halo start" x="672" y="572" text-anchor="start">shows the journal</text>
-  <text class="data halo start" x="672" y="588" text-anchor="start">Stage, Task, Journal</text>
+  <text class="label small halo start" x="672" y="564" text-anchor="start">names what's due</text>
+  <text class="data halo start" x="672" y="580" text-anchor="start">Stage, Task</text>
   <path class="line" d="M760,665 L890,665 L890,500 L916,500" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="900" y="556" text-anchor="start">makes the work's place,</text>
   <text class="label small halo start" x="900" y="572" text-anchor="start">lists works</text>
