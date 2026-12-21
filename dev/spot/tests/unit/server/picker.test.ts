@@ -557,6 +557,25 @@ test.failing(
 );
 
 test.failing(
+  "Given a frame whose file changed its words while they were translated, when the page hands the translations of the old words, then each text stays as written",
+  () => {
+    fromPage({
+      spot: "translations",
+      translations: [{ text: "gone", translation: "Gone" }],
+    });
+    expect(document.body.innerHTML).toBe(WRITTEN);
+  },
+);
+
+test.failing(
+  "Given the frame's texts that no translation has reached yet, when the page turns Translate off, then each stays as written",
+  () => {
+    fromPage({ spot: "translate", on: false });
+    expect(document.body.innerHTML).toBe(WRITTEN);
+  },
+);
+
+test.failing(
   "Given Translate on, when the file's script draws a block of words, then the page is told its text alone",
   async () => {
     fromPage({ spot: "translate", on: true });

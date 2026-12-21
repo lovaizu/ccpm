@@ -74,3 +74,11 @@ test.failing(
     expect(document.body.innerHTML).toBe(DECK);
   },
 );
+
+test.failing(
+  "Given the frame's texts that no translation has reached yet, when they're put back as written, then the frame stays as it was, spot's marks among them",
+  () => {
+    putWritten(document.body);
+    expect(document.body.innerHTML).toBe(DECK);
+  },
+);

@@ -144,11 +144,8 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   // TODO(rn@ccpm): task 006 also hands the page, while Translate is on, each text that the file's
   // scripts draw later, and leaves out the picker's own puts.
   const translate = (on: boolean) => {
-    if (!on) {
-      putWritten(document);
-      return;
-    }
-    window.parent.postMessage({ spot: "texts", texts: blockTextsIn(document) }, "*");
+    if (on) window.parent.postMessage({ spot: "texts", texts: blockTextsIn(document) }, "*");
+    else putWritten(document);
   };
 
   window.addEventListener("message", (event: MessageEvent) => {

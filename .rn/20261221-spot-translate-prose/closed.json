@@ -38,6 +38,15 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Bring the HTML translation skeleton's cases to reach putWritten in plugins/spot/server/frameText.ts and the Translate-off branch of plugins/spot/server/picker.ts, so that spot's coverage check passes until task 006 builds them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
