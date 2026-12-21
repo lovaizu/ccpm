@@ -152,6 +152,14 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Make /dog:dn keep each piece's worktree on the computer, as the user decided: the stop gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer, as now, but removes no worktree (herdr's workspace and worktree, or the git worktree of a background session). The next /dog:up on the computer starts the piece's session in the worktree it kept, brought up to what GitHub holds of the branch, rather than making a new one; on another computer it makes one as now. A piece that /dog:up finds merged or closed while dog didn't run clears its kept worktree as at its end. A mend's worktree still goes at the stop. Change each place that says the stop removes the worktree: the sessions script and its tests, plugins/dog/domain/orchestrator.md (/dog:dn's steps and /dog:up's restoring step), plugins/dog/README.md (Non-goals, Installation, the Walkthrough's evening and morning, How it works), and dev/dog/architecture.md (P3.4, the stop sequence and its decisions).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "completed"
     }
   ]
 }
