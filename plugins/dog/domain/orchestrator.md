@@ -136,7 +136,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `state` `merged`: the piece leaves nothing on the user's computers, and its record lies among
     the ended, so that no later start picks it up. `session end <owner>/<repository> <branch>
     <checkout> session worktree branch` ends its session and removes its worktree and branch, each
-    mend of it goes by `sessions mend remove`, and `records piece end` moves its record.
+    mend of it goes by `sessions mend remove`, and `records piece end` moves its record. Each other
+    piece's session of the same repository, as its record under `sessions/` shows, hears from you,
+    as another session, that the finding's `into` moved on GitHub with the merge, as it hears of a
+    mend, so that rn there takes in what the merge brought and settles each conflict with the
+    user, as the user would otherwise take it in by hand in each.
   - `state` `closed`: the piece ends as one called off does, below.
 - On a piece that the user called off, or whose pull request closed without a merge: what of its
   session, worktree, and branch goes is the user's, as work that never reached GitHub can't come

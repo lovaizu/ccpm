@@ -72,6 +72,8 @@ departs says so.
     Claude Code and what rn needs.
   - P4.3: a piece ends at its merge or its cancel, and leaves nothing on the user's computers but
     what the user chose to keep of a piece they called off.
+  - P4.4: each other piece of the same repository on the computer takes in what a piece's merge
+    brought to the branch it went into, with rn settling each conflict with the user.
 - P5: met as the user would, when the user asks
   - P5.1: when the user asks in a piece's own conversation for a review of its pull request before
     the merge, dog meets the pull request, and the review comes back to that conversation.
@@ -257,6 +259,7 @@ sequenceDiagram
   participant R as records
   participant S as sessions
   participant P as piece's session
+  participant Q as other piece's session
   participant W as watch
   U->>O: names a request to start (Issue) [S1]
   O->>S: checks that its session can start here (Session) [P4.1]
@@ -287,6 +290,10 @@ sequenceDiagram
     W->>O: finds the piece's pull request merged (Pull request) [P4.3]
     O->>S: stops its session, and removes its worktree and branch (Session) [P4.3]
     O->>R: moves the piece among the ended (Piece of work) [P4.3]
+    loop each other piece's session of the same repository here [P4.4]
+      O->>Q: tells, as another session, to take in the branch that the merge went into (Pull request) [P4.4]
+      Q->>U: settles each conflict of the take-in with the user (Piece of work) [P4.4]
+    end
   else the pull request is closed without a merge [P1.4]
     W->>O: finds the piece's pull request closed (Pull request) [P1.4]
     opt its session, worktree, or branch remains [P1.4]
@@ -304,6 +311,15 @@ Strategies:
   Intent: work that never reached GitHub stays the user's.\
   Over: removing them as at a merge, as that can't be undone, and the user may have told rn to keep
   them.
+- At a piece's merge, dog tells each other piece's session of the same repository on the computer,
+  as another session, to take in the branch that the merge went into, as the watch names it, and
+  rn there takes it in. A push to that branch other than a piece's merge isn't watched. [P1.2,
+  P4.1, P4.4]\
+  Intent: the pieces that run at once stay close to each merge, and rn settles each conflict with
+  the user where they talk about the piece, while the worktree stays the session's.\
+  Over: dog merging it into each worktree, as it would clash with rn's work there; the user taking
+  it in by hand in each piece, as each merge would cost them that again; watching every push to the
+  branch, as only a merge of a piece has a conversation that knows of it.
 - dog records that a piece runs here only once the checks that its session can start here have
   passed. [P3.2, P4.1]\
   Intent: no record holds a piece on a computer where no session runs it.

@@ -51,7 +51,12 @@ class Met:
         if (repository, pull.number) in self._ended:
             return []
         self._ended.add((repository, pull.number))
-        told = {"repository": repository, "branch": pull.branch, "pull": pull.number}
+        told = {
+            "repository": repository,
+            "branch": pull.branch,
+            "pull": pull.number,
+            "into": pull.into,
+        }
         return [{**told, "state": pull.state.lower()}]
 
 

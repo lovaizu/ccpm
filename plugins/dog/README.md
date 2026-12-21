@@ -146,6 +146,8 @@ for every piece asks for.
 ```
 
 You and rn mend it, and you merge #12. dog stops its session and removes its worktree and branch.
+Session #15 hears from dog that main moved, and rn there takes in what #12 brought to main, asking
+you how to settle a conflict where one comes.
 
 That evening, rn still makes #15. You type in dog's conversation:
 
@@ -224,6 +226,13 @@ No. The CI agent mends only a failure whose cause CI's records show, and leaves 
 pull request's plan expects, as rn's records on its branch say. It reports a cause that the records
 don't show to the piece's session, with what they do show. The mend reaches the failing branch only
 by a merge once an evaluator found no fault in it.
+
+### "Do the other pieces take in what you merged?"
+
+Yes. Once the script that watches the pull requests finds a piece's pull request merged, dog tells
+each other piece's session of that repository on that computer that the branch it went into, such
+as main, moved. rn there takes it in and settles each conflict with you, as dog writes nothing in a
+piece's worktree. A push to that branch other than a piece's merge reaches no piece this way.
 
 ### "Does what you say pile up into rules?"
 

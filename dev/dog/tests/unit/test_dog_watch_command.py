@@ -178,7 +178,7 @@ def test_a_piece_with_no_pull_request_prints_no_finding(bench: _Bench):
         pytest.param(
             PIECE,
             "pr list --head, #250 merged",
-            {"repository": CCPM, "branch": PIECE, "pull": 250, "state": "merged"},
+            {"repository": CCPM, "branch": PIECE, "pull": 250, "into": "main", "state": "merged"},
             id="merged",
         ),
         pytest.param(
@@ -188,6 +188,7 @@ def test_a_piece_with_no_pull_request_prints_no_finding(bench: _Bench):
                 "repository": CCPM,
                 "branch": "300-pair-common-arrangements",
                 "pull": 303,
+                "into": "main",
                 "state": "closed",
             },
             id="closed",
@@ -199,7 +200,8 @@ def test_a_piece_s_pull_request_merged_or_closed_prints_a_finding_once(
 ):
     """Given a piece on this computer whose pull request was merged, or closed without a merge
     When the watch makes its first look and the next
-    Then the watch prints once that the pull request was merged, or closed"""
+    Then the watch prints once that the pull request was merged, or closed, with the branch it
+    went into, which each other piece takes in at a merge"""
     bench.runs(branch)
     give = bench.answers(**{branch: recorded})
     give()
