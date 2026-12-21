@@ -169,6 +169,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Each time dog readies a piece's worktree, new or kept, have dog set up the environment that the repository's own developer documents say, such as ccpm's dev/README.md Installation, before rn starts there; dog keeps no setup of its own per repository, mends what it can that the setup lacks, such as a system library, and otherwise starts the session and tells rn there what's missing. Change the orchestrator's steps where a worktree is readied, any script and test it needs, plugins/dog/README.md (How it works, Requirements where it bears), and dev/dog/architecture.md (the start sequence and its decision).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

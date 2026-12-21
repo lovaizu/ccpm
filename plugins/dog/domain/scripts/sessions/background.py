@@ -72,10 +72,11 @@ def say(session: Session, word: str) -> bool:
 
 def end(session: Session) -> None:
     # The user may have deleted the session in agent view, which leaves the worktree of the
-    # sessions script's own behind.
-    if _entry(session.worktree, session.ids["id"]):
-        _must(session, "stop", session.ids["id"])
-        _must(session, "rm", session.ids["id"])
+    # sessions script's own behind, and a worktree that session ready made has had no session yet.
+    short = session.ids.get("id")
+    if short and _entry(session.worktree, short):
+        _must(session, "stop", short)
+        _must(session, "rm", short)
 
 
 def stop(session: Session) -> None:

@@ -1,8 +1,8 @@
 """The unit cases of sessions' `session` subcommands, by which dog checks that a piece's session
-can start here, starts it with rn's start and the piece's text where the user has herdr and where
-they don't, gives the text again at each renewal of its context, stops it once all it made lies on
-GitHub keeping its worktree, starts it again in that worktree, and ends it with the parts that
-go."""
+can start here, readies its worktree with no session in it, starts it with rn's start and the
+piece's text where the user has herdr and where they don't, gives the text again at each renewal
+of its context, stops it once all it made lies on GitHub keeping its worktree, starts it again in
+that worktree, and ends it with the parts that go."""
 
 from __future__ import annotations
 
@@ -175,6 +175,116 @@ def test_check_of_a_folder_that_isnt_a_checkout_of_the_repository_is_refused(
     assert (code, printed) == (1, "")
     assert said.startswith(f"sessions: {folder} isn't a checkout of {SHOP} from GitHub: ")
     assert said.endswith(f". Name the folder where the user cloned {SHOP} on this computer.\n")
+
+
+def _ready(shop: Bench, herdr: bool, branch: str = BRANCH) -> tuple[int, str, str]:
+    return sessions(shop, herdr, "session", "ready", SHOP, branch, shop.checkout)
+
+
+def test_ready_with_herdr_makes_herdrs_worktree_where_start_then_runs_claude(shop: Bench):
+    """Given dog's conversation in herdr, the user's checkout of lovaizu/shop, and no branch
+    12-invoice-csv yet
+    When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, then `session start`
+    Then ready exits 0 printing herdr's worktree, made on a new branch from GitHub's main with no
+    agent in it, and start exits 0 printing the same worktree, having had herdr open it and
+    started claude in its pane with rn's start, the request, and the piece's text"""
+    worktree = herdr_worktree(shop, BRANCH)
+    assert _ready(shop, herdr=True) == (0, worktree + "\n", "")
+    assert calls(shop) == [
+        ("herdr", ["worktree", "create", "--cwd", shop.checkout, "--branch", BRANCH, "--no-focus"]),
+    ]
+    assert git(worktree, "rev-parse", "HEAD") == git(shop.checkout, "rev-parse", "origin/main")
+    assert start(shop, herdr=True) == (0, worktree + "\n", "")
+    assert calls(shop)[1:] == [
+        (
+            "herdr",
+            ["worktree", "open", "--cwd", shop.checkout, "--path", worktree, "--no-focus"],
+        ),
+        ("herdr", ["agent", "start", "dog-w8-p1", "--kind", "claude", "--pane", PANE]),
+        ("herdr", ["agent", "prompt", PANE, first_word(shop)]),
+    ]
+
+
+def test_ready_without_herdr_makes_a_worktree_in_dogs_data_folder_where_start_then_runs(
+    shop: Bench,
+):
+    """Given dog's conversation outside herdr, and the user's checkout of lovaizu/shop
+    When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, a file is put in the
+    worktree as a setup would, and sessions runs `session start`
+    Then ready exits 0 printing the worktree that it made in dog's data folder on the piece's
+    branch, having run no claude, and start exits 0 printing the same worktree, which still holds
+    the file, where Claude Code runs the piece's background session"""
+    worktree = own_worktree(shop, BRANCH)
+    assert _ready(shop, herdr=False) == (0, worktree + "\n", "")
+    assert shop.double.calls() == []
+    assert git(worktree, "branch", "--show-current") == BRANCH
+    with open(os.path.join(worktree, "set-up"), "w", encoding="utf-8") as f:
+        f.write("done\n")
+    assert start(shop, herdr=False) == (0, worktree + "\n", "")
+    assert calls(shop)[0] == (
+        "claude",
+        ["--bg", "--name", f"{SHOP} {BRANCH}", "--", first_word(shop)],
+    )
+    assert os.path.isfile(os.path.join(worktree, "set-up"))
+
+
+def test_ready_of_a_piece_no_record_holds_makes_its_worktree_and_leaves_the_records_as_they_were(
+    shop: Bench,
+):
+    """Given lovaizu/shop 13-refunds, which no record holds, as before dog takes a new piece
+    When sessions runs `session ready` for it
+    Then it exits 0 printing its worktree, and the private repository holds no record of it"""
+    before = git(os.path.join(shop.github, "lovaizu", "double.git"), "rev-parse", "HEAD")
+    assert _ready(shop, False, "13-refunds") == (0, own_worktree(shop, "13-refunds") + "\n", "")
+    assert git(os.path.join(shop.github, "lovaizu", "double.git"), "rev-parse", "HEAD") == before
+
+
+def test_ready_of_a_kept_worktree_brings_it_up_to_github_and_makes_none(shop: Bench, tmp_path: Any):
+    """Given a piece whose worktree a stop kept, and a commit that another computer pushed to its
+    branch since
+    When sessions runs `session ready` for it
+    Then it exits 0 printing the kept worktree, which holds the pushed commit, having run no herdr
+    and no claude"""
+    worktree = _kept(shop, herdr=True)
+    before = len(calls(shop))
+    pushed = _pushed_elsewhere(shop, str(tmp_path))
+    assert _ready(shop, herdr=True) == (0, worktree + "\n", "")
+    assert len(calls(shop)) == before
+    assert git(worktree, "rev-parse", "HEAD") == pushed
+
+
+def test_ready_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
+    """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
+    When sessions runs `session ready` for it
+    Then it exits 1 saying to stop it first, and runs nothing"""
+    start(shop, herdr=False)
+    before = len(shop.double.calls())
+    assert _ready(shop, herdr=False) == (
+        1,
+        "",
+        (
+            f"sessions: {SHOP} {BRANCH} has a session on this computer already: stop it by session"
+            " stop first.\n"
+        ),
+    )
+    assert len(shop.double.calls()) == before
+
+
+def test_ready_where_github_cant_be_reached_makes_nothing(shop: Bench):
+    """Given GitHub out of the network's reach
+    When sessions runs `session ready`
+    Then it exits 2 saying that the session starts from all that the piece pushed, and makes no
+    worktree"""
+    os.rename(
+        os.path.join(shop.github, f"{SHOP}.git"), os.path.join(shop.github, "shop-unreachable")
+    )
+    code, printed, said = _ready(shop, herdr=False)
+    assert (code, printed) == (2, "")
+    assert said.startswith(
+        "sessions: GitHub can't be reached, and a piece's session starts from all that the piece"
+        " pushed: "
+    )
+    assert not os.path.exists(own_worktree(shop, BRANCH))
 
 
 def test_start_with_herdr_runs_claude_in_herdrs_worktree_with_rn_s_start_and_the_piece_s_text(
@@ -1110,6 +1220,18 @@ def test_end_at_a_merge_of_a_kept_worktree_whose_workspace_the_user_closed_remov
     shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
     assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
     assert not os.path.exists(worktree)
+    assert _branches(shop) == ["main"]
+
+
+def test_end_of_a_worktree_ready_made_without_herdr_removes_it_and_the_branch(shop: Bench):
+    """Given a piece whose worktree session ready made outside herdr, with no session started in
+    it, which the user called off
+    When sessions runs `session end` with session, worktree, and branch
+    Then it exits 0, having run no claude, with the worktree and the branch gone"""
+    _ready(shop, herdr=False)
+    assert _end(shop, False, "session", "worktree", "branch") == (0, "", "")
+    assert shop.double.calls() == []
+    assert not os.path.exists(own_worktree(shop, BRANCH))
     assert _branches(shop) == ["main"]
 
 

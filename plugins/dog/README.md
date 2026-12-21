@@ -56,6 +56,8 @@ pull request without you.
   `MAINTAIN`, or `ADMIN`.
 - What [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#requirements) needs, for
   each repository that you have rn work in.
+- What each of those repositories' own developer documents need for its setup, such as a tool
+  manager that installs its tools, as dog runs that setup in each piece's worktree.
 - Optionally, herdr, for each piece's session to run in herdr, where you open it:
   `herdr --version` shows it. Without herdr, each runs as a background session of Claude Code.
 
@@ -204,6 +206,16 @@ with how far it got, and keeps the worktree on that computer. `/dog:up` on any c
 each such piece with rn going on in it: in the worktree that it kept there, brought up to all the
 piece pushed since, or else in a new worktree from all it pushed. A piece runs on one computer at a
 time, so that two sessions never make it at once.
+
+### "Does a piece's worktree work from its first commit?"
+
+Yes, as far as the repository's own developer documents say how to set it up. Each time dog
+readies a piece's worktree, new or kept, it runs there the setup that those documents give, such
+as the installation in the repository's README, before rn starts, so that the tools and git hooks
+that a commit or a push needs are there, even on a computer made anew. dog keeps no setup of its
+own for any repository. What the setup lacks that dog can give the computer, such as a system
+library, dog gives it. Where something stays missing, rn in the piece's session hears what, and
+settles it with you.
 
 ### "How do you get a review before you merge?"
 

@@ -74,6 +74,9 @@ departs says so.
     what the user chose to keep of a piece they called off.
   - P4.4: each other piece of the same repository on the computer takes in what a piece's merge
     brought to the branch it went into, with rn settling each conflict with the user.
+  - P4.5: each piece's worktree has the environment that its repository's own developer documents
+    say before rn starts there, at each start, even on a computer made anew, and rn there hears of
+    what stays missing.
 - P5: met as the user would, when the user asks
   - P5.1: when the user asks in a piece's own conversation for a review of its pull request before
     the merge, dog meets the pull request, and the review comes back to that conversation.
@@ -270,6 +273,9 @@ sequenceDiagram
     S-->>O: refuses, saying where to answer it once (Session) [P4.2]
     O->>U: asks them to answer it, then checks again (Session) [P4.2]
   else the session can start here [P4.1]
+    O->>S: readies its worktree, with no session in it (Session) [P4.5]
+    S-->>O: gives where its worktree lies (Session) [P4.5]
+    O->>O: sets the worktree up as the repository's own developer documents say, giving the computer what it can that the setup lacks (Repository) [P4.5]
     O->>R: records that the piece runs here, sent at once (Piece of work) [P3.2]
     alt another computer runs the piece [P3.2]
       R-->>O: refuses, naming that computer (Piece of work) [P3.2]
@@ -277,9 +283,12 @@ sequenceDiagram
     else the piece runs here now [P3.2]
       O->>R: asks what the piece is given (Piece of work) [P2.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
-      O->>S: starts its session, with rn's start, the request, and the text (Session) [P4.1]
+      O->>S: starts its session in the worktree, with rn's start, the request, and the text (Session) [P4.1]
       S->>P: gives rn's start, the request, and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
       S-->>O: gives where its worktree lies (Session) [P4.1]
+      opt something stays missing after the setup [P4.5]
+        O->>P: tells, as another session, what's missing and what the setup said (Session) [P4.5]
+      end
       O->>W: watches its pull request too (Pull request) [P6.1]
       O->>U: says where to talk with the piece (Session) [S1]
     end
@@ -321,8 +330,21 @@ Strategies:
   it in by hand in each piece, as each merge would cost them that again; watching every push to the
   branch, as only a merge of a piece has a conversation that knows of it.
 - dog records that a piece runs here only once the checks that its session can start here have
-  passed. [P3.2, P4.1]\
+  passed, and dog has readied and set up its worktree. [P3.2, P4.1]\
   Intent: no record holds a piece on a computer where no session runs it.
+- Before each start of a piece's session, in a new worktree or a kept one, dog's orchestrator reads
+  the repository's own developer documents, such as the installation in its README, and runs the
+  setup they give in the worktree. It gives the computer what it can that the setup lacks, such as
+  a system library, and else starts the session and tells rn there, as another session, what's
+  missing. The sessions script readies the worktree apart from the start, and holds no setup.
+  [P4.5, P4.2, P1.2]\
+  Intent: a piece's first commit or push works even after the computer is made anew, for any of
+  the user's repositories, and the user sets nothing up by hand.\
+  Over: a setup kept by dog for each repository, as it would go stale as each repository changes
+  and cover only the repositories that the user named to dog; a script that runs the setup, as each
+  repository says its setup in its own words and only a model can read and mend it; finding
+  whether the computer was made anew, as a setup that finds nothing missing ends quickly; leaving
+  the setup to rn, as the user decided that dog sets it up before rn starts.
 
 #### S2: what the user says once
 
@@ -447,10 +469,15 @@ sequenceDiagram
       alt the session can't start here [P4.1]
         O->>U: asks what S1 asks, and leaves the piece where it runs (Session) [P4.1]
       else the session can start here [P4.1]
+        O->>S: readies the worktree that a stop kept here, or else a new one, from all it pushed (Session) [P3.3]
+        O->>O: sets the worktree up as in S1 (Repository) [P4.5]
         O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
         O->>R: asks what the piece is given (Piece of work) [P2.2]
-        O->>S: starts its session in the worktree that a stop kept here, or else a new one, from all it pushed, with rn's start and the text (Session) [P3.3]
+        O->>S: starts its session in the worktree, with rn's start and the text (Session) [P3.3]
         S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
+        opt something stays missing after the setup [P4.5]
+          O->>P: tells, as another session, what's missing, as in S1 (Session) [P4.5]
+        end
       end
     end
   end

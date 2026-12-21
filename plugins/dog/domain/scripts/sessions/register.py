@@ -16,9 +16,9 @@ FOLDER = "sessions"
 # Each mend's worktree kept apart from the sessions, so that no session's subcommand takes a mend
 # for a piece.
 MENDS = "mends"
-# Each piece's worktree that a stop kept with no session in it, kept apart from the sessions, as the
-# piece runs on no computer until its next start here: no watch looks at its pull request, and no
-# conversation in it is the piece's session.
+# Each piece's worktree with no session in it, which a stop kept or session ready made, kept apart
+# from the sessions, as no session runs the piece here until its next start: no watch looks at its
+# pull request, and no conversation in it is the piece's session.
 KEPT = "kept"
 
 
@@ -51,8 +51,8 @@ class Launch(NamedTuple):
     """What claude takes beyond what each way gives it, so that the session loads dog as dog's
     conversation does."""
     worktree: str
-    """The worktree that a stop kept, or else where the sessions script makes the worktree, where
-    no tool makes it."""
+    """The worktree that a stop kept or session ready made, or else where the sessions script makes
+    the worktree, where no tool makes it."""
 
     def at_a_question(self) -> str:
         """What the user does where Claude Code asks its question before the session's first

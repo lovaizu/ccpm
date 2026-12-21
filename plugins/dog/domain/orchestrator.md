@@ -57,8 +57,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
        ended.
      - Otherwise, it runs here without its session or on no computer: it goes on in a session of
        its own here, started as a new piece's is but given no request, so that rn goes on from the
-       records on its branch. `session start` starts it in the worktree that a stop kept here,
-       brought up to GitHub, and in a new one where none was kept.
+       records on its branch. `session ready` readies the worktree that a stop kept here, brought
+       up to GitHub, or a new one where none was kept, and it's set up as a new piece's is.
   5. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
      each change of the pull requests of the pieces and mends here that dog acts on, each as a JSON
      line that Monitor brings to you as it comes. The watch never exits, so a Bash call in the
@@ -81,12 +81,24 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `session check` passes before `piece take` records that the piece runs here, as no record
     should hold a piece on a computer where no session runs it. `piece take` refuses a piece that
     another computer runs, naming it.
+  - `session ready` prints the piece's worktree: the one that a stop kept here, brought up to
+    GitHub, or else a new one. Before `piece take`, the worktree has the environment set up in it
+    that the repository's own developer documents say, such as the installation in its README or
+    contributing guide, as a worktree on a computer made anew lacks the tools and git hooks that
+    its first commit or push needs. It's set up at each start from those documents alone, as dog works across the user's
+    repositories, each repository's documents change with it, and a setup that finds nothing
+    missing ends quickly. `session ready` holds the piece nowhere in dog's records, so that a ready
+    or a setup that fails leaves no record of a piece where no session runs it.
+  - What the setup lacks that this computer can be given, such as a system library, is given to
+    it, and the setup runs again. Where something stays missing, the session still starts, and
+    hears from you, as another session, what's missing and what the setup said, so that rn settles
+    it with the user.
   - `session start` takes on stdin a JSON object of `text`, the piece's text as `records piece
     text` prints it after `piece take`, and `request`, the issue's URL and what the user said of
     it, as rn asks first what's settled. It gives the session `/rn:up`, the request, and the text
     as its user's first word, and prints the worktree.
   - Where `session start` fails, it has taken the piece's record back, as no session runs it here,
-    so `piece take` runs again before each new start. Where Claude Code asked a question as the
+    and kept its worktree, so `piece take` runs again before each new start. Where Claude Code asked a question as the
     session started, such as whether to trust the folder, the user hears where to answer it once,
     as the script names it, and the piece starts again once they say they did.
 - On the user's word of what they value, what they check before each merge, or how the work goes,
@@ -190,7 +202,7 @@ dog's rules for these steps:
   session said, as the user turned a copy of their words down and a session's words may hold a
   secret.
 - A piece's worktree is its session's, as dog makes nothing that a piece makes: write nothing in
-  it.
+  it but its setup before `session start`.
 - Tell a piece's session something by SendMessage, finding it by ListAgents by the worktree that
   its record under `sessions/` names, as it then reads your word as another session's and not as
   its user's.

@@ -41,9 +41,11 @@ def prepare_kept(checkout: str, worktree: str, branch: str) -> None:
     """The kept worktree brought up to all that GitHub holds of its branch, which another computer
     may have pushed to since the stop, so that the session goes on where the piece stands. git
     refuses to fetch into a branch that a worktree holds, so the worktree takes it by a merge that
-    only moves it on, as the stop left nothing there that GitHub lacks."""
+    only moves it on, as the stop left nothing there that GitHub lacks. A new piece's branch, in
+    the worktree that session ready made, isn't on GitHub yet, and has nothing to take."""
     _fetch(checkout, "a piece's session starts from all that the piece pushed")
-    _must(worktree, "merge", "--quiet", "--ff-only", f"origin/{branch}")
+    if _has(checkout, f"refs/remotes/origin/{branch}"):
+        _must(worktree, "merge", "--quiet", "--ff-only", f"origin/{branch}")
 
 
 def prepare_mend(checkout: str, repository: str, branch: str, base: str) -> None:

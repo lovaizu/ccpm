@@ -19,6 +19,7 @@ from sessions.register import Launch, Piece, Session
 
 USAGE = (
     "usage: sessions session check <owner>/<repository> <branch> <checkout>\n"
+    "       sessions session ready <owner>/<repository> <branch> <checkout>\n"
     "       sessions session start <owner>/<repository> <branch> <checkout>\n"
     "                                    (on stdin, the piece's text and, for a piece whose\n"
     "                                    session never started, its request, as JSON)\n"
@@ -70,6 +71,30 @@ def _check(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
     return 0, "", ""
 
 
+def _ready(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
+    data = _data(outside)
+    piece = _piece(args)
+    _startable(data, piece)
+    kept = register.read(data, piece.repository, piece.branch, register.KEPT)
+    if kept is None:
+        kept = _readied(data, outside, piece)
+        register.write(data, kept, register.KEPT)
+    else:
+        checkout.prepare_kept(piece.checkout, kept.worktree, piece.branch)
+    return 0, kept.worktree + "\n", ""
+
+
+def _readied(data: str, outside: Outside, piece: Piece) -> Session:
+    """A worktree with no session in it, kept as a stop keeps one, so that the orchestrator sets
+    up the repository's environment in it before rn starts there, and the start goes on in it."""
+    checkout.prepare(piece.checkout, piece.branch)
+    if _in_herdr(outside):
+        return herdr.worktree(piece)
+    worktree = _own_worktree(data, piece.repository, piece.branch)
+    checkout.add(piece.checkout, piece.branch, worktree)
+    return Session(piece, worktree, background.WAY, {})
+
+
 class _Given(NamedTuple):
     text: str
     request: str | None
@@ -94,8 +119,9 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
 
 
 def _started(data: str, outside: Outside, piece: Piece, word: str, kept: Session | None) -> Session:
-    """The session in the worktree that a stop kept here, by the way that kept it, as the worktree
-    holds what the user left in it beside the branch; else in a new worktree."""
+    """The session in the worktree that a stop kept here or session ready made, by the way that
+    made it, as the worktree holds what the user left in it beside the branch, or the environment
+    set up in it; else in a new worktree."""
     if kept is not None:
         checkout.prepare_kept(piece.checkout, kept.worktree, piece.branch)
         return _WAYS[kept.way].resume(Launch(piece, word, _claude(data), kept.worktree))
@@ -254,6 +280,7 @@ def _session(data: str, args: list[str]) -> Session:
 
 _SUBCOMMANDS: dict[tuple[object, ...], _Run] = {
     ("session", "check", 5): _check,
+    ("session", "ready", 5): _ready,
     ("session", "start", 5): _start,
     ("session", "stop", 4): _stop,
     **{("session", "end", 5 + count): _end for count in range(len(clearing.PARTS) + 1)},
