@@ -29,7 +29,7 @@ rn's rules for these steps:
 - `<fix>` is the folder that your start names `Fix`, and `<best practice>` each folder that it names
   `Best practice`, one for each kind that the deliverable takes.
   `<fix>/problem.md` holds the problem: what the user meant, put into clear words by the
-  orchestrator, or a review's finding in the words that raised it. The steering takes the form of
+  orchestrator, or a role's finding as it stands. The steering takes the form of
   `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`.
   Leave the Rounds unread, as your mend rests on the problem and the steering alone.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
