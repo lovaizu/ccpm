@@ -1,20 +1,121 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A person who reviews any file through spot, whatever its kind, reads its prose in the page's language, so that they never ask the conversation to translate it.",
+    "opportunities": [
+      {
+        "opportunity": "spot translates only Markdown and plain text, so the prose in a JSON file's values, a settings file's values, a code file's comments, an HTML file's text, and the diffs of these stays in English, and the person has the conversation translate it (lovaizu/articles#32 on 2026-12-19).",
+        "solutions": [
+          {
+            "solution": "Translate turns on for every kind of file and diff: Haiku gets the file's source in pieces of whole lines, translates only its prose, such as comments, prose values, and an HTML page's text, keeps code, keys, identifiers, tags, and every other value as written and each line where it was, and the page draws the translated source in the kind's own view, the JSON document, the colored lines, the rendered HTML, or the diff, so that a comment still names the same lines and path.",
+            "target": true,
+            "assumptions": [
+              "The person reads the prose of a JSON, settings, code, or HTML file, and of its diff, in the page's language on spot, with the rest as written.",
+              "Haiku tells prose from what stays as written in any kind of file and keeps each line where it was, so that each view draws the translated source and a comment still reaches the place it names."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md in step with translating every kind: the translation stories and S4 say that Translate shows the prose of any file and diff in the page's language, Haiku translating its source in pieces of whole lines and keeping code, keys, identifiers, tags, and other values as written with each line in place, and that a comment on a translated view names the same lines and JSON path; the rest stays as main has it.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the translation of a file's source: a source form in plugins/spot/hooks/translate.ts with its system prompt, the cutting of a source into pieces of whole lines within the reply's tokens, the rule that a piece whose translation has another number of lines stays as written, and each kind's translates for its file and diff views (json document and lines, code and settings files, html, diffs), each drawing the translated source in its own view; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Make Translate show a JSON file's prose values in the page's language, in its document view and in its lines, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Make Translate show the prose of each diff of a code, settings, or JSON file in the page's language, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Make Translate show a rendered HTML file's text in the page's language, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md that Translate shows the prose of any file and diff in the page's language, dropping the Non-goals on code and HTML files.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot/hooks.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "009",
+      "task": "Refactor dev/spot/architecture.md and plugins/spot/README.md.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
     "spot の Issue は #290, #257, #288, #256 の順に一つずつ進める(dog が渡したユーザーの言葉)。",
     "一般的な作法から外れる点は些細とせず作法に合わせる(dog が渡したユーザーの言葉)。",
     "目的: spot でレビューするどの種類のファイルも、その文章をページの言語で読め、会話で別に訳させずに済む(ユーザーが同意: 1)。",
-    "範囲は目的から進行役が判断する(ユーザーの言葉: そこから判断できないの？): どの種類も含める。コード・JSON(文書とコード表示)・設定ファイル・HTML、ファイル表示と差分表示の両方。使えるものを早く渡すため、困りごとが出た JSON を先に、一つずつ足す。"
+    "範囲: どの種類も含める。コード・JSON(文書とコード表示)・設定ファイル・HTML、ファイル表示と差分表示の両方(進行役が目的から判断、ユーザーの言葉: そこから判断できないの？)。",
+    "作り方: どの種類も一つのやり方で訳す。ファイルの中身を行のまとまりごとに Haiku に渡し、文章(コメント・文章の値・HTML の本文)だけを訳させ、コード・キー・識別子・タグは書かれたまま、行の数も変えさせない。訳した中身を今と同じ見せ方で描くので、コメントは元の行とパスに届く。文章かどうかはモデルが見分ける(ユーザーが同意: 1)。",
+    "段階は 設計 → 開発とテスト → リファクタリング → 検査。設計はユーザーに見せずに開発へ進む。最初に見せるのは JSON が spot で日本語になった実物で、その後コードと設定ファイル、差分、HTML の順に一つずつ足す(ユーザーが同意: 1)。",
+    "確かめ方: 見た目と使い勝手はユーザーが spot で試し、どこを訳しどこを残すかの正しさはユニットテストで示す(ユーザーが同意: 1)。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
