@@ -40,9 +40,10 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P2.5: the language that rn talks in and the one it writes the work in are settled with the user
     first, and hold for every conversation on the work, down to the words that show the user where
     the work stands.
-  - P2.6: a point that only the user can settle reaches them as the one who raised it put it, and
-    their answer goes back as what they meant, put into clear words by the purpose, the intent, and
-    the decisions, never as said.
+  - P2.6: a point that only the user can settle reaches them as the one who raised it put it. The
+    user's answer, and their word on what's wrong with a deliverable, reach the role that goes on or
+    mends only as what they meant, put into clear words by the purpose, the intent, and the
+    decisions, with what that role needs to know of the talk, never as said.
   - P2.7: an approval that would stop the work until the user comes back is turned down, and the
     one who needs it asks for it while the work goes on.
   - P2.8: the ready mark and the merge of the work's pull request stay the user's.
@@ -72,8 +73,7 @@ the stages of development that the user chooses for the work, and cuts everythin
     that no longer serves, leaving the course that the work took to the history of its branch.
   - P5.5: the work goes on from each of the user's answers and pieces of feedback put into clear
     words, as the purpose, the intent, or a choice that brings the work closer, with like choices
-    joined into one. The one who mends or asked gets the user's words only so put into clear words,
-    with what it needs to know to mend or go on, and that mend or making keeps them.
+    joined into one.
   - P5.6: rn makes, mends, and refactors each deliverable by the purpose and the choices that hold
     now, and mends it by the problem raised too.
 - P6: value first, refactoring after
@@ -256,8 +256,9 @@ Strategies:
 - The role that mends gets the user's Problem, and the role that asked gets the user's answer to
   its point, only as the orchestrator puts them into clear words: what the user meant, by the
   purpose, the intent, and the decisions, with what the role needs to know of the talk to mend or go
-  on. Each stays with the task's Fix or Round, never in the steering, which takes from them only
-  what bears on how the work goes on, as decisions in clear words. [P2.6, P5.5]\
+  on. The Problem stays with its Fix, where the fixer reads it. The answer goes to the role that
+  asked, in its conversation, and isn't kept in the Round. What of it the plan from here turns on
+  goes to the steering as a decision, as S1 shows. [P2.6, P5.5]\
   Intent: a role mends or goes on as the user means, while what every conversation judges by stays
   clear and few.\
   Over: the user's words as said, as they're the user's talk to the orchestrator, written loosely
@@ -494,7 +495,7 @@ sequenceDiagram
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
       O->>S: gives the aim, with a task in this stage to mend it (Task) [P9.7]
-      O->>S: starts the task, with the problem as the user meant it, in clear words by the purpose, intent, and decisions (Problem) [P5.5]
+      O->>S: starts the task, with the problem as the user meant it, in clear words by the purpose, intent, and decisions (Problem) [P2.6]
       S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
@@ -549,7 +550,7 @@ sequenceDiagram
     I-->>O: gives each finding (Problem) [P4.1]
     opt a finding worth mending [P5.1]
       O->>S: gives the aim, with a task to mend it (Task) [P9.7]
-      O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.5]
+      O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.6]
       S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
       O->>F: mends it, with no refactoring after (Fix) [P10.6]
     end
