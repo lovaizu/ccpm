@@ -78,6 +78,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Remove the journal from the code on that architecture: journal.schema.json, steering note and steering journal, steering/journal.py and lasting.py, the journal's path in place.py, and their unit tests in dev/rn/tests/, keeping the purpose in the steering and the aim with its tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

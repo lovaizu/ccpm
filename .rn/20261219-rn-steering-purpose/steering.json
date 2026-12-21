@@ -26,14 +26,6 @@
   },
   "tasks": [
     {
-      "id": "011",
-      "task": "Remove the journal from the code on that architecture: journal.schema.json, steering note and steering journal, steering/journal.py and lasting.py, the journal's path in place.py, and their unit tests in dev/rn/tests/, keeping the purpose in the steering and the aim with its tests.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "012",
       "task": "Change plugins/rn/domain/orchestrator.md and the role parts to that architecture: no journal; each answer and feedback of the user's articulated into the purpose, the intent, or a decision that brings the work closer, like ones folded into one; a decision carried out or no longer serving dropped, the course being the commits'; and the hearing's rule that the aim takes what's settled as it's settled so that a stop loses none made to hold only what the next conversation needs to judge.",
       "kind": "prompt",
