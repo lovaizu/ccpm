@@ -67,8 +67,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     done on it.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
     change, at once.
-  - P5.3: the user agrees at the hearing to the work's purpose and to what they intend by it, and
-    only their word changes either.
+  - P5.3: the user agrees at the hearing to the work's purpose, what they want to do by it, and to
+    its intent, why they want it, and only their word changes either.
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
     purpose as the facts stand now, and drops each choice that the deliverables already carry out or
     that no longer serves, leaving the course that the work took to the history of its branch.
@@ -151,9 +151,9 @@ the stages of development that the user chooses for the work, and cuts everythin
   What the work aims at and why, what's left to do for it, and the decisions that bring it closer
   now, from which any conversation goes on.
 - Purpose\
-  Why the user asks for the work, as the trouble that it ends, and what they intend by it: what the
-  work keeps as it is and what it never takes on, such as a count made its target. Each decision is
-  weighed against it.
+  What the user wants to do by the work, with their intent, why they want to do it, a sentence
+  each. It isn't the outcome, what the work's people get. Each decision is weighed against it, and
+  it's the ground on which a role meets a case that no decision names.
 - Outcome\
   What the work's people get once it's done, behind the user's first words, in the people's terms,
   which each opportunity and solution serves.
@@ -164,8 +164,9 @@ the stages of development that the user chooses for the work, and cuts everythin
   A way of meeting an opportunity, with the assumptions that its people test once it's in their
   hands. The one that the work aims at is its target.
 - Decision\
-  A choice that brings the work closer to its purpose as the facts stand now, in clear words that
-  may join several of the user's answers. No conversation asks it again while it holds.
+  A choice that brings the work closer to its purpose as the facts stand now, such as what the work
+  leaves unchanged or never takes on where the plan turns on it, in clear words that may join
+  several of the user's answers. No conversation asks it again while it holds.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -225,15 +226,19 @@ Strategies:
   shows the hearing waiting on the user's agreement.\
   Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
   part of rn reads again.
-- The steering keeps the work's purpose and intent, and changes them only once the user agrees to
-  the change. The orchestrator gives them in the aim once the user agrees to them, as no script can
-  tell an aim that carries the user's word from one that doesn't. Until then the steering holds no
-  purpose, and once the user agrees to it, the orchestrator weighs each decision of the hearing by
-  it. [P5.3]\
-  Intent: every conversation weighs each decision against the same purpose, the user's own.\
-  Over: the outcome alone, as the outcome says what the people get, but not why the user asks for
-  the work now or what it never takes on, so decisions weighed by it alone pile up with nothing
-  saying what each serves.
+- The steering keeps the work's purpose, what the user wants to do by it, and its intent, why they
+  want it, a sentence each, and changes them only once the user agrees to the change. The
+  orchestrator gives them in the aim once the user agrees to them, as no script can tell an aim
+  that carries the user's word from one that doesn't. Until then the steering holds no purpose, and
+  once the user agrees to it, the orchestrator weighs each decision of the hearing by it. What the
+  work leaves unchanged or never takes on goes to the decisions where the plan turns on it. [P5.3]\
+  Intent: every conversation weighs each decision against the same purpose, the user's own, and
+  meets a case that no decision names by what the user wants to do and why.\
+  Over: the outcome alone, as the outcome says what the work's people get, but not what the user
+  wants to do by the work or why, so decisions weighed by it alone pile up with nothing saying what
+  each serves. Over: an intent of what the work leaves unchanged and never takes on, as intent
+  commonly means why, so a conversation that writes it fills it with scope and means, and a list
+  of bounds weighs no decision by why the user wants the work.
 - The steering holds only the decisions that bring the work closer to its purpose now. Each aim
   gives the whole list again, weighed by the purpose, and leaves out each decision that the
   deliverables carry out or that no longer serves. A decision left out stays in the steering's

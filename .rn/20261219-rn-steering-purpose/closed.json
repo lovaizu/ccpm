@@ -213,6 +213,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Mend dev/rn/architecture.md so that the work's purpose is what the user wants to do and its intent is why they want it, one sentence each, in the Purpose concept, the strategy on the steering's purpose, P5.3, and wherever else it defines them, with what the work keeps or never takes on held as a decision where the plan turns on it, and the purpose told apart from the outcome: the purpose is what the user wants to do by the work, the outcome what its people get.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
