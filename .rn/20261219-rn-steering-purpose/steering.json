@@ -35,7 +35,38 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "016",
+      "task": "Change dev/rn/architecture.md so that a role gets the user's problem and the answer to its point only as the orchestrator puts them into clear words by the purpose, the intent, and the decisions, never as said, as the orchestrator alone holds the context behind the user's words: P2.6, the Problem and Point concepts, their strategies, and the sequences that carry them.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "017",
+      "task": "Change plugins/rn/domain/orchestrator.md and plugins/rn/domain/fixer.md to that architecture: the Role's line that the user's meaning passes through no one's summary, the fixer's problem given on stdin, the user's answer to a role's point, and what problem.md holds.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "018",
+      "task": "Refactor rn's orchestrator whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "019",
+      "task": "Refactor dev/rn/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",
@@ -44,16 +75,27 @@
     "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
-    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, so passing them to a role as said is a danger, as the user said on 2026-12-21; the work takes the change in this pull request."
+    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, and only the orchestrator holds the context behind them, so a role gets them only put into clear words, never as said, as the user said on 2026-12-21; the change goes in this pull request."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
