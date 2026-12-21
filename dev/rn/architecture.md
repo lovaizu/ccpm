@@ -566,12 +566,7 @@ sequenceDiagram
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
-  alt a need is made now [P8.3]
-    Note over U,S: the work goes on through the new target's flow, as S1 shows [P8.3]
-  else every need is kept, or none is left [P2.8]
-    O->>GH: commits and pushes (Work) [P7.2]
-    O->>U: proposes the merge (Work) [P2.8]
-  end
+  O->>U: proposes the merge (Work) [P2.8]
 ```
 
 Strategies:
