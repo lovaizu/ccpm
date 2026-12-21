@@ -30,7 +30,8 @@
       "task": "Change the walkthrough paragraph at plugins/rn/README.md:141 to the target solution, with no journal.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "014",

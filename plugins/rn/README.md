@@ -138,11 +138,9 @@ made?
 2. None, until the whole is ready to try
 ```
 
-You type `1`. rn keeps your words as you gave them, these answers and each word you say later on
-what you try, in a journal on the branch, so that you can ask it what you said. It removes the
-journal before it proposes the merge, so that the merge brings none of it. It opens its draft pull
-request, lays out the command's software design and test design, and makes the invoice's template
-before the command. It shows the template to you before anything rests on it:
+You type `1`. rn keeps each answer as a decision of the work, opens its draft pull request, lays
+out the command's software design and test design, and then makes the invoice's template before
+the command. It shows the template to you before anything rests on it:
 
 ```text
 Hearing › Design › [Development and tests] › Refactoring › Inspection
