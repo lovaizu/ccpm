@@ -21,6 +21,10 @@
             ]
           }
         ]
+      },
+      {
+        "opportunity": "rn still carries the user's words as said to a role, a fixer's problem and the answer to a role's point, while the user leaves putting their words into clear words to rn (found in #280).",
+        "solutions": []
       }
     ]
   },
@@ -30,7 +34,7 @@
     "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",
     "The work's intent, agreed on 2026-12-21: the steering holds only the least that the next conversation judges by, the purpose, the intent, and the decisions that bear now; the AI articulates the user's words and holds them folded, never as said; no count is made the target; each role makes and mends as the user decided.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
-    "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/README.md:141; plugins/rn/CHANGELOG.md.",
+    "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches."
   ],
@@ -52,10 +56,9 @@
       },
       {
         "stage": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
