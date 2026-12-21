@@ -39,11 +39,12 @@ function cellOf(cell: Cell): string {
 function linesOf(params: Params): string {
   const lines = linesIn(params);
   if (lines === undefined) return onDiffIn(params, lines) ? " in the pull request's diff" : "";
-  const { start, end, side, cell } = lines;
+  const { start, end, side, cell, jsonPath } = lines;
   return (
     (start === end ? `, line ${start}` : `, lines ${start}-${end}`) +
     (side === undefined ? "" : ` of the ${side} side of the pull request's diff`) +
-    (cell === undefined ? "" : cellOf(cell))
+    (cell === undefined ? "" : cellOf(cell)) +
+    (jsonPath === undefined ? "" : `, the value at the JSON path ${jsonPath}`)
   );
 }
 

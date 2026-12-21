@@ -238,12 +238,27 @@ no reload.
 Yes. A Markdown file opens rendered, as GitHub renders it. There you comment on a block, a cell of a
 table, or words that you select, and the prompt names the source lines it comes from.
 
+### "Can you review a JSON file as it reads?"
+
+Yes. A JSON file opens as a document, whatever its shape:
+
+- A nested object shows as a heading with its names and values.
+- A list of records with the same fields and plain values shows as a table.
+- Any other list shows as a bulleted list.
+- A long string shows as a paragraph.
+
+You comment on any part of the document. The prompt names the part's path in the JSON, such as
+`values[2]`, beside its source lines, so Claude Code changes the very part that you mean.
+
+A `.json` file that isn't strict JSON, such as a `tsconfig.json` with comments, opens as code. The
+diff of a JSON file opens as code too.
+
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
 Yes. Each file opens as written. **Translate** in the header of a rendered Markdown file, or of any
-other text file that the page doesn't color as code, has its prose read in the page's language,
-while code, diagrams, and math stay as written. A comment on a translated block names the source
-lines it comes from, so Claude Code reads what you read in the words of the file.
+other text file that the page shows as written without coloring it as code, has its prose read in
+the page's language, while code, diagrams, and math stay as written. A comment on a translated block
+names the source lines it comes from, so Claude Code reads what you read in the words of the file.
 
 Claude Haiku translates each block through your Claude Code, apart from the session's conversation,
 so the translation comes even while Claude Code is busy, and your conversation never holds it. Each

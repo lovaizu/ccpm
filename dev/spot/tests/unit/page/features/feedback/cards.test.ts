@@ -27,6 +27,34 @@ test("Given threads on two elements and the file, when the lane's groups are mad
   ]);
 });
 
+// A package.json drawn as a document: license (line 12), a plain pair, near the top, above the
+// headings build (line 6) and react (line 10).
+const BUILD = thread("build", 6);
+const REACT = thread("react", 10);
+const LICENSE = thread("license", 12);
+const drawnTopPxOf = (element: number) => ({ 6: 400, 10: 800, 12: 240 })[element] ?? 0;
+
+test("Given elements drawn out of their lines' order, when the lane's groups are made, then they follow where each is drawn", () => {
+  expect(
+    groupsOf([BUILD, REACT, LICENSE], elementOf, drawnTopPxOf, undefined).map((group) => group.key),
+  ).toEqual(["12", "6", "10"]);
+});
+
+test("Given elements whose places aren't measured yet, when the lane's groups are made, then they follow their lines", () => {
+  expect(
+    groupsOf([LICENSE, BUILD, C], elementOf, () => 0, undefined).map((group) => group.key),
+  ).toEqual(["2", "6", "12"]);
+});
+
+test("Given a form on an element drawn above another of a later line, when the cards are made, then the form's card comes by where its element is drawn", () => {
+  const drawn = groupsOf([BUILD, REACT], elementOf, drawnTopPxOf, undefined);
+  expect(cardsOf(drawn, { element: 12, topPx: 240 }).map((card) => card.key)).toEqual([
+    "form",
+    "6",
+    "10",
+  ]);
+});
+
 const groups = groupsOf([A, C], elementOf, topPxOf, undefined);
 
 test("Given groups and no form, when the cards are made, then each group is a card", () => {

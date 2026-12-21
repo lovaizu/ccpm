@@ -128,6 +128,19 @@ test("Given a comment on a cell, when the server takes it, then the mod gets the
   });
 });
 
+test("Given a comment on a part of a JSON file, when the server takes it, then the mod gets the lines and the path", () => {
+  const { threads } = threadsOf();
+  expect(
+    threads.take("c1", {
+      command: "comment",
+      params: { path: "a.json", start: 5, end: 9, jsonPath: "values[2]", comment: "Why?" },
+    }),
+  ).toEqual({
+    command: "comment",
+    params: { path: "a.json", start: 5, end: 9, jsonPath: "values[2]", comment: "Why?" },
+  });
+});
+
 test("Given a comment on lines with selected text, when the server takes it, then the thread's lines hold the text and the mod gets it", () => {
   const { threads } = threadsOf();
   const asked = threads.take("c1", {

@@ -20,6 +20,10 @@ test("Given a first-level heading in each look, when its classes are asked, then
   ]);
 });
 
+test("Given a deep heading of a document, when its classes are asked, then it takes one size between the text's and the third level's, in the text's color", () => {
+  expect(classOf("h.deep", "document")).toBe("mt-6 mb-4 text-heading-deep font-semibold");
+});
+
 test("Given a footnotes' section in a document, when its classes are asked, then it takes the shared look and the document's room", () => {
   expect(classOf("section", "document")).toBe(
     "border-t border-rule pt-4 text-small text-ink-muted mt-8",
@@ -32,4 +36,11 @@ test("Given a kind with no look of its own, when its classes are asked, then the
 
 test("Given added words of a diff, when their classes are asked, then code among them drops its own ground, so that it shows on theirs", () => {
   expect(classOf("ins.change", "document")).toContain("[&_code]:bg-transparent");
+});
+
+test("Given a list in a document, when its classes are asked, then a JSON document's indents only as far as its bullet needs, while a Markdown one keeps its indent", () => {
+  expect([classOf("ul.json", "document"), classOf("ul", "document")]).toEqual([
+    "list-disc pl-5 mb-4",
+    "list-disc pl-8 mb-4",
+  ]);
 });

@@ -69,7 +69,8 @@ export function elementLineFrom1Of(
   elements: Element[] | undefined,
 ): number {
   if (lines === undefined) return 0;
-  const line = Math.min(lines.end, length);
+  // A part of a JSON file holds the parts within it, so its thread lies beside its own first line.
+  const line = Math.min(lines.jsonPath === undefined ? lines.end : lines.start, length);
   return elements === undefined || lines.cell !== undefined ? line : elementHolding(elements, line);
 }
 

@@ -143,6 +143,57 @@ test("Given a view that shows no lines, when the lines selected are read, then t
   expect(linesSelected({ range, backward: false }, [])).toBeUndefined();
 });
 
+// The parts of a JSON file as their frames hold them: the list of users, each user in it, and a
+// pair at the file's top.
+function partsOfJson(): Frame[] {
+  document.body.innerHTML =
+    "<section><div>Ann owner</div><div>Bo guest</div></section><div>name spot</div>";
+  const [users, ann, bo, name] = [...document.querySelectorAll("section, div")].map((element) =>
+    v.parse(v.instance(Element), element),
+  );
+  if (users === undefined || ann === undefined || bo === undefined || name === undefined) {
+    throw new Error("the case's parts aren't drawn");
+  }
+  return [
+    { element: users, lines: { start: 6, end: 9, jsonPath: "users" } },
+    { element: ann, lines: { start: 7, end: 7, jsonPath: "users[0]" } },
+    { element: bo, lines: { start: 8, end: 8, jsonPath: "users[1]" } },
+    { element: name, lines: { start: 2, end: 2, jsonPath: "name" } },
+  ];
+}
+
+test("Given a word selected in a part of a JSON file within another, when the lines selected are read, then they name the inner part's lines and its path in the JSON, with the word", () => {
+  const frames = partsOfJson();
+  const range = rangeOf(textOf(frames[2]), 3, textOf(frames[2]), 8);
+  expect(linesSelected({ range, backward: false }, frames)).toEqual({
+    start: 8,
+    end: 8,
+    jsonPath: "users[1]",
+    text: "guest",
+  });
+});
+
+test("Given a selection from one item of a list in a JSON file into the next, when the lines selected are read, then they name both items' lines and the path of the list that holds them", () => {
+  const frames = partsOfJson();
+  const range = rangeOf(textOf(frames[1]), 4, textOf(frames[2]), 2);
+  expect(linesSelected({ range, backward: false }, frames)).toEqual({
+    start: 7,
+    end: 8,
+    jsonPath: "users",
+    text: "owner\nBo",
+  });
+});
+
+test("Given a selection from a part of a JSON file into a part that no part holds with it, when the lines selected are read, then they name the lines of both alone", () => {
+  const frames = partsOfJson();
+  const range = rangeOf(textOf(frames[2]), 3, textOf(frames[3]), 4);
+  expect(linesSelected({ range, backward: false }, frames)).toEqual({
+    start: 2,
+    end: 8,
+    text: "guest\nname",
+  });
+});
+
 function sidesOf(): Frame[] {
   const { frames } = linesOf(["old ten", "new ten", "new eleven"]);
   const sides = [
@@ -203,7 +254,9 @@ test("Given no selection, when the page reads the browser's selection, then it g
   expect(selectedOf(v.parse(v.instance(Selection), getSelection()))).toBeUndefined();
 });
 
-function pickables(blocks: Array<{ start: number; end: number; old: boolean }>): HTMLElement {
+function pickables(
+  blocks: Array<{ start: number; end: number; old: boolean; jsonPath?: string }>,
+): HTMLElement {
   const root = document.createElement("div");
   document.body.append(root);
   for (const lines of blocks) {
@@ -215,6 +268,7 @@ function pickables(blocks: Array<{ start: number; end: number; old: boolean }>):
         () =>
           createComponent(Pickable, {
             linesFrom1: lines,
+            ...(lines.jsonPath !== undefined && { jsonPath: lines.jsonPath }),
             selected: false,
             kind: "block",
             onPick: () => {},
@@ -247,5 +301,12 @@ test("Given the rendered diff, when its frames are read, then an element in a re
   expect(framesIn(root, true).map((frame) => frame.lines)).toEqual([
     { start: 3, end: 3, side: "old" },
     { start: 3, end: 5, side: "new" },
+  ]);
+});
+
+test("Given a part of a JSON file drawn as an element, when its frame is read, then it gives the part's lines and its path in the JSON", () => {
+  const root = pickables([{ start: 3, end: 5, old: false, jsonPath: "server" }]);
+  expect(framesIn(root, false).map((frame) => frame.lines)).toEqual([
+    { start: 3, end: 5, jsonPath: "server" },
   ]);
 });

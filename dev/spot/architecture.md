@@ -18,6 +18,8 @@
   answer, without giving it again.
 - S8: the user wants to talk in the terminal about what they said on the page, without telling it
   again.
+- S9: the user wants to read a JSON file of any shape as a document, without reading braces and
+  quotes, and give feedback on any part of it.
 
 ## Solution strategy
 
@@ -31,7 +33,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P1.1: each comment carries the lines that it's on, in the version of the file that the user
     saw, with the words that they selected there.
   - P1.2: a pick on what the page draws, such as a rendered block, an element of an HTML file, or a
-    translated paragraph, names the source lines that it comes from.
+    translated paragraph, names the source lines that it comes from. A pick on a part of a JSON file
+    names that part's path in the JSON, such as `values[2]`, beside its lines.
   - P1.3: where the file changed under a pick since the user saw it, no comment opens on it.
 - P2: no waiting
   - P2.1: each comment and reply starts the moment it's sent, whatever the terminal's session is
@@ -97,7 +100,7 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 
 - Pick\
   The lines that the user points at or selects, with the words selected, named in the version of
-  the file that they saw.
+  the file that they saw, and with the part's path where it's on a part of a JSON file.
 - Comment\
   What the user asks about a pick, or with no file at all.
 - Reply\
@@ -141,6 +144,10 @@ Strategies:
   Intent: a line's number names a line only in its version of the file, and Claude Code reads every
   word that the user selected.\
   Over: one range across both sides, as no range of line numbers names it.
+- A pick on a part of a JSON file names the part's path in the JSON beside its lines. [P1.2]\
+  Intent: Claude Code changes the very value that the user meant, which a JSON file names by its
+  path.\
+  Over: the lines alone, as one line of a JSON file may hold many values.
 - The view keeps the file and the mode for the next visit, and the page's address holds them during
   a visit. [P3.4]\
   Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
@@ -167,7 +174,8 @@ Strategies:
 ![spot's components in the Claude Code session](images/components-session.svg)
 
 - page (Solid web app)\
-  Answers for what the user sees and types, and for the lines that each pick names.
+  Answers for what the user sees and types, and for the lines that each pick names, with the path
+  of a part of a JSON file.
 - picker (script)\
   Tells the page what the user picked in an HTML file, and where they were in it.
 - server (Bun server)\
@@ -715,6 +723,62 @@ Strategies:
   Intent: the main loop knows what the user chose on the page, as it knows each other thing said
   there.
 
+#### S9: a JSON file read as a document
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  U->>P: opens a JSON file [S9]
+  P->>B: asks for the file (Command) [S9]
+  M->>S: runs the command (Command) [S9]
+  S-->>M: the file as it stands (File) [S9]
+  M->>B: answers with it (File) [S9]
+  B-->>P: streams the answer (Event) [S9]
+  Note over P: draws the file as a document, each part with its path in the JSON and its lines [S9]
+  U->>P: picks a part [S9]
+  Note over P: opens the comment form on the part's lines and path, as in S1 [P1.2]
+```
+
+Strategies:
+
+- Each name whose value is an object, an array, or a long string shows as a heading over its value.
+  An object's other names show as name–value pairs. An array of objects of one shape shows as a
+  table where none of its values is an object or an array, any other array as a list, and a long
+  string as a paragraph. [S9]\
+  Intent: the user reads what the file says, whatever its shape. A table cell can't hold an object
+  or an array readably.\
+  Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
+- A top-level name's heading is one level below the pane's heading that names the file, and each
+  deeper name's heading one level below its parent's, down to HTML's sixth level. Past the sixth
+  level, a name is a bold label, not a heading. [S9]\
+  Intent: the page's outline keeps one top heading and skips no level.\
+  Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes that they can
+  trouble users, and the JAWS screen reader can't handle them.\
+  Over: every deeper level as a sixth-level heading, as it hides the hierarchy.
+- At every level, a name's content sits indented behind a line at its left. The headings from the
+  fourth level down, and the labels past the sixth, take one size between the text's and the
+  third level's, in the text's color. [S9]\
+  Intent: the user sees at a glance which name is at which level in a file of any depth. A heading
+  smaller or fainter than a bold name, or a label more prominent than its parent's heading, would
+  hide the levels.\
+  Over: a size for each level, as six sizes leave too little between the deepest and the text.
+- Within an object, the name–value pairs show first, then the headings, each group in the file's
+  order. [S9]\
+  Intent: each pair reads as its own object's. A heading's section runs until the next heading of
+  the same or a higher level, so a parent's pair after a nested heading would read as the nested
+  object's, on the page and in the headings' outline.\
+  Over: the file's order with each nested section indented, as an indent leaves the headings'
+  outline wrong for a screen reader.
+- A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
+  as code. [S9]\
+  Intent: no file shows worse than it did before spot drew JSON files as documents.\
+  Over: a looser parse that draws it as a document too, as it takes more than the JSON that the
+  user asked for.
+
 ### Deployment
 
 ![spot's deployment](images/deployment.svg)
@@ -783,6 +847,7 @@ dev/spot/                    what only spot's developers use
 │   │   ├── file/            a file
 │   │   ├── diff/            a diff of the pull request
 │   │   ├── kinds/           each file kind's code, in a folder of its own
+│   │   │   ├── json/        a JSON file drawn as a document
 │   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/

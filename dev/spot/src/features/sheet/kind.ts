@@ -30,8 +30,8 @@ export type Body = (
  * own part only in some states, such as a text file's paragraphs only while translated.
  */
 export type Parts = {
-  /** The views offer the switch between Source and Rendered only for a kind that gives this. */
-  renders?: true;
+  /** The views offer the switch between Source and Rendered only while a kind gives this true. */
+  renders?: Accessor<true | undefined>;
   translates?: Accessor<boolean>;
   look?: Accessor<SheetLook>;
   body?: Accessor<Body | undefined>;
