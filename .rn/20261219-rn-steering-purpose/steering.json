@@ -41,8 +41,8 @@
       "task": "Change dev/rn/architecture.md so that a role gets the user's problem and the answer to its point only as the orchestrator puts them into clear words by the purpose, the intent, and the decisions, never as said, as the orchestrator alone holds the context behind the user's words: P2.6, the Problem and Point concepts, their strategies, and the sequences that carry them.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator"
     },
     {
       "id": "017",
