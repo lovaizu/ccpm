@@ -1,5 +1,86 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user talks with each piece's rn session directly in the worktree that dog readies, and every piece goes by the user's values, evaluations, and arrangements without the user saying them again.",
+    "opportunities": [
+      {
+        "opportunity": "When pair answers in my place, its judgment is shallow, its answers cause rework, and its conversation is mostly noise, so I want to talk with each session myself and keep my focus on that conversation.",
+        "solutions": [
+          {
+            "solution": "dog, a new plugin wholly apart from pair, which is deleted: dog keeps each piece's state, readies each piece's worktree at /dog:up with rn started in it and given the user's values, evaluations, and arrangements, relays and answers nothing, mends CI failures by its CI agent, runs the evaluator when the user asks from a piece's session, and stops and cleans at /dog:dn keeping how far each piece got.",
+            "target": true,
+            "assumptions": [
+              "After /dog:up, rn has started the piece's work in each piece's worktree, and the user talks with it there with no word of dog in between.",
+              "rn in each worktree goes by the values, the arrangements for every piece, and the piece's own, without the user saying them again.",
+              "An evaluation that the user asks for from a piece's session comes back to that session before the merge.",
+              "After /dog:dn, a later /dog:up still knows how far each piece got."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "013",
+      "task": "Review dev/dog/architecture.md and its figures (concept-model.svg, components-places.svg, components-reviews.svg, deployment.svg) whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: S6, P3.4, the S6 sequence, the takeover decisions, the compatibility and migration test rows, and each Over that compares with pair.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "014",
+      "task": "Review dog's scripts, schemas, hooks.json, and their tests under dev/dog/tests whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: records/pair.py and its call, each reading of a record or knowledge.json in a form that pair wrote, and their tests and fixtures; recorded fixtures that name a real branch such as 300-pair-common-arrangements stay.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "015",
+      "task": "Review plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, skills up and dn, and agents whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the takeover in /dog:up's first step, and the step that rewrites arrangements speaking of pair.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "016",
+      "task": "Review plugins/dog/README.md, CHANGELOG.md (0.1.0 alone), plugin.json, and images/overview.svg whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the non-goal on pair, the private repository that pair kept, Moving from pair, and the CHANGELOG's line on moving from pair.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "017",
+      "task": "Refactor dev/dog/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "018",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "019",
+      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "020",
+      "task": "Refactor plugins/dog/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",
@@ -12,16 +93,28 @@
     "evaluations start empty, for every piece and for each piece; the evaluator judges as pair's does now and also checks each evaluation there is; the user adds them by their word when they see what to check, as with #300's arrangements.",
     "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
     "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
-    "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again."
+    "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again.",
+    "The user chose to review all of dog as a new plugin: its code, prompts, README, CHANGELOG, architecture document, figures, and tests read as made for one who never knew pair, not only with pair's mentions cut, and the refactoring left out before (#311) is done in this work. The stages are development and tests, the refactoring, and the inspection."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
