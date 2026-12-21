@@ -24,17 +24,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Refactor rn's steering script whole.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",
@@ -65,7 +55,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

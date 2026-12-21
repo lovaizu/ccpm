@@ -233,6 +233,25 @@ def test_a_round_of_content_starts_in_a_new_folder_and_again_in_the_same(made: W
     assert (os.path.isdir(folder), command_of(made)["entry"]) == (True, "01-content")
 
 
+def test_a_start_of_a_role_but_the_fixer_reads_nothing_on_stdin(made: WorkPlace) -> None:
+    """Given the walkthrough's steering, its command not started, and a stdin that no read may
+    take, as the orchestrator gives words only to a Fix.
+    When its next role is started.
+    Then it gives its generator and 01-content, with stdin unread."""
+
+    def unread() -> str:
+        raise AssertionError("stdin was read")
+
+    at(made)
+    folder = os.path.join(rounds_of(made), "01-content")
+    given_argv = ("start", FOLDER, rn_files.COMMAND_ID)
+    assert main(given_argv, made.worktree, rn_files.RN, unread, run) == (
+        0,
+        given(made, "generator", *kept(made, "Round", folder)),
+        "",
+    )
+
+
 def test_a_round_made_again_starts_past_the_last(made: WorkPlace) -> None:
     """Given a command whose 01-content and 02-fix are made, and that the orchestrator has made
     again.

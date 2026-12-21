@@ -4,7 +4,6 @@ the work's changes."""
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
 from typing import Any
@@ -12,7 +11,7 @@ from typing import Any
 import form
 from place import WorkPlace
 
-from steering import older, rounds
+from steering import kept, older, rounds
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
@@ -26,10 +25,7 @@ def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
 def added(work: WorkPlace, tasks: list[dict[str, Any]], schemas: str) -> None:
     if not tasks:
         return
-    with_them = {"tasks": [*held(work, schemas), *tasks]}
-    with open(work.closed, "w", encoding="utf-8") as f:
-        json.dump(with_them, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    kept.written_at(work.closed, {"tasks": [*held(work, schemas), *tasks]})
     for each in tasks:
         folder = rounds.folder_of(work, each["id"])
         if os.path.isdir(folder):

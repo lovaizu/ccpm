@@ -52,11 +52,11 @@ def staged(steering: Steering) -> Steering:
 def signed(steering: Steering, mark: str) -> Steering:
     marked = copy.deepcopy(steering)
     stage = standing(marked["flow"]) or {}
-    name, held = stage.get("stage"), stage.get("word")
-    after = _after(name, held, mark)
+    name, word = stage.get("stage"), stage.get("word")
+    after = _after(name, word, mark)
     if after is None:
         raise Wrong(
-            f"the work stands where {mark!r} isn't the word it waits on ({_described(name, held)});"
+            f"the work stands where {mark!r} isn't the word it waits on ({_described(name, word)});"
             " mark handed once a stage's deliverables reach the user, signed on their word on"
             " them or on the inspection's pass, and give the hearing's agreement by the aim that"
             " gives the chosen flow"
@@ -80,14 +80,14 @@ def moved(steering: Steering) -> Steering:
     return marked
 
 
-def _after(name: str | None, held: str | None, mark: str) -> str | None:
+def _after(name: str | None, word: str | None, mark: str) -> str | None:
     # The hearing's agreement comes with the aim that gives its stages, and the inspection hands
     # nothing over, so its pass follows its word awaited.
     if name == "hearing":
         return None
     if name == "inspection":
-        return "given" if (held, mark) == ("awaited", "signed") else None
-    return _MARKS.get((held, mark))
+        return "given" if (word, mark) == ("awaited", "signed") else None
+    return _MARKS.get((word, mark))
 
 
 def _done(steering: Steering, flow: Flow) -> bool:
