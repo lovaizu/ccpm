@@ -1,7 +1,6 @@
-"""records, as dog's orchestrator runs it on the user's private repository, and as Claude Code
-runs it by dog's guard hook before each tool call that may write:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/records guard`. It runs the code of this folder,
-whose `command` module says what it takes and gives."""
+"""records, as dog's orchestrator runs it on the user's private repository:
+`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/records`. It runs the code of this folder, whose
+`command` module says what it takes and gives."""
 
 from __future__ import annotations
 

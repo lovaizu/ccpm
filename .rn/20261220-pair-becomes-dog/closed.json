@@ -49,6 +49,15 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Drop the guard hook, which refuses each write into the private repository by any other way than the records script, with its script, its tests, and each place that speaks of it: plugins/dog/hooks/hooks.json (the PreToolUse hook and the description), plugins/dog/domain/scripts/records/ (guard.py and its subcommand in command.py, __init__.py, __main__.py, and knowledge.py where it names the guard), dev/dog/tests/unit/test_dog_records_guard.py and test_dog_main.py, plugins/dog/domain/orchestrator.md, plugins/dog/README.md:258, dev/dog/architecture.md (the decision at :218-223, P2.7, and the sequence's guard participant), and dev/dog/images/components-places.svg. The records script's own refusal of a write that holds a secret stays.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

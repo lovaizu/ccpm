@@ -57,9 +57,6 @@
   <rect class="box" x="480" y="240" width="280" height="90" rx="0"/>
   <text class="name mid" x="620.0" y="279">orchestrator</text>
   <text class="kind mid" x="620.0" y="299">[prompt]</text>
-  <rect class="box" x="920" y="240" width="280" height="90" rx="0"/>
-  <text class="name mid" x="1060.0" y="279">guard</text>
-  <text class="kind mid" x="1060.0" y="299">[hook]</text>
   <rect class="box" x="40" y="460" width="280" height="90" rx="0"/>
   <text class="name mid" x="180.0" y="499">knowledge</text>
   <text class="kind mid" x="180.0" y="519">[hook]</text>
@@ -91,9 +88,6 @@
   <text class="label small halo start" x="630" y="382">starts and stops each session,</text>
   <text class="label small halo start" x="630" y="398">and removes each worktree</text>
   <text class="data halo start" x="630" y="414">(Session, Mend)</text>
-  <path class="line" d="M760,270 L916,270" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="838" y="260">asks before each write</text>
-  <text class="data halo mid" x="838" y="288">(Private repository)</text>
   <path class="line" d="M760,320 L930,456" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="852" y="344">keeps, and asks</text>
   <text class="data halo start" x="852" y="360">(Value, Evaluation,</text>

@@ -57,7 +57,7 @@ departs says so.
     among them or beside them, as such rules pile up into the trivial many that no one can use.
   - P2.6: a change to what the user said once reaches each piece the next time its rn starts or
     Claude Code renews its context, and the user says nothing of it to the piece.
-  - P2.7: no secret enters the private repository, whoever writes it.
+  - P2.7: no secret enters the private repository by dog's writes.
 - P3: nothing lost between conversations and computers
   - P3.1: dog keeps each change to the private repository on the computer at once, and the change
     reaches every other computer with the first send that the network lets through.
@@ -183,8 +183,6 @@ Strategies:
 - knowledge (hook)\
   Hands the sessions script each compaction and each clear of a piece's session, so that rn there
   keeps all that the user said once.
-- guard (hook)\
-  Keeps each write into the private repository to the records script.
 - watch (script)\
   Finds, with no model, each change of a piece's pull request that dog acts on: a new CI failure, a
   mend that CI passed, and a merge or a close, and each time that it can't reach GitHub.
@@ -215,12 +213,12 @@ Strategies:
   each write at once and sending one that can't be sent with the next. [P2.2, P3.1]\
   Intent: each record has one writer that checks its form, and a write made offline reaches the
   other computers once it can.
-- The records script refuses each write that holds a secret, and the guard refuses each write into
-  the private repository by any other way. [P2.7]\
-  Intent: no secret reaches the private repository, as an instruction to use the script is only
-  advice.\
+- The records script refuses each write that holds a secret. [P2.7]\
+  Intent: no secret that dog writes reaches the private repository.\
   Over: the push protection of GitHub, as it covers a private repository only for an organization that
-  pays for it.
+  pays for it; a hook that refuses each write into the private repository by any other way, as it
+  ran at each Write, Edit, and Bash of every session on the computer, refused even a read that names
+  the private repository, and stopped the call where it failed itself.
 - The sessions script alone holds how sessions and worktrees run. [P4.2]\
   Intent: dog works the same with herdr and without it, and a change to either touches one part.
 - A piece's session asks dog's session for a review by a message between sessions, and dog sends
@@ -325,7 +323,6 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant R as records
-  participant G as guard
   participant P as piece's session
   participant K as knowledge
   participant S as sessions
@@ -346,10 +343,6 @@ sequenceDiagram
     else GitHub can't be reached [P3.1]
       R-->>O: keeps it here, for the next write to send (Private repository) [P3.1]
     end
-  end
-  opt a write into the private repository by any other way [P2.7]
-    O->>G: asks before a write by any other way (Private repository) [P2.7]
-    G-->>O: refuses it, naming the records script (Private repository) [P2.7]
   end
   P->>K: compacts or clears its context (Session) [P2.6]
   K->>S: hands on the renewal (Session) [P2.2]

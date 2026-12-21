@@ -6,9 +6,9 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Mapping, Sequence
-from typing import Any, Callable, NamedTuple, TextIO
+from typing import Callable, NamedTuple, TextIO
 
-from records import about, clone, computer, guard, knowledge, name, pair, piece, text
+from records import about, clone, computer, knowledge, name, pair, piece, text
 from records.fault import CantRun, Refused
 
 USAGE = (
@@ -23,13 +23,11 @@ USAGE = (
     "                                    them as JSON on stdin)\n"
     "       records piece text <owner>/<repository> <branch>\n"
     "       records piece list\n"
-    "       records guard                (Claude Code's input of PreToolUse on stdin)\n"
-    "Each but guard takes dog's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
+    "Each takes dog's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
     " private repository's name that the user gave on this computer, or, given none, prints the"
     " one kept, or the one that pair kept on this computer, which it takes over.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
-_ROOT = "CLAUDE_PLUGIN_ROOT"
 _ASK = (
     "the user names their private repository on each computer where dog runs: ask them for it,"
     " as <owner>/<name>, and keep their answer by records repository name <owner>/<name>."
@@ -68,8 +66,6 @@ def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
 
 
 def _answered(argv: list[str], given: TextIO, outside: Outside) -> Answer:
-    if argv == ["guard"]:
-        return _guard(json.loads(given.read()), outside.environ)
     run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
     if run is None:
         raise _Usage
@@ -278,30 +274,6 @@ def _take_in(folder: str) -> str | None:
     about.write_where_missing(folder)
     clone.commit(folder, "Write the README of dog's records")
     return unreached
-
-
-def _guard(call: Mapping[str, Any], environ: Mapping[str, str]) -> Answer:
-    data = environ.get(_DATA)
-    root = environ.get(_ROOT)
-    if not (data and root):
-        raise CantRun(
-            f"the guard can't check the call, as Claude Code gave its hook no {_DATA} or {_ROOT},"
-            " which it gives each hook of a plugin."
-        )
-    guarded = guard.Guarded(
-        os.path.join(data, clone.PRIVATE),
-        os.path.join(root, "domain", "scripts", "records"),
-        name.of(data, name.REPOSITORY),
-    )
-    reason = guard.refusal(call, guarded)
-    if reason is None:
-        return 0, "", ""
-    decision = {
-        "hookEventName": "PreToolUse",
-        "permissionDecision": "deny",
-        "permissionDecisionReason": reason,
-    }
-    return 0, json.dumps({"hookSpecificOutput": decision}) + "\n", ""
 
 
 def _private_of(outside: Outside) -> _Private:

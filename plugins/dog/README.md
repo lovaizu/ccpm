@@ -254,8 +254,8 @@ work that never reached GitHub can't come back once removed.
 
 ### "Could a secret end up in your private repository?"
 
-No. dog writes your private repository through one script, which refuses a write that holds a
-token, a key, or a password. A hook refuses each write into it by any other way.
+Not from dog. dog writes your private repository through one script, which refuses a write that
+holds a token, a key, or a password.
 
 ### "Does it need herdr?"
 

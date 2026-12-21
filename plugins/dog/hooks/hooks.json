@@ -1,5 +1,5 @@
 {
-  "description": "Gives each piece's rn again all that the user said once at each compaction and each clear of its session's context, and refuses each write into the user's private repository by any other way than dog's records script.",
+  "description": "Gives each piece's rn again all that the user said once at each compaction and each clear of its session's context.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,18 +8,6 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\" session renew",
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit|NotebookEdit|Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/records\" guard",
             "onFailure": "block"
           }
         ]

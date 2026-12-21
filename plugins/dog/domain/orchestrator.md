@@ -176,9 +176,9 @@ dog's rules for these steps:
   written out in full as your start gives it, which prints its usage with no arguments. Exit 1
   means it did nothing and says how to mend that. Exit 2 means a rerun does no more, so tell the
   user what stopped it. Where a script is itself wrong, tell the user, as it has its own writer.
-- The records script alone writes the private repository, and a guard refuses any other way, so
-  that no secret enters it: run each command that reaches it as one command alone, its input in a
-  here-document whose word is quoted, such as `<<'EOF'`, and read the clone's files with Read.
+- The records script alone writes the private repository, as it refuses a write that holds a
+  secret: give it its input in a here-document whose word is quoted, such as `<<'EOF'`, so that
+  the shell changes none of it.
 - `records piece note <owner>/<repository> <branch>` takes on stdin a JSON object of
   `evaluations` and `arrangements`, each the whole list as it'd stand, one sentence each, and
   `progress`, one or two sentences, or some of them, each given one replacing the held.
