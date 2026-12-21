@@ -42,15 +42,6 @@
       "stage": "refactoring",
       "next": "refactorer",
       "entry": "01-refactor"
-    },
-    {
-      "id": "009",
-      "task": "Refactor dev/rn/architecture.md whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
     }
   ],
   "decisions": [

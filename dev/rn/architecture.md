@@ -69,11 +69,10 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
     purpose as the facts stand now, and drops each choice that the deliverables already carry out or
     that no longer serves, leaving the course that the work took to the history of its branch.
-  - P5.5: what the work keeps to go on from holds each answer and each piece of feedback of the
-    user's put into clear words, as the purpose, the intent, or a choice that brings the work
-    closer, with like choices joined into one that holds them all, and none of the user's words as
-    they said them, which reach only the one who mends or asked, and stay with that mend or
-    making.
+  - P5.5: the work goes on from each of the user's answers and pieces of feedback put into clear
+    words, as the purpose, the intent, or a choice that brings the work closer, with like choices
+    joined into one. The user's words as they said them reach only the one who mends or asked, and
+    stay with that mend or making.
   - P5.6: rn makes, mends, and refactors each deliverable by the purpose and the choices that hold
     now, and mends it by the problem raised too.
 - P6: value first, refactoring after
@@ -152,7 +151,7 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Purpose\
   Why the user asks for the work, as the trouble that it ends, and what they intend by it: what the
   work keeps as it is and what it never takes on, such as a count made its target. Each decision is
-  weighed against it, as the outcome says what the people get, but not why now or within what.
+  weighed against it.
 - Outcome\
   What the work's people get once it's done, behind the user's first words, in the people's terms,
   which each opportunity and solution serves.
@@ -164,7 +163,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   hands. The one that the work aims at is its target.
 - Decision\
   A choice that brings the work closer to its purpose as the facts stand now, in clear words that
-  may hold several of the user's answers, which no conversation asks again while it holds.
+  may join several of the user's answers. No conversation asks it again while it holds.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -189,12 +188,12 @@ the stages of development that the user chooses for the work, and cuts everythin
   One mend of a task's deliverables to a problem.
 - Problem\
   What's wrong with a deliverable, in the words that raised it: the user's, a review's, or what the
-  trials left. It lies with the Fix that mends it, never in the steering.
+  trials left.
 - Result\
   What a Round or a Fix ended with: what was made, the trial's answer on each condition, or a point.
 - Point\
   A question that only the user can settle. It comes with the answer it recommends, and why, and
-  goes back with the user's answer word for word, which stays with its Round.
+  the user's answer goes back word for word to the one who asked.
 - Trial copy\
   A throwaway copy of the user's repository, without the work's records, in which a deliverable is
   tried as its people would meet it.
@@ -224,32 +223,33 @@ Strategies:
   shows the hearing waiting on the user's agreement.\
   Over: keeping the ended flow beside the new one, as the record would then hold a flow that no
   part of rn reads again.
-- The steering keeps the work's purpose and intent, which the orchestrator gives in the aim once
-  the user agrees to them, and changes only once the user agrees to the change. The orchestrator
-  gets that agreement, as no script can tell an aim that carries the user's word from one that
-  doesn't. Until then the steering holds no purpose, and the hearing's decisions are weighed by the
-  purpose as it's agreed. [P5.3]\
+- The steering keeps the work's purpose and intent, and changes them only once the user agrees to
+  the change. The orchestrator gives them in the aim once the user agrees to them, as no script can
+  tell an aim that carries the user's word from one that doesn't. Until then the steering holds no
+  purpose, and once the user agrees to it, the orchestrator weighs each decision of the hearing by
+  it. [P5.3]\
   Intent: every conversation weighs each decision against the same purpose, the user's own.\
-  Over: the outcome alone, as issue #280 records that rn 0.17.0 kept the outcome in the steering,
-  and its decisions still grew to about 20,000 lines, with nothing saying what each served.
-- The steering holds only the decisions that bring the work closer to its purpose now, and each
-  aim gives the whole list again, weighed by the purpose, with each decision that the deliverables
-  carry out or that no longer serves left out. A decision left out stays in the steering's history
-  on the work's branch. [P5.4]\
+  Over: the outcome alone, as the outcome says what the people get, but not why the user asks for
+  the work now or what it never takes on, so decisions weighed by it alone pile up with nothing
+  saying what each serves.
+- The steering holds only the decisions that bring the work closer to its purpose now. Each aim
+  gives the whole list again, weighed by the purpose, and leaves out each decision that the
+  deliverables carry out or that no longer serves. A decision left out stays in the steering's
+  history on the work's branch. [P5.4]\
   Intent: a conversation that picks the work up reads only what it judges by now, however many
   turns the work takes, with no word from the user that the steering grew.\
-  Over: the decisions as a store of all that the talk settled, as issue #280 records them piling up
-  in rn 0.17.0 though a rule asked for only those that still hold. Over: a cap on the number of
-  decisions, as a count made the target keeps or drops a decision by the count, not by what it
-  serves.
+  Over: the decisions as a store of all that the talk settled, as a store keeps each decision after
+  it stops bearing on the work, so the decisions pile up even under a rule to keep only those that
+  still hold. Over: a cap on the number of decisions, as a count made the target keeps or drops a
+  decision by the count, not by what it serves.
 - The orchestrator gives the user's answers and feedback to the steering only once it has put them
   into clear words, as the purpose, the intent, or a decision, each decision joined with those like
   it into one that holds them all. [P5.5]\
   Intent: the next conversation judges by what the user meant, which the orchestrator puts into
   words for them, and the decisions stay few as the talk goes on.\
   Over: a journal of the user's words as they said them and of the work's course, apart from the
-  steering, as the user set it aside on 2026-12-21: their words as said are noise to whoever judges
-  by them, and keeping them leaves the putting into words undone.
+  steering, as the user's words as said are noise to whoever judges by them, and keeping them
+  leaves the putting into words undone.
 - The role that mends gets its Problem, and the role that asked gets the user's answer to its
   point, in the words that the user said. Each stays with the task's Fix or Round, never in the
   steering, which takes from them only what bears on how the work goes on, as decisions in clear
@@ -356,7 +356,7 @@ Strategies:
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
-  decisions in the steering, at the path that steering names as it starts each of them. [P5.6]\
+  decisions in the steering, at the path that steering names with each of their tasks. [P5.6]\
   Intent: a case that no decision names is met as the user means it, while the decisions stay few.
 - The orchestrator that picks the work up reads the steering whole, its purpose, intent, and
   decisions among it, before it goes on. [P5.4]\
@@ -816,4 +816,4 @@ Strategies:
 | Scenario testing | E2E | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | E2E | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Conformance and compliance testing | E2E | Quality | During the work, as the host's validator checks rn's manifests in seconds, without running rn | The host's validator of plugins finds 0 faults. |
-| Alpha and beta testing | E2E | Benchmark | Apart from the work, in rn's next real work, as only a long work shows whether the steering stays few | Whether the steering stays few as the work goes on, which the user judges from their own use, with no automated check that counts the decisions, as a count made the target is what the work's intent rules out. |
+| Alpha and beta testing | E2E | Benchmark | Apart from the work, in rn's real works, as only a long work shows whether the steering stays few | Whether the steering's decisions stay few as the work goes on, judged by the user from their own use. No automated check counts them, as a count made the target keeps or drops a decision by the count. |
