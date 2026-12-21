@@ -19,6 +19,13 @@
   },
   "tasks": [
     {
+      "id": "012",
+      "task": "Mend the JSON translation so that a run whose translation breaks the file costs only that run: in a real Haiku answer for plugins/rn/domain/schemas/steering.schema.json, the run of lines 12 to 35 came back with each line led by its number, such as \"1 \", which kept the line count and broke the JSON, so the whole file stayed as written, and the runs of lines 62 to 117 and 202 to 232 came back inside a fence of backticks.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",
@@ -83,7 +90,8 @@
     "E2E は足さない。Haiku が行とキーを保つかは、003 で実際の Haiku の答えを記録してユニットテストで再生し、ユーザーが spot で試して確かめる(進行役が決めた、#278 と同じ)。",
     "中身を行のまとまりで訳すときは、ファイルがすでにページの言語かを判定しない。文字のあるまとまりはすべて Haiku に送り、Haiku がページの言語の文章をそのまま残す。中身ではコードとキーの語が文章より多く、ファイル全体の文字では文章の言語を判定できないため(英語のコードに日本語のコメントがあるファイルが、英語のページで訳されない)。訳は覚えておくので、送るのは一度だけ(進行役が決めた)。",
     "行の字下げは文章ではないので、訳の各行の行頭の空白は元の行のものに戻す。実際の Haiku の答えで 1 行目の空白が 5 から 4 に減っていたため(進行役が決めた)。",
-    "004 は、ユーザーが JSON を試して次へと言うまで始めない(spot の訳の土台を変えるため)。ユーザーは写しの spot で試すので、骨組みの直しは worktree で進めてよい(進行役が決めた)。"
+    "004 は、ユーザーが JSON を試して次へと言うまで始めない(spot の訳の土台を変えるため)。ユーザーは写しの spot で試すので、骨組みの直しは worktree で進めてよい(進行役が決めた)。",
+    "JSON の訳の崩れ(実際の Haiku の答えで、行番号を付けたまとまりがファイル全体の訳を消し、``` で囲んだまとまりが書かれたままになった)の直し方は、ユーザーが選ぶまで直す役を始めない。示した候補: 1(推奨) 崩れたまとまりだけ書かれたままにし、確認をまとまりごとにし、囲みだけの答えは外し、指示にも行番号と囲みを付けないと足す、2 指示に足すだけ、3 今のまま。1 なら『崩れたらファイル全体を書かれたまま』の決めごとを変える(進行役が調べた、spot のサーバーに一度送った答えから)。"
   ],
   "flow": {
     "stages": [
