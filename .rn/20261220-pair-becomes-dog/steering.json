@@ -1,24 +1,4 @@
 {
-  "ost": {
-    "outcome": "The user talks with each piece's rn session directly in the worktree that dog readies, and every piece goes by the user's values, evaluations, and arrangements without the user saying them again.",
-    "opportunities": [
-      {
-        "opportunity": "When pair answers in my place, its judgment is shallow, its answers cause rework, and its conversation is mostly noise, so I want to talk with each session myself and keep my focus on that conversation.",
-        "solutions": [
-          {
-            "solution": "pair becomes dog, which keeps each piece's state, restores each piece's worktree at /dog:up with rn started in it and given the user's values, evaluations, and arrangements, relays and answers nothing, keeps the CI agent, runs the evaluator when the user asks from a piece's session, and stops and cleans at /dog:dn keeping how far each piece got.",
-            "target": true,
-            "assumptions": [
-              "After /dog:up, rn has started the piece's work in each piece's worktree, and the user talks with it there with no word of dog in between.",
-              "rn in each worktree goes by the values, the arrangements for every piece, and the piece's own, without the user saying them again.",
-              "An evaluation that the user asks for from a piece's session comes back to that session before the merge.",
-              "After /dog:dn, a later /dog:up still knows how far each piece got."
-            ]
-          }
-        ]
-      }
-    ]
-  },
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
@@ -31,33 +11,17 @@
     "pair's existing files may be reused, but each maker reads every file of pair it keeps, changes, or drops whole before it does, as the user asked.",
     "evaluations start empty, for every piece and for each piece; the evaluator judges as pair's does now and also checks each evaluation there is; the user adds them by their word when they see what to check, as with #300's arrangements.",
     "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
-    "dog doesn't support going back to pair: the user moves each computer from pair to dog and uninstalls pair, so dog's records need not stay readable by pair.",
-    "The takeover from pair adopts no pair session still running; the user stops pair with /pair:dn first, and /dog:up starts each piece anew.",
     "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
-    "The deliverables: dev/dog/architecture.md and its two figures, rewritten whole; plugins/dog/ (README.md, CHANGELOG.md keeping pair's history, plugin.json, images/overview.svg, skills up and dn, agents, domain orchestrator.md, evaluator.md, ci-agent.md, schemas, scripts, hooks.json); dev/dog/tests/; and the name in .claude-plugin/marketplace.json, README.md, dev/README.md, the Vale vocabulary accept.txt, and dev/rn/tests/unit/test_rn_role_command.py.",
-    "The user decided to release dog now as 0.4.0 in this pull request, as the user used it a morning with no fault: the refactoring of dog's deliverables, #300's tidying included, is left out of this work, and the inspection still runs before the merge."
+    "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
-        "word": "given"
-      },
-      {
-        "stage": "design"
-      },
-      {
-        "stage": "development-and-tests",
-        "word": "given"
-      },
-      {
-        "stage": "refactoring"
-      },
-      {
-        "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "hearing",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
