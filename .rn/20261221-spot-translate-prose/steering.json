@@ -23,13 +23,6 @@
   },
   "tasks": [
     {
-      "id": "012",
-      "task": "Take each Haiku translation's reply as structured output through $.model.complete's schema, for each form in plugins/spot/hooks/translate.ts: a run of source lines comes back as an array of its lines, and a Markdown block as its text, so that no line number or fence of backticks reaches the page. A run whose reply has another number of lines, or whose lines break the JSON file's paths, stays as written while every other run of the file shows its translation. In a real Haiku answer for plugins/rn/domain/schemas/steering.schema.json, the run of lines 12 to 35 came back with each line led by its number, which kept the line count and broke the JSON, so the whole file stayed as written, and the runs of lines 62 to 117 and 202 to 232 came back inside a fence of backticks.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",

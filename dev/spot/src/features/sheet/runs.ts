@@ -1,10 +1,13 @@
-// Where a file's source is cut into the runs of whole lines that go to be translated: at each
-// blank line, and a long run again before its least indented line, so that where a run ends rests
-// on its own lines, not on where it lies in the file, and an edit sends again only the runs that it
-// touches.
+// Where a file's source is cut into the runs of whole lines that go to be translated, and where a
+// run's translated lines go back: it's cut at each blank line, and a long run again before its least
+// indented line, so that where a run ends rests on its own lines, not on where it lies in the file,
+// and an edit sends again only the runs that it touches.
 
 /** `linesFrom1` runs from the run's first line to its last, each counted from 1. */
 export type Run = { text: string; linesFrom1: { start: number; end: number } };
+
+/** `lines` stand in for the run's, as many as the run holds. */
+export type TranslatedRun = { linesFrom1: Run["linesFrom1"]; lines: string[] };
 
 // A run of more characters than this is long: its translation, in Japanese too, then fits the 4096
 // tokens that the mod's hooks/translate.ts lets Haiku answer with.
@@ -55,4 +58,10 @@ function cutAt(lines: readonly string[]): number {
   const middle = lines.length / 2;
   const cuts = indents.keys().filter((at) => at > 0 && indents[at] === least);
   return cuts.reduce((best, at) => (Math.abs(at - middle) < Math.abs(best - middle) ? at : best));
+}
+
+export function withRuns(lines: readonly string[], runs: readonly TranslatedRun[]): string[] {
+  const shown = [...lines];
+  for (const run of runs) shown.splice(run.linesFrom1.start - 1, run.lines.length, ...run.lines);
+  return shown;
 }

@@ -43,8 +43,8 @@ function shownLines(): (string | null)[] {
 }
 
 function answerRuns(tag: string): Promise<void> {
-  settleResult(commandIdAt(FIRST_RUN), { text: `// It's line one. ${tag}\nrun();` });
-  settleResult(commandIdAt(SECOND_RUN), { text: `// It's next. ${tag}` });
+  settleResult(commandIdAt(FIRST_RUN), { lines: [`// It's line one. ${tag}`, "run();"] });
+  settleResult(commandIdAt(SECOND_RUN), { lines: [`// It's next. ${tag}`] });
   return after(() => {});
 }
 
@@ -134,7 +134,7 @@ test.failing(
     replyTimes("POST /api/commands, tree", 1);
     await changeFile("src/edit.ts", edited);
     const sent = bodiesAsked();
-    settleResult(commandIdAt(-1), { text: "// It's mended. edit" });
+    settleResult(commandIdAt(-1), { lines: ["// It's mended. edit"] });
     await after(() => {});
     expect([sent, shownLines()]).toEqual([
       [

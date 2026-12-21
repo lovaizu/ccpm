@@ -3,9 +3,15 @@
 // ModelCompleteResult of "claude-code", as commands.ts, which spot's E2E tests and video read,
 // imports this module, and their type checks have none of Claude Code's declarations.
 import * as v from "../packages/valibot.js";
-import { JsonObject, parsed } from "../server/message";
+import { JsonObject, parsed, shown, WrongMessage } from "../server/message";
 
-export type Completion = { model: string; system: string; prompt: string; maxTokens: number };
+export type Completion = {
+  model: string;
+  system: string;
+  prompt: string;
+  maxTokens: number;
+  schema: Record<string, unknown>;
+};
 
 export type Completed = { isAnswered: true; text: string } | { isAnswered: false; reason: string };
 
@@ -20,7 +26,7 @@ const MAX_TOKENS = 4096;
 function markdownSystemOf(language: string): string {
   return [
     `You translate one block of a Markdown document for a reader of ${language}.`,
-    `Reply with the block's translation into ${language} alone, as Markdown, with no word of your own.`,
+    `Reply with a JSON object whose "text" is the block's translation into ${language} alone, as Markdown, with no word of your own.`,
     "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, HTML tags, and footnote marks such as [^1].",
     "Keep each mark of Markdown, such as the ** around bold words, around the words that it marks in your translation.",
     "Translate the text of each link and the alt text of each image.",
@@ -32,7 +38,7 @@ function markdownSystemOf(language: string): string {
 function textSystemOf(language: string): string {
   return [
     `You translate one paragraph of a plain-text file for a reader of ${language}.`,
-    `Reply with the paragraph's translation into ${language} alone, as plain text, with no word of your own.`,
+    `Reply with a JSON object whose "text" is the paragraph's translation into ${language} alone, as plain text, with no word of your own.`,
     "The reader sees each character as you write it, so add no mark of Markdown, such as backticks, asterisks, or a # at the start of a line.",
     "Keep these as written: names of files and commands, code, numbers and signs such as 2*3*4 or <TAB>, and URLs.",
     "Give your translation as many lines as the paragraph has, breaking it where the paragraph breaks, so that each line holds what its line of the paragraph says.",
@@ -45,17 +51,61 @@ function textSystemOf(language: string): string {
 function sourceSystemOf(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    `Reply with the run alone, its prose in ${language}, with no word of your own and no mark around it, such as a fence of backticks.`,
+    `Reply with a JSON object whose "lines" holds each line of the run in order, its prose in ${language}, with no word of your own.`,
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
     `Keep the prose that is in ${language} already as written.`,
     "Keep everything else as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
     "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
-    "Give your reply as many lines as the run has, each line holding what its line of the run says and starting with the same spaces.",
+    'Give "lines" one string for each line of the run, holding what its line of the run says and starting with the same spaces.',
   ].join(" ");
 }
 
+// The API takes a schema only where each object of it allows no field beyond its own.
+function replyOf(properties: Record<string, unknown>): Record<string, unknown> {
+  return {
+    type: "object",
+    properties,
+    required: Object.keys(properties),
+    additionalProperties: false,
+  };
+}
+
+// The shape of each reply is the provider's structured output, so that Haiku's reply reads as
+// JSON with no mark around it, such as a fence of backticks, and a run's lines stand apart, with no
+// number before each. The system prompt says the shape too, as a request goes without it where the
+// provider, the model, or the organization takes none.
+const TEXT_REPLY = replyOf({ text: { type: "string" } });
+
+const LINES_REPLY = replyOf({ lines: { type: "array", items: { type: "string" } } });
+
+const TEXT_SHAPE = 'Haiku\'s translation must be a JSON object whose "text" is the translation';
+
+const LINES_SHAPE =
+  'Haiku\'s translation must be a JSON object whose "lines" holds a string for each line of the run';
+
+const Text = JsonObject({ text: v.string(TEXT_SHAPE) }, TEXT_SHAPE);
+
 // TODO(rn@ccpm): task 004 drops "text", as a text file then goes by its source, its lines in runs.
-const SYSTEMS = { markdown: markdownSystemOf, text: textSystemOf, source: sourceSystemOf } as const;
+const FORMS = {
+  markdown: {
+    systemOf: markdownSystemOf,
+    schema: TEXT_REPLY,
+    reply: Text,
+    shape: TEXT_SHAPE,
+  },
+  text: {
+    systemOf: textSystemOf,
+    schema: TEXT_REPLY,
+    reply: Text,
+    shape: TEXT_SHAPE,
+  },
+  source: {
+    systemOf: sourceSystemOf,
+    schema: LINES_REPLY,
+    reply: JsonObject({ lines: v.array(v.string(LINES_SHAPE), LINES_SHAPE) }, LINES_SHAPE),
+    shape: LINES_SHAPE,
+  },
+} as const;
 
 const BLOCK = 'a translation\'s "text" must be the block to translate';
 
@@ -79,15 +129,39 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   const { text, language, form } = parsed(Translation, params);
   return {
     model: "haiku",
-    system: SYSTEMS[form](LANGUAGES[language]),
+    system: FORMS[form].systemOf(LANGUAGES[language]),
     prompt: text,
     maxTokens: MAX_TOKENS,
+    schema: FORMS[form].schema,
   };
 }
 
-export function translatedOf(completed: Completed): { text: string } | { error: string } {
+function jsonIn(reply: string, shape: string): unknown {
+  try {
+    return JSON.parse(reply);
+  } catch (error) {
+    /* istanbul ignore if -- JSON.parse() throws SyntaxError alone */
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new WrongMessage(`${shape}, not ${shown(reply)}`);
+  }
+}
+
+// The reply is read whether or not the request carried the schema, as a reply cut short by the
+// cap of tokens breaks the shape either way.
+export function translatedOf(
+  completed: Completed,
+  params: Record<string, unknown>,
+): { text: string } | { lines: string[] } | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
   }
-  return { text: completed.text.trim() };
+  const { reply, shape } = FORMS[parsed(Translation, params).form];
+  try {
+    const read = parsed(reply, jsonIn(completed.text, shape));
+    return "lines" in read ? { lines: read.lines } : { text: read.text.trim() };
+  } catch (error) {
+    /* istanbul ignore if -- parsed() and jsonIn() throw WrongMessage alone */
+    if (!(error instanceof WrongMessage)) throw error;
+    return { error: `spot: ${error.message}` };
+  }
 }

@@ -6,19 +6,22 @@
 import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
 import { translationOf } from "../../state/translations";
-import { runsOf } from "./runs";
+import { runsOf, type TranslatedRun, withRuns } from "./runs";
+
+/** Read where a component runs, as it reads each run's translation again as it comes. */
+export function translatedRunsOf(lines: readonly string[]): TranslatedRun[] {
+  return runsOf(lines).flatMap((run) => {
+    if (writtenIn([run.text]) === undefined) return [];
+    const translation = translationOf(run.text, "source");
+    return translation === undefined
+      ? []
+      : [{ linesFrom1: run.linesFrom1, lines: translation.split("\n") }];
+  });
+}
 
 /** Read where a component runs, as it reads each run's translation again as it comes. */
 export function translatedLinesOf(lines: readonly string[]): string[] {
-  const shown = [...lines];
-  for (const run of runsOf(lines)) {
-    if (writtenIn([run.text]) === undefined) continue;
-    const translation = translationOf(run.text, "source");
-    if (translation === undefined) continue;
-    const translated = translation.split("\n");
-    shown.splice(run.linesFrom1.start - 1, translated.length, ...translated);
-  }
-  return shown;
+  return withRuns(lines, translatedRunsOf(lines));
 }
 
 /**

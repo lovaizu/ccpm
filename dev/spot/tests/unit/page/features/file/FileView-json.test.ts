@@ -320,14 +320,18 @@ const noteOf = (tag: string) => [
   "}",
 ];
 
-const translatedNoteOf = (tag: string) =>
-  `{\n  "name": "spot",\n  "note": "It reads as soon as it opens. ${tag}"\n}`;
+const translatedNoteOf = (tag: string) => [
+  "{",
+  '  "name": "spot",',
+  `  "note": "It reads as soon as it opens. ${tag}"`,
+  "}",
+];
 
 const RUN = 1;
 
 async function translateNote(
   tag: string,
-  answer: string,
+  answer: string[],
   view: "Rendered" | "Source" = "Rendered",
 ): Promise<unknown[]> {
   await show(noteOf(tag), 1);
@@ -335,7 +339,7 @@ async function translateNote(
   asked.length = 0;
   await after(() => translate()?.click());
   const sent = bodiesAsked();
-  settleResult(commandIdAt(RUN), { text: answer });
+  settleResult(commandIdAt(RUN), { lines: answer });
   await after(() => {});
   return sent;
 }
@@ -386,29 +390,54 @@ test("Given a JSON file shown as Source, when the user turns translation on, the
   ]);
 });
 
+// Two runs, as a blank line parts them: the name's, lines 1 to 2, and the note's, lines 4 to 5.
+const twoRunsOf = (tag: string) => [
+  "{",
+  `  "name": "名前です。${tag}",`,
+  "",
+  `  "note": "開いてすぐ読めます。${tag}"`,
+  "}",
+];
+
 test.each([
-  ["Rendered", "a key translated", '{\n  "名前": "spot",\n  "note": "It reads."\n}'],
-  ["Source", "a quote left open", '{\n  "name": "spot,\n  "note": "It reads."\n}'],
+  [
+    "Rendered",
+    "each line led by its number, as Haiku gave a run of a JSON file",
+    ['4  "note": "It reads."', "5 }"],
+  ],
+  ["Source", "a key translated", ['  "メモ": "It reads."', "}"]],
 ] as const)(
-  "Given a JSON file in its %s view whose translation comes with %s, when it comes, then the file shows as written, and the user is told why",
+  "Given a JSON file of two runs in its %s view, when the second run's translation comes with %s and then the first's comes, then the second run alone shows as written, the first reads translated, and the user is told once why",
   async (view, _, answer) => {
     const before = (await notices()).length;
-    await translateNote(view, answer, view);
+    await show(twoRunsOf(view), 2);
+    if (view === "Source") await after(() => choose(page, "Source"));
+    await after(() => translate()?.click());
+    settleResult(commandIdAt(2), { lines: [...answer] });
+    await after(() => {});
+    settleResult(commandIdAt(1), { lines: ["{", `  "name": "It's a name. ${view}",`] });
+    await after(() => {});
     expect([
       view === "Source" ? linesShown() : shown().pairs,
       (await notices()).slice(before),
     ]).toEqual([
       view === "Source"
-        ? ["1{", '2  "name": "spot",', `3  "note": "開いてすぐ読めます。${view}"`, "4}"]
+        ? [
+            "1{",
+            `2  "name": "It's a name. ${view}",`,
+            "3",
+            `4  "note": "開いてすぐ読めます。${view}"`,
+            "5}",
+          ]
         : [
-            ["name", "spot"],
+            ["name", `It's a name. ${view}`],
             ["note", `開いてすぐ読めます。${view}`],
           ],
       [
         {
           type: "info",
           title:
-            "spot: the translation names this file's parts by other paths, so the file shows as written",
+            "spot: the translation of lines 4-5 names this file's parts by other paths, so those lines show as written",
         },
       ],
     ]);
@@ -425,7 +454,9 @@ test.failing(
     asked.length = 0;
     await after(() => translate()?.click());
     const sent = bodiesAsked();
-    settleResult(commandIdAt(RUN), { text: '{\n  // The port it listens on.\n  "port": 8080\n}' });
+    settleResult(commandIdAt(RUN), {
+      lines: ["{", "  // The port it listens on.", '  "port": 8080', "}"],
+    });
     await after(() => {});
     expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
       [

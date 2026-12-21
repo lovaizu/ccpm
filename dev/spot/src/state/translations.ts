@@ -5,7 +5,7 @@
 import type { Accessor } from "solid-js";
 import { language, t, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
-import { ask, link, textOf } from "./commands";
+import { ask, link, stringsOf, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
 
@@ -30,9 +30,8 @@ export type Form = "markdown" | "text" | "source";
 // on it would name a line that the user didn't read. It throws an Error that tells the user why the
 // run stays as written. Each line takes the spaces that start its line of the run, as indentation
 // isn't prose, and Haiku doesn't always keep it.
-function inPlace(source: string, translation: string): string {
+function inPlace(source: string, translated: readonly string[]): string {
   const written = source.split("\n");
-  const translated = translation.split("\n");
   if (translated.length !== written.length) {
     throw new Error(t("notice.linesMoved", written.length, translated.length));
   }
@@ -104,16 +103,19 @@ function passTurn(): void {
 async function translate(block: Block): Promise<string | undefined> {
   await takeTurn();
   try {
-    const text = textOf(
-      await ask("translate", { text: block.source, language: block.to, form: block.form }),
-      "text",
-      "translate",
-    );
-    const shown = block.form === "source" ? inPlace(block.source, text) : text;
+    const result = await ask("translate", {
+      text: block.source,
+      language: block.to,
+      form: block.form,
+    });
+    const shown =
+      block.form === "source"
+        ? inPlace(block.source, stringsOf(result, "lines", "translate"))
+        : textOf(result, "text", "translate");
     keep(block.key, shown);
     return shown;
   } catch (error) {
-    /* istanbul ignore if -- ask() and textOf() throw Error alone */
+    /* istanbul ignore if -- ask(), stringsOf(), and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The block stays as written. Where the link to the session ended, session.ts has told why.
     if (link() === "lost" || told.has(error.message)) return undefined;

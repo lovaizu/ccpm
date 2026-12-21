@@ -165,8 +165,8 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
 
 // The page asks for the old side's run, then the new side's, after the pull request and the diff.
 function answerSides(path: string): Promise<void> {
-  settleResult(commandIdAt(2), { text: `{\n  "note": "An old line ${path}"\n}` });
-  settleResult(commandIdAt(3), { text: `{\n  "note": "A new line ${path}"\n}` });
+  settleResult(commandIdAt(2), { lines: ["{", `  "note": "An old line ${path}"`, "}"] });
+  settleResult(commandIdAt(3), { lines: ["{", `  "note": "A new line ${path}"`, "}"] });
   return after(() => {});
 }
 
@@ -266,9 +266,11 @@ test.failing.each([
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
     settleResult(commandIdAt(2), {
-      text: `// Line one ${place}\n// An old line two\n// An old line three\nrun();`,
+      lines: [`// Line one ${place}`, "// An old line two", "// An old line three", "run();"],
     });
-    settleResult(commandIdAt(3), { text: `// Line one ${place}\n// A new line two\nrun();` });
+    settleResult(commandIdAt(3), {
+      lines: [`// Line one ${place}`, "// A new line two", "run();"],
+    });
     await after(() => {});
     const row = [
       ...(page

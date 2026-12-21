@@ -274,7 +274,7 @@ async function readRun(run: string): Promise<void> {
 test("Given a run of a file's source, when its translation comes with as many lines as the run, then the run reads in it, and the browser keeps it", async () => {
   const run = '{\n  "note": "読めます。"\n}';
   await readRun(run);
-  settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
+  settleResult(commandIdAt(0), { lines: ["{", '  "note": "It reads."', "}"] });
   await settle();
   expect([
     translationOf(run, "source"),
@@ -296,7 +296,10 @@ test("Given a run of a JSON file's source, when Haiku's translation comes with i
   translationOf(run, "source");
   await settle();
   settleResult(commandIdAt(0), {
-    text: recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text,
+    lines:
+      recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text.split(
+        "\n",
+      ),
   });
   await settle();
   expect(translationOf(run, "source")).toBe(
@@ -311,14 +314,14 @@ test("Given a run of a JSON file's source, when Haiku's translation comes with i
 });
 
 test.each([
-  ["fewer", '{\n  "about": "短いです。"\n}', '{ "about": "It\'s short." }\n}', 2],
-  ["more", '{\n  "about": "長いです。"\n}', '{\n  "about":\n    "It\'s long."\n}', 4],
+  ["fewer", '{\n  "about": "短いです。"\n}', ['{ "about": "It\'s short." }', "}"], 2],
+  ["more", '{\n  "about": "長いです。"\n}', ["{", '  "about":', '    "It\'s long."', "}"], 4],
 ])(
   "Given a run of a file's source, when its translation comes with %s lines than the run, then the run stays as written, the browser keeps nothing, and the user is told why",
   async (_, run, translation, given) => {
     await readRun(run);
     const before = (await notices()).length;
-    settleResult(commandIdAt(0), { text: translation });
+    settleResult(commandIdAt(0), { lines: translation });
     await settle();
     expect([
       translationOf(run, "source"),
