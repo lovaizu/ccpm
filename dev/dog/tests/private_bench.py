@@ -171,25 +171,6 @@ def record_of(
     )
 
 
-def pairs_record(
-    computer: str | None,
-    waiting: bool,
-    pushed: bool,
-    arrangements: tuple[str, ...] = (),
-    progress: str | None = None,
-) -> str:
-    """A piece's record as pair wrote it, with what it kept for its notice hooks."""
-    return (
-        "{\n"
-        f'  "computer": {json.dumps(computer)},\n'
-        f'  "waiting": {str(waiting).lower()},\n'
-        f'  "pushed": {str(pushed).lower()},\n'
-        f'  "arrangements": {_listed(arrangements)},\n'
-        f'  "progress": {json.dumps(progress)}\n'
-        "}\n"
-    )
-
-
 def _listed(sentences: tuple[str, ...]) -> str:
     listed = ",\n".join(f"    {json.dumps(each)}" for each in sentences)
     return f"[\n{listed}\n  ]" if sentences else "[]"
@@ -260,7 +241,7 @@ def holding_pushes(github: str) -> Iterator[_Release]:
 
 
 def pushed_by_hand(github: str, folder: str, path: str, text: str) -> None:
-    """Another writer than records, such as an older pair, puts a file on GitHub."""
+    """Another writer than records, such as the user by hand, puts a file on GitHub."""
     work = os.path.join(folder, "by-hand")
     if not os.path.isdir(work):
         _git(folder, "clone", "--quiet", _bare(github), work)

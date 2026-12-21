@@ -23,7 +23,6 @@ from private_bench import (
     computer,
     holding_pushes,
     on_github,
-    pairs_record,
     pushed_by_hand,
     record_of,
     records,
@@ -306,12 +305,11 @@ def test_a_piece_named_out_of_form_is_refused(
         pytest.param('{"computer": null, "evaluations": "Opens."}', id="evaluations as one string"),
         pytest.param('{"computer": null, "arrangements": [""]}', id="an empty arrangement"),
         pytest.param('{"computer": null, "progress": ""}', id="empty progress"),
-        pytest.param('{"computer": null, "waiting": "yes"}', id="pair's waiting not a boolean"),
     ],
 )
 def test_a_record_out_of_form_on_github_stops_the_take(github: str, tmp_path: Any, held: str):
-    """Given GitHub holding a record of the piece out of the form that dog and pair write, as
-    another writer put it
+    """Given GitHub holding a record of the piece out of the form that records writes, as another
+    writer put it
     When records runs `piece take` for it
     Then it exits 2 saying that the record isn't one of dog's, and where it lies"""
     pushed_by_hand(github, str(tmp_path), RECORD, held)
@@ -584,49 +582,3 @@ def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
         ),
     )
     assert on_github(github, RECORD) == record_of("desktop")
-
-
-@pytest.mark.parametrize(
-    ("written", "listed"),
-    [
-        pytest.param(
-            pairs_record(None, waiting=False, pushed=True, arrangements=ARRANGEMENTS[:1]),
-            f'"computer": null, "evaluations": [], "arrangements": ["{ARRANGEMENTS[0]}"],'
-            ' "progress": null',
-            id="with its arrangements",
-        ),
-        pytest.param(
-            '{\n  "computer": "desktop",\n  "waiting": true,\n  "pushed": true\n}\n',
-            '"computer": "desktop", "evaluations": [], "arrangements": [], "progress": null',
-            id="before arrangements and progress",
-        ),
-    ],
-)
-def test_list_reads_a_record_that_pair_wrote_without_what_pair_alone_kept(
-    github: str, tmp_path: Any, written: str, listed: str
-):
-    """Given GitHub holding a record of the piece that pair wrote, with or without arrangements and
-    progress, beside its waiting and pushed
-    When records runs `piece list` on the laptop
-    Then it exits 0 printing the piece as dog reads it, with no evaluation, and nothing of waiting
-    or pushed"""
-    pushed_by_hand(github, str(tmp_path), RECORD, written)
-    laptop = computer(github, str(tmp_path), "laptop")
-    assert records(laptop, "piece", "list") == (
-        0,
-        f'{{"repository": "{SHOP}", "branch": "{BRANCH}", {listed}}}\n',
-        "",
-    )
-
-
-def test_take_of_a_record_that_pair_wrote_rewrites_it_in_dog_s_form(github: str, tmp_path: Any):
-    """Given GitHub holding a record of a piece that /pair:dn stopped, with its arrangements and
-    progress
-    When dog's first /dog:up on the laptop runs `piece take` for it
-    Then it exits 0, and GitHub's record names the laptop, with the arrangements and progress as
-    they were, and no waiting or pushed"""
-    written = pairs_record(None, False, True, ARRANGEMENTS, PROGRESS)
-    pushed_by_hand(github, str(tmp_path), RECORD, written)
-    laptop = computer(github, str(tmp_path), "laptop")
-    assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("laptop", (), ARRANGEMENTS, PROGRESS)

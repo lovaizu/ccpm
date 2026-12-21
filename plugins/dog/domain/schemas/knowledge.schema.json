@@ -16,7 +16,7 @@
       }
     },
     "evaluations": {
-      "description": "What the user checks before each merge of every piece, as they settled it, one sentence each in dog's own words of fact in English, such as \"Each command in the README runs as written.\", which the evaluator checks of each pull request beside the piece's own, and which change only on the user's word. A knowledge.json that pair wrote holds none, and reads as one with none.",
+      "description": "What the user checks before each merge of every piece, as they settled it, one sentence each in dog's own words of fact in English, such as \"Each command in the README runs as written.\", which the evaluator checks of each pull request beside the piece's own, and which change only on the user's word.",
       "type": "array",
       "items": {
         "type": "string",
@@ -24,7 +24,7 @@
       }
     },
     "arrangements": {
-      "description": "How every piece's work goes, as the user said it holds for every piece, one sentence each in dog's own words of fact in English, such as \"When the user is to try something for real, rn tells them the exact steps.\", which change only on the user's word. A piece's own arrangement that says otherwise holds for that piece. A knowledge.json that pair wrote before arrangements holds none, and reads as one with none.",
+      "description": "How every piece's work goes, as the user said it holds for every piece, one sentence each in dog's own words of fact in English, such as \"When the user is to try something for real, rn tells them the exact steps.\", which change only on the user's word. A piece's own arrangement that says otherwise holds for that piece.",
       "type": "array",
       "items": {
         "type": "string",

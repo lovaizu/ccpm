@@ -17,17 +17,14 @@ from records.command import USAGE
         pytest.param(["repository", "clone"], id="a subcommand that records hasn't"),
         pytest.param(["knowledge", "keep", "values"], id="the knowledge with a name"),
         pytest.param(["piece", "take", "lovaizu/shop"], id="a piece without its branch"),
-        pytest.param(
-            ["piece", "run", "lovaizu/shop", "12-invoice-csv"], id="a turn, which dog keeps none of"
-        ),
         pytest.param(["session", "name"], id="dog's session without its name"),
     ],
 )
 def test_arguments_of_another_form_exit_2_with_the_usage(
     github: str, tmp_path: Any, argv: list[str]
 ):
-    """Given no subcommand, one that records hasn't, such as pair's turn of a piece, or one with
-    more or fewer arguments than it takes
+    """Given no subcommand, one that records hasn't, or one with more or fewer arguments than it
+    takes
     When records runs with it
     Then it exits 2 with the usage on stderr"""
     assert records(computer(github, str(tmp_path), "desktop"), *argv) == (2, "", USAGE)

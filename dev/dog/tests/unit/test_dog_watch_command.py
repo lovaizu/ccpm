@@ -361,7 +361,7 @@ def test_github_out_of_reach_prints_a_finding_once_and_another_once_reached_agai
 
 
 def test_a_watch_of_more_than_pulls_gives_the_usage(bench: _Bench):
-    """Given a repository named after pulls, as an earlier dog took them
+    """Given a repository named after pulls, as the watch takes none
     When dog starts the watch with it
     Then it exits 2 with the usage, having asked gh nothing"""
     assert _ran(bench, ["pulls", CCPM], _STOPPED) == (2, "", USAGE)

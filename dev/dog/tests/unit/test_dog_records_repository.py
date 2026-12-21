@@ -55,21 +55,6 @@ def test_sync_leaves_the_readme_that_github_holds_as_it_is(github: str, tmp_path
     assert on_github(github, "README.md") == "# Mine\n"
 
 
-def test_sync_leaves_the_lessons_of_an_earlier_pair_as_they_are(github: str, tmp_path: Any):
-    """Given GitHub holding a lesson and its index under knowledge/, as an earlier pair wrote them
-    When records runs `repository sync`
-    Then GitHub still holds both as they were, as only the user decides to remove them"""
-    lesson = "---\nname: yen\ndescription: each amount in yen shows no decimals\n---\n"
-    pushed_by_hand(github, str(tmp_path), "knowledge/yen.md", lesson)
-    pushed_by_hand(github, str(tmp_path), "knowledge/README.md", "- [yen](yen.md)\n")
-    desktop = computer(github, str(tmp_path), "desktop")
-    records(desktop, "repository", "sync")
-    assert (
-        on_github(github, "knowledge/yen.md"),
-        on_github(github, "knowledge/README.md"),
-    ) == (lesson, "- [yen](yen.md)\n")
-
-
 def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
     tmp_path: Any, monkeypatch: pytest.MonkeyPatch
 ):
@@ -140,20 +125,6 @@ def test_sync_prints_the_evaluations_for_every_piece_between_values_and_arrangem
         "- When the user is to try something for real, rn tells them the exact steps.\n"
     )
     assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
-
-
-def test_sync_reads_the_knowledge_of_an_earlier_pair_as_one_with_no_arrangements(
-    github: str, tmp_path: Any
-):
-    """Given GitHub holding knowledge.json with values alone, as pair 0.3.1 wrote it
-    When records runs `repository sync`
-    Then it prints the values alone under the clone's folder, and GitHub's knowledge.json is as it
-    was"""
-    pushed_by_hand(github, str(tmp_path), "knowledge.json", KNOWLEDGE_WRITTEN)
-    desktop = computer(github, str(tmp_path), "desktop")
-    shown = "values:\n- 目的とあるべき姿から判断する\n- 推測せず事実ベースで判断する\n"
-    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + shown, "")
-    assert on_github(github, "knowledge.json") == KNOWLEDGE_WRITTEN
 
 
 def test_sync_prints_the_values_alone_once_no_arrangement_for_every_piece_is_kept(

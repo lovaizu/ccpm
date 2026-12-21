@@ -29,9 +29,6 @@ class Record(NamedTuple):
 
 _LISTS = ("evaluations", "arrangements")
 _NOTED = {*_LISTS, "progress"}
-# What pair's records held for its notice hooks, read so that each piece that pair kept goes on,
-# and left out of each record that dog writes, as dog reads neither.
-_PAIRS_OWN = {"waiting", "pushed"}
 _NOTE_FORM = (
     "the note must be a JSON object of one or more of evaluations, what the user checks before the"
     " piece's merge, and arrangements, how the piece's work goes, each a list of a sentence each,"
@@ -190,7 +187,7 @@ def _is_branch(name: str) -> bool:
 def _in_form(held: object) -> Record | None:
     if not (isinstance(held, dict) and "computer" in held):
         return None
-    if not set(held) <= {*Record._fields, *_PAIRS_OWN}:
+    if not set(held) <= set(Record._fields):
         return None
     evaluations, arrangements = (held.get(field, []) for field in _LISTS)
     progress = held.get("progress")
@@ -199,7 +196,6 @@ def _in_form(held: object) -> Record | None:
         and _are_sentences(evaluations)
         and _are_sentences(arrangements)
         and (progress is None or _is_progress(progress))
-        and all(isinstance(held.get(field, False), bool) for field in _PAIRS_OWN)
     )
     if not in_form:
         return None

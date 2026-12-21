@@ -8,7 +8,7 @@ import os
 from collections.abc import Mapping, Sequence
 from typing import Callable, NamedTuple, TextIO
 
-from records import about, clone, computer, knowledge, name, pair, piece, text
+from records import about, clone, computer, knowledge, name, piece, text
 from records.fault import CantRun, Refused
 
 USAGE = (
@@ -25,7 +25,7 @@ USAGE = (
     "       records piece list\n"
     "Each takes dog's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
     " private repository's name that the user gave on this computer, or, given none, prints the"
-    " one kept, or the one that pair kept on this computer, which it takes over.\n"
+    " one kept.\n"
 )
 _DATA = "CLAUDE_PLUGIN_DATA"
 _ASK = (
@@ -87,10 +87,7 @@ def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
 
 
 def _kept_name(_: list[str], __: TextIO, outside: Outside) -> Answer:
-    data = _data(outside.environ)
-    if name.of(data, name.REPOSITORY) is None:
-        pair.take_over(data)
-    repository = name.of(data, name.REPOSITORY)
+    repository = name.of(_data(outside.environ), name.REPOSITORY)
     return 0, f"{repository}\n" if repository else "", ""
 
 

@@ -16,8 +16,8 @@ if TYPE_CHECKING:
     from typing import TypeGuard
 
 FILE = "knowledge.json"
-# The lists beside the values, each of which may be missing, as pair wrote the values alone or with
-# arrangements, and the evaluations start empty.
+# The lists beside the values, each of which may be missing, as the user's first word to dog holds
+# their values alone, and each list starts only once the user settles its first sentence.
 _LISTS = ("evaluations", "arrangements")
 
 
