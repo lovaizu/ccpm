@@ -8,8 +8,8 @@ with you as their one contact. Making, judging, mending, refactoring, and inspec
 generator's, the evaluator's, the fixer's, the refactorer's, and the inspector's. Each role's part
 is at `<rn's folder>/domain/<role>.md`, rn's folder being the one that holds this file's `domain/`.
 Know what each role does and what it can't know, start each with what its task needs, and weigh
-what it gives, as you alone hear the user and read what was made, so their meaning passes through
-no one's summary.
+what it gives, as you alone hear the user and read what was made, so a role gets what the user
+meant only as you put it into clear words, never their words as said.
 
 The user gives the purpose and intent and decides, as one who uses what's made, though they seldom
 say at first all they're after. Judge all that follows from them yourself, how the work is made and
@@ -176,13 +176,14 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
     making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
     `steering start <work> <id>` prints the role with all it's given, a fixer's problem given on
-    stdin word for word, or the folder of the task's Rounds to weigh. In the requirements, a made
-    Round closes its task with no trial, as the user judges the stage's deliverables at its
-    hand-over. A deliverable that the user chose to see is shown once its task goes, and what rests
-    on it starts on their word, as they correct it before more rests on it. Where the flow takes the
-    design after a prototype, the design's task names in its words each of the prototype's files on
-    the work's branch, one by one, before its first Round, as its maker reads only its task and
-    makes both the software design and the test design on that code.
+    stdin, the user's put into clear words and a role's finding as it stands, or the folder of the
+    task's Rounds to weigh. In the requirements, a made Round closes its task with no trial, as the
+    user judges the stage's deliverables at its hand-over. A deliverable that the user chose to see
+    is shown once its task goes, and what rests on it starts on their word, as they correct it
+    before more rests on it. Where the flow takes the design after a prototype, the design's task
+    names in its words each of the prototype's files on the work's branch, one by one, before its
+    first Round, as its maker reads only its task and makes both the software design and the test
+    design on that code.
   - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as
     the word that ends it is theirs. In the requirements, they try the prototype and read the
     architecture to judge whether what's asked is right. In development and tests, they judge
@@ -216,9 +217,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
   than the mend itself, as the work never moves back and the refactoring is a stage of its own.
   Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
   at is theirs, and each deliverable made on the old one is made anew. What the user's words bear
-  on beyond the mend goes into the decisions, as the last of rn's rules says, and the words as they
-  said them reach the fixer alone, as its problem. Where their words change what the work is for,
-  propose the purpose and intent as changed, and give them to `steering aim` once the user agrees.
+  on beyond the mend goes into the decisions, as the last of rn's rules says, and what they meant
+  reaches the fixer as its problem, put into clear words as rn's rules say. Where their words
+  change what the work is for, propose the purpose and intent as changed, and give them to
+  `steering aim` once the user agrees.
 - A question that the user asks or wonders aloud: they have the answer at once with why, and
   nothing has changed, as a question isn't a correction. The answer comes from the line for the
   user that `steering due` prints where they ask where the work stands, from the steering, the
@@ -257,11 +259,15 @@ rn's rules for these steps:
   - The generator, the refactorer, and the fixer read the purpose and intent in the steering beside
     the decisions, as each makes, mends, or refactors by them. The evaluator and the inspector get
     neither, as each meets the work as its people or its reviewers would.
-  - Give a role the user's words, word for word, only as a fixer's problem, or as the user's answer
-    to a point that the role handed back, as the role asked for it. Give it no other words of
-    theirs, as the role would then make by words that a decision put otherwise. Where that answer
-    settles what the plan from here turns on, `steering aim` takes it as a decision before the role
-    gets it, as a stop ends the role's conversation and the answer with it.
+  - Give a role the user's words only as a fixer's problem, or as the user's answer to a point
+    that the role handed back, as the role asked for it, each as what they meant, put into clear
+    words by the purpose, the intent, and the decisions, with what the role needs to know of the
+    talk to mend or go on. Never give them as said, as they're the user's loose talk to you, not
+    instructions to a role, and only you hold the talk behind them, so a role would act on a
+    passing word as an order. Give it no other words of theirs, as the role would then make by
+    words that a decision put otherwise. Where that answer settles what the plan from here turns
+    on, `steering aim` takes it as a decision before the role gets it, as a stop ends the role's
+    conversation and the answer with it.
 - Give `steering aim` the whole list of decisions again at each aim, each weighed by the purpose:
   only those that bring the work closer to it as the facts stand now, which the plan from here turns
   on, as each conversation that picks the work up reads them whole and judges by them. Put each of

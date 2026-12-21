@@ -41,7 +41,8 @@
       "task": "Change plugins/rn/domain/orchestrator.md and plugins/rn/domain/fixer.md to that architecture: the Role's line that the user's meaning passes through no one's summary, the fixer's problem given on stdin, the user's answer to a role's point, and what problem.md holds, with the error text at plugins/rn/domain/scripts/steering/start.py:70 that asks for the problem as said.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "018",

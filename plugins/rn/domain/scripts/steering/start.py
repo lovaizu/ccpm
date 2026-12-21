@@ -67,7 +67,10 @@ def _practices(
 
 def _problem(words: str) -> str:
     if not words.strip():
-        raise Wrong("the problem's words are empty; give them on stdin as they were said")
+        raise Wrong(
+            "the problem's words are empty; give them on stdin, the user's in clear words or a"
+            " finding as it stands"
+        )
     return words if words.endswith("\n") else words + "\n"
 
 
