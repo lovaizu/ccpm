@@ -21,6 +21,13 @@
   },
   "tasks": [
     {
+      "id": "021",
+      "task": "Make /dog:dn keep each piece's worktree on the computer, as the user decided: the stop gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer, as now, but removes no worktree (herdr's workspace and worktree, or the git worktree of a background session). The next /dog:up on the computer starts the piece's session in the worktree it kept, brought up to what GitHub holds of the branch, rather than making a new one; on another computer it makes one as now. A piece that /dog:up finds merged or closed while dog didn't run clears its kept worktree as at its end. A mend's worktree still goes at the stop. Change each place that says the stop removes the worktree: the sessions script and its tests, plugins/dog/domain/orchestrator.md (/dog:dn's steps and /dog:up's restoring step), plugins/dog/README.md (Non-goals, Installation, the Walkthrough's evening and morning, How it works), and dev/dog/architecture.md (P3.4, the stop sequence and its decisions).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor dev/dog/architecture.md whole.",
       "kind": "architecture",
@@ -70,7 +77,8 @@
     "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
     "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
     "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again.",
-    "The user chose to review all of dog as a new plugin: its code, prompts, README, CHANGELOG, architecture document, figures, and tests read as made for one who never knew pair, not only with pair's mentions cut, and the refactoring left out before (#311) is done in this work. The stages are development and tests, the refactoring, and the inspection."
+    "The user chose to review all of dog as a new plugin: its code, prompts, README, CHANGELOG, architecture document, figures, and tests read as made for one who never knew pair, not only with pair's mentions cut, and the refactoring left out before (#311) is done in this work. The stages are development and tests, the refactoring, and the inspection.",
+    "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop."
   ],
   "flow": {
     "stages": [
