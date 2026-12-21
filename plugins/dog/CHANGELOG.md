@@ -5,9 +5,8 @@
 ### Added
 
 - `/dog:up` readies a worktree and a session for each piece of your work, starts rn in it, and brings each piece back where it stood, on any of your computers.
-- You talk with each piece's rn yourself, in its own session, and dog answers and relays nothing in your place.
+- You talk with each piece's rn yourself, in its own session, and dog answers none of its points in your place.
 - Tell dog once what you value, what you check before each merge, and how your work goes, for every piece or for one piece, and each piece's rn goes by it from its start, and again after Claude Code compacts or clears its context.
 - In a piece's session, ask dog to review its pull request before you merge it, and the review comes back to that session.
 - dog mends each new CI failure on the pull requests of the pieces on its computer, and merges the mend into the piece's branch once it has checked it, asking you nothing.
 - `/dog:dn` stops each piece's session once all it made is on GitHub, and the next `/dog:up` on any of your computers starts the piece again where it stood.
-- Where you used pair, `/dog:up` takes over its private repository and pieces: stop pair by `/pair:dn`, install `dog@ccpm`, start dog by `/dog:up`, and only then uninstall `pair@ccpm`, as uninstalling deletes what dog takes over.

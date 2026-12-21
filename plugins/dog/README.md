@@ -39,8 +39,6 @@ pull request without you.
   your private repository.
 - dog doesn't run one piece on two computers at once: a piece moves to another computer only once
   `/dog:dn` has left all it made on GitHub.
-- dog doesn't take over the sessions that pair still runs, and doesn't go back to pair: stop pair
-  with `/pair:dn` first, and dog starts each of pair's pieces anew.
 
 ## Requirements
 
@@ -52,7 +50,7 @@ pull request without you.
 - A private GitHub repository of yours that holds nothing else, for dog to keep your work in,
   such as one made by `gh repo create double --private`:
   `gh repo view <owner>/<name> --json visibility,viewerPermission` shows `PRIVATE`, and `WRITE`,
-  `MAINTAIN`, or `ADMIN`. Where you used pair, the one that pair kept your work in serves.
+  `MAINTAIN`, or `ADMIN`.
 - What [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#requirements) needs, for
   each repository that you have rn work in.
 - Optionally, herdr, for each piece's session to run in herdr, where you open it:
@@ -76,24 +74,6 @@ yours to keep your work in, as `<owner>/<name>`, and keeps your answer on that c
 
 `/dog:dn` stops dog and each piece's session on that computer, once all that each piece made is on
 GitHub.
-
-### Moving from pair
-
-On each computer where pair runs, take these steps in this order, as dog reads what pair kept on
-the computer, and Claude Code deletes it when you uninstall pair:
-
-1. In pair's conversation, `/pair:dn` stops pair and each piece's session.
-2. Install dog by the two commands of Installation.
-3. In a new conversation, `/dog:up` takes over your private repository's name and each of your
-   pieces, and asks you for none of them again. It starts each piece anew in its worktree.
-4. Uninstall pair:
-
-   ```console
-   claude plugin uninstall pair@ccpm
-   ```
-
-Where an arrangement of yours for every piece, or for one piece, speaks of what pair does, dog
-shows you the list with it said of what rn or dog does now, and keeps it once you agree.
 
 ## Walkthrough
 
