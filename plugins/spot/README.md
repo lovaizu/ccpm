@@ -256,9 +256,9 @@ diff of a JSON file opens as code too.
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
 Yes. Each file opens as written. **Translate** in the header of a rendered Markdown file, or of any
-other text file that the page doesn't color as code, has its prose read in the page's language,
-while code, diagrams, and math stay as written. A comment on a translated block names the source
-lines it comes from, so Claude Code reads what you read in the words of the file.
+other text file that the page shows as written without coloring it as code, has its prose read in
+the page's language, while code, diagrams, and math stay as written. A comment on a translated block
+names the source lines it comes from, so Claude Code reads what you read in the words of the file.
 
 Claude Haiku translates each block through your Claude Code, apart from the session's conversation,
 so the translation comes even while Claude Code is busy, and your conversation never holds it. Each

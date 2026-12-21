@@ -249,6 +249,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "plugins/spot/README.md:257-258 tells which files offer Translate truly now that a JSON file opens as a document: it says Translate is in the header of a rendered Markdown file 'or of any other text file that the page doesn't color as code', and a JSON document isn't colored as code, yet dev/spot/src/features/kinds/json/kind.tsx:30-38 gives it no Translate.",
+      "kind": "readme",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
