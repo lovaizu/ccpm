@@ -41,7 +41,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     first, and hold for every conversation on the work, down to the words that show the user where
     the work stands.
   - P2.6: a point that only the user can settle reaches them as the one who raised it put it, and
-    their answer goes back word for word.
+    their answer goes back as what they meant, put into clear words by the purpose, the intent, and
+    the decisions, never as said.
   - P2.7: an approval that would stop the work until the user comes back is turned down, and the
     one who needs it asks for it while the work goes on.
   - P2.8: the ready mark and the merge of the work's pull request stay the user's.
@@ -71,8 +72,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     that no longer serves, leaving the course that the work took to the history of its branch.
   - P5.5: the work goes on from each of the user's answers and pieces of feedback put into clear
     words, as the purpose, the intent, or a choice that brings the work closer, with like choices
-    joined into one. The user's words as they said them reach only the one who mends or asked, and
-    stay with that mend or making.
+    joined into one. The one who mends or asked gets the user's words only so put into clear words,
+    with what it needs to know to mend or go on, and that mend or making keeps them.
   - P5.6: rn makes, mends, and refactors each deliverable by the purpose and the choices that hold
     now, and mends it by the problem raised too.
 - P6: value first, refactoring after
@@ -187,13 +188,15 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Fix\
   One mend of a task's deliverables to a problem.
 - Problem\
-  What's wrong with a deliverable, in the words that raised it: the user's, a review's, or what the
-  trials left.
+  What's wrong with a deliverable: what the user meant, put into clear words by the purpose, the
+  intent, and the decisions, or a review's finding or what the trials left, in the words that raised
+  it.
 - Result\
   What a Round or a Fix ended with: what was made, the trial's answer on each condition, or a point.
 - Point\
   A question that only the user can settle. It comes with the answer it recommends, and why, and
-  the user's answer goes back word for word to the one who asked.
+  the user's answer goes back to the one who asked as what the user meant, put into clear words by
+  the purpose, the intent, and the decisions.
 - Trial copy\
   A throwaway copy of the user's repository, without the work's records, in which a deliverable is
   tried as its people would meet it.
@@ -250,12 +253,16 @@ Strategies:
   Over: a journal of the user's words as they said them and of the work's course, apart from the
   steering, as the user's words as said are noise to whoever judges by them, and keeping them
   leaves the putting into words undone.
-- The role that mends gets its Problem, and the role that asked gets the user's answer to its
-  point, in the words that the user said. Each stays with the task's Fix or Round, never in the
-  steering, which takes from them only what bears on how the work goes on, as decisions in clear
-  words. [P5.5]\
-  Intent: a role mends or answers by what the user said, while what every conversation judges by
-  stays clear and few.
+- The role that mends gets the user's Problem, and the role that asked gets the user's answer to
+  its point, only as the orchestrator puts them into clear words: what the user meant, by the
+  purpose, the intent, and the decisions, with what the role needs to know of the talk to mend or go
+  on. Each stays with the task's Fix or Round, never in the steering, which takes from them only
+  what bears on how the work goes on, as decisions in clear words. [P2.6, P5.5]\
+  Intent: a role mends or goes on as the user means, while what every conversation judges by stays
+  clear and few.\
+  Over: the user's words as said, as they're the user's talk to the orchestrator, written loosely
+  and never meant as instructions to a role, and only the orchestrator holds the talk behind them,
+  so a role would act on a passing word as an order.
 - steering reads a steering that an older rn wrote with no flow, on each read whatever the version
   it names, as holding the flow hearing, given, › development and tests › inspection, the older
   rn's course: standing in development and tests where tasks remain or the target is in the user's
@@ -445,7 +452,7 @@ sequenceDiagram
     opt the answer settles what the plan from here turns on [P5.5]
       O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
     end
-    O->>G: gives the answer word for word (Point) [P2.6]
+    O->>G: gives what the answer means, in clear words by the purpose, intent, and decisions (Point) [P2.6]
   else the stage is the design, or development and tests [P4.1]
     O->>E: tries the Round as its people would (Round) [P4.1]
     E->>H: ends, naming its result (Result) [P7.4]
@@ -487,7 +494,7 @@ sequenceDiagram
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
       O->>S: gives the aim, with a task in this stage to mend it (Task) [P9.7]
-      O->>S: starts the task, with the problem in the user's words (Problem) [P5.5]
+      O->>S: starts the task, with the problem as the user meant it, in clear words by the purpose, intent, and decisions (Problem) [P5.5]
       S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
@@ -531,7 +538,7 @@ sequenceDiagram
       opt the answer settles what the plan from here turns on [P5.5]
         O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
       end
-      O->>RF: gives the answer word for word (Point) [P2.6]
+      O->>RF: gives what the answer means, in clear words by the purpose, intent, and decisions (Point) [P2.6]
     end
   end
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
@@ -576,7 +583,7 @@ Strategies:
   Over: one push at the work's end, as a stop before it would leave the work on one computer alone.
 - Where the user's answer to a role's point settles what the plan from here turns on, the
   orchestrator gives it to the steering in clear words as a decision too, before the role gets the
-  answer word for word. [P5.5]\
+  answer in clear words. [P5.5]\
   Intent: a stop after the answer, which starts the role again on what it left half made, still
   finds what the user settled.\
   Over: the answer in the role's conversation alone, as a stop ends that conversation.
