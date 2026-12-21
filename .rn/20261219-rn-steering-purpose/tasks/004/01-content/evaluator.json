@@ -1,0 +1,116 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "N1",
+      "lines": [
+        "description: rn's role that makes one Round of a deliverable by its kind's best practice, made new, made again on the evaluator's findings, or added to, and hands back the files it wrote or a point for the user. Started by rn's orchestrator alone.",
+        "description: rn's role that mends a deliverable whose Rounds are over to one problem that the orchestrator weighed, confirming before and after the mend that what was there still holds. Started by rn's orchestrator alone."
+      ]
+    },
+    {
+      "condition": "N2",
+      "lines": [
+        "  `steering note <work> said` as they said them, so that they stay readable as given while the",
+        "  of the course that the work took, has its answer from what `steering journal <work>` shows, with",
+        "   purpose and intent beside its decisions, so that it's what the user means, a case that no"
+      ]
+    },
+    {
+      "condition": "N3",
+      "lines": [
+        "work aims at the orchestrator's, so you make it by the work's purpose and decisions alone. Without",
+        "the orchestrator's, so you change only its form, by the work's purpose and decisions alone. Without"
+      ]
+    },
+    {
+      "condition": "N4",
+      "lines": [
+        "       purpose and intent in its `purpose` once the user agrees to them, and each decision weighed",
+        "  `steering note <work> course` with why, as does each other turn of what happened, so that the",
+        "  `<fix>/problem.md` holds the problem in the words that raised it. The steering takes the form of"
+      ]
+    },
+    {
+      "condition": "N5",
+      "lines": [
+        "    3. The aim they agreed to is the work's, with its purpose and intent: why they ask for it, as",
+        "       weighs each decision against them and only the user's word sets them. `steering aim <work>`",
+        "  steering keeps only what they settle. Where they change what the work is for, the user agrees to",
+        "  the purpose and intent as changed, which you propose, before `steering aim` takes them, as only"
+      ]
+    },
+    {
+      "condition": "N6",
+      "lines": [
+        "       the goal can't be reached without it. Each answer goes to `steering note <work> said` in the",
+        "       user's words as they gave it, so that a stop loses none and they can read it again, and",
+        "    again, as `steering note` keeps the user's words only while a flow runs. Then commit and push",
+        "    the journal's removal, which steering made as it moved the flow to its end, so that the tree",
+        "   it. It's refactored by the steering's purpose and intent beside its decisions, so that a case"
+      ]
+    },
+    {
+      "condition": "N8",
+      "lines": [
+        "- Give `steering aim` the whole list of decisions again at each aim, each weighed by the purpose:",
+        "  only those that bring the work closer to it as the facts stand now, which the plan from here turns",
+        "  Leave the Rounds unread, as your mend rests on the problem and the steering alone."
+      ]
+    },
+    {
+      "condition": "N9",
+      "lines": [
+        "    the journal's removal, which steering made as it moved the flow to its end, so that the tree",
+        "  `steering note <work> course` with why, as does each other turn of what happened, so that the"
+      ]
+    },
+    {
+      "condition": "N10",
+      "lines": [
+        "  `python3 <rn's folder>/domain/scripts/<script>` from the worktree, rn's folder being the one that",
+        "tools: Read, Grep, Glob, Write, Edit, Bash"
+      ]
+    },
+    {
+      "condition": "N11",
+      "lines": [
+        "tools: Read, Grep, Glob, Write, Edit, Bash"
+      ]
+    },
+    {
+      "condition": "N12",
+      "lines": [
+        "    the journal's removal, which steering made as it moved the flow to its end, so that the tree"
+      ]
+    },
+    {
+      "condition": "N13",
+      "lines": [
+        "`${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its"
+      ]
+    },
+    {
+      "condition": "N14",
+      "lines": [
+        "now. So open with the line for the user that steering printed last, as it printed it, as that line"
+      ]
+    },
+    {
+      "condition": "N15",
+      "lines": [
+        "it, and 設計書 has made them correct sessions again and again. They act on each claim and each"
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "N7",
+      "good_when": "When a generator or refactorer hands back a point and the user answers it, the orchestrator passes the user's answer back to that role word for word, as the agreed design's P2.6 asks. Today the rule 'Give no role the journal or the user's words beyond a fixer's problem' gives that case no way through: a point's answer is the user's words, it isn't a fixer's problem, and the rule's reason (words that a later decision set aside) doesn't fit a fresh answer. So an orchestrator that keeps the rule either holds the answer back or turns it into its own decision. Either way the role hears a summary in place of what the user said."
+    },
+    {
+      "condition": "N7",
+      "good_when": "An orchestrator that picks up a work stopped partway through its first hearing goes on with the hearing and gets the purpose agreed as the hearing's step 3 says. A steering whose first hearing is open holds no purpose either, but the pickup sentence 'Where the steering holds no `purpose`, as one that an older rn wrote, the work goes on once the user agrees to its purpose and intent, which you propose from its outcome and decisions' doesn't tell the orchestrator which of the two cases it's in. Its reason doesn't help either. So the orchestrator may stop the hearing to propose a purpose built from an outcome and decisions that the hearing hasn't made yet."
+    }
+  ]
+}

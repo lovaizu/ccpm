@@ -24,8 +24,9 @@
       "task": "Change plugins/rn/domain/orchestrator.md, and the role parts the design names, to the designed steps.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "generator",
+      "entry": "02-content"
     },
     {
       "id": "005",
