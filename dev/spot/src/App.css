@@ -25,7 +25,8 @@
   /* A step past hover, for a quiet button, which rests on hover's gray, under the pointer. */
   --color-hover-deep: light-dark(#dfd0d7, #4d434a);
   --color-focus: light-dark(#2b1f27, #e3d8de);
-  /* The one accent, a peony, and the colors that only say a state. */
+  /* The one accent, a peony, and the colors that only say a state. The tab's icon in Document.tsx
+     repeats spot and on-spot, as an icon is an image of its own that reads no CSS variable. */
   --color-spot: light-dark(#c4185f, #f574aa);
   --color-on-spot: light-dark(#ffffff, #2a0716);
   --color-mark: light-dark(#fbe3ed, #552a40);

@@ -121,7 +121,7 @@ in this file's history. Its records and checks gave way to these when spot's wor
 3. Three runs of each case, by `--repeat-each=3`: each check passed, the report answered yes, and
    each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
    runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
-   demo project makes anew, so one run of each case on each push is enough.
+   demo project makes anew, so one run of each case on each push that reaches spot is enough.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
 `mod.jsonl`, as the tests of the checks and of the report read them. The report on

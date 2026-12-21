@@ -153,6 +153,7 @@ const threadOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(exchange
       diff: v.optional(v.literal(true)),
       lines: v.optional(Lines),
       exchanges: v.array(exchange),
+      resolved: v.optional(v.literal(true)),
     }),
     v.check(({ path, lines }) => path !== undefined || lines === undefined),
     // A diff is of a file, and lines on it lie on a side of it, as lines of a file lie on none.
@@ -167,7 +168,8 @@ const threadOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(exchange
  * file where `lines` is absent, or a question on no file where `path` is absent too. With `diff`,
  * it's on the pull request's diff of the file, its lines each on their side of the diff; without,
  * on the file as it stands, its lines on no side. Its id is the id of the command of the comment
- * that opened it.
+ * that opened it. With `resolved`, it has left the page, and its talk still holds for each later
+ * comment.
  */
 export const Thread = threadOf(Exchange);
 

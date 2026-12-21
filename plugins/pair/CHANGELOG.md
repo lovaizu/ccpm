@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+
+- `/pair:up` shows your values as it syncs your private repository, so pair reads them before it judges any point instead of skipping them.
+
 ## [0.3.0] - 2026-12-18
 
 ### Changed

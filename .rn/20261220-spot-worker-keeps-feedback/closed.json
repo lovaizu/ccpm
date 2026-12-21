@@ -1,0 +1,62 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In dev/spot/architecture.md, design the two flows of the target: each exchange on the page (the user's comments and replies, the workers' messages, with file and lines) flows into the main session as it happens, beside the handover notes; and the page keeps the exchanges past a thread's resolve and adds them to each new comment as it's sent, so the new worker gets them, alone and never a fork of the main session. Settle where the kept exchanges live and how long, what /compact, /clear, /spot:dn, and a new session do to them, the concept model, components, sequences, and the test strategy, and bring each part of the document that the change reaches into step, such as the strategy that each worker starts with its comment alone.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "In dev/spot/architecture.md and its figures, the review lasts as long as the working tree's .spot/ and is never cleared by itself: a /clear, a new session, a resume, /spot:dn and /spot:up all keep it, and as each conversation of the session starts the mod adds the review to the main loop's conversation, so the main loop knows it too. Drop the tie of the review to one conversation and all that follows from it, and show in the sequences what the review does as /spot:up starts the server.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Build the design in dev/spot/src, plugins/spot/server, and plugins/spot/hooks, with unit tests in dev/spot/tests, and rebuild plugins/spot/dist; add the change under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Bring plugins/spot/domain/main-loop.md and plugins/spot/agents/worker.md to the design: the main loop takes the page's exchanges that flow in as what was said on the page, and the worker follows the feedback in the earlier exchanges given with its comment. The mod's words that each reads are in plugins/spot/hooks/review.ts and plugins/spot/hooks/commands.ts: the worker's prompt opens with the review in <review><thread>… with <user> and <worker> blocks, a reply may open with what other threads said since; the main loop gets each comment, reply, and worker message as it comes, and the whole review as a conversation starts.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Bring plugins/spot/README.md's answer to \"Does Claude Code know what you've talked through in the session?\" and each other part that the change reaches to the design.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "In plugins/spot/README.md, the opening paragraph's line \"the fix on the page once Claude Code makes it, without\" stops short of the lines around it: rewrap the paragraph to the width of the rest, words unchanged.",
+      "kind": "readme",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

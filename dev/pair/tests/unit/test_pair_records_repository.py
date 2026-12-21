@@ -22,6 +22,8 @@ from private_bench import (
 )
 from records import about
 
+_NONE = "values: none kept. Ask the user what few things they value in their work.\n"
+
 
 def _read(path: str) -> str:
     with open(path, encoding="utf-8") as f:
@@ -34,10 +36,10 @@ def test_sync_clones_the_empty_private_repository_and_gives_github_its_readme(
     """Given the user's private repository on GitHub, empty as they made it, and a computer that
     never ran pair
     When records runs `repository sync` there
-    Then it exits 0 printing the clone's folder in pair's data folder, and GitHub holds on main a
-    README.md that says what the repository holds"""
+    Then it exits 0 printing the clone's folder in pair's data folder and that no values are kept,
+    and GitHub holds on main a README.md that says what the repository holds"""
     desktop = computer(github, str(tmp_path), "desktop")
-    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n", "")
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + _NONE, "")
     assert on_github(github, "README.md") == about.TEXT
 
 
@@ -78,7 +80,7 @@ def test_sync_clones_with_the_login_of_gh_on_a_computer_whose_git_keeps_none(
     monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
     desktop = computer(github, str(tmp_path), "desktop")
     code, printed, _ = records(desktop, "repository", "sync")
-    assert (code, printed) == (0, clone_of(desktop) + "\n")
+    assert (code, printed) == (0, clone_of(desktop) + "\n" + _NONE)
     assert _read(os.path.join(str(tmp_path), "login")) == GH_LOGIN
 
 
@@ -88,12 +90,18 @@ def test_sync_takes_in_the_knowledge_that_another_computer_kept_since_its_last(
     """Given a laptop that synced while the private repository was empty, and a desktop that kept
     the user's knowledge since
     When records runs `repository sync` on the laptop
-    Then the laptop's clone holds the knowledge as the desktop kept it"""
+    Then the laptop's clone holds the knowledge as the desktop kept it, and the sync prints its
+    values under the clone's folder, so that pair's start reads them"""
     laptop = computer(github, str(tmp_path), "laptop")
     desktop = computer(github, str(tmp_path), "desktop")
     records(laptop, "repository", "sync")
     records(desktop, "knowledge", "keep", given=KNOWLEDGE)
-    assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n", "")
+    shown = (
+        "values: judge each point by all of them.\n"
+        "- 目的とあるべき姿から判断する\n"
+        "- 推測せず事実ベースで判断する\n"
+    )
+    assert records(laptop, "repository", "sync") == (0, clone_of(laptop) + "\n" + shown, "")
     assert _read(os.path.join(clone_of(laptop), "knowledge.json")) == KNOWLEDGE_WRITTEN
 
 
@@ -124,7 +132,7 @@ def test_sync_out_of_github_s_reach_goes_on_from_the_clone_saying_so(github: str
     records(desktop, "repository", "sync")
     with unreachable(github):
         code, printed, said = records(desktop, "repository", "sync")
-    assert (code, printed) == (0, clone_of(desktop) + "\n")
+    assert (code, printed) == (0, clone_of(desktop) + "\n" + _NONE)
     assert said.startswith(
         "records: GitHub can't be reached, so the clone may miss what other computers kept since"
         " its last sync: "

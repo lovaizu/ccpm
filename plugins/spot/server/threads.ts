@@ -1,5 +1,5 @@
-// Which threads of feedback the page shows, and where what's in them stands, until the user resolves
-// the thread.
+// Which threads of feedback the page shows, which of them the review keeps, and where what's in them
+// stands.
 import * as v from "../packages/valibot.js";
 import type { ServerEvents } from "./events";
 import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
@@ -66,7 +66,10 @@ function waiting(id: string, comment: string): Exchange {
   return { id, comment, state: "waiting" };
 }
 
-/** The threads that the page shows, each told to the pages as it changes. */
+/**
+ * The threads of the review, in the order they opened, each told to the pages as it changes while
+ * the page shows it.
+ */
 export class Threads {
   #threads = new Map<string, Thread>();
   #sentAgain = new Set<string>();
@@ -87,8 +90,18 @@ export class Threads {
     this.#tell = tell;
   }
 
-  all(): Thread[] {
+  shown(): Thread[] {
+    return this.review().filter((thread) => thread.resolved !== true);
+  }
+
+  review(): Thread[] {
     return [...this.#threads.values()];
+  }
+
+  // A resolved thread is the review's alone, so no change reaches it, nor the page through it.
+  #onPage(id: string): Thread | undefined {
+    const thread = this.#threads.get(id);
+    return thread?.resolved === true ? undefined : thread;
   }
 
   take(id: string, asked: Asked): Asked {
@@ -124,7 +137,7 @@ export class Threads {
 
   #reply(id: string, params: Record<string, unknown>): Asked {
     const named = parsed(JsonObject({ thread: v.string(REPLY) }, REPLY), params);
-    const thread = this.#threads.get(named.thread);
+    const thread = this.#onPage(named.thread);
     if (thread === undefined) throw new WrongMessage(REPLY);
     const exchange = waiting(id, commentOf(params));
     thread.exchanges.push(exchange);
@@ -145,7 +158,7 @@ export class Threads {
   }
 
   #exchange(id: string): { thread: Thread; exchange: Exchange } | undefined {
-    for (const thread of this.#threads.values()) {
+    for (const thread of this.shown()) {
       const exchange = thread.exchanges.find((each) => each.id === id);
       if (exchange !== undefined) return { thread, exchange };
     }
@@ -213,8 +226,10 @@ export class Threads {
     }
     const thread = this.#exchange(id)?.thread;
     if (thread === undefined) return;
+    // A comment that never reached the session leaves the review too, as no worker heard it.
     if (thread.id === id) {
-      this.resolve(id);
+      this.#threads.delete(id);
+      this.#tell("resolved", { id });
       return;
     }
     thread.exchanges = thread.exchanges.filter((exchange) => exchange.id !== id);
@@ -222,14 +237,13 @@ export class Threads {
   }
 
   working(id: string): string[] | undefined {
-    return this.#threads
-      .get(id)
+    return this.#onPage(id)
       ?.exchanges.filter(isWorking)
       .map((exchange) => exchange.id);
   }
 
   openPermissions(id: string): Array<{ id: string; request: string }> {
-    return (this.#threads.get(id)?.exchanges ?? []).flatMap((exchange) =>
+    return (this.#onPage(id)?.exchanges ?? []).flatMap((exchange) =>
       (exchange.permissions ?? [])
         .filter((permission) => permission.ended !== true)
         .map(({ request }) => ({ id: exchange.id, request })),
@@ -237,7 +251,9 @@ export class Threads {
   }
 
   resolve(id: string): boolean {
-    if (!this.#threads.delete(id)) return false;
+    const thread = this.#onPage(id);
+    if (thread === undefined) return false;
+    thread.resolved = true;
     this.#tell("resolved", { id });
     return true;
   }

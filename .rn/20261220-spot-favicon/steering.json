@@ -1,0 +1,54 @@
+{
+  "ost": {
+    "outcome": "A user who reviews several pieces of work on spot's pages at once, each in its own browser tab, finds spot's tabs among the others at a glance.",
+    "opportunities": [
+      {
+        "opportunity": "I can't tell spot's tabs from the others, as they show no icon beside their title.",
+        "solutions": [
+          {
+            "solution": "Each tab of spot's page shows spot's own icon beside its title: an SVG in spot's peony pink, set in the page's head as a data: URL, readable at a tab's small size in light and dark browser themes.",
+            "target": true,
+            "assumptions": [
+              "Among many tabs, the user picks out spot's at a glance by its icon.",
+              "The icon reads at a tab's small size in both a light and a dark browser theme."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "Issue #294: each tab of spot's page shows spot's own icon beside its title, readable at tab size in light and dark browser themes.",
+    "The user decides by seeing the icon on spot's tab in the real browser; no unit test restates the head's markup.",
+    "The SVG lives inline as a data: URL in Document.tsx, never as a git-tracked .svg file, as .claude/rules/figures.md and dev/checks/scripts/figures.py hold every tracked .svg to the README figures' gray style. The page's CSP already allows data: images.",
+    "The mark, chosen by the orchestrator as the user asked: a rounded square in spot's peony (the spot token, #c4185f, and #f574aa under prefers-color-scheme: dark) with one round dot of the on-spot color (#ffffff, and #2a0716 on dark) inside it, a spot on a page, as spot is where the user marks a spot of a file to comment on.",
+    "The CHANGELOG gets ## [Unreleased] with one ### Added line; no plugin.json version raise, as the user batches releases.",
+    "The icon repeats the spot and on-spot token values of dev/spot/src/App.css, as a favicon is a document of its own that reads no CSS variable; App.css says so beside those tokens, so a change of the accent reaches the icon."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}

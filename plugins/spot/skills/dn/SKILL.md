@@ -1,7 +1,6 @@
 ---
 name: dn
-description: Stops spot's server that this session runs and frees its port; the next /spot:up goes on where the user left off.
-disable-model-invocation: true
+description: Stops spot's server that this session runs and frees its port; the next /spot:up goes on where the user left off. Use when the user asks to stop spot's page.
 allowed-tools: mcp__spot__stop
 ---
 
