@@ -56,6 +56,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "In dev/spot/architecture.md, the S4 sequence (the alt of a JSON file whose translation reads with other paths) and the JSON rule under P1.2 say that only a run whose translated lines read with other paths than the file as written stays as written, and says why, while every other run of the file shows its translation; and that Haiku's reply comes back as structured output, a run as an array of its lines, so a run whose reply breaks that shape or has another number of lines stays as written.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

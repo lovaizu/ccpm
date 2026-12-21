@@ -526,13 +526,13 @@ sequenceDiagram
       opt the browser keeps none [P6.1]
         P->>B: sends the block, with the page's language (Command) [S4]
         M->>B: pulls it (Command) [S4]
-        M->>K: asks for one completion, with no tools (Translation) [P5.3]
-        K-->>M: the block with its prose in the page's language, or why not (Translation) [S4]
+        M->>K: asks for one completion, with no tools, its reply in a set shape (Translation) [P5.3]
+        K-->>M: the block with its prose in the page's language, a run as an array of its lines, or why not (Translation) [S4]
         M->>B: answers with it (Translation) [S4]
         B-->>P: streams the answer (Event) [S4]
-        alt a translation came, a run's line for line [P1.2]
+        alt a translation came in its shape, a run's line for line [P1.2]
           P->>T: keeps it (Translation) [P6.1]
-        else none came, or its lines differ in number from the run's [S4]
+        else none came, or it breaks its shape, or its lines differ in number from the run's [S4]
           Note over P: leaves the block as written, and says why [S4]
         end
       end
@@ -540,9 +540,10 @@ sequenceDiagram
     alt a rendered HTML file [S4]
       P->>H: hands each translation, with the text that it replaces (Translation) [S4]
       Note over H: puts each translation in its text's place [S4]
-    else a JSON file whose translation reads with other paths than the file as written [P1.2]
-      Note over P: shows the file as written, and says why [P1.2]
     else
+      opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
+        Note over P: leaves the run as written, and says why [P1.2]
+      end
       Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
     end
   end
@@ -596,19 +597,22 @@ Strategies:
   [P6.1]\
   Intent: where a run ends rests on its own lines, not on where it lies in the file, so an edit
   sends again only the runs that it touches.
-- A translation of a run whose lines differ in number from the run's leaves the run as written.
-  [P1.2]\
+- Haiku replies as structured output, a run as an array of its lines, and a reply that breaks that
+  shape, or whose lines differ in number from the run's, leaves the run as written. [P1.2]\
   Intent: each line of a translation stands where its source line stands, so a pick on it names
-  that line.
+  that line. The reply holds only the translated lines, so the page strips nothing from it, such as
+  a line number or a fence of backticks.
 - A unified diff translates the file on each of its sides in runs, the file where the branch left
   its base branch and the working tree's, takes its changes from the files as written, and draws
   each line from its side's translation at the same line number. [P1.1, S4]\
   Intent: the lines of each side line up with their translation, so a removed line and an added
   line each name their own line in their own side's file, as on the diff as written.
-- A JSON file draws a translation only where the translated file reads with the same paths as the
-  file as written, and otherwise shows the file as written and says why. [P1.2]\
+- A JSON file leaves as written only each run whose translated lines read with other paths than
+  the file as written, and says why, while each other run of the file shows its translation.
+  [P1.2]\
   Intent: a comment on a translated part names the part that the user meant, which a translated
-  key would move to another path.
+  key would move to another path, and one such run doesn't take the translation of the rest of the
+  file with it.
 - The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
   no route of the server.
