@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- At the hearing, you agree to your work's purpose and intent, and when you pick up a work that an older rn heard, rn asks you to agree to them.
+
 ### Fixed
 
 - However long your work runs, its plan stays short, and rn goes on as you mean without your pointing it out.

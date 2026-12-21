@@ -35,22 +35,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "020",
-      "task": "Mend dev/rn/architecture.md so that the end of S1 is as main has it, the merge proposed after the inspection, with no block that the work for #280 doesn't need.",
-      "kind": "architecture",
-      "stage": "inspection",
-      "next": "fixer"
-    },
-    {
-      "id": "021",
-      "task": "Mend plugins/rn/CHANGELOG.md so that its Unreleased section names the change the user meets at the hearing and at a pickup: agreeing to the work's purpose and intent.",
-      "kind": "general",
-      "stage": "inspection",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "The work's purpose, agreed on 2026-12-21: in a long work the steering doesn't grow, and the next conversation goes on judging as the user means, without the user pointing out that it grew.",

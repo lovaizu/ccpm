@@ -186,6 +186,24 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Mend dev/rn/architecture.md so that the end of S1 is as main has it, the merge proposed after the inspection, with no block that the work for #280 doesn't need.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Mend plugins/rn/CHANGELOG.md so that its Unreleased section names the change the user meets at the hearing and at a pickup: agreeing to the work's purpose and intent.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
