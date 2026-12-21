@@ -28,6 +28,13 @@
       "next": "fixer"
     },
     {
+      "id": "022",
+      "task": "Once the watch finds a piece's pull request merged, have dog tell each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend, so that rn there merges it and settles any conflict with the user. Change the orchestrator's step for a merged piece, the sessions or watch scripts where the telling needs them, their tests, plugins/dog/README.md (How it works, and the Walkthrough where a merge happens), and dev/dog/architecture.md (the merge sequence and its decision).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor dev/dog/architecture.md whole.",
       "kind": "architecture",
@@ -78,7 +85,8 @@
     "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
     "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again.",
     "The user chose to review all of dog as a new plugin: its code, prompts, README, CHANGELOG, architecture document, figures, and tests read as made for one who never knew pair, not only with pair's mentions cut, and the refactoring left out before (#311) is done in this work. The stages are development and tests, the refactoring, and the inspection.",
-    "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop."
+    "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop.",
+    "The user decided, in this pull request: once the watch finds a piece's pull request merged, dog tells each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend; rn there merges it and settles any conflict with the user, as dog writing into a worktree where rn works would clash. A push to main other than a piece's merge isn't watched."
   ],
   "flow": {
     "stages": [
