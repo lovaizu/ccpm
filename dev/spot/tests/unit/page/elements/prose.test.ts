@@ -21,7 +21,7 @@ test("Given a first-level heading in each look, when its classes are asked, then
 });
 
 test("Given a deep heading of a document, when its classes are asked, then it takes one size between the text's and the third level's, in the text's color", () => {
-  expect(classOf("h.deep", "document")).toBe("mt-6 mb-4 text-[1.125rem]/7 font-semibold");
+  expect(classOf("h.deep", "document")).toBe("mt-6 mb-4 text-heading-deep font-semibold");
 });
 
 test("Given a footnotes' section in a document, when its classes are asked, then it takes the shared look and the document's room", () => {

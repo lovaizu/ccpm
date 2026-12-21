@@ -222,6 +222,24 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "plugins/spot/server/view.ts tells what the code does for JSON files: the doc comment at :26 and the \"rendered\" description at :38 still say only 'a Markdown or an HTML file', though this pull request gave a JSON file Source and Rendered too, and OPEN at :19 lists \"cell\" and \"text\" as ranges but not the new \"jsonPath\".",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "The size of a JSON document's deep headings comes from a token in dev/spot/src/App.css, as dev/spot/DESIGN.md:7-8 asks of every value: \"h.deep\" at dev/spot/src/elements/prose.ts:75 sets text-[1.125rem]/7 itself, and App.css's --text-heading-* tokens hold no such size.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
