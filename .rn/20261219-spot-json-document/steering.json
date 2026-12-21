@@ -17,7 +17,15 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "024",
+      "task": "Merge origin/main into the branch and resolve its conflicts, keeping what both sides give: main's #305 took S7 and S8 in dev/spot/architecture.md, so this branch's JSON story and each of its [S7] tags, its P-numbers that hang on it, and its sequence become S9; plugins/spot/CHANGELOG.md gets an ## [Unreleased] above main's ## [0.5.0] holding this branch's JSON entry; plugins/spot/dist is built again from the merged source, not merged by hand. The merged branch passes the repository's checks.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
     "ユーザーは早く使いたい(依頼の言葉)。",
@@ -39,7 +47,8 @@
     "入れ子の見出しの横の行番号を押すと、その見出しの部分(パス)が選ばれ、コメントもそのパスで届く。親の部分になるのは誤り(ユーザーの言葉: 実際に困る点。あるべき姿に直して)。",
     "スレッドのカードの見出し: 名前が長くても状態と開閉の矢印は常に見え、名前は一行に収まるよう切り詰める。パスは先頭の段から省き、部分を名指す末尾の段を残す(進行役が決めた、ユーザーの言葉: 名前がカードの外へはみ出します。あるべき姿に直して)。",
     "JSON 文書の字下げ: 段の深さは縦線で見せ、一段の字下げは縦線の横の狭い一歩(約 0.75rem)にとどめ、JSON 文書の中のリストは中黒が収まるだけ字下げする。段ごとに広く字下げすると深いファイルや狭い幅で本文が数文字幅になるため(900px 幅で steering.json の最も深い段落が 19px)。900px 幅で本文が約 190px になるのは、ファイル一覧とスレッド欄の幅による main からの挙動で、README.md も同じ幅になる。この PR の目的の外なので、直すなら別の Issue にするかをユーザーに諮る(進行役が決めた、ユーザーの言葉: 字下げが幅を食っているなら、あるべき姿を考えて直して)。",
-    "狭い幅で本文が細くなる件(ファイル一覧とスレッド欄の幅による main からの挙動)は、この PR では直さず、別の Issue #297 にした(ユーザーの言葉: 狭い幅で本文が細くなる件は、別の Issue にしてください)。"
+    "狭い幅で本文が細くなる件(ファイル一覧とスレッド欄の幅による main からの挙動)は、この PR では直さず、別の Issue #297 にした(ユーザーの言葉: 狭い幅で本文が細くなる件は、別の Issue にしてください)。",
+    "main の #305 が architecture.md の S7・S8 を使ったため、この PR の JSON のストーリーは次の空き番号 S9 にする(main を取り込むときの衝突の解消、進行役が決めた)。"
   ],
   "flow": {
     "stages": [
