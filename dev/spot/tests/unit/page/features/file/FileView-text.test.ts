@@ -52,6 +52,8 @@ test.each(["docs/notes.txt", "logs/run.log", "NOTES"])(
   },
 );
 
+// TODO(rn@ccpm): task 004 shows a text file translated by its lines, as FileView-translated.test.ts
+// states, and removes this case, which states its paragraphs.
 test("Given a text file in Japanese shown, when the user turns translation on, then each paragraph shows on the lines it comes from, and goes to be translated", async () => {
   await show("logs/run.log", ["一行目と", "二行目です。", "", "次の段落です。"], 2);
   asked.length = 0;
@@ -91,6 +93,8 @@ test("Given a text file translated, when the user turns translation off, then it
   ]);
 });
 
+// TODO(rn@ccpm): task 004 gives a code file its Translate, as FileView-translated.test.ts states, and
+// removes this case.
 test("Given a code file in Japanese picked, when the page shows it, then it shows its lines with no toggle of translation", async () => {
   await show("src/a.ts", ["// 日本語のコメントです。"]);
   expect([shown().lines, toggle()]).toEqual([["1// 日本語のコメントです。"], null]);

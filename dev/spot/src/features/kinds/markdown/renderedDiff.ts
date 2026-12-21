@@ -4,9 +4,8 @@
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
 import type { LineRange } from "../../../state/feedback";
-import type { Diff } from "../../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
-import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "../../sheet/patch";
+import { countOn, type Hunk, hunksOf, isOn } from "../../sheet/patch";
 import { markedWordsOf } from "./markedWords";
 
 type Sides = { old: string; new: string };
@@ -39,10 +38,6 @@ export type RenderedDiff = {
   markWordsIn: (newTree: Root) => void;
   elements: DiffElement[];
 };
-
-export function sidesOfDiff(diff: Diff): Sides | undefined {
-  return diff.sides ?? wholeSidesOf(diff.diff);
-}
 
 // The outermost item on each line, as an item that starts on the line of another, as in `- - a`,
 // lies within it.

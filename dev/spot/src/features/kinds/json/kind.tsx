@@ -27,6 +27,10 @@ export const json: Kind = {
         onPick={onPick}
       />
     );
+    // TODO(rn@ccpm): task 003 gives the file a Translate, which draws its document and its lines
+    // from sheet/translatedSource.ts's translatedLinesOf() where samePaths.ts's hasSamePaths()
+    // finds that the translation names each part by the file's path, and otherwise shows the file
+    // as written and says why; task 005 gives its diff a Translate by translatedDiffOf().
     return {
       renders: () => (parts() === undefined ? undefined : true),
       look: () => (drawn() === undefined ? "written" : "rendered"),

@@ -5,6 +5,7 @@
 //
 // html.ts bundles it with what it imports, as the frame loads nothing but the file.
 import * as v from "../packages/valibot.js";
+import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
 (() => {
   // The attribute that carries where an element starts in the source. Also in marks.ts.
@@ -81,6 +82,11 @@ import * as v from "../packages/valibot.js";
     v.object({ spot: v.literal("point"), on: v.boolean() }),
     v.object({ spot: v.literal("reload") }),
     v.object({ spot: v.literal("restore"), scrolls: v.array(Scroll) }),
+    v.object({ spot: v.literal("translate"), on: v.boolean() }),
+    v.object({
+      spot: v.literal("translations"),
+      translations: v.array(v.object({ text: v.string(), translation: v.string() })),
+    }),
   ]);
 
   const placeOf = (element: Element): number[] => {
@@ -135,6 +141,16 @@ import * as v from "../packages/valibot.js";
     restoreStep();
   };
 
+  // TODO(rn@ccpm): task 006 also hands the page, while Translate is on, each text that the file's
+  // scripts draw later, and leaves out the picker's own puts.
+  const translate = (on: boolean) => {
+    if (!on) {
+      putWritten(document);
+      return;
+    }
+    window.parent.postMessage({ spot: "texts", texts: blockTextsIn(document) }, "*");
+  };
+
   window.addEventListener("message", (event: MessageEvent) => {
     const heard = v.safeParse(FromPage, event.data);
     if (event.source !== window.parent || !heard.success) return;
@@ -144,6 +160,8 @@ import * as v from "../packages/valibot.js";
       window.parent.postMessage({ spot: "place", hash: location.hash, scrolls: scrolls() }, "*");
     }
     if (message.spot === "restore") restore(message.scrolls);
+    if (message.spot === "translate") translate(message.on);
+    if (message.spot === "translations") putTranslations(document, message.translations);
   });
 
   for (const act of ACTS) {

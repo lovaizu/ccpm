@@ -260,3 +260,54 @@ test("Given the browser's room for the page full, when a translation comes, then
     "its own",
   ]);
 });
+
+// TODO(rn@ccpm): task 003 builds what these cases reach in state/translations.ts, and removes each
+// test.failing. Each case reads a run of its own, as the page asks for a run once.
+async function readRun(run: string): Promise<void> {
+  inLanguage("en");
+  open();
+  reply("POST /api/commands, tree");
+  translationOf(run, "source");
+  await settle();
+}
+
+test.failing(
+  "Given a run of a file's source, when its translation comes with as many lines as the run, then the run reads in it, and the browser keeps it",
+  async () => {
+    const run = '{\n  "note": "読めます。"\n}';
+    await readRun(run);
+    settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
+    await settle();
+    expect([
+      translationOf(run, "source"),
+      localStorage.getItem(`spot.translation:en\nsource\n${run}`),
+    ]).toEqual(['{\n  "note": "It reads."\n}', '{\n  "note": "It reads."\n}']);
+  },
+);
+
+test.failing.each([
+  ["fewer", '{\n  "about": "短いです。"\n}', '{ "about": "It\'s short." }\n}', 2],
+  ["more", '{\n  "about": "長いです。"\n}', '{\n  "about":\n    "It\'s long."\n}', 4],
+])(
+  "Given a run of a file's source, when its translation comes with %s lines than the run, then the run stays as written, the browser keeps nothing, and the user is told why",
+  async (_, run, translation, given) => {
+    await readRun(run);
+    const before = (await notices()).length;
+    settleResult(commandIdAt(0), { text: translation });
+    await settle();
+    expect([
+      translationOf(run, "source"),
+      localStorage.getItem(`spot.translation:en\nsource\n${run}`),
+      (await notices()).slice(before),
+    ]).toEqual([
+      undefined,
+      null,
+      [
+        {
+          type: "error",
+          title: `spot: a translation of 3 lines came as ${given}, so those lines show as written`,
+        },
+      ],
+    ]);
+  },
+);

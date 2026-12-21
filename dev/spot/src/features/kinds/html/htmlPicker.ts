@@ -14,6 +14,22 @@ export function restoreMessage(scrolls: unknown): { spot: "restore"; scrolls: un
   return { spot: "restore", scrolls };
 }
 
+/** `text` is the text that the picker handed, which `translation` takes the place of. */
+export type Translated = { text: string; translation: string };
+
+export function translateMessage(_on: boolean): { spot: "translate"; on: boolean } {
+  // TODO(rn@ccpm): task 006 asks the picker for the text that the frame draws, or for it as written.
+  throw new Error("spot: not built: htmlPicker.translateMessage");
+}
+
+export function translationsMessage(_translations: readonly Translated[]): {
+  spot: "translations";
+  translations: readonly Translated[];
+} {
+  // TODO(rn@ccpm): task 006 hands the picker each translation that came.
+  throw new Error("spot: not built: htmlPicker.translationsMessage");
+}
+
 const Strings = v.array(v.string());
 const Coordinate = v.pipe(v.number(), v.finite());
 
@@ -45,6 +61,11 @@ const FromPicker = v.union([
   v.pipe(
     v.object({ spot: v.literal("point"), on: v.literal(false) }),
     v.transform(() => ({ kind: "stopped" as const })),
+  ),
+  // Each block of the text that the frame draws, as the picker hands it to be translated.
+  v.pipe(
+    v.object({ spot: v.literal("texts"), texts: Strings }),
+    v.transform(({ texts }) => ({ kind: "texts" as const, texts })),
   ),
   v.pipe(
     v.object({ spot: v.literal("used"), addresses: Strings }),

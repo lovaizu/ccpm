@@ -7,7 +7,7 @@ import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
-import { after, mount, settleEach } from "../../mount";
+import { after, choose, mount, settleEach } from "../../mount";
 
 const Command = v.object({
   command: v.string(),
@@ -71,6 +71,8 @@ async function changed(path: string, results: unknown[]): Promise<string[]> {
   return commands().map((body) => body.command);
 }
 
+// TODO(rn@ccpm): task 005 gives the diff of every file a Translate, and replaces this case with the
+// one below that shows the diff of a text file with Translate off.
 test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
   await show("logs/run.log", [
     { base: "abc123", paths: ["logs/run.log"] },
@@ -121,6 +123,8 @@ test("Given the diff of a Markdown file shown, when the server tells a change to
   expect([asking, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });
 
+// TODO(rn@ccpm): task 005 gives the diff of an HTML file a Translate, and drops "and no toggle"
+// from this case.
 test("Given the diff of an HTML file, whose kind gives a rendered view of the file alone, when the page shows it, then it shows the diff's lines, with no switch of the view and no toggle", async () => {
   await show("docs/deck.html", [
     { base: "abc123", paths: ["docs/deck.html"] },
@@ -138,4 +142,96 @@ test("Given the diff of an HTML file, whose kind gives a rendered view of the fi
     toggle(),
     commands().map((body) => body.command),
   ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, null, ["pr", "diff"]]);
+});
+
+const rows = () =>
+  [
+    ...(page
+      ?.querySelector("diffs-container")
+      ?.shadowRoot?.querySelectorAll("[data-content] > [data-line]") ?? []),
+  ].map((each) => each.textContent);
+
+// A diff that both sides' files give whole, each side one run of its own, named by the path, as
+// the page asks for a run once.
+const oldNote = (path: string) => `{\n  "note": "古い行 ${path}"\n}`;
+const newNote = (path: string) => `{\n  "note": "新しい行 ${path}"\n}`;
+
+function diffOfNote(path: string): { diff: string; sides: { old: string; new: string } } {
+  return {
+    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,3 +1,3 @@\n {\n-  "note": "古い行 ${path}"\n+  "note": "新しい行 ${path}"\n }\n`,
+    sides: { old: `${oldNote(path)}\n`, new: `${newNote(path)}\n` },
+  };
+}
+
+// The page asks for the old side's run, then the new side's, after the pull request and the diff.
+function answerSides(path: string): Promise<void> {
+  settleResult(commandIdAt(2), { text: `{\n  "note": "An old line ${path}"\n}` });
+  settleResult(commandIdAt(3), { text: `{\n  "note": "A new line ${path}"\n}` });
+  return after(() => {});
+}
+
+const translatedRows = (path: string) => [
+  "{",
+  `  "note": "An old line ${path}"`,
+  `  "note": "A new line ${path}"`,
+  "}",
+];
+
+const PATHS = ["src/a.ts", "config/app.yaml", "config/a.json", "logs/run.log", "docs/deck.html"];
+
+// TODO(rn@ccpm): task 005 gives the diff of each of these files a Translate, and removes
+// test.failing.
+test.failing.each(PATHS)(
+  "Given the diff of %s in Japanese, when the page shows it, then its lines show as written with Translate off, and none goes to be translated",
+  async (path) => {
+    await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)]);
+    expect([rows(), toggle()?.getAttribute("aria-pressed"), translations()]).toEqual([
+      ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
+      "false",
+      [],
+    ]);
+  },
+);
+
+// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
+test.failing.each(PATHS)(
+  "Given the diff of %s in Japanese, when the user turns translation on, then each side's file goes to be translated by its runs as source, and each line of the diff shows from its side's translation",
+  async (path) => {
+    await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
+    await after(() => toggle()?.click());
+    // After the pull request and the diff.
+    const sent = bodiesAsked().slice(2);
+    await answerSides(path);
+    expect([sent, rows()]).toEqual([
+      [oldNote(path), newNote(path)].map((text) => ({
+        command: "translate",
+        params: { text, language: "en", form: "source" },
+      })),
+      translatedRows(path),
+    ]);
+  },
+);
+
+// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
+test.failing(
+  "Given the diff of a Markdown file in its Source view, when the user turns translation on, then each line of the diff shows from its side's translation",
+  async () => {
+    const path = "docs/a.md";
+    await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
+    await after(() => choose(page, "Source"));
+    await after(() => toggle()?.click());
+    await answerSides(path);
+    expect(rows()).toEqual(translatedRows(path));
+  },
+);
+
+test("Given the diff of a code file that gives no sides and holds neither whole, as one too large, when the page shows it, then it offers no Translate, as no run of a side's file holds its lines", async () => {
+  await show("src/a.ts", [
+    { base: "abc123", paths: ["src/a.ts"] },
+    {
+      diff: "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n@@ -1 +1 @@\n-// 古い\n+// 新しい\n",
+      sides: null,
+    },
+  ]);
+  expect([rows(), toggle()]).toEqual([["// 古い", "// 新しい"], null]);
 });

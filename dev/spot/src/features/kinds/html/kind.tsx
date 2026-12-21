@@ -53,6 +53,9 @@ export const html: Kind = {
         onStop={() => setPointing(false)}
       />
     );
+    // TODO(rn@ccpm): task 006 gives the rendered file a Translate, which FileHtml.tsx hands the
+    // picker; task 004 translates its Source view's lines by sheet/translatedSource.ts's
+    // translatedLinesOf(), and task 005 its diff by translatedDiffOf().
     return {
       renders: () => true,
       look: () => (handed.rendered() ? "filled" : "written"),

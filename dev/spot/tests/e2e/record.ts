@@ -36,7 +36,11 @@ type Row = v.InferOutput<typeof Kept> & { at: number };
 const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
 
 /** A block of a file's prose as the page's command `translate` takes it. */
-export type Translation = { text: string; language: "en" | "ja"; form: "markdown" | "text" };
+export type Translation = {
+  text: string;
+  language: "en" | "ja";
+  form: "markdown" | "text" | "source";
+};
 
 /** With `editsAsked`, the run allows each edit's card at once, as the user would. */
 export type Options = { editsAsked?: true; translations?: readonly Translation[] };

@@ -98,6 +98,8 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   expect(now).toEqual(["見出し", "段落です。"]);
 });
 
+// TODO(rn@ccpm): tasks 004 and 005 translate a Markdown file's Source view and its diff's, as
+// FileView-translated.test.ts and DiffView.test.ts state, and remove this case.
 test.each([
   ["a Markdown file", showFile],
   ["the diff of a Markdown file", showDiff],

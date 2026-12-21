@@ -16,12 +16,23 @@ const AT_ONCE = 8;
 
 const KEPT = "spot.translation:";
 
+// TODO(rn@ccpm): task 004 drops "text", as a text file then goes by its source.
 /**
  * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
- * translation the page renders as Markdown, or "text", a paragraph of a text file, whose
- * translation the page shows character for character, its line breaks kept.
+ * translation the page renders as Markdown; "text", a paragraph of a text file, whose translation
+ * the page shows character for character, its line breaks kept; or "source", a run of whole lines
+ * of a file's source, whose translation the page draws in place of the run, line for line.
  */
-export type Form = "markdown" | "text";
+export type Form = "markdown" | "text" | "source";
+
+// A run's translation stands in for the run line for line, so one with another number of lines
+// would set each line after the first that differs beside another line of the file, and a comment
+// on it would name a line that the user didn't read. It throws an Error that tells the user why the
+// run stays as written.
+function inPlace(_source: string, _translation: string): string {
+  // TODO(rn@ccpm): task 003 gives back a translation with as many lines as its run.
+  throw new Error("spot: not built: translations.inPlace");
+}
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
@@ -80,8 +91,9 @@ async function translate(block: Block): Promise<string | undefined> {
       "text",
       "translate",
     );
-    keep(block.key, text);
-    return text;
+    const shown = block.form === "source" ? inPlace(block.source, text) : text;
+    keep(block.key, shown);
+    return shown;
   } catch (error) {
     /* istanbul ignore if -- ask() and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;

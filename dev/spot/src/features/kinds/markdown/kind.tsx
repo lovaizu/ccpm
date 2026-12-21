@@ -3,15 +3,10 @@
 import { createMemo, Show } from "solid-js";
 import { elementsOf } from "../../sheet/element";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
+import { sidesOfDiff } from "../../sheet/patch";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
-import {
-  type DiffElement,
-  elementFrom1OnDiff,
-  markedOnDiff,
-  renderedDiffOf,
-  sidesOfDiff,
-} from "./renderedDiff";
+import { type DiffElement, elementFrom1OnDiff, markedOnDiff, renderedDiffOf } from "./renderedDiff";
 
 // GitHub renders a file of these extensions as Markdown.
 const MARKDOWN = /\.(?:md|markdown)$/i;
@@ -37,6 +32,8 @@ export const markdown: Kind = {
         translated={handed.translated()}
       />
     );
+    // TODO(rn@ccpm): task 004 translates the file's Source view too, its lines by
+    // sheet/translatedSource.ts's translatedLinesOf().
     return {
       renders: () => true,
       translates: handed.rendered,
@@ -76,6 +73,8 @@ export const markdown: Kind = {
       const laid = shown()?.elements;
       return laid === undefined ? undefined : onShown(laid);
     });
+    // TODO(rn@ccpm): task 005 translates the diff's Source view too, by sheet/translatedSource.ts's
+    // translatedDiffOf().
     return {
       renders: () => true,
       translates: () => shown() !== undefined,

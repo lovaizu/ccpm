@@ -39,7 +39,22 @@ function textSystemOf(language: string): string {
   ].join(" ");
 }
 
-const SYSTEMS = { markdown: markdownSystemOf, text: textSystemOf } as const;
+// What Haiku is told of a run of whole lines of a file's source, which the page draws in the file's
+// own view in place of the run, line for line, so that a comment on a line still names that line
+// and a JSON part's path.
+function sourceSystemOf(language: string): string {
+  return [
+    `You translate the prose in a run of lines of a file for a reader of ${language}.`,
+    `Reply with the run alone, its prose in ${language}, with no word of your own and no mark around it, such as a fence of backticks.`,
+    "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
+    "Keep everything else as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
+    "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
+    "Give your reply as many lines as the run has, each line holding what its line of the run says and starting with the same spaces.",
+  ].join(" ");
+}
+
+// TODO(rn@ccpm): task 004 drops "text", as a text file then goes by its source, its lines in runs.
+const SYSTEMS = { markdown: markdownSystemOf, text: textSystemOf, source: sourceSystemOf } as const;
 
 const BLOCK = 'a translation\'s "text" must be the block to translate';
 
@@ -51,7 +66,10 @@ const Translation = JsonObject(
       v.check((text) => text.trim() !== "", BLOCK),
     ),
     language: v.picklist(["en", "ja"], 'a translation\'s "language" must be "en" or "ja"'),
-    form: v.picklist(["markdown", "text"], 'a translation\'s "form" must be "markdown" or "text"'),
+    form: v.picklist(
+      ["markdown", "text", "source"],
+      'a translation\'s "form" must be "markdown", "text", or "source"',
+    ),
   },
   "a translation must be a JSON object",
 );
@@ -66,9 +84,20 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   };
 }
 
-export function translatedOf(completed: Completed): { text: string } | { error: string } {
+/**
+ * A run of a file's source keeps the spaces that start its first line, as the page draws it in place
+ * of the run, where a block of prose reads the same without them.
+ */
+export function translatedOf(
+  completed: Completed,
+  params: Record<string, unknown>,
+): { text: string } | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
+  }
+  if (parsed(Translation, params).form === "source") {
+    // TODO(rn@ccpm): task 003 gives the run as Haiku wrote it, its first line's spaces kept.
+    throw new Error("spot: not built: translate.translatedOf, of a run of a file's source");
   }
   return { text: completed.text.trim() };
 }

@@ -1,5 +1,6 @@
-import "../../browser";
+import { asked, bodiesAsked, commandIdAt, notices } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
+import { settle as settleResult } from "../../../../../src/state/commands";
 import { after, choose } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
@@ -28,8 +29,9 @@ afterEach(() => {
   getSelection()?.removeAllRanges();
 });
 
-async function show(lines: string[]): Promise<void> {
-  page = await showFile(PATH, lines);
+/** `runs` is how many runs of the file go to be translated. */
+async function show(lines: string[], runs = 0): Promise<void> {
+  page = await showFile(PATH, lines, runs);
 }
 
 // The file's header, whose number is 0, names the file in a heading of its own.
@@ -302,3 +304,130 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
     ['1{"port": 8080,}'],
   ]);
 });
+
+const translate = () =>
+  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
+    (each) => each.textContent === "Translate",
+  ) ?? null;
+
+// Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
+// as no blank line parts it. The page asks for the file's lines first, then for the run's
+// translation.
+const noteOf = (tag: string) => [
+  "{",
+  '  "name": "spot",',
+  `  "note": "開いてすぐ読めます。${tag}"`,
+  "}",
+];
+
+const translatedNoteOf = (tag: string) =>
+  `{\n  "name": "spot",\n  "note": "It reads as soon as it opens. ${tag}"\n}`;
+
+const RUN = 1;
+
+async function translateNote(
+  tag: string,
+  answer: string,
+  view: "Rendered" | "Source" = "Rendered",
+): Promise<unknown[]> {
+  await show(noteOf(tag), 1);
+  if (view === "Source") await after(() => choose(page, "Source"));
+  asked.length = 0;
+  await after(() => translate()?.click());
+  const sent = bodiesAsked();
+  settleResult(commandIdAt(RUN), { text: answer });
+  await after(() => {});
+  return sent;
+}
+
+const linesShown = () => [...(page?.querySelectorAll("li") ?? [])].map((each) => each.textContent);
+
+// TODO(rn@ccpm): task 003 gives a JSON file its Translate, and removes test.failing.
+test.failing(
+  "Given a JSON file in Japanese drawn as a document, when the page shows it, then it reads as written with Translate off, and none goes to be translated",
+  async () => {
+    await show(noteOf("off"));
+    expect([shown().pairs, translate()?.getAttribute("aria-pressed"), bodiesAsked()]).toEqual([
+      [
+        ["name", "spot"],
+        ["note", "開いてすぐ読めます。off"],
+      ],
+      "false",
+      [{ command: "file", params: { path: PATH } }],
+    ]);
+  },
+);
+
+// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
+test.failing(
+  "Given a JSON file in Japanese drawn as a document, when the user turns translation on, then its run goes to be translated as source, and the document reads the translated values under the names as written",
+  async () => {
+    const sent = await translateNote("on", translatedNoteOf("on"));
+    expect([sent, shown().pairs]).toEqual([
+      [
+        {
+          command: "translate",
+          params: { text: noteOf("on").join("\n"), language: "en", form: "source" },
+        },
+      ],
+      [
+        ["name", "spot"],
+        ["note", "It reads as soon as it opens. on"],
+      ],
+    ]);
+  },
+);
+
+// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
+test.failing(
+  "Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written",
+  async () => {
+    await translateNote("pick", translatedNoteOf("pick"));
+    await pickText("dd", "It reads as soon as it opens. pick");
+    expect(form()).toBe("Comment on line 3, note");
+  },
+);
+
+// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
+test.failing(
+  "Given a JSON file shown as Source, when the user turns translation on, then its lines show from the translation, each on its number",
+  async () => {
+    await translateNote("source", translatedNoteOf("source"), "Source");
+    expect(linesShown()).toEqual([
+      "1{",
+      '2  "name": "spot",',
+      '3  "note": "It reads as soon as it opens. source"',
+      "4}",
+    ]);
+  },
+);
+
+// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
+test.failing.each([
+  ["Rendered", "a key translated", '{\n  "名前": "spot",\n  "note": "It reads."\n}'],
+  ["Source", "a quote left open", '{\n  "name": "spot,\n  "note": "It reads."\n}'],
+] as const)(
+  "Given a JSON file in its %s view whose translation comes with %s, when it comes, then the file shows as written, and the user is told why",
+  async (view, _, answer) => {
+    const before = (await notices()).length;
+    await translateNote(view, answer, view);
+    expect([
+      view === "Source" ? linesShown() : shown().pairs,
+      (await notices()).slice(before),
+    ]).toEqual([
+      view === "Source"
+        ? ["1{", '2  "name": "spot",', `3  "note": "開いてすぐ読めます。${view}"`, "4}"]
+        : [
+            ["name", "spot"],
+            ["note", `開いてすぐ読めます。${view}`],
+          ],
+      [
+        {
+          type: "info",
+          title:
+            "spot: the translation names this file's parts by other paths, so the file shows as written",
+        },
+      ],
+    ]);
+  },
+);

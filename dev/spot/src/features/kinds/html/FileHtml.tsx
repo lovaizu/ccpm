@@ -61,6 +61,9 @@ export default function FileHtml(props: {
     }
     if (heard?.kind === "picked" || heard?.kind === "stopped") props.onStop();
     if (heard?.kind === "used") addUsed(heard.addresses, frame.src);
+    // TODO(rn@ccpm): task 006 translates each text that the picker hands while Translate is on, as
+    // a block of the form "markdown", and hands the picker each translation by
+    // htmlPicker.ts's translationsMessage(); the frame's onLoad turns it on by translateMessage().
     // A place that the page didn't ask for, as a script of the file sent, shows nothing again.
     if (heard?.kind === "place" && asked) {
       asked = false;

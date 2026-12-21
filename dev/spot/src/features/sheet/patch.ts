@@ -1,4 +1,5 @@
 // How the page reads the unified diff of a file as git writes it.
+import type { Diff } from "../../state/pullRequest";
 
 /** `old` and `new` count lines from 1 on each side. */
 type PatchLine = {
@@ -70,4 +71,8 @@ export function wholeSidesOf(diff: string): { old: string; new: string } | undef
   if (header.includes("--- /dev/null")) return { old: "", new: textOf("added") };
   if (header.includes("+++ /dev/null")) return { old: textOf("removed"), new: "" };
   return undefined;
+}
+
+export function sidesOfDiff(diff: Diff): { old: string; new: string } | undefined {
+  return diff.sides ?? wholeSidesOf(diff.diff);
 }

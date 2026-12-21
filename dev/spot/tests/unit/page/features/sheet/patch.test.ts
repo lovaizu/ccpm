@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { countOn, hunksOf, isOn, wholeSidesOf } from "../../../../../src/features/sheet/patch";
+import {
+  countOn,
+  hunksOf,
+  isOn,
+  sidesOfDiff,
+  wholeSidesOf,
+} from "../../../../../src/features/sheet/patch";
 
 test("Given a hunk that changes a line between two unchanged ones, when its hunks are read, then each line has its kind, its text, and its number on each side, the side it isn't on giving the line that comes next there", () => {
   const diff = "--- a/a.md\n+++ b/a.md\n@@ -4,3 +4,3 @@ title\n one\n-two\n+2\n three\n";
@@ -98,4 +104,18 @@ test("Given a hunk of an unchanged line, two removed lines, and an added one, wh
   expect(hunk === undefined ? undefined : [countOn(hunk, "old"), countOn(hunk, "new")]).toEqual([
     3, 2,
   ]);
+});
+
+test("Given a diff that gives the file's sides, when its sides are asked, then they're the sides it gives", () => {
+  const sides = { old: "a\n", new: "b\n" };
+  expect(sidesOfDiff({ diff: "@@ -1 +1 @@\n-a\n+b\n", sides })).toEqual(sides);
+});
+
+test("Given the diff of a file added whole, which gives no sides, when its sides are asked, then they're read from the diff", () => {
+  const diff = "--- /dev/null\n+++ b/a.md\n@@ -0,0 +1 @@\n+a\n";
+  expect(sidesOfDiff({ diff, sides: null })).toEqual({ old: "", new: "a\n" });
+});
+
+test("Given a diff that gives no sides and holds neither whole, as for a diff too large, when its sides are asked, then there are none", () => {
+  expect(sidesOfDiff({ diff: "@@ -1 +1 @@\n-a\n+b\n", sides: null })).toBeUndefined();
 });

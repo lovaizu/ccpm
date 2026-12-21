@@ -36,6 +36,21 @@ function textSystemFor(language: string): string {
   ].join(" ");
 }
 
+function sourceSystemFor(language: string): string {
+  return [
+    `You translate the prose in a run of lines of a file for a reader of ${language}.`,
+    `Reply with the run alone, its prose in ${language}, with no word of your own and no mark around it, such as a fence of backticks.`,
+    "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
+    "Keep everything else as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
+    "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
+    "Give your reply as many lines as the run has, each line holding what its line of the run says and starting with the same spaces.",
+  ].join(" ");
+}
+
+const MARKDOWN = { text: "読めます。", language: "en", form: "markdown" };
+
+const SOURCE = { text: '  "note": "読めます。"', language: "en", form: "source" };
+
 test("Given a block of a Markdown file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as Markdown, the block being the message", () => {
   expect(translateRequest({ text: "Run `tidy`.", language: "ja", form: "markdown" })).toEqual({
     model: "haiku",
@@ -74,6 +89,26 @@ test("Given a paragraph of a plain-text file in English for a page in Japanese, 
   });
 });
 
+test("Given a run of a JSON file's source in Japanese for a page in English, when Haiku's request is made, then Haiku is told to put its prose into English and keep the rest and each line as written, the run being the message, its spaces kept", () => {
+  expect(translateRequest(SOURCE)).toEqual({
+    model: "haiku",
+    system: sourceSystemFor("English"),
+    prompt: '  "note": "読めます。"',
+    maxTokens: 4096,
+  });
+});
+
+test("Given a run of a code file's source in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put its prose into Japanese", () => {
+  expect(
+    translateRequest({ text: "// Runs once.\nrun();", language: "ja", form: "source" }),
+  ).toEqual({
+    model: "haiku",
+    system: sourceSystemFor("Japanese"),
+    prompt: "// Runs once.\nrun();",
+    maxTokens: 4096,
+  });
+});
+
 test("Given a block of spaces alone, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {
   expect(thrown(() => translateRequest({ text: " \n", language: "ja", form: "markdown" }))).toEqual(
     {
@@ -99,37 +134,50 @@ test("Given a language that the page doesn't show, when Haiku's request is made,
   });
 });
 
-test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown or text", () => {
+test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown, text, or source", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja", form: "html" }))).toEqual(
     {
       type: WrongMessage,
-      message: 'a translation\'s "form" must be "markdown" or "text", not "html"',
+      message: 'a translation\'s "form" must be "markdown", "text", or "source", not "html"',
     },
   );
 });
 
-test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown or text", () => {
+test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown, text, or source", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja" }))).toEqual({
     type: WrongMessage,
-    message: 'a translation\'s "form" must be "markdown" or "text", not left out',
+    message: 'a translation\'s "form" must be "markdown", "text", or "source", not left out',
   });
 });
 
 test("Given Haiku's translation, when the page's result is read, then it is the translation", () => {
-  expect(translatedOf(completedOf("model.complete, Japanese into English"))).toEqual({
+  expect(translatedOf(completedOf("model.complete, Japanese into English"), MARKDOWN)).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a translation with spaces at either end, when the page's result is read, then the spaces are left off", () => {
   const completed = v.parse(Answered, resultOf("model.complete, Japanese into English"));
-  expect(translatedOf({ isAnswered: true, text: `\n ${completed.text} \n` })).toEqual({
+  expect(translatedOf({ isAnswered: true, text: `\n ${completed.text} \n` }, MARKDOWN)).toEqual({
     text: "This file can be read in the page's language as soon as it is **opened**.",
   });
 });
 
 test("Given a completion cut short, when the page's result is read, then it is a refusal that names the reason", () => {
-  expect(translatedOf(completedOf("model.complete, cut short"))).toEqual({
+  expect(translatedOf(completedOf("model.complete, cut short"), SOURCE)).toEqual({
     error: "spot: Haiku didn't translate the block: aborted",
   });
 });
+
+// TODO(rn@ccpm): task 003 builds what this case reaches, removes test.failing, and replays a
+// recording of Haiku's answer to a run of a file's source, which no record holds yet, in place of
+// the answer to a Markdown block that the case puts spaces and line ends around.
+test.failing(
+  "Given Haiku's translation of a run of a file's source, with a blank line before it and a line end after it, when the page's result is read, then it is the run as Haiku wrote it, the spaces that start it kept",
+  () => {
+    const completed = v.parse(Answered, resultOf("model.complete, Japanese into English"));
+    expect(translatedOf({ isAnswered: true, text: `\n  ${completed.text}\n` }, SOURCE)).toEqual({
+      text: "  This file can be read in the page's language as soon as it is **opened**.",
+    });
+  },
+);
