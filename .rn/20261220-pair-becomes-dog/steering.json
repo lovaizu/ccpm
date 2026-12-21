@@ -21,6 +21,13 @@
   },
   "tasks": [
     {
+      "id": "010",
+      "task": "Drop the guard hook, which refuses each write into the private repository by any other way than the records script, with its script, its tests, and each place that speaks of it: plugins/dog/hooks/hooks.json (the PreToolUse hook and the description), plugins/dog/domain/scripts/records/ (guard.py and its subcommand in command.py, __init__.py, __main__.py, and knowledge.py where it names the guard), dev/dog/tests/unit/test_dog_records_guard.py and test_dog_main.py, plugins/dog/domain/orchestrator.md, plugins/dog/README.md:258, dev/dog/architecture.md (the decision at :218-223, P2.7, and the sequence's guard participant), and dev/dog/images/components-places.svg. The records script's own refusal of a write that holds a secret stays.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "006",
       "task": "Refactor dev/dog/architecture.md whole.",
       "kind": "architecture",
@@ -67,7 +74,8 @@
     "#300's work under .rn/20261220-pair-common-arrangements stopped before its refactoring; this work's refactoring takes that tidying in, refactoring each deliverable whole.",
     "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
     "dog doesn't support going back to pair: the user moves each computer from pair to dog and uninstalls pair, so dog's records need not stay readable by pair.",
-    "The takeover from pair adopts no pair session still running; the user stops pair with /pair:dn first, and /dog:up starts each piece anew."
+    "The takeover from pair adopts no pair session still running; the user stops pair with /pair:dn first, and /dog:up starts each piece anew.",
+    "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays."
   ],
   "flow": {
     "stages": [
