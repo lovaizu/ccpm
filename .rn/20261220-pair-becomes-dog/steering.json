@@ -33,7 +33,7 @@
       "task": "Review plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, skills up and dn, and agents whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the takeover in /dog:up's first step, and the step that rewrites arrangements speaking of pair.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -41,7 +41,7 @@
       "task": "Review plugins/dog/README.md, CHANGELOG.md (0.1.0 alone), plugin.json, and images/overview.svg whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the non-goal on pair, the private repository that pair kept, Moving from pair, and the CHANGELOG's line on moving from pair.",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

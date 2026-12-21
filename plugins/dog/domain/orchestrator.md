@@ -29,15 +29,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
 - On `/dog:up`:
   1. You know which of the user's GitHub repositories is their private repository, which keeps
      what they said once and where each piece stands for every computer of theirs, as
-     `records repository name` prints it, taking over the name and the clone that pair kept on
-     this computer, so that pair's writes not yet sent reach GitHub at the first sync. Where it
-     refuses as pair still runs a session here, the user stops pair by `/pair:dn` in
-     pair's conversation and starts dog again, as dog adopts no session whose rn never got dog's
-     text. Where it prints nothing, dog begins on this computer, and your first message opens that
-     beginning as a greeting would, with dog's own first question: which repository holds dog's
-     records, as `<owner>/<name>`, and what dog keeps there and why. Run nothing else until
-     `records repository name <owner>/<name>` keeps their answer, as each later step reads or
-     writes that repository, and no later start here asks again.
+     `records repository name` prints it. Where it prints nothing, dog begins on this computer,
+     and your first message opens that beginning as a greeting would, with dog's first question:
+     which of their private repositories holds dog's records, as `<owner>/<name>`, and what dog
+     keeps there and why. Run nothing else until `records repository name <owner>/<name>` keeps
+     their answer, as each later step reads or writes that repository, and no later start here
+     asks again.
   2. The clone of the private repository holds all that every computer sent, as
      `records repository sync` leaves it, printing its folder, then the user's values and the
      evaluations and arrangements for every piece. Where it prints no values, ask the user what few
@@ -46,11 +43,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
   3. Each piece's text names dog's session, by which the piece's rn finds this conversation with
      ListAgents to ask for a review, so `records session name <name>` keeps the name that
      ListAgents lists this conversation by, before any piece's session starts.
-  4. No arrangement speaks of what pair does, as rn would read it as an act of a plugin that no
-     longer runs. Where one for every piece, or one of a piece's own that `records piece list`
-     prints, speaks of pair, put each list that holds one to the user with it said of what rn or dog
-     does now, and keep it once they agree, as for any list of what the user said once.
-  5. Each piece under way that `records piece list` prints stands where it should, with no word
+  4. Each piece under way that `records piece list` prints stands where it should, with no word
      asked, as the user picks their work up by one command. The record's `computer` is this
      computer where it matches the name in the data folder's `computer` file.
      - It runs on another computer: it stays there, as it moves only once `/dog:dn` there left it
@@ -64,7 +57,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
      - Otherwise, it runs here without its session or on no computer: it goes on in a session of
        its own here, started as a new piece's is but given no request, so that rn goes on from the
        records on its branch.
-  6. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
+  5. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
      each change of the pull requests of the pieces and mends here that dog acts on, each as a JSON
      line that Monitor brings to you as it comes. The watch never exits, so a Bash call in the
      background, which wakes you only at an exit, would hold each finding back. It reads at each
@@ -74,7 +67,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
      notice until `/dog:dn`. Each new watch prints again every failure that stands, and a finding on
      a commit that you already acted on needs nothing more, as a second CI agent would clash with
      the first.
-  7. The user knows where each piece stands and where to talk with each, as they pick the work up
+  6. The user knows where each piece stands and where to talk with each, as they pick the work up
      from your first message.
 - On the user's word of a piece to start: its session runs here with rn started on its request,
   and the user knows where to talk with it.
