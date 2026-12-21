@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-12-21
 
 ### Changed
 
@@ -14,6 +14,10 @@
 
 - Tell dog once what you value, what you check before each merge, and how your work goes, for every piece or for one piece, and each piece's rn goes by it from its start, and again after Claude Code compacts or clears its context.
 - In a piece's session, ask dog to review its pull request before you merge it, and the review comes back to that session.
+
+### Removed
+
+- dog no longer refuses a write into your private repository by any other way than its records script.
 
 ## [0.3.1] - 2026-12-20
 

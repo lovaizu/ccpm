@@ -94,6 +94,15 @@
       "stage": "refactoring",
       "next": "refactorer",
       "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Release dog as 0.4.0 in this pull request, in the form of the repository's recent releases such as spot 0.6.0 (#292): plugins/dog/.claude-plugin/plugin.json's version from 0.3.1 to 0.4.0, and plugins/dog/CHANGELOG.md's Unreleased section made [0.4.0] - 2026-12-21. Where pair's last release (0.3.1) had the guard hook that this work dropped, the 0.4.0 section says in one line that dog no longer refuses writes into the private repository by other ways than its records script.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
