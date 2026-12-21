@@ -19,15 +19,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Bring dev/spot/architecture.md in step with translating every kind: the translation stories and S4 say that Translate shows the prose of any file and diff in the page's language, Haiku translating its source in pieces of whole lines and keeping code, keys, identifiers, tags, and other values as written with each line in place, and that a comment on a translated view names the same lines and JSON path; the rest stays as main has it.",
-      "kind": "architecture",
-      "stage": "design",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    },
-    {
       "id": "002",
       "task": "Design, on that architecture, the translation of a file's source: a source form in plugins/spot/hooks/translate.ts with its system prompt, the cutting of a source into runs of whole lines at blank lines and, for a long run, before its least indented line, the rule that a run whose translation has another number of lines stays as written, the JSON check that the translated file reads with the same paths, each kind's translates for its file and diff views (json document and lines, code and settings files, Markdown's lines, the diffs drawn from each side's translation), and the HTML picker handing the page the frame's text and putting each translation in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
       "kind": "software-design",
@@ -99,7 +90,9 @@
     "Markdown は描画したファイルと差分を今どおり段落と見出しごとに訳す。それ以外の見せ方(Markdown の行表示も含む)は中身を行のまとまりで訳す(進行役が決めた)。",
     "差分は、元と今の両側のファイルをそれぞれ行のまとまりで訳し、差分は元の中身で取り、各行の文字をその側の訳の同じ行番号から描く。行がそろうので、消した行も足した行も元の行を名指す(進行役が決めた)。",
     "行のまとまりは空行で切り、長いまとまりは字下げの最も浅い行の前で切る。一か所を直しても、送り直すのはその直しが触れるまとまりだけになるため(進行役が決めた)。",
-    "JSON は訳した中身が、元と同じパスの並びで読めるときだけ訳を描く。キーが訳されるなどで崩れたら、ファイルは書かれたまま見せ、その理由を言う。パスがずれるとコメントが別の場所を名指すため(進行役が決めた)。"
+    "JSON は訳した中身が、元と同じパスの並びで読めるときだけ訳を描く。キーが訳されるなどで崩れたら、ファイルは書かれたまま見せ、その理由を言う。パスがずれるとコメントが別の場所を名指すため(進行役が決めた)。",
+    "プレーンテキストのファイルも中身を行のまとまりで訳す(アーキテクチャ文書の形)。空行で切るのは今の段落と同じで、訳し方が二つで済むため(進行役が決めた)。",
+    "HTML で訳すまとまりは、ブロック要素ごとの本文で、リンクや太字などのインラインの印はその中に残す(Markdown の段落と同じ)。Translate が入っている間は、スクリプトが後から描いた本文も、ファイルが変わって開き直した枠の本文も訳す。スライドデッキの次のスライドも読めるため(進行役が決めた)。"
   ],
   "flow": {
     "stages": [

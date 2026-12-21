@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md in step with translating every kind: the translation stories and S4 say that Translate shows the prose of any file and diff in the page's language, Haiku translating its source in pieces of whole lines and keeping code, keys, identifiers, tags, and other values as written with each line in place, and that a comment on a translated view names the same lines and JSON path; the rest stays as main has it.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}
