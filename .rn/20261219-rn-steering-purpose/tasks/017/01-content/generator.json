@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/rn/domain/orchestrator.md",
-  "plugins/rn/domain/fixer.md",
-  "plugins/rn/domain/scripts/steering/start.py"
- ]
-}
