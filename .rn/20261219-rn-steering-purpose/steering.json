@@ -30,7 +30,8 @@
       "task": "Change the Unreleased line of plugins/rn/CHANGELOG.md to the target solution, with no journal.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "007",
