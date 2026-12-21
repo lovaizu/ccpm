@@ -107,6 +107,15 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Change the Unreleased line of plugins/rn/CHANGELOG.md to the target solution, with no journal.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }
