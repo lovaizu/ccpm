@@ -607,35 +607,37 @@ sequenceDiagram
 
 Strategies:
 
-- A nested object shows as a heading with its name–value pairs, an array of objects of one shape
-  as a table where its values are plain, any other array as a list, and a long string as a
-  paragraph. [S7]\
-  Intent: the user reads what the file says, whatever its shape, and a table cell can't hold an
-  object or an array readably.\
+- Each name whose value is an object, an array, or a long string shows as a heading over its value.
+  An object's other names show as name–value pairs. An array of objects of one shape shows as a
+  table where none of its values is an object or an array, any other array as a list, and a long
+  string as a paragraph. [S7]\
+  Intent: the user reads what the file says, whatever its shape. A table cell can't hold an object
+  or an array readably.\
   Over: a tree of keys that folds open, as it still shows the file's structure, not what it says.
-- The file's top-level names are headings one level below the pane's heading that names the file,
-  and each deeper name one level below its parent's, down to HTML's sixth. Past the sixth, a name
-  is a bold label, not a heading. [S7]\
+- A top-level name's heading is one level below the pane's heading that names the file, and each
+  deeper name's heading one level below its parent's, down to HTML's sixth level. Past the sixth
+  level, a name is a bold label, not a heading. [S7]\
   Intent: the page's outline keeps one top heading and skips no level.\
-  Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes they can trouble
-  users, and the JAWS screen reader can't handle them. Every deeper level as a sixth-level heading, as it
-  hides the hierarchy.
+  Over: heading levels past the sixth set through ARIA, as ARIA 1.3's draft notes that they can
+  trouble users, and the JAWS screen reader can't handle them.\
+  Over: every deeper level as a sixth-level heading, as it hides the hierarchy.
 - At every level, a name's content sits indented behind a line at its left. The headings from the
   fourth level down, and the labels past the sixth, take one size between the text's and the
   third level's, in the text's color. [S7]\
-  Intent: which name is at which level shows at a glance in a file of any depth, as a heading
-  smaller or fainter than a bold name, or a deeper label more prominent than its parent, hides it.\
+  Intent: the user sees at a glance which name is at which level in a file of any depth. A heading
+  smaller or fainter than a bold name, or a label more prominent than its parent's heading, would
+  hide the levels.\
   Over: a size for each level, as six sizes leave too little between the deepest and the text.
-- Within an object, the name–value pairs show first, then the names that are headings, each group
-  in the file's order. [S7]\
-  Intent: each pair reads as its own object's, since a heading's section runs until a heading of
-  the same or a higher level, and a parent's pair after a nested heading would read as the nested
-  one's, on the page and in the headings' outline.\
+- Within an object, the name–value pairs show first, then the headings, each group in the file's
+  order. [S7]\
+  Intent: each pair reads as its own object's. A heading's section runs until the next heading of
+  the same or a higher level, so a parent's pair after a nested heading would read as the nested
+  object's, on the page and in the headings' outline.\
   Over: the file's order with each nested section indented, as an indent leaves the headings'
   outline wrong for a screen reader.
 - A `.json` file that doesn't parse as strict JSON, such as a `tsconfig.json` with comments, shows
-  as code, as before. [S7]\
-  Intent: no file shows worse than before.\
+  as code. [S7]\
+  Intent: no file shows worse than it did before spot drew JSON files as documents.\
   Over: a looser parse that draws it as a document too, as it takes more than the JSON that the
   user asked for.
 

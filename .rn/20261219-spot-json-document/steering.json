@@ -17,16 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "006",
-      "task": "Refactor dev/spot/architecture.md, whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語(ユーザーの既定、前の作業と同じ)。",
     "ユーザーは早く使いたい(依頼の言葉)。",
@@ -71,7 +62,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
