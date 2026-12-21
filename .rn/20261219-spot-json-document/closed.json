@@ -213,6 +213,15 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Merge origin/main into the branch and resolve its conflicts, keeping what both sides give: main's #305 took S7 and S8 in dev/spot/architecture.md, so this branch's JSON story and each of its [S7] tags, its P-numbers that hang on it, and its sequence become S9; plugins/spot/CHANGELOG.md gets an ## [Unreleased] above main's ## [0.5.0] holding this branch's JSON entry; plugins/spot/dist is built again from the merged source, not merged by hand. The merged branch passes the repository's checks.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
