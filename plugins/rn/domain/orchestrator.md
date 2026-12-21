@@ -97,13 +97,14 @@ Take the steps of what started you. Each says what holds once it's done and why;
     again on what it left half made, so that a stop costs the work nothing it made. Where the
     steering's `rn` isn't this rn's version, first bring the work up to this rn as you read it
     whole, with the user where it's theirs, as the user updates rn for what the new one does, and no
-    version's number shows what changed. Where the steering holds no `purpose`, as one that an
-    older rn wrote, the work goes on once the user agrees to its purpose and intent, which you
-    propose from its outcome and decisions, and `steering aim` takes them with each decision
-    weighed by them, as every conversation judges the decisions by the purpose, and only the user's
-    word sets it. Where what the user said bears on what's due, such as feedback on what they tried, read
-    what `steering journal <work>` shows first, as the steering keeps their words only as far as
-    its decisions settle them.
+    version's number shows what changed. Where the steering holds no `purpose` and what's due
+    isn't `hear`, as one whose hearing an older rn ended, the work goes on once the user agrees to
+    its purpose and intent, which you propose from its outcome and decisions, and `steering aim`
+    takes them with each decision weighed by them, as every conversation judges the decisions by
+    the purpose, and only the user's word sets it; a hearing still open agrees to them by its own
+    steps, as its outcome and decisions aren't made yet. Where what the user said bears on what's
+    due, such as feedback on what they tried, read what `steering journal <work>` shows first, as
+    the steering keeps their words only as far as its decisions settle them.
 
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
@@ -256,8 +257,10 @@ rn's rules for these steps:
   soonest, so that no role slows or breaks another. The generator, the refactorer, and the fixer
   read the purpose and intent in the steering beside the decisions, as each makes, mends, or
   refactors by them; the evaluator and the inspector get neither, as each meets the work as its
-  people or its reviewers would. Give no role the journal or the user's words beyond a fixer's
-  problem, as a role would then make by words that a later decision set aside.
+  people or its reviewers would. Give a role the user's words only as a fixer's problem, or as
+  their answer to a point that the role handed back, word for word, as the role asked for it. Give
+  none the journal or other words of theirs, as a role would then make by words that a later
+  decision set aside.
 - Give `steering aim` the whole list of decisions again at each aim, each weighed by the purpose:
   only those that bring the work closer to it as the facts stand now, which the plan from here turns
   on, as each conversation that picks the work up reads them whole and judges by them. A decision
