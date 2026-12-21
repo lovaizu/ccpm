@@ -1,6 +1,6 @@
 {
  "herdr": "0.9.5",
- "how": "Recorded from herdr 0.9.5 in a named session of its own, `herdr --session pairprobe server`, apart from the user's, on a checkout of a repository made for it, with Claude Code 2.1.346 as the agent, started with --model haiku and a --settings file. Each run's exit code, stdout, and stderr as herdr gave them. Then curated: the paths put as those of the user's checkout of lovaizu/shop and of herdr's worktree of its branch 12-invoice-csv, the branch's name put as 12-invoice-csv, the agent started without --model and named as dog names it, dog-w8-p1, its paths put as those of dog's data folder, and the pane of the blocked agent, w6:p1, put as w8:p1, that of the others. The start that timed out gave claude a --settings file that wasn't there. The remove of a workspace that isn't there named w99, put as w8.",
+ "how": "Recorded from herdr 0.9.5 in a named session of its own, `herdr --session pairprobe server`, apart from the user's, on a checkout of a repository made for it, with Claude Code 2.1.346 as the agent, started with --model haiku and a --settings file. Each run's exit code, stdout, and stderr as herdr gave them. Then curated: the paths put as those of the user's checkout of lovaizu/shop and of herdr's worktree of its branch 12-invoice-csv, the branch's name put as 12-invoice-csv, the agent started without --model and named as dog names it, dog-w8-p1, its paths put as those of dog's data folder, and the pane of the blocked agent, w6:p1, put as w8:p1, that of the others. The start that timed out gave claude a --settings file that wasn't there. The remove of a workspace that isn't there named w99, put as w8. The worktree opens were recorded later from herdr 0.9.5 in a named session of its own, `herdr --session dogprobe server`, with no agent, on a worktree that `worktree create --path` made, once while its workspace was open and once after `workspace close` of it, which left the worktree and gave the reopened workspace w3, put as w8; their paths put as above, and the workspace's label, wt, as 12-invoice-csv.",
  "calls": {
   "worktree create": {
    "exit": 0,
@@ -41,6 +41,21 @@
    "exit": 1,
    "stdout": "",
    "stderr": "{\"error\":{\"code\":\"workspace_not_found\",\"message\":\"workspace w8 not found\"},\"id\":\"cli:worktree:remove\"}\n"
+  },
+  "worktree open": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:worktree:open\",\"result\":{\"already_open\":true,\"root_pane\":{\"agent_status\":\"unknown\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"pane_id\":\"w8:p1\",\"revision\":0,\"scroll\":{\"max_offset_from_bottom\":0,\"offset_from_bottom\":0,\"viewport_rows\":40},\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_663210b65f6ff2\",\"workspace_id\":\"w8\"},\"tab\":{\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"1\",\"number\":1,\"pane_count\":1,\"tab_id\":\"w8:t1\",\"workspace_id\":\"w8\"},\"type\":\"worktree_opened\",\"workspace\":{\"active_tab_id\":\"w8:t1\",\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"12-invoice-csv\",\"number\":2,\"pane_count\":1,\"tab_count\":1,\"workspace_id\":\"w8\",\"worktree\":{\"checkout_path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"is_linked_worktree\":true,\"repo_key\":\"/home/kiyo/work/shop/.git\",\"repo_name\":\"shop\",\"repo_root\":\"/home/kiyo/work/shop\"}},\"worktree\":{\"branch\":\"12-invoice-csv\",\"is_bare\":false,\"is_detached\":false,\"is_linked_worktree\":true,\"is_prunable\":false,\"label\":\"shop\",\"open_workspace_id\":\"w8\",\"path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\"}}}\n",
+   "stderr": ""
+  },
+  "worktree open, of a worktree whose workspace the user closed": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:worktree:open\",\"result\":{\"already_open\":false,\"root_pane\":{\"agent_status\":\"unknown\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"pane_id\":\"w8:p1\",\"revision\":0,\"scroll\":{\"max_offset_from_bottom\":0,\"offset_from_bottom\":0,\"viewport_rows\":40},\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_663210b8e76f03\",\"workspace_id\":\"w8\"},\"tab\":{\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"1\",\"number\":1,\"pane_count\":1,\"tab_id\":\"w8:t1\",\"workspace_id\":\"w8\"},\"type\":\"worktree_opened\",\"workspace\":{\"active_tab_id\":\"w8:t1\",\"agent_status\":\"unknown\",\"focused\":false,\"label\":\"12-invoice-csv\",\"number\":2,\"pane_count\":1,\"tab_count\":1,\"workspace_id\":\"w8\",\"worktree\":{\"checkout_path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"is_linked_worktree\":true,\"repo_key\":\"/home/kiyo/work/shop/.git\",\"repo_name\":\"shop\",\"repo_root\":\"/home/kiyo/work/shop\"}},\"worktree\":{\"branch\":\"12-invoice-csv\",\"is_bare\":false,\"is_detached\":false,\"is_linked_worktree\":true,\"is_prunable\":false,\"label\":\"shop\",\"open_workspace_id\":\"w8\",\"path\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\"}}}\n",
+   "stderr": ""
+  },
+  "worktree open, of a worktree that isn't there": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"worktree_not_found\",\"message\":\"worktree path not found\"},\"id\":\"cli:worktree:open\"}\n"
   }
  }
 }

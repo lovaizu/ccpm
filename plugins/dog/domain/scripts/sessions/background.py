@@ -1,6 +1,6 @@
 """How a piece's session runs where the user has no herdr: as a background session of Claude
-Code's, in a worktree that the sessions script makes, so that the user opens it in Claude Code's
-agent view, and dog needs nothing beyond Claude Code."""
+Code's, in a worktree that the sessions script makes and a stop keeps, so that the user opens it in
+Claude Code's agent view, and dog needs nothing beyond Claude Code."""
 
 from __future__ import annotations
 
@@ -20,11 +20,19 @@ _STARTED = re.compile(r"backgrounded · (\w+)")
 def start(launch: Launch) -> Session:
     piece = launch.piece
     checkout.add(piece.checkout, piece.branch, launch.worktree)
+    try:
+        return resume(launch)
+    except CantRun:
+        checkout.remove(piece.checkout, launch.worktree)
+        raise
+
+
+def resume(launch: Launch) -> Session:
+    piece = launch.piece
     # `--` before the word, so that claude takes a word that begins with a dash as the word.
     ran = _claude(launch.worktree, "--bg", "--name", piece.named, *launch.claude, "--", launch.word)
     started = _STARTED.match(ran.out)
     if ran.code or not started:
-        checkout.remove(piece.checkout, launch.worktree)
         raise CantRun(
             f"Claude Code didn't start the session of {piece.named}: {ran.said.rstrip('.')}."
             f" {launch.at_a_question()}"

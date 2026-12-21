@@ -49,14 +49,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
      - It runs on another computer: it stays there, as it moves only once `/dog:dn` there left it
        whole on GitHub.
      - Its pull request was merged or closed while dog didn't run, as GitHub's newest pull request
-       of its branch shows: it ends as at a merge or a close while dog runs.
+       of its branch shows: it ends as at a merge or a close while dog runs, and `session end`
+       clears the worktree that a stop kept here as it would a session's.
      - Its session runs here, as a record under `sessions/` of the data folder shows: the session
        hears from you, as another session, the name that dog's session goes by now, and that it
        asks again for each review that didn't come back, as its text may name a conversation that
        ended.
      - Otherwise, it runs here without its session or on no computer: it goes on in a session of
        its own here, started as a new piece's is but given no request, so that rn goes on from the
-       records on its branch.
+       records on its branch. `session start` starts it in the worktree that a stop kept here,
+       brought up to GitHub, and in a new one where none was kept.
   5. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
      each change of the pull requests of the pieces and mends here that dog acts on, each as a JSON
      line that Monitor brings to you as it comes. The watch never exits, so a Bash call in the
@@ -147,10 +149,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
   settle with rn, so the piece's session hears from you, as another session, the result's path and
   what was found, as the user talks about the piece there.
 - On `/dog:dn`, or the user's word to stop: each piece of this computer lies whole on GitHub with
-  how far it got, and runs on no computer, so that it can go on from any computer, and no worktree
-  of a piece or a mend stays here.
+  how far it got, and runs on no computer, so that it can go on from any computer, with its
+  worktree kept here for its next start, as a removed worktree costs the user their place in it,
+  and no mend's worktree stays here.
   - `session stop` gives each session rn's stop, waits up to ten minutes until a push holds all
-    that its worktree holds, then ends it and removes its worktree. That's longer than Bash waits in
+    that its worktree holds, then ends it, keeping its worktree. That's longer than Bash waits in
     the foreground, so run each in the background, whose exit wakes you, and take where its piece
     stands from that exit alone, as the piece of a call cut short may have taken rn's stop
     already. Where it refuses, the piece stays here, and the user hears what keeps it.

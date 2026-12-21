@@ -64,8 +64,8 @@ departs says so.
   - P3.3: a start of dog on any computer brings back each piece's place where the piece stood, with
     rn going on in it, but for each piece that runs on another computer, and each whose pull
     request the user merged or closed meanwhile.
-  - P3.4: a stop leaves each piece under way whole on GitHub with how far it got, and no worktree
-    of the piece or of its mends on the computer.
+  - P3.4: a stop leaves each piece under way whole on GitHub with how far it got, keeps the
+    piece's worktree on the computer for its next start there, and leaves no worktree of its mends.
 - P4: a place of its own for each piece
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
   - P4.2: dog works the same whatever the user runs their sessions in, and needs nothing beyond
@@ -381,7 +381,7 @@ sequenceDiagram
       S-->>O: refuses, naming what isn't (Session) [P3.4]
       O->>U: says what keeps the piece here (Piece of work) [P3.4]
     else all it made is on GitHub [P3.4]
-      S-->>O: ends the session and removes the worktree (Session) [P3.4]
+      S-->>O: ends the session, keeping the worktree (Session) [P3.4]
       O->>GH: reads where the piece stands in rn's records on its branch (Piece of work) [P3.3]
       O->>R: keeps how far the piece got (Piece of work) [P3.3]
       O->>R: records that it runs on no computer, sent at once (Piece of work) [P3.2]
@@ -433,7 +433,7 @@ sequenceDiagram
       else the session can start here [P4.1]
         O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
         O->>R: asks what the piece is given (Piece of work) [P2.2]
-        O->>S: starts its session in its worktree, from all it pushed, with rn's start and the text (Session) [P3.3]
+        O->>S: starts its session in the worktree that a stop kept here, or else a new one, from all it pushed, with rn's start and the text (Session) [P3.3]
         S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
       end
     end
@@ -447,6 +447,16 @@ Strategies:
   [S3, P3.4]\
   Intent: every piece lies whole on GitHub for a pick-up anywhere.\
   Over: waiting for the session to say that it stopped, as no part of dog hears a session's words.
+- `/dog:dn` keeps each piece's worktree, and the next `/dog:up` on that computer starts the piece's
+  session in it, brought up to all that GitHub holds of the branch. Where herdr runs it, the
+  session ends by Claude Code's own `/exit`, which leaves herdr's workspace, and the start has
+  herdr open the worktree, which gives the workspace that still holds it, or a new one where the
+  user closed it. [S3, P3.3, P3.4]\
+  Intent: the user keeps their place in each piece's worktree, such as what git ignores, across a
+  stop, as the user decided that a removed worktree costs them.\
+  Over: removing the worktree at each stop, as each start would make it anew without what the user
+  left in it; a command of herdr's to end the session, as herdr ends an agent only by closing its
+  pane or its workspace.
 - A conversation of dog's that ends without `/dog:dn` leaves each session running, and the piece's
   text has rn tell the user that `/dog:up` starts dog's session again. [S3, P5.1]\
   Intent: closing a window costs no piece its run, and the user hears why a review doesn't come.

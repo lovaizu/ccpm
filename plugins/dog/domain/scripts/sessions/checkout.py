@@ -1,6 +1,7 @@
 """What git holds of a piece on this computer: the user's checkout that its worktree comes from,
 its branch as GitHub holds it, and whether all it made is pushed, so that a session starts from
-all that the piece pushed and stops only once it all lies on GitHub."""
+all that the piece pushed, in a new worktree or the one that a stop kept, and stops only once it
+all lies on GitHub."""
 
 from __future__ import annotations
 
@@ -34,6 +35,15 @@ def prepare(checkout: str, branch: str) -> None:
     new piece, so that the worktree starts where the piece stands."""
     _fetch(checkout, "a piece's session starts from all that the piece pushed")
     _bring(checkout, branch, "origin/HEAD")
+
+
+def prepare_kept(checkout: str, worktree: str, branch: str) -> None:
+    """The kept worktree brought up to all that GitHub holds of its branch, which another computer
+    may have pushed to since the stop, so that the session goes on where the piece stands. git
+    refuses to fetch into a branch that a worktree holds, so the worktree takes it by a merge that
+    only moves it on, as the stop left nothing there that GitHub lacks."""
+    _fetch(checkout, "a piece's session starts from all that the piece pushed")
+    _must(worktree, "merge", "--quiet", "--ff-only", f"origin/{branch}")
 
 
 def prepare_mend(checkout: str, repository: str, branch: str, base: str) -> None:

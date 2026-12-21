@@ -39,6 +39,9 @@ pull request without you.
   your private repository.
 - dog doesn't run one piece on two computers at once: a piece moves to another computer only once
   `/dog:dn` has left all it made on GitHub.
+- dog doesn't carry a worktree from one computer to another: `/dog:dn` keeps each piece's worktree
+  on its computer, and another computer starts the piece in a new worktree from all it pushed, so
+  what git ignores, such as a local `.env`, stays where you left it.
 
 ## Requirements
 
@@ -73,7 +76,7 @@ where to talk with each. At its first start on a computer, it asks which private
 yours to keep your work in, as `<owner>/<name>`, and keeps your answer on that computer.
 
 `/dog:dn` stops dog and each piece's session on that computer, once all that each piece made is on
-GitHub.
+GitHub, and keeps each piece's worktree there for the next `/dog:up`.
 
 ## Walkthrough
 
@@ -150,8 +153,8 @@ That evening, rn still makes #15. You type in dog's conversation:
 /dog:dn
 ```
 
-dog stops rn in #15's session, waits until all that the piece made is on GitHub, and removes its
-worktree:
+dog stops rn in #15's session, waits until all that the piece made is on GitHub, and ends the
+session, keeping its worktree on the desktop:
 
 ```text
 Stopped. #15 runs on no computer: a foreign amount prints beside the amount in yen; the totals come
@@ -160,7 +163,8 @@ next. /dog:up on any of your computers picks it up.
 
 The next morning, on your laptop, where you installed dog, you type `/dog:up`. dog asks for your
 private repository once more, as it's its first start there, and you type `lovaizu/double` again.
-dog brings #15 back without asking:
+dog brings #15 back without asking, in a new worktree on the laptop from all that the desktop
+pushed:
 
 ```text
 #15 goes on in 15-foreign-currency in herdr, from where it stood: the totals come next.
@@ -194,9 +198,10 @@ it.
 Yes. dog commits each change to your private repository at once and pushes it, and pushes a change
 made offline with the first push that the network lets through. `/dog:dn` ends each session only
 once a push holds all that its worktree holds, then records that the piece runs on no computer,
-with how far it got. `/dog:up` on any computer brings back each such piece in a worktree of its
-own, from all it pushed, with rn going on in it. A piece runs on one computer at a time, so that two
-sessions never make it at once.
+with how far it got, and keeps the worktree on that computer. `/dog:up` on any computer brings back
+each such piece with rn going on in it: in the worktree that it kept there, brought up to all the
+piece pushed since, or else in a new worktree from all it pushed. A piece runs on one computer at a
+time, so that two sessions never make it at once.
 
 ### "How do you get a review before you merge?"
 
@@ -229,8 +234,9 @@ from how one piece went.
 ### "What's left on your computer once a piece ends?"
 
 Nothing, once you merge its pull request: dog stops its session and removes its worktree and
-branch. Where someone closes its pull request without a merge, dog asks you which of them to remove, as
-work that never reached GitHub can't come back once removed.
+branch, even where you merged it while dog didn't run and `/dog:dn` had kept the worktree. Where
+someone closes its pull request without a merge, dog asks you which of them to remove, as work that
+never reached GitHub can't come back once removed.
 
 ### "Could a secret end up in your private repository?"
 

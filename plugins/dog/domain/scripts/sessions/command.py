@@ -1,7 +1,7 @@
 """Decides what each of sessions' subcommands does with a piece's session or a mend's worktree on
 this computer, and which way runs it: herdr where dog's conversation runs in herdr, and Claude
-Code's background sessions where it doesn't, each an Adapter behind start, say, and stop, so that
-dog works the same with either."""
+Code's background sessions where it doesn't, each an Adapter behind start, resume, say, end, and
+stop, so that dog works the same with either."""
 
 from __future__ import annotations
 
@@ -83,15 +83,26 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
     start = _given(given.read())
     _startable(data, piece)
     check_runs_here(outside, piece.repository, piece.branch)
+    kept = register.read(data, piece.repository, piece.branch, register.KEPT)
     try:
-        checkout.prepare(piece.checkout, piece.branch)
-        worktree = _own_worktree(data, piece.repository, piece.branch)
-        way = herdr if _in_herdr(outside) else background
-        session = way.start(Launch(piece, _first_word(start), _claude(data), worktree))
+        session = _started(data, outside, piece, _first_word(start), kept)
     except CantRun as failed:
         raise CantRun(_taken_back(outside, piece, start, failed)) from None
     register.write(data, session)
+    register.remove(data, piece, register.KEPT)
     return 0, session.worktree + "\n", ""
+
+
+def _started(data: str, outside: Outside, piece: Piece, word: str, kept: Session | None) -> Session:
+    """The session in the worktree that a stop kept here, by the way that kept it, as the worktree
+    holds what the user left in it beside the branch; else in a new worktree."""
+    if kept is not None:
+        checkout.prepare_kept(piece.checkout, kept.worktree, piece.branch)
+        return _WAYS[kept.way].resume(Launch(piece, word, _claude(data), kept.worktree))
+    checkout.prepare(piece.checkout, piece.branch)
+    worktree = _own_worktree(data, piece.repository, piece.branch)
+    way = herdr if _in_herdr(outside) else background
+    return way.start(Launch(piece, word, _claude(data), worktree))
 
 
 def _taken_back(outside: Outside, piece: Piece, start: _Given, failed: CantRun) -> str:
@@ -143,7 +154,8 @@ def _stop(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
     session = _session(data, args)
     way = _WAYS[session.way]
     ending.ended(session, way.say, clock)
-    way.stop(session)
+    way.end(session)
+    register.write(data, session, register.KEPT)
     register.remove(data, session.piece)
     return 0, "", ""
 

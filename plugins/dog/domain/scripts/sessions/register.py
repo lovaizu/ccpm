@@ -1,6 +1,7 @@
-"""The record, in dog's data folder, of each piece's session and each mend's worktree on this
-computer, so that a later run of sessions stops or removes it the way it started, the knowledge
-hook finds the piece of the session it runs in, and the watch knows the pull requests to look at."""
+"""The record, in dog's data folder, of each piece's session, each piece's worktree that a stop
+kept, and each mend's worktree on this computer, so that a later run of sessions stops, starts
+again, or removes it the way it started, the knowledge hook finds the piece of the session it runs
+in, and the watch knows the pull requests to look at."""
 
 from __future__ import annotations
 
@@ -15,6 +16,10 @@ FOLDER = "sessions"
 # Each mend's worktree kept apart from the sessions, so that no session's subcommand takes a mend
 # for a piece.
 MENDS = "mends"
+# Each piece's worktree that a stop kept with no session in it, kept apart from the sessions, as the
+# piece runs on no computer until its next start here: no watch looks at its pull request, and no
+# conversation in it is the piece's session.
+KEPT = "kept"
 
 
 class Piece(NamedTuple):
@@ -46,7 +51,8 @@ class Launch(NamedTuple):
     """What claude takes beyond what each way gives it, so that the session loads dog as dog's
     conversation does."""
     worktree: str
-    """Where the sessions script makes the worktree, where no tool makes it."""
+    """The worktree that a stop kept, or else where the sessions script makes the worktree, where
+    no tool makes it."""
 
     def at_a_question(self) -> str:
         """What the user does where Claude Code asks its question before the session's first

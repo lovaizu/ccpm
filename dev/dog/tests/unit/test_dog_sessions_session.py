@@ -1,7 +1,8 @@
 """The unit cases of sessions' `session` subcommands, by which dog checks that a piece's session
 can start here, starts it with rn's start and the piece's text where the user has herdr and where
-they don't, gives the text again at each renewal of its context, and stops it once all it made
-lies on GitHub."""
+they don't, gives the text again at each renewal of its context, stops it once all it made lies on
+GitHub keeping its worktree, starts it again in that worktree, and ends it with the parts that
+go."""
 
 from __future__ import annotations
 
@@ -45,6 +46,7 @@ from sessions_bench import (
 )
 
 STOP = "/rn:dn"
+EXIT = "/exit"
 _TAKEN_BACK = (
     f" dog's records no longer hold {SHOP} {BRANCH} on this computer: take it again by records"
     " piece take before its session starts again.\n"
@@ -95,6 +97,27 @@ def _pushed(worktree: str) -> Callable[[], None]:
 
 def _stop(shop: Bench, herdr: bool, waits: _Waits) -> tuple[int, str, str]:
     return sessions(shop, herdr, "session", "stop", SHOP, BRANCH, clock=waits.clock())
+
+
+def _kept(shop: Bench, herdr: bool) -> str:
+    """The piece's worktree that `session stop` kept, after its session pushed rn's records, with
+    the piece taken here again, as /dog:dn and the next /dog:up leave it for `session start`."""
+    start(shop, herdr)
+    worktree = herdr_worktree(shop, BRANCH) if herdr else own_worktree(shop, BRANCH)
+    _stop(shop, herdr, _Waits([_pushed(worktree)]))
+    desktop = outside(shop, False)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    return worktree
+
+
+def _pushed_elsewhere(shop: Bench, folder: str) -> str:
+    """A commit that another computer pushed to the piece's branch, as its HEAD there."""
+    other = os.path.join(folder, "other")
+    git(folder, "clone", "--quiet", "--branch", BRANCH, shop.github + f"/{SHOP}.git", other)
+    git(other, "commit", "--quiet", "--allow-empty", "--message", "made on the laptop")
+    git(other, "push", "--quiet", "origin", BRANCH)
+    return git(other, "rev-parse", "HEAD")
 
 
 def _hook(cwd: str) -> str:
@@ -452,21 +475,24 @@ def test_start_given_what_isn_t_json_is_refused(shop: Bench):
     assert said.endswith(f". It {_GIVEN_FORM}")
 
 
-def test_stop_with_herdr_gives_rn_s_stop_and_removes_the_workspace_once_it_pushed(shop: Bench):
+def test_stop_with_herdr_gives_rn_s_stop_and_ends_claude_keeping_the_workspace_once_it_pushed(
+    shop: Bench,
+):
     """Given a session that herdr runs, with nothing made since its start
     When sessions runs `session stop`, and the session pushes rn's records after the stop
     Then it exits 0, having given rn's stop as the user's word, looked again five seconds later,
-    and had herdr remove the workspace and its worktree, and no session of the piece runs"""
+    and ended Claude Code by its /exit, with herdr's workspace and its worktree kept, and no
+    session of the piece runs"""
     start(shop, herdr=True)
     worktree = herdr_worktree(shop, BRANCH)
     waits = _Waits([_pushed(worktree)])
     assert _stop(shop, True, waits) == (0, "", "")
-    assert calls(shop)[-2:] == [
+    assert calls(shop)[3:] == [
         ("herdr", ["agent", "prompt", PANE, STOP]),
-        ("herdr", ["worktree", "remove", "--workspace", WORKSPACE]),
+        ("herdr", ["agent", "prompt", PANE, EXIT]),
     ]
     assert waits.paused == [5.0]
-    assert not os.path.exists(worktree)
+    assert git(worktree, "branch", "--show-current") == BRANCH
     assert sessions(shop, True, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")
 
 
@@ -476,7 +502,7 @@ def test_stop_without_herdr_wakes_the_session_with_rn_s_stop_and_removes_it_once
     """Given a background session whose turn has ended
     When sessions runs `session stop`, and the session pushes rn's records after the stop
     Then it exits 0, having stopped the session and woken it with rn's stop, then stopped and
-    removed it, and removed its worktree"""
+    removed it, with its worktree kept"""
     start(shop, herdr=False)
     worktree = own_worktree(shop, BRANCH)
     assert _stop(shop, False, _Waits([_pushed(worktree)])) == (0, "", "")
@@ -488,7 +514,7 @@ def test_stop_without_herdr_wakes_the_session_with_rn_s_stop_and_removes_it_once
         ("claude", ["stop", SHORT_ID]),
         ("claude", ["rm", SHORT_ID]),
     ]
-    assert not os.path.exists(worktree)
+    assert git(worktree, "branch", "--show-current") == BRANCH
 
 
 def test_stop_without_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn_ends(
@@ -511,7 +537,6 @@ def test_stop_without_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn
         ("claude", ["stop", SHORT_ID]),
         ("claude", ["--resume", SESSION_ID, "--bg", "--", STOP]),
     ]
-    assert not os.path.exists(worktree)
 
 
 def test_stop_without_herdr_of_a_session_whose_turn_outlasts_ten_minutes_is_refused(shop: Bench):
@@ -599,18 +624,6 @@ def test_stop_of_a_piece_with_commits_not_on_github_names_how_many(shop: Bench):
     )
 
 
-def test_stop_with_herdr_of_a_workspace_the_user_closed_removes_its_worktree(shop: Bench):
-    """Given a session whose workspace the user closed in herdr, leaving its worktree, whose
-    branch is on GitHub
-    When sessions runs `session stop`, and its branch gets rn's records after the stop
-    Then it exits 0, having removed the worktree"""
-    start(shop, herdr=True)
-    shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
-    worktree = herdr_worktree(shop, BRANCH)
-    assert _stop(shop, True, _Waits([_pushed(worktree)])) == (0, "", "")
-    assert not os.path.exists(worktree)
-
-
 def test_stop_with_herdr_where_the_agent_waits_at_a_question_gives_herdrs_words(shop: Bench):
     """Given a session that herdr runs, waiting at a question of Claude Code's interface
     When sessions runs `session stop`
@@ -630,13 +643,11 @@ def test_stop_with_herdr_where_the_agent_waits_at_a_question_gives_herdrs_words(
     assert os.path.isdir(herdr_worktree(shop, BRANCH))
 
 
-def test_stop_without_herdr_of_a_session_deleted_in_agent_view_removes_its_worktree(
-    shop: Bench,
-):
+def test_stop_without_herdr_of_a_session_deleted_in_agent_view_keeps_its_worktree(shop: Bench):
     """Given a background session that the user deleted in Claude Code's agent view, which left
     nothing unpushed
     When sessions runs `session stop`
-    Then it exits 0 at once, having given no word, stopped nothing, and removed the worktree"""
+    Then it exits 0 at once, having given no word and stopped nothing, with the worktree kept"""
     start(shop, herdr=False)
     shop.double.answer("claude agents", "agents --json --all, with no background session")
     assert sessions(shop, False, "session", "stop", SHOP, BRANCH) == (0, "", "")
@@ -644,7 +655,7 @@ def test_stop_without_herdr_of_a_session_deleted_in_agent_view_removes_its_workt
         ("claude", ["agents", "--json", "--all"]),
         ("claude", ["agents", "--json", "--all"]),
     ]
-    assert not os.path.exists(own_worktree(shop, BRANCH))
+    assert os.path.isdir(own_worktree(shop, BRANCH))
 
 
 def test_stop_without_herdr_where_claude_cant_stop_the_session_gives_claudes_words(shop: Bench):
@@ -701,6 +712,123 @@ def test_stop_of_a_piece_with_no_session_here_is_refused(shop: Bench):
             " start.\n"
         ),
     )
+
+
+def test_start_with_herdr_after_a_stop_goes_on_in_the_kept_worktree_brought_up_to_github(
+    shop: Bench, tmp_path: Any
+):
+    """Given a piece whose worktree a stop kept in herdr's open workspace, and a commit that another
+    computer pushed to its branch since
+    When sessions runs `session start` for it with no request
+    Then it exits 0 printing the kept worktree, which holds the pushed commit, having had herdr open
+    it and started claude in the workspace's pane with rn's start and the piece's text"""
+    worktree = _kept(shop, herdr=True)
+    before = len(calls(shop))
+    pushed = _pushed_elsewhere(shop, str(tmp_path))
+    assert start(shop, herdr=True, request=None) == (0, worktree + "\n", "")
+    assert calls(shop)[before:] == [
+        (
+            "herdr",
+            ["worktree", "open", "--cwd", shop.checkout, "--path", worktree, "--no-focus"],
+        ),
+        ("herdr", ["agent", "start", "dog-w8-p1", "--kind", "claude", "--pane", PANE]),
+        ("herdr", ["agent", "prompt", PANE, f"/rn:up\n\n{text(shop)}"]),
+    ]
+    assert git(worktree, "rev-parse", "HEAD") == pushed
+
+
+def test_start_with_herdr_after_the_user_closed_the_kept_workspace_goes_on_in_one_herdr_reopens(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept, whose workspace the user closed in herdr since
+    When sessions runs `session start` for it with no request
+    Then it exits 0 printing the kept worktree, with claude started in the pane of the workspace
+    that herdr opened for it anew"""
+    worktree = _kept(shop, herdr=True)
+    shop.double.answer(
+        "herdr worktree open", "worktree open, of a worktree whose workspace the user closed"
+    )
+    assert start(shop, herdr=True, request=None) == (0, worktree + "\n", "")
+    assert calls(shop)[-3:] == [
+        (
+            "herdr",
+            ["worktree", "open", "--cwd", shop.checkout, "--path", worktree, "--no-focus"],
+        ),
+        ("herdr", ["agent", "start", "dog-w8-p1", "--kind", "claude", "--pane", PANE]),
+        ("herdr", ["agent", "prompt", PANE, f"/rn:up\n\n{text(shop)}"]),
+    ]
+
+
+def test_start_without_herdr_after_a_stop_runs_a_background_session_in_the_kept_worktree(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept in dog's data folder, where the user left a file
+    that git ignores
+    When sessions runs `session start` for it with no request, outside herdr
+    Then it exits 0 printing the kept worktree, which still holds the file, where Claude Code runs
+    a background session named after the piece, whose first word is rn's start, then the piece's
+    text"""
+    worktree = _kept(shop, herdr=False)
+    with open(os.path.join(shop.checkout, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
+        f.write(".env\n")
+    with open(os.path.join(worktree, ".env"), "w", encoding="utf-8") as f:
+        f.write("TOKEN=local\n")
+    before = len(calls(shop))
+    assert start(shop, herdr=False, request=None) == (0, worktree + "\n", "")
+    assert calls(shop)[before:] == [
+        ("claude", ["--bg", "--name", f"{SHOP} {BRANCH}", "--", f"/rn:up\n\n{text(shop)}"]),
+        ("claude", ["agents", "--json", "--all"]),
+    ]
+    assert os.path.isfile(os.path.join(worktree, ".env"))
+
+
+def test_start_in_a_kept_worktree_where_claude_asks_a_question_first_keeps_the_worktree(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept, where herdr's agent stops at Claude Code's
+    question as it starts
+    When sessions runs `session start` for it, and again once the user answered the question and
+    dog took the piece again
+    Then the first exits 2 saying to have the question answered, having removed nothing, and the
+    second exits 0 printing the same kept worktree"""
+    worktree = _kept(shop, herdr=True)
+    shop.double.answer(
+        "herdr agent start",
+        "agent start, blocked at startup by Claude Code's question whether to trust the folder",
+    )
+    assert start(shop, herdr=True, request=None) == (
+        2,
+        "",
+        (
+            f"sessions: herdr didn't start the session of {SHOP} {BRANCH}: Claude Code asks a"
+            " question as it starts, such as whether to trust the repository: have the user run"
+            f" claude in {shop.checkout} once and answer it.{_TAKEN_BACK}"
+        ),
+    )
+    assert calls(shop)[-1][1][:2] == ["agent", "start"]
+    shop.double.answer("herdr agent start", "agent start")
+    records(outside(shop, False), "piece", "take", SHOP, BRANCH)
+    assert start(shop, herdr=True, request=None) == (0, worktree + "\n", "")
+
+
+def test_start_with_herdr_of_a_kept_worktree_that_herdr_cant_open_gives_herdrs_words(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept, which herdr doesn't find
+    When sessions runs `session start` for it
+    Then it exits 2 with herdr's words, saying that dog's records no longer hold the piece here,
+    and starts nothing"""
+    _kept(shop, herdr=True)
+    shop.double.answer("herdr worktree open", "worktree open, of a worktree that isn't there")
+    assert start(shop, herdr=True, request=None) == (
+        2,
+        "",
+        (
+            f"sessions: herdr didn't start the session of {SHOP} {BRANCH}: worktree path not"
+            f" found.{_TAKEN_BACK}"
+        ),
+    )
+    assert calls(shop)[-1][1][:2] == ["worktree", "open"]
 
 
 def test_renew_in_a_piece_s_session_gives_the_piece_s_text_as_context(shop: Bench):
@@ -871,22 +999,16 @@ def test_end_of_the_session_alone_without_herdr_keeps_its_worktree_and_branch(sh
     assert _branches(shop) == [BRANCH, "main"]
 
 
-def test_end_of_the_session_alone_with_herdr_is_refused(shop: Bench):
+def test_end_of_the_session_alone_with_herdr_ends_claude_keeping_the_workspace(shop: Bench):
     """Given a session that herdr runs, and the user's word that only the session goes
     When sessions runs `session end` with session
-    Then it exits 1 saying that herdr ends a session only with its workspace and worktree, having
-    changed nothing"""
+    Then it exits 0, having ended Claude Code by its /exit, with herdr's workspace, its worktree,
+    and the branch kept"""
     start(shop, herdr=True)
-    assert _end(shop, True, "session") == (
-        1,
-        "",
-        (
-            f"sessions: herdr ends the session of {SHOP} {BRANCH} only with its workspace, which"
-            " holds its worktree: remove the worktree with it, or have the user close the"
-            " session's pane in herdr.\n"
-        ),
-    )
-    assert (len(calls(shop)), os.path.isdir(herdr_worktree(shop, BRANCH))) == (3, True)
+    assert _end(shop, True, "session") == (0, "", "")
+    assert calls(shop)[3:] == [("herdr", ["agent", "prompt", PANE, EXIT])]
+    assert os.path.isdir(herdr_worktree(shop, BRANCH))
+    assert _branches(shop) == [BRANCH, "main"]
 
 
 @pytest.mark.parametrize(
@@ -959,3 +1081,46 @@ def test_end_with_parts_out_of_form_is_refused(shop: Bench, parts: tuple[str, ..
             " merge.\n"
         ),
     )
+
+
+def test_end_at_a_merge_of_a_worktree_a_stop_kept_with_herdr_removes_it_and_the_branch(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept in herdr's workspace, whose pull request the user
+    merged while dog didn't run
+    When sessions runs `session end` with session, worktree, and branch
+    Then it exits 0, having given no word and had herdr remove the workspace and its worktree, with
+    the branch gone from the checkout"""
+    worktree = _kept(shop, herdr=True)
+    before = len(calls(shop))
+    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
+    assert calls(shop)[before:] == [("herdr", ["worktree", "remove", "--workspace", WORKSPACE])]
+    assert not os.path.exists(worktree)
+    assert _branches(shop) == ["main"]
+
+
+def test_end_at_a_merge_of_a_kept_worktree_whose_workspace_the_user_closed_removes_it(
+    shop: Bench,
+):
+    """Given a piece whose worktree a stop kept, whose workspace the user closed in herdr, leaving
+    the worktree, and whose pull request the user merged
+    When sessions runs `session end` with session, worktree, and branch
+    Then it exits 0, having removed the worktree and the branch"""
+    worktree = _kept(shop, herdr=True)
+    shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
+    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
+    assert not os.path.exists(worktree)
+    assert _branches(shop) == ["main"]
+
+
+def test_end_of_the_session_alone_of_a_kept_worktree_gives_no_word_and_keeps_it(shop: Bench):
+    """Given a piece whose worktree a stop kept, closed without a merge, and the user's word that
+    only the session goes
+    When sessions runs `session end` with session
+    Then it exits 0, having given no word, with the worktree and the branch kept"""
+    worktree = _kept(shop, herdr=True)
+    before = len(calls(shop))
+    assert _end(shop, True, "session") == (0, "", "")
+    assert len(calls(shop)) == before
+    assert os.path.isdir(worktree)
+    assert _branches(shop) == [BRANCH, "main"]

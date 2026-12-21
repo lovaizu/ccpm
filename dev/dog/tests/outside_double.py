@@ -2,8 +2,9 @@
 their place, as the plugin guide's Each result of a double from a record says. Each answer is one
 call's record in recorded/, of herdr 0.9.5, Claude Code 2.1.346, and gh 2.106.1. herdr's double
 makes and removes the worktree with git, as herdr does, and gives the record with its path put as
-the worktree it made. A case picks the record of a call by `answer`, of gh's pull request list for
-one branch by naming the branch after the call, and reads the calls that came by `calls`."""
+the worktree it made or opened. A case picks the record of a call by `answer`, of gh's pull request
+list for one branch by naming the branch after the call, and reads the calls that came by
+`calls`."""
 
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ _DEFAULTS = {
     "herdr agent start": "agent start",
     "herdr agent prompt": "agent prompt",
     "herdr worktree remove": "worktree remove",
+    "herdr worktree open": "worktree open",
     "claude --bg": "--bg",
     "claude --resume": "--resume --bg, once stopped",
     "claude agents": "agents --json --all, once the turn ended",
@@ -103,6 +105,8 @@ def _run(folder: str, program: str, args: list[str]) -> int:
     answer = dict(record(program)["calls"][name])
     if call == "herdr worktree create" and answer["exit"] == 0:
         answer["stdout"] = _made(folder, args, answer["stdout"])
+    elif call == "herdr worktree open" and answer["exit"] == 0:
+        answer["stdout"] = _opened(folder, args, answer["stdout"])
     elif call == "herdr worktree remove" and answer["exit"] == 0:
         answer["stdout"] = _removed(folder, answer["stdout"])
     sys.stdout.write(answer["stdout"])
@@ -116,6 +120,12 @@ def _made(folder: str, args: list[str], recorded: str) -> str:
     subprocess.run(
         ["git", "-C", checkout, "worktree", "add", "--quiet", worktree, branch], check=True
     )
+    _write(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
+    return recorded.replace(HERDR_WORKTREE, worktree)
+
+
+def _opened(folder: str, args: list[str], recorded: str) -> str:
+    checkout, worktree = args[args.index("--cwd") + 1], args[args.index("--path") + 1]
     _write(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
     return recorded.replace(HERDR_WORKTREE, worktree)
 

@@ -1,13 +1,13 @@
 """How a piece's session runs where the user has herdr: as herdr's agent in the workspace of
-herdr's own worktree of the piece's branch, so that the user sees and opens it where they run the
-rest of their work."""
+herdr's own worktree of the piece's branch, which stays once the session ends, so that the user
+sees and opens it where they run the rest of their work."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from records.fault import CantRun, Refused
+from records.fault import CantRun
 
 from sessions import checkout
 from sessions.program import run
@@ -17,6 +17,9 @@ WAY = "herdr"
 # herdr's code for an agent that stopped at a question of its interface as it started, such as
 # Claude Code's question whether to trust the folder.
 _NOT_READY = "agent_not_ready"
+# Claude Code's own command that ends it, which leaves the pane at its shell, so that the
+# workspace and its worktree stay where the user works, as herdr ends an agent only with its pane.
+_EXIT = "/exit"
 
 
 class _Failed(Exception):
@@ -27,19 +30,42 @@ class _Failed(Exception):
 
 def start(launch: Launch) -> Session:
     session = worktree(launch.piece)
+    try:
+        _run_agent(session, launch)
+    except _Failed as failed:
+        _herdr("worktree", "remove", "--workspace", session.ids["workspace"])
+        raise _not_started(launch, failed) from None
+    return session
+
+
+def resume(launch: Launch) -> Session:
+    """The session started again in the worktree that a stop kept, in its workspace where it stays
+    open, or in one that herdr opens anew where the user closed it, which left the worktree."""
+    piece = launch.piece
+    try:
+        opened = _herdr(
+            "worktree", "open", "--cwd", piece.checkout, "--path", launch.worktree, "--no-focus"
+        )
+        session = _session(piece, opened)
+        _run_agent(session, launch)
+    except _Failed as failed:
+        raise _not_started(launch, failed) from None
+    return session
+
+
+def _run_agent(session: Session, launch: Launch) -> None:
     ids = session.ids
     # herdr names an agent by a name unique among its live agents, as each pane's ID is. A name
     # takes lowercase letters alone, while a pane's ID such as wB:p1 holds capitals.
     name = "dog-" + ids["pane"].replace(":", "-").lower()
-    try:
-        loads = ("--", *launch.claude) if launch.claude else ()
-        _herdr("agent", "start", name, "--kind", "claude", "--pane", ids["pane"], *loads)
-        _herdr("agent", "prompt", ids["pane"], launch.word)
-    except _Failed as failed:
-        _herdr("worktree", "remove", "--workspace", ids["workspace"])
-        said = launch.at_a_question() if failed.code == _NOT_READY else str(failed)
-        raise CantRun(f"herdr didn't start the session of {session.piece.named}: {said}") from None
-    return session
+    loads = ("--", *launch.claude) if launch.claude else ()
+    _herdr("agent", "start", name, "--kind", "claude", "--pane", ids["pane"], *loads)
+    _herdr("agent", "prompt", ids["pane"], launch.word)
+
+
+def _not_started(launch: Launch, failed: _Failed) -> CantRun:
+    said = launch.at_a_question() if failed.code == _NOT_READY else str(failed)
+    return CantRun(f"herdr didn't start the session of {launch.piece.named}: {said}")
 
 
 def worktree(piece: Piece) -> Session:
@@ -48,6 +74,10 @@ def worktree(piece: Piece) -> Session:
     made = _herdr(
         "worktree", "create", "--cwd", piece.checkout, "--branch", piece.branch, "--no-focus"
     )
+    return _session(piece, made)
+
+
+def _session(piece: Piece, made: dict[str, Any]) -> Session:
     ids = {"workspace": made["workspace"]["workspace_id"], "pane": made["root_pane"]["pane_id"]}
     return Session(piece, made["worktree"]["path"], WAY, ids)
 
@@ -64,11 +94,7 @@ def say(session: Session, word: str) -> bool:
 
 
 def end(session: Session) -> None:
-    raise Refused(
-        f"herdr ends the session of {session.piece.named} only with its workspace, which holds its"
-        " worktree: remove the worktree with it, or have the user close the session's pane in"
-        " herdr."
-    )
+    say(session, _EXIT)
 
 
 def stop(session: Session) -> None:
