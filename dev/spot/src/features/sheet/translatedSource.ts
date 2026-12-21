@@ -3,13 +3,22 @@
 // that is in the page's language already, and each line of a run shows from the run's translation
 // once it has come, or as written until then, where the run holds no letter, or where its
 // translation came with another number of lines.
+import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
+import { translationOf } from "../../state/translations";
+import { runsOf } from "./runs";
 
 /** Read where a component runs, as it reads each run's translation again as it comes. */
-export function translatedLinesOf(_lines: readonly string[]): string[] {
-  // TODO(rn@ccpm): task 003 shows each line from its run's translation, by runs.ts and
-  // state/translations.ts's translationOf(), not its translatorOf(), which judges the language.
-  throw new Error("spot: not built: translatedSource.translatedLinesOf");
+export function translatedLinesOf(lines: readonly string[]): string[] {
+  const shown = [...lines];
+  for (const run of runsOf(lines)) {
+    if (writtenIn([run.text]) === undefined) continue;
+    const translation = translationOf(run.text, "source");
+    if (translation === undefined) continue;
+    const translated = translation.split("\n");
+    shown.splice(run.linesFrom1.start - 1, translated.length, ...translated);
+  }
+  return shown;
 }
 
 /**

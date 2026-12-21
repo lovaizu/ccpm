@@ -23,7 +23,7 @@
       "task": "Make Translate show a JSON file's prose values in the page's language, in its document view and in its lines, with the tests the design names.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

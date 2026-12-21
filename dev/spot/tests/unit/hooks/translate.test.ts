@@ -170,15 +170,15 @@ test("Given a completion cut short, when the page's result is read, then it is a
   });
 });
 
-// TODO(rn@ccpm): task 003 builds what this case reaches, removes test.failing, and replays a
-// recording of Haiku's answer to a run of a file's source, which no record holds yet, in place of
-// the answer to a Markdown block that the case puts spaces and line ends around.
-test.failing(
-  "Given Haiku's translation of a run of a file's source, with a blank line before it and a line end after it, when the page's result is read, then it is the run as Haiku wrote it, the spaces that start it kept",
-  () => {
-    const completed = v.parse(Answered, resultOf("model.complete, Japanese into English"));
-    expect(translatedOf({ isAnswered: true, text: `\n  ${completed.text}\n` }, SOURCE)).toEqual({
-      text: "  This file can be read in the page's language as soon as it is **opened**.",
+test.each([
+  ["in English into Japanese", "model.complete, a run of JSON in English into Japanese"],
+  ["in Japanese into English", "model.complete, a run of JSON in Japanese into English"],
+] as const)(
+  "Given Haiku's translation of a run of a JSON file's source %s, with a blank line before it and a line end after it, when the page's result is read, then it is the run as Haiku wrote it, the spaces that start it kept",
+  (_, recorded) => {
+    const completed = v.parse(Answered, resultOf(recorded));
+    expect(translatedOf({ isAnswered: true, text: `\n${completed.text}\n` }, SOURCE)).toEqual({
+      text: completed.text,
     });
   },
 );

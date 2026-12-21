@@ -212,6 +212,8 @@ const ja: Messages = {
       `spot: ${command} の結果の "${field}" は文字列でなければなりません`,
     notSides:
       'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
+    linesMoved: (lines, given) =>
+      `spot: ${lines} 行の訳が ${given} 行で届いたため、その行は書かれたまま表示します`,
     came: (what, value, at) =>
       at === null ? `${what}。届いたのは ${value}` : `${what}。${at} に届いたのは ${value}`,
   },

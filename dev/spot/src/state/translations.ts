@@ -3,7 +3,7 @@
 // life, and which blocks wait for it, so that a block goes to Haiku once in each language, and a
 // file opened again, or edited, sends only the blocks that Haiku hasn't put into it yet.
 import type { Accessor } from "solid-js";
-import { language, type LanguageName } from "../i18n/language";
+import { language, t, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
@@ -29,9 +29,11 @@ export type Form = "markdown" | "text" | "source";
 // would set each line after the first that differs beside another line of the file, and a comment
 // on it would name a line that the user didn't read. It throws an Error that tells the user why the
 // run stays as written.
-function inPlace(_source: string, _translation: string): string {
-  // TODO(rn@ccpm): task 003 gives back a translation with as many lines as its run.
-  throw new Error("spot: not built: translations.inPlace");
+function inPlace(source: string, translation: string): string {
+  const lines = source.split("\n").length;
+  const given = translation.split("\n").length;
+  if (given !== lines) throw new Error(t("notice.linesMoved", lines, given));
+  return translation;
 }
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };

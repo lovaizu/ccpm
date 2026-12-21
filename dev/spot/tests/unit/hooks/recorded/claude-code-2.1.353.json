@@ -1,0 +1,32 @@
+{
+ "claudeCode": "2.1.353",
+ "how": "Recorded from one session of claude -p 2.1.353, in a repository of its own that held nothing, with --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, beside a mod of its own, loaded by --plugin-dir, that, as its session started, asked $.model.complete what spot's hooks/translate.ts asks of a run of a file's source, and wrote what came back: lines 8 to 12 of plugins/rn/domain/best-practices/code/best-practice.json, a run of JSON in English as the page's sheet/runs.ts cuts it, for a page in Japanese, and the same run with its prose values in Japanese for a page in English.",
+ "calls": {
+  "model.complete, a run of JSON in English into Japanese": {
+   "result": {
+    "isAnswered": true,
+    "text": "    {\n      \"id\": \"N1\",\n      \"about\": \"モジュールの冒頭\",\n      \"what\": \"各モジュールは、保守担当者が最初に目にする箇所で、そのモジュールだけが決める一つのことを何と述べているか？\",\n      \"why\": \"一つの振る舞いを変更したい保守担当者は、本体を読まずに、モジュール冒頭の記述から開くべき一つのモジュールを見つけ、そのたった一か所でコードを変更できる。\",",
+    "usage": {
+     "input_tokens": 358,
+     "output_tokens": 591,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-haiku-5-5"
+   }
+  },
+  "model.complete, a run of JSON in Japanese into English": {
+   "result": {
+    "isAnswered": true,
+    "text": "    {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"Does each module state, in the place a maintainer sees first, one thing that only that module decides?\",\n      \"why\": \"A maintainer who wants to change one behavior, without reading the body, finds the module by the opening statement of each module and changes the code in that one place.\",",
+    "usage": {
+     "input_tokens": 385,
+     "output_tokens": 426,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

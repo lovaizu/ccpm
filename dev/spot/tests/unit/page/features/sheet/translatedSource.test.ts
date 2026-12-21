@@ -35,74 +35,63 @@ async function readTracked<T>(
   return { before, after, asked: given };
 }
 
-// TODO(rn@ccpm): task 003 builds translatedLinesOf(), and removes test.failing.
-test.failing(
-  "Given a file's lines in Japanese for a page in English, when they're read in the page's language, then each run goes to be translated as source, and its lines read as written until its translation comes, then from it, each on its number, the blank line between as written",
-  async () => {
-    const lines = ["{", '  "note": "読めます。"', "}", "", "// 次です。"];
-    const read = await readTracked(
-      () => translatedLinesOf(lines),
-      2,
-      () => {
-        settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
-        settleResult(commandIdAt(1), { text: "// It's next." });
+test("Given a file's lines in Japanese for a page in English, when they're read in the page's language, then each run goes to be translated as source, and its lines read as written until its translation comes, then from it, each on its number, the blank line between as written", async () => {
+  const lines = ["{", '  "note": "読めます。"', "}", "", "// 次です。"];
+  const read = await readTracked(
+    () => translatedLinesOf(lines),
+    2,
+    () => {
+      settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
+      settleResult(commandIdAt(1), { text: "// It's next." });
+    },
+  );
+  expect(read).toEqual({
+    before: lines,
+    after: ["{", '  "note": "It reads."', "}", "", "// It's next."],
+    asked: [
+      {
+        command: "translate",
+        params: { text: '{\n  "note": "読めます。"\n}', language: "en", form: "source" },
       },
-    );
-    expect(read).toEqual({
-      before: lines,
-      after: ["{", '  "note": "It reads."', "}", "", "// It's next."],
-      asked: [
-        {
-          command: "translate",
-          params: { text: '{\n  "note": "読めます。"\n}', language: "en", form: "source" },
-        },
-        { command: "translate", params: { text: "// 次です。", language: "en", form: "source" } },
-      ],
-    });
-  },
-);
+      { command: "translate", params: { text: "// 次です。", language: "en", form: "source" } },
+    ],
+  });
+});
 
-// TODO(rn@ccpm): task 003 builds translatedLinesOf(), and removes test.failing.
-test.failing(
-  "Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes to be translated as source, the English one too, and its comments read from the translation",
-  async () => {
-    const lines = ["const limit = 3;", "run(limit);", "", "// 上限まで回します。", "loop(limit);"];
-    const read = await readTracked(
+test("Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes to be translated as source, the English one too, and its comments read from the translation", async () => {
+  const lines = ["const limit = 3;", "run(limit);", "", "// 上限まで回します。", "loop(limit);"];
+  const read = await readTracked(
+    () => translatedLinesOf(lines),
+    2,
+    () => {
+      settleResult(commandIdAt(0), { text: "const limit = 3;\nrun(limit);" });
+      settleResult(commandIdAt(1), { text: "// Loops up to the limit.\nloop(limit);" });
+    },
+  );
+  expect(read).toEqual({
+    before: lines,
+    after: ["const limit = 3;", "run(limit);", "", "// Loops up to the limit.", "loop(limit);"],
+    asked: ["const limit = 3;\nrun(limit);", "// 上限まで回します。\nloop(limit);"].map((text) => ({
+      command: "translate",
+      params: { text, language: "en", form: "source" },
+    })),
+  });
+});
+
+test("Given a file's run that holds no letter, when its lines are read in the page's language, then they read as written, and the run doesn't go to be translated", async () => {
+  const lines = ["[", "  1,", "  2", "]"];
+  expect(
+    await readTracked(
       () => translatedLinesOf(lines),
-      2,
-      () => {
-        settleResult(commandIdAt(0), { text: "const limit = 3;\nrun(limit);" });
-        settleResult(commandIdAt(1), { text: "// Loops up to the limit.\nloop(limit);" });
-      },
-    );
-    expect(read).toEqual({
-      before: lines,
-      after: ["const limit = 3;", "run(limit);", "", "// Loops up to the limit.", "loop(limit);"],
-      asked: ["const limit = 3;\nrun(limit);", "// 上限まで回します。\nloop(limit);"].map(
-        (text) => ({ command: "translate", params: { text, language: "en", form: "source" } }),
-      ),
-    });
-  },
-);
-
-// TODO(rn@ccpm): task 003 builds translatedLinesOf(), and removes test.failing.
-test.failing(
-  "Given a file's run that holds no letter, when its lines are read in the page's language, then they read as written, and the run doesn't go to be translated",
-  async () => {
-    const lines = ["[", "  1,", "  2", "]"];
-    expect(
-      await readTracked(
-        () => translatedLinesOf(lines),
-        0,
-        () => {},
-      ),
-    ).toEqual({
-      before: lines,
-      after: lines,
-      asked: [],
-    });
-  },
-);
+      0,
+      () => {},
+    ),
+  ).toEqual({
+    before: lines,
+    after: lines,
+    asked: [],
+  });
+});
 
 // TODO(rn@ccpm): task 005 builds translatedDiffOf(), and removes test.failing.
 test.failing(

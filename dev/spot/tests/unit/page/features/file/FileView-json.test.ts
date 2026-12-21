@@ -342,68 +342,51 @@ async function translateNote(
 
 const linesShown = () => [...(page?.querySelectorAll("li") ?? [])].map((each) => each.textContent);
 
-// TODO(rn@ccpm): task 003 gives a JSON file its Translate, and removes test.failing.
-test.failing(
-  "Given a JSON file in Japanese drawn as a document, when the page shows it, then it reads as written with Translate off, and none goes to be translated",
-  async () => {
-    await show(noteOf("off"));
-    expect([shown().pairs, translate()?.getAttribute("aria-pressed"), bodiesAsked()]).toEqual([
-      [
-        ["name", "spot"],
-        ["note", "開いてすぐ読めます。off"],
-      ],
-      "false",
-      [{ command: "file", params: { path: PATH } }],
-    ]);
-  },
-);
+test("Given a JSON file in Japanese drawn as a document, when the page shows it, then it reads as written with Translate off, and none goes to be translated", async () => {
+  await show(noteOf("off"));
+  expect([shown().pairs, translate()?.getAttribute("aria-pressed"), bodiesAsked()]).toEqual([
+    [
+      ["name", "spot"],
+      ["note", "開いてすぐ読めます。off"],
+    ],
+    "false",
+    [{ command: "file", params: { path: PATH } }],
+  ]);
+});
 
-// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a JSON file in Japanese drawn as a document, when the user turns translation on, then its run goes to be translated as source, and the document reads the translated values under the names as written",
-  async () => {
-    const sent = await translateNote("on", translatedNoteOf("on"));
-    expect([sent, shown().pairs]).toEqual([
-      [
-        {
-          command: "translate",
-          params: { text: noteOf("on").join("\n"), language: "en", form: "source" },
-        },
-      ],
-      [
-        ["name", "spot"],
-        ["note", "It reads as soon as it opens. on"],
-      ],
-    ]);
-  },
-);
+test("Given a JSON file in Japanese drawn as a document, when the user turns translation on, then its run goes to be translated as source, and the document reads the translated values under the names as written", async () => {
+  const sent = await translateNote("on", translatedNoteOf("on"));
+  expect([sent, shown().pairs]).toEqual([
+    [
+      {
+        command: "translate",
+        params: { text: noteOf("on").join("\n"), language: "en", form: "source" },
+      },
+    ],
+    [
+      ["name", "spot"],
+      ["note", "It reads as soon as it opens. on"],
+    ],
+  ]);
+});
 
-// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written",
-  async () => {
-    await translateNote("pick", translatedNoteOf("pick"));
-    await pickText("dd", "It reads as soon as it opens. pick");
-    expect(form()).toBe("Comment on line 3, note");
-  },
-);
+test("Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written", async () => {
+  await translateNote("pick", translatedNoteOf("pick"));
+  await pickText("dd", "It reads as soon as it opens. pick");
+  expect(form()).toBe("Comment on line 3, note");
+});
 
-// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a JSON file shown as Source, when the user turns translation on, then its lines show from the translation, each on its number",
-  async () => {
-    await translateNote("source", translatedNoteOf("source"), "Source");
-    expect(linesShown()).toEqual([
-      "1{",
-      '2  "name": "spot",',
-      '3  "note": "It reads as soon as it opens. source"',
-      "4}",
-    ]);
-  },
-);
+test("Given a JSON file shown as Source, when the user turns translation on, then its lines show from the translation, each on its number", async () => {
+  await translateNote("source", translatedNoteOf("source"), "Source");
+  expect(linesShown()).toEqual([
+    "1{",
+    '2  "name": "spot",',
+    '3  "note": "It reads as soon as it opens. source"',
+    "4}",
+  ]);
+});
 
-// TODO(rn@ccpm): task 003 builds what this case reaches, and removes test.failing.
-test.failing.each([
+test.each([
   ["Rendered", "a key translated", '{\n  "名前": "spot",\n  "note": "It reads."\n}'],
   ["Source", "a quote left open", '{\n  "name": "spot,\n  "note": "It reads."\n}'],
 ] as const)(

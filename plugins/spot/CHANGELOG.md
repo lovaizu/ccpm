@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- spot needs Claude Code 2.1.353 or later, so update Claude Code if yours is older.
+
 ## [0.6.0] - 2026-12-21
 
 ### Added

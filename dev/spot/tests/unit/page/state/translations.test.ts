@@ -261,8 +261,7 @@ test("Given the browser's room for the page full, when a translation comes, then
   ]);
 });
 
-// TODO(rn@ccpm): task 003 builds what these cases reach in state/translations.ts, and removes each
-// test.failing. Each case reads a run of its own, as the page asks for a run once.
+// Each case reads a run of its own, as the page asks for a run once.
 async function readRun(run: string): Promise<void> {
   inLanguage("en");
   open();
@@ -271,21 +270,18 @@ async function readRun(run: string): Promise<void> {
   await settle();
 }
 
-test.failing(
-  "Given a run of a file's source, when its translation comes with as many lines as the run, then the run reads in it, and the browser keeps it",
-  async () => {
-    const run = '{\n  "note": "読めます。"\n}';
-    await readRun(run);
-    settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
-    await settle();
-    expect([
-      translationOf(run, "source"),
-      localStorage.getItem(`spot.translation:en\nsource\n${run}`),
-    ]).toEqual(['{\n  "note": "It reads."\n}', '{\n  "note": "It reads."\n}']);
-  },
-);
+test("Given a run of a file's source, when its translation comes with as many lines as the run, then the run reads in it, and the browser keeps it", async () => {
+  const run = '{\n  "note": "読めます。"\n}';
+  await readRun(run);
+  settleResult(commandIdAt(0), { text: '{\n  "note": "It reads."\n}' });
+  await settle();
+  expect([
+    translationOf(run, "source"),
+    localStorage.getItem(`spot.translation:en\nsource\n${run}`),
+  ]).toEqual(['{\n  "note": "It reads."\n}', '{\n  "note": "It reads."\n}']);
+});
 
-test.failing.each([
+test.each([
   ["fewer", '{\n  "about": "短いです。"\n}', '{ "about": "It\'s short." }\n}', 2],
   ["more", '{\n  "about": "長いです。"\n}', '{\n  "about":\n    "It\'s long."\n}', 4],
 ])(

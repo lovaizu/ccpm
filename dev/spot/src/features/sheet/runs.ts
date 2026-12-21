@@ -16,7 +16,43 @@ export const LONGEST_RUN = 2000;
  * stays whole with the lines within it, and each piece that is still long is cut again. A run of
  * one line stays whole, however long.
  */
-export function runsOf(_lines: readonly string[]): Run[] {
-  // TODO(rn@ccpm): task 003 cuts the source into its runs.
-  throw new Error("spot: not built: runs.runsOf");
+export function runsOf(lines: readonly string[]): Run[] {
+  const runs: Run[] = [];
+  let start = 0;
+  lines.forEach((line, at) => {
+    if (!isBlank(line)) return;
+    runs.push(...runsBetween(lines, start, at));
+    start = at + 1;
+  });
+  runs.push(...runsBetween(lines, start, lines.length));
+  return runs;
+}
+
+function runsBetween(lines: readonly string[], start: number, end: number): Run[] {
+  return end > start ? cutLong(lines.slice(start, end), start + 1) : [];
+}
+
+function isBlank(line: string): boolean {
+  return line.trim() === "";
+}
+
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length;
+}
+
+function cutLong(lines: readonly string[], firstFrom1: number): Run[] {
+  const text = lines.join("\n");
+  if (text.length <= LONGEST_RUN || lines.length === 1) {
+    return [{ text, linesFrom1: { start: firstFrom1, end: firstFrom1 + lines.length - 1 } }];
+  }
+  const at = cutAt(lines);
+  return [...cutLong(lines.slice(0, at), firstFrom1), ...cutLong(lines.slice(at), firstFrom1 + at)];
+}
+
+function cutAt(lines: readonly string[]): number {
+  const indents = lines.map(indentOf);
+  const least = Math.min(...indents.slice(1));
+  const middle = lines.length / 2;
+  const cuts = indents.keys().filter((at) => at > 0 && indents[at] === least);
+  return cuts.reduce((best, at) => (Math.abs(at - middle) < Math.abs(best - middle) ? at : best));
 }

@@ -75,6 +75,8 @@ const Translation = JsonObject(
   "a translation must be a JSON object",
 );
 
+const BLANK_LINES_BEFORE = /^\s*\n/;
+
 export function translateRequest(params: Record<string, unknown>): Completion {
   const { text, language, form } = parsed(Translation, params);
   return {
@@ -97,8 +99,7 @@ export function translatedOf(
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
   }
   if (parsed(Translation, params).form === "source") {
-    // TODO(rn@ccpm): task 003 gives the run as Haiku wrote it, its first line's spaces kept.
-    throw new Error("spot: not built: translate.translatedOf, of a run of a file's source");
+    return { text: completed.text.replace(BLANK_LINES_BEFORE, "").trimEnd() };
   }
   return { text: completed.text.trim() };
 }
