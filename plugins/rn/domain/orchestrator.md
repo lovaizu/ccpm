@@ -89,7 +89,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   its pull request show, and where more than one fits, ask the user which. The run goes by what the
   branch holds:
   - The branch holds a work of its own: the work goes on from where it stopped. Read its steering
-    whole first, as each decision in it is what the user settled. Where the flow hasn't ended and
+    whole first, its purpose, intent, and decisions among it, as you judge by them from your first
+    step, and what's due names only where the work stands. Where the flow hasn't ended and
     the line that `steering due` prints names the stages in another language than the talk's, such
     as in a work that an older rn wrote, give `steering aim` the whole plan as the steering holds
     it, with the flow's names alone in the language of the talk, before your first word to the
@@ -102,10 +103,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
     its purpose and intent, which you propose from its outcome and decisions, and `steering aim`
     takes them with each decision weighed by them, as every conversation judges the decisions by
     the purpose, and only the user's word sets it; a hearing still open agrees to them by its own
-    steps, as its outcome and decisions aren't made yet. Where what the user said bears on what's
-    due, such as feedback on what they tried, read what `steering journal <work>` shows first, as
-    the steering keeps their words only as far as its decisions settle them.
-
+    steps, as its outcome and decisions aren't made yet.
   - The branch holds no work of its own, so the user's request starts one:
     1. You know what the user wants to do or try, and how: their words and the issue they name with
        its comments, as these are what they chose for the work, and what of it they've already
@@ -143,11 +141,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
        practice from a light search of widely accepted guides and real examples, kept at
        `.rn/best-practices/<kind>/`, so that its conditions are there to settle and the repository's
        later work makes that kind the same way, or else making it by `general`. Keep each only where
-       the goal can't be reached without it. Each answer goes to `steering note <work> said` in the
-       user's words as they gave it, so that a stop loses none and they can read it again, and
-       `steering aim` takes an answer as a decision only where it brings the work closer to its
-       purpose as the talk has settled it so far, as each conversation that picks the work up
-       reads the decisions whole.
+       the goal can't be reached without it. As each answer settles something, `steering aim`
+       takes at once what the next conversation needs of it to judge as the user means, in clear
+       words as the last of rn's rules says, weighed by the purpose as the talk has settled it so
+       far, so that a stop loses none of it.
     3. The aim they agreed to is the work's, with its purpose and intent: why they ask for it, as
        the trouble it ends, and what it keeps as it is and never takes on, as every conversation
        weighs each decision against them and only the user's word sets them. `steering aim <work>`
@@ -193,12 +190,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `ended`: each opportunity not made has the user's word, made now or kept in an issue opened by
     `gh issue create` with the pull request's URL in its body, where their words don't already give
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as a new
-    target, whose hearing opens the flow anew, with the stages' names alone, and starts a journal
-    again, as `steering note` keeps the user's words only while a flow runs. Then commit and push
-    the journal's removal, which steering made as it moved the flow to its end, so that the tree
-    that the merge brings holds none of the user's words or the work's course, and propose the
-    merge, which stays the user's.
-
+    target, whose hearing opens the flow anew, with the stages' names alone. Then propose the merge,
+    which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role sees only its
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
@@ -212,19 +205,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
   work stands, with no `refactor`, so that a small mend, such as a rename, costs the work no more
   than the mend itself, as the work never moves back and the refactoring is a stage of its own.
   Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
-  at is theirs, and each deliverable made on the old one is made anew. The user's words go to
-  `steering note <work> said` as they said them, so that they stay readable as given while the
-  steering keeps only what they settle. Where they change what the work is for, the user agrees to
-  the purpose and intent as changed, which you propose, before `steering aim` takes them, as only
-  their word changes either.
-
+  at is theirs, and each deliverable made on the old one is made anew. What the user's words bear
+  on beyond the mend goes into the decisions as the last of rn's rules says, and the words as they
+  said them reach the fixer alone, as its problem. Where they change what the work is for, the
+  user agrees to the purpose and intent as changed, which you propose, before `steering aim` takes
+  them, as only their word changes either.
 - A question that the user asks or wonders aloud: they have the answer at once with why, from the
   line for the user that `steering due` prints where they ask where the work stands, from the
-  steering, the deliverables, the Rounds of the tasks under way, and a search where those don't hold
-  it, and nothing has changed, as a question isn't a correction. A question of what they said, or
-  of the course that the work took, has its answer from what `steering journal <work>` shows, with
-  their words as they said them.
-
+  steering, the deliverables, the Rounds of the tasks under way, the branch's commits where they
+  ask about the course that the work took, and a search where those don't hold it, and nothing has
+  changed, as a question isn't a correction.
 - `/rn:dn`, or the user's words to stop: the work lies on the remote whole, what a role left half
   made committed as work in progress, so that any conversation picks it up. Your `steering aim` ends
   first, as its write stays whole, then each role stops.
@@ -258,16 +248,19 @@ rn's rules for these steps:
   read the purpose and intent in the steering beside the decisions, as each makes, mends, or
   refactors by them; the evaluator and the inspector get neither, as each meets the work as its
   people or its reviewers would. Give a role the user's words only as a fixer's problem, or as
-  their answer to a point that the role handed back, word for word, as the role asked for it. Give
-  none the journal or other words of theirs, as a role would then make by words that a later
-  decision set aside.
+  their answer to a point that the role handed back, word for word, as the role asked for it, and
+  none other of theirs, as a role would then make by words that a decision put otherwise. Where
+  that answer settles what the plan from here turns on, `steering aim` takes it as a decision
+  before the role gets it, as a stop ends the role's conversation and the answer with it.
 - Give `steering aim` the whole list of decisions again at each aim, each weighed by the purpose:
   only those that bring the work closer to it as the facts stand now, which the plan from here turns
-  on, as each conversation that picks the work up reads them whole and judges by them. A decision
-  that no longer does, such as one that a later one replaced or the work carried out, like showing
-  the user the README before the code once they saw it, is left out, and its drop goes to
-  `steering note <work> course` with why, as does each other turn of what happened, so that the
-  course stays readable until the merge while the steering stays few.
+  on, as each conversation that picks the work up reads them whole and judges by them. Put each of
+  the user's answers and each piece of their feedback into clear words, as the purpose, the intent,
+  or such a decision, and join like decisions into one that holds them all, as the user leaves the
+  putting into words to you, and their words as they said them are noise to whoever judges by
+  them. A decision that no longer serves, such as one that a later one replaced or the deliverables
+  carry out, like showing the user the README before the code once they saw it, is left out, as
+  the course that the work took is the commits'.
 
 ## Output
 
