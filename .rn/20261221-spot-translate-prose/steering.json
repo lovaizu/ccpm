@@ -31,14 +31,6 @@
       "entry": "01-fix"
     },
     {
-      "id": "018",
-      "task": "In dev/spot/architecture.md, the S4 sequence and the rules under it say that Haiku replies to a run of source lines with only the prose it translated, each as its line's number, the prose as written, and its translation, that the page puts each translation in its prose's place, and why.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",
