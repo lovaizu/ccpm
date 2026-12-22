@@ -23,17 +23,8 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Make Translate show a rendered HTML file's text in the page's language, the picker handing the page the frame's text and putting each translation in its place, with the tests the design names.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
-    },
-    {
       "id": "008",
-      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot/hooks.",
+      "task": "Refactor the code that this pull request changes under dev/spot, plugins/spot/hooks, and plugins/spot/server.",
       "kind": "code",
       "refactor": "refactor-code",
       "stage": "refactoring",
@@ -71,7 +62,8 @@
     "Haiku の訳の答えは、どの訳し方(Markdown の段落、行のまとまり)も構造化出力(`$.model.complete` の `schema`)で受け取る。行のまとまりは、訳した文章だけを、行番号・元の文章・訳の組で受け取り、spot が元の行の中でその文章を訳に置き換える。文章でない部分(キー、引用符、行末のカンマ、コメントの印、コード)は Haiku の答えを通らない。Haiku は書き写すところで間違えるため: 実際の答えで、全行を書かせると 8 まとまりのうち 4 つが崩れ、訳した行を丸ごと書かせると 99 まとまりのうち 7 つで行末のカンマが落ちた。コードでは同じ間違いが知らせなしに表示される。元の文章がその行に見つからない組は、その行だけ書かれたまま見せる。形は指示にも書く。構造化出力を使えないモデルや組織では `isSchemaApplied` が偽になるため(進行役が決めた、ユーザーの言葉: 目的とあるべき姿から判断できないの？)。",
     "判断と進め方の前提: 目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを日本語で伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。テストで分かる不具合はテストで確かめ、ユーザーに確かめさせない。PR を ready にするのもマージするのもユーザーだけ(dog が渡したユーザーの言葉)。",
     "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up 作業復元」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 290-spot-translate-prose.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える(dog が渡したユーザーの言葉)。",
-    "HTML の訳を本文に入れるときは、訳の中のリンクや太字などのインライン要素に、元の要素そのものを使い、中の文字だけを訳に替える。元の要素を作り直すと、ファイルのスクリプトがその要素に付けた動き(メニューのリンクで表示を切り替えるなど)が止まり、選んだときの行もブロック全体に広がるため。書かれたままに戻すときは、元の要素に元の中身を戻す(進行役が評価の指摘から決めた)。"
+    "HTML の訳を本文に入れるときは、訳の中のリンクや太字などのインライン要素に、元の要素そのものを使い、中の文字だけを訳に替える。元の要素を作り直すと、ファイルのスクリプトがその要素に付けた動き(メニューのリンクで表示を切り替えるなど)が止まり、選んだときの行もブロック全体に広がるため。書かれたままに戻すときは、元の要素に元の中身を戻す(進行役が評価の指摘から決めた)。",
+    "006 の 2 回目の評価で残った 1 つ、plugins/spot/server/frameText.ts の Place の上のコメントが理由でなく中身を言い直している点は、動きに関わらないので、008 のリファクタリングで直す(進行役が評価の指摘から決めた)。"
   ],
   "flow": {
     "stages": [
