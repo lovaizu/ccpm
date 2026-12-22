@@ -34,24 +34,7 @@
     "what": "Keep a long rn work's steering few, so that the next conversation goes on judging as the user means it.",
     "why": "A steering that grows leads the next conversation away from what the user means, and the user has to point it out again and again."
   },
-  "tasks": [
-    {
-      "id": "027",
-      "task": "Change plugins/rn/domain/schemas/ and plugins/rn/domain/scripts/steering/ to that architecture, with the unit tests in dev/rn/tests/: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. A closed.json or steering of an older rn, without either, still reads; the descriptions in the schemas say what each now holds.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "030",
-      "task": "Mend dev/rn/architecture.md, with the schemas' descriptions and plugins/rn/domain/orchestrator.md that lay out the same, so that an opportunity that the user decided to keep in an issue leaves the tree for closed.json as a met one does.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",

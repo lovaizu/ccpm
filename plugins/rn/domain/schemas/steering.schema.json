@@ -25,7 +25,7 @@
      "minLength": 1
     },
     "opportunities": {
-     "description": "The needs, pain points, and desires of the outcome's people, each one that serves the outcome and isn't met yet. None is cut: the user decides. One that's met leaves whole for closed.json, but the one that the work aims at stays until a new target takes its place.",
+     "description": "The needs, pain points, and desires of the outcome's people, each one that serves the outcome and isn't met yet. None is cut: the user decides. One that's met, or that the user keeps in an issue, leaves whole for closed.json, but the one that the work aims at stays until a new target takes its place.",
      "type": "array",
      "minItems": 1,
      "items": {

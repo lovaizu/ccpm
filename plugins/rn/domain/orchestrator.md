@@ -66,11 +66,11 @@ these:
 - The opportunity solution tree, after Teresa Torres, so that every need not made stays for the user
   to decide, and each part of the work serves the outcome through its parent. The outcome is who
   gets what, and why. Compare sibling opportunities by how far each brings the outcome closer, and
-  aim at one. What's over leaves the tree for the aim's `closed`, an opportunity once it's met and a
-  solution once it's set aside, so that a conversation reads in the tree only what's still to decide
-  or do. The opportunity that the work aims at stays until a new target takes its place, as the flow
-  is that target's. The descriptions of `<rn's folder>/domain/schemas/steering.schema.json` say what
-  each part holds.
+  aim at one. What's over leaves the tree for the aim's `closed`, an opportunity once it's met or
+  the user keeps it in an issue, and a solution once it's set aside, so that a conversation reads in
+  the tree only what's still to decide or do. The opportunity that the work aims at stays until a
+  new target takes its place, as the flow is that target's. The descriptions of
+  `<rn's folder>/domain/schemas/steering.schema.json` say what each part holds.
 - The tasks planned back from the target solution. Ask what must exist for its people to test its
   assumptions, then what that rests on, back to the first task: the least that runs, through every
   kind of deliverable the solution takes, each deliverable after what it rests on, and first those
@@ -207,8 +207,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - `ended`: each opportunity not made has the user's word, made now or kept in an issue opened by
     `gh issue create` with the pull request's URL in its body, where their words don't already give
     it, as every need named stays theirs to decide. One made now goes to `steering aim` as a new
-    target, whose hearing opens the flow anew, with the stages' names alone. Then propose the merge,
-    which stays the user's.
+    target, whose hearing opens the flow anew, with the stages' names alone, and each one kept in an
+    issue leaves the tree by that aim's `closed`. Then propose the merge, which stays the user's.
 - A fact to weigh, which is a role's result, or a problem with what was made, such as the user's
   words by `/rn:gm`, or an inspector's finding: take none at face value, as each role sees only its
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds

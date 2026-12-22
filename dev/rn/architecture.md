@@ -77,9 +77,10 @@ the stages of development that the user chooses for the work, and cuts everythin
     deliverable alone rests on, with like choices joined into one.
   - P5.6: rn makes, mends, and refactors each deliverable by the purpose, the choices that hold
     now, and what that deliverable alone rests on, and mends it by the problem raised too.
-  - P5.7: what's over, which is a need once it's met, a way of meeting a need once it's set aside,
-    and a step of the work once it ends, leaves what the work goes on from and is kept apart from
-    it, while a need not made stays there for the user to decide.
+  - P5.7: what's over, which is a need once it's met or the user keeps it in an issue, a way of
+    meeting a need once it's set aside, and a step of the work once it ends, leaves what the work
+    goes on from and is kept apart from it, while a need not made stays there until the user decides
+    on it.
   - P5.8: what one deliverable alone rests on is kept with the step of the work that makes it and
     leaves with it, so that the choices hold only what the work beyond that step turns on.
 - P6: value first, refactoring after
@@ -156,8 +157,9 @@ the stages of development that the user chooses for the work, and cuts everythin
   What the work aims at and why, what's left to do for it, and the decisions that bring it closer
   now, from which any conversation goes on.
 - Closed record\
-  What's over in the work, kept apart from what it goes on from: each opportunity that was met,
-  each solution that was set aside, under its opportunity, and each task that closed.
+  What's over in the work, kept apart from what it goes on from: each opportunity that was met
+  or that the user kept in an issue, each solution that was set aside, under its opportunity, and
+  each task that closed.
 - Purpose\
   What the user wants to do by the work, with their intent, why they want to do it, a sentence
   each. It isn't the outcome, what the work's people get. Each decision is weighed against it, and
@@ -167,7 +169,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   which each opportunity and solution serves.
 - Opportunity\
   A need, a pain point, or a desire of the outcome's people, in their words, which stays for the
-  user to decide until it's met.
+  user to decide until it's met or kept in an issue.
 - Solution\
   A way of meeting an opportunity, with the assumptions that its people test once it's in their
   hands. The one that the work aims at is its target.
@@ -259,13 +261,12 @@ Strategies:
   still hold. Over: a cap on the number of decisions, as a count made the target keeps or drops a
   decision by the count, not by what it serves.
 - What's over leaves the steering for the closed record. The orchestrator names in the aim each
-  opportunity that's met, which leaves whole, and each solution that's set aside, which leaves
-  alone while its opportunity stays, and steering moves them. A task leaves as it closes. The
-  opportunity that the work aims at stays until a new target takes its place, as the flow is that
-  target's. [P5.7]\
+  opportunity that's met or that the user keeps in an issue, which leaves whole, and each solution
+  that's set aside, which leaves alone while its opportunity stays, and steering moves them. A task
+  leaves as it closes. The opportunity that the work aims at stays until a new target takes its
+  place, as the flow is that target's. [P5.7]\
   Intent: a conversation that picks the work up reads in the tree only what's still to decide or to
-  do, however many targets the work takes, and still finds what was met or set aside where it needs
-  to.\
+  do, however many targets the work takes, and still finds what left it where it needs to.\
   Over: the tree keeping every opportunity and solution, as the tree of one work of rn's doubled
   over three targets with needs already met and a solution set aside.
 - The steering keeps with each task what the task's deliverables alone rest on, and it goes to the
@@ -605,6 +606,9 @@ sequenceDiagram
       O->>GH: opens its issue, linking the pull request (Opportunity) [P1.4]
     else made now [P8.3]
       O->>S: gives the aim, opening the new target's flow with the hearing alone, in the place of the ended one (Flow) [P8.3]
+      opt the user keeps another need in an issue [P5.7]
+        O->>S: names its opportunity in that aim, to leave the steering (Closed record) [P5.7]
+      end
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end

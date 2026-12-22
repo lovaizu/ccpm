@@ -1,5 +1,0 @@
-An opportunity that the user decided to keep in an issue has no way out of the tree. Once the flow has ended, rn asks of each opportunity not made whether to make it now or keep it in an issue. Where the user keeps one in an issue and has another made now, as in the README's walkthrough, the kept one stays in the tree through the new target, so a later conversation at the next end asks the user about it again, and the tree goes on holding what's already decided.
-
-An opportunity that the user decided to keep in an issue is over for this work, so it leaves the tree for closed.json by the aim's `closed`, whole, as a met one does, in the aim that opens the new target. An opportunity that the user hasn't decided on stays. No new field, script, or test is needed: the script already takes it.
-
-Mend it in each place that says what leaves, by the fewest words: dev/rn/architecture.md (P5.7, the concepts, the strategy, and the sequences that show it), the descriptions in plugins/rn/domain/schemas/ (steering, aim, and closed), and plugins/rn/domain/orchestrator.md (the tree, and `ended`).

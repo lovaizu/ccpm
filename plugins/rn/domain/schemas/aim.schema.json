@@ -13,7 +13,7 @@
    "$ref": "steering.schema.json#/properties/ost"
   },
   "closed": {
-   "description": "What this aim's tree leaves out as it's over, which `steering aim` adds to closed.json as given: an opportunity that's met, whole, or one that stays in the tree, with only its solutions that are set aside. The solution that the work aims at stays in the tree. Absent where nothing leaves.",
+   "description": "What this aim's tree leaves out as it's over, which `steering aim` adds to closed.json as given: an opportunity that's met or that the user keeps in an issue, whole, or one that stays in the tree, with only its solutions that are set aside. The solution that the work aims at stays in the tree. Absent where nothing leaves.",
    "type": "array",
    "items": {
     "$ref": "steering.schema.json#/definitions/opportunity"
