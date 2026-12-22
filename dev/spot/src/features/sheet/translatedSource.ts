@@ -2,7 +2,7 @@
 // letter goes to be translated in the form "source", whatever its language, as Haiku keeps the prose
 // that is in the page's language already, and each line of a run shows from the run's translation
 // once it has come, or as written until then, where the run holds no letter, or where its
-// translation names a line outside the run, or one line twice.
+// translation doesn't fit into the line.
 import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
 import { translationOf } from "../../state/translations";

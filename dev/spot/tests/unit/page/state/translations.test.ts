@@ -273,46 +273,103 @@ async function readRun(run: string): Promise<void> {
 
 const keptOf = (run: string) => localStorage.getItem(`spot.translation:en\nsource\n${run}`);
 
-test("Given a run of a file's source, when the translation of one of its lines comes, then that line reads in it, each other line as written, and the browser keeps the run so", async () => {
-  const run = '{\n  "note": "読めます。"\n}';
+// Each reply to a run is written by hand in the shape that Haiku is asked for, as none of that
+// shape is recorded.
+async function answerRun(run: string, translations: Record<string, unknown>[]): Promise<void> {
   await readRun(run);
-  settleResult(commandIdAt(0), { lines: [{ number: 2, line: '  "note": "It reads."' }] });
+  settleResult(commandIdAt(0), { translations });
   await settle();
-  expect([translationOf(run, "source"), keptOf(run)]).toEqual([
-    '{\n  "note": "It reads."\n}',
-    '{\n  "note": "It reads."\n}',
-  ]);
-});
+}
 
-test("Given a run of a file's source with nothing to translate, when its translation comes with no line, then the run reads as written, and the browser keeps it, so that it isn't sent again", async () => {
+test.each([
+  [
+    "a JSON line with its comma",
+    '{\n  "note": "読めます。",\n  "port": 8080\n}',
+    [{ lineNumber: 2, prose: "読めます。", translation: "It reads." }],
+    '{\n  "note": "It reads.",\n  "port": 8080\n}',
+  ],
+  [
+    "a line of code with a comment at its end",
+    "\tif (a[0] > 1) run(limit); // 上限まで(一度だけ)。\n\tstop();",
+    [{ lineNumber: 1, prose: "上限まで(一度だけ)。", translation: "Up to the limit (once), $&." }],
+    "\tif (a[0] > 1) run(limit); // Up to the limit (once), $&.\n\tstop();",
+  ],
+  [
+    "a string with an escape",
+    String.raw`"note": "\"開く\"を押します。",`,
+    [
+      {
+        lineNumber: 1,
+        prose: String.raw`\"開く\"を押します。`,
+        translation: String.raw`Press \"Open\".`,
+      },
+    ],
+    String.raw`"note": "Press \"Open\".",`,
+  ],
+  [
+    "a line of several pieces of prose, one of them starting another",
+    'labels: ["開く", "開く前に読む"], // 開く順',
+    [
+      { lineNumber: 1, prose: "開く", translation: "Open" },
+      { lineNumber: 1, prose: "開く前に読む", translation: "Read before you open" },
+      { lineNumber: 1, prose: "開く順", translation: "In the order they open" },
+    ],
+    'labels: ["Open", "Read before you open"], // In the order they open',
+  ],
+  [
+    "a line that holds the same prose twice",
+    'say("終わり"); // 終わり',
+    [
+      { lineNumber: 1, prose: "終わり", translation: "Done" },
+      { lineNumber: 1, prose: "終わり", translation: "The end" },
+    ],
+    'say("Done"); // The end',
+  ],
+])(
+  "Given %s, when the translation of its prose comes, then the translation reads in the prose's place, the rest as written, and the browser keeps the run so",
+  async (_, run, translations, translated) => {
+    const before = (await notices()).length;
+    await answerRun(run, translations);
+    expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
+      translated,
+      translated,
+      [],
+    ]);
+  },
+);
+
+test("Given a run of a file's source with nothing to translate, when its reply comes with no translation, then the run reads as written, and the browser keeps it, so that it isn't sent again", async () => {
   const run = "const limit = 3;\nrun(limit);";
-  await readRun(run);
-  settleResult(commandIdAt(0), { lines: [] });
-  await settle();
+  await answerRun(run, []);
   expect([translationOf(run, "source"), keptOf(run)]).toEqual([run, run]);
 });
 
-// The words are Haiku's as recorded for the run whole; the case gives each line its number, and
-// leaves off the spaces that start it.
-test("Given a run of a JSON file's source, when the translation of its lines comes without the spaces that start them, then each line reads in it with the spaces that start its line of the run", async () => {
+// The translations are Haiku's as recorded for the run whole; the case cuts each out of its line.
+test("Given a run of a JSON file's source in English, when the translations of its prose into Japanese come, then its values read in Japanese, each line's spaces, key, quotes, and comma as written", async () => {
+  const about = "Module opening";
+  const what =
+    "Does each module say, where the maintainer first meets it, the one thing it alone decides?";
   const run = [
     "     {",
     '      "id": "N1",',
-    '      "about": "Module opening",',
-    '      "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?",',
-    '      "why": "A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.",',
+    `      "about": "${about}",`,
+    `      "what": "${what}",`,
   ].join("\n");
   const words =
     recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text.split(
       "\n",
     );
+  const valueAt = (lineNumber: number) => words[lineNumber - 1]?.split('"')[3];
   inLanguage("ja");
   open();
   reply("POST /api/commands, tree");
   translationOf(run, "source");
   await settle();
   settleResult(commandIdAt(0), {
-    lines: [3, 4, 5].map((number) => ({ number, line: words[number - 1]?.trimStart() })),
+    translations: [
+      { lineNumber: 3, prose: about, translation: valueAt(3) },
+      { lineNumber: 4, prose: what, translation: valueAt(4) },
+    ],
   });
   await settle();
   expect(translationOf(run, "source")).toBe(
@@ -321,50 +378,86 @@ test("Given a run of a JSON file's source, when the translation of its lines com
       '      "id": "N1",',
       '      "about": "モジュールの冒頭",',
       '      "what": "各モジュールは、保守担当者が最初に目にする箇所で、そのモジュールだけが決める一つのことを何と述べているか？",',
-      '      "why": "一つの振る舞いを変更したい保守担当者は、本体を読まずに、モジュール冒頭の記述から開くべき一つのモジュールを見つけ、そのたった一か所でコードを変更できる。",',
     ].join("\n"),
   );
 });
 
 test.each([
   [
-    "a line past its last",
-    '{\n  "about": "後です。"\n}',
-    [{ number: 4, line: "It's after." }],
-    "spot: a translation of 3 lines names line 4, outside them, so those lines show as written",
+    "prose that its line doesn't hold",
+    "// 一行目です。\n// 二行目です。",
+    { lineNumber: 2, prose: "2行目です。", translation: "It's line two." },
   ],
   [
-    "a line before its first",
-    '{\n  "about": "前です。"\n}',
-    [{ number: 0, line: "It's before." }],
-    "spot: a translation of 3 lines names line 0, outside them, so those lines show as written",
+    "prose that its line holds in more places than it names",
+    "// 一行目です。\nopen(file); // open",
+    { lineNumber: 2, prose: "open", translation: "Opens it." },
   ],
   [
-    "one line twice",
-    '{\n  "about": "二度です。"\n}',
-    [
-      { number: 2, line: '"about": "It\'s twice."' },
-      { number: 2, line: '"about": "Twice."' },
-    ],
-    "spot: a translation of 3 lines names line 2 twice, so those lines show as written",
+    "a line break",
+    "// 一行目です。\n// 改行です。",
+    { lineNumber: 2, prose: "改行です。", translation: "It\nbreaks." },
   ],
   [
-    "a line with no number",
-    '{\n  "about": "番号なしです。"\n}',
-    [{ line: "It has none." }],
-    'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "line", not left out at 0.number',
+    "a line past the run's last",
+    "// 一行目です。\n// 後です。",
+    { lineNumber: 3, prose: "後です。", translation: "It's after." },
+  ],
+  [
+    "a line before the run's first",
+    "// 一行目です。\n// 前です。",
+    { lineNumber: 0, prose: "前です。", translation: "It's before." },
   ],
 ])(
-  "Given a run of a file's source, when its translation names %s, then the run stays as written, the browser keeps nothing, and the user is told why",
-  async (_, run, lines, why) => {
-    await readRun(run);
-    const before = (await notices()).length;
-    settleResult(commandIdAt(0), { lines });
-    await settle();
-    expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
-      undefined,
+  "Given a run of a file's source, when one of its translations comes with %s, then its line alone stays as written, and the browser doesn't keep the run",
+  async (_, run, unplaced) => {
+    await answerRun(run, [
+      unplaced,
+      { lineNumber: 1, prose: "一行目です。", translation: "It's line one." },
+    ]);
+    expect([translationOf(run, "source"), keptOf(run)]).toEqual([
+      run.replace("一行目です。", "It's line one."),
       null,
-      [{ type: "error", title: why }],
     ]);
   },
 );
+
+// The page tells of one reason once while it lives, so the case reads on a page of its own.
+test("Given two runs with translations that don't fit into their lines, when they come, then the user is told once that those lines show as written", async () => {
+  inLanguage("en");
+  const page = await translationsAnew("unplaced");
+  const before = (await notices()).length;
+  open();
+  replyTimes("POST /api/commands, tree", 2);
+  page.translationOf("// 前半です。", "source");
+  page.translationOf("// 後半です。", "source");
+  await settle();
+  const unplaced = { lineNumber: 1, prose: "別の文です。", translation: "It's another." };
+  settleResult(commandIdAt(0), { translations: [unplaced, { ...unplaced, lineNumber: 2 }] });
+  settleResult(commandIdAt(1), { translations: [unplaced] });
+  await settle();
+  expect((await notices()).slice(before)).toEqual([
+    {
+      type: "error",
+      title:
+        "spot: the translation of some lines doesn't fit into them, so those lines show as written",
+    },
+  ]);
+});
+
+test("Given a run of a file's source, when a translation in its reply has no line's number, then the run stays as written, the browser keeps nothing, and the user is told why", async () => {
+  const run = '{\n  "about": "番号なしです。"\n}';
+  const before = (await notices()).length;
+  await answerRun(run, [{ prose: "番号なしです。", translation: "It has none." }]);
+  expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
+    undefined,
+    null,
+    [
+      {
+        type: "error",
+        title:
+          'spot: the translate result\'s "translations" must be a list of objects of a "lineNumber" and the texts "prose" and "translation", not left out at 0.lineNumber',
+      },
+    ],
+  ]);
+});

@@ -165,8 +165,12 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
 
 // The page asks for the old side's run, then the new side's, after the pull request and the diff.
 function answerSides(path: string): Promise<void> {
-  settleResult(commandIdAt(2), { lines: [{ number: 2, line: `  "note": "An old line ${path}"` }] });
-  settleResult(commandIdAt(3), { lines: [{ number: 2, line: `  "note": "A new line ${path}"` }] });
+  settleResult(commandIdAt(2), {
+    translations: [{ lineNumber: 2, prose: `古い行 ${path}`, translation: `An old line ${path}` }],
+  });
+  settleResult(commandIdAt(3), {
+    translations: [{ lineNumber: 2, prose: `新しい行 ${path}`, translation: `A new line ${path}` }],
+  });
   return after(() => {});
 }
 

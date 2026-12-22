@@ -18,8 +18,8 @@ export type Completed = { isAnswered: true; text: string } | { isAnswered: false
 // As the page's i18n/language.ts's LanguageName names them.
 const LANGUAGES = { en: "English", ja: "Japanese" } as const;
 
-// A long paragraph of English takes more tokens in Japanese, which the default cap of 1024 cuts.
-const MAX_TOKENS = 4096;
+// A long run's reply holds its prose beside the translation, which the default cap of 1024 cuts.
+const MAX_TOKENS = 8192;
 
 // What Haiku is told of a block of a Markdown document, which the page renders from the Markdown
 // that Haiku gives back.
@@ -45,21 +45,22 @@ function textSystemOf(language: string): string {
   ].join(" ");
 }
 
-// What Haiku is told of a run of whole lines of a file's source, which the page draws in the file's
-// own view in place of the run, line for line, so that a comment on a line still names that line
-// and a JSON part's path.
+// What Haiku is told of a run of whole lines of a file's source, where the page puts each
+// translation in its prose's place, so that a comment on a line still names that line and a JSON
+// part's path.
 function sourceSystemOf(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "line", the whole line as the file holds it.',
-    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its "line", with no word of your own.`,
-    `Each "line" of your reply takes the place of that line in the file, so give the whole line, from its first character to its last, with only its prose changed into ${language}, never the translated prose alone.`,
+    'The message is a JSON object whose "lines" holds each line of the run, as its "lineNumber" and its "text", the whole line as the file holds it.',
+    `Reply with a JSON object whose "translations" holds each piece of prose that you translated into ${language}, as the "lineNumber" of its line, its "prose" as the line holds it, and its "translation", with no word of your own.`,
+    'Each "translation" takes the place of its "prose" in that line, and the rest of the line stays as the file holds it.',
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
-    `Leave out each line that holds no prose, and each line whose prose is in ${language} already. Where that leaves no line, reply with an empty "lines".`,
-    "In a line that you translate, keep everything but its prose as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
-    "Keep each quote, comma, comment mark, and escape of the line, so that the file still reads in its language.",
-    "Give each line once, with no line break in it, holding what that line of the run says, even where a sentence runs over several lines.",
-    `For example, where <prose> stands for the prose of a line and <prose in ${language}> for your translation of it, the message`,
+    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, each escape in it too.',
+    "Where a line holds several pieces of prose, give each on its own, in the order that the line holds them, even where two are the same.",
+    "Where a sentence runs over several lines, give the prose of each line on its own, its translation saying what that line says.",
+    `Leave out what is no prose, such as code, keys, identifiers, tags, and each value that a program reads, such as a setting's, and leave out the prose that is in ${language} already. Where that leaves nothing, reply with an empty "translations".`,
+    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, put no line break, and escape each character that the string around it needs escaped, such as a quote, so that the file still reads in its language.',
+    `For example, where <prose> and <other prose> stand for the prose of a line and <prose in ${language}> and <other prose in ${language}> for your translations of them, the message`,
     numbered(EXAMPLE_RUN),
     "takes the reply",
     exampleReplyIn(language),
@@ -68,13 +69,14 @@ function sourceSystemOf(language: string): string {
 
 // Slots stand for the prose, as real words could slip into a translation, and would be in one of
 // the languages that the page shows.
-const EXAMPLE_RUN = '  "note": "<prose>",\n  "port": 8080,\nrun(limit); // <prose>';
+const EXAMPLE_RUN = '  "note": "<prose>",\n  "port": 8080,\nsay("<prose>"); // <other prose>';
 
 function exampleReplyIn(language: string): string {
   return JSON.stringify({
-    lines: [
-      { number: 1, line: `  "note": "<prose in ${language}>",` },
-      { number: 3, line: `run(limit); // <prose in ${language}>` },
+    translations: [
+      { lineNumber: 1, prose: "<prose>", translation: `<prose in ${language}>` },
+      { lineNumber: 3, prose: "<prose>", translation: `<prose in ${language}>` },
+      { lineNumber: 3, prose: "<other prose>", translation: `<other prose in ${language}>` },
     ],
   });
 }
@@ -90,31 +92,35 @@ function replyOf(properties: Record<string, unknown>): Record<string, unknown> {
 }
 
 // The shape of each reply is the provider's structured output, so that Haiku's reply reads as
-// JSON with no mark around it, such as a fence of backticks. A run's reply holds only the lines
-// that Haiku translated, as it slips where it copies the others: it drops a line, or breaks a quote.
+// JSON with no mark around it, such as a fence of backticks. A run's reply holds nothing of a line
+// but its prose, as Haiku slips where it copies the rest: it drops a comma, or breaks a quote.
 // The system prompt says the shape too, as a request goes without it where the provider, the model,
 // or the organization takes none.
 const TEXT_REPLY = replyOf({ text: { type: "string" } });
 
-const LINES_REPLY = replyOf({
-  lines: {
+const TRANSLATIONS_REPLY = replyOf({
+  translations: {
     type: "array",
-    items: replyOf({ number: { type: "integer" }, line: { type: "string" } }),
+    items: replyOf({
+      lineNumber: { type: "integer" },
+      prose: { type: "string" },
+      translation: { type: "string" },
+    }),
   },
 });
 
 const TEXT_SHAPE = 'Haiku\'s translation must be a JSON object whose "text" is the translation';
 
-const LINES_SHAPE =
-  'Haiku\'s translation must be a JSON object whose "lines" holds each line that it translated, as its "number" and its whole "line" with no line break';
+const TRANSLATIONS_SHAPE =
+  'Haiku\'s translation must be a JSON object whose "translations" holds each piece of prose that it translated, as the "lineNumber" of its line, its "prose", and its "translation"';
 
-// A break in a line would set each line of the file after it beside another number.
-const Line = JsonObject(
+const ProseTranslation = JsonObject(
   {
-    number: v.number(LINES_SHAPE),
-    line: v.pipe(v.string(LINES_SHAPE), v.regex(/^[^\n]*$/, LINES_SHAPE)),
+    lineNumber: v.number(TRANSLATIONS_SHAPE),
+    prose: v.string(TRANSLATIONS_SHAPE),
+    translation: v.string(TRANSLATIONS_SHAPE),
   },
-  LINES_SHAPE,
+  TRANSLATIONS_SHAPE,
 );
 
 const Text = JsonObject({ text: v.string(TEXT_SHAPE) }, TEXT_SHAPE);
@@ -135,16 +141,19 @@ const FORMS = {
   },
   source: {
     systemOf: sourceSystemOf,
-    schema: LINES_REPLY,
-    reply: JsonObject({ lines: v.array(Line, LINES_SHAPE) }, LINES_SHAPE),
-    shape: LINES_SHAPE,
+    schema: TRANSLATIONS_REPLY,
+    reply: JsonObject(
+      { translations: v.array(ProseTranslation, TRANSLATIONS_SHAPE) },
+      TRANSLATIONS_SHAPE,
+    ),
+    shape: TRANSLATIONS_SHAPE,
   },
 } as const;
 
 // Each line goes with its number, so that Haiku counts none, and apart from it, so that the number
 // doesn't slip into the translated text.
 function numbered(run: string): string {
-  const lines = run.split("\n").map((line, index) => ({ number: index + 1, line }));
+  const lines = run.split("\n").map((text, index) => ({ lineNumber: index + 1, text }));
   return JSON.stringify({ lines });
 }
 
@@ -192,14 +201,19 @@ function jsonIn(reply: string, shape: string): unknown {
 export function translatedOf(
   completed: Completed,
   params: Record<string, unknown>,
-): { text: string } | { lines: v.InferOutput<typeof Line>[] } | { error: string } {
+):
+  | { text: string }
+  | { translations: v.InferOutput<typeof ProseTranslation>[] }
+  | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
   }
   const { reply, shape } = FORMS[parsed(Translation, params).form];
   try {
     const read = parsed(reply, jsonIn(completed.text, shape));
-    return "lines" in read ? { lines: read.lines } : { text: read.text.trim() };
+    return "translations" in read
+      ? { translations: read.translations }
+      : { text: read.text.trim() };
   } catch (error) {
     /* istanbul ignore if -- parsed() and jsonIn() throw WrongMessage alone */
     if (!(error instanceof WrongMessage)) throw error;

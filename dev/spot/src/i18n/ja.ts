@@ -212,12 +212,10 @@ const ja: Messages = {
       `spot: ${command} の結果の "${field}" は文字列でなければなりません`,
     notSides:
       'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
-    notNumberedLines:
-      'spot: translate の結果の "lines" は、数の "number" と文字列の "line" を持つオブジェクトの一覧でなければなりません',
-    lineOutside: (lines, line) =>
-      `spot: ${lines} 行の訳が、そこにない ${line} 行目を指しているため、その ${lines} 行は書かれたまま表示します`,
-    lineTwice: (lines, line) =>
-      `spot: ${lines} 行の訳が ${line} 行目を二度指しているため、その ${lines} 行は書かれたまま表示します`,
+    notProseTranslations:
+      'spot: translate の結果の "translations" は、数の "lineNumber" と文字列の "prose" と "translation" を持つオブジェクトの一覧でなければなりません',
+    unplacedTranslation:
+      "spot: 一部の行は、届いた訳がその行に当てはまらないため、書かれたまま表示します",
     came: (what, value, at) =>
       at === null ? `${what}。届いたのは ${value}` : `${what}。${at} に届いたのは ${value}`,
   },

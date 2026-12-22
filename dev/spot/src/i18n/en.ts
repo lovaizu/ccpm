@@ -211,12 +211,10 @@ const en = {
       `spot: the ${command} result's "${field}" must be text`,
     notSides:
       'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
-    notNumberedLines:
-      'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "line"',
-    lineOutside: (lines: number, line: number) =>
-      `spot: a translation of ${lines} lines names line ${line}, outside them, so those lines show as written`,
-    lineTwice: (lines: number, line: number) =>
-      `spot: a translation of ${lines} lines names line ${line} twice, so those lines show as written`,
+    notProseTranslations:
+      'spot: the translate result\'s "translations" must be a list of objects of a "lineNumber" and the texts "prose" and "translation"',
+    unplacedTranslation:
+      "spot: the translation of some lines doesn't fit into them, so those lines show as written",
     came: (what: string, value: string, at: string | null) =>
       at === null ? `${what}, not ${value}` : `${what}, not ${value} at ${at}`,
   },

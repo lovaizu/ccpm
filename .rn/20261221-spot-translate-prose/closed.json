@@ -101,6 +101,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Haiku replies to a run of source lines with only the prose it translated, each as its line's number, the prose as written, and its translation, and the page puts the translation in the prose's place in the line, in plugins/spot/hooks/translate.ts and dev/spot/src/state/translations.ts, with their unit tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -332,7 +332,13 @@ async function translateNote(
   await after(() => translate()?.click());
   const sent = bodiesAsked();
   settleResult(commandIdAt(RUN), {
-    lines: [{ number: 3, line: `  "note": "It reads as soon as it opens. ${tag}"` }],
+    translations: [
+      {
+        lineNumber: 3,
+        prose: `開いてすぐ読めます。${tag}`,
+        translation: `It reads as soon as it opens. ${tag}`,
+      },
+    ],
   });
   await after(() => {});
   return sent;
@@ -394,19 +400,21 @@ const twoRunsOf = (tag: string) => [
 ];
 
 test.each([
-  ["Rendered", "a line led by its number", '1  "note": "It reads."'],
-  ["Source", "a key translated", '  "メモ": "It reads."'],
+  ["Rendered", "a bare quote", "開いてすぐ読めます。", 'It "reads".'],
+  ["Source", "a key translated", "note", "メモ"],
 ] as const)(
   "Given a JSON file of two runs in its %s view, when the second run's translation comes with %s and then the first's comes, then the second run alone shows as written, the first reads translated, and the user is told once why",
-  async (view, _, answer) => {
+  async (view, _, prose, translation) => {
     const before = (await notices()).length;
     await show(twoRunsOf(view), 2);
     if (view === "Source") await after(() => choose(page, "Source"));
     await after(() => translate()?.click());
-    settleResult(commandIdAt(2), { lines: [{ number: 1, line: answer }] });
+    settleResult(commandIdAt(2), { translations: [{ lineNumber: 1, prose, translation }] });
     await after(() => {});
     settleResult(commandIdAt(1), {
-      lines: [{ number: 2, line: `  "name": "It's a name. ${view}",` }],
+      translations: [
+        { lineNumber: 2, prose: `名前です。${view}`, translation: `It's a name. ${view}` },
+      ],
     });
     await after(() => {});
     expect([
@@ -447,7 +455,9 @@ test.failing(
     await after(() => translate()?.click());
     const sent = bodiesAsked();
     settleResult(commandIdAt(RUN), {
-      lines: [{ number: 2, line: "  // The port it listens on." }],
+      translations: [
+        { lineNumber: 2, prose: "待ち受けるポートです。", translation: "The port it listens on." },
+      ],
     });
     await after(() => {});
     expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([

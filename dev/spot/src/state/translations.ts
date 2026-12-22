@@ -23,36 +23,58 @@ const KEPT = "spot.translation:";
  * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
  * translation the page renders as Markdown; "text", a paragraph of a text file, whose translation
  * the page shows character for character, its line breaks kept; or "source", a run of whole lines
- * of a file's source, whose translation the page draws in place of the run, line for line.
+ * of a file's source, whose prose alone the page draws translated, each piece in its place.
  */
 export type Form = "markdown" | "text" | "source";
 
-type NumberedLine = { number: number; line: string };
+type ProseTranslation = { lineNumber: number; prose: string; translation: string };
 
-function numberedLinesOf(result: unknown): NumberedLine[] {
-  const not = t("notice.notNumberedLines");
-  const Line = v.object({ number: v.number(not), line: v.string(not) }, not);
-  return readAnswer(v.array(Line, not), fieldOf(result, "lines", not));
+function proseTranslationsOf(result: unknown): ProseTranslation[] {
+  const not = t("notice.notProseTranslations");
+  const Translation = v.object(
+    { lineNumber: v.number(not), prose: v.string(not), translation: v.string(not) },
+    not,
+  );
+  return readAnswer(v.array(Translation, not), fieldOf(result, "translations", not));
 }
 
-// It throws an Error that tells the user why the run stays as written where a line's number leaves
-// in doubt which line it means, as a comment on it could then name a line that the user didn't
-// read. Each line takes the spaces that start its line of the run, as indentation isn't prose, and
-// Haiku doesn't always keep it.
-function inPlace(source: string, translated: readonly NumberedLine[]): string {
-  const written = source.split("\n");
-  const shown = new Map<number, string>();
-  for (const { number, line } of translated) {
-    const replaced = written[number - 1];
-    if (replaced === undefined) throw new Error(t("notice.lineOutside", written.length, number));
-    if (shown.has(number)) throw new Error(t("notice.lineTwice", written.length, number));
-    shown.set(number, indentOf(replaced) + line.trimStart());
+// A line whose translations leave in doubt what they replace stays as written, as a guess could
+// change its code or its key unseen.
+function inPlace(
+  source: string,
+  translations: readonly ProseTranslation[],
+): { shown: string; isWhole: boolean } {
+  const lines = source.split("\n");
+  let isWhole = true;
+  for (const [lineNumber, ofLine] of Map.groupBy(translations, (each) => each.lineNumber)) {
+    const written = lines[lineNumber - 1];
+    const placed = written === undefined ? undefined : placedIn(written, ofLine);
+    if (placed === undefined) isWhole = false;
+    else lines[lineNumber - 1] = placed;
   }
-  return written.map((line, index) => shown.get(index + 1) ?? line).join("\n");
+  return { shown: lines.join("\n"), isWhole };
 }
 
-function indentOf(line: string): string {
-  return line.slice(0, line.length - line.trimStart().length);
+function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
+  // A break would set each line of the file after it beside another number.
+  if (translations.some(({ translation }) => translation.includes("\n"))) return undefined;
+  // The longest first, as one piece of prose may start another.
+  const longestFirst = translations
+    .map(({ prose }) => prose)
+    .toSorted((one, other) => other.length - one.length);
+  const anyProse = new RegExp(longestFirst.map((prose) => RegExp.escape(prose)).join("|"), "g");
+  const left = new Set(translations);
+  let isInDoubt = false;
+  const shown = line.replace(anyProse, (prose) => {
+    const next = left.values().find((each) => each.prose === prose);
+    if (next === undefined) {
+      isInDoubt = true;
+      return prose;
+    }
+    left.delete(next);
+    return next.translation;
+  });
+  return isInDoubt || left.size > 0 ? undefined : shown;
 }
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
@@ -104,6 +126,12 @@ function passTurn(): void {
   else next();
 }
 
+function tellOnce(error: Error): void {
+  if (told.has(error.message)) return;
+  told.add(error.message);
+  showError(error);
+}
+
 async function translate(block: Block): Promise<string | undefined> {
   await takeTurn();
   try {
@@ -112,19 +140,20 @@ async function translate(block: Block): Promise<string | undefined> {
       language: block.to,
       form: block.form,
     });
-    const shown =
+    const { shown, isWhole } =
       block.form === "source"
-        ? inPlace(block.source, numberedLinesOf(result))
-        : textOf(result, "text", "translate");
-    keep(block.key, shown);
+        ? inPlace(block.source, proseTranslationsOf(result))
+        : { shown: textOf(result, "text", "translate"), isWhole: true };
+    // The browser keeps no run with a line left out, so that the page asks for that line again once
+    // the user opens it anew.
+    if (isWhole) keep(block.key, shown);
+    else tellOnce(new Error(t("notice.unplacedTranslation")));
     return shown;
   } catch (error) {
-    /* istanbul ignore if -- ask(), numberedLinesOf(), inPlace(), and textOf() throw Error alone */
+    /* istanbul ignore if -- ask(), proseTranslationsOf(), and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The block stays as written. Where the link to the session ended, session.ts has told why.
-    if (link() === "lost" || told.has(error.message)) return undefined;
-    told.add(error.message);
-    showError(error);
+    if (link() !== "lost") tellOnce(error);
     return undefined;
   } finally {
     passTurn();

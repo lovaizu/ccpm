@@ -9,8 +9,8 @@ export type Run = { text: string; linesFrom1: { start: number; end: number } };
 /** `lines` stand in for the run's, as many as the run holds. */
 export type TranslatedRun = { linesFrom1: Run["linesFrom1"]; lines: string[] };
 
-// A run of more characters than this is long: its translation, in Japanese too, then fits the 4096
-// tokens that the mod's hooks/translate.ts lets Haiku answer with.
+// A run of more characters than this is long: its prose with its translation, in Japanese too, then
+// fits the 8192 tokens that the mod's hooks/translate.ts lets Haiku answer with.
 export const LONGEST_RUN = 2000;
 
 /**
