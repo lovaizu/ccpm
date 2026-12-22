@@ -526,13 +526,13 @@ sequenceDiagram
       opt the browser keeps none [P6.1]
         P->>B: sends the block, with the page's language (Command) [S4]
         M->>B: pulls it (Command) [S4]
-        M->>K: asks for one completion, with no tools, its reply in a set shape (Translation) [P5.3]
-        K-->>M: the block with its prose in the page's language, a run as an array of its lines, or why not (Translation) [S4]
+        M->>K: asks for one completion, with no tools, its reply in a set shape, each line of a run with its number (Translation) [P5.3]
+        K-->>M: the block with its prose in the page's language, of a run only the lines translated, each with its number, or why not (Translation) [S4]
         M->>B: answers with it (Translation) [S4]
         B-->>P: streams the answer (Event) [S4]
-        alt a translation came in its shape, a run's line for line [P1.2]
+        alt a translation came in its shape, a run's naming only lines of that run, each at most once [P1.2]
           P->>T: keeps it (Translation) [P6.1]
-        else none came, or it breaks its shape, or its lines differ in number from the run's [S4]
+        else none came, or it breaks its shape, or it names a line outside the run or one line twice [S4]
           Note over P: leaves the block as written, and says why [S4]
         end
       end
@@ -580,9 +580,10 @@ Strategies:
   from the page.
 - Every other view of a file, such as its lines, a text file, or a JSON file's document, and every
   unified diff, sends its source to Haiku in runs of whole lines, a few at a time down the file.
-  Haiku translates only the prose in them, such as comments and prose values, and keeps code,
-  keys, identifiers, tags, and every other value as written, each line where it was. The page
-  draws the translated source in the kind's own view. [P1.2, S4]\
+  Haiku translates only the prose in them, such as comments and prose values, and keeps as
+  written the code, keys, identifiers, tags, and every other value beside it. The page puts each
+  translated line in its source line's place, and draws the source in the kind's own view.
+  [P1.2, S4]\
   Intent: the user reads the prose of a file of any kind where it shows, the model telling prose
   from the rest as it already does in a Markdown block, and a comment on a translation names the
   same lines and JSON path as on the file as written.
@@ -597,11 +598,18 @@ Strategies:
   [P6.1]\
   Intent: where a run ends rests on its own lines, not on where it lies in the file, so an edit
   sends again only the runs that it touches.
-- Haiku replies as structured output, a run as an array of its lines, and a reply that breaks that
-  shape, or whose lines differ in number from the run's, leaves the run as written. [P1.2]\
-  Intent: each line of a translation stands where its source line stands, so a pick on it names
-  that line. The reply holds only the translated lines, so the page strips nothing from it, such as
-  a line number or a fence of backticks.
+- The mod hands Haiku each line of a run with its number, and Haiku replies, as structured output,
+  with only the lines whose prose it translated, each with that number. The page draws every other
+  line as the file has it, so a run with nothing to translate has an empty reply. A reply that
+  breaks the shape, or names a line outside the run or one line twice, leaves only that run as
+  written. [P1.2, S4]\
+  Intent: a line that holds no prose never passes through Haiku's reply, where a slip in copying it
+  could break it, and each translated line stands where its source line stands, so a pick on it
+  names that line.\
+  Over: an array of all the run's lines, translated or not, as Haiku slips while it copies the lines
+  that hold no prose: in its answers for one JSON schema on 2026-12-22, 4 of the 8 runs that hold
+  prose came back with a line more or less or with a broken line, so 12 of the file's 28
+  descriptions stayed in English.
 - A unified diff translates the file on each of its sides in runs, the file where the branch left
   its base branch and the working tree's, takes its changes from the files as written, and draws
   each line from its side's translation at the same line number. [P1.1, S4]\

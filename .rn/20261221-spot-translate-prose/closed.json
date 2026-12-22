@@ -65,6 +65,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "In dev/spot/architecture.md, the S4 sequence and the rules under it say that Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
