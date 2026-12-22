@@ -1,6 +1,6 @@
-"""How a piece's session runs where the user has herdr: as herdr's agent in the workspace of the
-piece's worktree, which stays once the session ends, so that the user sees and opens it where they
-run the rest of their work."""
+"""How a piece's session runs where dog's own conversation runs in herdr: as herdr's agent in the
+workspace of the piece's worktree, which stays once the session ends, so that the user sees and
+opens it where they run the rest of their work."""
 
 from __future__ import annotations
 

@@ -19,29 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "028",
-      "task": "Have /dog:up clear a worktree that a stop kept on this computer once its piece ended elsewhere: /dog:dn keeps the worktree on one computer, the piece is picked up, merged, and ended on another, and the first computer's next /dog:up acts only on what records piece list prints, the pieces under way, so the kept worktree and branch stay for good, while plugins/dog/README.md says that nothing is left once the user merges. Each file under kept/ in the data folder whose piece isn't under way goes by sessions session end: whole where its pull request was merged, and only what the user confirms where it closed without a merge or was called off; a piece under way on another computer keeps it. Name kept/ among the data folder's files in plugins/dog/domain/orchestrator.md, and bring dev/dog/architecture.md's pick-up sequence and its strategy, and the README where it bears, into step.",
-      "kind": "prompt",
-      "stage": "inspection",
-      "next": "fixer"
-    },
-    {
-      "id": "029",
-      "task": "Have dog's watch read commit statuses as well as check runs (#269): in statusCheckRollup a commit status has context and state, with no name, status, or conclusion, so plugins/dog/domain/scripts/watch/github.py's _pull stops with KeyError: 'conclusion', and the watch ends for every piece, as seen on a repository whose CI posts only commit statuses. A failed status is found as a failed check by its context, and a mend whose checks and statuses all passed is found passed. Cover it by a unit test.",
-      "kind": "code",
-      "stage": "inspection",
-      "next": "fixer"
-    },
-    {
-      "id": "030",
-      "task": "Bring into step what the inspection found: the module docstrings of plugins/dog/domain/scripts/sessions/herdr.py and background.py say that sessions run so where the user has herdr or not, while it's where dog's own conversation runs in herdr; dev/checks/tests/unit/test_checks_tests_sh.py still names pair, which this pull request deletes, where the repository's plugins now hold dog; and plugins/dog/CHANGELOG.md's 0.1.0 gives each change one short sentence, as .claude/rules/plugin-development.md's The version and the CHANGELOG says, dated 2026-12-22, with the details left to the README.",
-      "kind": "general",
-      "stage": "inspection",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",

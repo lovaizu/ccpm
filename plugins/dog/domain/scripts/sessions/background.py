@@ -1,6 +1,6 @@
-"""How a piece's session runs where the user has no herdr: as a background session of Claude
-Code's, which the user opens in Claude Code's agent view, so that dog needs nothing beyond Claude
-Code."""
+"""How a piece's session runs where dog's own conversation runs outside herdr: as a background
+session of Claude Code's, which the user opens in Claude Code's agent view, so that dog needs
+nothing beyond Claude Code."""
 
 from __future__ import annotations
 
