@@ -2,6 +2,7 @@
 // body as spot's server marks it, each start tag with its line and column.
 import { beforeEach, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import * as v from "valibot";
 import {
   blockTextsIn,
   putTranslations,
@@ -19,6 +20,7 @@ const DECK =
 const TEXTS = ["資料です", '<a href="#next">次へ</a><strong>今すぐ</strong>進みます。'];
 
 beforeEach(() => {
+  putWritten();
   document.body.innerHTML = DECK;
 });
 
@@ -42,13 +44,13 @@ test("Given a frame with no element, when its texts are read, then there are non
   expect(blockTextsIn(document.body)).toEqual([]);
 });
 
-test("Given the frame's texts, when a translation of one of them comes, then that block shows it, keeping its own mark, and the block that no translation names stays as written", () => {
+test("Given the frame's texts, when a translation of one of them comes, then that block shows it, each element keeping its own mark, and the block that no translation names stays as written", () => {
   putTranslations(document.body, [
     { text: TEXTS[1] ?? "", translation: '<a href="#next">Next</a>, <strong>now</strong>.' },
   ]);
   expect(document.body.innerHTML).toBe(
     '<section data-spot-at="1:1"><h1 data-spot-at="2:3">資料です</h1>' +
-      '<p data-spot-at="3:3"><a href="#next">Next</a>, <strong>now</strong>.</p></section>',
+      '<p data-spot-at="3:3"><a href="#next" data-spot-at="3:6">Next</a>, <strong>now</strong>.</p></section>',
   );
 });
 
@@ -57,12 +59,12 @@ test("Given the frame's texts translated, when they're put back as written, then
     { text: TEXTS[0] ?? "", translation: "Slides" },
     { text: TEXTS[1] ?? "", translation: '<a href="#next">Next</a>, <strong>now</strong>.' },
   ]);
-  putWritten(document.body);
+  putWritten();
   expect(document.body.innerHTML).toBe(DECK);
 });
 
 test("Given the frame's texts that no translation has reached yet, when they're put back as written, then the frame stays as it was, spot's marks among them", () => {
-  putWritten(document.body);
+  putWritten();
   expect(document.body.innerHTML).toBe(DECK);
 });
 
@@ -120,6 +122,143 @@ test("Given a translated block whose words the file's script then drew anew, whe
   document.body.innerHTML = "<p>一枚目</p>";
   putTranslations(document.body, [{ text: "一枚目", translation: "First" }]);
   document.body.innerHTML = "<p>二枚目</p>";
-  putWritten(document.body);
+  putWritten();
   expect(document.body.innerHTML).toBe("<p>二枚目</p>");
+});
+
+const show = (written: string, translation: string): void => {
+  document.body.innerHTML = `<p>${written}</p>`;
+  putTranslations(document.body, [{ text: written, translation }]);
+};
+const shown = () => document.querySelector("p")?.innerHTML;
+
+test("Given a link in a sentence that the file's script listens to, when the sentence is translated, then a press on the link still reaches the script", () => {
+  let pressed = 0;
+  document.querySelector("a")?.addEventListener("click", () => {
+    pressed += 1;
+  });
+  putTranslations(document.body, [
+    { text: TEXTS[1] ?? "", translation: '<a href="#next">Next</a>, <strong>now</strong>.' },
+  ]);
+  document.querySelector("a")?.click();
+  expect(pressed).toBe(1);
+});
+
+test("Given two links in a sentence, when a translation puts them in the other order, then each shows its own words, and its mark goes with it", () => {
+  document.body.innerHTML =
+    '<p><a href="#a" data-spot-at="1:4">甲</a>の後に<a href="#b" data-spot-at="2:1">乙</a></p>';
+  putTranslations(document.body, [
+    {
+      text: '<a href="#a">甲</a>の後に<a href="#b">乙</a>',
+      translation: '<a href="#b">B</a> after <a href="#a">A</a>',
+    },
+  ]);
+  expect(shown()).toBe(
+    '<a href="#b" data-spot-at="2:1">B</a> after <a href="#a" data-spot-at="1:4">A</a>',
+  );
+});
+
+test("Given two figures in elements alike, when a translation puts them in the other order, then each element keeps its own figure, as the file's script may count it up", () => {
+  document.body.innerHTML = "<p><b>5</b>件のうち<b>3</b>件</p>";
+  const [all, done] = document.querySelectorAll("b");
+  putTranslations(document.body, [
+    { text: "<b>5</b>件のうち<b>3</b>件", translation: "<b>3</b> of <b>5</b>" },
+  ]);
+  expect([shown(), all?.textContent, done?.textContent]).toEqual([
+    "<b>3</b> of <b>5</b>",
+    "5",
+    "3",
+  ]);
+});
+
+test("Given a link with a title, when a translation translates the title too, then the link shows its translated words", () => {
+  show('<a title="次の章">次へ</a>進む', '<a title="Next chapter">Next</a> to go on');
+  expect(shown()).toBe('<a title="次の章">Next</a> to go on');
+});
+
+test.each([
+  { how: "leaves out its link", translation: "Go on" },
+  { how: "names bold words that it doesn't hold", translation: "<a>Next</a> to <b>go on</b>" },
+  { how: "puts bold words in its link", translation: "<a><b>Next</b></a> to go on" },
+])(
+  "Given a sentence with a link, when a translation of it $how, then the sentence stays as written",
+  ({ translation }) => {
+    show("<a>次へ</a>進む", translation);
+    expect(shown()).toBe("<a>次へ</a>進む");
+  },
+);
+
+test("Given a translation with its words in another order and more pieces, when the texts are put back as written, then the sentence is as before, with no more pieces than it had", () => {
+  show("<a>次へ</a><b>今</b>進む", "Go <b>now</b> to the <a>next</a> one");
+  const translated = shown();
+  putWritten();
+  expect([translated, shown(), document.querySelector("p")?.childNodes.length]).toEqual([
+    "Go <b>now</b> to the <a>next</a> one",
+    "<a>次へ</a><b>今</b>進む",
+    3,
+  ]);
+});
+
+test("Given a figure in a translated sentence, when the file's script counts it up, then the sentence shows the new figure, none of it goes to be translated, and it stays once the texts are put back as written", () => {
+  show("<b>0</b>回押した", "Pressed <b>0</b> times");
+  document.querySelector("b")?.replaceChildren("2");
+  const counted = [shown(), blockTextsIn(document.body)];
+  putWritten();
+  expect([counted, shown()]).toEqual([["Pressed <b>2</b> times", []], "<b>2</b>回押した"]);
+});
+
+test("Given bold words in a translated sentence, when the file's script puts other words there, then those alone go to be translated, and their translation shows in the sentence", () => {
+  show("状態は<b>待機中</b>", "Status: <b>waiting</b>");
+  document.querySelector("b")?.replaceChildren("完了");
+  const texts = blockTextsIn(document.body);
+  putTranslations(document.body, [{ text: "完了", translation: "done" }]);
+  const translated = shown();
+  putWritten();
+  expect([texts, translated, shown()]).toEqual([
+    ["完了"],
+    "Status: <b>done</b>",
+    "状態は<b>完了</b>",
+  ]);
+});
+
+test("Given a translated sentence of texts that the file's script holds, when the script writes in one of them, then the sentence shows as written with the new words, and goes whole to be translated", () => {
+  const count = new Text("3");
+  document.body.innerHTML = "<p>残り</p>";
+  document.querySelector("p")?.append(count, "件");
+  putTranslations(document.body, [{ text: "残り3件", translation: "3 left" }]);
+  const translated = shown();
+  count.data = "4";
+  putTranslations(document.body, []);
+  expect([translated, shown(), blockTextsIn(document.body)]).toEqual([
+    "3 left",
+    "残り4件",
+    ["残り4件"],
+  ]);
+});
+
+test("Given a translated sentence whose link the file's script then took out, when the texts are put back as written, then the link stays out", () => {
+  show("<a>次へ</a>進む", "<a>Next</a> to go on");
+  document.querySelector("a")?.remove();
+  putWritten();
+  expect(shown()).toBe("進む");
+});
+
+test("Given a sentence with a comment in its source, when its translation repeats the comment, then the sentence shows its translated words with the file's own comment alone", () => {
+  show("次へ<!--仮-->進む", "Next<!--仮--> to go on");
+  expect(shown()).toBe("Next to go on<!--仮-->");
+});
+
+test("Given a figure in a translated sentence, when the file's script writes in the figure's own text, then the sentence shows the new figure, still translated", () => {
+  show("<b>0</b>回押した", "Pressed <b>0</b> times");
+  v.parse(v.instance(Text), document.querySelector("b")?.firstChild).data = "2";
+  putTranslations(document.body, []);
+  expect(shown()).toBe("Pressed <b>2</b> times");
+});
+
+test("Given a translated text that the file's script wrote other words in, of the same translation, when the texts are put back as written, then the script's words show", () => {
+  show("待機中", "Waiting");
+  v.parse(v.instance(Text), document.querySelector("p")?.firstChild).data = "待っています";
+  putTranslations(document.body, [{ text: "待っています", translation: "Waiting" }]);
+  putWritten();
+  expect(shown()).toBe("待っています");
 });

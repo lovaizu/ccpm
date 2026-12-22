@@ -387,6 +387,13 @@ const translationsOf = (tag: string) => [
   `Drawn later ${tag}`,
 ];
 
+// The link is the file's own, with its mark.
+const shownOf = (tag: string) => [
+  `Slides ${tag}`,
+  `<a data-spot-at="3:6" href="#next">Next</a> to go on ${tag}`,
+  `Drawn later ${tag}`,
+];
+
 const toggleNamed = (name: string) =>
   [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
     (each) => each.textContent === name,
@@ -416,7 +423,7 @@ test("Given an HTML file in Japanese shown rendered, when the user turns transla
       command: "translate",
       params: { text, language: "en", form: "markdown" },
     })),
-    translationsOf("on"),
+    shownOf("on"),
   ]);
 });
 
@@ -464,6 +471,24 @@ test("Given an HTML file translated, when the server tells a change to it, then 
     ],
     ["Slides change", "It's fixed."],
   ]);
+});
+
+test("Given an HTML file translated, when its script draws a new text and then an earlier one again, as a deck does with a slide, then the earlier one shows its translation still", async () => {
+  await translateDeck("again");
+  reply("POST /api/commands, tree");
+  await after(() => {
+    const slide = frameDocument().createElement("p");
+    slide.textContent = "次のスライドです again";
+    frameDocument().body.append(slide);
+  });
+  postsAsTheFrame();
+  await after(() => {});
+  settleResult(commandIdAt(-1), { text: "Next slide again" });
+  await after(() => {});
+  await after(() => {
+    frameDocument().querySelector("h1")?.replaceChildren("資料です again");
+  });
+  expect(frameTexts()).toEqual([...shownOf("again"), "Next slide again"]);
 });
 
 async function showLines(deck: string[]): Promise<void> {

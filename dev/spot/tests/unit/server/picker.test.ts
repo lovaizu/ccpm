@@ -606,3 +606,37 @@ test("Given the frame's texts translated, when the page turns Translate on again
     WRITTEN,
   ]);
 });
+
+test("Given a paragraph with a link translated, when the user picks the link with Point, then the page is told the link's own mark first, as on the file as written", async () => {
+  document.body.innerHTML =
+    '<p data-spot-at="4:1">詳しくは<a href="#more" data-spot-at="5:3">こちら</a></p>';
+  fromPage({ spot: "translate", on: true });
+  fromPage({
+    spot: "translations",
+    translations: [
+      { text: '詳しくは<a href="#more">こちら</a>', translation: 'More <a href="#more">here</a>' },
+    ],
+  });
+  await delivered();
+  fromPage({ spot: "point", on: true });
+  const link = htmlElement(document.querySelector("a"));
+  const words = link.textContent;
+  const toldNow = [...(await toldAfter(() => link.click()))];
+  fromPage({ spot: "translate", on: false });
+  expect([words, toldNow]).toEqual([
+    "here",
+    [{ spot: "picked", marks: ["5:3", "4:1"], shown: SHOWN }],
+  ]);
+});
+
+test("Given a text translated, when the file's script changes its words in place, then the new words show, and the page is told them", async () => {
+  fromPage({ spot: "translate", on: true });
+  fromPage({ spot: "translations", translations: [{ text: "plain", translation: "Plain" }] });
+  await delivered();
+  const toldNow = await textsToldAfter(() => {
+    textOf("p").data = "changed";
+  });
+  const shownNow = plain().textContent;
+  fromPage({ spot: "translate", on: false });
+  expect([toldNow, shownNow]).toEqual([[{ spot: "texts", texts: ["changed"] }], "changed"]);
+});

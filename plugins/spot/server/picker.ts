@@ -159,7 +159,7 @@ import { MARK } from "./marks";
   // Turned on again, as the page does once its language changes, it starts from the file as written.
   const translate = (on: boolean) => {
     drawn.disconnect();
-    putWritten(document);
+    putWritten();
     translations = [];
     told.clear();
     if (!on) return;

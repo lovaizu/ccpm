@@ -27,7 +27,7 @@
       "task": "Make Translate show a rendered HTML file's text in the page's language, the picker handing the page the frame's text and putting each translation in its place, with the tests the design names.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "evaluated": 1,
       "entry": "02-content"
     },
