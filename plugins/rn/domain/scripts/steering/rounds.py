@@ -25,9 +25,8 @@ _NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
 
 
 class Entry(NamedTuple):
-    stage: str
+    sort: str
     number: int
-    folder: str
     results: dict[str, dict[str, Any]]
 
 
@@ -35,8 +34,8 @@ def folder_of(work: WorkPlace, task: str) -> str:
     return os.path.join(work.tasks, task)
 
 
-def named(number: int, stage: str) -> str:
-    return f"{number:02d}-{stage}"
+def named(number: int, sort: str) -> str:
+    return f"{number:02d}-{sort}"
 
 
 def faults(work: WorkPlace, schemas: str) -> list[str]:
@@ -53,12 +52,9 @@ def entries(root: str, schemas: str) -> list[Entry]:
     names = os.listdir(root) if os.path.isdir(root) else []
     found = sorted((int(m[1]), m[2], name) for name in names if (m := _NAMED.fullmatch(name)))
     return [
-        _read(os.path.join(root, name), stage, number, schemas) for number, stage, name in found
+        Entry(sort, number, results(os.path.join(root, name), schemas))
+        for number, sort, name in found
     ]
-
-
-def _read(folder: str, stage: str, number: int, schemas: str) -> Entry:
-    return Entry(stage, number, folder, results(folder, schemas))
 
 
 def results(folder: str, schemas: str) -> dict[str, dict[str, Any]]:

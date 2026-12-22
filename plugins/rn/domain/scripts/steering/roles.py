@@ -18,6 +18,10 @@ _RUNS = {
 _TRIED = ("design", "development-and-tests")
 
 
+def next_role(task: dict[str, Any]) -> str:
+    return str(task.get("next", "generator"))
+
+
 def first(stage: str, told: str | None) -> str:
     runs = _RUNS.get(stage)
     if runs is None:

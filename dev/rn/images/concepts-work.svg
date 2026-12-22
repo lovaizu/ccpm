@@ -67,6 +67,33 @@
   <text class="name mid" x="480.0" y="515" text-anchor="middle">Task</text>
   <rect class="box" x="1000" y="480" width="200" height="60" rx="0"/>
   <text class="name mid" x="1100.0" y="515" text-anchor="middle">Sign-off</text>
+  <rect class="box" x="1000" y="170" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1100.0" y="205" text-anchor="middle">Purpose</text>
+  <rect class="box" x="60" y="480" width="200" height="60" rx="0"/>
+  <text class="name mid" x="160.0" y="515" text-anchor="middle">Closed record</text>
+  <path class="line" d="M380,70 L14,70 L14,510 L60,510"/>
+  <text class="label small halo mid" x="356" y="62" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="40" y="502" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="200" y="62" text-anchor="middle">keeps what's over in</text>
+  <path class="line" d="M200,480 L200,390"/>
+  <path class="head" d="M200.0,480.0 L194.0,474.0 L200.0,468.0 L206.0,474.0 Z"/>
+  <text class="label small halo mid" x="220" y="462" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="220" y="410" text-anchor="middle">0..*</text>
+  <text class="label small halo start" x="212" y="436" text-anchor="start">holds</text>
+  <path class="line" d="M260,510 L380,510"/>
+  <path class="head" d="M260.0,510.0 L266.0,516.0 L272.0,510.0 L266.0,504.0 Z"/>
+  <text class="label small halo mid" x="288" y="502" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="356" y="502" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="320" y="528" text-anchor="middle">holds</text>
+  <path class="line" d="M900,200 L1000,200"/>
+  <text class="label small halo mid" x="924" y="216" text-anchor="middle">0..*</text>
+  <text class="label small halo mid" x="976" y="216" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="950" y="190" text-anchor="middle">serves</text>
+  <path class="line" d="M560,170 L560,140 L1100,140 L1100,170"/>
+  <path class="head" d="M560.0,170.0 L554.0,164.0 L560.0,158.0 L566.0,164.0 Z"/>
+  <text class="label small halo mid" x="572" y="160" text-anchor="middle">1</text>
+  <text class="label small halo mid" x="1118" y="160" text-anchor="middle">0..1</text>
+  <text class="label small halo mid" x="830" y="132" text-anchor="middle">holds</text>
   <path class="line" d="M480,100 L480,170"/>
   <text class="label small halo mid" x="492" y="128" text-anchor="middle">1</text>
   <text class="label small halo mid" x="492" y="150" text-anchor="middle">1</text>

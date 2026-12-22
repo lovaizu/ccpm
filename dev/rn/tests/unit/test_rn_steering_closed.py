@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -44,3 +45,32 @@ def test_a_task_that_closes_before_it_started_has_no_rounds_to_remove(tmp_path: 
     canceled = {**rn_files.TASKS[1], "id": "002", "closed": "canceled"}
     added(work, [canceled], rn_files.SCHEMAS)
     assert (held(work, rn_files.SCHEMAS), sorted(os.listdir(work.tasks))) == ([canceled], ["001"])
+
+
+def test_an_opportunity_that_leaves_the_tree_goes_after_those_before_it(tmp_path: Any) -> None:
+    """Given closed.json holding a task and an opportunity that was met.
+    When another opportunity is added.
+    Then closed.json holds the task as it was, and both opportunities, the one added last."""
+    work = WorkPlace(str(tmp_path), NAME)
+    task = {**rn_files.TASKS[0], "id": "001", "closed": "completed"}
+    met = {"opportunity": rn_files.PRINT}
+    rn_files.write_json(work.closed, {"tasks": [task], "opportunities": [met]})
+    added(work, [], rn_files.SCHEMAS, [{"opportunity": rn_files.RULES}])
+    with open(work.closed, encoding="utf-8") as f:
+        assert json.load(f) == {
+            "tasks": [task],
+            "opportunities": [met, {"opportunity": rn_files.RULES}],
+        }
+
+
+def test_a_task_that_closes_leaves_the_closed_opportunities_as_they_were(tmp_path: Any) -> None:
+    """Given closed.json holding an opportunity that was met and no task.
+    When a task is added.
+    Then closed.json holds the opportunity as it was, and the task."""
+    work = WorkPlace(str(tmp_path), NAME)
+    met = {"opportunity": rn_files.PRINT}
+    rn_files.write_json(work.closed, {"tasks": [], "opportunities": [met]})
+    task = {**rn_files.TASKS[0], "id": "001", "closed": "completed"}
+    added(work, [task], rn_files.SCHEMAS)
+    with open(work.closed, encoding="utf-8") as f:
+        assert json.load(f) == {"tasks": [task], "opportunities": [met]}

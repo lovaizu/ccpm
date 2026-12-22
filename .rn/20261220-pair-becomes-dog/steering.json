@@ -1,0 +1,71 @@
+{
+  "ost": {
+    "outcome": "The user talks with each piece's rn session directly in the worktree that dog readies, and every piece goes by the user's values, evaluations, and arrangements without the user saying them again.",
+    "opportunities": [
+      {
+        "opportunity": "When pair answers in my place, its judgment is shallow, its answers cause rework, and its conversation is mostly noise, so I want to talk with each session myself and keep my focus on that conversation.",
+        "solutions": [
+          {
+            "solution": "dog, a new plugin wholly apart from pair, which is deleted: dog keeps each piece's state, readies each piece's worktree at /dog:up with rn started in it and given the user's values, evaluations, and arrangements, relays and answers nothing, mends CI failures by its CI agent, runs the evaluator when the user asks from a piece's session, and stops at /dog:dn keeping each piece's worktree and how far it got.",
+            "target": true,
+            "assumptions": [
+              "After /dog:up, rn has started the piece's work in each piece's worktree, and the user talks with it there with no word of dog in between.",
+              "rn in each worktree goes by the values, the arrangements for every piece, and the piece's own, without the user saying them again.",
+              "An evaluation that the user asks for from a piece's session comes back to that session before the merge.",
+              "After /dog:dn, a later /dog:up still knows how far each piece got."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
+    "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",
+    "The user decided: dog answers and relays nothing in the user's place and readies and keeps each piece's worktree; the CI agent stays; the evaluator runs before a merge when the user asks for it from the piece's session; knowledge.json holds values, evaluations, and arrangements, and evaluations and arrangements each hold some for every piece and some for one piece.",
+    "Only the user marks a pull request ready and merges it.",
+    "The user agreed to this picture: /dog:up restores each piece's worktree, starts Claude Code in it with /rn:up, and gives rn the values, evaluations, and arrangements, and the user talks with rn there; dog keeps only each piece's state; relaying, answering for the user, waking by notices, and restarting at large context all go; the CI agent stays, mends as now, and tells the piece's session; the evaluator runs only when the user asks from the piece's session, which messages dog's session, and dog returns the result to it; /dog:dn stops each session, keeping its worktree and how far each got.",
+    "The stages are the hearing, the design, development and tests, the refactoring, and the inspection; the user reads dev/dog/architecture.md's points in Japanese once the design makes it, and development starts on their word after it, as pair's role changes so much.",
+    "The user checks the work with the real dog, with the exact steps given at the try: /dog:up restores a real piece's worktree; rn there gets the values and arrangements and starts; an evaluation asked from the piece's session comes back to it; /dog:dn stops, and /dog:up again goes on from where it stopped. Faults of the records, the takeover, and the worktrees are checked by unit tests.",
+    "pair's existing files may be reused, but each maker reads every file of pair it keeps, changes, or drops whole before it does, as the user asked.",
+    "evaluations start empty, for every piece and for each piece; the evaluator judges as pair's does now and also checks each evaluation there is; the user adds them by their word when they see what to check, as with #300's arrangements.",
+    "A piece whose pull request is closed without a merge keeps its branch and worktree until the user says what goes, as rn's call-off asks, since removing them can't be undone; a merged piece's are removed.",
+    "The user decided to drop the guard hook: it ran at each Write, Edit, and Bash of every session, refused a command that merely names the private repository, and stopped the call where it failed, for a secret that would need a model to bypass records and still land only in the user's own private repository; the records script's refusal of a secret stays.",
+    "The user decided that dog is a new plugin wholly apart from pair: pair is deleted, dog starts at 0.1.0 with a CHANGELOG of its own, and dog neither takes over, reads, nor speaks of anything of pair's, such as its data folder, its records' form, or arrangements that name it; the user gives dog its private repository anew. The user asked to review all of it again.",
+    "The user chose to review all of dog as a new plugin: its code, prompts, README, CHANGELOG, architecture document, figures, and tests read as made for one who never knew pair, not only with pair's mentions cut, and the refactoring left out before (#311) is done in this work. The stages are development and tests, the refactoring, and the inspection.",
+    "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop.",
+    "The user decided, in this pull request: once the watch finds a piece's pull request merged, dog tells each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend; rn there merges it and settles any conflict with the user, as dog writing into a worktree where rn works would clash. A push to main other than a piece's merge isn't watched.",
+    "The user decided, in this pull request: each time dog readies a piece's worktree, new or kept, it sets up the environment that the repository's own developer documents say, such as ccpm's dev/README.md Installation (mise install, lefthook install), before rn starts, so that the first commit or push there doesn't fail after the sandbox is made anew; dog keeps no setup of its own per repository, mends what it can that the setup lacks, such as a system library, and otherwise starts the session and tells rn there what's missing.",
+    "The user asked, in this pull request, that a piece's session can load other plugins by --plugin-dir and take launch options such as --model, and left its form to rn to judge from the purpose: each piece's session starts with the launch options that dog's own conversation was started with, so that starting dog once as the user wants sets every piece, and options that the user's word gives for every piece or for one piece hold over those, kept as arrangements like the rest of what they say once. The orchestrator reads and judges the options and the sessions script passes them to claude as given, so dog has no list or parser of claude's options and no new record.",
+    "The user wants, however a piece's session is started, the piece's text there once they type /rn:up, as sessions restarted by hand on 2026-12-22 had none of it: dog's SessionStart hook gives it at every start and resume too, not only at a compaction or a clear. It stays in dog, as rn also runs without dog."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}

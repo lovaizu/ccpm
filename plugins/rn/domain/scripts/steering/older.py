@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from steering.record import solutions
 from steering.stages import BASIC
 
 # An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
@@ -29,12 +30,12 @@ def read(value: Any) -> Any:
     if renamed is value or "flow" in renamed:
         return renamed
     opportunities = renamed.get("ost", {}).get("opportunities")
-    targets = [each for each in _solutions(opportunities) if each.get("target") is True]
+    targets = [each for each in solutions(opportunities) if each.get("target") is True]
     if len(targets) != 1:
         return renamed
     stage = targets[0].get("stage")
     flowed = copy.deepcopy(renamed)
-    for each in _solutions(flowed["ost"]["opportunities"]):
+    for each in solutions(flowed["ost"]["opportunities"]):
         each.pop("stage", None)
     for each in flowed["tasks"]:
         if isinstance(each, dict):
@@ -54,13 +55,6 @@ def _task(each: Any) -> Any:
     if not isinstance(each, dict) or each.get("next") not in _RENAMED:
         return each
     return {**each, "next": _RENAMED[each["next"]]}
-
-
-def _solutions(opportunities: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
-    solutions: list[dict[str, Any]] = []
-    for each in opportunities or []:
-        solutions += each.get("solutions", []) + _solutions(each.get("children"))
-    return solutions
 
 
 def _course(words: tuple[str, str], tasks_left: bool) -> dict[str, Any]:

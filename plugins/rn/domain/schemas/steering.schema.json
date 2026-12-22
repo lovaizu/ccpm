@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, the tasks to the solution it aims at, the decisions that its talk settled, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "tasks",
@@ -20,17 +20,38 @@
    "additionalProperties": false,
    "properties": {
     "outcome": {
-     "description": "What the user is after, behind their first words, as the orchestrator read it and the user agreed to it, which they seldom say in full at first.",
+     "description": "What the work's people get once it's done, behind the user's first words, in the people's terms, as the orchestrator read it and the user agreed to it, which they seldom say in full at first.",
      "type": "string",
      "minLength": 1
     },
     "opportunities": {
-     "description": "The needs, pain points, and desires of the outcome's people, each one that serves the outcome. None is cut: the user decides.",
+     "description": "The needs, pain points, and desires of the outcome's people, each one that serves the outcome and isn't met yet. None is cut: the user decides. One that's met, or that the user keeps in an issue, leaves whole for closed.json, but the one that the work aims at stays until a new target takes its place.",
      "type": "array",
      "minItems": 1,
      "items": {
       "$ref": "#/definitions/opportunity"
      }
+    }
+   }
+  },
+  "purpose": {
+   "description": "What the user wants to do by the work, and why they want it, as they agreed to them, against which each decision is weighed. It isn't the outcome, what the work's people get. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended, as once the flow has ended a new target's hearing has the user agree to it. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "type": "object",
+   "required": [
+    "what",
+    "why"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "what": {
+     "description": "The purpose: what the user wants to do by the work, a sentence.",
+     "type": "string",
+     "minLength": 1
+    },
+    "why": {
+     "description": "The intent: why the user wants to do it, a sentence.",
+     "type": "string",
+     "minLength": 1
     }
    }
   },
@@ -42,7 +63,7 @@
    }
   },
   "decisions": {
-   "description": "Each decision that the work's talk settled and the plan from here turns on, a line each, so that no conversation asks it again.",
+   "description": "Each choice that brings the work closer to its purpose as the facts stand now, and that the work beyond any one task turns on, a line each, so that no conversation asks it again while it holds. What one task's deliverables alone rest on is in its rests_on. A choice that no longer holds is left out, and the steering's history on the work's branch keeps it.",
    "type": "array",
    "items": {
     "type": "string",
@@ -80,7 +101,7 @@
      }
     },
     "solutions": {
-     "description": "The solutions that the user agreed to for this opportunity.",
+     "description": "The solutions that the user agreed to for this opportunity. One that's set aside leaves for closed.json, while its opportunity stays.",
      "type": "array",
      "items": {
       "$ref": "#/definitions/solution"
@@ -140,6 +161,14 @@
      "description": "The kind of what the task makes, by its best practice's folder name, such as readme, as the orchestrator chose it from its form.",
      "type": "string",
      "minLength": 1
+    },
+    "rests_on": {
+     "description": "What the task's deliverables alone rest on, such as a choice of the user's that bears on nothing else, a line each, as the last aim gave it. `steering start` gives it to the generator, the fixer, and the refactorer, never to the evaluator, as it tries a deliverable with only what its people have. It goes to closed.json with the task. Absent where the deliverables rest on nothing of their own, and in a task that an older rn wrote.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
     },
     "stage": {
      "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it.",

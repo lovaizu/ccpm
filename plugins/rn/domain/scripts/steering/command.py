@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Callable, Sequence
-from typing import Any
 
 import form
 from fault import Answer, Wrong, answered
@@ -52,7 +51,7 @@ def _aligned(work: WorkPlace, plugin_root: str) -> None:
     """So that no step meets a record that another rn wrote in another form part way."""
     if not os.path.isfile(work.steering):
         return
-    schemas = os.path.join(plugin_root, "domain", "schemas")
+    schemas = _schemas(plugin_root)
     try:
         with open(work.steering, encoding="utf-8") as f:
             held = json.load(f)
@@ -79,7 +78,7 @@ def _aligned(work: WorkPlace, plugin_root: str) -> None:
 
 
 def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    schemas = os.path.join(plugin_root, "domain", "schemas")
+    schemas = _schemas(plugin_root)
     try:
         aim = json.loads(stdin())
     except json.JSONDecodeError as error:
@@ -91,13 +90,12 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
     steering = flow.moved(flow.staged(steering))
     kept.written(work, {**steering, "rn": version(plugin_root)})
-    closed.added(work, ended, schemas)
+    closed.added(work, ended, schemas, aim.get("closed", []))
     return 0, _lines(due.due(steering)), ""
 
 
 def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
-    schemas = os.path.join(plugin_root, "domain", "schemas")
-    held = kept.held(work, schemas)
+    held = kept.held(work, _schemas(plugin_root))
     steering = flow.moved(flow.signed(held, mark))
     claims_made = (mark, held["flow"].get("at")) in _MADE
     left = todo.left(work.worktree, host) if claims_made else []
@@ -109,26 +107,20 @@ def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
 
 
 def _start(work: WorkPlace, task: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    schemas = os.path.join(plugin_root, "domain", "schemas")
-    held = kept.held(work, schemas)
-    words = stdin() if _next(held, task) == "fixer" else ""
-    marked, line = start.started(work, held, task, words, plugin_root)
+    held = kept.held(work, _schemas(plugin_root))
+    marked, line = start.started(work, held, task, stdin, plugin_root)
     if marked != held:
         kept.written(work, marked)
     return 0, line, ""
 
 
-def _next(steering: dict[str, Any], task: str) -> str:
-    for each in steering["tasks"]:
-        if each["id"] == task:
-            return str(each.get("next", "generator"))
-    return ""
-
-
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
     _aligned(work, plugin_root)
-    schemas = os.path.join(plugin_root, "domain", "schemas")
-    return 0, _lines(due.due(kept.held(work, schemas))), ""
+    return 0, _lines(due.due(kept.held(work, _schemas(plugin_root)))), ""
+
+
+def _schemas(plugin_root: str) -> str:
+    return os.path.join(plugin_root, "domain", "schemas")
 
 
 def _lines(lines: list[str]) -> str:

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 720">
+  <title>dog&#x27;s deployment</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="1360" height="720"/>
+  <rect class="frame" x="20" y="20" width="980" height="560" rx="10"/>
+  <text class="frame-name start" x="36" y="42">each of the user&#x27;s computers [macOS or Linux]</text>
+  <rect class="unit" x="40" y="60" width="600" height="170" rx="8"/>
+  <text class="frame-name start" x="56" y="82">Claude Code</text>
+  <rect class="box" x="52" y="100" width="250" height="110" rx="0"/>
+  <text class="name mid" x="177.0" y="125">dog&#x27;s conversation</text>
+  <text class="kind mid" x="177.0" y="145">[main conversation]</text>
+  <text class="kind mid" x="177.0" y="161">orchestrator; evaluator and</text>
+  <text class="kind mid" x="177.0" y="177">CI agent as subagents; the</text>
+  <text class="kind mid" x="177.0" y="193">watch as a background command</text>
+  <rect class="box" x="390" y="100" width="238" height="110" rx="0"/>
+  <text class="name mid" x="509.0" y="141">each piece&#x27;s session</text>
+  <text class="kind mid" x="509.0" y="161">[rn, in a pane of herdr</text>
+  <text class="kind mid" x="509.0" y="177">or a background session]</text>
+  <rect class="ext" x="680" y="110" width="280" height="90" rx="6"/>
+  <text class="name mid" x="820.0" y="149">herdr</text>
+  <text class="kind mid" x="820.0" y="169">[where dog&#x27;s conversation runs in herdr]</text>
+  <rect class="store" x="40" y="290" width="250" height="90" rx="0"/>
+  <text class="name mid" x="165.0" y="329">dog and rn</text>
+  <text class="kind mid" x="165.0" y="349">[plugins: prompts, scripts, hooks]</text>
+  <rect class="store" x="390" y="290" width="238" height="100" rx="0"/>
+  <text class="name mid" x="509.0" y="326">each worktree</text>
+  <text class="kind mid" x="509.0" y="346">[a piece&#x27;s or a mend&#x27;s branch,</text>
+  <text class="kind mid" x="509.0" y="362">rn&#x27;s records]</text>
+  <rect class="store" x="680" y="290" width="300" height="120" rx="0"/>
+  <text class="name mid" x="830.0" y="320">dog&#x27;s data folder</text>
+  <text class="kind mid" x="830.0" y="340">[the private repository&#x27;s name</text>
+  <text class="kind mid" x="830.0" y="356">and clone, this computer&#x27;s name, dog&#x27;s</text>
+  <text class="kind mid" x="830.0" y="372">conversation&#x27;s name, the sessions,</text>
+  <text class="kind mid" x="830.0" y="388">kept worktrees, and mends here]</text>
+  <rect class="ext" x="1060" y="40" width="260" height="60" rx="6"/>
+  <text class="name mid" x="1190.0" y="64">Claude</text>
+  <text class="kind mid" x="1190.0" y="84">[the model]</text>
+  <rect class="ext" x="1060" y="150" width="260" height="150" rx="6"/>
+  <text class="name mid" x="1190.0" y="203">GitHub</text>
+  <text class="kind mid" x="1190.0" y="223">[the private repository, work</text>
+  <text class="kind mid" x="1190.0" y="239">repositories, issues, pull</text>
+  <text class="kind mid" x="1190.0" y="255">requests, CI&#x27;s runs, the rate limit]</text>
+  <rect class="ext" x="40" y="620" width="250" height="70" rx="6"/>
+  <text class="name mid" x="165.0" y="649">ccpm marketplace</text>
+  <text class="kind mid" x="165.0" y="669">[on GitHub]</text>
+  <path class="line" d="M640,75 L1056,75" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="850" y="67">each call</text>
+  <path class="line" d="M680,155 L632,155" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="656" y="147">runs</text>
+  <path class="line" d="M302,155 L386,155" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text class="data halo mid" x="344" y="132">message</text>
+  <text class="data halo mid" x="344" y="146">each other</text>
+  <path class="line" d="M165,290 L165,234" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="175" y="266">loads</text>
+  <path class="line" d="M165,620 L165,384" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="175" y="520">installs</text>
+  <path class="line" d="M509,210 L509,286" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="519" y="254">works in</text>
+  <path class="line" d="M620,230 L690,286" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="664" y="250">keeps</text>
+  <path class="line" d="M640,212 L1056,212" marker-end="url(#arrow)"/>
+  <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests, merges mends,</text>
+  <text class="data halo mid" x="850" y="248">watches pull requests, reads CI&#x27;s runs and rn&#x27;s records</text>
+  <path class="line" d="M980,330 L1020,330 L1020,280 L1056,280" marker-end="url(#arrow)"/>
+  <text class="data halo start" x="1028" y="350">pulls, pushes</text>
+  <text class="frame-name start" x="340" y="665">Legend</text>
+  <rect class="frame" x="410" y="650" width="36" height="22" rx="4"/>
+  <text class="label small start" x="454" y="665">environment [technology]</text>
+  <rect class="unit" x="640" y="650" width="36" height="22" rx="4"/>
+  <text class="label small start" x="684" y="665">what runs [technology]</text>
+  <rect class="box" x="860" y="650" width="36" height="22" rx="0"/>
+  <text class="label small start" x="904" y="665">what runs in it: its components</text>
+  <rect class="store" x="410" y="684" width="36" height="22" rx="0"/>
+  <text class="label small start" x="454" y="699">a store [the data it keeps]</text>
+  <rect class="ext" x="640" y="684" width="36" height="22" rx="6"/>
+  <text class="label small start" x="684" y="699">a service outside the product</text>
+  <text class="data start" x="904" y="699">an arrow: what one does to or with another</text>
+</svg>

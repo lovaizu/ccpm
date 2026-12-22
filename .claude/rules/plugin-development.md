@@ -39,7 +39,7 @@ sequenceDiagram
   G-->>O: point, only the person can decide
   O->>C: point, as given
   C->>O: answer
-  O->>G: answer, word for word
+  O->>G: what the answer means, in clear words
   G-->>O: result
   O->>R: prompt
   R-->>O: more
@@ -314,18 +314,19 @@ of one responsibility alone, and its result says what went wrong.
 
 ### Messages
 
-The orchestrator puts each point that a role has for the person to the person, as given, and gives
-the role the person's answer word for word: within a session by SendMessage, which resumes the role
-with its whole conversation
-([resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)), and in a new
-conversation in what it gives the role's fresh start from the run's files.
+The orchestrator puts each point that a role has for the person to the person, as given. It gives
+the role what the person meant by their answer, put into clear words, with what the role needs to
+know of the talk: within a session by SendMessage, which resumes the role with its whole
+conversation ([resume subagents](https://code.claude.com/docs/en/sub-agents#resume-subagents)), and
+in a new conversation in what it gives the role's fresh start from the run's files.
 
 *When*: a plugin with an orchestrator and roles.
 
 *Why*: a subagent's last message reaches only the one who started it, and only the main
 conversation can ask the person ([subagents](https://code.claude.com/docs/en/sub-agents)). So the
 orchestrator, which starts every role, puts each point to the person. A point reworded on the way is
-a question that the role did not ask, and an answer summed up loses what the person meant.
+a question that the role did not ask. The person's answer is loose talk to the orchestrator, which
+alone holds the talk behind it, so a role given it as said may act on a passing word as an order.
 
 ### The form of a file
 

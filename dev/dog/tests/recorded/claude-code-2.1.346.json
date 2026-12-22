@@ -1,0 +1,72 @@
+{
+ "claudeCode": "2.1.346",
+ "how": "Recorded from Claude Code 2.1.346 on Linux, with --model haiku: its background sessions started by `claude --bg` in a worktree of a repository made for it, with `--` before the prompt, `claude agents --json --all` while the session's turn ran and once it ended, `claude stop` and `claude rm`, `claude --resume <its session id> --bg` once it was stopped, and `claude --bg` in a repository not yet trusted. Each run's exit code, stdout, and stderr as Claude Code gave them. Then curated: the paths put as those of the worktree of lovaizu/shop's branch 12-invoice-csv in dog's data folder, or herdr's in the hook's input, the session's name put as `lovaizu/shop 12-invoice-csv`, --model left out of the saved options, and `claude agents` cut to the background session alone, as it lists every session of the computer. The stop of a session that isn't there named another ID, put as the session's, and `claude agents` with no background session is the list cut to none. The resume while the session still ran was of another session, 95f64a24, put as the session's ID. Later recorded the same way, with a --settings file whose SessionStart hook wrote its input, from a background session woken by `claude --resume <its session id> --bg -- /clear` once stopped: Claude Code took /clear as the word, ran SessionStart with source clear and a new session ID, and no UserPromptSubmit or Stop; `claude agents` then listed the session by the short ID it started with, with the new session ID, idle but still working; and a later `claude --resume <the session id it started with> --bg` went on in the cleared conversation with its saved options, while one with the new session ID started another session without them. That session ID put as c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5.",
+ "calls": {
+  "--bg": {
+   "exit": 0,
+   "stdout": "backgrounded · ae3a82bb · lovaizu/shop 12-invoice-csv\n  claude agents             list sessions\n  claude attach ae3a82bb    open in this terminal\n  claude logs ae3a82bb      show recent output\n  claude stop ae3a82bb      stop this session\n",
+   "stderr": "Starting background service…\n"
+  },
+  "--bg, in a repository not yet trusted": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Workspace not trusted. Run `claude` in /home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv once and accept the trust prompt, then retry.\n"
+  },
+  "agents --json --all, once the turn ended": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"idle\", \"state\": \"done\"}]\n",
+   "stderr": ""
+  },
+  "agents --json --all, while the turn runs": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"busy\", \"state\": \"working\"}]\n",
+   "stderr": ""
+  },
+  "stop": {
+   "exit": 0,
+   "stdout": "stopped ae3a82bb\n",
+   "stderr": ""
+  },
+  "rm": {
+   "exit": 0,
+   "stdout": "removed ae3a82bb\n",
+   "stderr": ""
+  },
+  "--resume --bg, once stopped": {
+   "exit": 0,
+   "stdout": "backgrounded · ae3a82bb · lovaizu/shop 12-invoice-csv\n  claude agents             list sessions\n  claude attach ae3a82bb    open in this terminal\n  claude logs ae3a82bb      show recent output\n  claude stop ae3a82bb      stop this session\n",
+   "stderr": "note: woke session ae3a82bb with its saved options (--name, --settings).\n"
+  },
+  "stop, of a session that isn't there": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "No session matching 'ae3a82bb'. Run 'claude agents' to list running sessions.\n"
+  },
+  "agents --json --all, with no background session": {
+   "exit": 0,
+   "stdout": "[]\n",
+   "stderr": ""
+  },
+  "--resume --bg, while the session still runs": {
+   "exit": 0,
+   "stdout": "backgrounded · afadc0dd\n  claude agents             list sessions\n  claude attach afadc0dd    open in this terminal\n  claude logs afadc0dd      show recent output\n  claude stop afadc0dd      stop this session\n",
+   "stderr": "note: session ae3a82bb is already running in the background, so this started a copy as afadc0dd. `claude attach ae3a82bb` opens the original.\n"
+  },
+  "agents --json --all, once the clear ended": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"idle\", \"state\": \"working\"}]\n",
+   "stderr": ""
+  }
+ },
+ "hook inputs": {
+  "SessionStart": {
+   "session_id": "c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5",
+   "transcript_path": "/home/kiyo/.claude/projects/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5.jsonl",
+   "cwd": "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv",
+   "scratchpad_dir": "/tmp/claude-1000/-home-kiyo--herdr-worktrees-shop-12-invoice-csv/c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5/scratchpad",
+   "hook_event_name": "SessionStart",
+   "source": "clear",
+   "session_title": "lovaizu/shop 12-invoice-csv"
+  }
+ }
+}

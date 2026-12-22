@@ -1,0 +1,16 @@
+{
+  "description": "Gives each piece's rn all that the user said once each time that its session starts or resumes, and at each compaction and each clear of the session's context.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions\" session renew",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
