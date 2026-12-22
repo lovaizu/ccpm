@@ -73,10 +73,15 @@ the stages of development that the user chooses for the work, and cuts everythin
     purpose as the facts stand now, and drops each choice that the deliverables already carry out or
     that no longer serves, leaving the course that the work took to the history of its branch.
   - P5.5: the work goes on from each of the user's answers and pieces of feedback put into clear
-    words, as the purpose, the intent, or a choice that brings the work closer, with like choices
-    joined into one.
-  - P5.6: rn makes, mends, and refactors each deliverable by the purpose and the choices that hold
-    now, and mends it by the problem raised too.
+    words, as the purpose, the intent, a choice that brings the work closer, or what one
+    deliverable alone rests on, with like choices joined into one.
+  - P5.6: rn makes, mends, and refactors each deliverable by the purpose, the choices that hold
+    now, and what that deliverable alone rests on, and mends it by the problem raised too.
+  - P5.7: what's over, which is a need once it's met, a way of meeting a need once it's set aside,
+    and a step of the work once it ends, leaves what the work goes on from and is kept apart from
+    it, while a need not made stays there for the user to decide.
+  - P5.8: what one deliverable alone rests on is kept with the step of the work that makes it and
+    leaves with it, so that the choices hold only what the work beyond that step turns on.
 - P6: value first, refactoring after
   - P6.1: a deliverable is refactored for a person to read and change only once what it does for
     its people has settled.
@@ -150,6 +155,9 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Steering\
   What the work aims at and why, what's left to do for it, and the decisions that bring it closer
   now, from which any conversation goes on.
+- Closed record\
+  What's over in the work, kept apart from what it goes on from: each opportunity that was met,
+  each solution that was set aside, under its opportunity, and each task that closed.
 - Purpose\
   What the user wants to do by the work, with their intent, why they want to do it, a sentence
   each. It isn't the outcome, what the work's people get. Each decision is weighed against it, and
@@ -159,14 +167,15 @@ the stages of development that the user chooses for the work, and cuts everythin
   which each opportunity and solution serves.
 - Opportunity\
   A need, a pain point, or a desire of the outcome's people, in their words, which stays for the
-  user to decide.
+  user to decide until it's met.
 - Solution\
   A way of meeting an opportunity, with the assumptions that its people test once it's in their
   hands. The one that the work aims at is its target.
 - Decision\
-  A choice that brings the work closer to its purpose as the facts stand now, such as what the work
-  leaves unchanged or never takes on where the plan turns on it, in clear words that may join
-  several of the user's answers. No conversation asks it again while it holds.
+  A choice that brings the work closer to its purpose as the facts stand now, and that the work
+  beyond any one task turns on, such as what the work leaves unchanged or never takes on where the
+  plan turns on it, in clear words that may join several of the user's answers. No conversation asks
+  it again while it holds.
 - Flow\
   The stages that the user chose at a hearing, in the basic flow's order, and the one where the
   work stands, with each stage's name in the language of the talk. It holds the hearing alone until
@@ -178,7 +187,7 @@ the stages of development that the user chooses for the work, and cuts everythin
   or read, or the inspection's pass.
 - Task\
   What to make, mend, or refactor in a stage: one deliverable or more, each by the best practice
-  of its kind.
+  of its kind, with what they alone rest on.
 - Deliverable\
   A file, or the files of one part, that the work makes in the user's repository for its people,
   such as a README or code.
@@ -249,9 +258,27 @@ Strategies:
   it stops bearing on the work, so the decisions pile up even under a rule to keep only those that
   still hold. Over: a cap on the number of decisions, as a count made the target keeps or drops a
   decision by the count, not by what it serves.
+- What's over leaves the steering for the closed record. The orchestrator names in the aim each
+  opportunity that's met, which leaves whole, and each solution that's set aside, which leaves
+  alone while its opportunity stays, and steering moves them. A task leaves as it closes. The
+  opportunity that the work aims at stays until a new target takes its place, as the flow is that
+  target's. [P5.7]\
+  Intent: a conversation that picks the work up reads in the tree only what's still to decide or to
+  do, however many targets the work takes, and still finds what was met or set aside where it needs
+  to.\
+  Over: the tree keeping every opportunity and solution, as the tree of one work of rn's doubled
+  over three targets with needs already met and a solution set aside.
+- The steering keeps with each task what the task's deliverables alone rest on, and it goes to the
+  closed record with the task. At the hearing it stands among the decisions until the aim that gives
+  the tasks moves it to its task. A later task on the same deliverable is given again what of it
+  still holds. [P5.8]\
+  Intent: the decisions stay few as deliverables are made, while whoever makes, mends, or refactors
+  one still does it as the user decided.\
+  Over: keeping it among the decisions, as each deliverable then adds to what every conversation
+  judges by, though it bears on that deliverable alone.
 - The orchestrator gives the user's answers and feedback to the steering only once it has put them
-  into clear words, as the purpose, the intent, or a decision, each decision joined with those like
-  it into one that holds them all. [P5.5]\
+  into clear words, as the purpose, the intent, a decision, or what one task's deliverables alone
+  rest on, each decision joined with those like it into one that holds them all. [P5.5]\
   Intent: the next conversation judges by what the user meant, which the orchestrator puts into
   words for them, and the decisions stay few as the talk goes on.\
   Over: a journal of the user's words as they said them and of the work's course, apart from the
@@ -260,8 +287,7 @@ Strategies:
 - The orchestrator puts the user's Problem and the user's answer to a role's point into clear
   words before a role gets them. The Problem stays with its Fix, where the fixer reads it. The
   answer goes to the role that asked, in its conversation, and no Round keeps it. The part of the
-  answer that the plan from here turns on goes to the steering as a decision, as S1 shows.
-  [P2.6, P5.5]\
+  answer that the work goes on from goes to the steering too, as S1 shows. [P2.6, P5.5]\
   Intent: a role mends or goes on as the user means, while what every conversation judges by stays
   clear and few.\
   Over: the user's words as said, as they're the user's loose talk to the orchestrator, never meant
@@ -372,6 +398,9 @@ Strategies:
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
   decisions in the steering, at the path that steering names with each of their tasks. [P5.6]\
   Intent: a case that no decision names is met as the user means it, while the decisions stay few.
+- steering gives the generator, the fixer, and the refactorer what their task's deliverables alone
+  rest on as it starts them, and never gives it to the evaluator. [P4.1, P5.6]\
+  Intent: each deliverable is made as the user decided, and tried with only what its people have.
 - The orchestrator that picks the work up reads the steering whole, its purpose, intent, and
   decisions among it, before it goes on. [P5.4]\
   Intent: the conversation that picks the work up judges as the user means from its first step,
@@ -445,8 +474,8 @@ sequenceDiagram
   participant H as role-ended hook
   participant GH as GitHub
   O->>S: starts the stage's next task (Task) [P8.4]
-  S-->>O: names its next role, with what the role is given, the steering's path among it (Round) [P10.1]
-  O->>G: makes the Round by the kind's best practice, and by the purpose, intent, and decisions read at the steering's path (Round) [P5.6]
+  S-->>O: names its next role, with what the role is given, the steering's path and what its deliverables alone rest on among it (Round) [P10.1]
+  O->>G: makes the Round by the kind's best practice, by the purpose, intent, and decisions read at the steering's path, and by what its deliverables alone rest on (Round) [P5.6]
   G->>H: ends, naming its result (Result) [P7.4]
   opt the result is out of its form [P7.4]
     H-->>G: keeps it going, saying what's wrong (Result) [P7.4]
@@ -456,8 +485,8 @@ sequenceDiagram
   alt the result is a point [P2.6]
     O->>U: puts the point as given (Point) [P2.6]
     U->>O: answers (Point) [P2.6]
-    opt the answer settles what the plan from here turns on [P5.5]
-      O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
+    opt the answer settles what the work goes on from [P5.5]
+      O->>S: gives the aim, with the answer in clear words, as a decision or with the task whose deliverables alone rest on it (Steering) [P5.8]
     end
     O->>G: gives what the answer means, in clear words (Point) [P2.6]
   else the stage is the design, or development and tests [P4.1]
@@ -470,6 +499,9 @@ sequenceDiagram
     end
   end
   O->>S: gives the aim, without each decision that the deliverables carry out or that no longer serves (Decision) [P5.4]
+  opt an opportunity is met or a solution is set aside [P5.7]
+    O->>S: names it in the aim, to leave the steering (Closed record) [P5.7]
+  end
   O->>S: asks what's due (Stage) [P8.4]
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
@@ -502,7 +534,7 @@ sequenceDiagram
       end
       O->>S: gives the aim, with a task in this stage to mend it (Task) [P9.7]
       O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
-      S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
+      S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
       F-->>O: gives its result (Result) [P5.2]
       O->>U: hands the mend over (Deliverable) [P5.2]
@@ -536,14 +568,14 @@ sequenceDiagram
   end
   loop each kind of deliverable in the pull request [P10.5]
     O->>S: starts the kind's task of the refactoring (Task) [P10.5]
-    S-->>O: names the refactorer, with each best practice of the kind and the steering's path (Best practice) [P10.5]
+    S-->>O: names the refactorer, with each best practice of the kind, the steering's path, and what its deliverables alone rest on (Best practice) [P10.5]
     O->>RF: refactors the kind's deliverables across the pull request (Round) [P6.2]
     RF-->>O: gives its result (Result) [P6.3]
     opt a change would alter what a deliverable does or means, or a large gap shows [P6.3]
       O->>U: puts the point as given (Point) [P6.4]
       U->>O: answers (Point) [P2.6]
-      opt the answer settles what the plan from here turns on [P5.5]
-        O->>S: gives the aim, with the answer in clear words as a decision, joined with like decisions (Decision) [P5.5]
+      opt the answer settles what the work goes on from [P5.5]
+        O->>S: gives the aim, with the answer in clear words, as a decision or with the task whose deliverables alone rest on it (Steering) [P5.8]
       end
       O->>RF: gives what the answer means, in clear words (Point) [P2.6]
     end
@@ -557,7 +589,7 @@ sequenceDiagram
     opt a finding worth mending [P5.1]
       O->>S: gives the aim, with a task to mend it (Task) [P9.7]
       O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.6]
-      S-->>O: names the fixer, with its Fix holding the problem and the steering's path (Fix) [P5.6]
+      S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
       O->>F: mends it, with no refactoring after (Fix) [P10.6]
     end
   end
@@ -583,9 +615,9 @@ Strategies:
   purpose. [P7.2]\
   Intent: nothing that rn makes lies only on the user's computer.\
   Over: one push at the work's end, as a stop before it would leave the work on one computer alone.
-- Where the user's answer to a role's point settles what the plan from here turns on, the
-  orchestrator gives it to the steering in clear words as a decision too, before the role gets the
-  answer in clear words. [P5.5]\
+- Where the user's answer to a role's point settles what the work goes on from, the orchestrator
+  gives it to the steering in clear words too, before the role gets the answer in clear words: with
+  the task where the task's deliverables alone rest on it, or else as a decision. [P5.5, P5.8]\
   Intent: a stop after the answer, which starts the role again on what it left half made, still
   finds what the user settled.\
   Over: the answer in the role's conversation alone, as a stop ends that conversation.
@@ -607,7 +639,10 @@ sequenceDiagram
   end
   O->>U: proposes what the work aims at, its purpose and intent, and its flow (Solution) [P1.1]
   U->>O: agrees (Sign-off) [P9.1]
-  O->>S: gives the aim, with the purpose and intent, each decision weighed by them, the work's flow, each stage's name, and each task in its stage (Steering) [P5.3]
+  O->>S: gives the aim, with the purpose and intent, each decision weighed by them, the work's flow, each stage's name, and each task in its stage with what its deliverables alone rest on (Steering) [P5.3]
+  opt the target before this one met its opportunity [P5.7]
+    O->>S: names that opportunity in the aim, to leave the steering (Closed record) [P5.7]
+  end
   opt nothing is left to make or mend in the stage and the word it waits on is given [P9.6]
     S-->>O: names the first task of the next stage (Stage) [P9.6]
   end
@@ -801,7 +836,7 @@ dev/rn/                            what only rn's developers need, never install
 .rn/                               rn's records, in the user's repository
 ├── <yyyymmdd>-<slug>/             one work's records
 │   ├── steering.json
-│   ├── closed.json
+│   ├── closed.json                what's over, which left steering.json
 │   └── tasks/<id>/<nn>-<content|refactor|fix>/
 └── best-practices/<kind>/         the repository's own best practice of a kind
 ```

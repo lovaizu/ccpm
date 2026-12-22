@@ -61,7 +61,7 @@
   <text class="kind mid" x="620.0" y="290" text-anchor="middle">[hook, script]</text>
   <rect class="store" x="40" y="430" width="280" height="90" rx="0"/>
   <text class="name mid" x="180.0" y="470" text-anchor="middle">the work's records</text>
-  <text class="data mid" x="180.0" y="490" text-anchor="middle">Steering, Round, Fix, Result</text>
+  <text class="data mid" x="180.0" y="490" text-anchor="middle">Steering, Closed record, Round, Fix, Result</text>
   <rect class="box" x="480" y="430" width="280" height="90" rx="0"/>
   <text class="name mid" x="620.0" y="470" text-anchor="middle">steering</text>
   <text class="kind mid" x="620.0" y="490" text-anchor="middle">[script]</text>
@@ -98,7 +98,8 @@
   <path class="line" d="M476,475 L324,475" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="400" y="494" text-anchor="middle">writes, moving</text>
   <text class="label small halo mid" x="400" y="510" text-anchor="middle">the work on</text>
-  <text class="data halo mid" x="400" y="526" text-anchor="middle">Steering, Flow, Stage</text>
+  <text class="data halo mid" x="400" y="526" text-anchor="middle">Steering, Flow, Stage,</text>
+  <text class="data halo mid" x="400" y="542" text-anchor="middle">Closed record</text>
   <path class="line" d="M760,300 L936,426" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="860" y="338" text-anchor="start">has the Round's</text>
   <text class="label small halo start" x="860" y="354" text-anchor="start">trial copy removed</text>
