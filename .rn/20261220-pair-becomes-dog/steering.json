@@ -19,7 +19,24 @@
       }
     ]
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "026",
+      "task": "Give rn in a piece's session the piece's text however the session is started, as a session that the user started again by hand with claude and /rn:up alone had none of the user's values, ways of working, or how to ask for a review: hooks.json runs session renew only at the SessionStart matcher compact|clear. Have the hook run at every source of SessionStart, startup, resume, and fork among them. A folder that no piece's session record holds still gets nothing, a start by dog itself gives the text once, by its first word, as its record is written after the session starts, and a session starts even where the hook can't reach GitHub or fails. Bring each document that says the text comes again only at a compaction or a clear into step: hooks.json's description, scripts, orchestrator.md, README.md, CHANGELOG.md, and dev/dog/architecture.md with its figures.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "inspection",
+      "next": "fixer"
+    },
+    {
+      "id": "027",
+      "task": "Bring what dog's documents say into step with what dog does: a piece's session runs in herdr only where dog's own conversation runs in herdr, not wherever the user has herdr (dev/dog/architecture.md's Deployment strategy, images/deployment.svg); dog keeps the values in the user's own words, and each other record in its own words of fact (dev/dog/architecture.md's Concept model strategy on English); dog fixes CI failures but leaves those that CI's records don't explain or the plan expects, so not each one (plugins/dog/.claude-plugin/plugin.json's description, plugins/dog/CHANGELOG.md); and dev/dog/images use the words that architecture.md now uses, reviews for meets and dog's conversation for dog's session.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "inspection",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",
@@ -37,7 +54,8 @@
     "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop.",
     "The user decided, in this pull request: once the watch finds a piece's pull request merged, dog tells each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend; rn there merges it and settles any conflict with the user, as dog writing into a worktree where rn works would clash. A push to main other than a piece's merge isn't watched.",
     "The user decided, in this pull request: each time dog readies a piece's worktree, new or kept, it sets up the environment that the repository's own developer documents say, such as ccpm's dev/README.md Installation (mise install, lefthook install), before rn starts, so that the first commit or push there doesn't fail after the sandbox is made anew; dog keeps no setup of its own per repository, mends what it can that the setup lacks, such as a system library, and otherwise starts the session and tells rn there what's missing.",
-    "The user asked, in this pull request, that a piece's session can load other plugins by --plugin-dir and take launch options such as --model, and left its form to rn to judge from the purpose: each piece's session starts with the launch options that dog's own conversation was started with, so that starting dog once as the user wants sets every piece, and options that the user's word gives for every piece or for one piece hold over those, kept as arrangements like the rest of what they say once. The orchestrator reads and judges the options and the sessions script passes them to claude as given, so dog has no list or parser of claude's options and no new record."
+    "The user asked, in this pull request, that a piece's session can load other plugins by --plugin-dir and take launch options such as --model, and left its form to rn to judge from the purpose: each piece's session starts with the launch options that dog's own conversation was started with, so that starting dog once as the user wants sets every piece, and options that the user's word gives for every piece or for one piece hold over those, kept as arrangements like the rest of what they say once. The orchestrator reads and judges the options and the sessions script passes them to claude as given, so dog has no list or parser of claude's options and no new record.",
+    "The user wants, however a piece's session is started, the piece's text there once they type /rn:up, as sessions restarted by hand on 2026-12-22 had none of it: dog's SessionStart hook gives it at every start and resume too, not only at a compaction or a clear. It stays in dog, as rn also runs without dog."
   ],
   "flow": {
     "stages": [
