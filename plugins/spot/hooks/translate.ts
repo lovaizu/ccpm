@@ -51,12 +51,13 @@ function textSystemOf(language: string): string {
 function sourceSystemOf(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    `Reply with a JSON object whose "lines" holds each line of the run in order, its prose in ${language}, with no word of your own.`,
+    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "text".',
+    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its translated "text", with no word of your own.`,
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
-    `Keep the prose that is in ${language} already as written.`,
-    "Keep everything else as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
+    `Leave out each line that holds no prose, and each line whose prose is in ${language} already. Where that leaves no line, reply with an empty "lines".`,
+    "In a line that you translate, keep everything but its prose as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
     "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
-    'Give "lines" one string for each line of the run, holding what its line of the run says and starting with the same spaces.',
+    'Give each line once, its "text" whole and on one line, holding what that line of the run says, even where a sentence runs over several lines.',
   ].join(" ");
 }
 
@@ -71,17 +72,32 @@ function replyOf(properties: Record<string, unknown>): Record<string, unknown> {
 }
 
 // The shape of each reply is the provider's structured output, so that Haiku's reply reads as
-// JSON with no mark around it, such as a fence of backticks, and a run's lines stand apart, with no
-// number before each. The system prompt says the shape too, as a request goes without it where the
-// provider, the model, or the organization takes none.
+// JSON with no mark around it, such as a fence of backticks. A run's reply holds only the lines
+// that Haiku translated, as it slips where it copies the others: it drops a line, or breaks a quote.
+// The system prompt says the shape too, as a request goes without it where the provider, the model,
+// or the organization takes none.
 const TEXT_REPLY = replyOf({ text: { type: "string" } });
 
-const LINES_REPLY = replyOf({ lines: { type: "array", items: { type: "string" } } });
+const LINES_REPLY = replyOf({
+  lines: {
+    type: "array",
+    items: replyOf({ number: { type: "integer" }, text: { type: "string" } }),
+  },
+});
 
 const TEXT_SHAPE = 'Haiku\'s translation must be a JSON object whose "text" is the translation';
 
 const LINES_SHAPE =
-  'Haiku\'s translation must be a JSON object whose "lines" holds a string for each line of the run';
+  'Haiku\'s translation must be a JSON object whose "lines" holds each line that it translated, as its number and its text on one line';
+
+// A break in a line's text would set each line of the file after it beside another number.
+const Line = JsonObject(
+  {
+    number: v.number(LINES_SHAPE),
+    text: v.pipe(v.string(LINES_SHAPE), v.regex(/^[^\n]*$/, LINES_SHAPE)),
+  },
+  LINES_SHAPE,
+);
 
 const Text = JsonObject({ text: v.string(TEXT_SHAPE) }, TEXT_SHAPE);
 
@@ -102,10 +118,17 @@ const FORMS = {
   source: {
     systemOf: sourceSystemOf,
     schema: LINES_REPLY,
-    reply: JsonObject({ lines: v.array(v.string(LINES_SHAPE), LINES_SHAPE) }, LINES_SHAPE),
+    reply: JsonObject({ lines: v.array(Line, LINES_SHAPE) }, LINES_SHAPE),
     shape: LINES_SHAPE,
   },
 } as const;
+
+// Each line goes with its number, so that Haiku counts none, and apart from it, so that the number
+// doesn't slip into the translated text.
+function numbered(run: string): string {
+  const lines = run.split("\n").map((text, index) => ({ number: index + 1, text }));
+  return JSON.stringify({ lines });
+}
 
 const BLOCK = 'a translation\'s "text" must be the block to translate';
 
@@ -130,7 +153,7 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   return {
     model: "haiku",
     system: FORMS[form].systemOf(LANGUAGES[language]),
-    prompt: text,
+    prompt: form === "source" ? numbered(text) : text,
     maxTokens: MAX_TOKENS,
     schema: FORMS[form].schema,
   };
@@ -151,7 +174,7 @@ function jsonIn(reply: string, shape: string): unknown {
 export function translatedOf(
   completed: Completed,
   params: Record<string, unknown>,
-): { text: string } | { lines: string[] } | { error: string } {
+): { text: string } | { lines: v.InferOutput<typeof Line>[] } | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
   }

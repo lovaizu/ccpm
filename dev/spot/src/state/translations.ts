@@ -3,9 +3,11 @@
 // life, and which blocks wait for it, so that a block goes to Haiku once in each language, and a
 // file opened again, or edited, sends only the blocks that Haiku hasn't put into it yet.
 import type { Accessor } from "solid-js";
+import * as v from "valibot";
+import { fieldOf, readAnswer } from "../api/server";
 import { language, t, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
-import { ask, link, stringsOf, textOf } from "./commands";
+import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
 
@@ -25,26 +27,28 @@ const KEPT = "spot.translation:";
  */
 export type Form = "markdown" | "text" | "source";
 
-// A run's translation stands in for the run line for line, so one with another number of lines
-// would set each line after the first that differs beside another line of the file, and a comment
-// on it would name a line that the user didn't read. It throws an Error that tells the user why the
-// run stays as written. Each line takes the spaces that start its line of the run, as indentation
-// isn't prose, and Haiku doesn't always keep it.
-function inPlace(source: string, translated: readonly string[]): string {
+type NumberedLine = { number: number; text: string };
+
+function numberedLinesOf(result: unknown): NumberedLine[] {
+  const not = t("notice.notNumberedLines");
+  const Line = v.object({ number: v.number(not), text: v.string(not) }, not);
+  return readAnswer(v.array(Line, not), fieldOf(result, "lines", not));
+}
+
+// It throws an Error that tells the user why the run stays as written where a line's number leaves
+// in doubt which line it means, as a comment on it could then name a line that the user didn't
+// read. Each line takes the spaces that start its line of the run, as indentation isn't prose, and
+// Haiku doesn't always keep it.
+function inPlace(source: string, translated: readonly NumberedLine[]): string {
   const written = source.split("\n");
-  if (translated.length !== written.length) {
-    throw new Error(t("notice.linesMoved", written.length, translated.length));
+  const shown = new Map<number, string>();
+  for (const { number, text } of translated) {
+    const line = written[number - 1];
+    if (line === undefined) throw new Error(t("notice.lineOutside", written.length, number));
+    if (shown.has(number)) throw new Error(t("notice.lineTwice", written.length, number));
+    shown.set(number, indentOf(line) + text.trimStart());
   }
-  return written
-    .map(
-      (line, index) =>
-        indentOf(line) +
-        (
-          translated[index] ??
-          /* istanbul ignore next -- the run and its translation hold as many lines */ ""
-        ).trimStart(),
-    )
-    .join("\n");
+  return written.map((line, index) => shown.get(index + 1) ?? line).join("\n");
 }
 
 function indentOf(line: string): string {
@@ -110,12 +114,12 @@ async function translate(block: Block): Promise<string | undefined> {
     });
     const shown =
       block.form === "source"
-        ? inPlace(block.source, stringsOf(result, "lines", "translate"))
+        ? inPlace(block.source, numberedLinesOf(result))
         : textOf(result, "text", "translate");
     keep(block.key, shown);
     return shown;
   } catch (error) {
-    /* istanbul ignore if -- ask(), stringsOf(), and textOf() throw Error alone */
+    /* istanbul ignore if -- ask(), numberedLinesOf(), inPlace(), and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The block stays as written. Where the link to the session ended, session.ts has told why.
     if (link() === "lost" || told.has(error.message)) return undefined;

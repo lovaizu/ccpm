@@ -271,18 +271,30 @@ async function readRun(run: string): Promise<void> {
   await settle();
 }
 
-test("Given a run of a file's source, when its translation comes with as many lines as the run, then the run reads in it, and the browser keeps it", async () => {
+const keptOf = (run: string) => localStorage.getItem(`spot.translation:en\nsource\n${run}`);
+
+test("Given a run of a file's source, when the translation of one of its lines comes, then that line reads in it, each other line as written, and the browser keeps the run so", async () => {
   const run = '{\n  "note": "読めます。"\n}';
   await readRun(run);
-  settleResult(commandIdAt(0), { lines: ["{", '  "note": "It reads."', "}"] });
+  settleResult(commandIdAt(0), { lines: [{ number: 2, text: '  "note": "It reads."' }] });
   await settle();
-  expect([
-    translationOf(run, "source"),
-    localStorage.getItem(`spot.translation:en\nsource\n${run}`),
-  ]).toEqual(['{\n  "note": "It reads."\n}', '{\n  "note": "It reads."\n}']);
+  expect([translationOf(run, "source"), keptOf(run)]).toEqual([
+    '{\n  "note": "It reads."\n}',
+    '{\n  "note": "It reads."\n}',
+  ]);
 });
 
-test("Given a run of a JSON file's source, when Haiku's translation comes with its first line indented less than the run's, then each line of the run reads in it with the spaces that start its line of the run", async () => {
+test("Given a run of a file's source with nothing to translate, when its translation comes with no line, then the run reads as written, and the browser keeps it, so that it isn't sent again", async () => {
+  const run = "const limit = 3;\nrun(limit);";
+  await readRun(run);
+  settleResult(commandIdAt(0), { lines: [] });
+  await settle();
+  expect([translationOf(run, "source"), keptOf(run)]).toEqual([run, run]);
+});
+
+// The words are Haiku's as recorded for the run whole; the case gives each line its number, and
+// leaves off the spaces that start it.
+test("Given a run of a JSON file's source, when the translation of its lines comes without the spaces that start them, then each line reads in it with the spaces that start its line of the run", async () => {
   const run = [
     "     {",
     '      "id": "N1",',
@@ -290,16 +302,17 @@ test("Given a run of a JSON file's source, when Haiku's translation comes with i
     '      "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?",',
     '      "why": "A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.",',
   ].join("\n");
+  const words =
+    recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text.split(
+      "\n",
+    );
   inLanguage("ja");
   open();
   reply("POST /api/commands, tree");
   translationOf(run, "source");
   await settle();
   settleResult(commandIdAt(0), {
-    lines:
-      recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text.split(
-        "\n",
-      ),
+    lines: [3, 4, 5].map((number) => ({ number, text: words[number - 1]?.trimStart() })),
   });
   await settle();
   expect(translationOf(run, "source")).toBe(
@@ -314,28 +327,44 @@ test("Given a run of a JSON file's source, when Haiku's translation comes with i
 });
 
 test.each([
-  ["fewer", '{\n  "about": "短いです。"\n}', ['{ "about": "It\'s short." }', "}"], 2],
-  ["more", '{\n  "about": "長いです。"\n}', ["{", '  "about":', '    "It\'s long."', "}"], 4],
+  [
+    "a line past its last",
+    '{\n  "about": "後です。"\n}',
+    [{ number: 4, text: "It's after." }],
+    "spot: a translation of 3 lines names line 4, outside them, so those lines show as written",
+  ],
+  [
+    "a line before its first",
+    '{\n  "about": "前です。"\n}',
+    [{ number: 0, text: "It's before." }],
+    "spot: a translation of 3 lines names line 0, outside them, so those lines show as written",
+  ],
+  [
+    "one line twice",
+    '{\n  "about": "二度です。"\n}',
+    [
+      { number: 2, text: '"about": "It\'s twice."' },
+      { number: 2, text: '"about": "Twice."' },
+    ],
+    "spot: a translation of 3 lines names line 2 twice, so those lines show as written",
+  ],
+  [
+    "a line with no number",
+    '{\n  "about": "番号なしです。"\n}',
+    [{ text: "It has none." }],
+    'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "text", not left out at 0.number',
+  ],
 ])(
-  "Given a run of a file's source, when its translation comes with %s lines than the run, then the run stays as written, the browser keeps nothing, and the user is told why",
-  async (_, run, translation, given) => {
+  "Given a run of a file's source, when its translation names %s, then the run stays as written, the browser keeps nothing, and the user is told why",
+  async (_, run, lines, why) => {
     await readRun(run);
     const before = (await notices()).length;
-    settleResult(commandIdAt(0), { lines: translation });
+    settleResult(commandIdAt(0), { lines });
     await settle();
-    expect([
-      translationOf(run, "source"),
-      localStorage.getItem(`spot.translation:en\nsource\n${run}`),
-      (await notices()).slice(before),
-    ]).toEqual([
+    expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
       undefined,
       null,
-      [
-        {
-          type: "error",
-          title: `spot: a translation of 3 lines came as ${given}, so those lines show as written`,
-        },
-      ],
+      [{ type: "error", title: why }],
     ]);
   },
 );

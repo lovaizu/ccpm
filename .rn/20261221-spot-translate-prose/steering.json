@@ -23,14 +23,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "task": "Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, in plugins/spot/hooks/translate.ts and the page's dev/spot/src/state/translations.ts, with their unit tests.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",

@@ -320,18 +320,10 @@ const noteOf = (tag: string) => [
   "}",
 ];
 
-const translatedNoteOf = (tag: string) => [
-  "{",
-  '  "name": "spot",',
-  `  "note": "It reads as soon as it opens. ${tag}"`,
-  "}",
-];
-
 const RUN = 1;
 
 async function translateNote(
   tag: string,
-  answer: string[],
   view: "Rendered" | "Source" = "Rendered",
 ): Promise<unknown[]> {
   await show(noteOf(tag), 1);
@@ -339,7 +331,9 @@ async function translateNote(
   asked.length = 0;
   await after(() => translate()?.click());
   const sent = bodiesAsked();
-  settleResult(commandIdAt(RUN), { lines: answer });
+  settleResult(commandIdAt(RUN), {
+    lines: [{ number: 3, text: `  "note": "It reads as soon as it opens. ${tag}"` }],
+  });
   await after(() => {});
   return sent;
 }
@@ -359,7 +353,7 @@ test("Given a JSON file in Japanese drawn as a document, when the page shows it,
 });
 
 test("Given a JSON file in Japanese drawn as a document, when the user turns translation on, then its run goes to be translated as source, and the document reads the translated values under the names as written", async () => {
-  const sent = await translateNote("on", translatedNoteOf("on"));
+  const sent = await translateNote("on");
   expect([sent, shown().pairs]).toEqual([
     [
       {
@@ -375,13 +369,13 @@ test("Given a JSON file in Japanese drawn as a document, when the user turns tra
 });
 
 test("Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written", async () => {
-  await translateNote("pick", translatedNoteOf("pick"));
+  await translateNote("pick");
   await pickText("dd", "It reads as soon as it opens. pick");
   expect(form()).toBe("Comment on line 3, note");
 });
 
 test("Given a JSON file shown as Source, when the user turns translation on, then its lines show from the translation, each on its number", async () => {
-  await translateNote("source", translatedNoteOf("source"), "Source");
+  await translateNote("source", "Source");
   expect(linesShown()).toEqual([
     "1{",
     '2  "name": "spot",',
@@ -400,12 +394,8 @@ const twoRunsOf = (tag: string) => [
 ];
 
 test.each([
-  [
-    "Rendered",
-    "each line led by its number, as Haiku gave a run of a JSON file",
-    ['4  "note": "It reads."', "5 }"],
-  ],
-  ["Source", "a key translated", ['  "メモ": "It reads."', "}"]],
+  ["Rendered", "a line led by its number", '1  "note": "It reads."'],
+  ["Source", "a key translated", '  "メモ": "It reads."'],
 ] as const)(
   "Given a JSON file of two runs in its %s view, when the second run's translation comes with %s and then the first's comes, then the second run alone shows as written, the first reads translated, and the user is told once why",
   async (view, _, answer) => {
@@ -413,9 +403,11 @@ test.each([
     await show(twoRunsOf(view), 2);
     if (view === "Source") await after(() => choose(page, "Source"));
     await after(() => translate()?.click());
-    settleResult(commandIdAt(2), { lines: [...answer] });
+    settleResult(commandIdAt(2), { lines: [{ number: 1, text: answer }] });
     await after(() => {});
-    settleResult(commandIdAt(1), { lines: ["{", `  "name": "It's a name. ${view}",`] });
+    settleResult(commandIdAt(1), {
+      lines: [{ number: 2, text: `  "name": "It's a name. ${view}",` }],
+    });
     await after(() => {});
     expect([
       view === "Source" ? linesShown() : shown().pairs,
@@ -455,7 +447,7 @@ test.failing(
     await after(() => translate()?.click());
     const sent = bodiesAsked();
     settleResult(commandIdAt(RUN), {
-      lines: ["{", "  // The port it listens on.", '  "port": 8080', "}"],
+      lines: [{ number: 2, text: "  // The port it listens on." }],
     });
     await after(() => {});
     expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
