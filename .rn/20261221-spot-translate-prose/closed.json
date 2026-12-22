@@ -139,6 +139,16 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md that Translate shows the prose of any file and diff in the page's language, dropping the Non-goals on code and HTML files.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
