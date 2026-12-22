@@ -56,6 +56,8 @@ The data folder's files, which say what lies on this computer:
 - `computer` holds this computer's name. A piece runs here where its record's `computer` is that
   name.
 - `sessions/` holds a file for each piece whose session runs here, with its checkout and worktree.
+- `kept/` holds a file for each piece whose worktree lies here with no session in it, such as one
+  that a stop kept, with its checkout and worktree.
 - `mends/` holds a file for each mend whose worktree lies here.
 
 The sessions and the roles:
@@ -102,7 +104,13 @@ The sessions and the roles:
      name a conversation that ended.
    - It runs here without its session, or on no computer: its session
      [starts](#start-a-pieces-session) again, and rn goes on from the records on the piece's branch.
-5. One `watch pulls` runs by the Monitor tool for as long as you run. It finds within minutes each
+5. No worktree stays here for a piece that ended on another computer, as `records piece list` no
+   longer prints that piece and no other step meets what it left here. For each file under `kept/`
+   whose piece the list doesn't print, `sessions session end` clears what
+   [a piece's end](#on-a-piece-that-ended) lets go: all three parts where GitHub's newest pull
+   request of its branch was merged, and otherwise only what the user confirms. Leave out
+   `records piece end`, as the piece has no record under way to move.
+6. One `watch pulls` runs by the Monitor tool for as long as you run. It finds within minutes each
    change that dog acts on in the pull requests of the pieces and mends here, and Monitor brings you
    each finding as a JSON line as it comes.
    - Don't run it by Bash in the background, which wakes you only at an exit. The watch never exits,
@@ -113,7 +121,7 @@ The sessions and the roles:
      watch again at each notice until `/dog:dn`.
    - Each new watch prints again every failure that stands. A finding on a commit that you already
      acted on needs nothing more, as a second CI agent would clash with the first.
-6. The user knows from your first message where each piece stands and where to talk with each, as
+7. The user knows from your first message where each piece stands and where to talk with each, as
    they pick the work up from it.
 
 ### On the user's word of a piece to start

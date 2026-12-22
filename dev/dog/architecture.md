@@ -532,6 +532,16 @@ sequenceDiagram
       end
     end
   end
+  loop each worktree kept here whose piece isn't under way [P4.3]
+    O->>GH: reads whether the piece's pull request was merged (Pull request) [P4.3]
+    alt it was merged [P4.3]
+      O->>S: removes the worktree and its branch (Session) [P4.3]
+    else it closed without a merge, or the user called the piece off [P1.4]
+      O->>U: asks which of them goes, naming what isn't on GitHub (Piece of work) [P1.4]
+      U->>O: confirms what goes (Piece of work) [P1.4]
+      O->>S: removes only what the user confirmed (Session) [P1.4]
+    end
+  end
   O->>W: has it watch the pull requests of the pieces here (Pull request) [P6.1]
   O->>U: says where each piece stands, and where to talk with each (Session) [S3]
 ```
@@ -547,6 +557,11 @@ Strategies:
   stop, as the user decided that a removed worktree costs them.\
   Over: removing the worktree at each stop, as each start would make it anew without what the user
   left in it.
+- `/dog:up` also clears each worktree that a stop kept on that computer for a piece no longer under
+  way, as S1 does at the piece's merge or its close. [P1.4, P4.3]\
+  Intent: a piece that went on and ended on another computer leaves nothing on this one either.\
+  Over: going by the pieces under way alone, as a piece that ended elsewhere is no longer among
+  them.
 - Where herdr runs a piece's session, `/dog:dn` ends the session by Claude Code's own `/exit`, which
   leaves herdr's workspace. The next start has herdr open the worktree, which gives the workspace
   that still holds it, or a new one where the user closed it. [S3, P3.3, P3.4]\

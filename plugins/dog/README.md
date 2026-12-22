@@ -298,7 +298,8 @@ that branch other than a piece's merge reaches no piece this way.
 
 Nothing, once you merge its pull request: dog stops its session and removes its worktree and
 branch. dog does so at its next start where you merged while it didn't run, even where `/dog:dn` had
-kept the worktree.
+kept the worktree. Where you merged on another computer, the next `/dog:up` on each computer that
+kept the worktree clears it there.
 
 Where someone closes the pull request without a merge, dog asks you which of the session, the
 worktree, and the branch to remove, as work that never reached GitHub can't come back once removed.
