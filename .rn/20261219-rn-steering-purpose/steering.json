@@ -12,12 +12,14 @@
             ]
           },
           {
-            "solution": "The steering holds the work's purpose and intent, agreed with the user and changed only with their word, and only the decisions that bring the work closer to it now; the orchestrator articulates each of the user's answers and feedback into them, folding like ones into one general decision, drops each decision that the deliverable carried out or that no longer serves, leaving the course to the commits, and keeps no record of the user's words as said.",
+            "solution": "The steering holds the work's purpose and intent, agreed with the user and changed only with their word, and only the decisions that bring the work closer to it now; the orchestrator articulates each of the user's answers and feedback into them, folding like ones into one general decision, drops each decision that the deliverable carried out or that no longer serves, leaving the course to the commits, and keeps no record of the user's words as said. What's over leaves the steering for closed.json, as closed tasks do: an opportunity that's met and a solution that's set aside; an opportunity not made stays until the user decides on it. What one deliverable alone rests on goes with the task that makes it, not among the decisions, and leaves with that task.",
             "assumptions": [
               "With the purpose and intent as the measure and the user's feedback articulated and folded, the decisions stay few across turns without the user pointing it out.",
               "Nothing that the next conversation needs to judge as the user means is lost.",
-              "Each role still makes, mends, and refactors as the user decided."
-            ]
+              "Each role still makes, mends, and refactors as the user decided.",
+              "The tree and the decisions stay few as targets are met and deliverables are made, with each need still to decide left in the tree."
+            ],
+            "target": true
           }
         ]
       },
@@ -37,7 +39,6 @@
         "solutions": [
           {
             "solution": "The orchestrator proposes the purpose and intent of an older rn's work only while its flow hasn't ended, as a work that has ended judges nothing more, and a new target's hearing agrees to them by its own steps.",
-            "target": true,
             "assumptions": [
               "Picking up an older rn's ended work asks the user nothing that rn can't record."
             ]
@@ -50,15 +51,41 @@
     "what": "Keep a long rn work's steering few, so that the next conversation goes on judging as the user means it.",
     "why": "A steering that grows leads the next conversation away from what the user means, and the user has to point it out again and again."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "026",
+      "task": "Change dev/rn/architecture.md so that what's over leaves the steering for closed.json: a met opportunity and a set-aside solution, as closed tasks do, while an opportunity not made stays for the user to decide; and so that what one deliverable alone rests on is kept with its task, which the evaluator isn't given, and leaves with it, the decisions holding only what the work beyond that task turns on. The mechanism: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. Change the principles, concepts, strategies, sequences, figures, and tree that this reaches, and no other.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "027",
+      "task": "Change plugins/rn/domain/schemas/ and plugins/rn/domain/scripts/steering/ to that architecture, with the unit tests in dev/rn/tests/: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. A closed.json or steering of an older rn, without either, still reads; the descriptions in the schemas say what each now holds.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "028",
+      "task": "Change plugins/rn/domain/orchestrator.md to that architecture and those schemas: the tree keeps each need still to decide and gives what's over to the aim's `closed`; what one deliverable alone rests on goes in its task's `rests_on` in place of the line that puts what each deliverable rests on among the decisions; and the generator's, fixer's, and refactorer's parts in plugins/rn/domain/ only where they must know of `rests_on`.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "029",
+      "task": "Change the Unreleased lines of plugins/rn/CHANGELOG.md so that a work of an older rn is said to ask for its purpose and intent only where it hasn't ended, and the plan staying short still reads true of the whole change, each a short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
-    "The deliverables: dev/rn/architecture.md; plugins/rn/domain/schemas/steering.schema.json and aim.schema.json with the purpose, and no journal schema; plugins/rn/domain/scripts/ with no journal, older.py reading earlier records; plugins/rn/domain/orchestrator.md; generator.md, refactorer.md, and fixer.md only where the roles take the purpose and intent; unit tests in dev/rn/tests/; plugins/rn/CHANGELOG.md.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
     "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
-    "The user's words to rn are their talk to the orchestrator, written loosely and not instructions, and only the orchestrator holds the context behind them, so a role gets them only put into clear words, never as said, as the user said on 2026-12-21; the change goes in this pull request.",
-    "The purpose is what the user wants to do, and the intent is why they want it, one sentence each, as the user decided on 2026-12-21: both are the measure by which each decision is weighed and the ground on which a role meets a case that no decision names, and neither serves unless it says what and why. What the work keeps or never takes on is a decision where the plan turns on it.",
     "No count, such as the steering's lines or decisions, is made the work's target; the user judges in real work whether the steering stays few, as they agreed on 2026-12-21."
   ],
   "flow": {
