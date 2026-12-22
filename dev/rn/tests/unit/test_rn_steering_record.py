@@ -70,6 +70,25 @@ def test_a_later_aim_keeps_where_each_task_is_and_the_flow() -> None:
     )
 
 
+def test_what_a_task_rests_on_is_taken_as_each_aim_gives_it() -> None:
+    """Given a steering whose command and guide each rest on something.
+    When an aim that gives the command something else to rest on, the guide nothing, and a new
+    task something of its own is taken in.
+    Then each task rests on what the aim gives it, the guide on nothing."""
+    held = rn_files.steering()
+    for each in held["tasks"]:
+        each["rests_on"] = ["The total has two decimals."]
+    aim = rn_files.aim([*rn_files.tasks(), rn_files.TASKS[0]])
+    aim["tasks"][0]["rests_on"] = ["The total has no decimals."]
+    aim["tasks"][2]["rests_on"] = ["The second page repeats the total."]
+    made, _ = taken_in(held, aim, [])
+    assert [each.get("rests_on") for each in made["tasks"]] == [
+        ["The total has no decimals."],
+        None,
+        ["The second page repeats the total."],
+    ]
+
+
 def test_a_task_the_aim_leaves_out_is_canceled() -> None:
     """Given a steering whose command works in 01-content.
     When an aim that keeps only the guide is taken in.
@@ -321,3 +340,58 @@ def test_a_tree_with_no_target_has_none() -> None:
     When the target is asked.
     Then there's none."""
     assert aimed(rn_files.ost(target=False)["opportunities"]) is None
+
+
+CHANGED = {
+    **rn_files.PURPOSE,
+    "why": "The accountants wait each month's end, and print in a language that isn't theirs.",
+}
+
+
+def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
+    """Given a steering at its hearing with no purpose, and the aim that the user agreed to, with
+    the purpose and intent, its tasks, and the flow they chose.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as given, beside the tree, the tasks, the
+    decisions, and the chosen flow."""
+    held = rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), with_ost=False)
+    aim = {**rn_files.agreed(), "purpose": rn_files.PURPOSE}
+    made, canceled = taken_in(held, aim, [])
+    want = {
+        "ost": rn_files.ost(),
+        "purpose": rn_files.PURPOSE,
+        "tasks": [
+            {"id": "001", **rn_files.ARCHITECTURE, "next": "generator"},
+            {"id": "002", **rn_files.REFACTORING, "next": "refactorer"},
+        ],
+        "decisions": [rn_files.DECISION],
+        "flow": rn_files.held_flow(
+            [{"stage": "hearing", "word": "given"}, *rn_files.HELD[1:]], "hearing"
+        ),
+    }
+    assert (made, canceled) == (want, [])
+
+
+def test_an_aim_with_no_purpose_keeps_the_one_held() -> None:
+    """Given a steering holding the purpose and intent, and a later aim with none, as at each
+    role's result.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as held, as only the user's word changes
+    them."""
+    held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    made, _ = taken_in(held, rn_files.aim(rn_files.tasks()), [])
+    want = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    del want["rn"]
+    assert made == want
+
+
+def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
+    """Given a steering holding the purpose and intent, and an aim with the intent changed, as the
+    user agreed once their words changed what the work is for.
+    When the aim is taken in.
+    Then the steering holds the purpose and intent as the aim gives them."""
+    held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
+    made, _ = taken_in(held, {**rn_files.aim(rn_files.tasks()), "purpose": CHANGED}, [])
+    want = {**rn_files.steering(), "purpose": CHANGED}
+    del want["rn"]
+    assert made == want

@@ -10,22 +10,41 @@ from fault import Wrong
 
 from steering import roles, stages
 
-# A steering, and the orchestrator's aim, as `json.load` gives them, each in its schema's form.
+# A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
-# limit (the architecture's P4.3). What they leave is weighed by the orchestrator.
+# limit (the architecture's P4.3).
 LIMIT = 2
+_TOLD = ("task", "kind", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
 
 
 def taken_in(
     steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
 ) -> tuple[Steering, list[dict[str, Any]]]:
+    held = steering or {}
+    tasks, ended = _tasks_taken(held.get("tasks", []), aim["tasks"], closed)
+    told: Steering = {}
+    if "ost" in aim:
+        told["ost"] = copy.deepcopy(aim["ost"])
+    # Only the user's word changes the purpose, and an aim gives it only with that word.
+    purpose = aim.get("purpose", held.get("purpose"))
+    if purpose is not None:
+        told["purpose"] = copy.deepcopy(purpose)
+    told["tasks"] = tasks
+    told["decisions"] = list(aim["decisions"])
+    told["flow"] = stages.heard(held.get("flow"), aim.get("flow"))
+    return told, ended
+
+
+def _tasks_taken(
+    held_tasks: list[dict[str, Any]], told_tasks: list[dict[str, Any]], closed: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """An id is never given again."""
-    held = {each["id"]: each for each in (steering["tasks"] if steering else [])}
+    held = {each["id"]: each for each in held_tasks}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
     tasks, completed = [], []
-    for each in aim["tasks"]:
+    for each in told_tasks:
         if "id" in each and each["id"] not in held:
             raise Wrong(
                 f"no task left has the id {each['id']}; give a task that's left by its id, and a"
@@ -40,22 +59,18 @@ def taken_in(
         tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    told: Steering = {"tasks": tasks, "decisions": list(aim["decisions"])}
-    if "ost" in aim:
-        told = {"ost": copy.deepcopy(aim["ost"]), **told}
-    told["flow"] = stages.heard(steering["flow"] if steering else None, aim.get("flow"))
-    return told, [*completed, *canceled]
+    return tasks, [*completed, *canceled]
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
-    for each in opportunities:
-        for solution in each.get("solutions", []):
-            if solution.get("target"):
-                return solution
-        found = aimed(each.get("children", []))
-        if found is not None:
-            return found
-    return None
+    return next((each for each in solutions(opportunities) if each.get("target")), None)
+
+
+def solutions(opportunities: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for each in opportunities or []:
+        found += each.get("solutions", []) + solutions(each.get("children"))
+    return found
 
 
 def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -69,7 +84,7 @@ def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[st
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
     kept = {"id": told.get("id", new)}
-    kept.update({key: told[key] for key in ("task", "kind", "refactor", "stage") if key in told})
+    kept.update({key: told[key] for key in _TOLD if key in told})
     if kept["stage"] == "refactoring" and "refactor" not in kept:
         raise Wrong(
             f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
@@ -98,7 +113,7 @@ def moved(
     marked = copy.deepcopy(steering)
     left, completed = [], []
     for each in marked["tasks"]:
-        role = each.get("next", "generator")
+        role = roles.next_role(each)
         found = results.get(each["id"], {}).get(role) if "entry" in each else None
         if found is None or not _ended(each, role, found):
             left.append(each)

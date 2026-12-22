@@ -97,7 +97,7 @@
   <text class="data halo mid" x="352" y="230" text-anchor="middle">Point, Deliverable</text>
   <path class="line" d="M300,92 L600,246" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="470" y="150" text-anchor="start">answers</text>
-  <text class="data halo start" x="470" y="166" text-anchor="start">Decision</text>
+  <text class="data halo start" x="470" y="166" text-anchor="start">Decision, Point</text>
   <path class="line" d="M760,278 L916,278" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="838" y="238" text-anchor="middle">gives the aim,</text>
   <text class="label small halo mid" x="838" y="254" text-anchor="middle">starts a task, records a word</text>
