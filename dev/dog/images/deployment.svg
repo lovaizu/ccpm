@@ -75,8 +75,8 @@
   <text class="name mid" x="830.0" y="320">dog&#x27;s data folder</text>
   <text class="kind mid" x="830.0" y="340">[the private repository&#x27;s name</text>
   <text class="kind mid" x="830.0" y="356">and clone, this computer&#x27;s name, dog&#x27;s</text>
-  <text class="kind mid" x="830.0" y="372">conversation&#x27;s name, the sessions and</text>
-  <text class="kind mid" x="830.0" y="388">mends here]</text>
+  <text class="kind mid" x="830.0" y="372">conversation&#x27;s name, the sessions,</text>
+  <text class="kind mid" x="830.0" y="388">kept worktrees, and mends here]</text>
   <rect class="ext" x="1060" y="40" width="260" height="60" rx="6"/>
   <text class="name mid" x="1190.0" y="64">Claude</text>
   <text class="kind mid" x="1190.0" y="84">[the model]</text>

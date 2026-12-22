@@ -6,7 +6,7 @@
         "opportunity": "When pair answers in my place, its judgment is shallow, its answers cause rework, and its conversation is mostly noise, so I want to talk with each session myself and keep my focus on that conversation.",
         "solutions": [
           {
-            "solution": "dog, a new plugin wholly apart from pair, which is deleted: dog keeps each piece's state, readies each piece's worktree at /dog:up with rn started in it and given the user's values, evaluations, and arrangements, relays and answers nothing, mends CI failures by its CI agent, runs the evaluator when the user asks from a piece's session, and stops and cleans at /dog:dn keeping how far each piece got.",
+            "solution": "dog, a new plugin wholly apart from pair, which is deleted: dog keeps each piece's state, readies each piece's worktree at /dog:up with rn started in it and given the user's values, evaluations, and arrangements, relays and answers nothing, mends CI failures by its CI agent, runs the evaluator when the user asks from a piece's session, and stops at /dog:dn keeping each piece's worktree and how far it got.",
             "target": true,
             "assumptions": [
               "After /dog:up, rn has started the piece's work in each piece's worktree, and the user talks with it there with no word of dog in between.",
@@ -23,9 +23,9 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",
-    "The user decided: pair is renamed dog; dog answers and relays nothing in the user's place and readies and keeps each piece's worktree; the CI agent stays; the evaluator runs before a merge when the user asks for it from the piece's session; knowledge.json holds values, evaluations, and arrangements, and evaluations and arrangements each hold some for every piece and some for one piece.",
+    "The user decided: dog answers and relays nothing in the user's place and readies and keeps each piece's worktree; the CI agent stays; the evaluator runs before a merge when the user asks for it from the piece's session; knowledge.json holds values, evaluations, and arrangements, and evaluations and arrangements each hold some for every piece and some for one piece.",
     "Only the user marks a pull request ready and merges it.",
-    "The user agreed to this picture: /dog:up restores each piece's worktree, starts Claude Code in it with /rn:up, and gives rn the values, evaluations, and arrangements, and the user talks with rn there; dog keeps only each piece's state; relaying, answering for the user, waking by notices, and restarting at large context all go; the CI agent stays, mends as now, and tells the piece's session; the evaluator runs only when the user asks from the piece's session, which messages dog's session, and dog returns the result to it; /dog:dn stops each session and cleans its worktree, keeping how far each got; dog takes the private repository's name and the computer's name over from pair's data folder rather than asking again.",
+    "The user agreed to this picture: /dog:up restores each piece's worktree, starts Claude Code in it with /rn:up, and gives rn the values, evaluations, and arrangements, and the user talks with rn there; dog keeps only each piece's state; relaying, answering for the user, waking by notices, and restarting at large context all go; the CI agent stays, mends as now, and tells the piece's session; the evaluator runs only when the user asks from the piece's session, which messages dog's session, and dog returns the result to it; /dog:dn stops each session, keeping its worktree and how far each got.",
     "The stages are the hearing, the design, development and tests, the refactoring, and the inspection; the user reads dev/dog/architecture.md's points in Japanese once the design makes it, and development starts on their word after it, as pair's role changes so much.",
     "The user checks the work with the real dog, with the exact steps given at the try: /dog:up restores a real piece's worktree; rn there gets the values and arrangements and starts; an evaluation asked from the piece's session comes back to it; /dog:dn stops, and /dog:up again goes on from where it stopped. Faults of the records, the takeover, and the worktrees are checked by unit tests.",
     "pair's existing files may be reused, but each maker reads every file of pair it keeps, changes, or drops whole before it does, as the user asked.",
@@ -55,10 +55,9 @@
       },
       {
         "stage": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

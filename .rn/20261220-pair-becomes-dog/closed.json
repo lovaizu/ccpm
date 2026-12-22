@@ -283,6 +283,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Bring dev/dog/architecture.md and its deployment figure into step with the code: S1's start sequence, which the pick-up sequence refers back to, has the sessions script refuse at its check where Claude Code would ask a question, such as whether to trust the folder, while the question shows only at session start, which then fails, takes the piece's record back, and keeps the worktree, as orchestrator.md says; and images/deployment.svg's list of what dog's data folder holds leaves out the kept worktrees.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

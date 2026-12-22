@@ -273,9 +273,6 @@ sequenceDiagram
   alt the user's clone of the repository isn't where it was named [P4.1]
     S-->>O: refuses, naming the folder (Session) [P4.1]
     O->>U: asks where the clone lies (Repository) [P4.1]
-  else Claude Code would ask a question as the session starts [P4.2]
-    S-->>O: refuses, saying where to answer it once (Session) [P4.2]
-    O->>U: asks them to answer it, then checks again (Session) [P4.2]
   else the session can start here [P4.1]
     O->>S: readies its worktree, with no session in it (Session) [P4.5]
     S-->>O: gives where its worktree lies (Session) [P4.5]
@@ -288,13 +285,19 @@ sequenceDiagram
       O->>R: asks what the piece is given (Piece of work) [P2.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
       O->>S: starts its session in the worktree, with rn's start, the request, the text, and claude's options (Session) [P4.1]
-      S->>P: gives rn's start, the request, and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
-      S-->>O: gives where its worktree lies (Session) [P4.1]
-      opt something stays missing after the setup [P4.5]
-        O->>P: tells, as another session, what's missing and what the setup said (Session) [P4.5]
+      alt the session fails to start, such as at a question that Claude Code asks first [P4.2]
+        S->>R: takes back the record that the piece runs here, sent at once (Piece of work) [P3.2]
+        S-->>O: says what stopped it, such as where to answer the question once, and keeps the worktree (Session) [P4.2]
+        O->>U: asks them to settle it, then records that the piece runs here and starts its session again (Session) [P4.2]
+      else the session starts [P4.1]
+        S->>P: gives rn's start, the request, and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
+        S-->>O: gives where its worktree lies (Session) [P4.1]
+        opt something stays missing after the setup [P4.5]
+          O->>P: tells, as another session, what's missing and what the setup said (Session) [P4.5]
+        end
+        O->>W: has it watch the piece's pull request too (Pull request) [P6.1]
+        O->>U: says where to talk with the piece (Session) [S1]
       end
-      O->>W: has it watch the piece's pull request too (Pull request) [P6.1]
-      O->>U: says where to talk with the piece (Session) [S1]
     end
   end
 ```
@@ -333,7 +336,8 @@ sequenceDiagram
 
 Strategies:
 - dog records that a piece runs here only once the checks that its session can start here have
-  passed, and dog has readied and set up its worktree. [P3.2, P4.1]\
+  passed, and dog has readied and set up its worktree. Where the session then fails to start, the
+  sessions script takes that record back and keeps the worktree. [P3.2, P4.1]\
   Intent: no record holds a piece on a computer where no session runs it.
 - The sessions script readies a piece's worktree apart from the start of its session, and holds no
   setup. Where a worktree of the user's checkout already holds the piece's branch, such as one made
@@ -525,9 +529,15 @@ sequenceDiagram
         O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
         O->>R: asks what the piece is given (Piece of work) [P2.2]
         O->>S: starts its session in the worktree, with rn's start, the text, and claude's options as in S1 (Session) [P3.3]
-        S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
-        opt something stays missing after the setup [P4.5]
-          O->>P: tells, as another session, what's missing, as in S1 (Session) [P4.5]
+        alt the session fails to start, as in S1 [P4.2]
+          S->>R: takes back the record that the piece runs here, as in S1 (Piece of work) [P3.2]
+          S-->>O: says what stopped it, and keeps the worktree, as in S1 (Session) [P4.2]
+          O->>U: asks what S1 asks (Session) [P4.2]
+        else the session starts [P3.3]
+          S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
+          opt something stays missing after the setup [P4.5]
+            O->>P: tells, as another session, what's missing, as in S1 (Session) [P4.5]
+          end
         end
       end
     end
