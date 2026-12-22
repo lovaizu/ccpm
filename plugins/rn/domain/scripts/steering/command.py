@@ -90,7 +90,7 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
     steering = flow.moved(flow.staged(steering))
     kept.written(work, {**steering, "rn": version(plugin_root)})
-    closed.added(work, ended, schemas)
+    closed.added(work, ended, schemas, aim.get("closed", []))
     return 0, _lines(due.due(steering)), ""
 
 

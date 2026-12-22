@@ -70,6 +70,25 @@ def test_a_later_aim_keeps_where_each_task_is_and_the_flow() -> None:
     )
 
 
+def test_what_a_task_rests_on_is_taken_as_each_aim_gives_it() -> None:
+    """Given a steering whose command and guide each rest on something.
+    When an aim that gives the command something else to rest on, the guide nothing, and a new
+    task something of its own is taken in.
+    Then each task rests on what the aim gives it, the guide on nothing."""
+    held = rn_files.steering()
+    for each in held["tasks"]:
+        each["rests_on"] = ["The total has two decimals."]
+    aim = rn_files.aim([*rn_files.tasks(), rn_files.TASKS[0]])
+    aim["tasks"][0]["rests_on"] = ["The total has no decimals."]
+    aim["tasks"][2]["rests_on"] = ["The second page repeats the total."]
+    made, _ = taken_in(held, aim, [])
+    assert [each.get("rests_on") for each in made["tasks"]] == [
+        ["The total has no decimals."],
+        None,
+        ["The second page repeats the total."],
+    ]
+
+
 def test_a_task_the_aim_leaves_out_is_canceled() -> None:
     """Given a steering whose command works in 01-content.
     When an aim that keeps only the guide is taken in.

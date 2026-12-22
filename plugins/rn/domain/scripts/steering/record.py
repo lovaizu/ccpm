@@ -15,6 +15,7 @@ Steering = dict[str, Any]
 # How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
 # limit (the architecture's P4.3).
 LIMIT = 2
+_TOLD = ("task", "kind", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
 
 
@@ -83,7 +84,7 @@ def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[st
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
     kept = {"id": told.get("id", new)}
-    kept.update({key: told[key] for key in ("task", "kind", "refactor", "stage") if key in told})
+    kept.update({key: told[key] for key in _TOLD if key in told})
     if kept["stage"] == "refactoring" and "refactor" not in kept:
         raise Wrong(
             f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"

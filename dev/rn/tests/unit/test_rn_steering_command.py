@@ -12,11 +12,13 @@ from place import WorkPlace
 from repo_files import git, write_files
 from repository.todo import MARK
 from steering import where
+from steering.closed import held as held_closed
 from steering.command import USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
+RESTS_ON = ["The total has two decimals.", "The invoice fits one page."]
 
 
 @pytest.fixture
@@ -94,6 +96,42 @@ def test_a_task_the_aim_leaves_out_is_canceled_into_the_closed_tasks(made: WorkP
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert (code, closed) == (0, [earlier, {**rn_files.tasks()[0], "closed": "canceled"}])
+
+
+def test_what_a_task_rests_on_closes_with_it(made: WorkPlace) -> None:
+    """Given a steering whose command rests on something.
+    When an aim that keeps the guide alone is given to `steering aim`.
+    Then the closed tasks read back hold the command, canceled, with what it rests on."""
+    at(made, rests_on=RESTS_ON)
+    aim = rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,)))
+    code, _, _ = call(made, "aim", words=json.dumps(aim))
+    command = {**rn_files.tasks()[0], "rests_on": RESTS_ON, "closed": "canceled"}
+    assert (code, held_closed(made, rn_files.SCHEMAS)) == (0, [command])
+
+
+def test_what_the_aim_says_is_over_leaves_the_tree_for_the_closed_record(made: WorkPlace) -> None:
+    """Given the walkthrough's steering, and closed.json as an older rn wrote it, holding a task
+    alone.
+    When an aim whose tree lacks the opportunity of the rules, and whose closed gives that one
+    whole and the printing's with a solution set aside, is given to `steering aim`.
+    Then the steering's tree is the aim's, the printing's opportunity still in it with its target,
+    and closed.json holds the task as it was and both opportunities as given."""
+    steering(made, rn_files.steering())
+    earlier = {**rn_files.tasks()[1], "id": "003", "closed": "completed"}
+    rn_files.write_json(made.closed, {"tasks": [earlier]})
+    checked = {"solution": "The command checks each rule.", "assumptions": ["No rule is missed."]}
+    form = {"solution": "A web form prints one invoice.", "assumptions": ["It opens anywhere."]}
+    over = [
+        {"opportunity": rn_files.RULES, "solutions": [checked]},
+        {"opportunity": rn_files.PRINT, "solutions": [form]},
+    ]
+    tree = rn_files.ost()
+    del tree["opportunities"][1]
+    aim = {**rn_files.aim(rn_files.tasks()), "ost": tree, "closed": over}
+    code, _, _ = call(made, "aim", words=json.dumps(aim))
+    assert (code, held(made)) == (0, {**rn_files.steering(), "ost": tree})
+    with open(made.closed, encoding="utf-8") as f:
+        assert json.load(f) == {"tasks": [earlier], "opportunities": over}
 
 
 def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: WorkPlace) -> None:
@@ -324,6 +362,45 @@ def test_a_fix_starts_with_the_problem_in_its_words(made: WorkPlace) -> None:
     )
     with open(os.path.join(folder, "problem.md"), encoding="utf-8") as f:
         assert f.read() == "The total is off.\n"
+
+
+@pytest.mark.parametrize(
+    ("role", "stage"),
+    [
+        ("generator", "development-and-tests"),
+        ("fixer", "development-and-tests"),
+        ("refactorer", "refactoring"),
+    ],
+)
+def test_each_role_that_changes_a_deliverable_is_given_what_it_rests_on(
+    made: WorkPlace, role: str, stage: str
+) -> None:
+    """Given a command that rests on two things, its generator, its fixer, or its refactorer
+    next.
+    When its next role is started.
+    Then the role is given each of the two, a line each, right after the task."""
+    task = {**rn_files.TASKS[0], "stage": stage, "next": role, "rests_on": RESTS_ON}
+    steering(made, rn_files.flowing([task], rn_files.standing_at(stage)))
+    code, out, _ = call(made, "start", rn_files.COMMAND_ID, words="The total is off.")
+    rests_on = [("Rests on", each) for each in RESTS_ON]
+    want = given(made, role, *rests_on, ("Steering", made.steering))
+    assert (code, out[: len(want)]) == (0, want)
+
+
+def test_the_evaluator_is_never_given_what_its_deliverable_rests_on(made: WorkPlace) -> None:
+    """Given a command that rests on something, its 01-content made, its evaluator next.
+    When its next role is started.
+    Then the evaluator is given the work, 01-content, and judges-by.json alone, and judges-by.json
+    holds none of it, as the evaluator tries the command with only what its people have."""
+    at(made, next="evaluator", entry="01-content", rests_on=RESTS_ON)
+    folder = os.path.join(rounds_of(made), "01-content")
+    os.makedirs(folder)
+    judges = os.path.join(folder, "judges-by.json")
+    want = given(made, "evaluator", ("Round", folder), ("Judges by", judges))
+    want = want.replace("evaluator\n", f"evaluator\nWork: {made.folder}\n", 1)
+    assert call(made, "start", rn_files.COMMAND_ID) == (0, want, "")
+    with open(judges, encoding="utf-8") as f:
+        assert set(json.load(f)) == {"goals", "outcome", "solution", "assumptions"}
 
 
 @pytest.mark.parametrize(

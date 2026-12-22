@@ -49,8 +49,9 @@ def started(
     marked = copy.deepcopy(steering)
     _task(marked, task)["entry"] = os.path.basename(folder)
     place = "Fix" if role == "fixer" else "Round"
+    rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
-    return marked, _given(role, [*given, *kept])
+    return marked, _given(role, [*given, *rests_on, *kept])
 
 
 def _practices(
