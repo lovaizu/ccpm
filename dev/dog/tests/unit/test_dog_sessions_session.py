@@ -47,15 +47,16 @@ from sessions_bench import (
 
 STOP = "/rn:dn"
 EXIT = "/exit"
+OPTIONS = ["--plugin-dir", "/home/kiyo/work trees/rn", "--model", "opus"]
 _TAKEN_BACK = (
     f" dog's records no longer hold {SHOP} {BRANCH} on this computer: take it again by records"
     " piece take before its session starts again.\n"
 )
 _GIVEN_FORM = (
-    "must be a JSON object of text, the piece's text as records piece text prints it, and, for a"
-    " piece whose session never started, request, its issue's URL and what the user said of it,"
-    ' such as {"request": "https://github.com/lovaizu/shop/issues/12 The invoices go out as CSV'
-    ' too.", "text": "dog gives rn this for the piece lovaizu/shop 12-invoice-csv: ..."}.\n'
+    'must be a JSON object such as {"text": "<what records piece text prints>", "request": "<the'
+    ' issue\'s URL and what the user said of it>", "options": ["--model", "opus"]}, with request'
+    " only for a piece whose session never started, and options, claude's arguments, only where it"
+    " starts with any.\n"
 )
 # The record's own session ID, which the background session's entry in Claude Code's list gives.
 SESSION_ID = "ae3a82bb-780c-474b-af11-072f7ddbf921"
@@ -99,10 +100,10 @@ def _stop(shop: Bench, herdr: bool, waits: _Waits) -> tuple[int, str, str]:
     return sessions(shop, herdr, "session", "stop", SHOP, BRANCH, clock=waits.clock())
 
 
-def _kept(shop: Bench, herdr: bool) -> str:
+def _kept(shop: Bench, herdr: bool, options: list[str] | None = None) -> str:
     """The piece's worktree that `session stop` kept, after its session pushed rn's records, with
     the piece taken here again, as /dog:dn and the next /dog:up leave it for `session start`."""
-    start(shop, herdr)
+    start(shop, herdr, options=options)
     worktree = herdr_worktree(shop, BRANCH) if herdr else own_worktree(shop, BRANCH)
     _stop(shop, herdr, _Waits([_pushed(worktree)]))
     desktop = outside(shop, False)
@@ -518,6 +519,32 @@ def test_start_loads_dog_by_its_folder_where_dog_runs_from_its_folder(shop: Benc
     assert calls(shop)[0][1][:5] == ["--bg", "--name", f"{SHOP} {BRANCH}", "--plugin-dir", dog]
 
 
+def test_start_with_herdr_gives_claude_the_options_at_a_new_start_and_in_a_kept_worktree(
+    shop: Bench,
+):
+    """Given options of claude's, one of them with a space in it
+    When sessions runs `session start` in herdr with them, for a new piece and again in the
+    worktree that a stop kept
+    Then herdr starts claude with the options as given, each time"""
+    _kept(shop, herdr=True, options=OPTIONS)
+    start(shop, herdr=True, request=None, options=OPTIONS)
+    started = ["agent", "start", "dog-w8-p1", "--kind", "claude", "--pane", PANE, "--", *OPTIONS]
+    assert [args for _, args in calls(shop) if args[:2] == ["agent", "start"]] == [started] * 2
+
+
+def test_start_without_herdr_gives_claude_the_options_at_a_new_start_and_in_a_kept_worktree(
+    shop: Bench,
+):
+    """Given options of claude's, one of them with a space in it
+    When sessions runs `session start` outside herdr with them, for a new piece and again in the
+    worktree that a stop kept
+    Then claude starts the background session with the options as given, each time"""
+    _kept(shop, herdr=False, options=OPTIONS)
+    start(shop, herdr=False, request=None, options=OPTIONS)
+    started = ["--bg", "--name", f"{SHOP} {BRANCH}", *OPTIONS, "--"]
+    assert [args[:-1] for _, args in calls(shop) if args[0] == "--bg"] == [started] * 2
+
+
 def test_start_of_a_new_piece_where_claude_asks_a_question_first_leaves_no_record_of_it(
     shop: Bench,
 ):
@@ -651,11 +678,20 @@ def test_start_whose_record_cant_be_taken_back_says_that_dog_s_records_still_hol
         pytest.param(json.dumps({"request": "", "text": "dog gives rn this."}), id="empty request"),
         pytest.param(json.dumps({"request": 12, "text": "dog gives rn this."}), id="a number"),
         pytest.param(json.dumps({"text": "dog gives rn this.", "said": "直して"}), id="a field"),
+        pytest.param(
+            json.dumps({"text": "dog gives rn this.", "options": "--model opus"}),
+            id="options in one string",
+        ),
+        pytest.param(
+            json.dumps({"text": "dog gives rn this.", "options": ["--max-turns", 9]}),
+            id="an option that's a number",
+        ),
     ],
 )
 def test_start_given_out_of_its_form_is_refused_and_starts_nothing(shop: Bench, given: str):
     """Given what the start takes out of its form: not an object, no text or an empty one, a
-    request that's empty or not a string, or a field that the form hasn't
+    request that's empty or not a string, options that aren't a list of strings, or a field that
+    the form hasn't
     When sessions runs `session start` with it
     Then it exits 1 saying the form, having started nothing, and the piece's record is as it was"""
     argv = ("session", "start", SHOP, BRANCH, shop.checkout)

@@ -21,8 +21,9 @@ USAGE = (
     "usage: sessions session check <owner>/<repository> <branch> <checkout>\n"
     "       sessions session ready <owner>/<repository> <branch> <checkout>\n"
     "       sessions session start <owner>/<repository> <branch> <checkout>\n"
-    "                                    (on stdin, the piece's text and, for a piece whose\n"
-    "                                    session never started, its request, as JSON)\n"
+    "                                    (on stdin, the piece's text, for a piece whose session\n"
+    "                                    never started, its request, and any options of claude's,\n"
+    "                                    as JSON)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
     "       sessions session end <owner>/<repository> <branch> <checkout> [session] [worktree]\n"
     "                                    [branch]   (once the piece ended, the parts that go)\n"
@@ -45,10 +46,10 @@ _PLUGIN = os.path.dirname(
 )
 _WORKTREES = "worktrees"
 _GIVEN_FORM = (
-    "must be a JSON object of text, the piece's text as records piece text prints it, and, for a"
-    " piece whose session never started, request, its issue's URL and what the user said of it,"
-    ' such as {"request": "https://github.com/lovaizu/shop/issues/12 The invoices go out as CSV'
-    ' too.", "text": "dog gives rn this for the piece lovaizu/shop 12-invoice-csv: ..."}.'
+    'must be a JSON object such as {"text": "<what records piece text prints>", "request": "<the'
+    ' issue\'s URL and what the user said of it>", "options": ["--model", "opus"]}, with request'
+    " only for a piece whose session never started, and options, claude's arguments, only where it"
+    " starts with any."
 )
 
 _Run = Callable[[list[str], TextIO, Outside, Clock], Answer]
@@ -106,6 +107,7 @@ class _Given(NamedTuple):
     request: str | None
     """None for a piece that goes on where it stood, which rn takes from the records on its
     branch."""
+    options: tuple[str, ...]
 
 
 def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer:
@@ -116,7 +118,7 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
     check_runs_here(outside, piece.repository, piece.branch)
     kept = register.read(data, piece.repository, piece.branch, register.KEPT)
     try:
-        session = _started(data, outside, piece, _first_word(start), kept)
+        session = _started(data, outside, piece, start, kept)
     except CantRun as failed:
         raise CantRun(_taken_back(outside, piece, start, failed)) from None
     register.write(data, session)
@@ -124,17 +126,21 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
     return 0, session.worktree + "\n", ""
 
 
-def _started(data: str, outside: Outside, piece: Piece, word: str, kept: Session | None) -> Session:
+def _started(
+    data: str, outside: Outside, piece: Piece, start: _Given, kept: Session | None
+) -> Session:
     """The session in the worktree that a stop kept here or session ready made, by the way that
     made it, as the worktree holds what the user left in it beside the branch, or the environment
     set up in it; else in a new worktree."""
+    word = _first_word(start)
+    claude = (*_claude(data), *start.options)
     if kept is not None:
         checkout.prepare_kept(piece.checkout, kept.worktree, piece.branch)
-        return _WAYS[kept.way].resume(Launch(piece, word, _claude(data), kept.worktree))
+        return _WAYS[kept.way].resume(Launch(piece, word, claude, kept.worktree))
     checkout.prepare(piece.checkout, piece.branch)
     worktree = _own_worktree(data, piece.repository, piece.branch)
     way = herdr if _in_herdr(outside) else background
-    return way.start(Launch(piece, word, _claude(data), worktree))
+    return way.start(Launch(piece, word, claude, worktree))
 
 
 def _taken_back(outside: Outside, piece: Piece, start: _Given, failed: CantRun) -> str:
@@ -161,17 +167,23 @@ def _given(read: str) -> _Given:
         raise Refused(f"the start isn't JSON: {error}. It {_GIVEN_FORM}") from None
     in_form = (
         isinstance(held, dict)
-        and set(held) <= {"text", "request"}
+        and set(held) <= {"text", "request", "options"}
         and _is_said(held.get("text"))
         and ("request" not in held or _is_said(held["request"]))
+        and _is_arguments(held.get("options", []))
     )
     if not in_form:
         raise Refused(f"the start {_GIVEN_FORM}")
-    return _Given(held["text"], held["request"].strip() if "request" in held else None)
+    request = held["request"].strip() if "request" in held else None
+    return _Given(held["text"], request, tuple(held.get("options", [])))
 
 
 def _is_said(held: object) -> bool:
     return isinstance(held, str) and held.strip() != ""
+
+
+def _is_arguments(held: object) -> bool:
+    return isinstance(held, list) and all(isinstance(each, str) for each in held)
 
 
 def _first_word(start: _Given) -> str:

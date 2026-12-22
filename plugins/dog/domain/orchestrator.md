@@ -56,9 +56,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
        asks again for each review that didn't come back, as its text may name a conversation that
        ended.
      - Otherwise, it runs here without its session or on no computer: it goes on in a session of
-       its own here, started as a new piece's is but given no request, so that rn goes on from the
-       records on its branch. `session ready` readies the worktree that a stop kept here, brought
-       up to GitHub, or a new one where none was kept, and it's set up as a new piece's is.
+       its own here, started as a new piece's is, with the options that hold for it now, but given
+       no request, so that rn goes on from the records on its branch. `session ready` readies the
+       worktree that a stop kept here, brought up to GitHub, or a new one where none was kept, and
+       it's set up as a new piece's is.
   5. One `watch pulls` runs by the Monitor tool for as long as you run, as it finds within minutes
      each change of the pull requests of the pieces and mends here that dog acts on, each as a JSON
      line that Monitor brings to you as it comes. The watch never exits, so a Bash call in the
@@ -94,9 +95,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
     hears from you, as another session, what's missing and what the setup said, so that rn settles
     it with the user.
   - `session start` takes on stdin a JSON object of `text`, the piece's text as `records piece
-    text` prints it after `piece take`, and `request`, the issue's URL and what the user said of
-    it, as rn asks first what's settled. It gives the session `/rn:up`, the request, and the text
+    text` prints it after `piece take`, `request`, the issue's URL and what the user said of
+    it, as rn asks first what's settled, and `options`, the list of arguments that claude starts
+    with, such as `["--model", "opus"]`. It gives the session `/rn:up`, the request, and the text
     as its user's first word, and prints the worktree.
+  - `options` are those that this conversation started with, as `ps -o args= -p $CLAUDE_PID`
+    shows them, so that the user sets every piece by how they start dog. Make each path in them
+    absolute, as the session runs in another folder. Leave out dog's own `--plugin-dir`, as the
+    script adds it, and what belongs to this conversation alone, such as its prompt, `--resume`,
+    `--continue`, or `--name`. An option that an arrangement gives holds over the same one there,
+    the piece's own arrangement first, then the one for every piece.
   - Where `session start` fails, it has taken the piece's record back, as no session runs it here,
     and kept its worktree, so `piece take` runs again before each new start. Where Claude Code asked a question as the
     session started, such as whether to trust the folder, the user hears where to answer it once,
@@ -113,7 +121,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
   - A piece's own evaluations or arrangements are kept by `records piece note`, without each that
     one for every piece already says, so that the piece keeps only what holds for it alone.
   - A change reaches each piece's rn at its next start or when Claude Code compacts or clears its
-    context, so tell no running session of it, as rn takes no decision from another session.
+    context, so tell no running session of it, as rn takes no decision from another session. An
+    option of claude's that the user gives for the pieces is an arrangement too, and reaches a
+    running session only at its next start, as claude takes its options as it starts.
 - On the user's word of another private repository: `records repository name <owner>/<name>` keeps
   it in place of the last, and `records repository sync` brings its clone here, so that dog goes on
   with the values and records of the one the user named.

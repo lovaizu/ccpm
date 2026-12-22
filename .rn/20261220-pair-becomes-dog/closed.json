@@ -187,6 +187,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Let each piece's session start with the launch options of claude that the user wants, such as --plugin-dir for rn from another worktree, --model, or --effort, which today they can't give, as sessions start passes claude nothing but dog's own --plugin-dir. session start takes on stdin, beside text and request, an optional options, a list of claude's arguments as text, and passes them to claude unchanged by both ways, herdr and the background session, at a new start and at one in a kept worktree; dog's own --plugin-dir stays the script's to add. The script keeps no list of claude's options and parses none. The orchestrator gives as options those that dog's own conversation was started with, as its process's command line shows them (ps -o args= -p $CLAUDE_PID), each path made absolute, without dog's own --plugin-dir and without what belongs to that one conversation, such as its prompt, --resume, --continue, or --name; options that the user's word gives, kept as an arrangement for every piece or for one piece, hold over those, the piece's own first. An option changed for a running session holds from its next start. Change the sessions script and its tests, with one test for each way that the options reach claude, plugins/dog/domain/orchestrator.md where a piece starts and at /dog:up's restoring step, plugins/dog/README.md where the user learns how to give them, dev/dog/architecture.md (the start sequence and its decision), and plugins/dog/CHANGELOG.md where it bears.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

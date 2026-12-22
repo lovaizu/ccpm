@@ -191,6 +191,20 @@ every piece. To change any of it, tell dog in its conversation. dog shows you th
 would keep it, and keeps it once you agree. rn in each piece gets it at its next start, and again
 each time that Claude Code compacts or clears the session's context, so that a long run keeps it.
 
+### "Can the pieces run with another model, or a plugin from a folder?"
+
+Yes. Each piece's session starts with the launch options that you started dog's own conversation
+with, so to give every piece an option of Claude Code's, start dog's conversation with it:
+
+```console
+claude --model opus --plugin-dir ~/work/ccpm/plugins/rn
+```
+
+To give one piece an option of its own, or every piece one that dog's conversation runs without,
+tell dog, such as `Run lovaizu/shop#12 with --effort high`. dog keeps it with how your work goes,
+and it holds over the option that dog's conversation started with. A session that already runs takes
+a changed option at its next start, such as after `/dog:dn` and `/dog:up`.
+
 ### "Do you still talk with each piece yourself?"
 
 Yes. dog types into a piece's session only rn's start, with all you said once, and rn's stop.

@@ -283,7 +283,7 @@ sequenceDiagram
     else the piece runs here now [P3.2]
       O->>R: asks what the piece is given (Piece of work) [P2.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
-      O->>S: starts its session in the worktree, with rn's start, the request, and the text (Session) [P4.1]
+      O->>S: starts its session in the worktree, with rn's start, the request, the text, and claude's options (Session) [P4.1]
       S->>P: gives rn's start, the request, and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
       S-->>O: gives where its worktree lies (Session) [P4.1]
       opt something stays missing after the setup [P4.5]
@@ -347,6 +347,16 @@ Strategies:
   repository says its setup in its own words and only a model can read and mend it; finding
   whether the computer was made anew, as a setup that finds nothing missing ends quickly; leaving
   the setup to rn, as the user decided that dog sets it up before rn starts.
+- Each piece's session starts with the launch options of claude that dog's own conversation started
+  with, but for those that belong to that conversation alone. An option that an arrangement
+  gives holds over them, the piece's own first. The orchestrator judges which options these are,
+  and the sessions script passes them to claude as given, adding only dog's own `--plugin-dir`.
+  [P2.1, P2.3, P4.2]\
+  Intent: the user sets every piece by starting dog once as they want, such as with rn from another
+  worktree or with another model, and reconfigures no session by hand.\
+  Over: a list or a parser of claude's options in the script, as it would go stale as Claude Code
+  changes; a record of its own for options, as an arrangement already holds what the user says of
+  every piece or of one.
 
 #### S2: what the user says once
 
@@ -475,7 +485,7 @@ sequenceDiagram
         O->>O: sets the worktree up as in S1 (Repository) [P4.5]
         O->>R: records that it runs here, sent at once (Piece of work) [P3.2]
         O->>R: asks what the piece is given (Piece of work) [P2.2]
-        O->>S: starts its session in the worktree, with rn's start and the text (Session) [P3.3]
+        O->>S: starts its session in the worktree, with rn's start, the text, and claude's options as in S1 (Session) [P3.3]
         S->>P: gives rn's start and the text, as its user's (Value, Evaluation, Arrangement) [P1.2]
         opt something stays missing after the setup [P4.5]
           O->>P: tells, as another session, what's missing, as in S1 (Session) [P4.5]

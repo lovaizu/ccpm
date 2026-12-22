@@ -49,7 +49,7 @@ class Launch(NamedTuple):
     """The first word, given as the user's own input."""
     claude: tuple[str, ...]
     """What claude takes beyond what each way gives it, so that the session loads dog as dog's
-    conversation does."""
+    conversation does and starts with the options that the user wants."""
     worktree: str
     """The worktree that a stop kept or session ready made, or else where the sessions script makes
     the worktree, where no tool makes it."""

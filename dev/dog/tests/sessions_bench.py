@@ -71,11 +71,13 @@ def text(bench: Bench) -> str:
     return records(outside(bench, False), "piece", "text", SHOP, BRANCH)[1]
 
 
-def start_given(bench: Bench, request: str | None = REQUEST) -> str:
-    """What dog's orchestrator gives `session start`: the piece's text as records gives it, and
-    the request of a piece whose session never started."""
-    held = {"text": text(bench)}
-    return json.dumps(held if request is None else {"request": request, **held})
+def start_given(
+    bench: Bench, request: str | None = REQUEST, options: list[str] | None = None
+) -> str:
+    """What dog's orchestrator gives `session start`: the piece's text as records gives it, the
+    request of a piece whose session never started, and the options that claude starts with."""
+    held = {"request": request, "text": text(bench), "options": options}
+    return json.dumps({name: each for name, each in held.items() if each is not None})
 
 
 def first_word(bench: Bench) -> str:
@@ -108,9 +110,11 @@ def sessions(
     return main(list(argv), io.StringIO(given), outside(bench, herdr), clock or NO_WAIT)
 
 
-def start(bench: Bench, herdr: bool, request: str | None = REQUEST) -> tuple[int, str, str]:
+def start(
+    bench: Bench, herdr: bool, request: str | None = REQUEST, options: list[str] | None = None
+) -> tuple[int, str, str]:
     argv = ("session", "start", SHOP, BRANCH, bench.checkout)
-    return sessions(bench, herdr, *argv, given=start_given(bench, request))
+    return sessions(bench, herdr, *argv, given=start_given(bench, request, options))
 
 
 def _never(_: float) -> None:
