@@ -1,13 +1,13 @@
 // What the page does for a JSON file otherwise than for every file: it draws a file that parses as
 // strict JSON as a document, and translates its prose by its source, each run only where its
-// translation keeps each part's path, and leaves the file's diff, and a file that doesn't parse,
+// translation keeps each part's path, and shows the file's diff, and a file that doesn't parse,
 // whose parts have no path, as code.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createMemo } from "solid-js";
 import { wordsOf } from "../../../i18n/language";
 import type { Body, Kind } from "../../sheet/kind";
 import { withRuns } from "../../sheet/runs";
-import { translatedRunsOf } from "../../sheet/translatedSource";
+import { translatedRunsOf, translatesDiff } from "../../sheet/translatedSource";
 import { partsOf, placesOf } from "./document";
 import JsonDocument from "./JsonDocument";
 import { valueOf } from "./parse";
@@ -68,7 +68,6 @@ export const json: Kind = {
         onPick={onPick}
       />
     );
-    // TODO(rn@ccpm): task 005 gives the file's diff a Translate by translatedDiffOf().
     return {
       renders: () => (written() === undefined ? undefined : true),
       translates: () => true,
@@ -81,4 +80,5 @@ export const json: Kind = {
       },
     };
   },
+  diff: translatesDiff,
 };

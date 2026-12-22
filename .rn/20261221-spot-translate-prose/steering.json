@@ -27,7 +27,7 @@
       "task": "Make Translate show the prose of each diff of a code, settings, or JSON file in the page's language, with the tests the design names.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

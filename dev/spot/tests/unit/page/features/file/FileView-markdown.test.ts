@@ -6,7 +6,7 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
-import { after, choose, mount, settleEach } from "../../mount";
+import { after, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
 
@@ -17,7 +17,6 @@ const SECOND = -1;
 // The diff's blocks differ from the file's, as the page asks for each block's translation once
 // while the test's file runs.
 const TEXT = "# 見出し\n\n段落です。\n";
-const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
 const FILE = "/?path=docs%2Fa.md";
 
@@ -49,18 +48,6 @@ async function switchTo(
 }
 
 const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
-const showDiff = () =>
-  show(
-    true,
-    [
-      { base: "abc123", paths: ["docs/a.md"] },
-      {
-        diff: "@@ -0,0 +1,3 @@\n+# 変えた見出し\n+\n+足した段落です。\n",
-        sides: { old: "", new: CHANGED },
-      },
-    ],
-    2,
-  );
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
@@ -96,15 +83,6 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   const now = translations();
   answer();
   expect(now).toEqual(["見出し", "段落です。"]);
-});
-
-// TODO(rn@ccpm): task 005 translates the Source view of a Markdown file's diff, as DiffView.test.ts
-// states, and removes this case.
-test("Given the diff of a Markdown file shown rendered, when the user switches it to Source, then it shows no toggle of translation", async () => {
-  await showDiff();
-  const before = toggle()?.textContent;
-  await after(() => choose(page, "Source"));
-  expect([before, toggle()]).toEqual(["Translate", null]);
 });
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {

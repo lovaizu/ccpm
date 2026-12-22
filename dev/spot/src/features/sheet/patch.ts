@@ -35,12 +35,14 @@ function firstOf(start: string | undefined, count: string | undefined): number {
   return Number(start) + (count === "0" ? 1 : 0);
 }
 
-export function hunksOf(diff: string): Hunk[] {
+/** `lineAt` holds each line of the hunks by its index among the diff's own lines. */
+function patchIn(diff: string): { hunks: Hunk[]; lineAt: Map<number, PatchLine> } {
   const hunks: Hunk[] = [];
+  const lineAt = new Map<number, PatchLine>();
   let hunk: Hunk | undefined;
   let [old, next] = [0, 0];
-  for (const line of diff.split("\n")) {
-    const header = HUNK.exec(line);
+  for (const [at, written] of diff.split("\n").entries()) {
+    const header = HUNK.exec(written);
     if (header !== null) {
       hunk = { old: firstOf(header[1], header[2]), new: firstOf(header[3], header[4]), lines: [] };
       hunks.push(hunk);
@@ -48,13 +50,30 @@ export function hunksOf(diff: string): Hunk[] {
       continue;
     }
     // The lines before the first hunk are the header, whose names of the file start with - and +.
-    const kind = KINDS[line.slice(0, 1)];
+    const kind = KINDS[written.slice(0, 1)];
     if (hunk === undefined || kind === undefined) continue;
-    hunk.lines.push({ kind, old, new: next, text: line.slice(1) });
+    const line = { kind, old, new: next, text: written.slice(1) };
+    hunk.lines.push(line);
+    lineAt.set(at, line);
     if (isOn(kind, "old")) old++;
     if (isOn(kind, "new")) next++;
   }
-  return hunks;
+  return { hunks, lineAt };
+}
+
+export function hunksOf(diff: string): Hunk[] {
+  return patchIn(diff).hunks;
+}
+
+export function withTexts(diff: string, textOf: (line: PatchLine) => string): string {
+  const { lineAt } = patchIn(diff);
+  return diff
+    .split("\n")
+    .map((written, at) => {
+      const line = lineAt.get(at);
+      return line === undefined ? written : `${written.slice(0, 1)}${textOf(line)}`;
+    })
+    .join("\n");
 }
 
 export function wholeSidesOf(diff: string): { old: string; new: string } | undefined {

@@ -7,7 +7,10 @@ import { type Accessor, createMemo } from "solid-js";
 import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
 import { translationOf } from "../../state/translations";
+import type { Kind } from "./kind";
+import { sidesOfDiff } from "./patch";
 import { runsOf, type TranslatedRun, withRuns } from "./runs";
+import { diffDrawnFrom } from "./translatedDiff";
 
 /** Read where a component runs, as it reads each run's translation again as it comes. */
 export function translatedRunsOf(lines: readonly string[]): TranslatedRun[] {
@@ -36,12 +39,28 @@ export function shownTranslated(
   return createMemo(() => (isShown() ? translatedLinesOf(lines()) : undefined));
 }
 
+// The end of a file's last line starts no line of its own.
+function linesIn(text: string): string[] {
+  return text.replace(/\n$/, "").split("\n");
+}
+
 /**
  * Undefined for a diff that holds neither side's file whole, as one too large, whose lines no run
  * of a side's file holds.
  */
-export function translatedDiffOf(_diff: Diff): Diff | undefined {
-  // TODO(rn@ccpm): task 005 translates each side's file, as patch.ts's sidesOfDiff() gives it, by
-  // translatedLinesOf(), and draws the diff from both by translatedDiff.ts.
-  throw new Error("spot: not built: translatedSource.translatedDiffOf");
+export function translatedDiffOf(diff: Diff): Diff | undefined {
+  const sides = sidesOfDiff(diff);
+  if (sides === undefined) return undefined;
+  return diffDrawnFrom(diff, {
+    old: translatedLinesOf(linesIn(sides.old)),
+    new: translatedLinesOf(linesIn(sides.new)),
+  });
 }
+
+/** For a kind's `diff`, or the part of it that shows the diff's lines. */
+export const translatesDiff = ((handed) => {
+  const shown = createMemo(() =>
+    handed.translated() ? translatedDiffOf(handed.diff()) : undefined,
+  );
+  return { translates: () => sidesOfDiff(handed.diff()) !== undefined, shown };
+}) satisfies Kind["diff"];

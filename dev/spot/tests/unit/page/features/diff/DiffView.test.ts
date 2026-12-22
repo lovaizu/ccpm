@@ -71,26 +71,6 @@ async function changed(path: string, results: unknown[]): Promise<string[]> {
   return commands().map((body) => body.command);
 }
 
-// TODO(rn@ccpm): task 005 gives the diff of every file a Translate, and replaces this case with the
-// one below that shows the diff of a text file with Translate off.
-test("Given the diff of a text file in Japanese, when the page shows it, then it shows the diff's lines with no toggle of translation, and none goes to be translated", async () => {
-  await show("logs/run.log", [
-    { base: "abc123", paths: ["logs/run.log"] },
-    {
-      diff: "diff --git a/logs/run.log b/logs/run.log\n--- a/logs/run.log\n+++ b/logs/run.log\n@@ -1 +1,2 @@\n 一行目と\n+二行目です。\n",
-      sides: { old: "一行目と\n", new: "一行目と\n二行目です。\n" },
-    },
-  ]);
-  const diff = page?.querySelector("diffs-container")?.shadowRoot;
-  expect([
-    [...(diff?.querySelectorAll("[data-content] > [data-line]") ?? [])].map(
-      (each) => each.textContent,
-    ),
-    toggle(),
-    commands().map((body) => body.command),
-  ]).toEqual([["一行目と", "二行目です。"], null, ["pr", "diff"]]);
-});
-
 test("Given the diff of a Markdown file in Japanese shown rendered, when the user turns translation on, then its heading and its paragraph go to be translated, and none did before", async () => {
   await showMarkdown();
   const before = translations();
@@ -123,9 +103,7 @@ test("Given the diff of a Markdown file shown, when the server tells a change to
   expect([asking, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
 });
 
-// TODO(rn@ccpm): task 005 gives the diff of an HTML file a Translate, and drops "and no toggle"
-// from this case.
-test("Given the diff of an HTML file, whose kind gives a rendered view of the file alone, when the page shows it, then it shows the diff's lines, with no switch of the view and no toggle", async () => {
+test("Given the diff of an HTML file, whose kind gives a rendered view of the file alone, when the page shows it, then it shows the diff's lines, with no switch of the view", async () => {
   await show("docs/deck.html", [
     { base: "abc123", paths: ["docs/deck.html"] },
     {
@@ -139,9 +117,8 @@ test("Given the diff of an HTML file, whose kind gives a rendered view of the fi
       (each) => each.textContent,
     ),
     page?.querySelector('[role="radio"]') ?? null,
-    toggle(),
     commands().map((body) => body.command),
-  ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, null, ["pr", "diff"]]);
+  ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, ["pr", "diff"]]);
 });
 
 const rows = () =>
@@ -183,9 +160,7 @@ const translatedRows = (path: string) => [
 
 const PATHS = ["src/a.ts", "config/app.yaml", "config/a.json", "logs/run.log", "docs/deck.html"];
 
-// TODO(rn@ccpm): task 005 gives the diff of each of these files a Translate, and removes
-// test.failing.
-test.failing.each(PATHS)(
+test.each(PATHS)(
   "Given the diff of %s in Japanese, when the page shows it, then its lines show as written with Translate off, and none goes to be translated",
   async (path) => {
     await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)]);
@@ -197,8 +172,7 @@ test.failing.each(PATHS)(
   },
 );
 
-// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
-test.failing.each(PATHS)(
+test.each(PATHS)(
   "Given the diff of %s in Japanese, when the user turns translation on, then each side's file goes to be translated by its runs as source, and each line of the diff shows from its side's translation",
   async (path) => {
     await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
@@ -216,18 +190,14 @@ test.failing.each(PATHS)(
   },
 );
 
-// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given the diff of a Markdown file in its Source view, when the user turns translation on, then each line of the diff shows from its side's translation",
-  async () => {
-    const path = "docs/a.md";
-    await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
-    await after(() => choose(page, "Source"));
-    await after(() => toggle()?.click());
-    await answerSides(path);
-    expect(rows()).toEqual(translatedRows(path));
-  },
-);
+test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then each line of the diff shows from its side's translation", async () => {
+  const path = "docs/a.md";
+  await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
+  await after(() => choose(page, "Source"));
+  await after(() => toggle()?.click());
+  await answerSides(path);
+  expect(rows()).toEqual(translatedRows(path));
+});
 
 test("Given the diff of a code file that gives no sides and holds neither whole, as one too large, when the page shows it, then it offers no Translate, as no run of a side's file holds its lines", async () => {
   await show("src/a.ts", [
@@ -260,8 +230,7 @@ function diffOfLines(tag: string): { diff: string; sides: { old: string; new: st
   };
 }
 
-// TODO(rn@ccpm): task 005 builds what this case reaches, and removes test.failing.
-test.failing.each([
+test.each([
   ["a removed line", "// An old line three", "Comment on line 3 of the old side"],
   ["an added line", "// A new line two", "Comment on line 2 of the new side"],
 ])(
@@ -269,11 +238,23 @@ test.failing.each([
   async (_, line, place) => {
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
+    const first = {
+      lineNumber: 1,
+      prose: `一行目 ${place}`,
+      translation: `Line one ${place}`,
+    };
     settleResult(commandIdAt(2), {
-      lines: [`// Line one ${place}`, "// An old line two", "// An old line three", "run();"],
+      translations: [
+        first,
+        { lineNumber: 2, prose: "古い二行目", translation: "An old line two" },
+        { lineNumber: 3, prose: "古い三行目", translation: "An old line three" },
+      ],
     });
     settleResult(commandIdAt(3), {
-      lines: [`// Line one ${place}`, "// A new line two", "run();"],
+      translations: [
+        first,
+        { lineNumber: 2, prose: "新しい二行目", translation: "A new line two" },
+      ],
     });
     await after(() => {});
     const row = [
