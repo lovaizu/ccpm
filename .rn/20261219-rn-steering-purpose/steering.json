@@ -53,33 +53,28 @@
   },
   "tasks": [
     {
-      "id": "026",
-      "task": "Change dev/rn/architecture.md so that what's over leaves the steering for closed.json: a met opportunity and a set-aside solution, as closed tasks do, while an opportunity not made stays for the user to decide; and so that what one deliverable alone rests on is kept with its task, which the evaluator isn't given, and leaves with it, the decisions holding only what the work beyond that task turns on. The mechanism: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. Change the principles, concepts, strategies, sequences, figures, and tree that this reaches, and no other.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "027",
       "task": "Change plugins/rn/domain/schemas/ and plugins/rn/domain/scripts/steering/ to that architecture, with the unit tests in dev/rn/tests/: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. A closed.json or steering of an older rn, without either, still reads; the descriptions in the schemas say what each now holds.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "028",
       "task": "Change plugins/rn/domain/orchestrator.md to that architecture and those schemas: the tree keeps each need still to decide and gives what's over to the aim's `closed`; what one deliverable alone rests on goes in its task's `rests_on` in place of the line that puts what each deliverable rests on among the decisions; and the generator's, fixer's, and refactorer's parts in plugins/rn/domain/ only where they must know of `rests_on`.",
       "kind": "prompt",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "029",
       "task": "Change the Unreleased lines of plugins/rn/CHANGELOG.md so that a work of an older rn is said to ask for its purpose and intent only where it hasn't ended, and the plan staying short still reads true of the whole change, each a short sentence.",
       "kind": "general",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

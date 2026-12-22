@@ -270,8 +270,9 @@ Strategies:
   over three targets with needs already met and a solution set aside.
 - The steering keeps with each task what the task's deliverables alone rest on, and it goes to the
   closed record with the task. At the hearing it stands among the decisions until the aim that gives
-  the tasks moves it to its task. A later task on the same deliverable is given again what of it
-  still holds. [P5.8]\
+  the tasks moves it to its task. Whether a later task mends or refactors the same deliverable, the
+  orchestrator gives the task what of it still holds, in the aim that gives the task before it
+  starts, and reads it in the closed record where the earlier task has closed. [P5.8]\
   Intent: the decisions stay few as deliverables are made, while whoever makes, mends, or refactors
   one still does it as the user decided.\
   Over: keeping it among the decisions, as each deliverable then adds to what every conversation
@@ -529,10 +530,10 @@ sequenceDiagram
         U->>O: agrees (Purpose) [P5.3]
         O->>S: gives the aim, with the purpose and intent as the user agreed to them (Steering) [P5.3]
       end
-      opt the user's words bear on how the work goes on, beyond this mend [P5.5]
+      opt the user's words bear on how the work goes on, beyond the deliverables to mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      O->>S: gives the aim, with a task in this stage to mend it (Task) [P9.7]
+      O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
       O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
       S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
       O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
@@ -567,6 +568,7 @@ sequenceDiagram
     S-->>O: names the first task of the refactoring (Stage) [P10.5]
   end
   loop each kind of deliverable in the pull request [P10.5]
+    O->>S: gives the aim, the kind's task holding what still holds of what its deliverables alone rest on (Task) [P5.8]
     O->>S: starts the kind's task of the refactoring (Task) [P10.5]
     S-->>O: names the refactorer, with each best practice of the kind, the steering's path, and what its deliverables alone rest on (Best practice) [P10.5]
     O->>RF: refactors the kind's deliverables across the pull request (Round) [P6.2]
@@ -587,7 +589,7 @@ sequenceDiagram
     O->>I: reviews the pull request as its author would (Work) [P4.1]
     I-->>O: gives each finding (Problem) [P4.1]
     opt a finding worth mending [P5.1]
-      O->>S: gives the aim, with a task to mend it (Task) [P9.7]
+      O->>S: gives the aim, with a task to mend it, holding what still holds of what its deliverables alone rest on (Task) [P5.8, P9.7]
       O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.6]
       S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
       O->>F: mends it, with no refactoring after (Fix) [P10.6]

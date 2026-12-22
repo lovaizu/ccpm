@@ -240,6 +240,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Change dev/rn/architecture.md so that what's over leaves the steering for closed.json: a met opportunity and a set-aside solution, as closed tasks do, while an opportunity not made stays for the user to decide; and so that what one deliverable alone rests on is kept with its task, which the evaluator isn't given, and leaves with it, the decisions holding only what the work beyond that task turns on. The mechanism: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. Change the principles, concepts, strategies, sequences, figures, and tree that this reaches, and no other.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
