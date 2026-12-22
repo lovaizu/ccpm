@@ -1,0 +1,21 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/elements/Markdown.tsx",
+    "dev/spot/src/elements/emoji.ts",
+    "dev/spot/src/elements/rendered.ts",
+    "dev/spot/src/elements/translation.ts",
+    "dev/spot/tests/unit/page/elements/rendered.test.ts",
+    "dev/spot/tests/unit/page/elements/translation.test.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-markdown.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/markdown/FileMarkdown.test.ts",
+    "dev/spot/video/replies.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DnfF47zF.js",
+    "plugins/spot/dist/assets/core-BJB2gojz.js",
+    "plugins/spot/dist/assets/engine-javascript-BZI0T59y.js",
+    "plugins/spot/dist/assets/index-D92N768b.js",
+    "plugins/spot/dist/assets/shiki-BFJ_XBJh.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-Ddsu5KF4.js"
+  ]
+}

@@ -59,13 +59,16 @@ test("Given a paragraph, a rule and a table, when the Markdown is rendered, then
   const text = "Text\n\n---\n\n| Name | Role |\n| - | - |\n| spot | page |\n";
   const { tree, marks, shown } = render(text);
   const cells = [...marks.values()].filter((mark) => mark.kind === "cell");
-  expect([shown.map((leaf) => leaf.type), cells]).toEqual([
+  const [name, role, spot, page] = shown.flatMap((leaf) =>
+    leaf.type === "table" ? leaf.children.flatMap((row) => row.children) : [],
+  );
+  expect<unknown>([shown.map((leaf) => leaf.type), cells]).toEqual([
     ["paragraph", "thematicBreak", "table"],
     [
-      { kind: "cell", lineFrom1: 5, columnFrom1: 1, header: "Name", text: "Name" },
-      { kind: "cell", lineFrom1: 5, columnFrom1: 2, header: "Role", text: "Role" },
-      { kind: "cell", lineFrom1: 7, columnFrom1: 1, header: "Name", text: "spot" },
-      { kind: "cell", lineFrom1: 7, columnFrom1: 2, header: "Role", text: "page" },
+      { kind: "cell", cell: name, lineFrom1: 5, columnFrom1: 1, header: "Name", text: "Name" },
+      { kind: "cell", cell: role, lineFrom1: 5, columnFrom1: 2, header: "Role", text: "Role" },
+      { kind: "cell", cell: spot, lineFrom1: 7, columnFrom1: 1, header: "Name", text: "spot" },
+      { kind: "cell", cell: page, lineFrom1: 7, columnFrom1: 2, header: "Role", text: "page" },
     ],
   ]);
   void tree;

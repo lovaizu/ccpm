@@ -178,3 +178,35 @@ test("Given the diff of a Markdown file whose paragraph changed a word, when the
     "Comment on line 1 of the new side",
   );
 });
+
+test("Given the diff of a Markdown file whose table changed a cell, when the user turns translation on, then the old table shows before the new one, the cells of each translated", async () => {
+  await show(
+    true,
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -1,3 +1,3 @@\n | 機能の説明 |\n | - |\n-| 表を読む |\n+| 表を書く |\n",
+        sides: {
+          old: "| 機能の説明 |\n| - |\n| 表を読む |\n",
+          new: "| 機能の説明 |\n| - |\n| 表を書く |\n",
+        },
+      },
+    ],
+    3,
+  );
+  await after(() => toggle()?.click());
+  const english: Record<string, string> = {
+    機能の説明: "What it does",
+    表を読む: "Reads the table",
+    表を書く: "Writes the table",
+  };
+  const asked = translations();
+  asked.forEach((text, index) =>
+    settleResult(commandIdAt(index - asked.length), { text: english[text] }),
+  );
+  await after(() => {});
+  expect([textsOf('[data-side="old"] :is(th, td)'), textsOf("th, td")]).toEqual([
+    ["What it does", "Reads the table"],
+    ["What it does", "Reads the table", "What it does", "Writes the table"],
+  ]);
+});

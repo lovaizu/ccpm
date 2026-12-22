@@ -1,26 +1,53 @@
-// Which leaf blocks of Markdown are prose that the page shows translated, and how a translation
+// Which blocks of Markdown are prose that the page shows translated, and how a translation
 // reads as the words of its block.
 import type { ElementContent } from "hast";
-import type { Definition, FootnoteDefinition, Nodes, Root } from "mdast";
+import type { Definition, FootnoteDefinition, Nodes, Root, TableCell } from "mdast";
 import { gfmToMarkdown } from "mdast-util-gfm";
 import { mathToMarkdown } from "mdast-util-math";
 import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
-import { type Leaf, treeOf } from "./leaves";
+import { withoutShortcodes } from "./emoji";
+import { type Leaf, leavesIn, treeOf } from "./leaves";
 
 // The extensions match those that treeOf() of leaves.ts reads Markdown with.
 function markdownOf(node: Nodes): string {
   return toMarkdown(node, { extensions: [gfmToMarkdown(), mathToMarkdown()] }).trim();
 }
 
+export type Block = Leaf | TableCell;
+
+/** A table goes cell by cell, so that no translation can change its shape. */
+export function blocksIn(tree: Root): Block[] {
+  return leavesIn(tree).flatMap((leaf): Block[] =>
+    leaf.type === "table" ? leaf.children.flatMap((row) => row.children) : [leaf],
+  );
+}
+
+const LETTER = /\p{L}/u;
+
+function saysWords(node: Nodes): boolean {
+  if (node.type === "text") return LETTER.test(withoutShortcodes(node.value));
+  if (node.type === "image" || node.type === "imageReference") {
+    return LETTER.test(toString(node));
+  }
+  // A link that shows its own target, such as a bare URL or a file's name.
+  if (node.type === "link" && node.url === toString(node)) return false;
+  return "children" in node && node.children.some(saysWords);
+}
+
 /**
- * Only a paragraph or a heading is prose, as code, diagrams, formulas, tables, and raw HTML stay as
- * written.
+ * Code, diagrams, formulas, and raw HTML stay as written. Many cells of a table hold a number, a
+ * mark, or code alone, which would each cost a request that translates nothing.
  */
-export function proseOf(leaf: Leaf): string | undefined {
-  if (leaf.type !== "paragraph" && leaf.type !== "heading") return undefined;
-  if (toString(leaf).trim() === "") return undefined;
-  return markdownOf({ type: "paragraph", children: leaf.children });
+export function proseOf(block: Block): string | undefined {
+  if (block.type === "tableCell") {
+    if (!saysWords(block)) return undefined;
+  } else if (block.type !== "paragraph" && block.type !== "heading") {
+    return undefined;
+  } else if (toString(block).trim() === "") {
+    return undefined;
+  }
+  return markdownOf({ type: "paragraph", children: block.children });
 }
 
 function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {
@@ -53,6 +80,15 @@ export function wordsOf(translation: string, definitions: string): Root {
     type: "root",
     children: [{ type: "paragraph", children: [{ type: "text", value: translation }] }],
   };
+}
+
+/**
+ * Read as a table's cell, as a cell may hold what starts another block elsewhere, such as the
+ * `<ul>` of a list in raw HTML.
+ */
+export function cellWordsOf(translation: string, definitions: string): Root {
+  const cell = translation.replaceAll(/\s*\n\s*/g, " ").replaceAll(/\\?\|/g, "\\|");
+  return treeOf(`| ${cell} |\n| - |\n\n${definitions}`);
 }
 
 // rendered.ts renders a footnote mark as a sup that holds its link.

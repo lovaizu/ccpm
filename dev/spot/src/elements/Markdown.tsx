@@ -2,7 +2,7 @@
 // shows its own way.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
-import type { Element, ElementContent } from "hast";
+import type { Element, ElementContent, Root as HastRoot } from "hast";
 import type { Code, Root } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { find, html } from "property-information";
@@ -14,13 +14,21 @@ import Diagram from "./Diagram";
 import { emojiOf, putEmoji } from "./emoji";
 import Formula from "./Formula";
 import { yamlReaderOf } from "./frontmatter";
-import { drawingOf, type Leaf, leavesIn, treeOf, unrenderedOf } from "./leaves";
+import { drawingOf, type Leaf, treeOf, unrenderedOf } from "./leaves";
 import { namedIn, repositoryPathOf, targetOf } from "./links";
 import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
 import { type Labels, type Mark, type Rendered, renderedOf, takeAlertsIn } from "./rendered";
 import { isDark } from "./schemes";
-import { definitionsOf, footnotesKept, proseOf, wordsOf } from "./translation";
+import {
+  type Block,
+  blocksIn,
+  cellWordsOf,
+  definitionsOf,
+  footnotesKept,
+  proseOf,
+  wordsOf,
+} from "./translation";
 import UnshownImage from "./UnshownImage";
 
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
@@ -60,7 +68,7 @@ type How = {
   image?: ShowImage;
   files?: FileLinks;
   translated?: Translated;
-  prose: Map<Leaf, string>;
+  prose: Map<Block, string>;
   look: Look;
   path: string;
   marks: Map<string, Mark>;
@@ -140,18 +148,18 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
-type Prose = { sources: Map<Leaf, string>; texts: string[] };
+type Prose = { sources: Map<Block, string>; texts: string[] };
 
 // Read before the emoji of each shortcode go in, so that a block goes to be translated as written,
 // whether the emoji have come or not.
 function proseIn(tree: Root): Prose {
-  const sources = new Map<Leaf, string>();
+  const sources = new Map<Block, string>();
   const texts: string[] = [];
-  for (const leaf of leavesIn(tree)) {
-    const source = proseOf(leaf);
+  for (const block of blocksIn(tree)) {
+    const source = proseOf(block);
     if (source === undefined) continue;
-    sources.set(leaf, source);
-    texts.push(toString(leaf));
+    sources.set(block, source);
+    texts.push(toString(block));
   }
   return { sources, texts };
 }
@@ -161,13 +169,28 @@ function putEmojiOf(text: string, tree: Root): void {
   if (emoji !== undefined) putEmoji(tree, emoji);
 }
 
-function translatedIn(translation: string, written: ElementContent[], how: How): JSX.Element {
-  const tree = wordsOf(translation, how.definitions);
+function firstIn(node: HastRoot | Element, tagName: string): Element | undefined {
+  for (const child of node.children) {
+    if (child.type !== "element") continue;
+    const found = child.tagName === tagName ? child : firstIn(child, tagName);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+function translatedIn(
+  translation: string,
+  written: ElementContent[],
+  how: How,
+  within: "paragraph" | "cell",
+): JSX.Element {
+  const readWords = within === "cell" ? cellWordsOf : wordsOf;
+  const tree = readWords(translation, how.definitions);
   putEmojiOf(translation, tree);
   const words = renderedOf(tree, translation, how.labels);
-  const paragraph = words.tree.children.find((child) => child.type === "element");
+  const holder = firstIn(words.tree, within === "cell" ? "th" : "p");
   const said =
-    paragraph?.children ?? /* istanbul ignore next -- wordsOf() gives a paragraph first */ [];
+    holder?.children ?? /* istanbul ignore next -- readWords() gives its holder first */ [];
   return all(footnotesKept(said, written), { ...how, marks: words.marks }, false);
 }
 
@@ -186,7 +209,7 @@ function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
     const translation = translated(source);
     return translation === undefined
       ? all(written, how, false)
-      : [space, translatedIn(translation, written, how)];
+      : [space, translatedIn(translation, written, how, "paragraph")];
   };
   return (
     <>
@@ -226,11 +249,16 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
 }
 
 function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: How): JSX.Element {
-  const rendered = () => (
-    <div class={classOf("td.content", how.look)}>{all(element.children, how, false)}</div>
-  );
-  const { kind: _, ...cell } = what;
-  const shown = how.cell === undefined ? rendered() : how.cell(cell, rendered);
+  const { kind: _, cell, ...place } = what;
+  const source = how.prose.get(cell);
+  const words = () => {
+    const translation = source === undefined ? undefined : how.translated?.(source);
+    return translation === undefined
+      ? all(element.children, how, false)
+      : translatedIn(translation, element.children, how, "cell");
+  };
+  const rendered = () => <div class={classOf("td.content", how.look)}>{words()}</div>;
+  const shown = how.cell === undefined ? rendered() : how.cell(place, rendered);
   return plain(element, how, shown, `${element.tagName}.cell`);
 }
 
@@ -433,7 +461,7 @@ export default function Markdown(props: {
             image: props.image,
             files: props.files,
             translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
-            prose: now.prose?.sources ?? new Map<Leaf, string>(),
+            prose: now.prose?.sources ?? new Map<Block, string>(),
             look: look(),
             path: props.path ?? "",
             marks: now.marks,
