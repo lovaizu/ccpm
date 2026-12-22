@@ -1,6 +1,7 @@
 // What the page does for a JSON file otherwise than for every file: it draws a file that parses as
 // strict JSON as a document, and translates its prose by its source, each run only where its
-// translation keeps each part's path, and leaves the file's diff, and a file that doesn't parse, as code.
+// translation keeps each part's path, and leaves the file's diff, and a file that doesn't parse,
+// whose parts have no path, as code.
 import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createMemo } from "solid-js";
 import { wordsOf } from "../../../i18n/language";
@@ -24,14 +25,17 @@ export const json: Kind = {
       loadingValue: undefined,
     });
     const runs = createMemo(() =>
-      handed.translated() && written() !== undefined ? translatedRunsOf(handed.lines()) : undefined,
+      handed.translated() ? translatedRunsOf(handed.lines()) : undefined,
     );
     const shown = createMemo(
       async () => {
         const value = written();
         const translated = runs();
-        if (value === undefined || translated === undefined) return undefined;
+        if (translated === undefined) return undefined;
         const source = handed.lines();
+        if (value === undefined) {
+          return { lines: withRuns(source, translated), value: undefined, moved: [] };
+        }
         const { kept, moved } = await runsKeepingPaths(value, source, translated);
         const lines = withRuns(source, kept);
         return { lines, value: await valueOf(lines.join("\n")), moved };
@@ -67,7 +71,7 @@ export const json: Kind = {
     // TODO(rn@ccpm): task 005 gives the file's diff a Translate by translatedDiffOf().
     return {
       renders: () => (written() === undefined ? undefined : true),
-      translates: () => written() !== undefined,
+      translates: () => true,
       look: () => (drawn() === undefined ? "written" : "rendered"),
       body: () => (drawn() === undefined ? undefined : document),
       shown: () => shown()?.lines,

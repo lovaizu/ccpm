@@ -27,7 +27,7 @@
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

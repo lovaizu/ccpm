@@ -1,9 +1,10 @@
 // What the page does for a Markdown file otherwise than for every file: it renders the file and its
-// diff as GitHub does, and translates the rendered prose.
+// diff as GitHub does, and translates the rendered prose, and the file's Source view by its lines.
 import { createMemo, Show } from "solid-js";
 import { elementsOf } from "../../sheet/element";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
+import { shownTranslated } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import { type DiffElement, elementFrom1OnDiff, markedOnDiff, renderedDiffOf } from "./renderedDiff";
@@ -32,13 +33,12 @@ export const markdown: Kind = {
         translated={handed.translated()}
       />
     );
-    // TODO(rn@ccpm): task 004 translates the file's Source view too, its lines by
-    // sheet/translatedSource.ts's translatedLinesOf().
     return {
       renders: () => true,
-      translates: handed.rendered,
+      translates: () => true,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
+      shown: shownTranslated(handed.lines, () => handed.translated() && !handed.rendered()),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),
     };
   },

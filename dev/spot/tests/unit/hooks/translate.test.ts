@@ -27,16 +27,6 @@ function markdownSystemFor(language: string): string {
   ].join(" ");
 }
 
-function textSystemFor(language: string): string {
-  return [
-    `You translate one paragraph of a plain-text file for a reader of ${language}.`,
-    `Reply with a JSON object whose "text" is the paragraph's translation into ${language} alone, as plain text, with no word of your own.`,
-    "The reader sees each character as you write it, so add no mark of Markdown, such as backticks, asterisks, or a # at the start of a line.",
-    "Keep these as written: names of files and commands, code, numbers and signs such as 2*3*4 or <TAB>, and URLs.",
-    "Give your translation as many lines as the paragraph has, breaking it where the paragraph breaks, so that each line holds what its line of the paragraph says.",
-  ].join(" ");
-}
-
 function sourceSystemFor(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
@@ -106,28 +96,6 @@ test("Given a block of a Markdown file in Japanese for a page in English, when H
   });
 });
 
-test("Given a paragraph of a plain-text file in Japanese for a page in English, when Haiku's request is made, then Haiku is told to put it into English as plain text with its line breaks kept, the paragraph being the message", () => {
-  expect(
-    translateRequest({ text: "my_config_file.txt を\n開きます。", language: "en", form: "text" }),
-  ).toEqual({
-    model: "haiku",
-    system: textSystemFor("English"),
-    prompt: "my_config_file.txt を\n開きます。",
-    maxTokens: 8192,
-    schema: TEXT_REPLY,
-  });
-});
-
-test("Given a paragraph of a plain-text file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as plain text", () => {
-  expect(translateRequest({ text: "Open it.", language: "ja", form: "text" })).toEqual({
-    model: "haiku",
-    system: textSystemFor("Japanese"),
-    prompt: "Open it.",
-    maxTokens: 8192,
-    schema: TEXT_REPLY,
-  });
-});
-
 test("Given a run of a JSON file's source in Japanese for a page in English, when Haiku's request is made, then Haiku is told to give only the prose that it put into English, the run being the message, its line with its number and its spaces", () => {
   expect(translateRequest(SOURCE)).toEqual({
     model: "haiku",
@@ -175,19 +143,19 @@ test("Given a language that the page doesn't show, when Haiku's request is made,
   });
 });
 
-test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown, text, or source", () => {
+test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown or source", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja", form: "html" }))).toEqual(
     {
       type: WrongMessage,
-      message: 'a translation\'s "form" must be "markdown", "text", or "source", not "html"',
+      message: 'a translation\'s "form" must be "markdown" or "source", not "html"',
     },
   );
 });
 
-test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown, text, or source", () => {
+test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown or source", () => {
   expect(thrown(() => translateRequest({ text: "Run it.", language: "ja" }))).toEqual({
     type: WrongMessage,
-    message: 'a translation\'s "form" must be "markdown", "text", or "source", not left out',
+    message: 'a translation\'s "form" must be "markdown" or "source", not left out',
   });
 });
 

@@ -18,14 +18,12 @@ const AT_ONCE = 8;
 
 const KEPT = "spot.translation:";
 
-// TODO(rn@ccpm): task 004 drops "text", as a text file then goes by its source.
 /**
  * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
- * translation the page renders as Markdown; "text", a paragraph of a text file, whose translation
- * the page shows character for character, its line breaks kept; or "source", a run of whole lines
- * of a file's source, whose prose alone the page draws translated, each piece in its place.
+ * translation the page renders as Markdown; or "source", a run of whole lines of a file's source,
+ * whose prose alone the page draws translated, each piece in its place.
  */
-export type Form = "markdown" | "text" | "source";
+export type Form = "markdown" | "source";
 
 type ProseTranslation = { lineNumber: number; prose: string; translation: string };
 
@@ -174,14 +172,13 @@ export function translationOf(source: string, form: Form): string | undefined {
 }
 
 /**
- * Prose written in the language in use, or holding no letter, reads as written, and none of its
- * blocks goes to Haiku.
+ * For the prose of a rendered file alone, where most letters are prose: written in the language in
+ * use, or holding no letter, it reads as written, and none of its blocks goes to Haiku.
  */
 export function translatorOf(
   prose: string[],
-  form: Form,
 ): ((source: string) => string | undefined) | undefined {
   const written = writtenIn(prose);
   if (written === undefined || written === language()) return undefined;
-  return (source) => translationOf(source, form);
+  return (source) => translationOf(source, "markdown");
 }

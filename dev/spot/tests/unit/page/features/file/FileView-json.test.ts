@@ -444,31 +444,27 @@ test.each([
   },
 );
 
-// TODO(rn@ccpm): task 004 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a .json file with a comment, which isn't strict JSON, in Japanese, when the user turns translation on, then its run goes to be translated as source, and its lines show from the translation as a code file's, with no check of its paths",
-  async () => {
-    const lines = ["{", "  // 待ち受けるポートです。", '  "port": 8080', "}"];
-    const before = (await notices()).length;
-    await show(lines, 1);
-    asked.length = 0;
-    await after(() => translate()?.click());
-    const sent = bodiesAsked();
-    settleResult(commandIdAt(RUN), {
-      translations: [
-        { lineNumber: 2, prose: "待ち受けるポートです。", translation: "The port it listens on." },
-      ],
-    });
-    await after(() => {});
-    expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
-      [
-        {
-          command: "translate",
-          params: { text: lines.join("\n"), language: "en", form: "source" },
-        },
-      ],
-      ["1{", "2  // The port it listens on.", '3  "port": 8080', "4}"],
-      [],
-    ]);
-  },
-);
+test("Given a .json file with a comment, which isn't strict JSON, in Japanese, when the user turns translation on, then its run goes to be translated as source, and its lines show from the translation as a code file's, with no check of its paths", async () => {
+  const lines = ["{", "  // 待ち受けるポートです。", '  "port": 8080', "}"];
+  const before = (await notices()).length;
+  await show(lines, 1);
+  asked.length = 0;
+  await after(() => translate()?.click());
+  const sent = bodiesAsked();
+  settleResult(commandIdAt(RUN), {
+    translations: [
+      { lineNumber: 2, prose: "待ち受けるポートです。", translation: "The port it listens on." },
+    ],
+  });
+  await after(() => {});
+  expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
+    [
+      {
+        command: "translate",
+        params: { text: lines.join("\n"), language: "en", form: "source" },
+      },
+    ],
+    ["1{", "2  // The port it listens on.", '3  "port": 8080', "4}"],
+    [],
+  ]);
+});

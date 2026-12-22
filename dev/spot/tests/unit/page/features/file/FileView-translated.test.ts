@@ -54,9 +54,7 @@ function answerRuns(tag: string): Promise<void> {
   return after(() => {});
 }
 
-// TODO(rn@ccpm): task 004 gives a code and a settings file their Translate, and removes
-// test.failing.
-test.failing.each(["src/a.ts", "config/app.yaml"])(
+test.each(["src/a.ts", "config/app.yaml"])(
   "Given the file %s in Japanese picked, when the page shows it, then its lines show as written with Translate off, and none goes to be translated",
   async (path) => {
     await show(path, linesOf(path));
@@ -68,8 +66,7 @@ test.failing.each(["src/a.ts", "config/app.yaml"])(
   },
 );
 
-// TODO(rn@ccpm): task 004 shows each of these files' lines translated, and removes test.failing.
-test.failing.each([
+test.each([
   ["a code file", "src/a.ts", false],
   ["a settings file", "config/app.yaml", false],
   ["a text file", "docs/notes.txt", false],
@@ -96,65 +93,51 @@ test.failing.each([
   },
 );
 
-// TODO(rn@ccpm): task 004 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a code file translated, when the user turns translation off, then its lines show as written again",
-  async () => {
-    await show("src/off.ts", linesOf("off"), 2);
-    await turnTranslation();
-    await answerRuns("off");
-    await turnTranslation();
-    expect([shownLines(), translate()?.getAttribute("aria-pressed")]).toEqual([
-      numbered(linesOf("off")),
-      "false",
-    ]);
-  },
-);
+test("Given a code file translated, when the user turns translation off, then its lines show as written again", async () => {
+  await show("src/off.ts", linesOf("off"), 2);
+  await turnTranslation();
+  await answerRuns("off");
+  await turnTranslation();
+  expect([shownLines(), translate()?.getAttribute("aria-pressed")]).toEqual([
+    numbered(linesOf("off")),
+    "false",
+  ]);
+});
 
-// TODO(rn@ccpm): task 004 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a code file translated, when the user picks a line of the translation, then the comment form opens on that line, as on the file as written",
-  async () => {
-    await show("src/pick.ts", linesOf("pick"), 2);
-    await turnTranslation();
-    await answerRuns("pick");
-    await after(() => page?.querySelector<HTMLElement>('button[aria-label="Line 4"]')?.click());
-    expect(
-      page
-        ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
-        ?.getAttribute("aria-label"),
-    ).toBe("Comment on line 4");
-  },
-);
+test("Given a code file translated, when the user picks a line of the translation, then the comment form opens on that line, as on the file as written", async () => {
+  await show("src/pick.ts", linesOf("pick"), 2);
+  await turnTranslation();
+  await answerRuns("pick");
+  await after(() => page?.querySelector<HTMLElement>('button[aria-label="Line 4"]')?.click());
+  expect(
+    page
+      ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
+      ?.getAttribute("aria-label"),
+  ).toBe("Comment on line 4");
+});
 
-// TODO(rn@ccpm): task 004 builds what this case reaches, and removes test.failing.
-test.failing(
-  "Given a code file translated, when Claude Code changes a line of its second run, then only that run goes to be translated again, and the first run's lines show from the translation they had",
-  async () => {
-    await show("src/edit.ts", linesOf("edit"), 2);
-    await turnTranslation();
-    await answerRuns("edit");
-    const edited = [...linesOf("edit").slice(0, 3), "// 直しました。edit"];
-    asked.length = 0;
-    // The file's lines, then the changed run's translation.
-    replyTimes("POST /api/commands, tree", 1);
-    await changeFile("src/edit.ts", edited);
-    const sent = bodiesAsked();
-    settleResult(commandIdAt(-1), {
-      translations: [
-        { lineNumber: 1, prose: "直しました。edit", translation: "It's mended. edit" },
-      ],
-    });
-    await after(() => {});
-    expect([sent, shownLines()]).toEqual([
-      [
-        { command: "file", params: { path: "src/edit.ts" } },
-        {
-          command: "translate",
-          params: { text: "// 直しました。edit", language: "en", form: "source" },
-        },
-      ],
-      numbered([...translatedOf("edit").slice(0, 3), "// It's mended. edit"]),
-    ]);
-  },
-);
+test("Given a code file translated, when Claude Code changes a line of its second run, then only that run goes to be translated again, and the first run's lines show from the translation they had", async () => {
+  await show("src/edit.ts", linesOf("edit"), 2);
+  await turnTranslation();
+  await answerRuns("edit");
+  const edited = [...linesOf("edit").slice(0, 3), "// 直しました。edit"];
+  asked.length = 0;
+  // The file's lines, then the changed run's translation.
+  replyTimes("POST /api/commands, tree", 1);
+  await changeFile("src/edit.ts", edited);
+  const sent = bodiesAsked();
+  settleResult(commandIdAt(-1), {
+    translations: [{ lineNumber: 1, prose: "直しました。edit", translation: "It's mended. edit" }],
+  });
+  await after(() => {});
+  expect([sent, shownLines()]).toEqual([
+    [
+      { command: "file", params: { path: "src/edit.ts" } },
+      {
+        command: "translate",
+        params: { text: "// 直しました。edit", language: "en", form: "source" },
+      },
+    ],
+    numbered([...translatedOf("edit").slice(0, 3), "// It's mended. edit"]),
+  ]);
+});

@@ -1,11 +1,13 @@
 // What the page does for an HTML file otherwise than for every file: it shows the file as a browser
-// does, where Point picks a part of it for a comment on the part's source lines.
+// does, where Point picks a part of it for a comment on the part's source lines, and translates its
+// Source view by its lines.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
 import { wordsOf } from "../../../i18n/language";
 import type { LineRange } from "../../../state/feedback";
 import type { Body, Kind } from "../../sheet/kind";
+import { shownTranslated } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import { words } from "./words";
@@ -54,10 +56,10 @@ export const html: Kind = {
       />
     );
     // TODO(rn@ccpm): task 006 gives the rendered file a Translate, which FileHtml.tsx hands the
-    // picker; task 004 translates its Source view's lines by sheet/translatedSource.ts's
-    // translatedLinesOf(), and task 005 its diff by translatedDiffOf().
+    // picker, and task 005 its diff one by translatedDiffOf().
     return {
       renders: () => true,
+      translates: () => !handed.rendered(),
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>
@@ -67,6 +69,7 @@ export const html: Kind = {
         </Show>
       ),
       body: () => (handed.rendered() ? shown : undefined),
+      shown: shownTranslated(handed.lines, () => handed.translated() && !handed.rendered()),
       // Its threads lie beside its header.
       elements: () => (handed.rendered() ? [] : undefined),
     };

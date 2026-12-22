@@ -39,7 +39,7 @@ const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
 export type Translation = {
   text: string;
   language: "en" | "ja";
-  form: "markdown" | "text" | "source";
+  form: "markdown" | "source";
 };
 
 /** With `editsAsked`, the run allows each edit's card at once, as the user would. */

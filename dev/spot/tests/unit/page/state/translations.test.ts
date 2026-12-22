@@ -101,7 +101,7 @@ test("Given a block translated into English, when the page shows Japanese, then 
   inLanguage("en");
 });
 
-test("Given a block translated as a block of Markdown, when the same text is read as a paragraph of plain text, then the page asks for it as plain text", async () => {
+test("Given a block translated as a block of Markdown, when the same text is read as a run of a file's source, then the page asks for it as source", async () => {
   inLanguage("en");
   await read(["同じ文です。"]);
   settleResult(commandIdAt(0), { text: "The same sentence." });
@@ -109,15 +109,19 @@ test("Given a block translated as a block of Markdown, when the same text is rea
   asked.length = 0;
   open();
   reply("POST /api/commands, tree");
-  const before = translationOf("同じ文です。", "text");
+  const before = translationOf("同じ文です。", "source");
   await settle();
   const params = bodiesAsked();
-  settleResult(commandIdAt(1), { text: "The same sentence, as plain text." });
+  settleResult(commandIdAt(1), {
+    translations: [
+      { lineNumber: 1, prose: "同じ文です。", translation: "The same sentence, as source." },
+    ],
+  });
   await settle();
-  expect([before, params, translationOf("同じ文です。", "text")]).toEqual([
+  expect([before, params, translationOf("同じ文です。", "source")]).toEqual([
     undefined,
-    [{ command: "translate", params: { text: "同じ文です。", language: "en", form: "text" } }],
-    "The same sentence, as plain text.",
+    [{ command: "translate", params: { text: "同じ文です。", language: "en", form: "source" } }],
+    "The same sentence, as source.",
   ]);
 });
 
@@ -169,16 +173,16 @@ test("Given a result with no text, when it comes, then the block stays as writte
 
 test("Given prose in the language in use, when the page asks how to read it, then it reads as written, and no block of it goes to Haiku", async () => {
   inLanguage("en");
-  const translator = translatorOf(["Read it as written.", "Usage"], "markdown");
+  const translator = translatorOf(["Read it as written.", "Usage"]);
   await settle();
   expect([translator, asked]).toEqual([undefined, []]);
 });
 
-test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use, in the form that the page names", async () => {
+test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use, as a block of Markdown", async () => {
   inLanguage("ja");
   open();
   reply("POST /api/commands, tree");
-  const translator = translatorOf(["Read it in Japanese."], "text");
+  const translator = translatorOf(["Read it in Japanese."]);
   translator?.("Read it in Japanese.");
   await settle();
   const params = bodiesAsked();
@@ -188,7 +192,7 @@ test("Given prose in the other language, when the page asks how to read it, then
     [
       {
         command: "translate",
-        params: { text: "Read it in Japanese.", language: "ja", form: "text" },
+        params: { text: "Read it in Japanese.", language: "ja", form: "markdown" },
       },
     ],
     "日本語で読みます。",
@@ -198,7 +202,7 @@ test("Given prose in the other language, when the page asks how to read it, then
 
 test("Given prose with no letter, when the page asks how to read it, then it reads as written", () => {
   inLanguage("en");
-  expect(translatorOf(["123"], "markdown")).toBeUndefined();
+  expect(translatorOf(["123"])).toBeUndefined();
 });
 
 test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {

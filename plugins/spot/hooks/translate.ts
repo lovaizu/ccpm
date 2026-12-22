@@ -33,18 +33,6 @@ function markdownSystemOf(language: string): string {
   ].join(" ");
 }
 
-// What Haiku is told of a paragraph of a plain-text file, which the page shows character for
-// character, its line breaks kept.
-function textSystemOf(language: string): string {
-  return [
-    `You translate one paragraph of a plain-text file for a reader of ${language}.`,
-    `Reply with a JSON object whose "text" is the paragraph's translation into ${language} alone, as plain text, with no word of your own.`,
-    "The reader sees each character as you write it, so add no mark of Markdown, such as backticks, asterisks, or a # at the start of a line.",
-    "Keep these as written: names of files and commands, code, numbers and signs such as 2*3*4 or <TAB>, and URLs.",
-    "Give your translation as many lines as the paragraph has, breaking it where the paragraph breaks, so that each line holds what its line of the paragraph says.",
-  ].join(" ");
-}
-
 // What Haiku is told of a run of whole lines of a file's source, where the page puts each
 // translation in its prose's place, so that a comment on a line still names that line and a JSON
 // part's path.
@@ -125,16 +113,9 @@ const ProseTranslation = JsonObject(
 
 const Text = JsonObject({ text: v.string(TEXT_SHAPE) }, TEXT_SHAPE);
 
-// TODO(rn@ccpm): task 004 drops "text", as a text file then goes by its source, its lines in runs.
 const FORMS = {
   markdown: {
     systemOf: markdownSystemOf,
-    schema: TEXT_REPLY,
-    reply: Text,
-    shape: TEXT_SHAPE,
-  },
-  text: {
-    systemOf: textSystemOf,
     schema: TEXT_REPLY,
     reply: Text,
     shape: TEXT_SHAPE,
@@ -168,8 +149,8 @@ const Translation = JsonObject(
     ),
     language: v.picklist(["en", "ja"], 'a translation\'s "language" must be "en" or "ja"'),
     form: v.picklist(
-      ["markdown", "text", "source"],
-      'a translation\'s "form" must be "markdown", "text", or "source"',
+      ["markdown", "source"],
+      'a translation\'s "form" must be "markdown" or "source"',
     ),
   },
   "a translation must be a JSON object",

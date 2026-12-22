@@ -68,8 +68,10 @@ function frameDocument(): Document {
   return shown;
 }
 
-// TODO(rn@ccpm): task 006 finds Point by its name, as the header then shows Translate before it.
-const point = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
+const point = () =>
+  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
+    (each) => each.textContent === "Point",
+  ) ?? null;
 const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
 

@@ -98,20 +98,14 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   expect(now).toEqual(["見出し", "段落です。"]);
 });
 
-// TODO(rn@ccpm): tasks 004 and 005 translate a Markdown file's Source view and its diff's, as
-// FileView-translated.test.ts and DiffView.test.ts state, and remove this case.
-test.each([
-  ["a Markdown file", showFile],
-  ["the diff of a Markdown file", showDiff],
-])(
-  "Given %s shown rendered, when the user switches it to Source, then it shows no toggle of translation",
-  async (_, showIt) => {
-    await showIt();
-    const before = toggle()?.textContent;
-    await after(() => choose(page, "Source"));
-    expect([before, toggle()]).toEqual(["Translate", null]);
-  },
-);
+// TODO(rn@ccpm): task 005 translates the Source view of a Markdown file's diff, as DiffView.test.ts
+// states, and removes this case.
+test("Given the diff of a Markdown file shown rendered, when the user switches it to Source, then it shows no toggle of translation", async () => {
+  await showDiff();
+  const before = toggle()?.textContent;
+  await after(() => choose(page, "Source"));
+  expect([before, toggle()]).toEqual(["Translate", null]);
+});
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
   const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
