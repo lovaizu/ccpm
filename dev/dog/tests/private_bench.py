@@ -13,7 +13,8 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from records.command import Outside, main
+from command_line import Outside
+from records.command import main
 
 REPOSITORY = "lovaizu/double"
 SHOP = "lovaizu/shop"
@@ -129,8 +130,8 @@ def github_asking_a_login(folder: str) -> tuple[str, str]:
 
 
 def computer(github: str, folder: str, name: str) -> Outside:
-    data = os.path.join(folder, "computers", name, "data")
     """A computer whose user named their private repository there."""
+    data = os.path.join(folder, "computers", name, "data")
     outside = Outside({"CLAUDE_PLUGIN_DATA": data}, f"{name}.local", github)
     records(outside, "repository", "name", REPOSITORY)
     return outside

@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from typing import NamedTuple
 
-from sessions.program import run
+from program import run
 
 _FIELDS = "number,headRefName,headRefOid,baseRefName,state,statusCheckRollup"
 _FAILED = "FAILURE"

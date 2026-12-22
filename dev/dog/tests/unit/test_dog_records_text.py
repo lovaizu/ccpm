@@ -7,6 +7,7 @@ import json
 import os
 from typing import Any
 
+from command_line import Outside
 from dog_files import SCRIPTS
 from private_bench import (
     ARRANGEMENTS,
@@ -18,7 +19,6 @@ from private_bench import (
     computer,
     records,
 )
-from records.command import Outside
 
 _SCHEMA = os.path.join(os.path.dirname(SCRIPTS), "schemas", "evaluator.schema.json")
 _REVIEW = (

@@ -1,8 +1,4 @@
-"""sessions, as dog's orchestrator runs it to ready the worktree of a piece of work and to start,
-stop, and end its session, and to make, stop, and remove a mend's worktree, and as Claude Code
-runs it by dog's knowledge hook at each compaction and clear of a session:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/sessions`.
-It runs the code of this folder, whose `command` module says what it takes and gives."""
+"""The entry by which sessions runs as a script."""
 
 from __future__ import annotations
 

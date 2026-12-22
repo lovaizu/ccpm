@@ -11,7 +11,16 @@ from typing import Any
 import pytest
 from outside_double import WORKSPACE
 from private_bench import BRANCH, SHOP
-from sessions_bench import Bench, bench, calls, git, herdr_worktree, own_worktree, sessions
+from sessions_bench import (
+    Bench,
+    bench,
+    branches,
+    calls,
+    git,
+    herdr_worktree,
+    own_worktree,
+    sessions,
+)
 
 MEND = f"{BRANCH}-ci"
 
@@ -54,10 +63,6 @@ def _mended(worktree: str) -> str:
 
 def _failing(shop: Bench) -> str:
     return git(_bare(shop), "rev-parse", BRANCH)
-
-
-def _branches(shop: Bench) -> list[str]:
-    return git(shop.checkout, "branch", "--format=%(refname:short)").split("\n")
 
 
 def test_make_with_herdr_has_herdr_make_the_worktree_on_a_branch_cut_from_githubs_failing_branch(
@@ -150,7 +155,7 @@ def test_make_of_a_failing_branch_that_github_doesnt_hold_is_refused(shop: Bench
             " request that fails.\n"
         ),
     )
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
 
 
 def test_make_from_a_folder_that_isnt_a_checkout_of_the_repository_is_refused(
@@ -182,7 +187,7 @@ def test_make_where_github_cant_be_reached_makes_nothing(shop: Bench):
         " holds it: "
     )
     assert shop.double.calls() == []
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
 
 
 def test_remove_with_herdr_has_herdr_remove_the_workspace_then_deletes_the_branch(shop: Bench):
@@ -197,7 +202,7 @@ def test_remove_with_herdr_has_herdr_remove_the_workspace_then_deletes_the_branc
     assert _remove(shop, herdr=True) == (0, "", "")
     assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
     assert not os.path.exists(worktree)
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
     assert _remove(shop, herdr=True)[0] == 1
 
 
@@ -209,7 +214,7 @@ def test_remove_with_herdr_of_a_workspace_the_user_closed_removes_its_worktree(s
     shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
     assert _remove(shop, herdr=True) == (0, "", "")
     assert not os.path.exists(herdr_worktree(shop, MEND))
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
 
 
 def test_remove_without_herdr_removes_the_worktree_and_the_branch(shop: Bench):
@@ -219,7 +224,7 @@ def test_remove_without_herdr_removes_the_worktree_and_the_branch(shop: Bench):
     _make(shop, herdr=False)
     assert _remove(shop, herdr=True) == (0, "", "")
     assert not os.path.exists(own_worktree(shop, MEND))
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
     assert shop.double.calls() == []
 
 
@@ -247,7 +252,7 @@ def test_stop_with_herdr_of_a_mend_whole_on_github_removes_it_here_and_keeps_its
     assert _stop(shop, herdr=True) == (0, "", "")
     assert calls(shop)[-1] == ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
     assert not os.path.exists(herdr_worktree(shop, MEND))
-    assert _branches(shop) == ["main"]
+    assert branches(shop) == ["main"]
     assert git(_bare(shop), "rev-parse", MEND) == mended
     assert _stop(shop, herdr=True)[0] == 1
 
@@ -269,4 +274,4 @@ def test_stop_of_a_mend_with_commits_not_on_github_is_refused_leaving_its_worktr
         ),
     )
     assert os.path.isdir(worktree)
-    assert _branches(shop) == [BRANCH + "-ci", "main"]
+    assert branches(shop) == [BRANCH + "-ci", "main"]

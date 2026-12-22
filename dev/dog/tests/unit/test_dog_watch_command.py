@@ -12,10 +12,10 @@ from typing import Any, Callable
 
 import pytest
 from clock import Clock
+from command_line import Outside
 from outside_double import FOLDER, Double
-from records.command import Outside
 from sessions import register
-from sessions.register import Piece, Session
+from sessions.register import Piece, Place
 from watch.command import USAGE, main
 
 CCPM = "lovaizu/ccpm"
@@ -70,11 +70,11 @@ class _Bench:
         self.folder = folder
         self.capsys = capsys
 
-    def runs(self, branch: str, kept: str = register.FOLDER, repository: str = CCPM) -> None:
+    def runs(self, branch: str, kind: str = register.SESSIONS, repository: str = CCPM) -> None:
         """A piece's session, or a mend's worktree, on this computer, as sessions keeps it."""
         piece = Piece(repository, branch, os.path.join(self.folder, "checkout"))
         worktree = os.path.join(self.folder, "worktrees", branch)
-        register.write(self.data, Session(piece, worktree, "herdr", {}), kept)
+        register.write(self.data, Place(piece, worktree, "herdr", {}), kind)
 
     def answers(self, **recorded: str) -> Callable[[], None]:
         """gh's answers from the next look on, by the branch that each is of."""

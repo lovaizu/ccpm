@@ -6,47 +6,36 @@ that no later step of dog acts on it."""
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
-from typing import Callable, NamedTuple
+from collections.abc import Collection
 
-from records.fault import Refused
+from fault import Refused
 
-from sessions import checkout, register
-from sessions.register import Piece, Session
+from sessions import checkout, register, ways
+from sessions.register import KEPT, SESSIONS, Piece, Place
 
 SESSION = "session"
 WORKTREE = "worktree"
 BRANCH = "branch"
 PARTS = (SESSION, WORKTREE, BRANCH)
 
-End = Callable[[Session], None]
 
-
-class Way(NamedTuple):
-    end: End
-    """Ends the session alone."""
-    stop: End
-    """Removes the worktree, with the session that runs in it."""
-
-
-def clear(data: str, piece: Piece, parts: Collection[str], ways: Mapping[str, Way]) -> None:
-    """`ways` by the name that a session's record keeps of the way that started it."""
-    running = register.read(data, piece.repository, piece.branch)
-    held = running or register.read(data, piece.repository, piece.branch, register.KEPT)
-    if held is not None:
-        _refuse_what_cant_go(held, parts, running is not None)
+def clear(data: str, piece: Piece, parts: Collection[str]) -> None:
+    session = register.read(data, piece.repository, piece.branch, SESSIONS)
+    place = session or register.read(data, piece.repository, piece.branch, KEPT)
+    if place is not None:
+        _refuse_what_cant_go(place, parts, session is not None)
         if WORKTREE in parts:
-            ways[held.way].stop(held)
-        elif SESSION in parts and running is not None:
-            ways[held.way].end(held)
+            ways.of(place).remove(place)
+        elif SESSION in parts and session is not None:
+            ways.of(session).end(session)
     if BRANCH in parts:
         checkout.delete(piece.checkout, piece.branch)
-    register.remove(data, piece)
-    register.remove(data, piece, register.KEPT)
+    register.remove(data, piece, SESSIONS)
+    register.remove(data, piece, KEPT)
 
 
-def _refuse_what_cant_go(held: Session, parts: Collection[str], running: bool) -> None:
-    named = held.piece.named
+def _refuse_what_cant_go(place: Place, parts: Collection[str], running: bool) -> None:
+    named = place.piece.named
     if running and WORKTREE in parts and SESSION not in parts:
         raise Refused(
             f"the session of {named} runs in its worktree, which can't go while the session stays:"
@@ -57,8 +46,8 @@ def _refuse_what_cant_go(held: Session, parts: Collection[str], running: bool) -
             f"the branch of {named} is the one that its worktree holds, which git deletes only once"
             " the worktree is gone: remove the worktree with it, or keep the branch."
         )
-    if WORKTREE in parts and checkout.uncommitted(held.worktree):
+    if WORKTREE in parts and checkout.uncommitted(place.worktree):
         raise Refused(
-            f"{held.worktree} holds changes not committed, which no merge or push holds: have"
+            f"{place.worktree} holds changes not committed, which no merge or push holds: have"
             " the user commit, push, or discard them in the piece's session, or keep the worktree."
         )

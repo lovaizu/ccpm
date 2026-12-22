@@ -1,6 +1,4 @@
-"""records, as dog's orchestrator runs it on the user's private repository:
-`python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/records`. It runs the code of this folder, whose
-`command` module says what it takes and gives."""
+"""The entry by which records runs as a script."""
 
 from __future__ import annotations
 

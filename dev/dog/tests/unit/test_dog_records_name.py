@@ -7,8 +7,8 @@ from __future__ import annotations
 import os
 from typing import Any
 
+from command_line import Outside
 from private_bench import REPOSITORY, records
-from records.command import Outside
 
 ASK = (
     "records: the user names their private repository on each computer where dog runs: ask them"

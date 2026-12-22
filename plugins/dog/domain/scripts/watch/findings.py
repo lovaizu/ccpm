@@ -27,12 +27,13 @@ class Met:
             return [] if is_a_mend else self._ended_news(repository, pull)
         news = []
         met = (repository, pull.number, pull.commit)
+        told = {**_told(repository, pull), "commit": pull.commit}
         if pull.failed_checks and met not in self._failing:
             self._failing.add(met)
-            news.append({**_told(repository, pull), "ci": "failed", "checks": pull.failed_checks})
+            news.append({**told, "ci": "failed", "checks": pull.failed_checks})
         if is_a_mend and pull.passed and met not in self._passing:
             self._passing.add(met)
-            news.append({**_told(repository, pull), "ci": "passed"})
+            news.append({**told, "ci": "passed"})
         return news
 
     def unreached(self, said: str) -> list[dict[str, Any]]:
@@ -51,13 +52,7 @@ class Met:
         if (repository, pull.number) in self._ended:
             return []
         self._ended.add((repository, pull.number))
-        told = {
-            "repository": repository,
-            "branch": pull.branch,
-            "pull": pull.number,
-            "into": pull.into,
-        }
-        return [{**told, "state": pull.state.lower()}]
+        return [{**_told(repository, pull), "state": pull.state.lower()}]
 
 
 def _told(repository: str, pull: Pull) -> dict[str, Any]:
@@ -66,5 +61,4 @@ def _told(repository: str, pull: Pull) -> dict[str, Any]:
         "branch": pull.branch,
         "pull": pull.number,
         "into": pull.into,
-        "commit": pull.commit,
     }

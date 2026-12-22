@@ -74,6 +74,9 @@ class Double:
         `gh pr list <branch>` for one branch's pull request."""
         _write(self.folder, _ANSWERS, {**_read(self.folder, _ANSWERS), call: recorded})
 
+    def forget_calls(self) -> None:
+        _write(self.folder, _CALLS, [])
+
     def calls(self) -> list[dict[str, Any]]:
         return _read(self.folder, _CALLS)
 

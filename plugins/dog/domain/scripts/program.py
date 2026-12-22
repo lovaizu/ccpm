@@ -1,5 +1,5 @@
-"""How sessions runs the programs outside dog, git, herdr, and claude, so that what each says
-reaches whoever ran sessions in that program's own words."""
+"""How dog's scripts run the programs outside dog, git, gh, herdr, and claude, so that what each
+says reaches whoever ran the script in that program's own words."""
 
 from __future__ import annotations
 

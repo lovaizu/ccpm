@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from private_bench import github as _github
+from sessions_bench import Bench, bench
 
 
 @pytest.fixture(autouse=True)
@@ -28,3 +29,8 @@ def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture
 def github(tmp_path: Any) -> str:
     return _github(str(tmp_path))
+
+
+@pytest.fixture
+def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
+    return bench(str(tmp_path), monkeypatch)
