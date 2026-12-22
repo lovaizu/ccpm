@@ -134,9 +134,9 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - Preferences\
   What the user sets on the page, alike in every repository.
 - Translation\
-  One block of a file in the page's language, its prose translated: a paragraph or a heading of a
-  rendered Markdown file, a text that a rendered HTML file draws, or a run of whole lines of a
-  file's source.
+  One block of a file in the page's language, its prose translated: a paragraph, a heading, or
+  a table's cell of a rendered Markdown file, a text that a rendered HTML file draws, or a run of
+  whole lines of a file's source.
 
 Strategies:
 
@@ -514,7 +514,7 @@ sequenceDiagram
     P->>H: asks for the text that the frame draws [S4]
     H-->>P: each text, its scripts' among them [S4]
   else a rendered Markdown file or diff [S4]
-    Note over P: takes each paragraph and heading as a block [S4]
+    Note over P: takes each paragraph, each heading, and each table cell that holds prose as a block [S4]
   else any other view of a file or a diff [S4]
     Note over P: cuts the source, in a diff each side's file, into runs of whole lines, and takes each run that holds a letter as a block [S4]
   end
@@ -569,10 +569,12 @@ Strategies:
   written.\
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
-- A rendered Markdown file or diff sends only its prose to Haiku, each paragraph and heading alone,
-  a few at a time down the file. [P1.2, S4]\
-  Intent: code, diagrams, formulas, and tables stay exactly as the file holds them, a comment on a
-  block names the lines that it comes from, and the top of the file reads first.
+- A rendered Markdown file or diff sends only its prose to Haiku, each paragraph, heading, and
+  table cell alone, a few at a time down the file. A cell that holds no prose, such as a number, a
+  mark, or code alone, stays as written. [P1.2, P6.1, S4]\
+  Intent: code, diagrams, formulas, raw HTML, and the shape of a table stay exactly as the file
+  holds them, a cell with nothing to translate costs nothing, a comment on a block names the lines
+  that it comes from, and the top of the file reads first.
 - A rendered HTML file translates the text that its frame draws. The picker hands the page each
   text alone, the page translates each as a paragraph, and the picker puts each translation in its
   text's place, where a pick on it names its lines through the mark of its element. [P5.2, S4]\

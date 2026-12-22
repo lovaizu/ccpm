@@ -255,8 +255,8 @@ diff of a JSON file opens as code too.
 Yes, a file of any kind, and its diff. Each opens as written, and **Translate** in its header shows
 its prose in the page's language, where it stands:
 
-- In a rendered Markdown file, the paragraphs, headings, and list items. Code, diagrams, math, and
-  tables stay as written, and **Source** shows a table's prose translated.
+- In a rendered Markdown file, the paragraphs, headings, list items, and table cells. Code,
+  diagrams, and math stay as written.
 - In a JSON or settings file, the values and comments that a person reads as sentences. Keys and
   every other value stay as written.
 - In a code file, the comments and each string that a person reads as sentences, such as an error

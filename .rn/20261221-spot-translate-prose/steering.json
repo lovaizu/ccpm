@@ -39,13 +39,6 @@
       "entry": "01-content"
     },
     {
-      "id": "021",
-      "task": "In dev/spot/architecture.md, S4's rule on a rendered Markdown file, and in plugins/spot/README.md, the answer on Japanese and English files, say that a table's cells read in the page's language, once the code does it.",
-      "kind": "architecture",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "008",
       "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot/hooks.",
       "kind": "code",
