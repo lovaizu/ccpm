@@ -312,6 +312,17 @@
           ]
         }
       ]
+    },
+    {
+      "opportunity": "rn asks the user to agree to a purpose and intent for an older rn's work whose flow has ended, though steering takes no aim once the flow has ended, so the user answers a question that records nothing (found at the pickup of #280 on 2026-12-21).",
+      "solutions": [
+        {
+          "solution": "The orchestrator proposes the purpose and intent of an older rn's work only while its flow hasn't ended, as a work that has ended judges nothing more, and a new target's hearing agrees to them by its own steps.",
+          "assumptions": [
+            "Picking up an older rn's ended work asks the user nothing that rn can't record."
+          ]
+        }
+      ]
     }
   ]
 }
