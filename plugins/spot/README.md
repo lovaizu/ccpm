@@ -1,8 +1,6 @@
 # spot
 
-spot is a Claude Code plugin that opens any text file of your Git repository, or the diff of your
-branch's pull request, on a page in your browser, where you point at what catches your eye and say
-in a few words what Claude Code is to fix.
+spot is a plugin that lets you give feedback in your browser on what Claude Code made.
 
 ![On spot's page, README.md opens, clicking a paragraph opens a box beside it, and the feedback "Also say what happens when the folder is left out" starts a thread beside that paragraph. Claude Code's answer then shows in the thread, and the new sentence shows on the page.](images/click-feedback.en.gif)
 
@@ -11,8 +9,12 @@ spot is in development: what it does may still change.
 spot is for you when you hand Claude Code a good chunk of work in your repository, such as a
 document in Markdown, slides in HTML, or code, and would rather look at the result later than watch
 the terminal. With it, you get what Claude Code made into the state you want by saying only what
-catches your eye. You send one piece of feedback after another without waiting for an answer, and
-you see each fix on the page. Claude Code also commits each fix and pushes it to your branch.
+catches your eye.
+
+spot opens any text file of your Git repository, or the diff of your branch's pull request, on a
+page in your browser. There you point at what catches your eye and say in a few words what Claude
+Code is to fix. You send one piece of feedback after another without waiting for an answer, and you
+see each fix on the page. Claude Code also commits each fix and pushes it to your branch.
 
 ## Non-goals
 
