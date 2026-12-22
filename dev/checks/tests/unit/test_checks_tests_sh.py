@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPOSITORY = Path(__file__).resolve().parents[4]
-NAMES = ["checks", "overnight", "pair", "rn", "spot"]
+NAMES = ["checks", "dog", "overnight", "rn", "spot"]
 
 # Each tool that runs a test records its call instead, so that a case sees what would have run.
 DOUBLE = '#!/bin/sh\necho "$(basename "$0") $*" >> "$TESTS_SH_RAN"\n'
@@ -68,9 +68,9 @@ def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> Non
     """Given a name that is no plugin
     When tests.sh takes it
     Then it exits nonzero, names that name, and runs no test."""
-    result = tests_sh("pairs")
+    result = tests_sh("dogs")
     assert result.code != 0
-    assert "pairs" in result.said
+    assert "dogs" in result.said
     assert result.ran == ""
 
 
@@ -78,9 +78,9 @@ def test_one_name_that_is_no_plugin_among_plugins_stops_the_whole_run(tests_sh) 
     """Given the name of a plugin and then a name that is no plugin
     When tests.sh takes them
     Then it exits nonzero, names the one that is no plugin, and runs no test."""
-    result = tests_sh("rn", "pairs")
+    result = tests_sh("rn", "dogs")
     assert result.code != 0
-    assert "pairs" in result.said
+    assert "dogs" in result.said
     assert result.ran == ""
 
 
@@ -97,7 +97,7 @@ def test_the_message_for_a_name_that_is_no_plugin_lists_each_plugin(tests_sh) ->
     """Given a name that is no plugin
     When tests.sh takes it
     Then its message lists each name that it takes."""
-    result = tests_sh("pairs")
+    result = tests_sh("dgo")
     for name in NAMES:
         assert name in result.said
 
@@ -134,7 +134,7 @@ def test_no_name_runs_every_plugin_and_the_checks(tests_sh) -> None:
     assert result.code == 0
     for name in NAMES:
         assert f"dev/{name}/tests" in result.ran
-    for name in ["overnight", "pair", "rn"]:
+    for name in ["dog", "overnight", "rn"]:
         assert f"--include=plugins/{name}/*" in result.ran
     assert "bun" in result.ran
     assert "playwright" in result.ran
@@ -147,10 +147,10 @@ def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh
     result = tests_sh("rn")
     assert result.code == 0
     assert "dev/rn/tests" in result.ran
-    for other in ["checks", "overnight", "pair", "spot"]:
+    for other in ["checks", "dog", "overnight", "spot"]:
         assert f"dev/{other}/tests" not in result.ran
     assert "--include=plugins/rn/*" in result.ran
-    assert "--include=plugins/pair/*" not in result.ran
+    assert "--include=plugins/dog/*" not in result.ran
     assert "bun" not in result.ran
     assert "playwright" not in result.ran
 
@@ -159,16 +159,16 @@ def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> Non
     """Given the names of two plugins
     When tests.sh takes them
     Then each folder has its own pytest, their data is combined once, and both are reported."""
-    result = tests_sh("rn", "pair")
+    result = tests_sh("rn", "dog")
     assert result.code == 0
     runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
     assert len(runs) == 2
     assert "dev/rn/tests" in runs[0]
-    assert "dev/pair/tests" not in runs[0]
-    assert "dev/pair/tests" in runs[1]
+    assert "dev/dog/tests" not in runs[0]
+    assert "dev/dog/tests" in runs[1]
     assert len([line for line in result.ran.splitlines() if " combine " in line]) == 1
     assert "--include=plugins/rn/*" in result.ran
-    assert "--include=plugins/pair/*" in result.ran
+    assert "--include=plugins/dog/*" in result.ran
 
 
 def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
