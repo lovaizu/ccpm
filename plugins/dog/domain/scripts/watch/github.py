@@ -10,11 +10,13 @@ from typing import NamedTuple
 from program import run
 
 _FIELDS = "number,headRefName,headRefOid,baseRefName,state,statusCheckRollup"
-_FAILED = "FAILURE"
+# ERROR is a commit status's alone, and gh counts it as failed too.
+_FAILED = {"FAILURE", "ERROR"}
 # What a check gives where nothing it checked failed, as GitHub gives for a job that its condition
 # skipped, such as ccpm's prose, and for a check that found nothing to say, such as CodeQL's.
 _PASSING = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 _COMPLETED = "COMPLETED"
+_COMMIT_STATUS = "StatusContext"
 
 
 class Pull(NamedTuple):
@@ -26,7 +28,12 @@ class Pull(NamedTuple):
     """OPEN, MERGED, or CLOSED, as GitHub gives it."""
     failed_checks: list[str]
     passed: bool
-    """Every check of the commit ran, and none failed."""
+    """Every check run and commit status of the commit ended, and none failed."""
+
+
+class _Check(NamedTuple):
+    name: str
+    result: str
 
 
 class Rate(NamedTuple):
@@ -62,16 +69,20 @@ def rate() -> Rate | None:
 
 def _pull(listed: dict) -> Pull:
     # gh gives null, not an empty list, for a commit that no check ran on yet.
-    checks = listed["statusCheckRollup"] or []
+    checks = [_check(each) for each in listed["statusCheckRollup"] or []]
     return Pull(
         listed["number"],
         listed["headRefName"],
         listed["baseRefName"],
         listed["headRefOid"],
         listed["state"],
-        [check["name"] for check in checks if check["conclusion"] == _FAILED],
-        bool(checks)
-        and all(
-            check["status"] == _COMPLETED and check["conclusion"] in _PASSING for check in checks
-        ),
+        [check.name for check in checks if check.result in _FAILED],
+        bool(checks) and all(check.result in _PASSING for check in checks),
     )
+
+
+def _check(listed: dict) -> _Check:
+    if listed["__typename"] == _COMMIT_STATUS:
+        return _Check(listed["context"], listed["state"])
+    ended = listed["status"] == _COMPLETED
+    return _Check(listed["name"], listed["conclusion"] if ended else listed["status"])

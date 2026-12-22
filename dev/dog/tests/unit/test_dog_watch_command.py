@@ -141,6 +141,29 @@ def test_a_first_look_prints_a_finding_of_a_piece_s_failing_pull_request(bench: 
     assert bench.told() == [FAILING_250]
 
 
+def test_a_failed_commit_status_prints_a_finding_by_its_context(bench: _Bench):
+    """Given a piece of kubernetes/kubernetes on this computer, whose open #145075 has commit
+    statuses alone, of which pull-kubernetes-unit gave an error, pull-kubernetes-e2e-gce failed, and
+    tide is pending
+    When the watch makes its first look
+    Then the watch prints #145075's failure, with the contexts of the two that failed"""
+    bench.runs("proxy-collector-metrics", repository="kubernetes/kubernetes")
+    recorded = "pr list --head, #145075 open with failed statuses"
+    bench.answers(**{"proxy-collector-metrics": recorded})()
+    _watch(bench)
+    assert bench.told() == [
+        {
+            "repository": "kubernetes/kubernetes",
+            "branch": "proxy-collector-metrics",
+            "pull": 145075,
+            "into": "master",
+            "commit": "f7a0c3f78bcc63a56387d622dfe65bd33228f01a",
+            "ci": "failed",
+            "checks": ["pull-kubernetes-unit", "pull-kubernetes-e2e-gce"],
+        }
+    ]
+
+
 def test_a_failure_met_at_a_look_prints_no_finding_at_the_next(bench: _Bench):
     """Given a watch that met the piece's #250 failing at its first look
     When its next look finds #250 failing on the same commit
@@ -235,6 +258,37 @@ def test_a_mend_prints_a_finding_once_ci_passed_on_it(bench: _Bench):
             "ci": "passed",
         }
     ]
+
+
+def test_a_mend_prints_a_finding_once_its_commit_statuses_passed_too(bench: _Bench):
+    """Given a mend's worktree on this computer, whose open #605829 has every check run passed and
+    a commit status pending
+    When the watch's next look finds that status passed too
+    Then the watch prints #605829's pass at that look alone"""
+    mend = "auto-update/snapraid"
+    bench.runs(mend, register.MENDS, repository="NixOS/nixpkgs")
+    bench.answers(**{mend: "pr list --head, #605829 open with a status pending"})()
+    told_before: list[dict[str, Any]] = []
+
+    def passes() -> None:
+        told_before.extend(bench.told())
+        recorded = "pr list --head, #605829 open with checks and statuses passed"
+        bench.answers(**{mend: recorded})()
+
+    _watch(bench, later=[passes])
+    assert (told_before, bench.told()) == (
+        [],
+        [
+            {
+                "repository": "NixOS/nixpkgs",
+                "branch": mend,
+                "pull": 605829,
+                "into": "master",
+                "commit": "9cbfd93bad320a22fe06f6f4de190e5648979b70",
+                "ci": "passed",
+            }
+        ],
+    )
 
 
 def test_a_piece_s_pull_request_that_ci_passed_prints_no_finding(bench: _Bench):
