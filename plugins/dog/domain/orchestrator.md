@@ -192,7 +192,8 @@ it'd be kept, as each piece it's for then goes by those words in their name.
   session said, as the user turned a copy of their words down, and a session's words may hold a
   secret. The values alone stay in the user's own words.
 - Tell no running session of a change, as rn takes no decision from another session. The change
-  reaches each piece's rn at its next start, or when Claude Code compacts or clears its context.
+  reaches each piece's rn at its next start, even one by the user's own hand, or when Claude Code
+  compacts or clears its context.
 - An option of claude's that the user gives for the pieces is an arrangement too. It reaches a
   running session only at its next start, as claude takes its options as it starts.
 

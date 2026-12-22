@@ -58,8 +58,8 @@ def end(outside: Outside, repository: str, branch: str) -> str:
 
 def text_of(outside: Outside, repository: str, branch: str) -> str:
     """Taken in from GitHub first, so that what another computer kept reaches the piece at its next
-    renewal, and as the clone holds it where GitHub can't be reached, so that the session goes
-    on."""
+    start or renewal, and as the clone holds it where GitHub can't be reached, so that the session
+    goes on."""
     path = _in(piece.WORK, repository, branch)
     named = piece.named(repository, branch)
     own = private.of(outside)

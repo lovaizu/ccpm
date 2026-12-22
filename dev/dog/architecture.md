@@ -35,8 +35,8 @@ departs says so.
   - P1.1: the user talks with each piece's rn in the piece's own place, and dog answers no point of
     a piece in their stead.
   - P1.2: dog speaks to a piece's session as its user only to start rn with what the user said
-    once, to give that again when Claude Code renews the session's context, and to stop rn. dog
-    tells a session everything else as another session.
+    once, to give that again when the session starts again or Claude Code renews its context, and
+    to stop rn. dog tells a session everything else as another session.
   - P1.3: only the user marks a piece's pull request ready or merges it.
   - P1.4: dog does nothing that others see or that can't be undone until the user says yes to that
     act. Two kinds of act need no yes of their own: the mends of CI failures, which the user said
@@ -182,8 +182,8 @@ Strategies:
   Holds how each piece's session and worktree, and each mend's worktree, run on this computer, with
   herdr or with Claude Code alone.
 - knowledge (hook)\
-  Hands the sessions script each compaction and each clear of a piece's session, so that rn there
-  keeps all that the user said once.
+  Hands the sessions script each start, each compaction, and each clear of a piece's session, so
+  that rn there keeps all that the user said once.
 - watch (script)\
   Finds, with no model, each change of a piece's pull request that dog acts on: a new CI failure, a
   mend that CI passed, and a merge or a close, and each time that it can't reach GitHub.
@@ -204,10 +204,10 @@ Strategies:
   Intent: rn takes what the user said once as its user's own, by its own steps.\
   Over: a message from dog's conversation, as Claude Code runs no command in one and rn takes no
   decision from one; a file in the worktree, as rn reads none.
-- The knowledge hook has the piece's text given again at each compaction and each clear of a piece's
-  session. [P2.2, P2.6]\
-  Intent: rn keeps all that the user said once through a run that outlasts its context, and a
-  change kept since its start reaches it.\
+- The knowledge hook has the piece's text given again at each start, each compaction, and each clear
+  of a piece's session. [P2.2, P2.6]\
+  Intent: rn keeps all that the user said once through a run that outlasts its context and in a
+  session that the user starts again by hand, and a change kept since its start reaches it.\
   Over: starting the session anew once its context grows large, as dog would need a notice at each
   turn's end to see how large it grew.
 - The records script alone makes each piece's text and writes the private repository, committing
@@ -407,7 +407,7 @@ sequenceDiagram
   end
 ```
 
-The user's word given again, as Claude Code renews a session's context:
+The user's word given again, as a session starts again or Claude Code renews its context:
 
 ```mermaid
 sequenceDiagram
@@ -415,8 +415,8 @@ sequenceDiagram
   participant K as knowledge
   participant S as sessions
   participant R as records
-  P->>K: compacts or clears its context (Session) [P2.6]
-  K->>S: hands on the renewal (Session) [P2.2]
+  P->>K: starts again, or compacts or clears its context (Session) [P2.6]
+  K->>S: hands on the start or the renewal (Session) [P2.2]
   S->>R: asks what the piece is given (Piece of work) [P2.2]
   R-->>S: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
   S-->>K: gives the text (Value, Evaluation, Arrangement) [P2.2]

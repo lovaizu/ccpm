@@ -236,6 +236,16 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Give rn in a piece's session the piece's text however the session is started, as a session that the user started again by hand with claude and /rn:up alone had none of the user's values, ways of working, or how to ask for a review: hooks.json runs session renew only at the SessionStart matcher compact|clear. Have the hook run at every source of SessionStart, startup, resume, and fork among them. A folder that no piece's session record holds still gets nothing, a start by dog itself gives the text once, by its first word, as its record is written after the session starts, and a session starts even where the hook can't reach GitHub or fails. Bring each document that says the text comes again only at a compaction or a clear into step: hooks.json's description, scripts, orchestrator.md, README.md, CHANGELOG.md, and dev/dog/architecture.md with its figures.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

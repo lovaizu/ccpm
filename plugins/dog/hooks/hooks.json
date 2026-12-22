@@ -1,9 +1,8 @@
 {
-  "description": "Gives each piece's rn again all that the user said once at each compaction and each clear of its session's context.",
+  "description": "Gives each piece's rn all that the user said once each time that its session starts or resumes, and at each compaction and each clear of the session's context.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "compact|clear",
         "hooks": [
           {
             "type": "command",

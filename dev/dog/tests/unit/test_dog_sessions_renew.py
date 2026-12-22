@@ -1,5 +1,5 @@
 """The unit cases of sessions' `session renew`, by which the knowledge hook gives a piece's session
-its text again at each renewal of its context."""
+its text again at each start and each renewal of its context."""
 
 from __future__ import annotations
 

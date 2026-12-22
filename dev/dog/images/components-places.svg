@@ -95,12 +95,12 @@
   <text class="data halo start" x="430" y="400">(Value, Evaluation,</text>
   <text class="data halo start" x="430" y="416">Arrangement)</text>
   <path class="line" d="M180,330 L180,456" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="170" y="372">runs it at each</text>
-  <text class="label small halo end" x="170" y="388">compaction or clear,</text>
+  <text class="label small halo end" x="170" y="372">runs it at each start,</text>
+  <text class="label small halo end" x="170" y="388">compaction, or clear,</text>
   <text class="label small halo end" x="170" y="404">and takes the text back</text>
   <text class="data halo end" x="170" y="420">(Session)</text>
   <path class="line" d="M320,520 L476,520" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="398" y="510">hands on the renewal</text>
+  <text class="label small halo mid" x="398" y="510">hands on each of these</text>
   <text class="data halo mid" x="398" y="538">(Session)</text>
   <path class="line" d="M760,505 L916,505" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="838" y="495">asks the piece&#x27;s text</text>

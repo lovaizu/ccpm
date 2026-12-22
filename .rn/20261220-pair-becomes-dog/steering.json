@@ -21,14 +21,6 @@
   },
   "tasks": [
     {
-      "id": "026",
-      "task": "Give rn in a piece's session the piece's text however the session is started, as a session that the user started again by hand with claude and /rn:up alone had none of the user's values, ways of working, or how to ask for a review: hooks.json runs session renew only at the SessionStart matcher compact|clear. Have the hook run at every source of SessionStart, startup, resume, and fork among them. A folder that no piece's session record holds still gets nothing, a start by dog itself gives the text once, by its first word, as its record is written after the session starts, and a session starts even where the hook can't reach GitHub or fails. Bring each document that says the text comes again only at a compaction or a clear into step: hooks.json's description, scripts, orchestrator.md, README.md, CHANGELOG.md, and dev/dog/architecture.md with its figures.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "inspection",
-      "next": "fixer"
-    },
-    {
       "id": "027",
       "task": "Bring what dog's documents say into step with what dog does: a piece's session runs in herdr only where dog's own conversation runs in herdr, not wherever the user has herdr (dev/dog/architecture.md's Deployment strategy, images/deployment.svg); dog keeps the values in the user's own words, and each other record in its own words of fact (dev/dog/architecture.md's Concept model strategy on English); dog fixes CI failures but leaves those that CI's records don't explain or the plan expects, so not each one (plugins/dog/.claude-plugin/plugin.json's description, plugins/dog/CHANGELOG.md); and dev/dog/images use the words that architecture.md now uses, reviews for meets and dog's conversation for dog's session.",
       "kind": "architecture",

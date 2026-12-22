@@ -41,6 +41,16 @@ def test_each_script_run_with_no_arguments_exits_2_with_its_usage(script: str, u
     assert _run(script) == (2, "", usage)
 
 
+def test_the_knowledge_hook_runs_at_every_source_of_a_session_s_start():
+    """Given dog's hooks.json, as Claude Code reads it
+    When Claude Code starts a session from any source, such as startup, resume, or fork
+    Then no matcher narrows the knowledge hook to some of them, so that rn has the piece's text
+    also in a session that the user started again by hand"""
+    with open(os.path.join(TOP, "plugins", "dog", "hooks", "hooks.json"), encoding="utf-8") as f:
+        groups = json.load(f)["hooks"]["SessionStart"]
+    assert [group.get("matcher") for group in groups] == [None]
+
+
 def test_the_knowledge_hook_of_sessions_in_a_session_of_no_piece_adds_nothing(tmp_path: Any):
     """Given sessions and the subcommand that its hook in hooks.json runs, session renew, with the
     environment that Claude Code gives a plugin's hook

@@ -196,8 +196,9 @@ for it.
 
 To change any of it, tell dog in its conversation. dog shows you the whole list as it would keep
 it, and keeps it once you agree. rn in each piece gets the change at its next start. rn also gets
-all of it again each time that Claude Code compacts or clears the session's context, so that a long
-run keeps it.
+all of it again each time that you start the session again yourself, unless `/dog:dn` stopped it,
+and each time that Claude Code compacts or clears the session's context, so that a long run keeps
+it.
 
 ### "Does what you say pile up into rules?"
 
