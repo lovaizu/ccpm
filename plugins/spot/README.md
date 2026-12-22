@@ -1,20 +1,24 @@
 # spot
 
-spot is a Claude Code plugin that lets you look at what Claude Code made on a page in your browser,
-point at what catches your eye, and say in a few words what to fix.
+spot is a Claude Code plugin that opens any text file of your Git repository, or the diff of your
+branch's pull request, on a page in your browser, where you point at what catches your eye and say
+in a few words what Claude Code is to fix.
 
 ![On spot's page, README.md opens, clicking a paragraph opens a box beside it, and the feedback "Also say what happens when the folder is left out" starts a thread beside that paragraph. Claude Code's answer then shows in the thread, and the new sentence shows on the page.](images/click-feedback.en.gif)
 
 spot is in development: what it does may still change.
 
-spot is for you when you hand Claude Code a good chunk of work, such as a document, slides, or code,
-and would rather look at the result later than watch the terminal. With it, you get what Claude
-Code made into the state you want by saying only what catches your eye. You send one piece of
-feedback after another without waiting for an answer, and you see each fix on the page.
+spot is for you when you hand Claude Code a good chunk of work in your repository, such as a
+document in Markdown, slides in HTML, or code, and would rather look at the result later than watch
+the terminal. With it, you get what Claude Code made into the state you want by saying only what
+catches your eye. You send one piece of feedback after another without waiting for an answer, and
+you see each fix on the page. Claude Code also commits each fix and pushes it to your branch.
 
 ## Non-goals
 
 - spot doesn't edit files on the page: you say what to fix, and Claude Code makes the change.
+- spot doesn't open a file that isn't text, such as a PDF, a PowerPoint file, or an image of its
+  own: have Claude Code make slides and documents as HTML or Markdown.
 - spot doesn't let anyone else comment: only you, on your machine, reach the page. For others'
   reviews, use the pull request.
 - spot doesn't post your comments on the pull request: the comments and their threads stay on the
@@ -131,27 +135,55 @@ on them at once, and spot copies them to the clipboard, since the form takes the
 The prompt gives the lines of your selection and the words themselves, so Claude Code answers about
 those words alone.
 
-With no file open, the plus at the top of the lane asks Claude Code a question on no file. Close the
-file that you have open to see those threads again.
+With no file open, the plus at the top of the lane asks Claude Code a question on no file, and its
+answer shows in a thread there. To see that thread again later, close the file that you have open.
+
+### "The source doesn't show how the result looks."
+
+You review each file as its readers meet it, and a comment on what you see still reaches Claude Code
+with the source lines that it comes from.
+
+- **A Markdown file** opens rendered, as GitHub renders it. You comment on a block, a diagram, a
+  cell of a table, or words that you select.
+- **An HTML file**, such as a slide deck or a diagram, opens as your browser shows it, and its
+  links, buttons, keys, and slides work. To comment on an element, pick it with **Point** in the
+  file's header, as you would with a browser's element picker. Esc turns **Point** off. To ask about
+  words, select them, with no need for **Point**. [What an HTML file can't do on the
+  page](#what-an-html-file-cant-do-on-the-page) says where this stops.
+- **A JSON file** opens as a document: an object as a heading with its names and values, a list of
+  records with the same fields and plain values as a table, any other list as bullets, and a long
+  string as a paragraph. You comment on any part of it, and the prompt names the part's path too,
+  such as `values[2]`. A `.json` file that isn't strict JSON, such as a `tsconfig.json` with
+  comments, opens as code.
+- **A file in the other language**, English or Japanese, opens as written. **Translate** in the
+  header of a rendered Markdown file, or of a plain text file, has its prose read in the page's
+  language, while code, diagrams, and math stay as written. It translates no code file, not even its
+  comments, and no JSON or HTML file yet. Claude Haiku translates through your Claude Code, apart
+  from your session's conversation and even while Claude Code is busy. It counts toward the
+  session's cost, so nothing goes to it until you press **Translate**, and your browser keeps each
+  translation, so Haiku translates a block only once for each language.
 
 ### "Do you wait for one answer before you send the next comment?"
 
-No. Each comment and reply goes to a subagent at once, whatever your session is doing. Claude Code
-takes comments on different files, and questions on no file, side by side. It takes the comments
-and replies on one file one at a time, in the order you sent them, so two changes never write over
-each other.
+No. You send each comment as you find something, whatever your session is doing, and spot does the
+queuing. Claude Code takes comments on different files, and questions on no file, side by side. It
+takes the comments and replies on one file one at a time, in the order you sent them, so two changes
+never write over each other.
 
 When Claude Code needs your choice for a comment, it asks on a card in that comment's thread, and no
 other comment waits for your answer. When it asks for permission for a comment's work, such as to
-edit a file or to run a command, a card there lets you allow or deny it. Where the terminal shows
-the same request, the first answer counts. A turn that you start in the terminal has no thread, so
+edit a file or to run a command, a card there lets you allow or deny it, and later comments on the
+same file wait until you answer. To send comments without such stops, let Claude Code make those
+edits without asking, by its own permission settings. Where the terminal shows the same request, the
+first answer counts. A turn that you start in the terminal has no thread, so
 you answer its questions and requests in the terminal alone.
 
 ### "Do you watch for the answers?"
 
-No. Each answer waits in the thread beside its place until you read it, and each comment shows on
-its folded row where its work stands, so you see which are still to come without opening each
-thread. Each subagent writes only to the thread of its own comment.
+No. Each answer waits in the thread beside its place until you read it, and each folded thread shows
+**Waiting**, **Doing**, or **Done** and marks an answer that you haven't read. **Done** says that
+Claude Code's turn on the comment ended, so open the thread to see whether it fixed the place, asks
+you to choose, or failed. Each subagent writes only to the thread of its own comment.
 
 Each message gives the conclusion and its reason in a few plain sentences in the language of your
 comment, and names paths and code only when you ask. Once the file changes, Claude Code says what
@@ -160,7 +192,7 @@ only where that fails.
 
 A short reply such as "yes" answers what the thread last asked, as the reply goes to the subagent
 that knows the thread. You also stop a comment's work from its thread and send the comment again
-there. A thread whose work failed says why, so you never wait on a comment whose work has ended.
+there. A thread whose work failed says so, so you never wait on a comment whose work has ended.
 
 ### "Do you give the same feedback again in each comment?"
 
@@ -178,37 +210,13 @@ that `git worktree add` makes.
 The terminal knows the page. Each of your comments and replies, each message of a subagent, and a
 note from each subagent on what it changed and what it left open come into your session, without a
 turn of their own. So your session's work goes on, and when you next talk in the terminal, Claude
-Code knows what you said on the page and what changed. It neither takes a comment on again nor
-writes over a subagent's change. After `/clear`, or in a new session once you run `/spot:up`, your
-session gets all the talk on the page again.
+Code knows what you said on the page and what changed. spot tells it to leave the comments and the
+changes of the subagents as they are. After `/clear`, or in a new session once you run `/spot:up`,
+your session gets all the talk on the page again.
 
 The page doesn't know what you said in the terminal. A subagent reads only what a comment on the
 page needs, so each answer comes sooner and costs less. To bring a decision from the terminal to the
 page, write it once in a comment or a reply, and the answers to your later comments follow it.
-
-### "The source doesn't show how the result looks."
-
-You review each file as its readers meet it, and a comment on what you see still reaches Claude Code
-with the source lines that it comes from.
-
-- **A Markdown file** opens rendered, as GitHub renders it. You comment on a block, a diagram, a
-  cell of a table, or words that you select.
-- **An HTML file**, such as a slide deck or a diagram, opens as your browser shows it, and its
-  links, buttons, keys, and slides work. To comment on an element, pick it with **Point** in the
-  file's header, as you would with a browser's element picker. Esc turns **Point** off. To ask about
-  words, select them, with no need for **Point**. [What an HTML file can't do on the
-  page](#what-an-html-file-cant-do-on-the-page) says where this stops.
-- **A JSON file** opens as a document: an object as a heading with its names and values, a list of
-  records with the same fields and plain values as a table, any other list as bullets, and a long
-  string as a paragraph. The prompt names the part's path too, such as `values[2]`. A `.json` file
-  that isn't strict JSON, such as a `tsconfig.json` with comments, opens as code.
-- **A file in the other language**, English or Japanese, opens as written. **Translate** in the
-  header of a rendered Markdown file, or of any other text file that the page shows without coloring
-  it as code, has its prose read in the page's language, while code, diagrams, and math stay as
-  written. It translates no code file and no HTML file yet. Claude Haiku translates through your
-  Claude Code, which counts toward the session's cost, so nothing goes to it until you press
-  **Translate**, and your browser keeps each translation, so Haiku translates a block only once for
-  each language.
 
 ### "Can you review what your pull request changes?"
 
@@ -225,8 +233,9 @@ so the page shows each fix the moment Claude Code makes it, before it's pushed a
 Yes. Each thread that you haven't resolved stays on the page with its answers, and all the talk on
 the page, in resolved threads too, stays in the folder `.spot/` at the top of your repository. That
 folder keeps itself out of git. Where you resume the session by `claude --resume`, the server starts
-again on the same address, and the page that you left open links to it again. A thread from before
-the resume takes no reply, so write what you'd reply as a new comment.
+again on the same address, and the page that you left open links to it again. A thread from an
+earlier session, or from before a resume, takes no reply, so write what you'd reply as a new
+comment.
 
 ### "Can someone else read your code through the page?"
 

@@ -30,6 +30,6 @@ to fix, and go on to the next place without waiting.
 - The place given by pointing, for O1\
   The user writes only what to fix, and Claude Code knows which part they mean.
 - Each answer beside its place, for O1\
-  The user reads the answers when it suits them, and sees which feedback still waits for a fix.
+  The user reads the answers when it suits them, and sees which feedback Claude Code is done with.
 - Everything said once, for O1\
   What the user said on the page holds for their later feedback and in the terminal.

@@ -50,8 +50,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
     doing.
   - P2.2: the work on one file goes one at a time, in the order sent, and the work on other files,
     or on no file, goes alongside it.
-  - P2.3: a choice or a permission that a work needs is asked in its thread, and nothing else waits
-    on the answer.
+  - P2.3: a choice or a permission that a work needs is asked in its thread. No other work waits on
+    a choice, and only the later works on the same file wait on a permission.
   - P2.4: a fix shows on the page the moment that the file changes: the page draws that file anew
     wherever it shows it, and draws no other file anew.
   - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what was said on
