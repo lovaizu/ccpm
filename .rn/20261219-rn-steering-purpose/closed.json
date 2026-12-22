@@ -297,6 +297,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Mend .claude/rules/plugin-development.md so that its rule on messages, its reason, and its sequence figure have the orchestrator give a role the person's answer as what they meant, put into clear words, as rn now does.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ],
   "opportunities": [

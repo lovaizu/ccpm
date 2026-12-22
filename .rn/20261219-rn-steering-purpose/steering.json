@@ -23,16 +23,7 @@
     "what": "Keep a long rn work's steering few, so that the next conversation goes on judging as the user means it.",
     "why": "A steering that grows leads the next conversation away from what the user means, and the user has to point it out again and again."
   },
-  "tasks": [
-    {
-      "id": "031",
-      "task": "Mend .claude/rules/plugin-development.md so that its rule on messages, its reason, and its sequence figure have the orchestrator give a role the person's answer as what they meant, put into clear words, as rn now does.",
-      "kind": "general",
-      "stage": "inspection",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
