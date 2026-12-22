@@ -1,6 +1,6 @@
 // What the page does for an HTML file otherwise than for every file: it shows the file as a browser
-// does, where Point picks a part of it for a comment on the part's source lines, and translates its
-// Source view and its diff by their lines.
+// does, where Point picks a part of it for a comment on the part's source lines, and translates the
+// text that it draws, and its Source view and its diff by their lines.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
@@ -44,6 +44,7 @@ export const html: Kind = {
       <FileHtml
         path={handed.path}
         pointing={pointing()}
+        translated={handed.translated()}
         onPick={(marks, source) => openFormOnPart(onPick, partOf(handed.lines(), source, marks))}
         onSelect={(selected) =>
           openFormOnPart(
@@ -55,11 +56,9 @@ export const html: Kind = {
         onStop={() => setPointing(false)}
       />
     );
-    // TODO(rn@ccpm): task 006 gives the rendered file a Translate, which FileHtml.tsx hands the
-    // picker.
     return {
       renders: () => true,
-      translates: () => !handed.rendered(),
+      translates: () => true,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>

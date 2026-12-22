@@ -17,17 +17,15 @@ export function restoreMessage(scrolls: unknown): { spot: "restore"; scrolls: un
 /** `text` is the text that the picker handed, which `translation` takes the place of. */
 export type Translated = { text: string; translation: string };
 
-export function translateMessage(_on: boolean): { spot: "translate"; on: boolean } {
-  // TODO(rn@ccpm): task 006 asks the picker for the text that the frame draws, or for it as written.
-  throw new Error("spot: not built: htmlPicker.translateMessage");
+export function translateMessage(on: boolean): { spot: "translate"; on: boolean } {
+  return { spot: "translate", on };
 }
 
-export function translationsMessage(_translations: readonly Translated[]): {
+export function translationsMessage(translations: readonly Translated[]): {
   spot: "translations";
   translations: readonly Translated[];
 } {
-  // TODO(rn@ccpm): task 006 hands the picker each translation that came.
-  throw new Error("spot: not built: htmlPicker.translationsMessage");
+  return { spot: "translations", translations };
 }
 
 const Strings = v.array(v.string());

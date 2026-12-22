@@ -5,11 +5,10 @@
 //
 // html.ts bundles it with what it imports, as the frame loads nothing but the file.
 import * as v from "../packages/valibot.js";
-import { blockTextsIn, putTranslations, putWritten } from "./frameText";
+import { blockTextsIn, putTranslations, putWritten, type Translated } from "./frameText";
+import { MARK } from "./marks";
 
 (() => {
-  // The attribute that carries where an element starts in the source. Also in marks.ts.
-  const MARK = "data-spot-at";
   // The attribute of this script's element, the first in the file, that carries the source of the
   // file that the frame shows, which html.ts puts there. Also in html.ts.
   const SHOWN = "data-spot-shown";
@@ -141,11 +140,31 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     restoreStep();
   };
 
-  // TODO(rn@ccpm): task 006 also hands the page, while Translate is on, each text that the file's
-  // scripts draw later, and leaves out the picker's own puts.
+  const told = new Set<string>();
+  let translations: Translated[] = [];
+
+  // Each text goes to the page once, and the picker itself puts the translation of one that the
+  // file's script draws again, as a deck does with a slide that the user comes back to.
+  const showTranslated = () => {
+    putTranslations(document, translations);
+    // The picker's own changes are no text that the file's script drew.
+    drawn.takeRecords();
+    const texts = new Set(blockTextsIn(document)).difference(told);
+    if (texts.size === 0) return;
+    for (const text of texts) told.add(text);
+    window.parent.postMessage({ spot: "texts", texts: [...texts] }, "*");
+  };
+  const drawn = new MutationObserver(showTranslated);
+
+  // Turned on again, as the page does once its language changes, it starts from the file as written.
   const translate = (on: boolean) => {
-    if (on) window.parent.postMessage({ spot: "texts", texts: blockTextsIn(document) }, "*");
-    else putWritten(document);
+    drawn.disconnect();
+    putWritten(document);
+    translations = [];
+    told.clear();
+    if (!on) return;
+    drawn.observe(document, { childList: true, characterData: true, subtree: true });
+    showTranslated();
   };
 
   window.addEventListener("message", (event: MessageEvent) => {
@@ -158,7 +177,10 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     }
     if (message.spot === "restore") restore(message.scrolls);
     if (message.spot === "translate") translate(message.on);
-    if (message.spot === "translations") putTranslations(document, message.translations);
+    if (message.spot === "translations") {
+      translations = message.translations;
+      showTranslated();
+    }
   });
 
   for (const act of ACTS) {

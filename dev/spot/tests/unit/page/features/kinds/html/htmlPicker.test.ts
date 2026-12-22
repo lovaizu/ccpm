@@ -182,9 +182,7 @@ test("Given texts that aren't a list of text, when the page hears them, then it 
   expect(heardOf({ spot: "texts", texts: ["資料です", 1] })).toBeUndefined();
 });
 
-// TODO(rn@ccpm): task 006 builds translateMessage() and translationsMessage(), and removes each
-// test.failing below.
-test.failing.each([
+test.each([
   ["on", true],
   ["off", false],
 ])(
@@ -194,10 +192,7 @@ test.failing.each([
   },
 );
 
-test.failing(
-  "Given translations that came, when the page hands them to the picker, then the message holds each with the text it takes the place of",
-  () => {
-    const translations = [{ text: "資料です", translation: "Slides" }];
-    expect(translationsMessage(translations)).toEqual({ spot: "translations", translations });
-  },
-);
+test("Given translations that came, when the page hands them to the picker, then the message holds each with the text it takes the place of", () => {
+  const translations = [{ text: "資料です", translation: "Slides" }];
+  expect(translationsMessage(translations)).toEqual({ spot: "translations", translations });
+});

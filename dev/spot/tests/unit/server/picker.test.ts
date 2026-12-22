@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
+import { displayAsInBrowser } from "../displays";
 
 // The picker, which holds no module's exports, as it runs in the frame by no module.
 const PICKER = "../../../../../plugins/spot/server/picker";
@@ -14,6 +15,7 @@ const PICKER = "../../../../../plugins/spot/server/picker";
 const SHOWN = '<section>\n  <h1><em>Deck</em></h1>\n</section>\n<p title="a &amp; b">plain</p>\n';
 
 GlobalRegistrator.register({ url: "http://127.0.0.1:7612/html/key/deck.html" });
+displayAsInBrowser();
 
 let observed: unknown;
 let handEntries: (names: string[]) => void = () => {};
@@ -498,96 +500,109 @@ test("Given a scroll sent back whose distance isn't a number, when the picker he
   expect(document.documentElement.scrollTop).toBe(0);
 });
 
-// TODO(rn@ccpm): task 006 builds what these cases reach, by frameText.ts, and removes each
-// test.failing. Each case turns Translate off at its end, so that no case after it hears the
+// Each case turns Translate off at its end, so that no case after it hears the
 // texts that the frame draws.
 const WRITTEN =
   '<section data-spot-at="1:1"><h1 data-spot-at="2:3"><em>Deck</em></h1></section><p>plain</p>';
 
+// The picker's parent is the window itself, so the page hears its own messages there too.
+const FromPicker = v.object({ spot: v.literal("texts") });
+
+async function textsToldAfter(act: () => void): Promise<unknown[]> {
+  return (await toldAfter(act)).filter((data) => v.is(FromPicker, data));
+}
+
 async function toldTranslating(act: () => void): Promise<unknown[]> {
-  const toldNow = await toldAfter(act);
+  const toldNow = await textsToldAfter(act);
   fromPage({ spot: "translate", on: false });
   return toldNow;
 }
 
-test.failing(
-  "Given Translate off, when the page turns it on, then the page is told each text that the frame draws",
-  async () => {
-    expect(await toldTranslating(() => fromPage({ spot: "translate", on: true }))).toEqual([
-      { spot: "texts", texts: ["<em>Deck</em>", "plain"] },
-    ]);
-  },
-);
+test("Given Translate off, when the page turns it on, then the page is told each text that the frame draws", async () => {
+  expect(await toldTranslating(() => fromPage({ spot: "translate", on: true }))).toEqual([
+    { spot: "texts", texts: ["<em>Deck</em>", "plain"] },
+  ]);
+});
 
-test.failing(
-  "Given Translate on, when the page hands translations, then each text shows its translation, and the page is told nothing of the picker's own change",
-  async () => {
-    fromPage({ spot: "translate", on: true });
-    await delivered();
-    const toldNow = await toldAfter(() =>
-      fromPage({
-        spot: "translations",
-        translations: [
-          { text: "<em>Deck</em>", translation: "<em>Slides</em>" },
-          { text: "plain", translation: "Plain" },
-        ],
-      }),
-    );
-    const shown = document.body.innerHTML;
-    fromPage({ spot: "translate", on: false });
-    expect([toldNow, shown]).toEqual([
-      [],
-      '<section data-spot-at="1:1"><h1 data-spot-at="2:3"><em>Slides</em></h1></section><p>Plain</p>',
-    ]);
-  },
-);
-
-test.failing(
-  "Given the frame's texts translated, when the page turns Translate off, then each shows as written",
-  async () => {
-    fromPage({ spot: "translate", on: true });
+test("Given Translate on, when the page hands translations, then each text shows its translation, and the page is told nothing of the picker's own change", async () => {
+  fromPage({ spot: "translate", on: true });
+  await delivered();
+  const toldNow = await textsToldAfter(() =>
     fromPage({
       spot: "translations",
-      translations: [{ text: "plain", translation: "Plain" }],
-    });
-    await delivered();
-    fromPage({ spot: "translate", on: false });
-    expect(document.body.innerHTML).toBe(WRITTEN);
-  },
-);
+      translations: [
+        { text: "<em>Deck</em>", translation: "<em>Slides</em>" },
+        { text: "plain", translation: "Plain" },
+      ],
+    }),
+  );
+  const shown = document.body.innerHTML;
+  fromPage({ spot: "translate", on: false });
+  expect([toldNow, shown]).toEqual([
+    [],
+    '<section data-spot-at="1:1"><h1 data-spot-at="2:3"><em>Slides</em></h1></section><p>Plain</p>',
+  ]);
+});
 
-test.failing(
-  "Given a frame whose file changed its words while they were translated, when the page hands the translations of the old words, then each text stays as written",
-  () => {
-    fromPage({
-      spot: "translations",
-      translations: [{ text: "gone", translation: "Gone" }],
-    });
-    expect(document.body.innerHTML).toBe(WRITTEN);
-  },
-);
+test("Given the frame's texts translated, when the page turns Translate off, then each shows as written", async () => {
+  fromPage({ spot: "translate", on: true });
+  fromPage({
+    spot: "translations",
+    translations: [{ text: "plain", translation: "Plain" }],
+  });
+  await delivered();
+  fromPage({ spot: "translate", on: false });
+  expect(document.body.innerHTML).toBe(WRITTEN);
+});
 
-test.failing(
-  "Given the frame's texts that no translation has reached yet, when the page turns Translate off, then each stays as written",
-  () => {
-    fromPage({ spot: "translate", on: false });
-    expect(document.body.innerHTML).toBe(WRITTEN);
-  },
-);
+test("Given a frame whose file changed its words while they were translated, when the page hands the translations of the old words, then each text stays as written", () => {
+  fromPage({
+    spot: "translations",
+    translations: [{ text: "gone", translation: "Gone" }],
+  });
+  expect(document.body.innerHTML).toBe(WRITTEN);
+});
 
-test.failing(
-  "Given Translate on, when the file's script draws a block of words, then the page is told its text alone",
-  async () => {
-    fromPage({ spot: "translate", on: true });
-    await delivered();
-    const drawn = Object.assign(document.createElement("p"), { textContent: "drawn later" });
-    expect(await toldTranslating(() => document.body.append(drawn))).toEqual([
-      { spot: "texts", texts: ["drawn later"] },
-    ]);
-  },
-);
+test("Given the frame's texts that no translation has reached yet, when the page turns Translate off, then each stays as written", () => {
+  fromPage({ spot: "translate", on: false });
+  expect(document.body.innerHTML).toBe(WRITTEN);
+});
+
+test("Given Translate on, when the file's script draws a block of words, then the page is told its text alone", async () => {
+  fromPage({ spot: "translate", on: true });
+  await delivered();
+  const drawn = Object.assign(document.createElement("p"), { textContent: "drawn later" });
+  expect(await toldTranslating(() => document.body.append(drawn))).toEqual([
+    { spot: "texts", texts: ["drawn later"] },
+  ]);
+});
 
 test("Given Translate off, when the file's script draws a block of words, then the page is told nothing", async () => {
   const drawn = Object.assign(document.createElement("p"), { textContent: "drawn later" });
   expect(await toldAfter(() => document.body.append(drawn))).toEqual([]);
+});
+
+test("Given a text translated, when the file's script draws it again, then its translation shows, and the page is told nothing", async () => {
+  fromPage({ spot: "translate", on: true });
+  fromPage({ spot: "translations", translations: [{ text: "plain", translation: "Plain" }] });
+  await delivered();
+  const toldNow = await textsToldAfter(() => {
+    plain().textContent = "plain";
+  });
+  const shown = plain().textContent;
+  fromPage({ spot: "translate", on: false });
+  expect([toldNow, shown]).toEqual([[], "Plain"]);
+});
+
+test("Given the frame's texts translated, when the page turns Translate on again, as its language changed, then each text shows as written, and the page is told each again", async () => {
+  fromPage({ spot: "translate", on: true });
+  fromPage({ spot: "translations", translations: [{ text: "plain", translation: "Plain" }] });
+  await delivered();
+  const toldNow = await textsToldAfter(() => fromPage({ spot: "translate", on: true }));
+  const shown = document.body.innerHTML;
+  fromPage({ spot: "translate", on: false });
+  expect([toldNow, shown]).toEqual([
+    [{ spot: "texts", texts: ["<em>Deck</em>", "plain"] }],
+    WRITTEN,
+  ]);
 });
