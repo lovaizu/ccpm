@@ -17,40 +17,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Refactor dev/pair/architecture.md whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "006",
-      "task": "Refactor pair's records scripts, schemas, and their tests whole.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "007",
-      "task": "Refactor plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md whole.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "008",
-      "task": "Refactor plugins/pair/README.md whole.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "The first common arrangements are the three that every piece now holds in the same words, none of which pair does by default: 'The user reviews each deliverable through a spot URL on its files, which pair gives them.' 'When the user is to try something for real, pair tells them the exact steps.' 'Faults and bugs that a test can show are checked by tests and never put to the user to check.' The CI agent's mend without asking stays in orchestrator.md, as pair already does it for every piece.",
@@ -60,7 +27,8 @@
     "The design first settles how arrangements for every piece stand with P3.1 of dev/pair/architecture.md, which says pair keeps no rule for each case, as the user asked.",
     "The user sees dev/pair/architecture.md once the design makes it, and development starts on their word after it.",
     "The user checks the work with the real pair: the three kept as common, dropped from one piece, then /pair:up; rn hands them the exact steps. Faults in reading and writing are checked by tests.",
-    "This branch leaves notices/ of pair's data folder as main reads it: the folders that #281's build leaves there are #281's ledger, which #281's own reading takes, and they reach this branch with #281's merge; the user's try moves them aside and back."
+    "This branch leaves notices/ of pair's data folder as main reads it: the folders that #281's build leaves there are #281's ledger, which #281's own reading takes, and they reach this branch with #281's merge; the user's try moves them aside and back.",
+    "The user folded #300 into #304, whose work, .rn/20261220-pair-becomes-dog, carries on from here, as pair was deleted and dog made in its place; the refactoring of pair that this work held is called off."
   ],
   "flow": {
     "stages": [
