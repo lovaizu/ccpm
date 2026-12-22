@@ -21,6 +21,13 @@
   },
   "tasks": [
     {
+      "id": "025",
+      "task": "Let each piece's session start with the launch options of claude that the user wants, such as --plugin-dir for rn from another worktree, --model, or --effort, which today they can't give, as sessions start passes claude nothing but dog's own --plugin-dir. session start takes on stdin, beside text and request, an optional options, a list of claude's arguments as text, and passes them to claude unchanged by both ways, herdr and the background session, at a new start and at one in a kept worktree; dog's own --plugin-dir stays the script's to add. The script keeps no list of claude's options and parses none. The orchestrator gives as options those that dog's own conversation was started with, as its process's command line shows them (ps -o args= -p $CLAUDE_PID), each path made absolute, without dog's own --plugin-dir and without what belongs to that one conversation, such as its prompt, --resume, --continue, or --name; options that the user's word gives, kept as an arrangement for every piece or for one piece, hold over those, the piece's own first. An option changed for a running session holds from its next start. Change the sessions script and its tests, with one test for each way that the options reach claude, plugins/dog/domain/orchestrator.md where a piece starts and at /dog:up's restoring step, plugins/dog/README.md where the user learns how to give them, dev/dog/architecture.md (the start sequence and its decision), and plugins/dog/CHANGELOG.md where it bears.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "017",
       "task": "Refactor dev/dog/architecture.md whole.",
       "kind": "architecture",
@@ -74,7 +81,7 @@
     "The user decided that /dog:dn keeps each piece's worktree on the computer, as a removed worktree costs them: the stop still gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer; the next /dog:up there starts the piece's session in the worktree it kept, brought up to GitHub, and a piece that ended meanwhile clears its kept worktree as at its end. A mend's worktree still goes at the stop.",
     "The user decided, in this pull request: once the watch finds a piece's pull request merged, dog tells each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend; rn there merges it and settles any conflict with the user, as dog writing into a worktree where rn works would clash. A push to main other than a piece's merge isn't watched.",
     "The user decided, in this pull request: each time dog readies a piece's worktree, new or kept, it sets up the environment that the repository's own developer documents say, such as ccpm's dev/README.md Installation (mise install, lefthook install), before rn starts, so that the first commit or push there doesn't fail after the sandbox is made anew; dog keeps no setup of its own per repository, mends what it can that the setup lacks, such as a system library, and otherwise starts the session and tells rn there what's missing.",
-    "Open, waiting on the user: the user asked in dog's conversation that a piece's session can load other plugins by --plugin-dir too, such as rn from another worktree, in this pull request; its form is theirs to choose: every piece takes the --plugin-dir flags that dog's own conversation was started with (recommended, as it adds no setting), or the user tells dog the plugins for each piece."
+    "The user asked, in this pull request, that a piece's session can load other plugins by --plugin-dir and take launch options such as --model, and left its form to rn to judge from the purpose: each piece's session starts with the launch options that dog's own conversation was started with, so that starting dog once as the user wants sets every piece, and options that the user's word gives for every piece or for one piece hold over those, kept as arrangements like the rest of what they say once. The orchestrator reads and judges the options and the sessions script passes them to claude as given, so dog has no list or parser of claude's options and no new record."
   ],
   "flow": {
     "stages": [
