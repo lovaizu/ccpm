@@ -2,20 +2,26 @@
 
 ## User stories
 
-- S1: the user wants several pieces of their work going at once, from their request to the merge.
-  They want to talk each through with rn in a place of its own, in the tools they already have,
-  with or without [herdr](https://github.com/herdrdev/herdr), a terminal workspace manager for AI
-  coding agents.
-- S2: the user wants each piece to go by what they value, what they check before each merge, and
-  how they said their work goes, for every piece and for that piece, without saying any of it to a
-  piece again.
-- S3: the user wants to stop their work for now and pick it up later, on any of their computers,
-  each piece in its own place where it stood.
-- S4: the user wants a review of a piece's pull request before they merge it, made as they would
-  make it, by what they check before each merge, when they ask for it while they talk with the
-  piece.
-- S5: the user wants each CI failure on their pieces' pull requests mended, up to the merge of the
-  mend, without explaining to anyone how to look into the failure.
+Each story serves the objective and the key result of [dog's product vision](product-vision.md) that
+its group names. Where a story of the first group and one of the second pull apart, the first
+group's holds, as its key result comes first.
+
+- Each piece as the user means it, with nothing said again (O1, KR1.1)
+  - S2: the user wants each piece to go by what they value, what they check before each merge, and
+    how they said their work goes, for every piece and for that piece, without saying any of it to a
+    piece again.
+  - S4: the user wants a review of a piece's pull request before they merge it, made as they would
+    make it, by what they check before each merge, when they ask for it while they talk with the
+    piece.
+- The user's time kept for what they alone can decide (O1, KR1.2)
+  - S1: the user wants several pieces of their work going at once, from their request to the merge.
+    They want to talk each through with rn in a place of its own, in the tools they already have,
+    with or without [herdr](https://github.com/herdrdev/herdr), a terminal workspace manager for AI
+    coding agents.
+  - S3: the user wants to stop their work for now and pick it up later, on any of their computers,
+    each piece in its own place where it stood.
+  - S5: the user wants each CI failure on their pieces' pull requests mended, up to the merge of the
+    mend, without explaining to anyone how to look into the failure.
 
 ## Solution strategy
 
@@ -727,6 +733,7 @@ plugins/dog/                          what Claude Code installs for the user, wi
         └── watch/
 
 dev/dog/                              what only dog's developers use
+├── product-vision.md
 ├── architecture.md
 ├── images/
 └── tests/
