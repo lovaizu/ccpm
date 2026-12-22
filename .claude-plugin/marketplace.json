@@ -26,7 +26,7 @@
     },
     {
       "name": "dog",
-      "description": "dog readies a place of its own for each piece of your work, where you talk with rn yourself, gives rn there what you value, check, and arranged once, for every piece and for that piece, mends each CI failure of its pull request, and keeps it all in a private repository of yours, so that any of your computers picks each piece up where it stood.",
+      "description": "dog readies a place of its own for each piece of your work, where you talk with rn yourself, gives rn there what you value, what you check, and how your work goes, said once for every piece or for that piece, fixes CI failures on its pull request where CI's records show the cause and its plan doesn't expect them, and keeps it all in a private repository of yours, so that any of your computers picks each piece up where it stood.",
       "source": "./plugins/dog",
       "category": "development"
     }

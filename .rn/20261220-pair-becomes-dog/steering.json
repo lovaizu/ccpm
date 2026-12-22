@@ -19,16 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "027",
-      "task": "Bring what dog's documents say into step with what dog does: a piece's session runs in herdr only where dog's own conversation runs in herdr, not wherever the user has herdr (dev/dog/architecture.md's Deployment strategy, images/deployment.svg); dog keeps the values in the user's own words, and each other record in its own words of fact (dev/dog/architecture.md's Concept model strategy on English); dog fixes CI failures but leaves those that CI's records don't explain or the plan expects, so not each one (plugins/dog/.claude-plugin/plugin.json's description, plugins/dog/CHANGELOG.md); and dev/dog/images use the words that architecture.md now uses, reviews for meets and dog's conversation for dog's session.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "inspection",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",

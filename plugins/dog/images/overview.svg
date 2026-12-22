@@ -63,7 +63,7 @@
   <rect class="box" x="290" y="160" width="110" height="40" rx="8"/>
   <text class="name" x="345" y="185">rn session</text>
   <text class="kind" x="210" y="226">You ready each worktree, and tell each rn again</text>
-  <text class="kind" x="210" y="242">what you value, check, and arranged</text>
+  <text class="kind" x="210" y="242">what you value, what you check, and how your work goes</text>
   <path class="line" d="M20,262 H400"/>
   <text class="name start" x="20" y="294">With dog</text>
   <rect class="store" x="20" y="312" width="170" height="54" rx="8"/>

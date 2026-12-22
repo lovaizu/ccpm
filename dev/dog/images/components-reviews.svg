@@ -85,7 +85,7 @@
   <text class="label small halo end" x="944" y="152">asks the piece&#x27;s text</text>
   <text class="data halo end" x="944" y="168">(Piece of work)</text>
   <path class="line" d="M840,285 L1076,285" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="958" y="275">meets a pull request whole</text>
+  <text class="label small halo mid" x="958" y="275">reviews a pull request whole</text>
   <text class="data halo mid" x="958" y="303">(Pull request, Value,</text>
   <text class="data halo mid" x="958" y="319">Evaluation, Arrangement)</text>
   <path class="line" d="M700,330 L700,456" marker-end="url(#arrow)"/>

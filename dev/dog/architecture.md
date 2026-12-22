@@ -86,7 +86,7 @@ departs says so.
     by each check that the user named. What the user said for that piece counts as much as what they
     said for every piece.
   - P5.3: dog hands on each review as it came, and weighs none of it.
-- P6: each CI failure mended with no help from the user
+- P6: mends of CI failures, made with no help from the user
   - P6.1: dog finds each new failure of CI on a piece's open pull request within minutes, and
     spends no model use while nothing fails.
   - P6.2: dog takes each failure's cause as a fact from CI's own records, and says that a cause the
@@ -157,10 +157,11 @@ Strategies:
   Intent: no two computers write the same file, any start brings each piece back as it stood, and
   the ended stay for the user to look back on.\
   Over: one file of all pieces, as two computers' writes would clash in it.
-- dog writes each record in English, in its own words of fact, never in words that the user or a
-  session said. [P2.7, P3.3]\
-  Intent: a record holds only what's settled and where the piece stood, and no secret said in a
-  talk reaches it.
+- dog keeps the values in the user's own words. It writes everything else that it keeps in the
+  private repository in English, in its own words of fact, never in words that the user or a session
+  said. [P2.5, P2.7, P3.3]\
+  Intent: rn and each review judge by the values as the user put them, while the rest holds only
+  what's settled and where the piece stood, and no secret said in a talk reaches it.
 
 ### Components
 
@@ -677,8 +678,8 @@ Strategies:
   dog's data folder. [P2.1, P3.3]\
   Intent: they outlast each conversation and each update, with nothing to set up.\
   Over: a setting of dog's in Claude Code, as dog would do nothing until the user set it.
-- Each piece's session and worktree runs in herdr where the user has it, and otherwise as a
-  background session of Claude Code's. [P4.2, P4.1]\
+- Each piece's session and worktree runs in herdr where dog's own conversation runs in herdr.
+  Otherwise, the session runs as a background session of Claude Code's. [P4.2, P4.1]\
   Intent: the user talks with each session in the tools they already use, as herdr shows only the
   worktrees that it makes.
 

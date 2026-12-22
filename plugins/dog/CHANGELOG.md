@@ -9,5 +9,5 @@
 - Tell dog once what you value, what you check before each merge, and how your work goes, for every piece or for one piece, and each piece's rn goes by it from its start, and again after you start its session again yourself or Claude Code compacts or clears its context.
 - Each piece's session starts with the launch options that you started dog's conversation with, such as `--model` or `--plugin-dir`, and with those you tell dog for every piece or for one piece.
 - In a piece's session, ask dog to review its pull request before you merge it, and the review comes back to that session.
-- dog mends each new CI failure on the pull requests of the pieces on its computer, and merges the mend into the piece's branch once it has checked it, asking you nothing.
+- dog fixes new CI failures on the pull requests of the pieces on its computer, and merges each fix into the piece's branch once it has checked it, asking you nothing, but leaves alone each failure whose cause CI's records don't show or that the pull request's plan expects.
 - `/dog:dn` stops each piece's session once all it made is on GitHub, and the next `/dog:up` on any of your computers starts the piece again where it stood.

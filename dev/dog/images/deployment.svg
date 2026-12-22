@@ -63,7 +63,7 @@
   <text class="kind mid" x="509.0" y="177">or a background session]</text>
   <rect class="ext" x="680" y="110" width="280" height="90" rx="6"/>
   <text class="name mid" x="820.0" y="149">herdr</text>
-  <text class="kind mid" x="820.0" y="169">[where the user has it]</text>
+  <text class="kind mid" x="820.0" y="169">[where dog&#x27;s conversation runs in herdr]</text>
   <rect class="store" x="40" y="290" width="250" height="90" rx="0"/>
   <text class="name mid" x="165.0" y="329">dog and rn</text>
   <text class="kind mid" x="165.0" y="349">[plugins: prompts, scripts, hooks]</text>
@@ -75,7 +75,7 @@
   <text class="name mid" x="830.0" y="320">dog&#x27;s data folder</text>
   <text class="kind mid" x="830.0" y="340">[the private repository&#x27;s name</text>
   <text class="kind mid" x="830.0" y="356">and clone, this computer&#x27;s name, dog&#x27;s</text>
-  <text class="kind mid" x="830.0" y="372">session&#x27;s name, the sessions and</text>
+  <text class="kind mid" x="830.0" y="372">conversation&#x27;s name, the sessions and</text>
   <text class="kind mid" x="830.0" y="388">mends here]</text>
   <rect class="ext" x="1060" y="40" width="260" height="60" rx="6"/>
   <text class="name mid" x="1190.0" y="64">Claude</text>
