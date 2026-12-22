@@ -288,6 +288,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "Mend plugins/rn/domain/references/generating-with-best-practices.md so that what settles a necessary condition includes what the deliverable alone rests on.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ],
   "opportunities": [
