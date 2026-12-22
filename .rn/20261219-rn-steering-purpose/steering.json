@@ -57,7 +57,8 @@
       "task": "Change dev/rn/architecture.md so that what's over leaves the steering for closed.json: a met opportunity and a set-aside solution, as closed tasks do, while an opportunity not made stays for the user to decide; and so that what one deliverable alone rests on is kept with its task, which the evaluator isn't given, and leaves with it, the decisions holding only what the work beyond that task turns on. The mechanism: `steering aim` takes an optional `closed`, a list of opportunities in the steering's own form that leave the tree, a met one whole, or one still in the tree with only its set-aside solutions, and the script adds them to `opportunities` in closed.json; a task takes an optional `rests_on`, a list of what its deliverable alone rests on, which `steering start` gives the generator, the fixer, and the refactorer but never the evaluator, and which goes to closed.json with the task. Change the principles, concepts, strategies, sequences, figures, and tree that this reaches, and no other.",
       "kind": "architecture",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "027",
@@ -85,8 +86,8 @@
     "Talk in Japanese, and write the deliverables in English, as the user's global rules settle.",
     "Issue #280's third Desired state point, the feedback and the course kept readable apart, is set aside by the user's word on 2026-12-21, as the user's words as said are noise and articulating them is the AI's work.",
     "The scripts are checked by unit tests and the prompts by the orchestrator's scene-by-scene trace reported to the user, with no Claude Code run; the user judges in rn's next real work whether the steering stays few.",
-    "No plugin.json version is raised; the CHANGELOG line goes under Unreleased, as the user releases rn in batches.",
-    "No count, such as the steering's lines or decisions, is made the work's target; the user judges in real work whether the steering stays few, as they agreed on 2026-12-21."
+    "No count, such as the steering's lines or decisions, is made the work's target; the user judges in real work whether the steering stays few, as they agreed on 2026-12-21.",
+    "No plugin.json version is raised in this pull request, and its CHANGELOG lines go under Unreleased; the user wants rn released once this work is complete and merged, as a work of its own."
   ],
   "flow": {
     "stages": [
