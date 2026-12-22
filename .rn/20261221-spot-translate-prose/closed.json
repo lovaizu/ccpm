@@ -158,6 +158,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Make Translate show the prose of each cell of a table in a rendered Markdown file and diff in the page's language, the table's shape as written, with unit tests, once task 006 is made.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

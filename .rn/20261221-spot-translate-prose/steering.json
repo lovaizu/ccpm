@@ -27,17 +27,9 @@
       "task": "Make Translate show a rendered HTML file's text in the page's language, the picker handing the page the frame's text and putting each translation in its place, with the tests the design names.",
       "kind": "code",
       "stage": "development-and-tests",
-      "evaluated": 1,
       "next": "generator",
+      "evaluated": 1,
       "entry": "02-content"
-    },
-    {
-      "id": "020",
-      "task": "Make Translate show the prose of each cell of a table in a rendered Markdown file and diff in the page's language, the table's shape as written, with unit tests, once task 006 is made.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
     },
     {
       "id": "008",
