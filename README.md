@@ -8,8 +8,8 @@ Claude Code plugin marketplace for lovaizu projects.
   asks you only what's yours to decide.
 - [overnight](./plugins/overnight/README.md): Claude Code works through your tasks while you're
   away, and goes on by itself after a usage limit or an error.
-- [spot](./plugins/spot/README.md): you comment on lines of a file or of your pull request's diff
-  in your browser, and see Claude Code's fix there.
+- [spot](./plugins/spot/README.md): you look at what Claude Code made in your browser, point at what
+  catches your eye, and see Claude Code's fix there.
 - [pair](./plugins/pair/README.md): Claude Code works with you on several pieces of your work
   through rn at once, asks you only your own decisions, and picks the work up on any of your
   computers where it stopped.

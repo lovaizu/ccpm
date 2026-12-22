@@ -1,7 +1,8 @@
 # The design of spot's page
 
-spot's page is where a developer reviews their own repository's files beside Claude Code: they
-read a file, point at a spot in it, and talk about what should change there. This plan, made with
+spot's page is where a developer looks at what Claude Code made in their repository: they point at
+what catches their eye, say in a few words what to fix, and go on to the next place, as
+[spot's product vision](product-vision.md) says. This plan, made with
 Anthropic's
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
@@ -15,7 +16,7 @@ its layer that [README.md](README.md) names.
   color `spot`, marks only what the developer acts on: the lines that they picked, the button that
   sends or agrees, and a new answer. With nothing else in pink, the eye goes straight to the place
   that the feedback is about and to the answer that waits.
-- **The file is the page.** The developer came to read their own code, so the file takes the room,
+- **The file is the page.** The developer came to look at what Claude Code made, so the file takes the room,
   on a sheet lighter than the chrome, and the header and the file tree stay quiet.
 - **Lines draw the structure, not shadows.** A 1px line and a background of its own set apart each
   region and card, so nothing but the pink stands out.

@@ -2,24 +2,33 @@
 
 ## User stories
 
-- S1: the user wants their feedback on the exact lines or words that they mean, or on no file,
-  answered and fixed beside where they meant it, while they read on and send more.
-- S2: the user wants to review what their branch's pull request changes, with each fix in it the
-  moment that it's made.
-- S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
-  feedback on what they see.
-- S4: the user wants to read a file's prose in their own language, English or Japanese, and give
-  feedback on what they read.
-- S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where
-  they left off.
-- S6: the user wants their code to reach no one else, and no site that a file they review loads
-  from.
-- S7: the user wants each piece of feedback that they give on the page followed in every later
-  answer, without giving it again.
-- S8: the user wants to talk in the terminal about what they said on the page, without telling it
-  again.
-- S9: the user wants to read a JSON file of any shape as a document, without reading braces and
-  quotes, and give feedback on any part of it.
+Each story serves the objective and the key results of [spot's product vision](product-vision.md)
+that its group names. Where a story of the first group and one of the second pull apart, the first
+group's holds, as its key result comes first. The trust that S6 keeps gives way to no other story.
+
+- Feedback given without waiting, and fixed as the user meant (O1, KR1.1)
+  - S1: the user wants their feedback on the exact lines or words that they mean, or on no file,
+    answered and fixed beside where they meant it, while they read on and send more.
+  - S7: the user wants each piece of feedback that they give on the page followed in every later
+    answer, without giving it again.
+  - S8: the user wants to talk in the terminal about what they said on the page, without telling it
+    again.
+- What Claude Code made, seen as its readers meet it, so that what to fix catches the eye (O1,
+  KR1.2)
+  - S2: the user wants to review what their branch's pull request changes, with each fix in it the
+    moment that it's made.
+  - S3: the user wants to review an HTML file, such as a slide deck, as it looks and works, and give
+    feedback on what they see.
+  - S4: the user wants to read a file's prose in their own language, English or Japanese, and give
+    feedback on what they read.
+  - S9: the user wants to read a JSON file of any shape as a document, without reading braces and
+    quotes, and give feedback on any part of it.
+- A review at the time that suits the user (O1)
+  - S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where
+    they left off.
+- A page that the user can trust with what Claude Code made (O1)
+  - S6: the user wants their code to reach no one else, and no site that a file they review loads
+    from.
 
 ## Solution strategy
 
