@@ -83,6 +83,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Haiku gives each line of a run that it translates as the whole line, keys, quotes, and marks included, in plugins/spot/hooks/translate.ts, with its unit tests and what the page reads of the reply.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

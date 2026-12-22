@@ -213,7 +213,7 @@ const ja: Messages = {
     notSides:
       'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
     notNumberedLines:
-      'spot: translate の結果の "lines" は、数の "number" と文字列の "text" を持つオブジェクトの一覧でなければなりません',
+      'spot: translate の結果の "lines" は、数の "number" と文字列の "line" を持つオブジェクトの一覧でなければなりません',
     lineOutside: (lines, line) =>
       `spot: ${lines} 行の訳が、そこにない ${line} 行目を指しているため、その ${lines} 行は書かれたまま表示します`,
     lineTwice: (lines, line) =>

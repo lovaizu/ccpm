@@ -212,7 +212,7 @@ const en = {
     notSides:
       'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
     notNumberedLines:
-      'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "text"',
+      'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "line"',
     lineOutside: (lines: number, line: number) =>
       `spot: a translation of ${lines} lines names line ${line}, outside them, so those lines show as written`,
     lineTwice: (lines: number, line: number) =>

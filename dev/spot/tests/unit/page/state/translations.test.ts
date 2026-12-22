@@ -276,7 +276,7 @@ const keptOf = (run: string) => localStorage.getItem(`spot.translation:en\nsourc
 test("Given a run of a file's source, when the translation of one of its lines comes, then that line reads in it, each other line as written, and the browser keeps the run so", async () => {
   const run = '{\n  "note": "読めます。"\n}';
   await readRun(run);
-  settleResult(commandIdAt(0), { lines: [{ number: 2, text: '  "note": "It reads."' }] });
+  settleResult(commandIdAt(0), { lines: [{ number: 2, line: '  "note": "It reads."' }] });
   await settle();
   expect([translationOf(run, "source"), keptOf(run)]).toEqual([
     '{\n  "note": "It reads."\n}',
@@ -312,7 +312,7 @@ test("Given a run of a JSON file's source, when the translation of its lines com
   translationOf(run, "source");
   await settle();
   settleResult(commandIdAt(0), {
-    lines: [3, 4, 5].map((number) => ({ number, text: words[number - 1]?.trimStart() })),
+    lines: [3, 4, 5].map((number) => ({ number, line: words[number - 1]?.trimStart() })),
   });
   await settle();
   expect(translationOf(run, "source")).toBe(
@@ -330,29 +330,29 @@ test.each([
   [
     "a line past its last",
     '{\n  "about": "後です。"\n}',
-    [{ number: 4, text: "It's after." }],
+    [{ number: 4, line: "It's after." }],
     "spot: a translation of 3 lines names line 4, outside them, so those lines show as written",
   ],
   [
     "a line before its first",
     '{\n  "about": "前です。"\n}',
-    [{ number: 0, text: "It's before." }],
+    [{ number: 0, line: "It's before." }],
     "spot: a translation of 3 lines names line 0, outside them, so those lines show as written",
   ],
   [
     "one line twice",
     '{\n  "about": "二度です。"\n}',
     [
-      { number: 2, text: '"about": "It\'s twice."' },
-      { number: 2, text: '"about": "Twice."' },
+      { number: 2, line: '"about": "It\'s twice."' },
+      { number: 2, line: '"about": "Twice."' },
     ],
     "spot: a translation of 3 lines names line 2 twice, so those lines show as written",
   ],
   [
     "a line with no number",
     '{\n  "about": "番号なしです。"\n}',
-    [{ text: "It has none." }],
-    'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "text", not left out at 0.number',
+    [{ line: "It has none." }],
+    'spot: the translate result\'s "lines" must be a list of objects of a "number" and the text "line", not left out at 0.number',
   ],
 ])(
   "Given a run of a file's source, when its translation names %s, then the run stays as written, the browser keeps nothing, and the user is told why",

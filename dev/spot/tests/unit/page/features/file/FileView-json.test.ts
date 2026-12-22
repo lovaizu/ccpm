@@ -332,7 +332,7 @@ async function translateNote(
   await after(() => translate()?.click());
   const sent = bodiesAsked();
   settleResult(commandIdAt(RUN), {
-    lines: [{ number: 3, text: `  "note": "It reads as soon as it opens. ${tag}"` }],
+    lines: [{ number: 3, line: `  "note": "It reads as soon as it opens. ${tag}"` }],
   });
   await after(() => {});
   return sent;
@@ -403,10 +403,10 @@ test.each([
     await show(twoRunsOf(view), 2);
     if (view === "Source") await after(() => choose(page, "Source"));
     await after(() => translate()?.click());
-    settleResult(commandIdAt(2), { lines: [{ number: 1, text: answer }] });
+    settleResult(commandIdAt(2), { lines: [{ number: 1, line: answer }] });
     await after(() => {});
     settleResult(commandIdAt(1), {
-      lines: [{ number: 2, text: `  "name": "It's a name. ${view}",` }],
+      lines: [{ number: 2, line: `  "name": "It's a name. ${view}",` }],
     });
     await after(() => {});
     expect([
@@ -447,7 +447,7 @@ test.failing(
     await after(() => translate()?.click());
     const sent = bodiesAsked();
     settleResult(commandIdAt(RUN), {
-      lines: [{ number: 2, text: "  // The port it listens on." }],
+      lines: [{ number: 2, line: "  // The port it listens on." }],
     });
     await after(() => {});
     expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([

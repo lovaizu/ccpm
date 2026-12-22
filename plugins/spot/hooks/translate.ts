@@ -51,14 +51,32 @@ function textSystemOf(language: string): string {
 function sourceSystemOf(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "text".',
-    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its translated "text", with no word of your own.`,
+    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "line", the whole line as the file holds it.',
+    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its "line", with no word of your own.`,
+    `Each "line" of your reply takes the place of that line in the file, so give the whole line, from its first character to its last, with only its prose changed into ${language}, never the translated prose alone.`,
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
     `Leave out each line that holds no prose, and each line whose prose is in ${language} already. Where that leaves no line, reply with an empty "lines".`,
     "In a line that you translate, keep everything but its prose as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
-    "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
-    'Give each line once, its "text" whole and on one line, holding what that line of the run says, even where a sentence runs over several lines.',
+    "Keep each quote, comma, comment mark, and escape of the line, so that the file still reads in its language.",
+    "Give each line once, with no line break in it, holding what that line of the run says, even where a sentence runs over several lines.",
+    `For example, where <prose> stands for the prose of a line and <prose in ${language}> for your translation of it, the message`,
+    numbered(EXAMPLE_RUN),
+    "takes the reply",
+    exampleReplyIn(language),
   ].join(" ");
+}
+
+// Slots stand for the prose, as real words could slip into a translation, and would be in one of
+// the languages that the page shows.
+const EXAMPLE_RUN = '  "note": "<prose>",\n  "port": 8080,\nrun(limit); // <prose>';
+
+function exampleReplyIn(language: string): string {
+  return JSON.stringify({
+    lines: [
+      { number: 1, line: `  "note": "<prose in ${language}>",` },
+      { number: 3, line: `run(limit); // <prose in ${language}>` },
+    ],
+  });
 }
 
 // The API takes a schema only where each object of it allows no field beyond its own.
@@ -81,20 +99,20 @@ const TEXT_REPLY = replyOf({ text: { type: "string" } });
 const LINES_REPLY = replyOf({
   lines: {
     type: "array",
-    items: replyOf({ number: { type: "integer" }, text: { type: "string" } }),
+    items: replyOf({ number: { type: "integer" }, line: { type: "string" } }),
   },
 });
 
 const TEXT_SHAPE = 'Haiku\'s translation must be a JSON object whose "text" is the translation';
 
 const LINES_SHAPE =
-  'Haiku\'s translation must be a JSON object whose "lines" holds each line that it translated, as its number and its text on one line';
+  'Haiku\'s translation must be a JSON object whose "lines" holds each line that it translated, as its "number" and its whole "line" with no line break';
 
-// A break in a line's text would set each line of the file after it beside another number.
+// A break in a line would set each line of the file after it beside another number.
 const Line = JsonObject(
   {
     number: v.number(LINES_SHAPE),
-    text: v.pipe(v.string(LINES_SHAPE), v.regex(/^[^\n]*$/, LINES_SHAPE)),
+    line: v.pipe(v.string(LINES_SHAPE), v.regex(/^[^\n]*$/, LINES_SHAPE)),
   },
   LINES_SHAPE,
 );
@@ -126,7 +144,7 @@ const FORMS = {
 // Each line goes with its number, so that Haiku counts none, and apart from it, so that the number
 // doesn't slip into the translated text.
 function numbered(run: string): string {
-  const lines = run.split("\n").map((text, index) => ({ number: index + 1, text }));
+  const lines = run.split("\n").map((line, index) => ({ number: index + 1, line }));
   return JSON.stringify({ lines });
 }
 

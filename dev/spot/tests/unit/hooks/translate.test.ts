@@ -40,13 +40,18 @@ function textSystemFor(language: string): string {
 function sourceSystemFor(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "text".',
-    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its translated "text", with no word of your own.`,
+    'The message is a JSON object whose "lines" holds each line of the run, as its "number" and its "line", the whole line as the file holds it.',
+    `Reply with a JSON object whose "lines" holds only the lines whose prose you translated into ${language}, each as the "number" it has in the message and its "line", with no word of your own.`,
+    `Each "line" of your reply takes the place of that line in the file, so give the whole line, from its first character to its last, with only its prose changed into ${language}, never the translated prose alone.`,
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
     `Leave out each line that holds no prose, and each line whose prose is in ${language} already. Where that leaves no line, reply with an empty "lines".`,
     "In a line that you translate, keep everything but its prose as written, character for character: code, keys, identifiers, tags, names of files and commands, URLs, numbers, and each value that a program reads, such as a setting's.",
-    "Keep each quote and escape that a string of the file needs, so that the file still reads in its language.",
-    'Give each line once, its "text" whole and on one line, holding what that line of the run says, even where a sentence runs over several lines.',
+    "Keep each quote, comma, comment mark, and escape of the line, so that the file still reads in its language.",
+    "Give each line once, with no line break in it, holding what that line of the run says, even where a sentence runs over several lines.",
+    `For example, where <prose> stands for the prose of a line and <prose in ${language}> for your translation of it, the message`,
+    String.raw`{"lines":[{"number":1,"line":"  \"note\": \"<prose>\","},{"number":2,"line":"  \"port\": 8080,"},{"number":3,"line":"run(limit); // <prose>"}]}`,
+    "takes the reply",
+    String.raw`{"lines":[{"number":1,"line":"  \"note\": \"<prose in ${language}>\","},{"number":3,"line":"run(limit); // <prose in ${language}>"}]}`,
   ].join(" ");
 }
 
@@ -64,8 +69,8 @@ const LINES_REPLY = {
       type: "array",
       items: {
         type: "object",
-        properties: { number: { type: "integer" }, text: { type: "string" } },
-        required: ["number", "text"],
+        properties: { number: { type: "integer" }, line: { type: "string" } },
+        required: ["number", "line"],
         additionalProperties: false,
       },
     },
@@ -122,7 +127,7 @@ test("Given a run of a JSON file's source in Japanese for a page in English, whe
   expect(translateRequest(SOURCE)).toEqual({
     model: "haiku",
     system: sourceSystemFor("English"),
-    prompt: '{"lines":[{"number":1,"text":"  \\"note\\": \\"読めます。\\""}]}',
+    prompt: '{"lines":[{"number":1,"line":"  \\"note\\": \\"読めます。\\""}]}',
     maxTokens: 4096,
     schema: LINES_REPLY,
   });
@@ -134,7 +139,7 @@ test("Given a run of a code file's source in English for a page in Japanese, whe
   ).toEqual({
     model: "haiku",
     system: sourceSystemFor("Japanese"),
-    prompt: '{"lines":[{"number":1,"text":"// Runs once."},{"number":2,"text":"run();"}]}',
+    prompt: '{"lines":[{"number":1,"line":"// Runs once."},{"number":2,"line":"run();"}]}',
     maxTokens: 4096,
     schema: LINES_REPLY,
   });
@@ -210,8 +215,8 @@ test("Given a translation of a block with spaces at either end, when the page's 
 
 test("Given Haiku's translation of some lines of a run in the shape of the schema, when the page's result is read, then it is those lines with their numbers as Haiku gave them, their spaces kept", () => {
   const lines = [
-    { number: 3, text: '      "about": "モジュールの冒頭",' },
-    { number: 5, text: '      "why": "保守担当者が見つけます。",' },
+    { number: 3, line: '      "about": "モジュールの冒頭",' },
+    { number: 5, line: '      "why": "保守担当者が見つけます。",' },
   ];
   expect(translatedOf(structured({ lines }), SOURCE)).toEqual({ lines });
 });
@@ -222,25 +227,25 @@ test("Given Haiku's reply to a run with no prose to translate, when the page's r
 
 test("Given Haiku's reply to a run as the run's text, as a reply that the schema didn't hold, when the page's result is read, then it is a refusal that names the shape and shows the reply", () => {
   expect(translatedOf(v.parse(Completed, RUN_INTO_JAPANESE), SOURCE)).toEqual({
-    error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its number and its text on one line, not ${JSON.stringify(RUN_INTO_JAPANESE.text).slice(0, 100)}…`,
+    error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its "number" and its whole "line" with no line break, not ${JSON.stringify(RUN_INTO_JAPANESE.text).slice(0, 100)}…`,
   });
 });
 
 test("Given Haiku's reply to a run as a JSON object with its text in place of its lines, when the page's result is read, then it is a refusal that names the shape", () => {
   expect(translatedOf(structured({ text: RUN_INTO_JAPANESE.text }), SOURCE)).toEqual({
-    error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its number and its text on one line, not left out`,
+    error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its "number" and its whole "line" with no line break, not left out`,
   });
 });
 
 test.each([
-  ["a text over two lines", { number: 1, text: "It\nreads." }, '"It\\nreads." at lines.0.text'],
-  ["no number", { text: "It reads." }, "left out at lines.0.number"],
+  ["a line that breaks in two", { number: 1, line: "It\nreads." }, '"It\\nreads." at lines.0.line'],
+  ["no number", { line: "It reads." }, "left out at lines.0.number"],
   ["a line that is text alone", "It reads.", '"It reads." at lines.0'],
 ])(
   "Given Haiku's reply to a run with %s, when the page's result is read, then it is a refusal that names the shape and shows what came",
   (_, line, came) => {
     expect(translatedOf(structured({ lines: [line] }), SOURCE)).toEqual({
-      error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its number and its text on one line, not ${came}`,
+      error: `spot: Haiku's translation must be a JSON object whose "lines" holds each line that it translated, as its "number" and its whole "line" with no line break, not ${came}`,
     });
   },
 );

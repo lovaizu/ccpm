@@ -27,11 +27,11 @@ const KEPT = "spot.translation:";
  */
 export type Form = "markdown" | "text" | "source";
 
-type NumberedLine = { number: number; text: string };
+type NumberedLine = { number: number; line: string };
 
 function numberedLinesOf(result: unknown): NumberedLine[] {
   const not = t("notice.notNumberedLines");
-  const Line = v.object({ number: v.number(not), text: v.string(not) }, not);
+  const Line = v.object({ number: v.number(not), line: v.string(not) }, not);
   return readAnswer(v.array(Line, not), fieldOf(result, "lines", not));
 }
 
@@ -42,11 +42,11 @@ function numberedLinesOf(result: unknown): NumberedLine[] {
 function inPlace(source: string, translated: readonly NumberedLine[]): string {
   const written = source.split("\n");
   const shown = new Map<number, string>();
-  for (const { number, text } of translated) {
-    const line = written[number - 1];
-    if (line === undefined) throw new Error(t("notice.lineOutside", written.length, number));
+  for (const { number, line } of translated) {
+    const replaced = written[number - 1];
+    if (replaced === undefined) throw new Error(t("notice.lineOutside", written.length, number));
     if (shown.has(number)) throw new Error(t("notice.lineTwice", written.length, number));
-    shown.set(number, indentOf(line) + text.trimStart());
+    shown.set(number, indentOf(replaced) + line.trimStart());
   }
   return written.map((line, index) => shown.get(index + 1) ?? line).join("\n");
 }

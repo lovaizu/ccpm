@@ -41,8 +41,8 @@ test("Given a file's lines in Japanese for a page in English, when they're read 
     () => translatedLinesOf(lines),
     2,
     () => {
-      settleResult(commandIdAt(0), { lines: [{ number: 2, text: '  "note": "It reads."' }] });
-      settleResult(commandIdAt(1), { lines: [{ number: 1, text: "// It's next." }] });
+      settleResult(commandIdAt(0), { lines: [{ number: 2, line: '  "note": "It reads."' }] });
+      settleResult(commandIdAt(1), { lines: [{ number: 1, line: "// It's next." }] });
     },
   );
   expect(read).toEqual({
@@ -65,7 +65,7 @@ test("Given an English code file with Japanese comments for a page in English, w
     2,
     () => {
       settleResult(commandIdAt(0), { lines: [] });
-      settleResult(commandIdAt(1), { lines: [{ number: 1, text: "// Loops up to the limit." }] });
+      settleResult(commandIdAt(1), { lines: [{ number: 1, line: "// Loops up to the limit." }] });
     },
   );
   expect(read).toEqual({
@@ -105,9 +105,9 @@ test.failing(
       () => translatedDiffOf(diff),
       3,
       () => {
-        settleResult(commandIdAt(0), { lines: [{ number: 1, text: "// Line one" }] });
-        settleResult(commandIdAt(1), { lines: [{ number: 1, text: "// An old line" }] });
-        settleResult(commandIdAt(2), { lines: [{ number: 1, text: "// A new line" }] });
+        settleResult(commandIdAt(0), { lines: [{ number: 1, line: "// Line one" }] });
+        settleResult(commandIdAt(1), { lines: [{ number: 1, line: "// An old line" }] });
+        settleResult(commandIdAt(2), { lines: [{ number: 1, line: "// A new line" }] });
       },
     );
     expect(read).toEqual({
