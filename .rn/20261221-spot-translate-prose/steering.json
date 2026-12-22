@@ -39,6 +39,20 @@
       "entry": "01-content"
     },
     {
+      "id": "020",
+      "task": "Make Translate show the prose of each cell of a table in a rendered Markdown file and diff in the page's language, the table's shape as written, with unit tests, once task 006 is made.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "021",
+      "task": "In dev/spot/architecture.md, S4's rule on a rendered Markdown file, and in plugins/spot/README.md, the answer on Japanese and English files, say that a table's cells read in the page's language, once the code does it.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "008",
       "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot/hooks.",
       "kind": "code",
@@ -64,7 +78,7 @@
     "段階は 設計 → 開発とテスト → リファクタリング → 検査。設計はユーザーに見せずに開発へ進む。最初に見せるのは JSON が spot で日本語になった実物で、その後コードと設定ファイル、差分、HTML の順に一つずつ足す(ユーザーが同意: 1)。",
     "確かめ方: 見た目と使い勝手はユーザーが spot で試し、どこを訳しどこを残すかの正しさはユニットテストで示す(ユーザーが同意: 1)。",
     "HTML は中身ではなく、枠の中で描かれた本文を訳す: ピッカーが本文の文字をページに渡し、ページが Markdown の段落と同じく訳し、ピッカーが差し替える。HTML は枠がサーバーから直接読み、ページが訳した中身を渡すと隔離の作りを崩すため。隔離はそのまま、スクリプトが描いた文字も訳せ、コメントは今と同じ行に届く(進行役が決めた、ユーザーの言葉: 目的とあるべき姿から判断できないの？)。",
-    "Markdown は描画したファイルと差分を今どおり段落と見出しごとに訳す。それ以外の見せ方(Markdown の行表示も含む)は中身を行のまとまりで訳す(進行役が決めた)。",
+    "Markdown は描画したファイルと差分を今どおり段落と見出しごとに訳し、表も文章のあるセルごとに訳す。表だけが書かれたまま残ると、文章をできるだけすべて訳すという目的に届かず、表を訳さない理由はユーザーの決定にも前の作業の記録にもなかったため。それ以外の見せ方(Markdown の行表示も含む)は中身を行のまとまりで訳す(進行役が目的から決めた)。",
     "差分は、元と今の両側のファイルをそれぞれ行のまとまりで訳し、差分は元の中身で取り、各行の文字をその側の訳の同じ行番号から描く。行がそろうので、消した行も足した行も元の行を名指す(進行役が決めた)。",
     "行のまとまりは空行で切り、長いまとまりは字下げの最も浅い行の前で切る。一か所を直しても、送り直すのはその直しが触れるまとまりだけになるため(進行役が決めた)。",
     "JSON は訳したまとまりが、元と同じパスの並びで読めるときだけ、そのまとまりの訳を描く。キーが訳されるなどでパスを崩したまとまりだけ書かれたまま見せ、ほかのまとまりは訳す。一か所の崩れでファイル全体が英語に戻らず「できるだけすべて訳す」に合い、パスがずれたまとまりを描くとコメントが別の場所を名指すため(進行役が決めた、ユーザーが同意: 1)。",
