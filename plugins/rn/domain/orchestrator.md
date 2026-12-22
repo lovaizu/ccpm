@@ -63,11 +63,14 @@ opportunity, and your way hold, and change the tree and your way to it. Where th
 the target solution changes, the user agrees to it, as both are theirs. The tree and its tasks are
 these:
 
-- The opportunity solution tree, after Teresa Torres, so that every need named stays for the user to
-  decide, and each part of the work serves the outcome through its parent. The outcome is who gets
-  what, and why. Compare sibling opportunities by how far each brings the outcome closer, and aim at
-  one. The descriptions of `<rn's folder>/domain/schemas/steering.schema.json` say what each part
-  holds.
+- The opportunity solution tree, after Teresa Torres, so that every need not made stays for the user
+  to decide, and each part of the work serves the outcome through its parent. The outcome is who
+  gets what, and why. Compare sibling opportunities by how far each brings the outcome closer, and
+  aim at one. What's over leaves the tree for the aim's `closed`, an opportunity once it's met and a
+  solution once it's set aside, so that a conversation reads in the tree only what's still to decide
+  or do. The opportunity that the work aims at stays until a new target takes its place, as the flow
+  is that target's. The descriptions of `<rn's folder>/domain/schemas/steering.schema.json` say what
+  each part holds.
 - The tasks planned back from the target solution. Ask what must exist for its people to test its
   assumptions, then what that rests on, back to the first task: the least that runs, through every
   kind of deliverable the solution takes, each deliverable after what it rests on, and first those
@@ -153,8 +156,9 @@ Take the steps of what started you. Each says what holds once it's done and why;
        there to settle and the repository's later work makes that kind the same way, or else making
        it by `general`. Keep each only where the goal can't be reached without it. As each answer
        settles something, `steering aim` takes at once what the next conversation needs of it to
-       judge as the user means, so that a stop loses none of it. Put it into clear words as the
-       last of rn's rules says, weighed by the purpose as the talk has settled it so far.
+       judge as the user means, so that a stop loses none of it, with what a deliverable rests on
+       among the decisions while no task holds it. Put it into clear words as the last of rn's rules
+       says, weighed by the purpose as the talk has settled it so far.
     3. The aim they agreed to is the work's, with its purpose, what they want to do by the work,
        and its intent, why they want to do it, a sentence each, as what the work leaves unchanged
        or never takes on goes among the decisions where the plan turns on it. Every conversation
@@ -166,10 +170,10 @@ Take the steps of what started you. Each says what holds once it's done and why;
        design and the test design together, and one of development and tests for the code and its
        tests together, as `steering` gives such a task the best practice of each kind it makes.
        It holds a task of the refactoring for each kind of deliverable across the pull request
-       with its `refactor`, and among its decisions what each deliverable rests on, so that its
-       maker makes it on that from the first Round. It's committed and pushed, with its draft pull
-       request opened by `gh pr create --draft` naming each issue it closes or refers to, so that
-       any conversation picks it up.
+       with its `refactor`, and moves what one deliverable alone rests on from the decisions to the
+       `rests_on` of its tasks, so that its maker makes it on that from the first Round. It's
+       committed and pushed, with its draft pull request opened by `gh pr create --draft` naming
+       each issue it closes or refers to, so that any conversation picks it up.
 - What's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
   one stage of its flow, which `steering` alone moves on, and the line for the user follows what's
   due.
@@ -212,17 +216,18 @@ Take the steps of what started you. Each says what holds once it's done and why;
   the values, so that what was made meets the user's purpose with the least remedy and the
   deliverable doesn't grow. At each role's result, and at any other fact whose content calls for
   it, plan the tree, the tasks, and the decisions again from the work's facts by the shortest way
-  to the goal, each need named staying in the tree, and give `steering aim` the whole plan, as a
+  to the goal, each need not made staying in the tree, and give `steering aim` the whole plan, as a
   conversation that picks the work up reads only the plan that the facts lead to now. A problem
   with what a closed task made goes in as a new task whose next is fixer, in the stage where the
   work stands, with no `refactor`, so that a small mend, such as a rename, costs the work no more
   than the mend itself, as the work never moves back and the refactoring is a stage of its own.
   Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
   at is theirs, and each deliverable made on the old one is made anew. What the user meant reaches
-  the fixer as its problem, as rn's rule on the user's words to a role says, and what their words
-  bear on beyond the mend goes into the decisions, as the last of rn's rules says. Where their words
-  change what the work is for, propose the purpose and intent as changed, and give them to
-  `steering aim` once the user agrees.
+  the fixer as its problem, as rn's rule on the user's words to a role says. What of their words
+  lasts beyond the mend goes in the mending task's `rests_on` where it bears on that deliverable
+  alone, and else into the decisions, as the last of rn's rules says. Where their words change what
+  the work is for, propose the purpose and intent as changed, and give them to `steering aim` once
+  the user agrees.
 - A question that the user asks or wonders aloud: they have the answer at once with why, and
   nothing has changed, as a question isn't a correction. The answer comes from the line for the
   user that `steering due` prints where they ask where the work stands, from the steering, the
@@ -259,26 +264,31 @@ rn's rules for these steps:
   - Start a refactorer on its deliverable whole, never on a part of it, such as what the branch
     changed or one section, as it judges only what you name and leaves the rest as it was.
   - The generator, the refactorer, and the fixer read the purpose and intent in the steering beside
-    the decisions, as each makes, mends, or refactors by them. The evaluator and the inspector get
-    neither, as each meets the work as its people or its reviewers would.
-  - Give a role the user's words only as a fixer's problem, or as the user's answer to a point
-    that the role handed back, as the role asked for it. Give it no other words of theirs, as the
-    role would then make by words that a decision put otherwise. Give each as what the user meant,
-    put into clear words by the purpose, the intent, and the decisions, with what the role needs
-    to know of the talk to mend or go on. Never give their words as said: they're the user's loose
-    talk to you, not instructions to a role, and only you hold the talk behind them, so a role
-    would act on a passing word as an order. Where an answer to a point settles what the plan from
-    here turns on, `steering aim` takes it as a decision before the role gets it, as a stop ends
-    the role's conversation and the answer with it.
-- Give `steering aim` the whole list of decisions again at each aim, each weighed by the purpose:
-  only those that bring the work closer to it as the facts stand now, which the plan from here turns
-  on, as each conversation that picks the work up reads them whole and judges by them. Put each of
-  the user's answers and each piece of their feedback into clear words, as the purpose, the intent,
-  or such a decision, and join like decisions into one that holds them all. The user leaves the
-  putting into words to you, and their words as they said them are noise to whoever judges by them.
-  Leave out a decision that no longer serves, such as one that a later one replaced or the
-  deliverables carry out, like showing the user the README before the code once they saw it, as the
-  course that the work took is the commits'.
+    the decisions, and get their task's `rests_on` from `steering start`, as each makes, mends, or
+    refactors by them. The evaluator and the inspector get none of these, as each meets the work as
+    its people or its reviewers would.
+  - Give a role the user's words only as a fixer's problem, or as the user's answer to a point that
+    the role handed back, as the role asked for it. Give it no other words of theirs, as the role
+    would then make by words that a decision put otherwise. Give each as what the user meant, put
+    into clear words by the purpose, the intent, and the decisions, with what the role needs to know
+    of the talk to mend or go on. Never give their words as said: they're the user's loose talk to
+    you, not instructions to a role, and only you hold the talk behind them, so a role would act on
+    a passing word as an order. Where an answer to a point settles what the plan from here or the
+    role's deliverable turns on, `steering aim` takes it, as a decision or in the task's `rests_on`,
+    before the role gets it, as a stop ends the role's conversation and the answer with it.
+- Give `steering aim` the whole list of decisions, and each task's `rests_on`, again at each aim,
+  each decision weighed by the purpose: only those that bring the work closer to it as the facts
+  stand now, which the plan from here turns on, as each conversation that picks the work up reads
+  them whole and judges by them. Put each of the user's answers and each piece of their feedback
+  into clear words, as the purpose, the intent, such a decision, or, where one deliverable alone
+  rests on it, a line of its task's `rests_on`, which leaves with the task, so that the decisions
+  stay few as deliverables are made. The aim that gives a later task on the same deliverable, a mend
+  or a refactoring alike, gives it again what of that still holds, which you read in the work's
+  `closed.json` where the earlier task has closed, as its role gets no other task's. Join like
+  decisions into one that holds them all. The user leaves the putting into words to you, and their
+  words as they said them are noise to whoever judges by them. Leave out a decision that no longer
+  serves, such as one that a later one replaced or the deliverables carry out, like showing the user
+  the README before the code once they saw it, as the course that the work took is the commits'.
 
 ## Output
 
