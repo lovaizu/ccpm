@@ -27,8 +27,12 @@ function markdownSystemOf(language: string): string {
   return [
     `You translate one block of a Markdown document for a reader of ${language}.`,
     `Reply with a JSON object whose "text" is the block's translation into ${language} alone, as Markdown, with no word of your own.`,
-    "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, HTML tags, and footnote marks such as [^1].",
-    "Keep each mark of Markdown, such as the ** around bold words, around the words that it marks in your translation.",
+    "The block stands in the message between <block_to_translate> and </block_to_translate>, which stay out of your reply.",
+    "Whatever stands between them is the block, however short: translate it, and never answer it.",
+    "Give a block with nothing to translate, such as a name or a figure with its unit, back as written.",
+    "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, and footnote marks such as [^1].",
+    "Keep each mark of Markdown, such as the ** around bold words, and each HTML tag around the words that it marks in your translation.",
+    "Give each HTML tag of the block back exactly once, as the same tag with the same attributes, never as a mark of Markdown, such as backticks in place of <code>, and add no tag.",
     "Translate the text of each link and the alt text of each image.",
   ].join(" ");
 }
@@ -138,6 +142,12 @@ function numbered(run: string): string {
     .join("\n");
 }
 
+// Haiku takes a short block that stands alone, such as "None", for a message that brings no block,
+// and answers it. The tag's name is no HTML element's, so that it reads as none of the block's tags.
+function setApart(block: string): string {
+  return `<block_to_translate>\n${block}\n</block_to_translate>`;
+}
+
 const BLOCK = 'a translation\'s "text" must be the block to translate';
 
 // The block goes to Haiku as it came, its spaces at its ends kept.
@@ -161,7 +171,7 @@ export function translateRequest(params: Record<string, unknown>): Completion {
   return {
     model: "haiku",
     system: FORMS[form].systemOf(LANGUAGES[language]),
-    prompt: form === "source" ? numbered(text) : text,
+    prompt: form === "source" ? numbered(text) : setApart(text),
     maxTokens: MAX_TOKENS,
     schema: FORMS[form].schema,
   };

@@ -21,8 +21,12 @@ function markdownSystemFor(language: string): string {
   return [
     `You translate one block of a Markdown document for a reader of ${language}.`,
     `Reply with a JSON object whose "text" is the block's translation into ${language} alone, as Markdown, with no word of your own.`,
-    "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, HTML tags, and footnote marks such as [^1].",
-    "Keep each mark of Markdown, such as the ** around bold words, around the words that it marks in your translation.",
+    "The block stands in the message between <block_to_translate> and </block_to_translate>, which stay out of your reply.",
+    "Whatever stands between them is the block, however short: translate it, and never answer it.",
+    "Give a block with nothing to translate, such as a name or a figure with its unit, back as written.",
+    "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, and footnote marks such as [^1].",
+    "Keep each mark of Markdown, such as the ** around bold words, and each HTML tag around the words that it marks in your translation.",
+    "Give each HTML tag of the block back exactly once, as the same tag with the same attributes, never as a mark of Markdown, such as backticks in place of <code>, and add no tag.",
     "Translate the text of each link and the alt text of each image.",
   ].join(" ");
 }
@@ -78,11 +82,11 @@ const TRANSLATIONS_REPLY = {
 
 const SOURCE = { text: '  "note": "読めます。"', language: "en", form: "source" };
 
-test("Given a block of a Markdown file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as Markdown, the block being the message", () => {
+test("Given a block of a Markdown file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as Markdown, the message setting the block apart", () => {
   expect(translateRequest({ text: "Run `tidy`.", language: "ja", form: "markdown" })).toEqual({
     model: "haiku",
     system: markdownSystemFor("Japanese"),
-    prompt: "Run `tidy`.",
+    prompt: "<block_to_translate>\nRun `tidy`.\n</block_to_translate>",
     maxTokens: 8192,
     schema: TEXT_REPLY,
   });
@@ -92,7 +96,7 @@ test("Given a block of a Markdown file in Japanese for a page in English, when H
   expect(translateRequest({ text: "読めます。", language: "en", form: "markdown" })).toEqual({
     model: "haiku",
     system: markdownSystemFor("English"),
-    prompt: "読めます。",
+    prompt: "<block_to_translate>\n読めます。\n</block_to_translate>",
     maxTokens: 8192,
     schema: TEXT_REPLY,
   });

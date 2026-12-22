@@ -168,6 +168,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Have Haiku give each HTML tag of a block back once, as the tag it is, and add none, in the request for the form markdown in plugins/spot/hooks/translate.ts, with its unit tests, so that the translation of a rendered HTML file's text fits the block's own elements.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
