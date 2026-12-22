@@ -1,0 +1,27 @@
+{
+  "tasks": [],
+  "decisions": [
+    "Issue #312 and draft pull request #313 hold the request: a reader of spot's documents learns who spot is for, what they reach with it, and how its developers judge whether a change brings them closer. The documents that the pull request changes were made before rn took up this work.",
+    "This work is merged together with the article of lovaizu/articles#22 (its pull request #27), which may still change it: before the merge, the documents are checked against the settled article and brought in step with it. On 2026-12-23 the article's three claims were still open.",
+    "The user doesn't read English: rn reads each English deliverable itself, judges it by the purpose and the values, and brings the user only what needs them, in Japanese. The user reviews each deliverable through a spot URL on its files.",
+    "Only the user marks the pull request ready and merges it. Where they ask for it to be met before the merge, rn asks dog's session, named \"/dog:up セッション再開\", by SendMessage: \"Review lovaizu/ccpm 312-spot-goal-leads-documents.\""
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件定義",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.18.0"
+}
