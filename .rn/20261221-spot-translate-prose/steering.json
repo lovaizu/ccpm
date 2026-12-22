@@ -23,6 +23,20 @@
   },
   "tasks": [
     {
+      "id": "014",
+      "task": "Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, in plugins/spot/hooks/translate.ts and the page's dev/spot/src/state/translations.ts, with their unit tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "015",
+      "task": "In dev/spot/architecture.md, the S4 sequence and the rules under it say that Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "004",
       "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
       "kind": "code",
@@ -86,8 +100,8 @@
     "E2E は足さない。Haiku が行とキーを保つかは、003 で実際の Haiku の答えを記録してユニットテストで再生し、ユーザーが spot で試して確かめる(進行役が決めた、#278 と同じ)。",
     "中身を行のまとまりで訳すときは、ファイルがすでにページの言語かを判定しない。文字のあるまとまりはすべて Haiku に送り、Haiku がページの言語の文章をそのまま残す。中身ではコードとキーの語が文章より多く、ファイル全体の文字では文章の言語を判定できないため(英語のコードに日本語のコメントがあるファイルが、英語のページで訳されない)。訳は覚えておくので、送るのは一度だけ(進行役が決めた)。",
     "行の字下げは文章ではないので、訳の各行の行頭の空白は元の行のものに戻す。実際の Haiku の答えで 1 行目の空白が 5 から 4 に減っていたため(進行役が決めた)。",
-    "004 は、ユーザーが JSON を試して次へと言うまで始めない(spot の訳の土台を変えるため)。構造化出力にした訳は、実際の Haiku の答えではまだ確かめていない。ユーザーに試してもらう前に、進行役が写しの spot を今のコードにそろえ、/reload-plugins で読み直してもらい、plugins/rn/domain/schemas/steering.schema.json を開いて訳を確かめる(進行役が決めた)。",
-    "Haiku の訳の答えは、どの訳し方(Markdown の段落、行のまとまり)も構造化出力(`$.model.complete` の `schema`)で受け取る。行のまとまりは行ごとの配列で受け取り、行の数が合わないまとまりだけ書かれたまま見せる。答えの形はスキーマで決めるのがモデルの出力をプログラムが読むときの作法で、行番号や ``` の囲みが混じらず、後から外す処理も指示の禁止も要らない。訳し方は Markdown の段落と行のまとまりの二つで、描画した HTML は Markdown の段落、プレーンテキストは 004 で行のまとまりに入るので、すべての種類が二つのどちらかを通る。構造化出力を使えないモデルや組織では `isSchemaApplied` が偽になるので、形は指示にも書く(進行役が調べた、ユーザーが同意: 1)。"
+    "004 は、ユーザーが JSON を試して次へと言うまで始めない(spot の訳の土台を変えるため)。ユーザーに試してもらう前に、進行役が写しの spot を今のコードにそろえ、/reload-plugins で読み直してもらい、plugins/rn/domain/schemas/steering.schema.json を実際の Haiku で訳して、説明文がすべて訳され、行とパスが元のままかを確かめる(進行役が決めた)。",
+    "Haiku の訳の答えは、どの訳し方(Markdown の段落、行のまとまり)も構造化出力(`$.model.complete` の `schema`)で受け取る。行のまとまりは、文章を訳した行だけを、まとまりの中の行番号を付けて受け取り、答えにない行は元のファイルの行をそのまま描く。全行を書き写させる形では、実際の Haiku の答えで、説明文のある 8 まとまりのうち 3 つが行の数を 1 行違え、1 つが訳さない行の引用符を崩し、説明文 28 個のうち 12 個が英語のまま残ったため。書く量が減るので訳も早く出る。まとまりにない行番号や同じ行番号が二度ある答えは、そのまとまりだけ書かれたまま見せる。形は指示にも書く。構造化出力を使えないモデルや組織では `isSchemaApplied` が偽になるため(進行役が決めた、ユーザーの言葉: 目的とあるべき姿から判断できないの？)。"
   ],
   "flow": {
     "stages": [
