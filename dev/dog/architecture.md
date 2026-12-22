@@ -2,27 +2,28 @@
 
 ## User stories
 
-- S1: the user wants several pieces of their work going at once, from their request to the merge,
-  each talked through with rn in a place of its own, in the tools they already have, whether herdr
-  is among them or not.
+- S1: the user wants several pieces of their work going at once, from their request to the merge.
+  They want to talk each through with rn in a place of its own, in the tools they already have,
+  with or without [herdr](https://github.com/herdrdev/herdr), a terminal workspace manager for AI
+  coding agents.
 - S2: the user wants each piece to go by what they value, what they check before each merge, and
   how they said their work goes, for every piece and for that piece, without saying any of it to a
   piece again.
 - S3: the user wants to stop their work for now and pick it up later, on any of their computers,
   each piece in its own place where it stood.
-- S4: the user wants a piece's pull request met as they would meet it, by what they check before
-  each merge, when they ask for it while they talk with the piece, before they merge it.
-- S5: the user wants each failure of CI on their pieces' pull requests mended up to its merge,
-  without explaining to anyone how to look into it.
+- S4: the user wants a review of a piece's pull request before they merge it, made as they would
+  make it, by what they check before each merge, when they ask for it while they talk with the
+  piece.
+- S5: the user wants each CI failure on their pieces' pull requests mended, up to the merge of the
+  mend, without explaining to anyone how to look into the failure.
 
 ## Solution strategy
 
 ### Principles
 
-dog readies and keeps a place of its own for each piece of the user's work, where the user talks
-with rn themselves, and gives rn there all that the user said once for every piece and for that
-piece, kept in a repository of the user's own, so that any conversation on any of their computers
-picks each piece up where it stood.
+dog readies a place of its own for each piece of the user's work, where the user talks with rn
+themselves and rn already has all that they said once, and keeps in a repository of the user's own
+what any conversation on any of their computers needs to pick the piece up where it stood.
 
 dog follows [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
 of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
@@ -34,12 +35,13 @@ departs says so.
   - P1.1: the user talks with each piece's rn in the piece's own place, and dog answers no point of
     a piece in their stead.
   - P1.2: dog speaks to a piece's session as its user only to start rn with what the user said
-    once and to stop it, and gives what the user said once again when Claude Code renews the
-    session's context. All else, dog tells a session as another session.
+    once, to give that again when Claude Code renews the session's context, and to stop rn. dog
+    tells a session everything else as another session.
   - P1.3: only the user marks a piece's pull request ready or merges it.
   - P1.4: dog does nothing that others see or that can't be undone until the user says yes to that
-    act, except the mends, which the user said yes to once for all, and clearing up a piece whose
-    pull request the user merged, as the merge holds all of its work.
+    act. Two kinds of act need no yes of their own: the mends of CI failures, which the user said
+    yes to once for all, and clearing up a piece whose pull request the user merged, as the merge
+    holds all of its work.
 - P2: said once, held for every piece
   - P2.1: what the user values, what they check before each merge, and how their work goes, for
     every piece and for each piece, live in a private repository of the user's own, which outlasts
@@ -51,8 +53,8 @@ departs says so.
   - P2.4: dog keeps or changes what holds for every piece only once the user says that it holds for
     every piece, and never draws it from how one piece went. Each piece keeps only what holds for it
     alone.
-  - P2.5: the values are the user's few, in words they agreed to. dog keeps no rule for each case
-    among them or beside them, as such rules pile up into the trivial many that no one can use.
+  - P2.5: the values are the few that the user holds, in words they agreed to. dog keeps no rule for
+    each case among the values or beside them, as such rules pile up until no one can use them.
   - P2.6: a change to what the user said once reaches each piece the next time its rn starts or
     Claude Code renews its context, and the user says nothing of it to the piece.
   - P2.7: no secret enters the private repository by dog's writes.
@@ -62,7 +64,7 @@ departs says so.
   - P3.2: a piece runs on one computer at a time, and moves to another only once a stop has left
     all it made on GitHub.
   - P3.3: a start of dog on any computer brings back each piece's place where the piece stood, with
-    rn going on in it, but for each piece that runs on another computer, and each whose pull
+    rn going on in it. It leaves out each piece that runs on another computer, and each whose pull
     request the user merged or closed meanwhile.
   - P3.4: a stop leaves each piece under way whole on GitHub with how far it got, keeps the
     piece's worktree on the computer for its next start there, and leaves no worktree of its mends.
@@ -70,18 +72,18 @@ departs says so.
   - P4.1: each piece answers one request, on a branch, in a worktree, and in a session of its own.
   - P4.2: dog works the same whatever the user runs their sessions in, and needs nothing beyond
     Claude Code and what rn needs.
-  - P4.3: a piece ends at its merge or its cancel, and leaves nothing on the user's computers but
-    what the user chose to keep of a piece they called off.
+  - P4.3: a piece ends when its pull request is merged or the user calls the piece off. It leaves
+    nothing on the user's computers but what the user chose to keep of a piece they called off.
   - P4.4: each other piece of the same repository on the computer takes in what a piece's merge
     brought to the branch it went into, with rn settling each conflict with the user.
-  - P4.5: each piece's worktree has the environment that its repository's own developer documents
-    say before rn starts there, at each start, even on a computer made anew, and rn there hears of
-    what stays missing.
-- P5: met as the user would, when the user asks
+  - P4.5: before rn starts in a piece's worktree, the worktree has the environment that its
+    repository's own developer documents describe. This holds at each start, even on a computer made
+    anew, and rn there hears of what stays missing.
+- P5: reviewed as the user would, when the user asks
   - P5.1: when the user asks in a piece's own conversation for a review of its pull request before
-    the merge, dog meets the pull request, and the review comes back to that conversation.
-  - P5.2: one who didn't make the pull request meets it, by the user's values and arrangements and by
-    each check that the user named. What the user said for that piece counts as much as what they
+    the merge, dog has the pull request reviewed, and the review comes back to that conversation.
+  - P5.2: one who didn't make the pull request reviews it, by the user's values and arrangements and
+    by each check that the user named. What the user said for that piece counts as much as what they
     said for every piece.
   - P5.3: dog hands on each review as it came, and weighs none of it.
 - P6: each CI failure mended with no help from the user
@@ -107,8 +109,8 @@ departs says so.
   Holds what the user said once and where each piece stands, for every computer of the user's and
   no one else.
 - Value\
-  One thing that the user values in their work, in their own words, by which rn judges each point
-  of a piece and the evaluator each pull request.
+  One thing that the user values in their work, in their own words: the measure of each point of a
+  piece and of each review.
 - Evaluation\
   One thing that the user checks before each merge, as they settled it: for every piece, or for one
   piece alone, where it holds over one for every piece.
@@ -116,7 +118,7 @@ departs says so.
   One sentence on how a piece's work goes, as the user settled it: for every piece, or for one
   piece alone, where it holds over one for every piece.
 - Piece of work\
-  One request run through rn, from its start to its merge or its cancel, with how far it got.
+  One request run through rn, from its start until it's merged or called off, with how far it got.
 - Issue\
   A request that starts a piece.
 - Repository\
@@ -129,8 +131,8 @@ departs says so.
 - Pull request\
   The change that a piece or a mend proposes to merge.
 - Review\
-  What one who didn't make a pull request met in it, as the user would before its merge: each fault
-  that the user would meet, and each part of their use that no one met.
+  What one who didn't make a pull request found in it by using it as the user would before its
+  merge: each fault that the user would meet, and each part of their use that stayed untried.
 - CI failure\
   A check of CI that failed on a commit of a piece's open pull request, kept as one thing so that
   it's mended once.
@@ -141,7 +143,7 @@ departs says so.
 Strategies:
 - The private repository is a private GitHub repository of the user's, written on one branch.
   [P2.1]\
-  Intent: every computer of the user's reaches the same knowledge and pieces, and no one else does.\
+  Intent: every computer of the user's reaches the same records, and no one else does.\
   Over: Claude Code's auto memory or a folder on the computer, as no other computer reads either; a
   branch for each change, as the next conversation wouldn't see the change until a merge.
 - The values, and the evaluations and arrangements for every piece, lie in one JSON file checked
@@ -170,7 +172,7 @@ Strategies:
   Readies and keeps each piece's place on this computer, keeps what the user says once, and brings
   each review and each mend to the piece it's for.
 - evaluator (prompt)\
-  Meets a piece's or a mend's pull request whole, as the user would before its merge.
+  Reviews a piece's or a mend's pull request whole, as the user would before its merge.
 - CI agent (prompt)\
   Mends a piece's CI failures from what CI's records show, apart from the work that fails.
 - records (script)\
@@ -195,14 +197,14 @@ Strategies:
   context.\
   Over: dog answering each session's points in the user's place, as such answers judge shallowly
   and cause rework; rn's skill in dog's conversation, as it runs one piece at a time.
-- The sessions script gives a session, as its user's input, only rn's start and rn's stop. rn's
-  start carries the piece's text, which holds the user's values and how to ask dog's session for a
-  review, along with the evaluations and arrangements that hold for every piece or for this piece.
-  [P1.2, P2.2]\
+- The sessions script gives a session only two things as its user's input: rn's start and rn's stop.
+  rn's start carries the piece's text. The text holds the user's values, each evaluation and
+  arrangement that holds for every piece or for this piece, and how to ask dog's conversation for a
+  review. [P1.2, P2.2]\
   Intent: rn takes what the user said once as its user's own, by its own steps.\
-  Over: a message from dog's session, as Claude Code runs no command in one and rn takes no decision
-  from one; a file in the worktree, as rn reads none.
-- The knowledge hook has the same text given again at each compaction and each clear of a piece's
+  Over: a message from dog's conversation, as Claude Code runs no command in one and rn takes no
+  decision from one; a file in the worktree, as rn reads none.
+- The knowledge hook has the piece's text given again at each compaction and each clear of a piece's
   session. [P2.2, P2.6]\
   Intent: rn keeps all that the user said once through a run that outlasts its context, and a
   change kept since its start reaches it.\
@@ -215,13 +217,13 @@ Strategies:
 - The records script refuses each write that holds a secret. [P2.7]\
   Intent: no secret that dog writes reaches the private repository.\
   Over: the push protection of GitHub, as it covers a private repository only for an organization
-  that pays for it; a hook that refuses each write into the private repository by any other way, as
-  it would run at each Write, Edit, and Bash of every session on the computer, refuse even a read
-  that names the private repository, and stop the call wherever it failed itself.
+  that pays for it; a hook that refuses each write into the private repository by any other way.
+  Such a hook would run at each Write, Edit, and Bash of every session on the computer, refuse even
+  a read that names the private repository, and stop the call wherever the hook itself failed.
 - The sessions script alone holds how sessions and worktrees run. [P4.2]\
   Intent: dog works the same with herdr and without it, and a change to either touches one part.
-- A piece's session asks dog's session for a review by a message between sessions, and dog sends
-  the review back to it. [P5.1, P1.2]\
+- A piece's session asks dog's conversation for a review by a message between sessions, and dog
+  sends the review back to that session. [P5.1, P1.2]\
   Intent: the user asks where they talk about the piece, and the result comes back there.\
   Over: the user asking in dog's conversation, as they would leave the talk about the piece; the
   piece's session starting the evaluator itself, as rn starts only its own roles.
@@ -246,14 +248,16 @@ Strategies:
   would clash.
 - The CI agent reads what the pull request's plan expects from rn's records on its branch. [P6.3]\
   Intent: a failure that the work waits for costs no mend.
-- A new evaluator meets each mend's pull request once CI passes on it, and the orchestrator merges
-  it once the evaluator finds no fault. [P6.4, P6.5]\
-  Intent: a mend reaches the work only once one who didn't make it has met it.\
+- A new evaluator reviews each mend's pull request once CI passes on it, and the orchestrator
+  merges the mend once the evaluator finds no fault. [P6.4, P6.5]\
+  Intent: a mend reaches the work only once one who didn't make it has reviewed it.\
   Over: the CI agent merging its own, as it made what it would check.
 
 ### Sequences
 
 #### S1: a piece from its request to its merge
+
+The start:
 
 ```mermaid
 sequenceDiagram
@@ -262,7 +266,6 @@ sequenceDiagram
   participant R as records
   participant S as sessions
   participant P as piece's session
-  participant Q as other piece's session
   participant W as watch
   U->>O: names a request to start (Issue) [S1]
   O->>S: checks that its session can start here (Session) [P4.1]
@@ -289,10 +292,23 @@ sequenceDiagram
       opt something stays missing after the setup [P4.5]
         O->>P: tells, as another session, what's missing and what the setup said (Session) [P4.5]
       end
-      O->>W: watches its pull request too (Pull request) [P6.1]
+      O->>W: has it watch the piece's pull request too (Pull request) [P6.1]
       O->>U: says where to talk with the piece (Session) [S1]
     end
   end
+```
+
+The talk and the end:
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as piece's session
+  participant W as watch
+  participant O as orchestrator
+  participant S as sessions
+  participant R as records
+  participant Q as other piece's session
   U->>P: talks with rn about the piece, up to the merge (Piece of work) [P1.1]
   alt the user merges the pull request [P1.3]
     U->>P: marks the pull request ready and merges it (Pull request) [P1.3]
@@ -301,7 +317,7 @@ sequenceDiagram
     O->>R: moves the piece among the ended (Piece of work) [P4.3]
     loop each other piece's session of the same repository here [P4.4]
       O->>Q: tells, as another session, to take in the branch that the merge went into (Pull request) [P4.4]
-      Q->>U: settles each conflict of the take-in with the user (Piece of work) [P4.4]
+      Q->>U: settles each conflict with the user (Piece of work) [P4.4]
     end
   else the pull request is closed without a merge [P1.4]
     W->>O: finds the piece's pull request closed (Pull request) [P1.4]
@@ -315,31 +331,21 @@ sequenceDiagram
 ```
 
 Strategies:
-- Where a piece's pull request is closed without a merge, dog removes only what of its session,
-  worktree, and branch the user confirms. [P1.4, P4.3]\
-  Intent: work that never reached GitHub stays the user's.\
-  Over: removing them as at a merge, as that can't be undone, and the user may have told rn to keep
-  them.
-- At a piece's merge, dog tells each other piece's session of the same repository on the computer,
-  as another session, to take in the branch that the merge went into, as the watch names it, and
-  rn there takes it in. A push to that branch other than a piece's merge isn't watched. [P1.2,
-  P4.1, P4.4]\
-  Intent: the pieces that run at once stay close to each merge, and rn settles each conflict with
-  the user where they talk about the piece, while the worktree stays the session's.\
-  Over: dog merging it into each worktree, as it would clash with rn's work there; the user taking
-  it in by hand in each piece, as each merge would cost them that again; watching every push to the
-  branch, as only a merge of a piece has a conversation that knows of it.
 - dog records that a piece runs here only once the checks that its session can start here have
   passed, and dog has readied and set up its worktree. [P3.2, P4.1]\
   Intent: no record holds a piece on a computer where no session runs it.
-- Before each start of a piece's session, in a new worktree or a kept one, dog's orchestrator reads
-  the repository's own developer documents, such as the installation in its README, and runs the
-  setup they give in the worktree. It gives the computer what it can that the setup lacks, such as
-  a system library, and else starts the session and tells rn there, as another session, what's
-  missing. The sessions script readies the worktree apart from the start, and holds no setup.
-  Where a worktree of the user's checkout already holds the piece's branch, such as one made
-  before dog, the script readies that worktree as a kept one, opened in herdr where herdr runs it.
-  [P4.5, P4.2, P1.2]\
+- The sessions script readies a piece's worktree apart from the start of its session, and holds no
+  setup. Where a worktree of the user's checkout already holds the piece's branch, such as one made
+  before dog, the script readies that worktree in place of a new one, opened in herdr where herdr
+  runs it.
+  [P4.5, P4.2]\
+  Intent: the setup runs in the piece's one worktree before rn starts there.
+- Before each start of a piece's session, in a new worktree or in one that a stop kept, the
+  orchestrator reads the repository's own developer documents, such as the installation in its
+  README, and runs the setup they give in the worktree. Where the setup lacks something that the
+  orchestrator can give the computer, such as a system library, the orchestrator gives it. Where
+  something stays missing, the orchestrator still starts the session, and tells rn there, as another
+  session, what's missing. [P4.5, P1.2]\
   Intent: a piece's first commit or push works even after the computer is made anew, for any of
   the user's repositories, and the user sets nothing up by hand.\
   Over: a setup kept by dog for each repository, as it would go stale as each repository changes
@@ -348,26 +354,39 @@ Strategies:
   whether the computer was made anew, as a setup that finds nothing missing ends quickly; leaving
   the setup to rn, as the user decided that dog sets it up before rn starts.
 - Each piece's session starts with the launch options of claude that dog's own conversation started
-  with, but for those that belong to that conversation alone. An option that an arrangement
-  gives holds over them, the piece's own first. The orchestrator judges which options these are,
-  and the sessions script passes them to claude as given, adding only dog's own `--plugin-dir`.
-  [P2.1, P2.3, P4.2]\
+  with, except those that belong to that conversation alone. An option that an arrangement gives
+  holds over them, and one that the piece's own arrangement gives holds over one for every piece.
+  The orchestrator judges which options these are. The sessions script passes them to claude as
+  given, and adds only dog's own `--plugin-dir`. [P2.1, P2.3, P4.2]\
   Intent: the user sets every piece by starting dog once as they want, such as with rn from another
   worktree or with another model, and reconfigures no session by hand.\
   Over: a list or a parser of claude's options in the script, as it would go stale as Claude Code
   changes; a record of its own for options, as an arrangement already holds what the user says of
   every piece or of one.
+- At a piece's merge, dog tells each other piece's session of the same repository on the computer,
+  as another session, to take in the branch that the merge went into, as the watch names it. rn
+  there takes it in. A push to that branch other than a piece's merge isn't watched. [P1.2, P4.1,
+  P4.4]\
+  Intent: the pieces that run at once stay close to each merge, and rn settles each conflict with
+  the user where they talk about the piece, while the worktree stays the session's.\
+  Over: dog merging it into each worktree, as it would clash with rn's work there; the user taking
+  it in by hand in each piece, as each merge would cost them that again; watching every push to the
+  branch, as only a merge of a piece has a conversation that knows of it.
+- Where a piece's pull request is closed without a merge, dog removes only what of its session,
+  worktree, and branch the user confirms. [P1.4, P4.3]\
+  Intent: work that never reached GitHub stays the user's.\
+  Over: removing them as at a merge, as that can't be undone, and the user may have told rn to keep
+  them.
 
 #### S2: what the user says once
+
+The user's word kept:
 
 ```mermaid
 sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant R as records
-  participant P as piece's session
-  participant K as knowledge
-  participant S as sessions
   U->>O: says what they value, or that an evaluation or an arrangement holds for every piece or for one piece (Value, Evaluation, Arrangement) [S2]
   O->>U: puts the whole list as it'd be kept (Value, Evaluation, Arrangement) [P2.4]
   alt the user changes it [P2.4]
@@ -375,10 +394,10 @@ sequenceDiagram
   else the user agrees [P2.4]
     U->>O: agrees (Value, Evaluation, Arrangement) [P2.4]
     alt a value, or for every piece [P2.4]
-      O->>R: keeps the knowledge anew (Value, Evaluation, Arrangement) [P2.1]
-      O->>R: drops each it says from each piece that runs here or on no computer (Piece of work) [P2.4]
+      O->>R: keeps the whole list anew (Value, Evaluation, Arrangement) [P2.1]
+      O->>R: drops what now holds for every piece from the lists of each piece that runs here or on no computer (Piece of work) [P2.4]
     else for one piece [P2.3]
-      O->>R: keeps the piece's own anew (Evaluation, Arrangement) [P2.3]
+      O->>R: keeps the piece's own list anew (Evaluation, Arrangement) [P2.3]
     end
     alt the write holds a secret [P2.7]
       R-->>O: refuses, naming the line (Value, Evaluation, Arrangement) [P2.7]
@@ -386,6 +405,16 @@ sequenceDiagram
       R-->>O: keeps it here, for the next write to send (Private repository) [P3.1]
     end
   end
+```
+
+The user's word given again, as Claude Code renews a session's context:
+
+```mermaid
+sequenceDiagram
+  participant P as piece's session
+  participant K as knowledge
+  participant S as sessions
+  participant R as records
   P->>K: compacts or clears its context (Session) [P2.6]
   K->>S: hands on the renewal (Session) [P2.2]
   S->>R: asks what the piece is given (Piece of work) [P2.2]
@@ -431,7 +460,7 @@ sequenceDiagram
       S-->>O: refuses, naming what isn't (Session) [P3.4]
       O->>U: says what keeps the piece here (Piece of work) [P3.4]
     else all it made is on GitHub [P3.4]
-      S-->>O: ends the session, keeping the worktree (Session) [P3.4]
+      S-->>O: says that it ended the session and kept the worktree (Session) [P3.4]
       O->>GH: reads where the piece stands in rn's records on its branch (Piece of work) [P3.3]
       O->>R: keeps how far the piece got (Piece of work) [P3.3]
       O->>R: records that it runs on no computer, sent at once (Piece of work) [P3.2]
@@ -442,17 +471,13 @@ sequenceDiagram
   O->>U: says where each piece stood (Piece of work) [S3]
 ```
 
-The pick-up:
+The start of dog at a pick-up:
 
 ```mermaid
 sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant R as records
-  participant S as sessions
-  participant P as piece's session
-  participant W as watch
-  participant GH as GitHub
   U->>O: starts dog, on any computer (Private repository) [S3]
   opt no private repository is named on this computer [P2.1]
     O->>U: asks which of their private repositories keeps dog's records (Private repository) [P2.1]
@@ -466,7 +491,20 @@ sequenceDiagram
     U->>O: gives them, in their words (Value) [P2.5]
     O->>R: keeps them (Value) [P2.5]
   end
-  O->>R: keeps the name that other sessions reach dog's session by (Session) [P5.1]
+  O->>R: keeps the name that other sessions reach dog's conversation by (Session) [P5.1]
+```
+
+Each piece under way brought back, once dog has started:
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant R as records
+  participant S as sessions
+  participant P as piece's session
+  participant W as watch
+  participant GH as GitHub
   O->>R: lists the pieces under way (Piece of work) [P3.3]
   O->>GH: reads whether each one's pull request was merged or closed (Pull request) [P3.3]
   loop each piece under way [P3.3]
@@ -475,7 +513,7 @@ sequenceDiagram
     else its pull request was merged or closed while dog didn't run [P3.3]
       O->>S: ends the piece as S1 does at its merge or its close (Session) [P4.3]
     else it runs here, with its session [P3.3]
-      O->>P: tells, as another session, where dog's session now is, and to ask again for each review that didn't come back (Session) [P5.1]
+      O->>P: tells, as another session, where dog's conversation now is, and to ask again for each review that didn't come back (Session) [P5.1]
     else it runs here without its session, or on no computer [P3.3]
       O->>S: checks that its session can start here, as in S1 (Session) [P4.1]
       alt the session can't start here [P4.1]
@@ -493,7 +531,7 @@ sequenceDiagram
       end
     end
   end
-  O->>W: watches the pull requests of the pieces here (Pull request) [P6.1]
+  O->>W: has it watch the pull requests of the pieces here (Pull request) [P6.1]
   O->>U: says where each piece stands, and where to talk with each (Session) [S3]
 ```
 
@@ -501,19 +539,21 @@ Strategies:
 - `/dog:dn` ends a session only once a push since rn's stop holds all that its worktree holds.
   [S3, P3.4]\
   Intent: every piece lies whole on GitHub for a pick-up anywhere.\
-  Over: waiting for the session to say that it stopped, as no part of dog hears a session's words.
+  Over: waiting for the session to say that it stopped, as no part of dog hears what a session says.
 - `/dog:dn` keeps each piece's worktree, and the next `/dog:up` on that computer starts the piece's
-  session in it, brought up to all that GitHub holds of the branch. Where herdr runs it, the
-  session ends by Claude Code's own `/exit`, which leaves herdr's workspace, and the start has
-  herdr open the worktree, which gives the workspace that still holds it, or a new one where the
-  user closed it. [S3, P3.3, P3.4]\
+  session in it, brought up to all that GitHub holds of the branch. [S3, P3.3, P3.4]\
   Intent: the user keeps their place in each piece's worktree, such as what git ignores, across a
   stop, as the user decided that a removed worktree costs them.\
   Over: removing the worktree at each stop, as each start would make it anew without what the user
-  left in it; a command of herdr's to end the session, as herdr ends an agent only by closing its
-  pane or its workspace.
+  left in it.
+- Where herdr runs a piece's session, `/dog:dn` ends the session by Claude Code's own `/exit`, which
+  leaves herdr's workspace. The next start has herdr open the worktree, which gives the workspace
+  that still holds it, or a new one where the user closed it. [S3, P3.3, P3.4]\
+  Intent: the user keeps their place in herdr too across a stop.\
+  Over: a command of herdr's to end the session, as herdr ends an agent only by closing its pane or
+  its workspace.
 - A conversation of dog's that ends without `/dog:dn` leaves each session running, and the piece's
-  text has rn tell the user that `/dog:up` starts dog's session again. [S3, P5.1]\
+  text has rn tell the user that `/dog:up` starts dog's conversation again. [S3, P5.1]\
   Intent: closing a window costs no piece its run, and the user hears why a review doesn't come.
 - At its first start on a computer, dog asks the user which private repository keeps its records,
   and runs nothing else until it keeps the name. [P2.1]\
@@ -527,7 +567,7 @@ Strategies:
   Intent: when two computers start the same piece at once, one alone goes on with it.\
   Over: telling the other computer to stop, as it may be off.
 
-#### S4: a pull request met before its merge
+#### S4: a pull request reviewed before its merge
 
 ```mermaid
 sequenceDiagram
@@ -536,18 +576,18 @@ sequenceDiagram
   participant O as orchestrator
   participant R as records
   participant E as evaluator
-  U->>P: asks for the pull request to be met before the merge (Pull request) [S4]
-  alt dog's session doesn't run [P5.1]
-    P->>U: says that dog's session doesn't run, and that /dog:up starts it, as the piece's text says (Piece of work) [P5.1]
-  else dog's session runs [P5.1]
-    P->>O: asks dog's session for a review, as another session (Piece of work) [P5.1]
+  U->>P: asks for a review of the pull request before the merge (Pull request) [S4]
+  alt dog's conversation doesn't run [P5.1]
+    P->>U: says that dog's conversation doesn't run, and that /dog:up starts it, as the piece's text says (Piece of work) [P5.1]
+  else dog's conversation runs [P5.1]
+    P->>O: asks dog's conversation for a review, as another session (Piece of work) [P5.1]
     alt the piece doesn't run here [P5.1]
       O-->>P: says that no piece of that name runs here (Piece of work) [P5.1]
     else the piece runs here [P5.1]
       O->>R: asks what the piece is given (Piece of work) [P5.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P5.2]
-      O->>E: meets the pull request whole (Pull request, Value, Evaluation, Arrangement) [P5.2]
-      E-->>O: gives what it met (Review) [P5.2]
+      O->>E: has it review the whole pull request (Pull request, Value, Evaluation, Arrangement) [P5.2]
+      E-->>O: gives the review (Review) [P5.2]
       O-->>P: hands it on as it came (Review) [P5.3]
       P->>U: weighs it with the user, as rn weighs each fact (Review) [P1.1]
     end
@@ -556,11 +596,13 @@ sequenceDiagram
 ```
 
 Strategies:
-- The evaluator meets the pull request whole, and reads what the user settled for it in rn's
+- The evaluator reviews the pull request whole, and reads what the user settled for it in rn's
   records in the piece's worktree, writing nothing there. [P5.2, P4.1]\
-  Intent: it meets all that the merge brings, and the worktree stays the session's.
+  Intent: the review covers all that the merge brings, and the worktree stays the session's.
 
 #### S5: a CI failure mended
+
+From the failure to its mend:
 
 ```mermaid
 sequenceDiagram
@@ -569,9 +611,7 @@ sequenceDiagram
   participant R as records
   participant C as CI agent
   participant S as sessions
-  participant E as evaluator
   participant P as piece's session
-  participant GH as GitHub
   actor U as user
   opt the watch can't reach GitHub [P6.1]
     W->>O: finds that GitHub can't be reached (Pull request) [P6.1]
@@ -579,29 +619,42 @@ sequenceDiagram
   end
   W->>O: finds a new failure of a piece's pull request (CI failure) [P6.1]
   O->>R: asks what the piece is given (Piece of work) [P6.4]
-  O->>C: mends the failing branch (CI failure, Value, Evaluation, Arrangement) [S5]
-  C->>S: makes the mend's worktree, from the open mend where there is one (Mend) [P6.4]
+  O->>C: has it mend the failing branch (CI failure, Value, Evaluation, Arrangement) [S5]
   alt the plan expects the failure [P6.3]
     C-->>O: names the words of rn's records that expect it (CI failure) [P6.3]
   else CI's records don't show the cause, or the mend stopped [P6.2]
     C-->>O: gives what the records show and don't, or what stopped it (CI failure) [P6.2]
     O->>P: tells, as another session, of a failure only the user can settle (CI failure) [P6.6]
   else the cause is known [P6.2]
+    C->>S: makes the mend's worktree, from the open mend where there is one (Mend) [P6.4]
     C-->>O: gives the mend, its pull request into the piece's branch (Mend) [P6.4]
-    alt CI fails on the mend [P6.4]
-      W->>O: finds a new failure of the mend's pull request (CI failure) [P6.4]
-      O->>C: mends it in the same mend (CI failure) [P6.4]
-    else CI passes on the mend [P6.4]
-      W->>O: finds that CI passed on the mend (Mend) [P6.4]
-      O->>E: meets the mend's pull request whole (Pull request, Value, Evaluation, Arrangement) [P6.4]
-      E-->>O: gives what it met (Review) [P6.4]
-      alt the evaluator finds a fault [P6.4]
-        O->>C: mends each fault in the same mend (Review) [P6.4]
-      else the evaluator finds none [P6.5]
-        O->>GH: merges the mend into the piece's branch (Mend) [P6.5]
-        O->>S: removes the mend's worktree and branch (Mend) [P4.3]
-        O->>P: tells, as another session, that the mend reached its branch (Mend) [P6.6]
-      end
+  end
+```
+
+From the mend to its merge:
+
+```mermaid
+sequenceDiagram
+  participant W as watch
+  participant O as orchestrator
+  participant C as CI agent
+  participant E as evaluator
+  participant GH as GitHub
+  participant S as sessions
+  participant P as piece's session
+  alt CI fails on the mend [P6.4]
+    W->>O: finds a new failure of the mend's pull request (CI failure) [P6.4]
+    O->>C: has it mend the failure in the same mend (CI failure) [P6.4]
+  else CI passes on the mend [P6.4]
+    W->>O: finds that CI passed on the mend (Mend) [P6.4]
+    O->>E: has it review the mend's whole pull request (Pull request, Value, Evaluation, Arrangement) [P6.4]
+    E-->>O: gives the review (Review) [P6.4]
+    alt the evaluator finds a fault [P6.4]
+      O->>C: has it mend each fault in the same mend (Review) [P6.4]
+    else the evaluator finds none [P6.5]
+      O->>GH: merges the mend into the piece's branch (Mend) [P6.5]
+      O->>S: removes the mend's worktree and branch (Mend) [P4.3]
+      O->>P: tells, as another session, that the mend reached its branch (Mend) [P6.6]
     end
   end
 ```
@@ -616,7 +669,7 @@ Strategies:
 ![dog's deployment](images/deployment.svg)
 
 The user installs dog from ccpm's marketplace, which installs rn with it, on a computer that holds
-what rn needs, makes a private repository of their own on GitHub, and types `/dog:up` in Claude
+what rn needs. They make a private repository of their own on GitHub, and type `/dog:up` in Claude
 Code. At its first start on each computer, dog asks for that repository's name.
 
 Strategies:
