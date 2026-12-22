@@ -196,6 +196,46 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Refactor plugins/dog/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Refactor dev/dog/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole, including the path by which session start still makes its own worktree, which no step runs now that session ready readies each worktree first.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

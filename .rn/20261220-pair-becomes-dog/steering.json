@@ -19,44 +19,7 @@
       }
     ]
   },
-  "tasks": [
-    {
-      "id": "017",
-      "task": "Refactor dev/dog/architecture.md whole.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
-      "id": "018",
-      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole, including the path by which session start still makes its own worktree, which no step runs now that session ready readies each worktree first.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
-      "id": "019",
-      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
-      "id": "020",
-      "task": "Refactor plugins/dog/README.md whole.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; each English deliverable is told to the user in Japanese by its points.",
     "The work builds on #300's arrangements for every piece in knowledge.json (designed, built, tested, unreleased), which the user folded into #304; this branch starts at #300's last commit 5fbc242ba.",
@@ -94,7 +57,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
