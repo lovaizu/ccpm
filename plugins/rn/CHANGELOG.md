@@ -4,7 +4,7 @@
 
 ### Changed
 
-- At the hearing, you agree to your work's purpose and intent, and when you pick up a work that an older rn heard, rn asks you to agree to them.
+- rn asks you to agree to your work's purpose and intent at the hearing, or when you pick up an unfinished work from an older rn.
 
 ### Fixed
 

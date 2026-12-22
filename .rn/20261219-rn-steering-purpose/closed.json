@@ -250,6 +250,49 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Change plugins/rn/domain/orchestrator.md to that architecture and those schemas: the tree keeps each need still to decide and gives what's over to the aim's `closed`; what one deliverable alone rests on goes in its task's `rests_on` in place of the line that puts what each deliverable rests on among the decisions; and the generator's, fixer's, and refactorer's parts in plugins/rn/domain/ only where they must know of `rests_on`.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Change the Unreleased lines of plugins/rn/CHANGELOG.md so that a work of an older rn is said to ask for its purpose and intent only where it hasn't ended, and the plan staying short still reads true of the whole change, each a short sentence.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    }
+  ],
+  "opportunities": [
+    {
+      "opportunity": "The steering serves as a store so that nothing said is lost: rn tells the orchestrator to take what's settled as it's settled so that a stop loses none, the user's feedback has no other lasting place, and nothing records the purpose and intent by which to judge what still matters, so the decisions pile up (issue #280).",
+      "solutions": [
+        {
+          "solution": "The journal, a verbatim record of the user's words and the work's course; set aside on 2026-12-21, as the user's words as said are noise and keeping them leaves the articulation undone.",
+          "assumptions": [
+            "A separate home for the user's words keeps the decisions few."
+          ]
+        }
+      ]
+    },
+    {
+      "opportunity": "rn carries the user's words as said to a role, as a fixer's problem and as the answer to a role's point, though they are the user's talk to the orchestrator, written loosely and not meant as instructions, so a role may act on a passing word as an order (found in #280).",
+      "solutions": [
+        {
+          "solution": "The orchestrator gives a role the user's problem and the answer to its point only put into clear words by the purpose, the intent, and the decisions, never as said.",
+          "assumptions": [
+            "Each role mends and makes as the user means, not by a passing word of theirs."
+          ]
+        }
+      ]
     }
   ]
 }
