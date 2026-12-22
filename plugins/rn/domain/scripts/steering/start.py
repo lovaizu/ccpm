@@ -3,29 +3,31 @@ stands."""
 
 from __future__ import annotations
 
+import copy
 import json
 import os
+from collections.abc import Callable
 from typing import Any
 
 import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import kinds, rounds
+from steering import kinds, roles, rounds
 from steering.record import Steering, aimed
 
-_STAGE = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
+_SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
 
 def started(
-    work: WorkPlace, steering: Steering, task: str, words: str, plugin_root: str
+    work: WorkPlace, steering: Steering, task: str, words: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
     """An evaluator gets only what it judges by, with the outcome and the target, as it meets only
     what the people would. A refactorer gets each best practice of its kind beside its
     refactoring's, as a refactoring keeps the form that each of its kind's templates gives."""
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
-    role = each.get("next", "generator")
+    role = roles.next_role(each)
     if role == "orchestrator":
         return steering, f"orchestrator\t{root}{os.sep}\n"
     given = [("Worktree", work.worktree), ("Task", each["task"])]
@@ -37,24 +39,40 @@ def started(
         return steering, _given(
             role, [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         )
-    paths = [_practice(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
-    practices = [("Best practice", path) for path in paths]
-    if role == "refactorer":
-        practices = [
-            ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
-            *[("Kind's best practice", path) for path in paths],
-        ]
-    if role == "fixer" and not words.strip():
-        raise Wrong("the problem's words are empty; give them on stdin as they were said")
+    practices = _practices(work, plugin_root, steering, each, role)
+    # Read for a Fix alone, as the orchestrator gives words on stdin to no other start.
+    problem = _problem(words()) if role == "fixer" else None
     folder = _entry(root, role, each, os.path.join(plugin_root, "domain", "schemas"))
-    if role == "fixer":
+    if problem is not None:
         with open(os.path.join(folder, "problem.md"), "w", encoding="utf-8") as f:
-            f.write(words if words.endswith("\n") else words + "\n")
-    marked = json.loads(json.dumps(steering))
+            f.write(problem)
+    marked = copy.deepcopy(steering)
     _task(marked, task)["entry"] = os.path.basename(folder)
     place = "Fix" if role == "fixer" else "Round"
+    rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
-    return marked, _given(role, [*given, *kept])
+    return marked, _given(role, [*given, *rests_on, *kept])
+
+
+def _practices(
+    work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], role: str
+) -> list[tuple[str, str]]:
+    paths = [_practice(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
+    if role != "refactorer":
+        return [("Best practice", path) for path in paths]
+    return [
+        ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
+        *[("Kind's best practice", path) for path in paths],
+    ]
+
+
+def _problem(words: str) -> str:
+    if not words.strip():
+        raise Wrong(
+            "the problem's words are empty; give them on stdin, the user's in clear words or a"
+            " finding as it stands"
+        )
+    return words if words.endswith("\n") else words + "\n"
 
 
 def _given(role: str, things: list[tuple[str, str]]) -> str:
@@ -69,19 +87,19 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
 
 
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
-    stage = _STAGE[role]
+    sort = _SORT[role]
     entry = each.get("entry", "")
-    # An entry of the role's own stage is one that a stop left with no result, as rn's hook moves
+    # An entry of the role's own sort is one that a stop left with no result, as rn's hook moves
     # the task on once a result is there.
-    if entry.endswith(f"-{stage}"):
+    if entry.endswith(f"-{sort}"):
         return os.path.join(root, entry)
     made = rounds.entries(root, schemas)
-    folder = os.path.join(root, rounds.named(made[-1].number + 1 if made else 1, stage))
+    folder = os.path.join(root, rounds.named(made[-1].number + 1 if made else 1, sort))
     os.makedirs(folder, exist_ok=True)
     return folder
 
 
-def _practice(work: WorkPlace, plugin_root: str, kind: str | None) -> str:
+def _practice(work: WorkPlace, plugin_root: str, kind: str) -> str:
     found = practice.kinds(plugin_root, work.worktree)
     if kind not in found:
         raise Wrong(

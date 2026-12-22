@@ -60,7 +60,7 @@ take minutes.
 ### CI runs the tests of the plugins a push reaches
 
 A developer waits, on a push, for the tests of the plugins their change reaches, not for spot's
-tests after a change to pair, which take about three minutes. Everything still runs each night.
+tests after a change to dog, which take about three minutes. Everything still runs each night.
 `check.sh` and the `dist` job take seconds, so they run whole on every push. Only `tests.sh` and the
 install of Chromium for spot's E2E test vary with the push.
 
@@ -83,7 +83,7 @@ dependency that changes is one edit in one place:
 | --- | --- |
 | overnight | `dev/overnight/**`, `plugins/overnight/**` |
 | rn | `dev/rn/**`, `plugins/rn/**` |
-| pair | `dev/pair/**`, `plugins/pair/**`, and whatever reaches rn, as pair depends on rn in its `plugin.json` |
+| dog | `dev/dog/**`, `plugins/dog/**`, and whatever reaches rn, as dog depends on rn in its `plugin.json` |
 | spot | `dev/spot/**`, `plugins/spot/**` |
 | every plugin | `dev/checks/**`, `.github/workflows/**`, `lefthook*.yml`, `.config/**`, which set how every test runs |
 | checks | `dev/checks/**` alone, as the tests of `dev/checks/tests` belong to no plugin and only a change to the checks can break them |
@@ -104,7 +104,7 @@ mend it.
    the cancelled one would have. On main each run goes to its end, never cancelled or left pending,
    as a cancelled run would leave its reach untested until the nightly run while main shows green.
 2. The `changes` job gives the `check` job `plugins`, the JSON array of the names reached, such as
-   `["pair","rn"]`, which is paths-filter's `changes` output. Each shared path lies in the filter of
+   `["dog","rn"]`, which is paths-filter's `changes` output. Each shared path lies in the filter of
    each plugin, so that the array names each plugin and carries no separate value for all. `[]`
    means none.
 3. The `check` job gives `tests.sh` the names as its arguments, joined by a space:
@@ -114,12 +114,12 @@ mend it.
    calls it only where the array isn't `[]`, as an empty argument list would run everything.
 4. `tests.sh` runs the tests of each name and reports coverage for each Python plugin by
    `coverage report --include="plugins/<name>/*"`, each at the bar of pyproject.toml, so that no
-   plugin leans on another's tests for its 100%. overnight, pair, and rn hold pytest tests alone,
+   plugin leans on another's tests for its 100%. dog, overnight, and rn hold pytest tests alone,
    and spot holds bun unit tests and the Playwright E2E test alone. `checks` holds pytest tests
    alone and gets no coverage report, as the coverage counts only the code under `plugins`. Each
    folder `dev/<name>/tests` runs in a pytest of its own, and `coverage combine` merges their data.
    Overnight's tests import `conftest` by that name, so one pytest that held its folder with rn's or
-   pair's would load two `conftest.py` files under that name, and overnight's tests couldn't
+   dog's would load two `conftest.py` files under that name, and overnight's tests couldn't
    collect. Where the names hold only spot, pytest and the coverage report don't run, as they'd have
    no data. Where they hold only `checks`, pytest runs and the coverage report doesn't.
 5. A failed `changes` job leaves the `check` job skipped, which the `tests` job counts as a failure,
@@ -162,7 +162,7 @@ the prompts.
 - [rn](rn/): rn's product vision, architecture, and tests.
 - [overnight](overnight/): overnight's tests.
 - [spot](spot/): spot's page source, architecture, and tests.
-- [pair](pair/): pair's architecture and tests.
+- [dog](dog/): dog's product vision, architecture, and tests.
 - [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm
   follows.
 - [Plugin development guide](../.claude/rules/plugin-development.md): how a plugin's roles work

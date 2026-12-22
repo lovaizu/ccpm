@@ -29,7 +29,7 @@ def test_each_entry_comes_in_the_order_made_with_its_results(tmp_path: Any) -> N
     os.makedirs(os.path.join(root, "02-content"))
     os.makedirs(os.path.join(root, "03-fix"))
     rn_files.write_json(os.path.join(root, "notes.json"), {})
-    found = [(each.stage, each.number, each.results) for each in entries(root, rn_files.SCHEMAS)]
+    found = [(each.sort, each.number, each.results) for each in entries(root, rn_files.SCHEMAS)]
     assert found == [("content", 2, {}), ("fix", 3, {}), ("content", 10, {"generator": MADE})]
 
 

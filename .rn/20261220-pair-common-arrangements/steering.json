@@ -1,0 +1,65 @@
+{
+  "ost": {
+    "outcome": "The user says once how pair handles every piece, and pair handles each piece by it in every later conversation, without being told again.",
+    "opportunities": [
+      {
+        "opportunity": "I have to tell each piece the same arrangements again, so every piece holds the same three sentences.",
+        "solutions": [
+          {
+            "solution": "pair keeps the user's arrangements for every piece in their private repository, reads them at /pair:up, and handles each piece by them as by its own; each piece holds only its own arrangements.",
+            "target": true,
+            "assumptions": [
+              "With the three dropped from a piece, pair still gives a spot URL on the files of each deliverable, tells the exact steps for a real try, and puts to the user nothing that a test can show.",
+              "An arrangement for every piece that the user says once in a conversation holds for each piece in every later conversation."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "The first common arrangements are the three that every piece now holds in the same words, none of which pair does by default: 'The user reviews each deliverable through a spot URL on its files, which pair gives them.' 'When the user is to try something for real, pair tells them the exact steps.' 'Faults and bugs that a test can show are checked by tests and never put to the user to check.' The CI agent's mend without asking stays in orchestrator.md, as pair already does it for every piece.",
+    "Once these three are common, each piece's arrangements can drop them, as the user asked.",
+    "The work ends with its pull request and pair released, as the user asked.",
+    "#300 adds only the place for common arrangements and its reading, as the ask on #291 and #293 came from the notice agent of the unmerged PR #281, whose commit fb3c6061e stops it; #300 is built on main and released after #281 merges, as the user chose.",
+    "The design first settles how arrangements for every piece stand with P3.1 of dev/pair/architecture.md, which says pair keeps no rule for each case, as the user asked.",
+    "The user sees dev/pair/architecture.md once the design makes it, and development starts on their word after it.",
+    "The user checks the work with the real pair: the three kept as common, dropped from one piece, then /pair:up; rn hands them the exact steps. Faults in reading and writing are checked by tests.",
+    "This branch leaves notices/ of pair's data folder as main reads it: the folders that #281's build leaves there are #281's ledger, which #281's own reading takes, and they reach this branch with #281's merge; the user's try moves them aside and back.",
+    "The user folded #300 into #304, whose work, .rn/20261220-pair-becomes-dog, carries on from here, as pair was deleted and dog made in its place; the refactoring of pair that this work held is called off."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.17.0"
+}

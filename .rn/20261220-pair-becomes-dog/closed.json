@@ -1,0 +1,297 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make dev/dog/architecture.md and its two figures hold dog whole, its test strategy included: what dog keeps of each piece, how /dog:up restores each worktree and starts rn in it with the values, evaluations, and arrangements, how dog takes pair's data over, how the CI agent tells a piece's session, how a piece's session asks for an evaluation and gets it back, and how /dog:dn stops and cleans; with pair's relaying, answering, notices that wake, and restarts gone.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Move plugins/pair and dev/pair to plugins/dog and dev/dog, rename pair to dog in every name and in each place outside them, drop the parts that relay, answer, wake by notices, or restart, and mark each part that a later task makes TODO(rn@ccpm):, so that the repository's checks pass.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/dog/README.md and images/overview.svg tell the user what dog does for them and how they use it.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make dog's records and sessions scripts, schemas, and hooks keep each piece's state, evaluations for every piece and for each, take pair's data over, restore each worktree and start rn in it with the values, evaluations, and arrangements, carry an evaluation's request and result, and stop and clean at /dog:dn, with their tests under dev/dog/tests/ and dog's CHANGELOG entry.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents run dog as the architecture says: ready and keep each worktree, answer nothing in the user's place, run the evaluator on a piece session's request and return its result, and keep the CI agent's mends.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Drop the guard hook, which refuses each write into the private repository by any other way than the records script, with its script, its tests, and each place that speaks of it: plugins/dog/hooks/hooks.json (the PreToolUse hook and the description), plugins/dog/domain/scripts/records/ (guard.py and its subcommand in command.py, __init__.py, __main__.py, and knowledge.py where it names the guard), dev/dog/tests/unit/test_dog_records_guard.py and test_dog_main.py, plugins/dog/domain/orchestrator.md, plugins/dog/README.md:258, dev/dog/architecture.md (the decision at :218-223, P2.7, and the sequence's guard participant), and dev/dog/images/components-places.svg. The records script's own refusal of a write that holds a secret stays.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor dev/dog/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "009",
+      "task": "Refactor plugins/dog/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Release dog as 0.4.0 in this pull request, in the form of the repository's recent releases such as spot 0.6.0 (#292): plugins/dog/.claude-plugin/plugin.json's version from 0.3.1 to 0.4.0, and plugins/dog/CHANGELOG.md's Unreleased section made [0.4.0] - 2026-12-21. Where pair's last release (0.3.1) had the guard hook that this work dropped, the 0.4.0 section says in one line that dog no longer refuses writes into the private repository by other ways than its records script.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring what still names pair as a plugin, and the guard's last trace, in step with dog, as main's #291 brought in a CI filter that names pair: .github/workflows/tests.yml's changes filter (the pair entry at :45-48, so dog's filter is reached by dev/dog/** and plugins/dog/** and holds rn's, and the comment at :21); dev/README.md where it names pair as a plugin (:59, the reach table row at :86, :107, :117, :122); dev/checks/tests.sh's comment at :44; and dev/dog/architecture.md:658, whose Security testing row still asks that a write other than by the records script is refused.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Review dev/dog/architecture.md and its figures (concept-model.svg, components-places.svg, components-reviews.svg, deployment.svg) whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: S6, P3.4, the S6 sequence, the takeover decisions, the compatibility and migration test rows, and each Over that compares with pair.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Review plugins/dog/README.md, CHANGELOG.md (0.1.0 alone), plugin.json, and images/overview.svg whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the non-goal on pair, the private repository that pair kept, Moving from pair, and the CHANGELOG's line on moving from pair.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Review dog's scripts, schemas, hooks.json, and their tests under dev/dog/tests whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: records/pair.py and its call, each reading of a record or knowledge.json in a form that pair wrote, and their tests and fixtures; recorded fixtures that name a real branch such as 300-pair-common-arrangements stay.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Review plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, skills up and dn, and agents whole for dog as a new plugin. Make it read as dog's own for one who never knew pair, and drop each part that serves only pair's users, as dog is a new plugin wholly apart from pair. Such parts: the takeover in /dog:up's first step, and the step that rewrites arrangements speaking of pair.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Make /dog:dn keep each piece's worktree on the computer, as the user decided: the stop gives rn its stop, waits until a push holds all the worktree holds, ends the session, and records that the piece runs on no computer, as now, but removes no worktree (herdr's workspace and worktree, or the git worktree of a background session). The next /dog:up on the computer starts the piece's session in the worktree it kept, brought up to what GitHub holds of the branch, rather than making a new one; on another computer it makes one as now. A piece that /dog:up finds merged or closed while dog didn't run clears its kept worktree as at its end. A mend's worktree still goes at the stop. Change each place that says the stop removes the worktree: the sessions script and its tests, plugins/dog/domain/orchestrator.md (/dog:dn's steps and /dog:up's restoring step), plugins/dog/README.md (Non-goals, Installation, the Walkthrough's evening and morning, How it works), and dev/dog/architecture.md (P3.4, the stop sequence and its decisions).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Once the watch finds a piece's pull request merged, have dog tell each other piece's session of the same repository on this computer to take the latest main in, as it tells a session of a mend, so that rn there merges it and settles any conflict with the user. Change the orchestrator's step for a merged piece, the sessions or watch scripts where the telling needs them, their tests, plugins/dog/README.md (How it works, and the Walkthrough where a merge happens), and dev/dog/architecture.md (the merge sequence and its decision).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Each time dog readies a piece's worktree, new or kept, have dog set up the environment that the repository's own developer documents say, such as ccpm's dev/README.md Installation, before rn starts there; dog keeps no setup of its own per repository, mends what it can that the setup lacks, such as a system library, and otherwise starts the session and tells rn there what's missing. Change the orchestrator's steps where a worktree is readied, any script and test it needs, plugins/dog/README.md (How it works, Requirements where it bears), and dev/dog/architecture.md (the start sequence and its decision).",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Make session ready take a piece whose branch a worktree of the checkout already holds, which dog didn't keep, such as one made before dog or by the user: today prepare fetches into that branch and git refuses (\"refusing to fetch into branch 'refs/heads/304-pair-becomes-dog' checked out at '/home/agent/.herdr/worktrees/ccpm/304-pair-becomes-dog'\"), so /dog:up stops. ready uses that worktree, brought up to GitHub by a merge that only moves on, as it does a kept one, and prints it, so the session starts there. Add the test that git's refusal would have failed, and say it in the architecture's readying decision where it bears.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Let each piece's session start with the launch options of claude that the user wants, such as --plugin-dir for rn from another worktree, --model, or --effort, which today they can't give, as sessions start passes claude nothing but dog's own --plugin-dir. session start takes on stdin, beside text and request, an optional options, a list of claude's arguments as text, and passes them to claude unchanged by both ways, herdr and the background session, at a new start and at one in a kept worktree; dog's own --plugin-dir stays the script's to add. The script keeps no list of claude's options and parses none. The orchestrator gives as options those that dog's own conversation was started with, as its process's command line shows them (ps -o args= -p $CLAUDE_PID), each path made absolute, without dog's own --plugin-dir and without what belongs to that one conversation, such as its prompt, --resume, --continue, or --name; options that the user's word gives, kept as an arrangement for every piece or for one piece, hold over those, the piece's own first. An option changed for a running session holds from its next start. Change the sessions script and its tests, with one test for each way that the options reach claude, plugins/dog/domain/orchestrator.md where a piece starts and at /dog:up's restoring step, plugins/dog/README.md where the user learns how to give them, dev/dog/architecture.md (the start sequence and its decision), and plugins/dog/CHANGELOG.md where it bears.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Refactor plugins/dog/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Refactor plugins/dog/domain/orchestrator.md, evaluator.md, ci-agent.md, its skills, and its agents whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Refactor dev/dog/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Refactor dog's scripts, schemas, hooks, and their tests whole, including the path by which session start still makes its own worktree, which no step runs now that session ready readies each worktree first.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Give rn in a piece's session the piece's text however the session is started, as a session that the user started again by hand with claude and /rn:up alone had none of the user's values, ways of working, or how to ask for a review: hooks.json runs session renew only at the SessionStart matcher compact|clear. Have the hook run at every source of SessionStart, startup, resume, and fork among them. A folder that no piece's session record holds still gets nothing, a start by dog itself gives the text once, by its first word, as its record is written after the session starts, and a session starts even where the hook can't reach GitHub or fails. Bring each document that says the text comes again only at a compaction or a clear into step: hooks.json's description, scripts, orchestrator.md, README.md, CHANGELOG.md, and dev/dog/architecture.md with its figures.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "task": "Bring what dog's documents say into step with what dog does: a piece's session runs in herdr only where dog's own conversation runs in herdr, not wherever the user has herdr (dev/dog/architecture.md's Deployment strategy, images/deployment.svg); dog keeps the values in the user's own words, and each other record in its own words of fact (dev/dog/architecture.md's Concept model strategy on English); dog fixes CI failures but leaves those that CI's records don't explain or the plan expects, so not each one (plugins/dog/.claude-plugin/plugin.json's description, plugins/dog/CHANGELOG.md); and dev/dog/images use the words that architecture.md now uses, reviews for meets and dog's conversation for dog's session.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Bring into step what the inspection found: the module docstrings of plugins/dog/domain/scripts/sessions/herdr.py and background.py say that sessions run so where the user has herdr or not, while it's where dog's own conversation runs in herdr; dev/checks/tests/unit/test_checks_tests_sh.py still names pair, which this pull request deletes, where the repository's plugins now hold dog; and plugins/dog/CHANGELOG.md's 0.1.0 gives each change one short sentence, as .claude/rules/plugin-development.md's The version and the CHANGELOG says, dated 2026-12-22, with the details left to the README.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Have dog's watch read commit statuses as well as check runs (#269): in statusCheckRollup a commit status has context and state, with no name, status, or conclusion, so plugins/dog/domain/scripts/watch/github.py's _pull stops with KeyError: 'conclusion', and the watch ends for every piece, as seen on a repository whose CI posts only commit statuses. A failed status is found as a failed check by its context, and a mend whose checks and statuses all passed is found passed. Cover it by a unit test.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Have /dog:up clear a worktree that a stop kept on this computer once its piece ended elsewhere: /dog:dn keeps the worktree on one computer, the piece is picked up, merged, and ended on another, and the first computer's next /dog:up acts only on what records piece list prints, the pieces under way, so the kept worktree and branch stay for good, while plugins/dog/README.md says that nothing is left once the user merges. Each file under kept/ in the data folder whose piece isn't under way goes by sessions session end: whole where its pull request was merged, and only what the user confirms where it closed without a merge or was called off; a piece under way on another computer keeps it. Name kept/ among the data folder's files in plugins/dog/domain/orchestrator.md, and bring dev/dog/architecture.md's pick-up sequence and its strategy, and the README where it bears, into step.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "task": "Bring dev/dog/architecture.md and its deployment figure into step with the code: S1's start sequence, which the pick-up sequence refers back to, has the sessions script refuse at its check where Claude Code would ask a question, such as whether to trust the folder, while the question shows only at session start, which then fails, takes the piece's record back, and keeps the worktree, as orchestrator.md says; and images/deployment.svg's list of what dog's data folder holds leaves out the kept worktrees.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

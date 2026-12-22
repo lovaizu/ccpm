@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from steering import where
+from steering import roles, where
 from steering.record import Steering
 from steering.stages import standing
 
@@ -33,4 +33,4 @@ def _now(steering: Steering) -> str:
 
 
 def _made(task: dict[str, Any]) -> str:
-    return f"make\t{task['id']}\t{task['kind']}\t{task.get('next', 'generator')}"
+    return f"make\t{task['id']}\t{task['kind']}\t{roles.next_role(task)}"

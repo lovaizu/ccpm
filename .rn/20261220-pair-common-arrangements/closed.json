@@ -1,0 +1,80 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Make dev/pair/architecture.md hold arrangements for every piece: how they stand with P3.1, where the private repository keeps them, how /pair:up reads them, how the user keeps and changes them, how each piece's arrangements drop the common ones, and how the roles that pair starts get them.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make plugins/pair/README.md tell the user that pair keeps arrangements for every piece and how they say one.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make pair's records scripts and schemas keep, show at sync, and change the arrangements for every piece, the private repository's README from about.py, their tests under dev/pair/tests/, and pair's CHANGELOG entry.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md handle each piece by the arrangements for every piece as by its own, keep and change them on the user's word, and drop them from a piece's own.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Refactor dev/pair/architecture.md whole.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Refactor pair's records scripts, schemas, and their tests whole.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "007",
+      "task": "Refactor plugins/pair/domain/orchestrator.md, evaluator.md, and ci-agent.md whole.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Refactor plugins/pair/README.md whole.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    }
+  ]
+}

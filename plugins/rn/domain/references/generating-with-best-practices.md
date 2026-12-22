@@ -19,9 +19,10 @@ effort where a factor would otherwise fail, as that is where the people would fa
 ## `necessary_conditions`
 
 Each asks, yes or no, whether the deliverable holds a state that its factor needs. The deliverable
-answers yes to every one, settled by the user's purpose and the steering's decisions, with what
-the repository already holds that bears on it. An evaluator asks the same questions of the deliverable alone, so meet each
-in what the deliverable says or does, not in how you made it.
+answers yes to every one, settled by the user's purpose, the steering's decisions, and what your
+start says the deliverable alone rests on, with what the repository already holds that bears on it.
+An evaluator asks the same questions of the deliverable alone, so meet each in what the deliverable
+says or does, not in how you made it.
 
 - `about` names the section of the template where the people need the state. Meet the condition
   there, as that is where they look for it.

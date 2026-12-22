@@ -41,7 +41,7 @@ for name in "$@"; do
 done
 
 # Each folder has a pytest of its own, as overnight's tests import `conftest` by that name, which in
-# one pytest with rn's or pair's would be theirs. Each plugin's report is held to the bar alone, so
+# one pytest with rn's or dog's would be theirs. Each plugin's report is held to the bar alone, so
 # that a plugin's tests alone pass it.
 for folder in $folders; do
   COVERAGE_FILE="$scratch/.coverage" coverage run --rcfile="$python" -m pytest -c "$python" \

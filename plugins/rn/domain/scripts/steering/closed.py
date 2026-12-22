@@ -1,36 +1,45 @@
-"""How the work keeps its closed tasks, so that no id is given again. A closed task keeps none of
-its Rounds and Fixes, as no step reads them once the task closes, and the pull request holds only
-the work's changes."""
+"""How the work keeps what's over apart from what it goes on from, with each closed task, so that no
+id is given again. A closed task keeps none of its Rounds and Fixes, as no step reads them once the
+task closes, and the pull request holds only the work's changes."""
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
+from collections.abc import Sequence
 from typing import Any
 
 import form
 from place import WorkPlace
 
-from steering import older, rounds
+from steering import kept, older, rounds
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
-    if not os.path.isfile(work.closed):
-        return []
-    schema = os.path.join(schemas, "closed.schema.json")
-    found = form.held(work.closed, schema, "closed tasks", older.closed)
-    return list(found["tasks"])
+    return list(_record(work, schemas)["tasks"])
 
 
-def added(work: WorkPlace, tasks: list[dict[str, Any]], schemas: str) -> None:
-    if not tasks:
+def added(
+    work: WorkPlace,
+    tasks: list[dict[str, Any]],
+    schemas: str,
+    opportunities: Sequence[dict[str, Any]] = (),
+) -> None:
+    if not tasks and not opportunities:
         return
-    with_them = {"tasks": [*held(work, schemas), *tasks]}
-    with open(work.closed, "w", encoding="utf-8") as f:
-        json.dump(with_them, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+    record = _record(work, schemas)
+    record["tasks"] = [*record["tasks"], *tasks]
+    if opportunities:
+        record["opportunities"] = [*record.get("opportunities", []), *opportunities]
+    kept.written_at(work.closed, record)
     for each in tasks:
         folder = rounds.folder_of(work, each["id"])
         if os.path.isdir(folder):
             shutil.rmtree(folder)
+
+
+def _record(work: WorkPlace, schemas: str) -> dict[str, Any]:
+    if not os.path.isfile(work.closed):
+        return {"tasks": []}
+    schema = os.path.join(schemas, "closed.schema.json")
+    return form.held(work.closed, schema, "the closed record", older.closed)

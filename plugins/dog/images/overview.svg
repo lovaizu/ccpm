@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="630" viewBox="0 0 420 630">
+  <title>Without dog, you ready each worktree yourself and tell each rn session again what you value, what you check, and how your work goes. With dog, dog readies each worktree with rn started and given all you said once, and you talk with each rn session yourself</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="420" height="630"/>
+  <text class="name start" x="20" y="28">Without dog</text>
+  <rect class="box" x="145" y="46" width="130" height="44" rx="8"/>
+  <text class="name" x="210" y="73">You</text>
+  <path class="line" d="M175,90 L75,160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="112" y="129">say it again</text>
+  <path class="line" d="M210,90 V160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="210" y="129">say it again</text>
+  <path class="line" d="M245,90 L345,160" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="308" y="129">say it again</text>
+  <rect class="box" x="20" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="75" y="185">rn session</text>
+  <rect class="box" x="155" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="210" y="185">rn session</text>
+  <rect class="box" x="290" y="160" width="110" height="40" rx="8"/>
+  <text class="name" x="345" y="185">rn session</text>
+  <text class="kind" x="210" y="226">You ready each worktree, and tell each rn again</text>
+  <text class="kind" x="210" y="242">what you value, what you check, and how your work goes</text>
+  <path class="line" d="M20,262 H400"/>
+  <text class="name start" x="20" y="294">With dog</text>
+  <rect class="store" x="20" y="312" width="170" height="54" rx="8"/>
+  <text class="name" x="105" y="335">Private repository</text>
+  <text class="kind" x="105" y="355">all you said once</text>
+  <path class="line" d="M190,339 H250" marker-end="url(#arrow)"/>
+  <rect class="unit" x="250" y="312" width="150" height="54" rx="8"/>
+  <text class="name" x="325" y="335">dog</text>
+  <text class="kind" x="325" y="355">readies each worktree</text>
+  <path class="line" d="M290,366 L75,424" marker-end="url(#arrow)"/>
+  <path class="line" d="M325,366 L210,424" marker-end="url(#arrow)"/>
+  <path class="line" d="M360,366 L345,424" marker-end="url(#arrow)"/>
+  <text class="data start halo" x="20" y="389">rn started with</text>
+  <text class="data start halo" x="20" y="404">all you said once</text>
+  <rect class="box" x="20" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="75" y="449">rn session</text>
+  <rect class="box" x="155" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="210" y="449">rn session</text>
+  <rect class="box" x="290" y="424" width="110" height="40" rx="8"/>
+  <text class="name" x="345" y="449">rn session</text>
+  <path class="line" d="M75,464 L175,524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="125" y="498">talk</text>
+  <path class="line" d="M210,464 V524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="210" y="498">talk</text>
+  <path class="line" d="M345,464 L245,524" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="data mid halo" x="295" y="498">talk</text>
+  <rect class="box" x="145" y="524" width="130" height="44" rx="8"/>
+  <text class="name" x="210" y="551">You</text>
+  <text class="kind" x="210" y="594">Each rn starts with all you said once,</text>
+  <text class="kind" x="210" y="610">and you talk with each yourself</text>
+</svg>
