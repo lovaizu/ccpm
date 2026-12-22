@@ -31,14 +31,6 @@
       "entry": "01-content"
     },
     {
-      "id": "019",
-      "task": "Hand Haiku each line of a run as the file holds it, with no JSON escape in it, in plugins/spot/hooks/translate.ts, with its unit tests, so that the prose of a line that holds a quote or a backslash comes back as the line holds it.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "006",
       "task": "Make Translate show a rendered HTML file's text in the page's language, the picker handing the page the frame's text and putting each translation in its place, with the tests the design names.",
       "kind": "code",

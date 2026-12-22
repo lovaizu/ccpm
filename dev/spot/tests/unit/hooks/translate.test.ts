@@ -30,19 +30,21 @@ function markdownSystemFor(language: string): string {
 function sourceSystemFor(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    'The message is a JSON object whose "lines" holds each line of the run, as its "lineNumber" and its "text", the whole line as the file holds it.',
+    "Each line of the message is a line of the run: its number, an arrow →, then the whole line exactly as the file holds it.",
     `Reply with a JSON object whose "translations" holds each piece of prose that you translated into ${language}, as the "lineNumber" of its line, its "prose" as the line holds it, and its "translation", with no word of your own.`,
     'Each "translation" takes the place of its "prose" in that line, and the rest of the line stays as the file holds it.',
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
-    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, each escape in it too.',
+    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, with each escape that the line holds and no other.',
     "Where a line holds several pieces of prose, give each on its own, in the order that the line holds them, even where two are the same.",
     "Where a sentence runs over several lines, give the prose of each line on its own, its translation saying what that line says.",
     `Leave out what is no prose, such as code, keys, identifiers, tags, and each value that a program reads, such as a setting's, and leave out the prose that is in ${language} already. Where that leaves nothing, reply with an empty "translations".`,
-    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, put no line break, and escape each character that the string around it needs escaped, such as a quote, so that the file still reads in its language.',
-    `For example, where <prose> and <other prose> stand for the prose of a line and <prose in ${language}> and <other prose in ${language}> for your translations of them, the message`,
-    String.raw`{"lines":[{"lineNumber":1,"text":"  \"note\": \"<prose>\","},{"lineNumber":2,"text":"  \"port\": 8080,"},{"lineNumber":3,"text":"say(\"<prose>\"); // <other prose>"}]}`,
-    "takes the reply",
-    `{"translations":[{"lineNumber":1,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<other prose>","translation":"<other prose in ${language}>"}]}`,
+    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it, so that the file still reads in its language. Elsewhere, such as in a comment, write a quote or a backslash with no escape.',
+    `For example, where <prose> and <other "prose"> stand for the prose of a line and <prose in ${language}> and <other "prose" in ${language}> for your translations of them, the message
+1→  "note": "<prose>",
+2→  "port": 8080,
+3→say("<prose>"); // <other "prose">
+takes the reply
+{"translations":[{"lineNumber":1,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<other \\"prose\\">","translation":"<other \\"prose\\" in ${language}>"}]}`,
   ].join(" ");
 }
 
@@ -100,7 +102,7 @@ test("Given a run of a JSON file's source in Japanese for a page in English, whe
   expect(translateRequest(SOURCE)).toEqual({
     model: "haiku",
     system: sourceSystemFor("English"),
-    prompt: '{"lines":[{"lineNumber":1,"text":"  \\"note\\": \\"読めます。\\""}]}',
+    prompt: '1→  "note": "読めます。"',
     maxTokens: 8192,
     schema: TRANSLATIONS_REPLY,
   });
@@ -112,10 +114,17 @@ test("Given a run of a code file's source in English for a page in Japanese, whe
   ).toEqual({
     model: "haiku",
     system: sourceSystemFor("Japanese"),
-    prompt: '{"lines":[{"lineNumber":1,"text":"// Runs once."},{"lineNumber":2,"text":"run();"}]}',
+    prompt: "1→// Runs once.\n2→run();",
     maxTokens: 8192,
     schema: TRANSLATIONS_REPLY,
   });
+});
+
+test("Given a run whose lines hold a quote and a backslash, when Haiku's request is made, then the message holds each line as the file does, with no escape added", () => {
+  const text = '// Answers "yes" from C:\\temp.\nsay("It says \\"yes\\".");';
+  expect(translateRequest({ text, language: "ja", form: "source" }).prompt).toBe(
+    '1→// Answers "yes" from C:\\temp.\n2→say("It says \\"yes\\".");',
+  );
 });
 
 test("Given a block of spaces alone, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {

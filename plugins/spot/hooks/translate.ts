@@ -39,32 +39,29 @@ function markdownSystemOf(language: string): string {
 function sourceSystemOf(language: string): string {
   return [
     `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    'The message is a JSON object whose "lines" holds each line of the run, as its "lineNumber" and its "text", the whole line as the file holds it.',
+    "Each line of the message is a line of the run: its number, an arrow →, then the whole line exactly as the file holds it.",
     `Reply with a JSON object whose "translations" holds each piece of prose that you translated into ${language}, as the "lineNumber" of its line, its "prose" as the line holds it, and its "translation", with no word of your own.`,
     'Each "translation" takes the place of its "prose" in that line, and the rest of the line stays as the file holds it.',
     "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
-    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, each escape in it too.',
+    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, with each escape that the line holds and no other.',
     "Where a line holds several pieces of prose, give each on its own, in the order that the line holds them, even where two are the same.",
     "Where a sentence runs over several lines, give the prose of each line on its own, its translation saying what that line says.",
     `Leave out what is no prose, such as code, keys, identifiers, tags, and each value that a program reads, such as a setting's, and leave out the prose that is in ${language} already. Where that leaves nothing, reply with an empty "translations".`,
-    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, put no line break, and escape each character that the string around it needs escaped, such as a quote, so that the file still reads in its language.',
-    `For example, where <prose> and <other prose> stand for the prose of a line and <prose in ${language}> and <other prose in ${language}> for your translations of them, the message`,
-    numbered(EXAMPLE_RUN),
-    "takes the reply",
-    exampleReplyIn(language),
+    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it, so that the file still reads in its language. Elsewhere, such as in a comment, write a quote or a backslash with no escape.',
+    `For example, where <prose> and <other "prose"> stand for the prose of a line and <prose in ${language}> and <other "prose" in ${language}> for your translations of them, the message\n${numbered(EXAMPLE_RUN)}\ntakes the reply\n${exampleReplyIn(language)}`,
   ].join(" ");
 }
 
 // Slots stand for the prose, as real words could slip into a translation, and would be in one of
 // the languages that the page shows.
-const EXAMPLE_RUN = '  "note": "<prose>",\n  "port": 8080,\nsay("<prose>"); // <other prose>';
+const EXAMPLE_RUN = '  "note": "<prose>",\n  "port": 8080,\nsay("<prose>"); // <other "prose">';
 
 function exampleReplyIn(language: string): string {
   return JSON.stringify({
     translations: [
       { lineNumber: 1, prose: "<prose>", translation: `<prose in ${language}>` },
       { lineNumber: 3, prose: "<prose>", translation: `<prose in ${language}>` },
-      { lineNumber: 3, prose: "<other prose>", translation: `<other prose in ${language}>` },
+      { lineNumber: 3, prose: '<other "prose">', translation: `<other "prose" in ${language}>` },
     ],
   });
 }
@@ -131,11 +128,14 @@ const FORMS = {
   },
 } as const;
 
-// Each line goes with its number, so that Haiku counts none, and apart from it, so that the number
-// doesn't slip into the translated text.
+// Each line goes with its number, so that Haiku counts none, and as the file holds it, not as JSON,
+// as Haiku takes the escapes of JSON for the file's own and copies them into the prose. The mark is
+// one that files seldom hold, so that the number doesn't slip into the translated text.
 function numbered(run: string): string {
-  const lines = run.split("\n").map((text, index) => ({ lineNumber: index + 1, text }));
-  return JSON.stringify({ lines });
+  return run
+    .split("\n")
+    .map((line, index) => `${index + 1}→${line}`)
+    .join("\n");
 }
 
 const BLOCK = 'a translation\'s "text" must be the block to translate';
