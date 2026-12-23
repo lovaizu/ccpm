@@ -538,7 +538,7 @@ sequenceDiagram
   else
     P->>T: reads each block's translation by the picked model, and that model's names of the file (Translation, Names) [P6.1, P7.4]
     Note over P: puts the blocks that the browser keeps no such translation of into passages, each of blocks that follow one another, and shows on Translate that translations are on their way until the last one comes [P6.1, S4]
-    loop each passage down the file or the diff, the first alone where the browser keeps no such names, the others a few at a time [S4]
+    loop each passage down the file or the diff, one at a time while the browser keeps no such names, then the others a few at a time [S4]
       alt the browser keeps no such names [S4]
         P->>B: sends the passage, with the whole file, the page's language, and the picked model (Command, File) [S4]
       else the picked model is Claude Haiku [S4]
@@ -632,10 +632,10 @@ Strategies:
   naturally.\
   Over: a part of the file alone for Haiku, as it then left sentences hard to make sense of.
 - One thing keeps one name by the file's names, which each model gives for its own translations.
-  Where the browser keeps none of the picked model's, the first passage goes alone, short, and with
-  the whole file, and its reply gives the names beside the translation. Each other passage goes
-  with the names, and its reply adds only the name of a thing that has none, and a name once kept
-  stays. [S4]\
+  While the browser keeps none of the picked model's, one passage goes at a time, short, and with
+  the whole file, the next one taking the place of one that fails, until a reply gives the names
+  beside the translation. Each other passage then goes with the names, a few side by side, and its
+  reply adds only the name of a thing that has none, and a name once kept stays. [S4]\
   Intent: the passages translated side by side, and those translated again after a change, call
   each thing what the user has read it called, and the top of the file comes as soon as the model
   answers one short passage.\
@@ -1069,7 +1069,7 @@ Strategies:
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, the terminal's session answers what was said on the page, and the user understands a file translated by each model at the first read. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
