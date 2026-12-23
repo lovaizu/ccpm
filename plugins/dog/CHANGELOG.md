@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `/dog:dn` ends each piece's session as soon as rn has stopped there, even where rn had nothing left to push.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

@@ -36,7 +36,7 @@
         "A session that is already gone as the stop comes, such as one that the user deleted in agent view, takes no stop and ends at once where GitHub holds all, as the present code and its unit test have it; dev/dog/architecture.md's strategy on giving rn's stop says so in a clause, which this task adds."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],

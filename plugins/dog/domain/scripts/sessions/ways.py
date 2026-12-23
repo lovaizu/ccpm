@@ -11,6 +11,7 @@ from command_line import Outside
 from sessions import background, herdr
 from sessions.launch import Launch
 from sessions.register import Piece, Place
+from sessions.turn import Shown
 
 
 class Way(Protocol):
@@ -22,9 +23,11 @@ class Way(Protocol):
 
     def start(self, launch: Launch, /) -> Place: ...
 
-    def say(self, session: Place, word: str, /) -> bool:
-        """False where the user deleted the session, which takes no word."""
+    def shown(self, session: Place, /) -> Shown | None:
+        """None where the user deleted the session, which takes no word."""
         ...
+
+    def say(self, session: Place, word: str, /) -> None: ...
 
     def end(self, session: Place, /) -> None: ...
 

@@ -13,6 +13,7 @@ from program import run
 from sessions import checkout
 from sessions.launch import Launch
 from sessions.register import Piece, Place
+from sessions.turn import Shown
 
 WAY = "herdr"
 # herdr's code for an agent that stopped at a question of its interface as it started, such as
@@ -21,6 +22,8 @@ _NOT_READY = "agent_not_ready"
 # Claude Code's own command that ends it, which leaves the pane at its shell, so that the
 # workspace and its worktree stay where the user works, as herdr ends an agent only with its pane.
 _EXIT = "/exit"
+# herdr's word for an agent at rest is done until the user has seen it there, and idle after.
+_AT_REST = ("idle", "done")
 
 
 class _Failed(Exception):
@@ -61,7 +64,19 @@ def start(launch: Launch) -> Place:
     return session
 
 
-def say(session: Place, word: str) -> bool:
+def shown(session: Place) -> Shown:
+    try:
+        agent = _herdr("agent", "get", session.ids["pane"])["agent"]
+    except _Failed as failed:
+        raise CantRun(
+            f"herdr didn't show the session of {session.piece.named}, in its workspace"
+            f" {session.piece.branch}: {failed}"
+        ) from None
+    status = agent["agent_status"]
+    return Shown(status == "working", status in _AT_REST, agent["state_change_seq"])
+
+
+def say(session: Place, word: str) -> None:
     try:
         _herdr("agent", "prompt", session.ids["pane"], word)
     except _Failed as failed:
@@ -69,7 +84,6 @@ def say(session: Place, word: str) -> bool:
             f"herdr didn't give the word to the session of {session.piece.named}, in its workspace"
             f" {session.piece.branch}: {failed}"
         ) from None
-    return True
 
 
 def end(session: Place) -> None:

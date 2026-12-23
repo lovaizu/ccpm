@@ -163,6 +163,35 @@ class Waits:
             self.steps.pop(0)()
 
 
+def shows(shop: Bench, herdr: str, claude: str) -> Callable[[], None]:
+    """What each tool shows of the session from then on, by the names of its records."""
+
+    def show() -> None:
+        shop.double.answer("herdr agent get", herdr)
+        shop.double.answer("claude agents", claude)
+
+    return show
+
+
+def turn_begins(shop: Bench) -> Callable[[], None]:
+    return shows(shop, "agent get, while the turn runs", "agents --json --all, while the turn runs")
+
+
+def turn_ends(shop: Bench, made: Callable[[], None] = lambda: None) -> Callable[[], None]:
+    """The end of the session's turn, with what the turn made."""
+    show = shows(
+        shop,
+        "agent get, once the turn ended out of the user's sight",
+        "agents --json --all, once the turn ended",
+    )
+
+    def end() -> None:
+        made()
+        show()
+
+    return end
+
+
 def session_pushes(worktree: str) -> Callable[[], None]:
     """The session's push of rn's records, as rn's stop makes it."""
 
@@ -181,7 +210,7 @@ def stopped_piece(shop: Bench, herdr: bool) -> str:
     """The piece's worktree that `session stop` kept, after its session pushed rn's records, with
     the piece taken here again, as /dog:dn and the next /dog:up leave it for `session start`."""
     worktree = run_piece(shop, herdr)
-    stop(shop, herdr, Waits([session_pushes(worktree)]))
+    stop(shop, herdr, Waits([turn_begins(shop), turn_ends(shop, session_pushes(worktree))]))
     desktop = outside(shop, False)
     records(desktop, "piece", "stop", SHOP, BRANCH)
     records(desktop, "piece", "take", SHOP, BRANCH)

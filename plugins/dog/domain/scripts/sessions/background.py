@@ -7,12 +7,13 @@ from __future__ import annotations
 import json
 import re
 
-from fault import CantRun, Refused
+from fault import CantRun
 from program import Ran, run
 
 from sessions import checkout
 from sessions.launch import Launch
 from sessions.register import Piece, Place
+from sessions.turn import Shown
 
 WAY = "claude"
 _STARTED = re.compile(r"backgrounded · (\w+)")
@@ -43,20 +44,20 @@ def start(launch: Launch) -> Place:
     return launch.place._replace(ids={"id": short, "session": str(listed["sessionId"])})
 
 
-def say(session: Place, word: str) -> bool:
+def shown(session: Place) -> Shown | None:
+    listed = _listed(session.worktree, session.ids["id"])
+    if not listed:
+        return None
+    # By its status, as its state says working also where no turn runs, such as once a clear ended.
+    status = listed.get("status")
+    return Shown(status == "busy", status == "idle")
+
+
+def say(session: Place, word: str) -> None:
     """The session stopped and woken with the word, as Claude Code gives a word from outside to a
     running background session only as a copy of it, and wakes a stopped one with the options it
     started with."""
     short = session.ids["id"]
-    listed = _listed(session.worktree, short)
-    if not listed:
-        return False
-    # Claude Code's list says busy only while a turn runs, and working also once a clear has ended.
-    if listed.get("status") == "busy":
-        raise Refused(
-            f"the session of {session.piece.named} is in a turn, which a stop would cut short:"
-            " stop it again once the turn ends."
-        )
     _must(session, "stop", short)
     woken = _must(session, "--resume", session.ids["session"], "--bg", "--", word)
     started = _STARTED.match(woken.out)
@@ -67,7 +68,6 @@ def say(session: Place, word: str) -> bool:
             " started a copy of it, which sessions removed: stop the session again. Claude Code"
             f" said: {woken.said}"
         )
-    return True
 
 
 def end(session: Place) -> None:

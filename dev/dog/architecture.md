@@ -578,7 +578,8 @@ Strategies:
   waiting for the session to say that it stopped, as no part of dog hears what a session says.
 - The sessions script gives rn's stop only once the session is in no turn. It then waits until the
   state that herdr or Claude Code gives of the session shows that the turn that took the stop began,
-  and then that it ended. [P3.4, P4.2]\
+  and then that it ended. A session that's already gone, as the user deleted it in Claude Code's
+  agent view, takes no stop and has no turn to wait for. [P3.4, P4.2]\
   Intent: whatever runs the session, the end that dog goes by is the end of rn's own stop.\
   Over: giving rn's stop during a turn, as herdr may take that turn's end for the stop's, and a
   background session of Claude Code's takes the word only after a stop that would cut the turn
