@@ -271,7 +271,8 @@ Claude Haiku translates the file part by part through your Claude Code, apart fr
 conversation, so the translation comes even while Claude Code is busy, and your conversation never
 holds it. Each part that Haiku translates counts toward the session's cost, so Haiku translates
 nothing until you press **Translate**, and your browser keeps each translation, so Haiku translates
-a part only once for each language.
+a part only once for each language. Where a translation doesn't fit into its line, the line stays as
+written, and Haiku translates that part again when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 

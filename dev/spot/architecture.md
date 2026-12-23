@@ -531,7 +531,7 @@ sequenceDiagram
         M->>B: answers with it (Translation) [S4]
         B-->>P: streams the answer (Event) [S4]
         alt a translation came in its shape [S4]
-          P->>T: keeps it (Translation) [P6.1]
+          P->>T: keeps it, a run's only where every piece goes into its line (Translation) [P6.1]
         else none came, or it breaks its shape [S4]
           Note over P: leaves the block as written, and says why [S4]
         end
@@ -542,7 +542,7 @@ sequenceDiagram
       Note over H: puts each translation in its text's place [S4]
     else
       Note over P: puts each translation of a run in its prose's place in the line [S4]
-      opt a piece whose line is outside its run, whose prose isn't in its line, or whose translation holds a line break [P1.2]
+      opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than Haiku translated it, or whose translation holds a line break [P1.2]
         Note over P: leaves that line as written [P1.2]
       end
       opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
@@ -595,7 +595,7 @@ Strategies:
 - A view that translates by source sends each run that holds a letter, whatever its language, and
   Haiku keeps the prose that is in the page's language already. [P6.1, S4]\
   Intent: the prose of a file reads in the page's language wherever it isn't, and a run goes to
-  Haiku once in each language, as the browser keeps its translation.\
+  Haiku once in each language where the browser keeps its translation.\
   Over: the file shown as written where its letters are mostly in the page's language, as in source
   the words of code and keys outnumber the prose, so an English code file with Japanese comments
   counted as English, and on an English page its comments never translated.
@@ -607,8 +607,9 @@ Strategies:
   with only the prose it translated, each piece as its line's number, the prose as the line holds
   it, and its translation, so a run with nothing to translate has an empty reply. The page puts
   each translation in its prose's place in the line. A piece whose line is outside the run, whose
-  prose isn't in its line, or whose translation holds a line break leaves only that line as
-  written, and a reply that breaks the shape leaves only that run as written. [P1.2, S4]\
+  prose isn't in its line or stands there more often than Haiku translated it, or whose translation
+  holds a line break leaves only that line as written, and a reply that breaks the shape leaves only
+  that run as written. [P1.2, S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through Haiku's
   reply, where a slip in copying them could break the line, so they stay the file's own, and a
   pick on a translated line names that line.\
@@ -630,9 +631,11 @@ Strategies:
   Intent: a comment on a translated part names the part that the user meant, which a translated
   key would move to another path, and one such run doesn't take the translation of the rest of the
   file with it.
-- The browser keeps each translation, and the page clears them when its storage is full. [P6.1]\
+- The browser keeps each translation, a run's only where every piece goes into its line, and the
+  page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
-  no route of the server.
+  no route of the server. A run with a line left as written goes to Haiku again once the user opens
+  the page anew.
 
 #### S5: the review stopped and picked up later
 
