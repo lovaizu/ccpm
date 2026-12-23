@@ -1,18 +1,90 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A user who leaves work to rn finds that each result its roles gave carried the work on, or that the orchestrator knew at once why it didn't, with nothing stalled for hours or made twice.",
+    "opportunities": [
+      {
+        "opportunity": "My work stood still for ten hours, or was made again, though its role had finished, because rn's record changed or ignored something and told no one.",
+        "solutions": [
+          {
+            "solution": "Whatever the steering doesn't take, lets go of, or closes is told to the orchestrator as it happens, with why, and an aim that copies a task as it stands leaves the work under way as it is.",
+            "target": true,
+            "assumptions": [
+              "A role's result that the steering doesn't take reaches the orchestrator with why, in the role's last reply, and the role still ends.",
+              "An aim that gives a task the next that it already has keeps the Round under way.",
+              "An aim says each task that it closed and each Round under way that it let go of, and refuses to complete a task that has no Round."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn's steering tell the orchestrator, with why, each time it doesn't take a role's result, and have an aim neither drop work under way nor close a task without saying so.",
+    "why": "The user leaves long work to rn, and finished work must not stand still for hours, be made again, or drift further from its records by a repair made by hand."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/rn/architecture.md how a role's result that the steering doesn't take reaches the orchestrator, and what an aim keeps, refuses, and says of the tasks and Rounds that it closes or lets go of, in the requirements, strategies, and sequences that this changes.",
+      "kind": "architecture",
+      "rests_on": [
+        "The cause seen (issue #296 and its comment): record._task drops a task's entry whenever the aim names any next, even the one it already has; role/command._by_task then finds no task with that entry and returns nothing, silently; and record._completed checks only that the id exists.",
+        "Claude Code's hooks reference gives a SubagentStop hook no way to put text in the parent conversation; its block reaches the subagent alone. A role that rn's hook had blocked went on, and its new last reply reached the orchestrator (seen in a transcript of rn 0.16.0 on 2026-12-12). So the hook blocks once with why, and the role puts that in its last reply. The hook's input stop_hook_active is true when a stop hook already kept the agent going, but it's also true after a block for a malformed result, so it alone doesn't show that why was told.",
+        "The steering leaves a result untaken in more ways than a changed entry: its task has closed, or its task waits on another next. One is a role resumed with the answer to its point: its first end set next to orchestrator, so record.moved looks up no result for its second end, and the aim can't name the evaluator as next. Decide for each way whether the steering takes the result or tells of it; what it tells has to leave the orchestrator a mend that it can make by steering, never by hand.",
+        "Steering can't tell a running role from one that a stop ended, so it doesn't refuse an aim that lets go of a Round under way, as the orchestrator may mean it; it says so in its output.",
+        "The least change that holds: the existing hook and steering, with no new script, record, or role."
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's role hook and steering do as dev/rn/architecture.md says of results not taken and of what an aim keeps, refuses, and says, with their unit tests, the description of next in plugins/rn/domain/schemas/aim.schema.json, and plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "code",
+      "rests_on": [
+        "The unit tests hold the two cases of issue #296, a copied next while a role runs and an aim that completes a task with no Round, and each way of an untaken result that the design names. No test beyond what delivers value.",
+        "The CHANGELOG entry is one short sentence of what the user notices."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/rn/domain/orchestrator.md say each way that a task closes without an aim, a fixer's end among them, and what the orchestrator does when a role's reply says that the steering didn't take its result, as dev/rn/architecture.md has it.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, in the steps where the orchestrator meets each case; it says nothing that the scripts' own output says as it happens."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
-    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them, in plain words, as the user hasn't read the issue.",
+    "The user finds the improvement evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
     "Only the user marks the pull request ready and merges it.",
-    "Faults that a test can show are checked by tests and never put to the user to check."
+    "The assumptions are shown by unit tests, never put to the user to check, and no Claude Code session is run to try a prompt; that a role passes on the hook's words shows only in real use, which the report says.",
+    "rn's version stays as it is, and the change goes under Unreleased, as the user batches releases."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
