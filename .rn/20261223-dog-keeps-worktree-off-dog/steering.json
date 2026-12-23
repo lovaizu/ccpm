@@ -38,7 +38,8 @@
         "The least change that holds: the existing scripts and roles, no new one."
       ],
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
