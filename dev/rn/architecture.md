@@ -107,7 +107,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     closes nor replaces with another.
   - P7.8: each step of the work that such a change closes, and each making, trial, or mend under way
     that it ends, is named at once to the one who leads the work.
-  - P7.9: a step of the work closes as done only where something was made or mended in it.
+  - P7.9: a step of the work closes as done only once a role has given a result in it, which can be
+    a point that only the user can settle.
 - P8: one flow for each work, and where the work stands always shown
   - P8.1: rn proposes the basic flow of six stages, in this order: hearing, requirements, design,
     development and tests, refactoring, and inspection.

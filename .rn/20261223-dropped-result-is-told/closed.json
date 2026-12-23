@@ -43,6 +43,15 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have P7.9 in dev/rn/architecture.md say when a step may close as done as S7's strategy and steering's code have it.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
