@@ -565,7 +565,7 @@ sequenceDiagram
       O->>R: records that it runs on no computer, sent at once (Piece of work) [P3.2]
     end
   end
-  O->>S: removes each mend's worktree (Mend) [P3.4]
+  O->>S: removes each mend's worktree, once its CI agent has ended and all it made is on GitHub (Mend) [P3.4]
   O->>W: stops the watch (Pull request) [P3.4]
   O->>U: says where each piece stood (Piece of work) [S3]
 ```
@@ -580,25 +580,25 @@ sequenceDiagram
   participant R as records
   participant GH as GitHub
   U->>O: sets a piece aside (Piece of work) [S3]
-  alt its session runs here [P3.5]
+  alt it runs here [P3.5]
     O->>S: stops its session, as at the stop of dog (Session) [P3.4]
     alt the stop doesn't go through, as at the stop of dog [P3.4]
-      S-->>O: says what keeps the session (Session) [P3.4]
+      S-->>O: says what keeps the piece here (Session) [P3.4]
       O->>U: says what keeps the piece here, still active (Piece of work) [P3.4]
     else the session ended, and all it made is on GitHub [P3.4]
       S-->>O: says that it ended the session and kept the worktree (Session) [P3.4]
       O->>GH: reads where the piece stands in rn's records on its branch (Piece of work) [P3.3]
       O->>R: keeps how far the piece got (Piece of work) [P3.3]
       O->>R: records that it's inactive and runs on no computer, sent at once (Piece of work) [P3.5]
-      O->>S: removes the worktree of each of its mends (Mend) [P3.4]
+      O->>S: removes the worktree of each of its mends, once the mend's CI agent has ended and all it made is on GitHub (Mend) [P3.4]
       O->>U: says that the piece rests, and where it stood (Piece of work) [S3]
     end
-  else no session of it runs here [P3.5]
+  else it runs on no computer, or on another [P3.5]
     O->>R: records that it's inactive, sent at once (Piece of work) [P3.5]
     alt another computer runs it [P3.2]
       R-->>O: refuses, naming that computer (Piece of work) [P3.2]
       O->>U: says where the piece runs, to set it aside there (Piece of work) [P3.2]
-    else it runs on no other computer [P3.5]
+    else it runs on no computer [P3.5]
       R-->>O: says that it's kept (Piece of work) [P3.5]
       O->>U: says that the piece rests, and where it stood (Piece of work) [S3]
     end
@@ -937,7 +937,7 @@ dev/dog/                              what only dog's developers use
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Security testing | Architecture | Quality | During the work | The records script refuses each write that holds a token, a key, or a password. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that dog's scripts run gives the same result as its double. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: `/dog:up` brings back a real piece's worktree, rn there starts with the values, evaluations, and arrangements, a review that the user asks for in the piece's session comes back to it, `/dog:dn` stops, and `/dog:up` again goes on from where it stopped. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: `/dog:up` brings back a real piece's worktree, rn there starts with the values, evaluations, and arrangements, a review that the user asks for in the piece's session comes back to it, `/dog:dn` stops, `/dog:up` again goes on from where it stopped, and a piece that the user set aside stays at rest over `/dog:dn` and `/dog:up` until they take it up again. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists dog, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that dog supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

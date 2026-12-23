@@ -1,0 +1,24 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/dog/architecture.md, and its figures where they show it, to each piece being active or inactive and to what goes once a piece's pull request is closed, in each place that tells of a piece's start, stop, and end: its principles, concepts, sequences, and strategies.",
+      "kind": "architecture",
+      "rests_on": [
+        "Today's sequences and strategies that change: S1's end at a close without a merge, S3's stop and pick-up, the loop over the worktrees kept here, P1.4, P3.3, P3.4, and P4.3. Issue #317's table is older than the decisions, which hold over it.",
+        "Today the piece's record holds only computer, evaluations, arrangements, and progress (plugins/dog/domain/schemas/piece.schema.json), and /dog:up starts every piece that runs on no computer. A record already kept says nothing of being active, and such a piece is active.",
+        "A piece becomes inactive by the stop that /dog:dn gives each session, for that piece alone, so that it lies whole on GitHub and any computer can take it up. Only the computer that runs a piece writes its record, as today.",
+        "The design says that the pull request of an inactive or stopped piece, closed while no session runs it, is met at the next /dog:up, as today; the watch looks only at the pieces whose sessions run here.",
+        "sessions session end takes the parts that go, as the user chose among them. With no such choice left, all go together, so the parts leave the command, and what it needs is only whether the user confirmed the loss of what GitHub doesn't hold.",
+        "What GitHub doesn't hold is told against the pull request's own commits too, not only the branches on GitHub: after a squash merge with the branch deleted on GitHub, git rev-list HEAD --not --remotes=origin counts every commit of the piece as missing though GitHub keeps them under refs/pull/<number>/head, as it does for #316, and a false alarm would ask the user at each such merge.",
+        "Deleting a piece's branch on GitHub closes each mend's pull request into it, so an ended piece's mends go whole too, their branches on GitHub among them. Where the user has a piece removed whose pull request is still open, they hear first that this closes it.",
+        "The least change that holds: the existing scripts and roles, no new one."
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    }
+  ]
+}
