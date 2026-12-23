@@ -1,0 +1,28 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "Only the user marks the pull request ready and merges it.",
+    "The request is issue #271 of lovaizu/ccpm, read with dog in pair's place: rn and dog confirm at their start which model each of their parts runs on, and fix no model themselves; what the user has confirmed isn't asked again.",
+    "Open, asked and not answered yet: how far one confirmation reaches. Recommended: dog keeps it as an arrangement for every piece and gives it to each piece's rn, which asks only what it wasn't given, and rn without dog asks once a work and keeps it in the work's steering, so that no new store is made. The others: rn also keeps it on the computer for every work; or rn asks at each work.",
+    "By Claude Code's documentation, the Agent tool's model takes an alias alone and holds over an agent definition's model, claude --model sets a session's model for that session, and the documentation shows no way for Claude to switch its own conversation's model, while the user can by /model; dog already passes --model to a piece's session by its start's options."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}
