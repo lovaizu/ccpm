@@ -7,6 +7,7 @@ import FileMarkdown from "../../../../../../src/features/kinds/markdown/FileMark
 import { MarkdownSheet } from "../../../../../../src/features/sheet/PickedMarkdown";
 import { setLanguage } from "../../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../../src/state/commands";
+import type { LineRange } from "../../../../../../src/state/feedback";
 import { headingOn, useFileLinks } from "../../../../../../src/state/picked";
 import { mount } from "../../../mount";
 
@@ -28,6 +29,7 @@ async function show(
   text: string | (() => string),
   translations = 2,
   translated = true,
+  onPick: (range: LineRange) => void = () => {},
 ): Promise<HTMLElement> {
   setLanguage("en");
   flush();
@@ -44,7 +46,7 @@ async function show(
               return typeof text === "string" ? text : text();
             },
             selected: undefined,
-            onPick: () => {},
+            onPick,
             translated,
           }),
       },
@@ -192,7 +194,7 @@ test("Given a Markdown file in Japanese whose paragraph holds an emoji's shortco
   ]);
 });
 
-test("Given a Markdown file in Japanese with a code block, a diagram, a formula, and a table, when it opens, then the page asks for the translation of its paragraph alone, and each line of the code shows character for character as written", async () => {
+test("Given a Markdown file in Japanese with a code block, a diagram, and a formula, when it opens, then the page asks for the translation of its paragraph alone, and each line of the code shows character for character as written", async () => {
   const code = ["# 設定を読む", "if 有効:", "    実行する()  # 今すぐ"];
   const sheet = await show(
     [
@@ -210,10 +212,6 @@ test("Given a Markdown file in Japanese with a code block, a diagram, a formula,
       "$$",
       "x^2",
       "$$",
-      "",
-      "| 列 |",
-      "| - |",
-      "| 値 |",
     ].join("\n"),
     1,
   );
@@ -221,18 +219,80 @@ test("Given a Markdown file in Japanese with a code block, a diagram, a formula,
   settleResult(commandIdAt(FIRST), { text: "A paragraph." });
   await settle();
   flush();
-  expect([
-    params,
-    shownBy(sheet, "pre code [data-line] > :not(button)"),
-    shownBy(sheet, "td"),
-  ]).toEqual([
+  expect([params, shownBy(sheet, "pre code [data-line] > :not(button)")]).toEqual([
     [translateCommand("段落です。")],
     [
       ["4", code[0]],
       ["5", code[1]],
       ["6", code[2]],
     ],
-    [["18", "値"]],
+  ]);
+});
+
+test("Given a table in Japanese, when it opens, then the page asks for the translation of each cell that holds prose alone, and each cell shows its translation, marks rendered, on its own line, the table's shape as written", async () => {
+  const sheet = await show(
+    ["| 項目 | 数 |", "| :-- | --: |", "| `tidy` を**今**使う | 12 |", "| `tidy` | ✓ |"].join("\n"),
+    3,
+  );
+  const params = bodiesAsked();
+  settleResult(commandIdAt(FIRST), { text: "Item" });
+  settleResult(commandIdAt(SECOND), { text: "Count" });
+  settleResult(commandIdAt(THIRD), { text: "Use `tidy` **now**" });
+  await settle();
+  flush();
+  expect([
+    params,
+    [...sheet.querySelectorAll("tr")].map((row) =>
+      [...row.children].map((cell) => [cell.tagName, cell.getAttribute("align"), cell.textContent]),
+    ),
+    shownBy(sheet, "td strong"),
+    shownBy(sheet, "td code"),
+  ]).toEqual([
+    [translateCommand("項目"), translateCommand("数"), translateCommand("`tidy` を**今**使う")],
+    [
+      [
+        ["TH", "left", "Item"],
+        ["TH", "right", "Count"],
+      ],
+      [
+        ["TD", "left", "Use tidy now"],
+        ["TD", "right", "12"],
+      ],
+      [
+        ["TD", "left", "tidy"],
+        ["TD", "right", "✓"],
+      ],
+    ],
+    [["3", "now"]],
+    [
+      ["3", "tidy"],
+      ["4", "tidy"],
+    ],
+  ]);
+});
+
+test("Given a cell that holds a list in raw HTML, when its translation comes, then the cell shows the list translated", async () => {
+  const sheet = await show("| <ul><li>一つ目の項目</li></ul> |\n| - |", 1);
+  settleResult(commandIdAt(FIRST), { text: "<ul><li>The first item</li></ul>" });
+  await settle();
+  flush();
+  expect(shownBy(sheet, "th ul > li")).toEqual([["1", "The first item"]]);
+});
+
+test("Given a table translated, when the user picks a cell, then the pick names the cell's line, its column, and its words as written", async () => {
+  const picks: LineRange[] = [];
+  const sheet = await show("| 名前の列 |\n| - |\n| 値の欄 |", 2, true, (range) =>
+    picks.push(range),
+  );
+  settleResult(commandIdAt(FIRST), { text: "Name" });
+  settleResult(commandIdAt(SECOND), { text: "Value" });
+  await settle();
+  flush();
+  const shown = shownBy(sheet, "td");
+  sheet.querySelector<HTMLElement>("td [data-start]")?.click();
+  expect([shown.map(([, text]) => text), picks]).toEqual([
+    ["Value"],
+    [{ start: 3, end: 3, cell: { column: 1, header: "名前の列", text: "値の欄" } }],
   ]);
 });
 

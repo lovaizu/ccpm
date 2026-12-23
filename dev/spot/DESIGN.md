@@ -56,11 +56,10 @@ its layer that [README.md](README.md) names.
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
   in the browser's language. **Translate** in a file's header shows the file's prose in the page's
-  language, as [architecture.md](architecture.md) decides. Each paragraph and heading shows its
-  translation in its own place once it comes, and its words as written until then, so the file
-  reads at once and keeps its layout. While translated, a text file lies on the sheet of a
-  document, each paragraph a block that a press picks. Claude Code's answers stay in the language
-  of the developer's conversation, as the page only shows them.
+  language, as [architecture.md](architecture.md) decides. Each paragraph, heading, and line shows
+  its translation in its own place once it comes, and its words as written until then, so the file
+  reads at once and keeps its layout. Claude Code's answers stay in the language of the developer's
+  conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. An icon button takes GitHub's size, so it
   lines up with a button with words. The icons are Lucide's, a common open set drawn in the same

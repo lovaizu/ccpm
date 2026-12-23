@@ -333,7 +333,7 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
     return { text: ran.text ?? "" };
   }
   if (route.to === "model") {
-    return route.result(await $.model.complete(route.request(command.params)));
+    return route.result(await $.model.complete(route.request(command.params)), command.params);
   }
   const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
     stdin: JSON.stringify(command.params),

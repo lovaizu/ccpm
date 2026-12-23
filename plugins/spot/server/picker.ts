@@ -1,14 +1,15 @@
-// How the user picks a part of an HTML file shown on spot's page, or selects text in it, and keeps
-// their place in it as the page shows the file again. spot's server puts this script first into the
-// file, so that it runs in the file's frame before the file's own. The messages it trades with the
-// page are in the page's features/kinds/html/htmlPicker.ts.
+// How the user picks a part of an HTML file shown on spot's page, or selects text in it, reads its
+// text in the page's language, and keeps their place in it as the page shows the file again. spot's
+// server puts this script first into the file, so that it runs in the file's frame before the
+// file's own. The messages it trades with the page are in the page's
+// features/kinds/html/htmlPicker.ts.
 //
 // html.ts bundles it with what it imports, as the frame loads nothing but the file.
 import * as v from "../packages/valibot.js";
+import { blockTextsIn, putTranslations, putWritten, type Translated } from "./frameText";
+import { MARK } from "./marks";
 
 (() => {
-  // The attribute that carries where an element starts in the source. Also in marks.ts.
-  const MARK = "data-spot-at";
   // The attribute of this script's element, the first in the file, that carries the source of the
   // file that the frame shows, which html.ts puts there. Also in html.ts.
   const SHOWN = "data-spot-shown";
@@ -81,6 +82,11 @@ import * as v from "../packages/valibot.js";
     v.object({ spot: v.literal("point"), on: v.boolean() }),
     v.object({ spot: v.literal("reload") }),
     v.object({ spot: v.literal("restore"), scrolls: v.array(Scroll) }),
+    v.object({ spot: v.literal("translate"), on: v.boolean() }),
+    v.object({
+      spot: v.literal("translations"),
+      translations: v.array(v.object({ text: v.string(), translation: v.string() })),
+    }),
   ]);
 
   const placeOf = (element: Element): number[] => {
@@ -135,6 +141,33 @@ import * as v from "../packages/valibot.js";
     restoreStep();
   };
 
+  const told = new Set<string>();
+  let translations: Translated[] = [];
+
+  // Each text goes to the page once, and the picker itself puts the translation of one that the
+  // file's script draws again, as a deck does with a slide that the user comes back to.
+  const showTranslated = () => {
+    putTranslations(document, translations);
+    // The picker's own changes are no text that the file's script drew.
+    drawn.takeRecords();
+    const texts = new Set(blockTextsIn(document)).difference(told);
+    if (texts.size === 0) return;
+    for (const text of texts) told.add(text);
+    window.parent.postMessage({ spot: "texts", texts: [...texts] }, "*");
+  };
+  const drawn = new MutationObserver(showTranslated);
+
+  // Turned on again, as the page does once its language changes, it starts from the file as written.
+  const translate = (on: boolean) => {
+    drawn.disconnect();
+    putWritten();
+    translations = [];
+    told.clear();
+    if (!on) return;
+    drawn.observe(document, { childList: true, characterData: true, subtree: true });
+    showTranslated();
+  };
+
   window.addEventListener("message", (event: MessageEvent) => {
     const heard = v.safeParse(FromPage, event.data);
     if (event.source !== window.parent || !heard.success) return;
@@ -144,6 +177,11 @@ import * as v from "../packages/valibot.js";
       window.parent.postMessage({ spot: "place", hash: location.hash, scrolls: scrolls() }, "*");
     }
     if (message.spot === "restore") restore(message.scrolls);
+    if (message.spot === "translate") translate(message.on);
+    if (message.spot === "translations") {
+      translations = message.translations;
+      showTranslated();
+    }
   });
 
   for (const act of ACTS) {

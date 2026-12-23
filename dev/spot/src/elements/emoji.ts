@@ -15,6 +15,10 @@ export function emojiOf(text: string): Record<string, string> | undefined {
   return emojiByName();
 }
 
+export function withoutShortcodes(text: string): string {
+  return text.replaceAll(SHORTCODE, "");
+}
+
 export function putEmoji(tree: Root, emoji: Record<string, string>): void {
   const visit = (node: Nodes) => {
     if (node.type === "text") {

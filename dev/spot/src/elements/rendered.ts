@@ -19,6 +19,7 @@ import type {
   PhrasingContent,
   Root,
   Table,
+  TableCell,
   TableRow,
   ThematicBreak,
   Yaml,
@@ -64,7 +65,14 @@ declare module "mdast" {
 export type Mark =
   | { kind: "leaf"; leaf: Leaf; tight: boolean; inside: boolean }
   | { kind: "item"; startFrom1: { line: number; column: number } }
-  | { kind: "cell"; lineFrom1: number; columnFrom1: number; header: string; text: string }
+  | {
+      kind: "cell";
+      cell: TableCell;
+      lineFrom1: number;
+      columnFrom1: number;
+      header: string;
+      text: string;
+    }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind }
   | { kind: "change"; change: Change["change"]; apart: boolean };
@@ -200,6 +208,7 @@ function handlersOf(
         if (target === undefined) return;
         mark(target, {
           kind: "cell",
+          cell,
           lineFrom1: node.position?.start.line ?? 1,
           columnFrom1: index + 1,
           header: toString(header?.children[index]),

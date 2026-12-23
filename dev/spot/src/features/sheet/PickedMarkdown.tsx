@@ -1,3 +1,5 @@
+// How rendered Markdown shows with each of its parts a place that the user picks for a comment on
+// the part's lines, and the sheet that a file read as a document lies on.
 import type { JSX } from "@solidjs/web";
 import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
@@ -131,9 +133,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translating={
-        props.translated ? (prose: string[]) => translatorOf(prose, "markdown") : undefined
-      }
+      translating={props.translated ? translatorOf : undefined}
     />
   );
 }

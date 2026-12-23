@@ -3,11 +3,14 @@
 // life, and which blocks wait for it, so that a block goes to Haiku once in each language, and a
 // file opened again, or edited, sends only the blocks that Haiku hasn't put into it yet.
 import type { Accessor } from "solid-js";
-import { language, type LanguageName } from "../i18n/language";
+import * as v from "valibot";
+import { fieldOf, readAnswer } from "../api/server";
+import { language, t, type LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
+import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the
@@ -18,10 +21,19 @@ const KEPT = "spot.translation:";
 
 /**
  * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
- * translation the page renders as Markdown, or "text", a paragraph of a text file, whose
- * translation the page shows character for character, its line breaks kept.
+ * translation the page renders as Markdown; or "source", a run of whole lines of a file's source,
+ * whose prose alone the page draws translated, each piece in its place.
  */
-export type Form = "markdown" | "text";
+export type Form = "markdown" | "source";
+
+function proseTranslationsOf(result: unknown): ProseTranslation[] {
+  const not = t("notice.notProseTranslations");
+  const Translation = v.object(
+    { lineNumber: v.number(not), prose: v.string(not), translation: v.string(not) },
+    not,
+  );
+  return readAnswer(v.array(Translation, not), fieldOf(result, "translations", not));
+}
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
 
@@ -72,23 +84,34 @@ function passTurn(): void {
   else next();
 }
 
+function tellOnce(error: Error): void {
+  if (told.has(error.message)) return;
+  told.add(error.message);
+  showError(error);
+}
+
 async function translate(block: Block): Promise<string | undefined> {
   await takeTurn();
   try {
-    const text = textOf(
-      await ask("translate", { text: block.source, language: block.to, form: block.form }),
-      "text",
-      "translate",
-    );
-    keep(block.key, text);
-    return text;
+    const result = await ask("translate", {
+      text: block.source,
+      language: block.to,
+      form: block.form,
+    });
+    const { shown, isWhole } =
+      block.form === "source"
+        ? withProseTranslated(block.source, proseTranslationsOf(result))
+        : { shown: textOf(result, "text", "translate"), isWhole: true };
+    // The browser keeps no run with a line left out, so that the page asks for that line again once
+    // the user opens it anew.
+    if (isWhole) keep(block.key, shown);
+    else tellOnce(new Error(t("notice.unplacedTranslation")));
+    return shown;
   } catch (error) {
-    /* istanbul ignore if -- ask() and textOf() throw Error alone */
+    /* istanbul ignore if -- ask(), proseTranslationsOf(), and textOf() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The block stays as written. Where the link to the session ended, session.ts has told why.
-    if (link() === "lost" || told.has(error.message)) return undefined;
-    told.add(error.message);
-    showError(error);
+    if (link() !== "lost") tellOnce(error);
     return undefined;
   } finally {
     passTurn();
@@ -109,14 +132,13 @@ export function translationOf(source: string, form: Form): string | undefined {
 }
 
 /**
- * Prose written in the language in use, or holding no letter, reads as written, and none of its
- * blocks goes to Haiku.
+ * For the prose of a rendered file alone, where most letters are prose: written in the language in
+ * use, or holding no letter, it reads as written, and none of its blocks goes to Haiku.
  */
 export function translatorOf(
   prose: string[],
-  form: Form,
 ): ((source: string) => string | undefined) | undefined {
   const written = writtenIn(prose);
   if (written === undefined || written === language()) return undefined;
-  return (source) => translationOf(source, form);
+  return (source) => translationOf(source, "markdown");
 }

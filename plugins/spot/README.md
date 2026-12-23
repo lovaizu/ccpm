@@ -32,7 +32,7 @@ see each fix on the page. Claude Code also commits each fix and pushes it to you
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.345 or later: `claude --version` shows it.
+- Claude Code 2.1.356 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -157,13 +157,17 @@ with the source lines that it comes from.
   string as a paragraph. You comment on any part of it, and the prompt names the part's path too,
   such as `values[2]`. A `.json` file that isn't strict JSON, such as a `tsconfig.json` with
   comments, opens as code.
-- **A file in the other language**, English or Japanese, opens as written. **Translate** in the
-  header of a rendered Markdown file, or of a plain text file, has its prose read in the page's
-  language, while code, diagrams, and math stay as written. It translates no code file, not even its
-  comments, and no JSON or HTML file yet. Claude Haiku translates through your Claude Code, apart
-  from your session's conversation and even while Claude Code is busy. It counts toward the
-  session's cost, so nothing goes to it until you press **Translate**, and your browser keeps each
-  translation, so Haiku translates a block only once for each language.
+- **A file in the other language**, English or Japanese, opens as written, and so does its diff.
+  **Translate** in its header shows its prose in the page's language, where it stands: the text of a
+  Markdown or an HTML file, the comments and messages of a code file, and the sentences in a JSON or
+  settings file. Code, keys, diagrams, and math stay as written, and so does a part whose
+  translation fails or doesn't fit its place. A diff whose two versions of the file pass 1 MiB
+  together has no translation. A comment on a translated part names the source lines that it comes
+  from. Claude Haiku translates through your Claude Code, apart from your session's conversation and
+  even while Claude Code is busy. It counts toward the session's cost, so nothing goes to it until
+  you press **Translate**, and your browser keeps each translation, so Haiku translates a part only
+  once for each language. Only a part that stayed as written may go to it again, when you press
+  **Translate** after a reload.
 
 ### "Do you wait for one answer before you send the next comment?"
 

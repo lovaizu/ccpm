@@ -7,7 +7,6 @@ import {
   elementsOf,
   leavesShownIn,
   markedOf,
-  textElementsOf,
 } from "../../../../../src/features/sheet/element";
 
 const TEXT = [
@@ -59,13 +58,6 @@ test("Given an empty fenced code block, when its rendered elements are listed, t
 
 test("Given an empty text, when its rendered elements are listed, then there are none", () => {
   expect(elementsOf("")).toEqual([]);
-});
-
-test("Given a plain-text file of two paragraphs, when its rendered elements are listed, then each paragraph, by its lines, known by its first", () => {
-  expect(textElementsOf(["First,", "second.", "", "Third."])).toEqual([
-    { lines: { start: 1, end: 2 }, atFrom1: 1 },
-    { lines: { start: 4, end: 4 }, atFrom1: 4 },
-  ]);
 });
 
 const elements = elementsOf(TEXT);

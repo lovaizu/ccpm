@@ -4,6 +4,8 @@ import {
   pointMessage,
   reloadMessage,
   restoreMessage,
+  translateMessage,
+  translationsMessage,
 } from "../../../../../../src/features/kinds/html/htmlPicker";
 
 test("Given Point turned on, when the page tells the picker, then the message says point, on", () => {
@@ -167,4 +169,30 @@ test("Given a selection with no source the frame shows, when the page hears it, 
   expect(
     heardOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: "Deck", x: 1, y: 2 }),
   ).toBeUndefined();
+});
+
+test("Given the texts that the frame draws, when the page hears the picker, then it hears each text", () => {
+  expect(heardOf({ spot: "texts", texts: ["資料です", '<a href="#next">次へ</a>'] })).toEqual({
+    kind: "texts",
+    texts: ["資料です", '<a href="#next">次へ</a>'],
+  });
+});
+
+test("Given texts that aren't a list of text, when the page hears them, then it hears nothing", () => {
+  expect(heardOf({ spot: "texts", texts: ["資料です", 1] })).toBeUndefined();
+});
+
+test.each([
+  ["on", true],
+  ["off", false],
+])(
+  "Given Translate turned %s, when the page tells the picker, then the message says translate, and whether it's on",
+  (_, on) => {
+    expect(translateMessage(on)).toEqual({ spot: "translate", on });
+  },
+);
+
+test("Given translations that came, when the page hands them to the picker, then the message holds each with the text it takes the place of", () => {
+  const translations = [{ text: "資料です", translation: "Slides" }];
+  expect(translationsMessage(translations)).toEqual({ spot: "translations", translations });
 });

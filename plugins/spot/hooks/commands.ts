@@ -20,7 +20,7 @@ export type Route =
   | {
       to: "model";
       request: (params: Params) => Completion;
-      result: (completed: Completed) => unknown;
+      result: (completed: Completed, params: Params) => unknown;
     };
 
 // The header and the text are quoted as JSON quotes them, so that Claude Code finds the very cell
