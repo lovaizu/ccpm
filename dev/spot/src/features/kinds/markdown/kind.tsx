@@ -4,7 +4,7 @@ import { createMemo, Show } from "solid-js";
 import { elementsOf } from "../../sheet/element";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
-import { shownTranslated, translatesDiff } from "../../sheet/translatedSource";
+import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import { type DiffElement, elementFrom1OnDiff, markedOnDiff, renderedDiffOf } from "./renderedDiff";
@@ -34,11 +34,10 @@ export const markdown: Kind = {
       />
     );
     return {
+      ...translatesSourceView(handed),
       renders: () => true,
-      translates: () => true,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
-      shown: shownTranslated(handed.lines, () => handed.translated() && !handed.rendered()),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),
     };
   },

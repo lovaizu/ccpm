@@ -3,7 +3,7 @@
 import { asked, bodiesAsked, commandIdAt, reply, replyTimes } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { settle as settleResult } from "../../../../../src/state/commands";
-import { after, choose } from "../../mount";
+import { after, choose, toggleNamed } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
 let page: HTMLElement | undefined;
@@ -29,10 +29,7 @@ async function show(path: string, lines: string[], runs = 0): Promise<void> {
   page = await showFile(path, lines, runs);
 }
 
-const translate = () =>
-  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
-    (each) => each.textContent === "Translate",
-  ) ?? null;
+const translate = () => toggleNamed(page, "Translate");
 
 function turnTranslation(): Promise<void> {
   return after(() => translate()?.click());

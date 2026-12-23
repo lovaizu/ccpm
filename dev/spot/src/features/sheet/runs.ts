@@ -3,7 +3,6 @@
 // indented line, so that where a run ends rests on its own lines, not on where it lies in the file,
 // and an edit sends again only the runs that it touches.
 
-/** `linesFrom1` runs from the run's first line to its last, each counted from 1. */
 export type Run = { text: string; linesFrom1: { start: number; end: number } };
 
 /** `lines` stand in for the run's, as many as the run holds. */
@@ -13,12 +12,6 @@ export type TranslatedRun = { linesFrom1: Run["linesFrom1"]; lines: string[] };
 // fits the 8192 tokens that the mod's hooks/translate.ts lets Haiku answer with.
 export const LONGEST_RUN = 2000;
 
-/**
- * A blank line, of spaces alone, lies in no run. A long run is cut before the least indented of its
- * lines after its first, the one nearest its middle where several are, so that a part of a file
- * stays whole with the lines within it, and each piece that is still long is cut again. A run of
- * one line stays whole, however long.
- */
 export function runsOf(lines: readonly string[]): Run[] {
   const runs: Run[] = [];
   let start = 0;
@@ -52,6 +45,7 @@ function cutLong(lines: readonly string[], firstFrom1: number): Run[] {
   return [...cutLong(lines.slice(0, at), firstFrom1), ...cutLong(lines.slice(at), firstFrom1 + at)];
 }
 
+// Before the least indented line, so that a part of a file stays whole with the lines within it.
 function cutAt(lines: readonly string[]): number {
   const indents = lines.map(indentOf);
   const least = Math.min(...indents.slice(1));

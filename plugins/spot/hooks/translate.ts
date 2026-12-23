@@ -19,6 +19,7 @@ export type Completed = { isAnswered: true; text: string } | { isAnswered: false
 const LANGUAGES = { en: "English", ja: "Japanese" } as const;
 
 // A long run's reply holds its prose beside the translation, which the default cap of 1024 cuts.
+// The page's features/sheet/runs.ts cuts a file's source into runs whose replies fit it.
 const MAX_TOKENS = 8192;
 
 // What Haiku is told of a block of a Markdown document, which the page renders from the Markdown
@@ -112,22 +113,26 @@ const ProseTranslation = JsonObject(
   TRANSLATIONS_SHAPE,
 );
 
-const Text = JsonObject({ text: v.string(TEXT_SHAPE) }, TEXT_SHAPE);
+const Text = JsonObject({ text: v.pipe(v.string(TEXT_SHAPE), v.trim()) }, TEXT_SHAPE);
+
+const Translations = JsonObject(
+  { translations: v.array(ProseTranslation, TRANSLATIONS_SHAPE) },
+  TRANSLATIONS_SHAPE,
+);
 
 const FORMS = {
   markdown: {
     systemOf: markdownSystemOf,
+    promptOf: setApart,
     schema: TEXT_REPLY,
     reply: Text,
     shape: TEXT_SHAPE,
   },
   source: {
     systemOf: sourceSystemOf,
+    promptOf: numbered,
     schema: TRANSLATIONS_REPLY,
-    reply: JsonObject(
-      { translations: v.array(ProseTranslation, TRANSLATIONS_SHAPE) },
-      TRANSLATIONS_SHAPE,
-    ),
+    reply: Translations,
     shape: TRANSLATIONS_SHAPE,
   },
 } as const;
@@ -168,12 +173,13 @@ const Translation = JsonObject(
 
 export function translateRequest(params: Record<string, unknown>): Completion {
   const { text, language, form } = parsed(Translation, params);
+  const { systemOf, promptOf, schema } = FORMS[form];
   return {
     model: "haiku",
-    system: FORMS[form].systemOf(LANGUAGES[language]),
-    prompt: form === "source" ? numbered(text) : setApart(text),
+    system: systemOf(LANGUAGES[language]),
+    prompt: promptOf(text),
     maxTokens: MAX_TOKENS,
-    schema: FORMS[form].schema,
+    schema,
   };
 }
 
@@ -192,19 +198,13 @@ function jsonIn(reply: string, shape: string): unknown {
 export function translatedOf(
   completed: Completed,
   params: Record<string, unknown>,
-):
-  | { text: string }
-  | { translations: v.InferOutput<typeof ProseTranslation>[] }
-  | { error: string } {
+): v.InferOutput<typeof Text> | v.InferOutput<typeof Translations> | { error: string } {
   if (!completed.isAnswered) {
     return { error: `spot: Haiku didn't translate the block: ${completed.reason}` };
   }
   const { reply, shape } = FORMS[parsed(Translation, params).form];
   try {
-    const read = parsed(reply, jsonIn(completed.text, shape));
-    return "translations" in read
-      ? { translations: read.translations }
-      : { text: read.text.trim() };
+    return parsed(reply, jsonIn(completed.text, shape));
   } catch (error) {
     /* istanbul ignore if -- parsed() and jsonIn() throw WrongMessage alone */
     if (!(error instanceof WrongMessage)) throw error;

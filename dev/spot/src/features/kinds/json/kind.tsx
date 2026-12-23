@@ -6,17 +6,31 @@ import { toast } from "@ui-sdk/solid/toast";
 import { createEffect, createMemo } from "solid-js";
 import { wordsOf } from "../../../i18n/language";
 import type { Body, Kind } from "../../sheet/kind";
-import { withRuns } from "../../sheet/runs";
+import { type TranslatedRun, withRuns } from "../../sheet/runs";
 import { translatedRunsOf, translatesDiff } from "../../sheet/translatedSource";
 import { partsOf, placesOf } from "./document";
 import JsonDocument from "./JsonDocument";
-import { valueOf } from "./parse";
+import { type Value, valueOf } from "./parse";
 import { runsKeepingPaths } from "./samePaths";
 import { words } from "./words";
 
 const JSON_FILE = /\.json$/i;
 
 const say = wordsOf(words);
+
+type Translated = { lines: string[]; value: Value | undefined; moved: TranslatedRun[] };
+
+// A file that doesn't parse has no part with a path to keep, so each of its runs shows translated.
+async function translatedFrom(
+  written: Value | undefined,
+  lines: string[],
+  runs: TranslatedRun[],
+): Promise<Translated> {
+  if (written === undefined) return { lines: withRuns(lines, runs), value: undefined, moved: [] };
+  const { kept, moved } = await runsKeepingPaths(written, lines, runs);
+  const translated = withRuns(lines, kept);
+  return { lines: translated, value: await valueOf(translated.join("\n")), moved };
+}
 
 export const json: Kind = {
   takes: (path) => JSON_FILE.test(path),
@@ -29,16 +43,10 @@ export const json: Kind = {
     );
     const shown = createMemo(
       async () => {
-        const value = written();
-        const translated = runs();
-        if (translated === undefined) return undefined;
-        const source = handed.lines();
-        if (value === undefined) {
-          return { lines: withRuns(source, translated), value: undefined, moved: [] };
-        }
-        const { kept, moved } = await runsKeepingPaths(value, source, translated);
-        const lines = withRuns(source, kept);
-        return { lines, value: await valueOf(lines.join("\n")), moved };
+        const [value, translated] = [written(), runs()];
+        return translated === undefined
+          ? undefined
+          : translatedFrom(value, handed.lines(), translated);
       },
       { loadingValue: undefined },
     );
@@ -49,8 +57,9 @@ export const json: Kind = {
       (moved) => {
         for (const run of moved ?? []) {
           const { start, end } = run.linesFrom1;
-          if (told.has(`${start}-${end}`)) continue;
-          told.add(`${start}-${end}`);
+          const lines = `${start}-${end}`;
+          if (told.has(lines)) continue;
+          told.add(lines);
           toast.info(say("otherPaths", start, end));
         }
       },

@@ -7,7 +7,7 @@ import Toggle from "../../../elements/Toggle";
 import { wordsOf } from "../../../i18n/language";
 import type { LineRange } from "../../../state/feedback";
 import type { Body, Kind } from "../../sheet/kind";
-import { shownTranslated, translatesDiff } from "../../sheet/translatedSource";
+import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import { words } from "./words";
@@ -57,8 +57,8 @@ export const html: Kind = {
       />
     );
     return {
+      ...translatesSourceView(handed),
       renders: () => true,
-      translates: () => true,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>
@@ -68,7 +68,6 @@ export const html: Kind = {
         </Show>
       ),
       body: () => (handed.rendered() ? shown : undefined),
-      shown: shownTranslated(handed.lines, () => handed.translated() && !handed.rendered()),
       // Its threads lie beside its header.
       elements: () => (handed.rendered() ? [] : undefined),
     };

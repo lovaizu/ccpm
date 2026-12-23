@@ -22,7 +22,8 @@ function isInline(element: Element): boolean {
   return !element.matches(APART) && getComputedStyle(element).display === "inline";
 }
 
-// Within one parent, `shown` holds each node of `written` too, in the order of the translation.
+// One for each parent, as a translation may put a parent's nodes in another order, which
+// putWritten() turns back.
 type Place = { written: ChildNode[]; shown: ChildNode[] };
 
 type Put = { places: Place[]; words: Map<Text, { written: string; shown: string }> };
@@ -55,6 +56,19 @@ function htmlOf(nodes: readonly Node[]): string {
   return copy.innerHTML;
 }
 
+type Alike = { passes: boolean; nodes: ChildNode[] };
+
+function neighborsAlike(nodes: Iterable<ChildNode>, test: (node: Node) => boolean): Alike[] {
+  const groups: Alike[] = [];
+  for (const node of nodes) {
+    const passes = test(node);
+    const last = groups.at(-1);
+    if (last?.passes === passes) last.nodes.push(node);
+    else groups.push({ passes, nodes: [node] });
+  }
+  return groups;
+}
+
 function blocksIn(root: Node): Block[] {
   const translated = shownNodes();
   const isInText = (node: Node): boolean => {
@@ -62,25 +76,14 @@ function blocksIn(root: Node): Block[] {
     if (!(node instanceof Element)) return node instanceof CharacterData;
     return isInline(node) && [...node.children].every(isInText);
   };
-  const blocks: Block[] = [];
-  const addFrom = (parent: Node): void => {
-    let nodes: ChildNode[] = [];
-    const end = () => {
-      if (nodes.some(holdsLetter)) blocks.push({ nodes, html: htmlOf(nodes) });
-      nodes = [];
-    };
-    for (const child of parent.childNodes) {
-      if (isInText(child)) {
-        nodes.push(child);
-        continue;
-      }
-      end();
-      if (child instanceof Element && !child.matches(APART)) addFrom(child);
-    }
-    end();
-  };
-  addFrom(root);
-  return blocks;
+  const blocksUnder = (parent: Node): Block[] =>
+    neighborsAlike(parent.childNodes, isInText).flatMap(({ passes: areText, nodes }) => {
+      if (areText) return nodes.some(holdsLetter) ? [{ nodes, html: htmlOf(nodes) }] : [];
+      return nodes
+        .filter((node) => node instanceof Element && !node.matches(APART))
+        .flatMap(blocksUnder);
+    });
+  return blocksUnder(root);
 }
 
 const elementsIn = (nodes: readonly Node[]) => nodes.filter((node) => node instanceof Element);
@@ -110,11 +113,11 @@ function ownByMade(own: Element[], made: Element[]): Map<Element, Element> | und
   return left.size === 0 && pairs.size === made.length ? pairs : undefined;
 }
 
-// A translation that leaves out an element, or names another, has no place for what the file's
-// script does there, so its block stays as written.
-function putOf(written: ChildNode[], made: ChildNode[]): Put | undefined {
-  const pairs = ownByMade(elementsIn(written), elementsIn(made));
-  if (pairs === undefined) return undefined;
+function ownNodesFor(
+  made: ChildNode[],
+  written: ChildNode[],
+  pairs: Map<Element, Element>,
+): { shown: ChildNode[]; words: Put["words"] } {
   const words: Put["words"] = new Map();
   const left = textsIn(written);
   const show = (text: Text, shown: string): Text => {
@@ -129,11 +132,20 @@ function putOf(written: ChildNode[], made: ChildNode[]): Put | undefined {
   // They stay in the frame, empty, as the file's script may hold them.
   for (const text of left) show(text, "");
   const rest = written.filter((node) => !shown.includes(node));
+  return { shown: [...shown, ...rest], words };
+}
+
+// A translation that leaves out an element, or names another, has no place for what the file's
+// script does there, so its block stays as written.
+function putOf(written: ChildNode[], made: ChildNode[]): Put | undefined {
+  const pairs = ownByMade(elementsIn(written), elementsIn(made));
+  if (pairs === undefined) return undefined;
   const within = [...pairs].map(([each, own]) => putOf([...own.childNodes], [...each.childNodes]));
   const fitted = within.filter((put) => put !== undefined);
   if (fitted.length < within.length) return undefined;
+  const { shown, words } = ownNodesFor(made, written, pairs);
   return {
-    places: [{ written, shown: [...shown, ...rest] }, ...fitted.flatMap(({ places }) => places)],
+    places: [{ written, shown }, ...fitted.flatMap(({ places }) => places)],
     words: new Map([...words, ...fitted.flatMap((put) => [...put.words])]),
   };
 }
@@ -161,6 +173,13 @@ function isBroken({ places, words }: Put): boolean {
   );
 }
 
+// The spaces at the block's ends stay, as they part it from what stands beside it, such as a button.
+function nodesMade(html: string, text: string, translation: string): ChildNode[] {
+  const made = document.createElement("template");
+  made.innerHTML = html.replace(text, () => translation);
+  return [...made.content.childNodes];
+}
+
 /** Each text is a block's content as HTML, in the order the document holds them. */
 export function blockTextsIn(root: Node): string[] {
   return blocksIn(root).map(({ html }) => html.trim());
@@ -174,10 +193,7 @@ export function putTranslations(root: Node, translations: readonly Translated[])
     const text = html.trim();
     const translation = byText.get(text);
     if (translation === undefined || translation === "") continue;
-    const made = document.createElement("template");
-    // The spaces at its ends stay, as they part it from what stands beside it, such as a button.
-    made.innerHTML = html.replace(text, () => translation);
-    const put = putOf(nodes, [...made.content.childNodes]);
+    const put = putOf(nodes, nodesMade(html, text, translation));
     if (put === undefined) continue;
     for (const { written, shown } of put.places) swap(written, shown);
     for (const [each, { shown }] of put.words) each.data = shown;

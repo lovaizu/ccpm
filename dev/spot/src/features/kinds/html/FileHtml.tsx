@@ -59,8 +59,8 @@ export default function FileHtml(props: {
   let frame: HTMLIFrameElement | undefined;
   // The frame's file takes an origin of no site, so the page sends to any, and hears only its frame.
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
-  const tell = (on: boolean) => send(pointMessage(on));
-  createEffect(() => props.pointing, tell);
+  const tellPointing = (on: boolean) => send(pointMessage(on));
+  createEffect(() => props.pointing, tellPointing);
   // What the frame has handed since it last started to translate.
   const [texts, setTexts] = createSignal<string[]>([]);
   const startTranslating = (on: boolean) => {
@@ -141,7 +141,7 @@ export default function FileHtml(props: {
           // A file shown again starts with Point and Translate as the page has them, and its parts
           // where the user had them.
           onLoad={() => {
-            tell(props.pointing);
+            tellPointing(props.pointing);
             startTranslating(props.translated);
             if (scrollsBack !== undefined) send(restoreMessage(scrollsBack));
             scrollsBack = undefined;

@@ -1,7 +1,7 @@
 import { asked, bodiesAsked, commandIdAt, notices } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { settle as settleResult } from "../../../../../src/state/commands";
-import { after, choose } from "../../mount";
+import { after, choose, toggleNamed } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
 const PATH = "config/data.json";
@@ -305,10 +305,7 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
   ]);
 });
 
-const translate = () =>
-  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
-    (each) => each.textContent === "Translate",
-  ) ?? null;
+const translate = () => toggleNamed(page, "Translate");
 
 // Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
 // as no blank line parts it. The page asks for the file's lines first, then for the run's

@@ -187,6 +187,23 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot, plugins/spot/hooks, and plugins/spot/server.",
+      "kind": "code",
+      "rests_on": [
+        "plugins/spot/server/frameText.ts の Place の上のコメントは、中身の言い直しでなく理由を述べる。",
+        "HTML の訳を本文に入れるときは、訳の中のインライン要素に元の要素そのものを使い、中の文字だけを替える。作り直すと、ファイルのスクリプトが付けた動きが止まり、選んだときの行もブロック全体に広がるため。",
+        "HTML は、ピッカーが枠の中の本文だけをページに渡し、ピッカーが訳に差し替える。ページが訳した中身を枠に渡すと、枠の隔離を崩すため。",
+        "行のまとまりの訳は、訳した文章だけを行番号・元の文章・訳の組で受け取り、spot が元の行に置き換える。Haiku は全行や行全体を書き写すと間違え、コードではそれが知らせなしに表示されるため。",
+        "JSON は、パスの並びを崩したまとまりだけを書かれたまま見せ、ほかは訳す。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

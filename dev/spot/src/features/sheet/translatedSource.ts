@@ -3,7 +3,7 @@
 // that is in the page's language already, and each line of a run shows from the run's translation
 // once it has come, or as written until then, where the run holds no letter, or where its
 // translation doesn't fit into the line.
-import { type Accessor, createMemo } from "solid-js";
+import { createMemo } from "solid-js";
 import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
 import { translationOf } from "../../state/translations";
@@ -28,16 +28,23 @@ export function translatedLinesOf(lines: readonly string[]): string[] {
   return withRuns(lines, translatedRunsOf(lines));
 }
 
+/** For a kind's `file`. */
+export const translatesFile = ((handed) => {
+  const shown = createMemo(() =>
+    handed.translated() ? translatedLinesOf(handed.lines()) : undefined,
+  );
+  return { translates: () => true, shown };
+}) satisfies Kind["file"];
+
 /**
- * For a kind's `shown`. No run goes to be translated while `isShown` is false, as the lines then
- * show nowhere.
+ * For the part of a kind's `file` that shows the Source view, where the kind renders the file too.
+ * No run goes to be translated while the file shows rendered, as its lines then show nowhere.
  */
-export function shownTranslated(
-  lines: Accessor<string[]>,
-  isShown: Accessor<boolean>,
-): Accessor<string[] | undefined> {
-  return createMemo(() => (isShown() ? translatedLinesOf(lines()) : undefined));
-}
+export const translatesSourceView = ((handed) =>
+  translatesFile({
+    ...handed,
+    translated: () => handed.translated() && !handed.rendered(),
+  })) satisfies Kind["file"];
 
 // The end of a file's last line starts no line of its own.
 function linesIn(text: string): string[] {

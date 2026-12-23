@@ -10,6 +10,7 @@ import { writtenIn } from "../i18n/written";
 import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
+import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the
@@ -25,8 +26,6 @@ const KEPT = "spot.translation:";
  */
 export type Form = "markdown" | "source";
 
-type ProseTranslation = { lineNumber: number; prose: string; translation: string };
-
 function proseTranslationsOf(result: unknown): ProseTranslation[] {
   const not = t("notice.notProseTranslations");
   const Translation = v.object(
@@ -34,45 +33,6 @@ function proseTranslationsOf(result: unknown): ProseTranslation[] {
     not,
   );
   return readAnswer(v.array(Translation, not), fieldOf(result, "translations", not));
-}
-
-// A line whose translations leave in doubt what they replace stays as written, as a guess could
-// change its code or its key unseen.
-function inPlace(
-  source: string,
-  translations: readonly ProseTranslation[],
-): { shown: string; isWhole: boolean } {
-  const lines = source.split("\n");
-  let isWhole = true;
-  for (const [lineNumber, ofLine] of Map.groupBy(translations, (each) => each.lineNumber)) {
-    const written = lines[lineNumber - 1];
-    const placed = written === undefined ? undefined : placedIn(written, ofLine);
-    if (placed === undefined) isWhole = false;
-    else lines[lineNumber - 1] = placed;
-  }
-  return { shown: lines.join("\n"), isWhole };
-}
-
-function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
-  // A break would set each line of the file after it beside another number.
-  if (translations.some(({ translation }) => translation.includes("\n"))) return undefined;
-  // The longest first, as one piece of prose may start another.
-  const longestFirst = translations
-    .map(({ prose }) => prose)
-    .toSorted((one, other) => other.length - one.length);
-  const anyProse = new RegExp(longestFirst.map((prose) => RegExp.escape(prose)).join("|"), "g");
-  const left = new Set(translations);
-  let isInDoubt = false;
-  const shown = line.replace(anyProse, (prose) => {
-    const next = left.values().find((each) => each.prose === prose);
-    if (next === undefined) {
-      isInDoubt = true;
-      return prose;
-    }
-    left.delete(next);
-    return next.translation;
-  });
-  return isInDoubt || left.size > 0 ? undefined : shown;
 }
 
 type Block = { key: string; source: string; to: LanguageName; form: Form };
@@ -140,7 +100,7 @@ async function translate(block: Block): Promise<string | undefined> {
     });
     const { shown, isWhole } =
       block.form === "source"
-        ? inPlace(block.source, proseTranslationsOf(result))
+        ? withProseTranslated(block.source, proseTranslationsOf(result))
         : { shown: textOf(result, "text", "translate"), isWhole: true };
     // The browser keeps no run with a line left out, so that the page asks for that line again once
     // the user opens it anew.

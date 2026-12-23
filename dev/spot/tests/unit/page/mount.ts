@@ -35,6 +35,14 @@ export function choose(shown: HTMLElement | undefined, name: "Source" | "Rendere
   option?.click();
 }
 
+export function toggleNamed(
+  shown: HTMLElement | undefined,
+  name: "Translate" | "Point",
+): HTMLElement | null {
+  const toggles = [...(shown?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])];
+  return toggles.find((each) => each.textContent === name) ?? null;
+}
+
 export async function after(act: () => void): Promise<void> {
   act();
   flush();

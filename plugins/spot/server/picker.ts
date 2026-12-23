@@ -1,7 +1,8 @@
-// How the user picks a part of an HTML file shown on spot's page, or selects text in it, and keeps
-// their place in it as the page shows the file again. spot's server puts this script first into the
-// file, so that it runs in the file's frame before the file's own. The messages it trades with the
-// page are in the page's features/kinds/html/htmlPicker.ts.
+// How the user picks a part of an HTML file shown on spot's page, or selects text in it, reads its
+// text in the page's language, and keeps their place in it as the page shows the file again. spot's
+// server puts this script first into the file, so that it runs in the file's frame before the
+// file's own. The messages it trades with the page are in the page's
+// features/kinds/html/htmlPicker.ts.
 //
 // html.ts bundles it with what it imports, as the frame loads nothing but the file.
 import * as v from "../packages/valibot.js";

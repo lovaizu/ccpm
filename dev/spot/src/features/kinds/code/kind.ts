@@ -2,13 +2,10 @@
 // page's language on Translate, and which no wider kind then takes.
 import { languageIdOf } from "../../sheet/highlight";
 import type { Kind } from "../../sheet/kind";
-import { shownTranslated, translatesDiff } from "../../sheet/translatedSource";
+import { translatesDiff, translatesFile } from "../../sheet/translatedSource";
 
 export const code: Kind = {
   takes: (path) => languageIdOf(path) !== undefined,
-  file: (handed) => ({
-    translates: () => true,
-    shown: shownTranslated(handed.lines, handed.translated),
-  }),
+  file: translatesFile,
   diff: translatesDiff,
 };

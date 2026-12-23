@@ -23,7 +23,7 @@ import { markChanged } from "../../../../../src/state/files";
 import { keptView } from "../../../../../src/state/view";
 import { displayAsInBrowser } from "../../../displays";
 import { newFolder } from "../../../folders";
-import { after, choose as chooseIn, mount } from "../../mount";
+import { after, choose as chooseIn, mount, toggleNamed } from "../../mount";
 
 const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
@@ -73,10 +73,8 @@ function frameDocument(): Document {
   return shown;
 }
 
-const point = () =>
-  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
-    (each) => each.textContent === "Point",
-  ) ?? null;
+const point = () => toggleNamed(page, "Point");
+const translate = () => toggleNamed(page, "Translate");
 const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
 
@@ -394,11 +392,6 @@ const shownOf = (tag: string) => [
   `Drawn later ${tag}`,
 ];
 
-const toggleNamed = (name: string) =>
-  [...(page?.querySelectorAll<HTMLElement>('[data-slot="toggle"]') ?? [])].find(
-    (each) => each.textContent === name,
-  ) ?? null;
-
 const frameTexts = () =>
   [...frameDocument().querySelectorAll("h1, p")].map((each) => each.innerHTML);
 
@@ -409,7 +402,7 @@ async function translateDeck(tag: string): Promise<unknown[]> {
   await showDeck(deck);
   reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
   asked.length = 0;
-  await after(() => toggleNamed("Translate")?.click());
+  await after(() => translate()?.click());
   const sent = asked.map((each): unknown => JSON.parse(each.body ?? "{}"));
   translationsOf(tag).forEach((text, index) => settleResult(commandIdAt(index + 1), { text }));
   await after(() => {});
@@ -429,7 +422,7 @@ test("Given an HTML file in Japanese shown rendered, when the user turns transla
 
 test("Given an HTML file translated, when the user turns translation off, then the frame shows each text as written", async () => {
   await translateDeck("off");
-  await after(() => toggleNamed("Translate")?.click());
+  await after(() => translate()?.click());
   expect(frameTexts()).toEqual([
     "資料です off",
     '<a data-spot-at="3:6" href="#next">次へ</a>進みます off',
@@ -439,7 +432,7 @@ test("Given an HTML file translated, when the user turns translation off, then t
 
 test("Given an HTML file translated, when the user picks a translated part with Point, then the comment form opens on the lines of its element, as on the file as written", async () => {
   await translateDeck("pick");
-  await after(() => toggleNamed("Point")?.click());
+  await after(() => point()?.click());
   await after(() => clickInFrame("h1"));
   expect(form()).toBe("Comment on line 2");
 });
@@ -502,7 +495,7 @@ const textsAsked = () =>
 
 test("Given an HTML file in the page's language already, when the user turns translation on, then nothing goes to be translated", async () => {
   await showLines(["<h1>Deck in English</h1>"]);
-  await after(() => toggleNamed("Translate")?.click());
+  await after(() => translate()?.click());
   expect(asked).toEqual([]);
 });
 
@@ -510,7 +503,7 @@ test("Given an HTML file whose few Japanese words lie in tags of many English na
   const text = '<a class="button primary large rounded" href="#next">次へ</a>';
   await showLines([`<p>${text}</p>`]);
   reply("POST /api/commands, tree");
-  await after(() => toggleNamed("Translate")?.click());
+  await after(() => translate()?.click());
   expect(textsAsked()).toEqual([{ text, language: "en", form: "markdown" }]);
 });
 
