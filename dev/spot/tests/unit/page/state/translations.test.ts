@@ -5,7 +5,8 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { translationOf, translatorOf } from "../../../../src/state/translations";
-import recorded from "../../hooks/recorded/claude-code-2.1.353.json";
+import { translatedOf } from "../../../../../../plugins/spot/hooks/translate";
+import recorded from "../../hooks/recorded/claude-code-2.1.356.json";
 
 // What the browser keeps for the page goes with each case, as a case that reads a block kept
 // before says so.
@@ -267,18 +268,19 @@ test("Given the browser's room for the page full, when a translation comes, then
 });
 
 // Each case reads a run of its own, as the page asks for a run once.
-async function readRun(run: string): Promise<void> {
-  inLanguage("en");
+async function readRun(run: string, to: "en" | "ja" = "en"): Promise<void> {
+  inLanguage(to);
   open();
   reply("POST /api/commands, tree");
   translationOf(run, "source");
   await settle();
 }
 
-const keptOf = (run: string) => localStorage.getItem(`spot.translation:en\nsource\n${run}`);
+const keptOf = (run: string, to: "en" | "ja" = "en") =>
+  localStorage.getItem(`spot.translation:${to}\nsource\n${run}`);
 
-// Each reply to a run is written by hand in the shape that Haiku is asked for, as none of that
-// shape is recorded.
+// For a run that no record of Haiku holds, such as one with an escape, or a reply that Haiku didn't
+// give, each written by hand in the shape of the recorded ones.
 async function answerRun(run: string, translations: Record<string, unknown>[]): Promise<void> {
   await readRun(run);
   settleResult(commandIdAt(0), { translations });
@@ -286,12 +288,6 @@ async function answerRun(run: string, translations: Record<string, unknown>[]): 
 }
 
 test.each([
-  [
-    "a JSON line with its comma",
-    '{\n  "note": "読めます。",\n  "port": 8080\n}',
-    [{ lineNumber: 2, prose: "読めます。", translation: "It reads." }],
-    '{\n  "note": "It reads.",\n  "port": 8080\n}',
-  ],
   [
     "a line of code with a comment at its end",
     "\tif (a[0] > 1) run(limit); // 上限まで(一度だけ)。\n\tstop();",
@@ -348,43 +344,49 @@ test("Given a run of a file's source with nothing to translate, when its reply c
   expect([translationOf(run, "source"), keptOf(run)]).toEqual([run, run]);
 });
 
-// The translations are Haiku's as recorded for the run whole; the case cuts each out of its line.
-test("Given a run of a JSON file's source in English, when the translations of its prose into Japanese come, then its values read in Japanese, each line's spaces, key, quotes, and comma as written", async () => {
-  const about = "Module opening";
-  const what =
-    "Does each module say, where the maintainer first meets it, the one thing it alone decides?";
-  const run = [
-    "     {",
-    '      "id": "N1",',
-    `      "about": "${about}",`,
-    `      "what": "${what}",`,
-  ].join("\n");
-  const words =
-    recorded.calls["model.complete, a run of JSON in English into Japanese"].result.text.split(
-      "\n",
-    );
-  const valueAt = (lineNumber: number) => words[lineNumber - 1]?.split('"')[3];
-  inLanguage("ja");
-  open();
-  reply("POST /api/commands, tree");
-  translationOf(run, "source");
-  await settle();
-  settleResult(commandIdAt(0), {
-    translations: [
-      { lineNumber: 3, prose: about, translation: valueAt(3) },
-      { lineNumber: 4, prose: what, translation: valueAt(4) },
-    ],
-  });
-  await settle();
-  expect(translationOf(run, "source")).toBe(
+test.each([
+  [
+    "English",
+    "Japanese",
+    "ja" as const,
+    recorded.calls["model.complete, a run of JSON in English into Japanese"],
     [
       "     {",
       '      "id": "N1",',
       '      "about": "モジュールの冒頭",',
-      '      "what": "各モジュールは、保守担当者が最初に目にする箇所で、そのモジュールだけが決める一つのことを何と述べているか？",',
-    ].join("\n"),
-  );
-});
+      '      "what": "保守者が初めて出会う時点で、各モジュールが単独で決める一つのことを、冒頭で述べているか？",',
+      '      "why": "一つの振る舞いを変えたい保守者は、本体を読まずに、モジュールの冒頭で述べられていることから開くべき一つのモジュールを見つけ、その一か所でコードを変更できる。",',
+    ],
+  ],
+  [
+    "Japanese",
+    "English",
+    "en" as const,
+    recorded.calls["model.complete, a run of JSON in Japanese into English"],
+    [
+      "     {",
+      '      "id": "N1",',
+      '      "about": "Module opening",',
+      '      "what": "Does each module state, in the first place a maintainer sees, the one thing that only that module decides?",',
+      '      "why": "A maintainer who has one behavior to change finds the module to open from what each module states at its start, without reading the body, and changes the code in that one place.",',
+    ],
+  ],
+])(
+  "Given a run of a JSON file's source in %s, when Haiku's translations of its prose into %s come, then its values read in it, each line's spaces, key, quotes, and comma as written, and the browser keeps the run so",
+  async (_, __, to, { asked: request, result }, lines) => {
+    const before = (await notices()).length;
+    const run = request.text;
+    await readRun(run, to);
+    settleResult(commandIdAt(0), translatedOf({ isAnswered: true, text: result.text }, request));
+    await settle();
+    const translated = lines.join("\n");
+    expect([
+      translationOf(run, "source"),
+      keptOf(run, to),
+      (await notices()).slice(before),
+    ]).toEqual([translated, translated, []]);
+  },
+);
 
 test.each([
   [

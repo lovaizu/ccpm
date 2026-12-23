@@ -37,7 +37,7 @@ its line "Comment on any line. Claude Code takes it from there."
 
 ## Make it again
 
-From the top of the repository, with Bun, uv, Claude Code 2.1.353 or later, and `ffmpeg` with
+From the top of the repository, with Bun, uv, Claude Code 2.1.356 or later, and `ffmpeg` with
 libx264 on the `PATH`, the Inter fonts in `/usr/share/fonts/opentype/inter`, where Debian's
 `fonts-inter` puts them, and DejaVu Sans Mono in `/usr/share/fonts/truetype/dejavu`, where
 Debian's `fonts-dejavu-core` puts it:

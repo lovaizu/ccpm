@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { resultOf } from "./engine";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
-import recorded from "./recorded/claude-code-2.1.353.json";
+import recorded from "./recorded/claude-code-2.1.356.json";
 
 // As ModelCompleteResult of "claude-code", which a record holds as JSON.
 const Answered = v.object({ isAnswered: v.literal(true), text: v.string() });
@@ -184,8 +184,7 @@ const JAPANESE_INTO_ENGLISH = v.parse(
   resultOf("model.complete, Japanese into English"),
 ).text;
 
-const RUN_INTO_JAPANESE =
-  recorded.calls["model.complete, a run of JSON in English into Japanese"].result;
+const RUN_INTO_ENGLISH = recorded.calls["model.complete, a run of JSON in Japanese into English"];
 
 test("Given Haiku's translation of a block in the shape of the schema, when the page's result is read, then it is the translation", () => {
   expect(translatedOf(structured({ text: JAPANESE_INTO_ENGLISH }), MARKDOWN)).toEqual({
@@ -199,13 +198,26 @@ test("Given a translation of a block with spaces at either end, when the page's 
   });
 });
 
-// No reply of this shape is recorded from Haiku, so the cases write it by hand.
-test("Given a translation of a run's prose in the shape of the schema, when the page's result is read, then it is each piece of prose with its line's number and its translation, as they came", () => {
-  const translations = [
-    { lineNumber: 3, prose: "Module opening", translation: "モジュールの冒頭" },
-    { lineNumber: 5, prose: " Runs once.", translation: " 一度だけ動きます。" },
-  ];
-  expect(translatedOf(structured({ translations }), SOURCE)).toEqual({ translations });
+test("Given Haiku's reply to a run, when the page's result is read, then it is each piece of prose with its line's number and its translation, as they came", () => {
+  const { asked, result } = RUN_INTO_ENGLISH;
+  expect(translatedOf(v.parse(Completed, result), asked)).toEqual({
+    translations: [
+      {
+        lineNumber: 4,
+        prose:
+          "各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。",
+        translation:
+          "Does each module state, in the first place a maintainer sees, the one thing that only that module decides?",
+      },
+      {
+        lineNumber: 5,
+        prose:
+          "変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。",
+        translation:
+          "A maintainer who has one behavior to change finds the module to open from what each module states at its start, without reading the body, and changes the code in that one place.",
+      },
+    ],
+  });
 });
 
 test("Given a reply to a run with no prose to translate, when the page's result is read, then it is no translation", () => {
@@ -214,14 +226,16 @@ test("Given a reply to a run with no prose to translate, when the page's result 
 
 const TRANSLATIONS_SHAPE = `spot: Haiku's translation must be a JSON object whose "translations" holds each piece of prose that it translated, as the "lineNumber" of its line, its "prose", and its "translation"`;
 
-test("Given Haiku's recorded reply to a run as the run's text, as a reply that the schema didn't hold, when the page's result is read, then it is a refusal that names the shape and shows the reply", () => {
-  expect(translatedOf(v.parse(Completed, RUN_INTO_JAPANESE), SOURCE)).toEqual({
-    error: `${TRANSLATIONS_SHAPE}, not ${JSON.stringify(RUN_INTO_JAPANESE.text).slice(0, 100)}…`,
+test("Given Haiku's reply to a run cut short by the cap of tokens, when the page's result is read, then it is a refusal that names the shape and shows the reply", () => {
+  const { asked, result } = RUN_INTO_ENGLISH;
+  const text = result.text.slice(0, -1);
+  expect(translatedOf({ isAnswered: true, text }, asked)).toEqual({
+    error: `${TRANSLATIONS_SHAPE}, not ${JSON.stringify(text).slice(0, 100)}…`,
   });
 });
 
-test("Given a reply to a run as a JSON object with its text in place of its translations, when the page's result is read, then it is a refusal that names the shape", () => {
-  expect(translatedOf(structured({ text: RUN_INTO_JAPANESE.text }), SOURCE)).toEqual({
+test("Given a reply to a run as a JSON object with a text in place of its translations, when the page's result is read, then it is a refusal that names the shape", () => {
+  expect(translatedOf(structured({ text: JAPANESE_INTO_ENGLISH }), SOURCE)).toEqual({
     error: `${TRANSLATIONS_SHAPE}, not left out`,
   });
 });
