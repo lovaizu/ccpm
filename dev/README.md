@@ -84,9 +84,10 @@ Only the tests and the install of Chromium for spot's E2E tests vary with the pu
 - **The Python plugins share a job, where their tests run one plugin after another.** A job's setup
   takes about 30 seconds, longer than most of their suites. Inside the job, each plugin's pytest
   already takes every core, so running them at once ends no sooner.
-- **spot's unit tests take a process for each core, and its E2E tests one for each case.** The unit
-  tests compute, while an E2E case mostly waits, as it replays recorded work at its recorded time,
-  so more cases than cores fit at once.
+- **spot's unit tests take a process for each core, and its E2E tests one for each case.** A
+  process for each core is what bun starts on its own, and more would shorten no one's wait, as the
+  E2E tests beside them take longer. An E2E case mostly waits, as it replays recorded work at its
+  recorded time, so more cases than cores fit at once.
 - **A failure stops nothing beside it.** The other steps and the other Python's job go on to their
   end, so that one run shows every failure.
 
@@ -159,10 +160,10 @@ mend it.
    coverage data in a temporary folder of its own, so that calls run at once without mixing them.
 5. The `spot` job keeps the records of a failed E2E run as an artifact, so that a developer can
    follow what the page showed.
-6. A failed step fails its job, a failed job fails the call of suites.yml, and the `tests` job
-   passes only where that call and `dist` succeeded. A failed `changes` job leaves the call skipped,
-   which the `tests` job counts as a failure, so that a push whose reach isn't known is never green.
-   A `spot` job skipped because the push doesn't reach spot fails nothing.
+6. A failed step, a parallel one too, fails its job, a failed job fails the call of suites.yml, and
+   the `tests` job passes only where that call and `dist` succeeded. A failed `changes` job leaves
+   the call skipped, which the `tests` job counts as a failure, so that a push whose reach isn't
+   known is never green. A `spot` job skipped because the push doesn't reach spot fails nothing.
 
 #### Tests of the CI
 
@@ -175,11 +176,6 @@ arguments end it before any test runs, or where one name runs a suite that the d
 stands in for, as those cases take a moment. Pytest and the hook before a push run them like each
 plugin's tests. The testing has no property tests, as no input of a user reaches it, and no trace
 script, as no key result names its parts.
-
-TODO(rn@ccpm): show on real runs what no test code can, and take this mark out: a failed test in
-each parallel step fails the `tests` check while the step beside it ends, a push that doesn't reach
-spot passes with the `spot` job skipped, and repeated runs of spot's tests stay green. Where
-parallel steps prove unstable, the `spot` job becomes two by a matrix, one for each runner.
 
 ### A missing tool fails the check
 

@@ -24,6 +24,7 @@ Each run keeps its records in the folder that `SPOT_COVERAGE` names:
 
 - `<process>-<id>.json`: what one process counted, which the report merges.
 - `coverage-final.json`: the merge that the report counts each share from.
+- `instrumented/`: each module with its counters, which the processes of the run share.
 
 ## Checks of a run
 

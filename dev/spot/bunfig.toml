@@ -1,7 +1,7 @@
 # package.json's test script gives what bun test takes only from its command line: the files of the
-# tests in a process for each core, as they mostly compute, each file in a global object and modules
-# of its own, which --parallel brings, as each of the page's modules holds one state for the page;
-# and the packages of the page as a browser takes them.
+# tests in a process for each core, each file in a global object and modules of its own, which
+# --parallel brings, as each of the page's modules holds one state for the page; and the packages of
+# the page as a browser takes them.
 [test]
 root = "tests/unit"
 preload = ["./tests/coverage/test.ts", "./tests/unit/page/jsx.ts"]

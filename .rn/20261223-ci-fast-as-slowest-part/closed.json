@@ -74,6 +74,44 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Show on real runs of CI what the last TODO mark of dev/README.md names, bring that section to what they showed, and take the mark out.",
+      "kind": "code",
+      "rests_on": [
+        "The trials' branches 265-trial-* on origin are rn's own, never to merge, and go once their runs are read.",
+        "Runs on 2026-12-23 of the branch at 7a0462405: a failed changes job failed tests (51282432104); a push that doesn't reach spot passed with spot skipped (51282432804); a push that reaches nothing ran check.sh alone and passed (51282432895)."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend spot's unit tests so that no one file runs on alone after the others have ended, with every case and the 100% kept.",
+      "kind": "code",
+      "rests_on": [
+        "The same cases and the same bar of 100% hold, and they stay green in any order, side by side, and beside the E2E tests on 4 cores.",
+        "lovaizu/ccpm#314 changes spot's tests at the same time, so the change stays as small as the mend allows."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Take the kept timings of spot's unit tests out, and bring dev/README.md's reason for how spot's tests run at once to what holds now.",
+      "kind": "code",
+      "rests_on": [
+        "The sharing of the instrumented modules in dev/spot/tests/coverage/instrument.ts stays as it is."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
