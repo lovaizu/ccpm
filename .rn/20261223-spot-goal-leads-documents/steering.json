@@ -34,7 +34,8 @@
         "Translation is told as it stands since pull request #310, which has any file and any diff translated."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -47,7 +48,8 @@
         "Before a detail leaves the document, the code, a test, or a schema that holds it is found, so that nothing a developer needs is lost."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "003",
