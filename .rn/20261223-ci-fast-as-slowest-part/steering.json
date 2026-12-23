@@ -1,9 +1,78 @@
 {
+  "ost": {
+    "outcome": "ccpm's developers get the whole result of CI in about the time of its slowest suite, with nothing checked less, so that each fix and merge goes on sooner.",
+    "opportunities": [
+      {
+        "opportunity": "I wait about 5 minutes for CI on a change to spot, and about 3 on a change to dog, as tests that don't need each other wait for each other and work is repeated.",
+        "solutions": [
+          {
+            "solution": "Every test that depends on no other runs beside the others, each suite runs once unless Python's version bears on it, and no suite is slow by its own overhead, on a push and each night alike.",
+            "target": true,
+            "assumptions": [
+              "A run of CI that reaches spot ends in about 2 minutes, and one that reaches every plugin in about the time of its slowest suite.",
+              "Every test that ran before still runs, with the same bars of coverage.",
+              "spot's E2E tests stay green over repeated runs in CI while they run beside each other and beside the unit tests."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "The plugins' READMEs say that they run on macOS, and no CI run ever tried them there, so a fault on a Mac shows only at a user."
+      }
+    ]
+  },
   "purpose": {
     "what": "Have the whole of CI, whatever starts it, finish in about the time of its one slowest test suite, checking no less than it does now.",
     "why": "The sooner the results come, the sooner each fix and each merge goes on."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring the CI's design in dev/README.md, its software design and test design, to how CI runs its tests side by side on a push and each night.",
+      "kind": "software-design",
+      "rests_on": [
+        "Its section on one check job per Python, which leaves a job per plugin to #265, gives way to what this work settled.",
+        "Measured on 4 cores: spot's unit tests take 83 s one file at a time and 27 s by bun test --parallel=4, with the same 1,838 tests and 100% coverage; its five E2E tests take 76 s one at a time and 23 s with fullyParallel and a worker for each; both at once take 32 s. The E2E tests mostly wait, about 7 s of CPU in 76 s, as they replay recorded work at its recorded time.",
+        "In CI on 2026-12-23, a push that reached spot took 4 min 47 s: spot's unit tests 110 to 127 s, its E2E tests 76 s, check.sh 11 to 19 s, a job's setup about 30 s.",
+        "GitHub Actions' parallel steps are described in https://github.blog/changelog/2026-06-25-actions-steps-can-now-be-run-in-parallel/ and its workflow syntax reference; how a failed step in a group fails the job is to be confirmed on a real run."
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Find why spot's E2E case pr-diff at times waits in vain for the comment field on the added line 7 after its line number is pressed, and mend that cause, in spot where a user's press is lost too, or in the test where only the test errs.",
+      "kind": "code",
+      "rests_on": [
+        "It timed out in CI in jobs 155982419175 and 150917160559, both at the send on the added line, right after the removed line's worker wrote its first word; CI keeps a failed run's trace 7 days as an artifact.",
+        "No retry and no longer wait hides it, as a user whose press is lost would meet the same."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Find why dog's tests take 80 to 104 seconds in CI under coverage and about 10 without it, and mend that cause, with the same tests and the same bar of 100%.",
+      "kind": "code",
+      "rests_on": [
+        "A run of dog's 238 tests left 1,533 coverage data files, one for each process, and took 31 to 50 s under coverage against 10 s without on 4 cores, so coverage loading at each process start is the likely cause, not yet confirmed.",
+        "The mend works on Python 3.9 and on the newest."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Build CI to the design: the workflows, tests.sh and its tests, the settings that run spot's unit and E2E tests at once, and the documents of spot that say how they run.",
+      "kind": "code",
+      "rests_on": [
+        "The required check names tests and lint stay, and lint.yml, daily.yml, and lefthook.yml belong to lovaizu/repofiles, so they stay untouched.",
+        "A failed test in any parallel step fails the tests check, shown once on a real run."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose, and brings the user only what needs them, in Japanese, with a spot URL on the files to review; what a test can show is never put to the user to check.",
@@ -11,27 +80,37 @@
     "lovaizu/ccpm#314 changes spot's tests at the same time, so whichever is merged later takes in the other.",
     "All tests that don't depend on each other run side by side, on a push and each night alike; only what must end first, such as finding which plugins a change reaches, comes before them. Lint stays as it is, as it already runs beside the tests and ends in about 30 seconds.",
     "The Python tests run on 3.9, which macOS's developer tools carry, and on the newest; spot's tests don't depend on Python, so they run once.",
-    "dog's slow tests are part of this work, as they set the time of CI once spot's are fast; coverage loading at each of about 1,500 process starts is the likely cause, not yet confirmed.",
-    "spot's E2E case pr-diff timed out at least twice in CI even with one worker: its cause is mended, never hidden by a retry, before the E2E tests run side by side.",
     "Running the tests on macOS, which the READMEs name and CI never runs on, widens what's checked, so it stays out of this work, as a need for the user to decide at its end.",
     "CI is built on GitHub Actions' own features alone: the changes job stays as the plan of which tests a change reaches; a matrix holds the Python versions only; spot's unit tests and E2E tests run at once as parallel steps in one job, with one setup; bun's --parallel and Playwright's fullyParallel run each suite's tests at once; and a push and each night call one reusable workflow, as their steps are written twice today. Python's tests aren't split by plugin, as a job's setup takes about 30 seconds and most of those suites 5 to 20.",
-    "Where parallel steps prove unstable in CI, spot's two suites go to two jobs by a matrix instead."
+    "Where parallel steps prove unstable in CI, spot's two suites go to two jobs by a matrix instead.",
+    "The user judges the work by what real runs of CI show, which rn gives them: how long a run takes, that each test that ran before still runs, and that repeated runs stay green. They chose not to see the design before the building, and to leave out the requirements and the refactoring."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
       "design": "設計",
       "development-and-tests": "開発とテスト",
       "refactoring": "リファクタリング",
-      "inspection": "インスペクション"
+      "inspection": "最終点検"
     }
   },
   "rn": "0.18.0"
