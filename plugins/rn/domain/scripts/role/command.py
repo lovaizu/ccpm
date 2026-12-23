@@ -6,13 +6,12 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Sequence
-from typing import Any
 
 from agent import RN_AGENT
 from fault import Answer, Wrong
 from place import WorkPlace, of_folder
 from repository import trial
-from steering import closed, flow, kept, record, rounds
+from steering import closed, rounds, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as the inspector gives its findings in its reply alone.
@@ -20,7 +19,8 @@ _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
-    """2 keeps the role going with the message until its result holds."""
+    """2 keeps the role going with the message until its result holds, or its reply says why the
+    work doesn't go on from it."""
     if list(argv) != ["ended"]:
         return 2, "", USAGE
     hook = json.loads(given)
@@ -30,56 +30,60 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
         return 0, "", ""
     name = rounds.RESULTS[role][0]
     # Claude Code tells the hook of the work that the role served only by the role's reply.
-    served = _served(str(hook.get("last_assistant_message") or ""), name)
+    reply = str(hook.get("last_assistant_message") or "")
+    schemas = os.path.join(plugin_root, "domain", "schemas")
+    try:
+        served = _served(reply, name, schemas)
+        untaken = taken.untaken(*served, role, schemas) if served else None
+    except Wrong as why:
+        return 2, "", f"role: {why}\n"
     if served is None:
         says = (
             f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
         )
         return 2, "", f"role: {says}, as your Output says\n"
     work, entry = served
-    schemas = os.path.join(plugin_root, "domain", "schemas")
-    try:
-        results = rounds.results(entry, schemas)
-    except Wrong as why:
-        return 2, "", f"role: {why}\n"
-    _moved(work, entry, results, schemas)
+    if untaken is not None and not _carries(reply, untaken.words):
+        return 2, "", _asks(untaken, os.path.join(entry, name))
     trial.removed(work, entry)
     return 0, "", ""
 
 
-def _served(reply: str, name: str) -> tuple[WorkPlace, str] | None:
+def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None:
     lines = reply.strip().splitlines()
     path = lines[-1].strip().strip("`") if lines else ""
     entry = os.path.dirname(path)
     tasks = os.path.dirname(os.path.dirname(entry))
     named = os.path.isabs(path) and os.path.basename(path) == name
-    if not named or os.path.basename(tasks) != "tasks" or not os.path.isfile(path):
+    if not named or os.path.basename(tasks) != "tasks":
         return None
     try:
-        return of_folder(os.sep, os.path.dirname(tasks)), entry
+        work = of_folder(os.sep, os.path.dirname(tasks))
     except Wrong:
         return None
-
-
-def _moved(work: WorkPlace, entry: str, results: dict[str, dict[str, Any]], schemas: str) -> None:
-    with kept.alone(work):
-        # A work with no steering is before its first aim, with no task to move on.
-        if not os.path.isfile(work.steering):
-            return
-        held = kept.held(work, schemas)
-        steering, completed = record.moved(held, _by_task(held, entry, results))
-        closed.added(work, completed, schemas)
-        steering = flow.moved(steering)
-        if steering != held:
-            kept.written(work, steering)
-
-
-def _by_task(
-    steering: dict[str, Any], entry: str, results: dict[str, dict[str, Any]]
-) -> dict[str, dict[str, dict[str, Any]]]:
+    # The result's file goes with its task once that closes.
     task = os.path.basename(os.path.dirname(entry))
-    named = os.path.basename(entry)
-    # A Round or Fix that its task has moved past holds results of a step already taken, which
-    # would move the task on from where it stands now.
-    current = any(each["id"] == task and each.get("entry") == named for each in steering["tasks"])
-    return {task: results} if current else {}
+    if not os.path.isfile(path) and closed.how(work, task, schemas) is None:
+        return None
+    return work, entry
+
+
+def _carries(reply: str, words: str) -> bool:
+    # A reply may break the line anywhere.
+    return " ".join(words.split()) in " ".join(reply.split())
+
+
+def _asks(untaken: taken.Untaken, path: str) -> str:
+    """The reply alone reaches the orchestrator, as Claude Code hands what this hook says to the
+    role that ends."""
+    beside = (
+        " Beside it, say what you made, found, or ask, and write no result file, as the closed"
+        " task keeps none."
+        if untaken.closed
+        else ""
+    )
+    return (
+        "role: reply once more with the next line as it stands, as only your reply brings it to the"
+        f" orchestrator.{beside} End that reply with {path} alone on its last line.\n"
+        f"{untaken.words}\n"
+    )
