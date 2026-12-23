@@ -1,10 +1,23 @@
 #!/bin/sh
 # The tests take minutes, so callers name the plugins to test: `checks` is the tests of the checks
-# alone, and no name runs them all.
+# alone, and no name runs them all. A caller that runs suites side by side names a runner for each:
+#   sh dev/checks/tests.sh [--only pytest|bun|playwright] [name ...]
 set -e
 . dev/checks/scripts/findings.sh
 . dev/checks/scripts/scratch.sh
 python=dev/checks/python/pyproject.toml
+
+only=""
+if [ "${1-}" = --only ]; then
+  case "${2-}" in
+    pytest | bun | playwright) only=$2 ;;
+    *)
+      echo "tests.sh: '${2-}' is no runner for --only. The runners are: pytest bun playwright" >&2
+      exit 1
+      ;;
+  esac
+  shift 2
+fi
 
 # The folders dev/<name>/tests give the names, so that a new plugin needs no edit here. An unknown
 # or empty name ends the run before any test runs, so that a mistyped name never passes as a run of
@@ -40,6 +53,18 @@ for name in "$@"; do
   esac
 done
 
+case "$only" in
+  pytest) spot="" ;;
+  bun | playwright)
+    folders=""
+    plugins=""
+    ;;
+esac
+# A caller gives every step the same names, so a runner with nothing to run is no fault.
+if [ -z "$folders$spot" ]; then
+  echo "tests.sh: no test runs, as none of these has tests of $only: $*"
+fi
+
 # Each folder has a pytest of its own, as overnight's tests import `conftest` by that name, which in
 # one pytest with rn's or dog's would be theirs. Each plugin's report is held to the bar alone, so
 # that a plugin's tests alone pass it.
@@ -55,10 +80,12 @@ for name in $plugins; do
     --include="plugins/$name/*"
 done
 
-if [ -n "$spot" ]; then
+if [ -n "$spot" ] && [ "$only" != playwright ]; then
   SPOT_COVERAGE="$scratch/spot" bun run --cwd dev/spot --silent test
   held tests bun dev/spot/tests/coverage/report.ts "$scratch/spot"
+fi
 
+if [ -n "$spot" ] && [ "$only" != bun ]; then
   # The report decides whether the cases held, so it runs whether or not Playwright passed. CI names
   # the records' folder, so that it keeps them from a failed run.
   export SPOT_E2E_RECORDS="${SPOT_E2E_RECORDS:-$scratch/e2e}"

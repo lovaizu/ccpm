@@ -65,12 +65,6 @@ each night alike, so that the whole result comes in about the time of the slowes
 still runs each night. `check.sh` and the `dist` job take seconds, so they run whole on every push.
 Only the tests and the install of Chromium for spot's E2E tests vary with the push.
 
-TODO(rn@ccpm): build what this section describes and the repository lacks: the workflow
-`.github/workflows/suites.yml`, with a link to it below, the call of it from tests.yml and
-nightly.yml, `--only` of `tests.sh`, and the settings that run spot's test files and E2E cases at
-once. Until then, the `check` job of tests.yml and that of nightly.yml each run `check.sh` and then
-the tests, one suite after another, on each Python.
-
 #### What runs beside what
 
 | Job | What it runs | What it waits for |
@@ -101,7 +95,7 @@ the tests, one suite after another, on each Python.
 | Place | The one decision it holds |
 | --- | --- |
 | `changes` job of [tests.yml](../.github/workflows/tests.yml) | Which plugins a push reaches, and the commit that it compares the push with. |
-| `suites.yml`, in the same folder | How CI runs the suites, for a push and each night alike: the jobs, their Pythons and setup, and which steps run at once. It takes the plugins to test from the workflow that calls it. |
+| [suites.yml](../.github/workflows/suites.yml) | How CI runs the suites, for a push and each night alike: the jobs, their Pythons and setup, and which steps run at once. It takes the plugins to test from the workflow that calls it. |
 | `tests` job of tests.yml | What main requires: every job passed. Its name stays, as main requires the check by that name. |
 | [tests.sh](checks/tests.sh) | How to run the tests of one plugin or of the checks, which runner each takes, how to count a plugin's coverage for that plugin alone, and that no name means every one. Its valid names are the folders `dev/<name>/tests` that the repository holds, so it keeps no list of plugins. |
 | [pyproject.toml](checks/python/pyproject.toml) | The bar, 100%, and that the code under `plugins` counts. Coverage's settings can't give a bar for each plugin, so `tests.sh` holds each plugin to it. |
@@ -181,18 +175,6 @@ arguments end it before any test runs, or where one name runs a suite that the d
 stands in for, as those cases take a moment. Pytest and the hook before a push run them like each
 plugin's tests. The testing has no property tests, as no input of a user reaches it, and no trace
 script, as no key result names its parts.
-
-TODO(rn@ccpm): add to that test code the cases of `--only`, each through the command line of
-`tests.sh`, with a double for each runner:
-
-- Given spot and `--only bun`, the unit tests and their report run, and Playwright doesn't.
-- Given spot and `--only playwright`, the E2E tests and their report run, and the unit tests don't.
-- Given a Python plugin, spot, and `--only pytest`, only the Python plugin's tests and coverage run.
-- Given no name and `--only pytest`, each Python plugin's tests and those of the checks run, and
-  none of spot's.
-- Given only a Python plugin and `--only bun`, no test runs, and it says so and passes.
-- Given a runner that isn't valid, or `--only` with none after it, it exits nonzero, lists the
-  runners, and runs no test.
 
 TODO(rn@ccpm): show on real runs what no test code can, and take this mark out: a failed test in
 each parallel step fails the `tests` check while the step beside it ends, a push that doesn't reach
