@@ -7,19 +7,22 @@ import os
 
 import pytest
 from outside_double import PANE, SESSION_ID, SHORT_ID
-from private_bench import BRANCH, SHOP
+from private_bench import BRANCH, SHOP, records
 from sessions_bench import (
     STOP,
     Bench,
     Waits,
+    branches,
     calls,
     git,
     herdr_worktree,
+    outside,
     own_worktree,
     run_piece,
     session_pushes,
     sessions,
     shows,
+    start,
     stop,
     turn_begins,
     turn_ends,
@@ -459,6 +462,30 @@ def test_stop_without_herdr_where_claude_starts_a_copy_removes_it_and_says_to_st
     )
     assert calls(shop)[-2:] == [("claude", ["stop", "afadc0dd"]), ("claude", ["rm", "afadc0dd"])]
     assert os.path.exists(own_worktree(shop, BRANCH))
+
+
+@with_each_tool
+def test_a_piece_set_aside_once_stopped_keeps_its_worktree_and_branch_and_starts_no_session(
+    shop: Bench, herdr: bool
+):
+    """Given a piece whose session `session stop` ended, and that the user set aside, so that
+    records ran `piece deactivate`
+    When sessions runs `session start` for it
+    Then it exits 1 as the piece runs on no computer, having run no program, with its worktree on
+    its branch as the stop left it"""
+    worktree = run_piece(shop, herdr)
+    waits = Waits([turn_begins(shop), turn_ends(shop, session_pushes(worktree))])
+    stop(shop, herdr, waits)
+    stood = git(worktree, "rev-parse", "HEAD")
+    records(outside(shop, herdr), "piece", "deactivate", SHOP, BRANCH)
+    shop.double.forget_calls()
+    assert start(shop, herdr, request=None) == (
+        1,
+        "",
+        f"sessions: {SHOP} {BRANCH} was stopped and runs on no computer: take it first.\n",
+    )
+    assert shop.double.calls() == []
+    assert (git(worktree, "rev-parse", BRANCH), branches(shop)) == (stood, [BRANCH, "main"])
 
 
 def test_stop_of_a_piece_with_no_session_here_is_refused(shop: Bench):

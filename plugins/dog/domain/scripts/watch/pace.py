@@ -3,7 +3,7 @@ never takes from the user's other use of GitHub, which shares the one rate limit
 
 from __future__ import annotations
 
-from watch.github import Rate
+from github import Rate
 
 # A failure found within minutes, as the user asked: "５分おきぐらいじゃだめなの？"
 _LEAST_SECONDS = 300.0

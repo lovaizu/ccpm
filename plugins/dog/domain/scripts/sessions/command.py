@@ -26,14 +26,22 @@ USAGE = (
     "                                    never started, its request, and any options of claude's,\n"
     "                                    as JSON)\n"
     "       sessions session stop <owner>/<repository> <branch>\n"
-    "       sessions session end <owner>/<repository> <branch> <checkout> [session] [worktree]\n"
-    "                                    [branch]   (once the piece ended, the parts that go)\n"
+    "       sessions session end <owner>/<repository> <branch> <checkout> [loss-confirmed]\n"
+    "                                    (once its pull request is merged or closed, or the\n"
+    "                                    user has it removed: its session, its worktree, its\n"
+    "                                    branch here and on GitHub, and the same of its mend.\n"
+    "                                    Where work would be lost, it removes nothing and\n"
+    "                                    names that work, until loss-confirmed says that the\n"
+    "                                    user let it go)\n"
     "       sessions session renew   (Claude Code's input of SessionStart on stdin)\n"
     "       sessions mend make <owner>/<repository> <failing branch> <mend's branch> <checkout>\n"
+    "                                    (the mend's branch named <failing branch>-ci)\n"
     "       sessions mend stop <owner>/<repository> <mend's branch>   (its pull request open)\n"
     "       sessions mend remove <owner>/<repository> <mend's branch>   (once the mend is merged)\n"
     "Each takes dog's data folder in CLAUDE_PLUGIN_DATA.\n"
 )
+
+_LOSS_CONFIRMED = "loss-confirmed"
 
 _Run = Callable[[list[str], TextIO, Outside, Clock], Answer]
 
@@ -135,19 +143,15 @@ def _stop(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
 def _end(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
     data = _data(outside)
     piece = _piece(args[:3])
-    parts = _parts(args[3:])
-    checkout.check(piece.checkout, piece.repository)
-    clearing.clear(data, piece, parts)
-    return 0, "", ""
-
-
-def _parts(named: list[str]) -> set[str]:
-    if not set(named) <= set(clearing.PARTS) or len(set(named)) < len(named):
+    confirmed = args[3:]
+    if confirmed not in ([], [_LOSS_CONFIRMED]):
         raise Refused(
-            f"{' '.join(named)!r} isn't a list of the parts of a piece that go, each of session,"
-            " worktree, and branch at most once, such as session worktree branch at its merge."
+            f"{confirmed[0]!r} isn't {_LOSS_CONFIRMED}, the one word that session end takes after"
+            " the checkout, once the user confirmed that the work it named may be lost."
         )
-    return set(named)
+    checkout.check(piece.checkout, piece.repository)
+    clearing.clear(data, piece, loss_confirmed=bool(confirmed))
+    return 0, "", ""
 
 
 def _renew(_: list[str], given: TextIO, outside: Outside, __: Clock) -> Answer:
@@ -204,7 +208,8 @@ _SUBCOMMANDS: dict[tuple[object, ...], _Run] = {
     ("session", "ready", 5): _ready,
     ("session", "start", 5): _start,
     ("session", "stop", 4): _stop,
-    **{("session", "end", 5 + count): _end for count in range(len(clearing.PARTS) + 1)},
+    ("session", "end", 5): _end,
+    ("session", "end", 6): _end,
     ("session", "renew", 2): _renew,
     ("mend", "make", 6): _make_mend,
     ("mend", "stop", 4): _stop_mend,

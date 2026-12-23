@@ -141,6 +141,21 @@ def test_make_of_a_mend_whose_worktree_lies_here_is_refused(shop: Bench):
     assert len(shop.double.calls()) == before
 
 
+def test_make_of_a_mend_named_otherwise_than_by_its_failing_branch_is_refused(shop: Bench):
+    """Given lovaizu/shop's branch 12-invoice-csv on GitHub
+    When sessions runs `mend make` for it with the mend's branch 12-fix-ci
+    Then it exits 1 saying the name to give, and makes no branch"""
+    assert sessions(shop, False, "mend", "make", SHOP, BRANCH, "12-fix-ci", shop.checkout) == (
+        1,
+        "",
+        (
+            f"sessions: the mend of {BRANCH} can't take the branch 12-fix-ci, as dog finds a mend"
+            f" by its name: name it {MEND}.\n"
+        ),
+    )
+    assert branches(shop) == ["main"]
+
+
 def test_make_of_a_failing_branch_that_github_doesnt_hold_is_refused(shop: Bench):
     """Given no branch 13-refunds on GitHub
     When sessions runs `mend make` for lovaizu/shop 13-refunds

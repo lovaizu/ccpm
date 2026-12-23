@@ -55,7 +55,8 @@ Name the mend's branch `<failing branch>-ci`, such as `227-solid-2-ways-ci`. Eac
 then shows which branch it mends, and dog finds a failing branch's mend by its name.
 
 This command makes the worktree from the user's checkout and prints its path, so that dog finds the
-mend and removes it once it's merged. Write out each part in full as your start gives it:
+mend and removes it once it's merged or its piece ends. Write out each part in full as your start
+gives it:
 
 ```sh
 CLAUDE_PLUGIN_DATA=<data folder> python3 <dog's folder>/domain/scripts/sessions mend make \
