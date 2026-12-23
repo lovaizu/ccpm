@@ -27,18 +27,27 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Find why dog's tests take 80 to 104 seconds in CI under coverage and about 10 without it, and mend that cause, with the same tests and the same bar of 100%.",
+      "id": "006",
+      "task": "Mend spot's unit tests so that no one file runs on alone after the others have ended, with every case and the 100% kept.",
       "kind": "code",
       "rests_on": [
-        "A run of dog's 238 tests left 1,533 coverage data files, one for each process, and took 31 to 50 s under coverage against 10 s without on 4 cores, so coverage loading at each process start is the likely cause, not yet confirmed.",
-        "The mend works on Python 3.9 and on the newest.",
-        "#318 has since changed dog's tests, so they're counted and measured again first. dev/dog/tests' doubles start a Python for each call of herdr, claude, and gh, which may be most of the starts, not yet measured; coverage is needed only where code under plugins/ runs.",
-        "A mend that must reach dev/checks/tests.sh goes in with task 004, which owns that file."
+        "The same cases and the same bar of 100% hold, and they stay green in any order, side by side, and beside the E2E tests on 4 cores.",
+        "lovaizu/ccpm#314 changes spot's tests at the same time, so the change stays as small as the mend allows."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "007",
+      "task": "Show on real runs of CI what the last TODO mark of dev/README.md names, bring that section to what they showed, and take the mark out.",
+      "kind": "code",
+      "rests_on": [
+        "The trials' branches 265-trial-* on origin are rn's own, never to merge, and go once their runs are read.",
+        "Runs on 2026-12-23 of the branch at 7a0462405: a failed changes job failed tests (51282432104); a push that doesn't reach spot passed with spot skipped (51282432804); a push that reaches nothing ran check.sh alone and passed (51282432895)."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
     }
   ],
   "decisions": [
