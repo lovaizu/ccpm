@@ -84,13 +84,15 @@
   <text class="label halo mid" x="678" y="162" text-anchor="middle">asks where the user is,</text>
   <text class="label halo mid" x="678" y="178" text-anchor="middle">hands translations</text>
   <text class="data halo mid" x="678" y="194" text-anchor="middle">Translation</text>
-  <path class="line" d="M470,130 L470,286" marker-end="url(#arrow)"/>
-  <text class="label halo end" x="460" y="170" text-anchor="end">sends</text>
-  <text class="data halo end" x="460" y="186" text-anchor="end">Command</text>
+  <path class="line" d="M490,130 L490,286" marker-end="url(#arrow)"/>
+  <text class="label halo end" x="480" y="170" text-anchor="end">sends</text>
+  <text class="data halo end" x="480" y="186" text-anchor="end">Command,</text>
+  <text class="data halo end" x="480" y="202" text-anchor="end">View,</text>
+  <text class="data halo end" x="480" y="218" text-anchor="end">Preferences</text>
   <path class="line" d="M550,290 L550,134" marker-end="url(#arrow)"/>
   <text class="label halo start" x="560" y="170" text-anchor="start">streams</text>
   <text class="data halo start" x="560" y="186" text-anchor="start">Event</text>
-  <path class="line" d="M410,130 L410,230 L140,230 L140,286" marker-end="url(#arrow)"/>
+  <path class="line" d="M400,130 L400,230 L140,230 L140,286" marker-end="url(#arrow)"/>
   <text class="label halo start" x="150" y="255" text-anchor="start">keeps, reads</text>
   <text class="data halo start" x="150" y="271" text-anchor="start">Translation, Names</text>
   <path class="line" d="M860,130 L860,220 L590,220 L590,286" marker-end="url(#arrow)"/>
