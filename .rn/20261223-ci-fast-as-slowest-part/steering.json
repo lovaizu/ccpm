@@ -36,7 +36,7 @@
         "The failed run's records are the artifact spot-e2e-python-3.9-ubuntu-24.04 of run 50551792415, which GitHub deletes on 2026-12-26: its page.jsonl shows the press on line 7 passing 45 ms after the removed line's thread showed its worker's first word, then no comment field for the rest of the 180 s."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

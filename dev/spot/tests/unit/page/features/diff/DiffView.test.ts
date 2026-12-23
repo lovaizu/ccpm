@@ -1,6 +1,6 @@
 import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
 import * as v from "valibot";
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import DiffView from "../../../../../src/features/diff/DiffView";
@@ -211,11 +211,21 @@ test("Given the diff of a code file that gives no sides and holds neither whole,
 });
 
 // happy-dom's Selection has no getComposedRanges(), which a pick reads to tell a press on a line
-// from a selection of text, so a press selects no text here, as in a browser.
+// from a selection of text, so a press selects no text here, as in a browser, unless a case gives
+// the range that Chromium gives in its state.
+let composedRanges: StaticRangeInit[] = [];
+afterEach(() => {
+  composedRanges = [];
+});
 Object.defineProperty(Selection.prototype, "getComposedRanges", {
-  value: () => [],
+  value: () => composedRanges.map((range) => ({ ...range, collapsed: false })),
   configurable: true,
 });
+
+const commentForm = () =>
+  page
+    ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
+    ?.getAttribute("aria-label");
 
 // A diff whose removed lines and added line lie at other numbers on their sides, each side one run
 // of its own, named by `tag`, as the page asks for a run once.
@@ -263,10 +273,22 @@ test.each([
         ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
     ].find((each) => each.textContent === line);
     await after(() => row?.click());
-    expect(
-      page
-        ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
-        ?.getAttribute("aria-label"),
-    ).toBe(place);
+    expect(commentForm()).toBe(place);
   },
 );
+
+// Chromium gives the caret in a field as a range around the field, which a press on a line's number
+// leaves in place, as a number takes no selection.
+test("Given the caret in a field beside the diff, when the user presses an added line's number, then the comment form opens on that line", async () => {
+  await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines("caret")]);
+  const lane = document.createElement("div");
+  lane.append(document.createElement("textarea"));
+  composedRanges = [{ startContainer: lane, startOffset: 0, endContainer: lane, endOffset: 1 }];
+  const number = page
+    ?.querySelector("diffs-container")
+    ?.shadowRoot?.querySelector<HTMLElement>(
+      '[data-gutter] > [data-column-number="2"][data-line-type="change-addition"]',
+    );
+  await after(() => number?.click());
+  expect(commentForm()).toBe("Comment on line 2 of the new side");
+});
