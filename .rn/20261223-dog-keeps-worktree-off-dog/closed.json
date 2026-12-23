@@ -47,6 +47,20 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have dog's records keep whether each piece is active, and its sessions clear an ended piece whole, here and on GitHub, as dev/dog/architecture.md says, with the schema and the unit tests.",
+      "kind": "code",
+      "rests_on": [
+        "Each answer of a double is a record of what the real tool gave, in dev/dog/tests/recorded/. A new record comes from a throwaway repository, session, or worktree, never from the user's, and leaves nothing behind.",
+        "The tests hold the target's three assumptions as far as the scripts carry them, and no more: a record that says nothing of being active; an inactive piece's worktree and branch kept; an end that removes all four, with herdr and without; an end refused, naming what GitHub lacks, until the loss is confirmed; an end after a squash merge whose branch GitHub no longer holds, which isn't refused. Tests of a behavior that goes are removed."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

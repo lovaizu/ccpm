@@ -201,6 +201,33 @@ def test_end_of_changes_not_committed_is_refused_naming_them(shop: Bench, herdr:
     assert (branches(shop), github_branches(shop)) == ([BRANCH, "main"], [BRANCH, "main"])
 
 
+def test_end_names_a_changed_file_as_the_user_wrote_its_name(shop: Bench):
+    """Given a merged piece whose worktree holds a file not committed, with a Japanese name that
+    has a space
+    When sessions runs `session end`
+    Then it exits 1 with the name as it stands, neither escaped nor quoted"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    _leave_a_file(worktree, "請求書 12月.csv")
+    assert _end(shop, herdr=False) == _refused(
+        f"changes not committed in {worktree}: 請求書 12月.csv"
+    )
+
+
+def test_end_of_a_renamed_file_not_committed_is_refused_naming_both_names(shop: Bench):
+    """Given a merged piece in whose worktree a file was renamed, with the rename not committed
+    When sessions runs `session end`
+    Then it exits 1 naming the file by its old name and its new one"""
+    worktree = run_piece(shop, herdr=False)
+    _leave_a_file(worktree, "bill.py")
+    git(worktree, "add", "bill.py")
+    _with_pull(shop, worktree)
+    git(worktree, "mv", "bill.py", "invoice.py")
+    assert _end(shop, herdr=False) == _refused(
+        f"changes not committed in {worktree}: bill.py, invoice.py"
+    )
+
+
 def test_end_of_commits_never_pushed_is_refused_naming_each(shop: Bench):
     """Given a merged piece whose worktree holds two commits that it didn't push
     When sessions runs `session end`
@@ -222,6 +249,24 @@ def test_end_of_a_commit_pushed_after_the_pull_request_closed_is_refused_naming_
     late = pushed_elsewhere(shop, shop.folder)[:7]
     assert _end(shop, herdr=False) == _refused(f"commits of {BRANCH}: {late} made on the laptop")
     assert github_branches(shop) == [BRANCH, "main"]
+
+
+def test_end_of_a_commit_that_only_the_piece_s_and_the_mend_s_branches_hold_is_refused(
+    shop: Bench,
+):
+    """Given a closed piece onto whose branch another computer pushed a commit since, and a mend
+    made from that branch and pushed with no pull request, so that only the two branches on GitHub,
+    which both go, hold the commit
+    When sessions runs `session end`
+    Then it exits 1 naming the commit for each branch, and both stay on GitHub"""
+    _with_pull(shop, run_piece(shop, herdr=False), 303)
+    late = pushed_elsewhere(shop, shop.folder)[:7]
+    git(os.path.join(shop.folder, "other"), "push", "--quiet", "origin", f"{BRANCH}:{MEND}")
+    assert _end(shop, herdr=False) == _refused(
+        f"commits of {MEND}: {late} made on the laptop",
+        f"commits of {BRANCH}: {late} made on the laptop",
+    )
+    assert github_branches(shop) == [BRANCH, MEND, "main"]
 
 
 def test_end_of_a_commit_on_no_branch_is_refused_naming_it(shop: Bench):
@@ -340,6 +385,21 @@ def test_end_where_github_doesn_t_delete_the_branch_leaves_all_that_lies_here(sh
     assert branches(shop) == [BRANCH, "main"]
 
 
+def test_end_deletes_the_branch_on_github_whatever_the_checkout_s_pre_push_hook_says(shop: Bench):
+    """Given a merged piece, and a pre-push hook in the user's checkout that fails, as one that
+    checks what the checkout holds does
+    When sessions runs `session end`
+    Then it exits 0, with the branch gone on GitHub"""
+    _with_pull(shop, run_piece(shop, herdr=False))
+    hook = os.path.join(shop.checkout, ".git", "hooks", "pre-push")
+    os.makedirs(os.path.dirname(hook), exist_ok=True)
+    with open(hook, "w", encoding="utf-8") as f:
+        f.write("#!/bin/sh\nexit 1\n")
+    os.chmod(hook, 0o755)
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert github_branches(shop) == ["main"]
+
+
 def test_end_of_a_branch_that_the_user_s_checkout_holds_is_refused(shop: Bench):
     """Given a merged piece that runs on no computer, whose branch the user checked out in their
     own checkout
@@ -397,13 +457,16 @@ def test_end_of_a_kept_worktree_whose_workspace_the_user_closed_removes_it(shop:
     """Given a piece whose worktree a stop kept, whose workspace the user closed in herdr, leaving
     the worktree
     When sessions runs `session end`
-    Then it exits 0, having removed the worktree and the branch"""
+    Then it exits 0, having removed the worktree and the branch, and the next `session ready` makes
+    a worktree anew"""
     worktree = stopped_piece(shop, herdr=True)
     _with_pull(shop, worktree)
     shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
     assert _end(shop, herdr=True) == (0, "", "")
     assert not os.path.exists(worktree)
     assert branches(shop) == ["main"]
+    code, printed, _ = ready(shop, herdr=True)
+    assert (code, os.path.isdir(printed.rstrip("\n"))) == (0, True)
 
 
 @with_each_tool

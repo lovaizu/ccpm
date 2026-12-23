@@ -111,7 +111,10 @@ def delete(checkout: str, branch: str) -> None:
 
 def delete_on_github(checkout: str, branch: str) -> None:
     if _on_github(checkout, branch):
-        deleted = git.run(checkout, "push", "--quiet", "origin", "--delete", f"refs/heads/{branch}")
+        # Without the checkout's hooks, as a deletion sends no content for them to check, and one
+        # that fails on what the user's checkout holds would stop the end of a piece it isn't about.
+        push = ("-c", "core.hooksPath=/dev/null", "push", "--quiet", "origin", "--delete")
+        deleted = git.run(checkout, *push, f"refs/heads/{branch}")
         if deleted.code:
             raise CantRun(
                 f"GitHub didn't delete the branch {branch}, so what the piece left on this computer"
@@ -120,7 +123,10 @@ def delete_on_github(checkout: str, branch: str) -> None:
 
 
 def uncommitted(worktree: str) -> list[str]:
-    return [line[3:] for line in git.must(worktree, "status", "--porcelain").splitlines()]
+    # -z, as git escapes a name in Japanese without it, and --no-renames, as -z gives a rename's
+    # old name as an entry of another form.
+    listed = git.must(worktree, "status", "--porcelain", "-z", "--no-renames")
+    return [entry[3:] for entry in listed.split("\0") if entry]
 
 
 def tips(checkout: str, branch: str, worktree: str | None) -> list[str]:
