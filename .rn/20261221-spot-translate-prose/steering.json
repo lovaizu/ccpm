@@ -51,10 +51,9 @@
       },
       {
         "stage": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
