@@ -230,6 +230,26 @@ def branches(shop: Bench) -> list[str]:
     return git(shop.checkout, "branch", "--format=%(refname:short)").split("\n")
 
 
+def github_branches(shop: Bench) -> list[str]:
+    return git(_bare(shop), "branch", "--format=%(refname:short)").split("\n")
+
+
+def github_deletes(shop: Bench, branch: str) -> None:
+    """The branch deleted at its pull request's merge, as a repository of GitHub's may be set."""
+    git(_bare(shop), "branch", "--quiet", "-D", branch)
+
+
+def github_holds_pull(shop: Bench, branch: str, recorded: str, number: int, commit: str) -> None:
+    """The branch's pull request, as gh's record of one of that number tells it, whose commits
+    GitHub keeps under refs/pull/ once the branch is gone."""
+    git(_bare(shop), "update-ref", f"refs/pull/{number}/head", commit)
+    shop.double.answer(f"gh pr list {branch}", recorded)
+
+
+def _bare(shop: Bench) -> str:
+    return os.path.join(shop.github, f"{SHOP}.git")
+
+
 def hook_input(cwd: str) -> str:
     """Claude Code's input of SessionStart at a clear, as recorded, in the case's folder."""
     return json.dumps({**record("claude")["hook inputs"]["SessionStart"], "cwd": cwd})

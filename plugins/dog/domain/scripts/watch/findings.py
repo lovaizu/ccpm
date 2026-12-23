@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from watch.github import Pull
+from github import Pull
 
 _OPEN = "OPEN"
 

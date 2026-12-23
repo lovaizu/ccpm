@@ -37,6 +37,9 @@ _DEFAULTS = {
     "herdr agent prompt": "agent prompt",
     "herdr agent get": "agent get, before a turn",
     "herdr worktree remove": "worktree remove",
+    "herdr worktree remove --force": (
+        "worktree remove --force, of a worktree with a file not committed"
+    ),
     "herdr worktree open": "worktree open",
     "claude --bg": "--bg",
     "claude --resume": "--resume --bg, once stopped",
@@ -104,6 +107,7 @@ def _run(folder: str, program: str, args: list[str]) -> int:
     )
     call = f"{program} {args[0]}" if args[0].startswith("-") else f"{program} {' '.join(args[:2])}"
     call = call if call in _DEFAULTS else f"{program} {args[0]}"
+    call = f"{call} --force" if "--force" in args else call
     answers = _read(folder, _ANSWERS)
     head = args[args.index("--head") + 1] if "--head" in args else None
     name = answers.get(f"{call} {head}", answers.get(call, _DEFAULTS[call]))
@@ -112,8 +116,8 @@ def _run(folder: str, program: str, args: list[str]) -> int:
         answer["stdout"] = _made(folder, args, answer["stdout"])
     elif call == "herdr worktree open" and answer["exit"] == 0:
         answer["stdout"] = _opened(folder, args, answer["stdout"])
-    elif call == "herdr worktree remove" and answer["exit"] == 0:
-        answer["stdout"] = _removed(folder, answer["stdout"])
+    elif call.startswith("herdr worktree remove") and answer["exit"] == 0:
+        answer["stdout"] = _removed(folder, answer["stdout"], args[4:])
     sys.stdout.write(answer["stdout"])
     sys.stderr.write(answer["stderr"])
     return answer["exit"]
@@ -135,9 +139,9 @@ def _opened(folder: str, args: list[str], recorded: str) -> str:
     return recorded.replace(HERDR_WORKTREE, worktree)
 
 
-def _removed(folder: str, recorded: str) -> str:
+def _removed(folder: str, recorded: str, force: list[str]) -> str:
     checkout, worktree = _read(folder, _WORKTREES)[WORKSPACE]
-    subprocess.run(["git", "-C", checkout, "worktree", "remove", worktree], check=True)
+    subprocess.run(["git", "-C", checkout, "worktree", "remove", *force, worktree], check=True)
     return recorded.replace(HERDR_WORKTREE, worktree)
 
 

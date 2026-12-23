@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- Tell dog to set a piece aside, and it rests through each `/dog:up` and `/dog:dn` until you take it up again.
+- Tell dog to remove a piece, and dog clears all of it away.
+
+### Changed
+
+- Once a piece's pull request is closed, even without a merge, dog removes its session, worktree, and branch, and asks only where work would be lost.
+- A piece's branch on GitHub goes too once the piece ends.
+
 ### Fixed
 
 - `/dog:dn` ends each piece's session as soon as rn has stopped there, even where rn had nothing left to push.
