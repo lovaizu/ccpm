@@ -34,7 +34,8 @@
         "The least change that holds: the existing scripts, no new hook, script, or role unless the states can't show it."
       ],
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
