@@ -1,0 +1,30 @@
+{
+  "result": "made",
+  "files": [
+    "dev/dog/tests/outside_double.py",
+    "dev/dog/tests/private_bench.py",
+    "dev/dog/tests/recorded/herdr-0.9.5.json",
+    "dev/dog/tests/sessions_bench.py",
+    "dev/dog/tests/unit/test_dog_records_piece.py",
+    "dev/dog/tests/unit/test_dog_sessions_end.py",
+    "dev/dog/tests/unit/test_dog_sessions_mend.py",
+    "dev/dog/tests/unit/test_dog_sessions_stop.py",
+    "plugins/dog/domain/schemas/piece.schema.json",
+    "plugins/dog/domain/scripts/records/about.py",
+    "plugins/dog/domain/scripts/records/command.py",
+    "plugins/dog/domain/scripts/records/piece.py",
+    "plugins/dog/domain/scripts/records/pieces.py",
+    "plugins/dog/domain/scripts/sessions/background.py",
+    "plugins/dog/domain/scripts/sessions/checkout.py",
+    "plugins/dog/domain/scripts/sessions/clearing.py",
+    "plugins/dog/domain/scripts/sessions/command.py",
+    "plugins/dog/domain/scripts/sessions/herdr.py",
+    "plugins/dog/domain/scripts/sessions/mend.py",
+    "plugins/dog/domain/scripts/sessions/ways.py",
+    "plugins/dog/domain/scripts/watch/command.py",
+    "plugins/dog/domain/scripts/watch/findings.py",
+    "plugins/dog/domain/scripts/watch/github.py",
+    "plugins/dog/domain/scripts/watch/pace.py",
+    "plugins/dog/domain/scripts/github.py"
+  ]
+}

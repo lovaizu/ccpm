@@ -1,255 +1,437 @@
-"""The unit cases of sessions' `session end`, by which dog ends a piece on this computer with the
-parts that go."""
+"""The unit cases of sessions' `session end`, by which dog clears away all of an ended piece, here
+and on GitHub, and loses no work that the user didn't let go."""
 
 from __future__ import annotations
 
 import os
 
 import pytest
-from outside_double import PANE, SHORT_ID, WORKSPACE
-from private_bench import BRANCH, SHOP, records
+from outside_double import SHORT_ID, WORKSPACE
+from private_bench import BRANCH, SHOP
 from sessions_bench import (
     Bench,
     branches,
     calls,
     git,
-    herdr_worktree,
-    hook_input,
-    outside,
+    github_branches,
+    github_deletes,
+    github_holds_pull,
     own_worktree,
+    pushed_elsewhere,
     ready,
     run_piece,
     sessions,
     stopped_piece,
 )
 
-EXIT = "/exit"
+MEND = f"{BRANCH}-ci"
+NAMED = f"{SHOP} {BRANCH}"
+HERDR_REMOVES = ("herdr", ["worktree", "remove", "--workspace", WORKSPACE])
+CLAUDE_REMOVES = [
+    ("claude", ["agents", "--json", "--all"]),
+    ("claude", ["stop", SHORT_ID]),
+    ("claude", ["rm", SHORT_ID]),
+]
+PULLS = {250: "pr list --head, #250 merged", 303: "pr list --head, #303 closed"}
+with_each_tool = pytest.mark.parametrize("herdr", [True, False], ids=["herdr", "claude"])
 
 
-def _end(shop: Bench, herdr: bool, *parts: str) -> tuple[int, str, str]:
-    return sessions(shop, herdr, "session", "end", SHOP, BRANCH, shop.checkout, *parts)
+def _end(shop: Bench, herdr: bool, *confirmed: str) -> tuple[int, str, str]:
+    return sessions(shop, herdr, "session", "end", SHOP, BRANCH, shop.checkout, *confirmed)
 
 
-def test_end_at_a_merge_with_herdr_removes_the_workspace_and_the_branch_without_rn_s_stop(
-    shop: Bench,
+def _acts(shop: Bench) -> list[tuple[str, list[str]]]:
+    """The calls of herdr and claude, as gh is only read."""
+    return [(program, args) for program, args in calls(shop) if program != "gh"]
+
+
+def _commit(worktree: str, message: str) -> str:
+    """The commit as an end names it."""
+    git(worktree, "commit", "--quiet", "--allow-empty", "--message", message)
+    return git(worktree, "log", "-1", "--format=%h %s")
+
+
+def _pushed(worktree: str, branch: str, message: str) -> str:
+    _commit(worktree, message)
+    git(worktree, "push", "--quiet", "origin", branch)
+    return git(worktree, "rev-parse", "HEAD")
+
+
+def _with_pull(shop: Bench, worktree: str, number: int = 250) -> None:
+    """The piece's pull request, which holds the piece's one commit."""
+    commit = _pushed(worktree, BRANCH, "the CSV export")
+    github_holds_pull(shop, BRANCH, PULLS[number], number, commit)
+
+
+def _open_mend(shop: Bench) -> str:
+    """The open mend of the piece, with its worktree here."""
+    made = sessions(shop, False, "mend", "make", SHOP, BRANCH, MEND, shop.checkout)
+    worktree = made[1].rstrip("\n")
+    commit = _pushed(worktree, MEND, "mended")
+    github_holds_pull(shop, MEND, "pr list --head, mend #251 open and passed", 251, commit)
+    return worktree
+
+
+def _refused(*lost: str) -> tuple[int, str, str]:
+    named = "".join(f"  {each}\n" for each in lost)
+    return (
+        1,
+        "",
+        (
+            f"sessions: {NAMED} isn't ended, and nothing of it was removed, as this work would be"
+            " lost, which neither a pull request nor a branch that stays on GitHub holds:\n"
+            f"{named}"
+            "Ask the user whether it may go. Once they confirm it, run the same session end with"
+            " loss-confirmed after the checkout.\n"
+        ),
+    )
+
+
+def _leave_a_file(worktree: str, name: str) -> None:
+    with open(os.path.join(worktree, name), "w", encoding="utf-8") as f:
+        f.write("print('invoice')\n")
+
+
+@with_each_tool
+@pytest.mark.parametrize("number", [250, 303], ids=["merged", "closed"])
+def test_end_removes_the_session_the_worktree_and_the_branch_here_and_on_github(
+    shop: Bench, herdr: bool, number: int
 ):
-    """Given a session that herdr runs, whose pull request the user merged, which pushes nothing
-    more
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 0 at once, having given no word and had herdr remove the workspace and its
-    worktree, with the branch gone from the checkout, and no session of the piece runs"""
-    run_piece(shop, herdr=True)
-    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
-    assert calls(shop) == [("herdr", ["worktree", "remove", "--workspace", WORKSPACE])]
-    assert not os.path.exists(herdr_worktree(shop, BRANCH))
+    """Given a session with all it made in its pull request, which was merged or closed, its branch
+    still on GitHub
+    When sessions runs `session end`
+    Then it exits 0 with nothing asked, having removed the session, its worktree, and its branch
+    here and on GitHub, so that the piece may start anew"""
+    worktree = run_piece(shop, herdr)
+    _with_pull(shop, worktree, number)
+    assert _end(shop, herdr) == (0, "", "")
+    assert _acts(shop) == ([HERDR_REMOVES] if herdr else CLAUDE_REMOVES)
+    assert not os.path.exists(worktree)
+    assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+    assert sessions(shop, herdr, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")
+
+
+@with_each_tool
+def test_end_removes_the_open_mend_with_its_piece(shop: Bench, herdr: bool):
+    """Given a piece whose pull request was merged while its mend's was open, the mend's worktree
+    here
+    When sessions runs `session end`
+    Then it exits 0, having removed the mend's worktree and its branch here and on GitHub too, and
+    the mend is no longer known here"""
+    _with_pull(shop, run_piece(shop, herdr))
+    worktree = _open_mend(shop)
+    assert _end(shop, herdr) == (0, "", "")
+    assert not os.path.exists(worktree)
+    assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+    assert sessions(shop, herdr, "mend", "remove", SHOP, MEND)[0] == 1
+
+
+def test_end_deletes_the_mend_s_branch_on_github_before_the_piece_s(shop: Bench):
+    """Given a merged piece with an open mend, and GitHub noting each branch as it goes
+    When sessions runs `session end`
+    Then GitHub lost the mend's branch first"""
+    _with_pull(shop, run_piece(shop, herdr=False))
+    _open_mend(shop)
+    gone = os.path.join(shop.folder, "gone")
+    hook = os.path.join(shop.github, f"{SHOP}.git", "hooks", "update")
+    with open(hook, "w", encoding="utf-8") as f:
+        f.write(f"#!/bin/sh\necho \"$1\" >>'{gone}'\n")
+    os.chmod(hook, 0o755)
+    _end(shop, herdr=False)
+    with open(gone, encoding="utf-8") as f:
+        assert f.read() == f"refs/heads/{MEND}\nrefs/heads/{BRANCH}\n"
+
+
+def test_end_removes_a_mend_that_another_computer_made(shop: Bench):
+    """Given a closed piece whose mend another computer made, so that only GitHub holds the mend's
+    branch
+    When sessions runs `session end`
+    Then it exits 0, and GitHub holds neither branch"""
+    _with_pull(shop, run_piece(shop, herdr=False), 303)
+    other = os.path.join(shop.folder, "other")
+    git(shop.folder, "clone", "--quiet", os.path.join(shop.github, f"{SHOP}.git"), other)
+    git(other, "checkout", "--quiet", "-b", MEND)
+    commit = _pushed(other, MEND, "mended")
+    github_holds_pull(shop, MEND, "pr list --head, mend #251 open and passed", 251, commit)
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert github_branches(shop) == ["main"]
+
+
+def test_end_after_a_squash_merge_whose_branch_github_deleted_isn_t_refused(shop: Bench):
+    """Given a piece squash merged, its branch deleted on GitHub at the merge, so that only its
+    pull request holds its commits
+    When sessions runs `session end`
+    Then it exits 0, with its worktree and branch gone"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    github_deletes(shop, BRANCH)
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert not os.path.exists(worktree)
     assert branches(shop) == ["main"]
-    assert sessions(shop, True, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")
 
 
-def test_end_at_a_merge_without_herdr_removes_the_background_session_its_worktree_and_branch(
-    shop: Bench,
+@with_each_tool
+def test_end_of_what_a_piece_that_ended_on_another_computer_left_here_isn_t_refused(
+    shop: Bench, herdr: bool
 ):
-    """Given a background session, whose pull request the user merged
-    When sessions runs `session end` with branch, worktree, and session, in any order
-    Then it exits 0, having stopped and removed the session with no word given, and removed its
-    worktree and branch"""
-    run_piece(shop, herdr=False)
-    assert _end(shop, False, "branch", "worktree", "session") == (0, "", "")
-    assert calls(shop) == [
-        ("claude", ["agents", "--json", "--all"]),
-        ("claude", ["stop", SHORT_ID]),
-        ("claude", ["rm", SHORT_ID]),
-    ]
-    assert not os.path.exists(own_worktree(shop, BRANCH))
+    """Given a piece whose worktree a stop kept here, which went on on another computer and was
+    squash merged there, its branch deleted, so that its pull request holds commits unknown here
+    When sessions runs `session end`
+    Then it exits 0, with the worktree and the branch gone"""
+    worktree = stopped_piece(shop, herdr)
+    commit = pushed_elsewhere(shop, shop.folder)
+    github_holds_pull(shop, BRANCH, PULLS[250], 250, commit)
+    github_deletes(shop, BRANCH)
+    assert _end(shop, herdr) == (0, "", "")
+    assert not os.path.exists(worktree)
     assert branches(shop) == ["main"]
 
 
-def test_end_of_a_piece_with_no_session_here_deletes_the_branch_that_the_checkout_holds(
-    shop: Bench,
-):
-    """Given a piece that runs on no computer, merged while dog didn't run, whose branch the
-    checkout still holds
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 0, having run no program but git, with the branch gone from the checkout"""
-    git(shop.checkout, "branch", BRANCH)
-    assert _end(shop, False, "session", "worktree", "branch") == (0, "", "")
-    assert shop.double.calls() == []
-    assert branches(shop) == ["main"]
+@with_each_tool
+def test_end_of_changes_not_committed_is_refused_naming_them(shop: Bench, herdr: bool):
+    """Given a merged piece whose worktree holds a file not committed
+    When sessions runs `session end`
+    Then it exits 1 naming the file, having removed nothing here or on GitHub"""
+    worktree = run_piece(shop, herdr)
+    _with_pull(shop, worktree)
+    _leave_a_file(worktree, "invoice.py")
+    assert _end(shop, herdr) == _refused(f"changes not committed in {worktree}: invoice.py")
+    assert _acts(shop) == []
+    assert os.path.isfile(os.path.join(worktree, "invoice.py"))
+    assert (branches(shop), github_branches(shop)) == ([BRANCH, "main"], [BRANCH, "main"])
 
 
-def test_end_of_a_piece_whose_branch_the_checkout_lacks_leaves_the_checkout_as_it_was(
-    shop: Bench,
-):
-    """Given a piece that ran on another computer alone, merged while dog didn't run, of which the
-    checkout holds no branch
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 0, having changed nothing"""
-    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
+def test_end_of_commits_never_pushed_is_refused_naming_each(shop: Bench):
+    """Given a merged piece whose worktree holds two commits that it didn't push
+    When sessions runs `session end`
+    Then it exits 1 naming the two alone, having removed nothing"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    one, two = _commit(worktree, "one"), _commit(worktree, "two")
+    assert _end(shop, herdr=False) == _refused(f"commits of {BRANCH}: {two}, {one}")
+    assert _acts(shop) == []
+    assert (branches(shop), github_branches(shop)) == ([BRANCH, "main"], [BRANCH, "main"])
+
+
+def test_end_of_a_commit_pushed_after_the_pull_request_closed_is_refused_naming_it(shop: Bench):
+    """Given a closed piece onto whose branch another computer pushed a commit since, so that only
+    the branch on GitHub, which goes, holds it
+    When sessions runs `session end`
+    Then it exits 1 naming the commit, and GitHub's branch stays"""
+    _with_pull(shop, run_piece(shop, herdr=False), 303)
+    late = pushed_elsewhere(shop, shop.folder)[:7]
+    assert _end(shop, herdr=False) == _refused(f"commits of {BRANCH}: {late} made on the laptop")
+    assert github_branches(shop) == [BRANCH, "main"]
+
+
+def test_end_of_a_commit_on_no_branch_is_refused_naming_it(shop: Bench):
+    """Given a merged piece whose worktree left its branch for a commit on none
+    When sessions runs `session end`
+    Then it exits 1 naming the commit"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    git(worktree, "checkout", "--quiet", "--detach")
+    tried = _commit(worktree, "tried")
+    assert _end(shop, herdr=False) == _refused(f"commits of {BRANCH}: {tried}")
+
+
+def test_end_of_a_mend_s_work_that_github_lacks_is_refused_naming_it(shop: Bench):
+    """Given a merged piece whose mend's worktree holds a commit not pushed and a file not
+    committed
+    When sessions runs `session end`
+    Then it exits 1 naming both, having removed nothing of the piece or its mend"""
+    _with_pull(shop, run_piece(shop, herdr=False))
+    worktree = _open_mend(shop)
+    again = _commit(worktree, "mended again")
+    _leave_a_file(worktree, "invoice.py")
+    assert _end(shop, herdr=False) == _refused(
+        f"changes not committed in {worktree}: invoice.py", f"commits of {MEND}: {again}"
+    )
+    assert branches(shop) == [BRANCH, MEND, "main"]
+    assert github_branches(shop) == [BRANCH, MEND, "main"]
+
+
+@with_each_tool
+def test_end_with_the_loss_confirmed_removes_the_work_that_github_lacks(shop: Bench, herdr: bool):
+    """Given a closed piece whose worktree holds a commit not pushed and a file not committed, and
+    the user's word that they may go
+    When sessions runs `session end` with loss-confirmed
+    Then it exits 0, with the session, the worktree, and the branch here and on GitHub gone"""
+    worktree = run_piece(shop, herdr)
+    _with_pull(shop, worktree)
+    _commit(worktree, "one")
+    _leave_a_file(worktree, "invoice.py")
+    assert _end(shop, herdr, "loss-confirmed") == (0, "", "")
+    program, args = HERDR_REMOVES
+    assert _acts(shop) == ([(program, [*args, "--force"])] if herdr else CLAUDE_REMOVES)
+    assert not os.path.exists(worktree)
+    assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+
+
+def test_end_of_a_worktree_with_files_that_git_ignores_isn_t_refused(shop: Bench):
+    """Given a merged piece whose worktree holds a file that git ignores, as each setup leaves
+    When sessions runs `session end`
+    Then it exits 0, with the worktree gone"""
+    worktree = run_piece(shop, herdr=False)
+    _leave_a_file(worktree, ".gitignore")
+    with open(os.path.join(worktree, ".gitignore"), "w", encoding="utf-8") as f:
+        f.write("installed\n")
+    git(worktree, "add", ".gitignore")
+    _with_pull(shop, worktree)
+    _leave_a_file(worktree, "installed")
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert not os.path.exists(worktree)
+
+
+@pytest.mark.parametrize("confirmed", [(), ("loss-confirmed",)], ids=["unasked", "confirmed"])
+def test_end_where_git_can_t_reach_github_removes_nothing(shop: Bench, confirmed: tuple[str, ...]):
+    """Given a session, and GitHub out of the network's reach
+    When sessions runs `session end`, with the loss confirmed or not
+    Then it exits 2 saying to end the piece again once GitHub is reached, having removed nothing"""
+    worktree = run_piece(shop, herdr=False)
+    os.rename(os.path.join(shop.github, f"{SHOP}.git"), os.path.join(shop.folder, "away"))
+    code, printed, said = _end(shop, False, *confirmed)
+    assert (code, printed) == (2, "")
+    assert said.startswith(
+        "sessions: GitHub can't be reached, and nothing of the piece was removed, as only GitHub"
+        " says what it would still hold of it: end it again once GitHub is reached: "
+    )
+    assert _acts(shop) == []
+    assert os.path.isdir(worktree)
+    assert branches(shop) == [BRANCH, "main"]
+
+
+def test_end_where_gh_can_t_reach_github_removes_nothing(shop: Bench):
+    """Given a session, and gh out of GitHub's reach
+    When sessions runs `session end`
+    Then it exits 2 with gh's words, saying to end the piece again once GitHub is reached, having
+    removed nothing"""
+    worktree = run_piece(shop, herdr=False)
+    shop.double.answer("gh pr list", "pr list --head, offline")
+    assert _end(shop, herdr=False) == (
+        2,
+        "",
+        (
+            "sessions: GitHub can't be reached, and nothing of the piece was removed, as only"
+            " GitHub says what it would still hold of it: end it again once GitHub is reached:"
+            ' Post "https://api.github.com/graphql": proxyconnect tcp: dial tcp 127.0.0.1:9:'
+            " connect: connection refused\n"
+        ),
+    )
+    assert _acts(shop) == []
+    assert os.path.isdir(worktree)
+
+
+def test_end_where_github_doesn_t_delete_the_branch_leaves_all_that_lies_here(shop: Bench):
+    """Given a merged piece whose branch GitHub is set to let no one delete
+    When sessions runs `session end`
+    Then it exits 2 with GitHub's words, and the session, its worktree, and its branch stay"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    git(os.path.join(shop.github, f"{SHOP}.git"), "config", "receive.denyDeletes", "true")
+    code, printed, said = _end(shop, herdr=False)
+    assert (code, printed) == (2, "")
+    assert said.startswith(
+        f"sessions: GitHub didn't delete the branch {BRANCH}, so what the piece left on this"
+        " computer stays: "
+    )
+    assert _acts(shop) == []
+    assert os.path.isdir(worktree)
+    assert branches(shop) == [BRANCH, "main"]
+
+
+def test_end_of_a_branch_that_the_user_s_checkout_holds_is_refused(shop: Bench):
+    """Given a merged piece that runs on no computer, whose branch the user checked out in their
+    own checkout
+    When sessions runs `session end`
+    Then it exits 1 saying to have them switch it, having removed nothing here or on GitHub"""
+    git(shop.checkout, "checkout", "--quiet", "-b", BRANCH)
+    _with_pull(shop, shop.checkout)
+    assert _end(shop, herdr=False) == (
+        1,
+        "",
+        (
+            f"sessions: {NAMED} isn't ended, and nothing of it was removed, as {shop.checkout},"
+            f" which dog didn't make, has the branch {BRANCH} checked out, and git deletes no such"
+            " branch: have the user switch that folder to another branch, then end the piece"
+            " again.\n"
+        ),
+    )
+    assert (branches(shop), github_branches(shop)) == ([BRANCH, "main"], [BRANCH, "main"])
+
+
+def test_end_of_a_piece_with_no_worktree_here_deletes_its_branch(shop: Bench):
+    """Given a merged piece that runs on no computer, whose branch alone the checkout and GitHub
+    still hold
+    When sessions runs `session end`
+    Then it exits 0, with both branches gone"""
+    git(shop.checkout, "checkout", "--quiet", "-b", BRANCH)
+    _with_pull(shop, shop.checkout)
+    git(shop.checkout, "checkout", "--quiet", "main")
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert _acts(shop) == []
+    assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+
+
+def test_end_of_a_piece_that_left_nothing_exits_0(shop: Bench):
+    """Given a piece that ran on another computer alone, whose branch GitHub deleted at its merge
+    When sessions runs `session end`
+    Then it exits 0, having run no program but git"""
+    assert _end(shop, herdr=True) == (0, "", "")
     assert (shop.double.calls(), branches(shop)) == ([], ["main"])
 
 
-def test_end_keeping_all_leaves_the_session_whose_renewal_then_adds_nothing(shop: Bench):
-    """Given a session that herdr runs, whose pull request was closed without a merge, of which the
-    user keeps all, and whose record dog moved among the ended
-    When sessions runs `session end` with no part, and later the knowledge hook runs
-    `session renew` in the session
-    Then the end exits 0, having given no word and removed nothing, and the renewal exits 0
-    printing nothing, so that the session's compaction or clear goes on"""
-    run_piece(shop, herdr=True)
-    records(outside(shop, False), "piece", "end", SHOP, BRANCH)
-    assert _end(shop, True) == (0, "", "")
-    worktree = herdr_worktree(shop, BRANCH)
-    assert calls(shop) == []
-    assert os.path.isdir(worktree)
-    assert branches(shop) == [BRANCH, "main"]
-    assert sessions(shop, True, "session", "renew", given=hook_input(worktree)) == (0, "", "")
-
-
-def test_end_of_the_session_alone_without_herdr_keeps_its_worktree_and_branch(shop: Bench):
-    """Given a background session, whose pull request was closed, and the user's word that only
-    the session goes
-    When sessions runs `session end` with session
-    Then it exits 0, having stopped and removed the session, with its worktree and branch kept"""
-    run_piece(shop, herdr=False)
-    assert _end(shop, False, "session") == (0, "", "")
-    assert calls(shop)[-2:] == [("claude", ["stop", SHORT_ID]), ("claude", ["rm", SHORT_ID])]
-    assert os.path.isdir(own_worktree(shop, BRANCH))
-    assert branches(shop) == [BRANCH, "main"]
-
-
-def test_end_of_the_session_alone_with_herdr_ends_claude_keeping_the_workspace(shop: Bench):
-    """Given a session that herdr runs, and the user's word that only the session goes
-    When sessions runs `session end` with session
-    Then it exits 0, having ended Claude Code by its /exit, with herdr's workspace, its worktree,
-    and the branch kept"""
-    run_piece(shop, herdr=True)
-    assert _end(shop, True, "session") == (0, "", "")
-    assert calls(shop) == [("herdr", ["agent", "prompt", PANE, EXIT])]
-    assert os.path.isdir(herdr_worktree(shop, BRANCH))
-    assert branches(shop) == [BRANCH, "main"]
-
-
-@pytest.mark.parametrize(
-    ("parts", "refused"),
-    [
-        pytest.param(
-            ("worktree",),
-            f"the session of {SHOP} {BRANCH} runs in its worktree, which can't go while the session"
-            " stays: remove the session with it, or keep the worktree.",
-            id="the worktree without the session",
-        ),
-        pytest.param(
-            ("session", "branch"),
-            f"the branch of {SHOP} {BRANCH} is the one that its worktree holds, which git deletes"
-            " only once the worktree is gone: remove the worktree with it, or keep the branch.",
-            id="the branch without the worktree",
-        ),
-    ],
-)
-def test_end_of_a_part_that_can_t_go_while_another_stays_is_refused(
-    shop: Bench, parts: tuple[str, ...], refused: str
-):
-    """Given a background session, and the user's word that its worktree goes while the session
-    stays, or its branch while the worktree stays
-    When sessions runs `session end` with those parts
-    Then it exits 1 saying why the part can't go alone, having changed nothing"""
-    run_piece(shop, herdr=False)
-    assert _end(shop, False, *parts) == (1, "", f"sessions: {refused}\n")
-    assert (calls(shop), branches(shop)) == ([], [BRANCH, "main"])
-
-
-def test_end_of_a_worktree_with_changes_not_committed_is_refused(shop: Bench):
-    """Given a background session whose worktree holds a change not committed
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 1 saying that the worktree holds changes no merge or push holds, having changed
-    nothing"""
-    worktree = run_piece(shop, herdr=False)
-    with open(os.path.join(worktree, "invoice.py"), "w", encoding="utf-8") as f:
-        f.write("print('invoice')\n")
-    assert _end(shop, False, "session", "worktree", "branch") == (
-        1,
-        "",
-        (
-            f"sessions: {worktree} holds changes not committed, which no merge or push holds: have"
-            " the user commit, push, or discard them in the piece's session, or keep the"
-            " worktree.\n"
-        ),
-    )
-    assert (calls(shop), branches(shop)) == ([], [BRANCH, "main"])
-
-
-@pytest.mark.parametrize(
-    "parts",
-    [
-        pytest.param(("pane",), id="a part that a piece hasn't"),
-        pytest.param(("branch", "branch"), id="a part twice"),
-    ],
-)
-def test_end_with_parts_out_of_form_is_refused(shop: Bench, parts: tuple[str, ...]):
-    """Given a part that a piece hasn't, or one named twice
-    When sessions runs `session end` with it
-    Then it exits 1 saying which parts it takes"""
-    assert _end(shop, False, *parts) == (
-        1,
-        "",
-        (
-            f"sessions: {' '.join(parts)!r} isn't a list of the parts of a piece that go, each of"
-            " session, worktree, and branch at most once, such as session worktree branch at its"
-            " merge.\n"
-        ),
-    )
-
-
-def test_end_at_a_merge_of_a_worktree_a_stop_kept_with_herdr_removes_it_and_the_branch(
-    shop: Bench,
-):
-    """Given a piece whose worktree a stop kept in herdr's workspace, whose pull request the user
-    merged while dog didn't run
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 0, having given no word and had herdr remove the workspace and its worktree, with
-    the branch gone from the checkout"""
-    worktree = stopped_piece(shop, herdr=True)
-    before = len(calls(shop))
-    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
-    assert calls(shop)[before:] == [("herdr", ["worktree", "remove", "--workspace", WORKSPACE])]
-    assert not os.path.exists(worktree)
-    assert branches(shop) == ["main"]
-
-
-def test_end_at_a_merge_of_a_kept_worktree_whose_workspace_the_user_closed_removes_it(
-    shop: Bench,
-):
-    """Given a piece whose worktree a stop kept, whose workspace the user closed in herdr, leaving
-    the worktree, and whose pull request the user merged
-    When sessions runs `session end` with session, worktree, and branch
-    Then it exits 0, having removed the worktree and the branch"""
-    worktree = stopped_piece(shop, herdr=True)
-    shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
-    assert _end(shop, True, "session", "worktree", "branch") == (0, "", "")
-    assert not os.path.exists(worktree)
-    assert branches(shop) == ["main"]
-
-
-def test_end_of_a_worktree_ready_made_without_herdr_removes_it_and_the_branch(shop: Bench):
+def test_end_of_a_worktree_whose_session_never_started_removes_it(shop: Bench):
     """Given a piece whose worktree session ready made outside herdr, with no session started in
-    it, which the user called off
-    When sessions runs `session end` with session, worktree, and branch
+    it, which the user has removed
+    When sessions runs `session end`
     Then it exits 0, having run no claude, with the worktree and the branch gone"""
     ready(shop, herdr=False)
-    assert _end(shop, False, "session", "worktree", "branch") == (0, "", "")
-    assert shop.double.calls() == []
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert _acts(shop) == []
     assert not os.path.exists(own_worktree(shop, BRANCH))
     assert branches(shop) == ["main"]
 
 
-def test_end_of_the_session_alone_of_a_kept_worktree_gives_no_word_and_keeps_it(shop: Bench):
-    """Given a piece whose worktree a stop kept, closed without a merge, and the user's word that
-    only the session goes
-    When sessions runs `session end` with session
-    Then it exits 0, having given no word, with the worktree and the branch kept"""
+def test_end_of_a_kept_worktree_whose_workspace_the_user_closed_removes_it(shop: Bench):
+    """Given a piece whose worktree a stop kept, whose workspace the user closed in herdr, leaving
+    the worktree
+    When sessions runs `session end`
+    Then it exits 0, having removed the worktree and the branch"""
     worktree = stopped_piece(shop, herdr=True)
-    before = len(calls(shop))
-    assert _end(shop, True, "session") == (0, "", "")
-    assert len(calls(shop)) == before
+    _with_pull(shop, worktree)
+    shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
+    assert _end(shop, herdr=True) == (0, "", "")
+    assert not os.path.exists(worktree)
+    assert branches(shop) == ["main"]
+
+
+@with_each_tool
+def test_end_of_a_worktree_that_the_user_removed_by_hand_clears_the_rest(shop: Bench, herdr: bool):
+    """Given a merged piece whose worktree the user removed by hand, with its workspace in herdr
+    When sessions runs `session end`
+    Then it exits 0, with the branch gone here and on GitHub"""
+    worktree = run_piece(shop, herdr)
+    _with_pull(shop, worktree)
+    git(shop.checkout, "worktree", "remove", worktree)
+    shop.double.answer("herdr worktree remove", "worktree remove, of a workspace that isn't there")
+    assert _end(shop, herdr) == (0, "", "")
+    assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+    assert sessions(shop, herdr, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")
+
+
+def test_end_with_another_word_than_loss_confirmed_is_refused(shop: Bench):
+    """Given a session, and `session end` as it was before, with the parts that go
+    When sessions runs it with session after the checkout
+    Then it exits 1 saying the one word it takes, having removed nothing"""
+    worktree = run_piece(shop, herdr=False)
+    assert _end(shop, False, "session") == (
+        1,
+        "",
+        (
+            "sessions: 'session' isn't loss-confirmed, the one word that session end takes after"
+            " the checkout, once the user confirmed that the work it named may be lost.\n"
+        ),
+    )
+    assert shop.double.calls() == []
     assert os.path.isdir(worktree)
-    assert branches(shop) == [BRANCH, "main"]

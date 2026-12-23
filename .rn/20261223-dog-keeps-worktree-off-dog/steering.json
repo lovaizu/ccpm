@@ -32,7 +32,8 @@
         "The tests hold the target's three assumptions as far as the scripts carry them, and no more: a record that says nothing of being active; an inactive piece's worktree and branch kept; an end that removes all four, with herdr and without; an end refused, naming what GitHub lacks, until the loss is confirmed; an end after a squash merge whose branch GitHub no longer holds, which isn't refused. Tests of a behavior that goes are removed."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -43,18 +44,8 @@
         "The steps name the scripts' commands as the scripts' own usage gives them."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "004",
-      "task": "Tell dog's users in plugins/dog/README.md that a piece can be inactive, how to say so, and what goes once a pull request is closed, and add the changes to plugins/dog/CHANGELOG.md under Unreleased.",
-      "kind": "readme",
-      "rests_on": [
-        "Each part of the README that tells of /dog:up, /dog:dn, or a piece's end agrees with it, such as the section What's left on your computer once a piece ends?, whose answer on a close without a merge no longer holds.",
-        "dog's version stays as it is, as the user batches releases, and each CHANGELOG entry is one short sentence."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

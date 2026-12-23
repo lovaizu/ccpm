@@ -21,6 +21,18 @@ def stop(outside: Outside, repository: str, branch: str) -> str:
     return _decided_at_once(private.of(outside), repository, branch, piece.stopped, "stops on")
 
 
+def activate(outside: Outside, repository: str, branch: str) -> str:
+    return _decided_at_once(
+        private.of(outside), repository, branch, piece.activated, "is made active on"
+    )
+
+
+def deactivate(outside: Outside, repository: str, branch: str) -> str:
+    return _decided_at_once(
+        private.of(outside), repository, branch, piece.deactivated, "is made inactive on"
+    )
+
+
 def forget(outside: Outside, repository: str, branch: str) -> str:
     """For a piece whose first session never started."""
     return _decided_at_once(
@@ -54,6 +66,13 @@ def end(outside: Outside, repository: str, branch: str) -> str:
         os.remove(record)
 
     return private.keep(own, archived, f"{named} ends", write)
+
+
+def has_ended(outside: Outside, repository: str, branch: str) -> bool:
+    """Read in the clone as the last sync left it, as the list of the pieces under way is."""
+    path = _in(piece.ARCHIVE, repository, branch)
+    with private.held(private.of(outside)) as clone:
+        return os.path.isfile(os.path.join(clone, path))
 
 
 def text_of(outside: Outside, repository: str, branch: str) -> str:

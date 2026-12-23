@@ -19,6 +19,20 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Tell dog's users in plugins/dog/README.md that a piece can be inactive, how to say so, and what goes once a pull request is closed, and add the changes to plugins/dog/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "rests_on": [
+        "Each part of the README that tells of /dog:up, /dog:dn, or a piece's end agrees with it, such as the section What's left on your computer once a piece ends?, whose answer on a close without a merge no longer holds.",
+        "dog's version stays as it is, as the user batches releases, and each CHANGELOG entry is one short sentence."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

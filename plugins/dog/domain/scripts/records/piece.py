@@ -1,6 +1,7 @@
 """A piece's record: where it lies in the private repository, its form, and which computer may
 write it, so that a piece runs on one computer at a time, moves only once a stop left it whole on
-GitHub, and goes on as the last conversation of dog left it."""
+GitHub, rests while the user has it inactive, and goes on as the last conversation of dog left
+it."""
 
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ _NOTE_FORM = (
 
 class Record(NamedTuple):
     computer: str | None
+    active: bool = True
     evaluations: tuple[str, ...] = ()
     arrangements: tuple[str, ...] = ()
     progress: str | None = None
@@ -95,6 +97,11 @@ def taken(held: Record | None, piece: str, computer: str) -> Record:
             f"{piece} runs on {held.computer}, and moves to this computer only once /dog:dn there"
             " has left all it made on GitHub."
         )
+    if not held.active:
+        raise Refused(
+            f"{piece} is inactive, and runs on no computer until the user takes it up again: once"
+            " they do, run records piece activate first."
+        )
     return held._replace(computer=computer)
 
 
@@ -107,6 +114,15 @@ def running_here(held: Record | None, piece: str, computer: str) -> Record:
 
 def stopped(held: Record | None, piece: str, computer: str) -> Record:
     return running_here(held, piece, computer)._replace(computer=None)
+
+
+def activated(held: Record | None, piece: str, computer: str) -> Record:
+    return _not_elsewhere(under_way(held, piece), piece, computer)._replace(active=True)
+
+
+def deactivated(held: Record | None, piece: str, computer: str) -> Record:
+    record = _not_elsewhere(under_way(held, piece), piece, computer)
+    return record._replace(computer=None, active=False)
 
 
 def never_started(held: Record | None, piece: str, computer: str) -> None:
@@ -151,10 +167,12 @@ def _held_at(path: str) -> Record:
     if not _in_form(held):
         raise CantRun(
             f"{path} isn't a piece's record of dog's, which holds computer, with or without"
-            " evaluations, arrangements, and progress, and nothing else."
+            " active, evaluations, arrangements, and progress, and nothing else."
         )
     evaluations, arrangements = (tuple(held.get(field, [])) for field in SETTLED)
-    return Record(held["computer"], evaluations, arrangements, held.get("progress"))
+    # A record kept before dog set pieces aside says nothing of it, and its piece is active.
+    active = held.get("active", True)
+    return Record(held["computer"], active, evaluations, arrangements, held.get("progress"))
 
 
 def _json_at(path: str) -> Any:
@@ -181,6 +199,7 @@ def _in_form(held: Any) -> bool:
     computer, progress = held["computer"], held.get("progress")
     return (
         (computer is None or (isinstance(computer, str) and computer != ""))
+        and isinstance(held.get("active", True), bool)
         and _settled_in_form(held)
         and (progress is None or is_sentence(progress))
     )
