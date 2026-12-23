@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "Only the user marks the pull request ready and merges it.",
+    "Faults that a test can show are checked by tests and never put to the user to check."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}
