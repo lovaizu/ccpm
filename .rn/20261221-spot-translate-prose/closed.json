@@ -216,6 +216,30 @@
       "stage": "refactoring",
       "next": "refactorer",
       "closed": "canceled"
+    },
+    {
+      "id": "023",
+      "task": "Mend what dev/spot/architecture.md, plugins/spot/README.md, and dev/spot/video/README.md say of the translation where the code does otherwise: when a line stays as written, when the browser keeps a run's translation, and the oldest Claude Code that the video's steps run on.",
+      "kind": "architecture",
+      "rests_on": [
+        "#313 が spot の README とアーキテクチャ文書を書き直しているので、事実の違う箇所だけを直し、ほかの文は書かれたまま残す。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Have the case of dev/spot/tests/unit/server/picker.test.ts on a block of words that the file's script draws while Translate is on pass on every run.",
+      "kind": "test-implementation",
+      "rests_on": [
+        "単体テストは実際の時間を待たず、時計を偽物にする。検査を通すために、確かめる内容を弱めない。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
