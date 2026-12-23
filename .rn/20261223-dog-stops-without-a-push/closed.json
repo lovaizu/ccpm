@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/dog/architecture.md how /dog:dn knows that rn has finished its stop and that the piece is whole on GitHub, in place of waiting for a push since the stop, in each place that tells of the stop: its sequence and its strategies.",
+      "kind": "architecture",
+      "rests_on": [
+        "Issue #315: a push since rn's stop never comes where rn had nothing to push, so sessions waits its ten minutes and refuses. The records of two such sessions show rn's turn ending 5 and 8 seconds after /rn:dn.",
+        "A worktree clean and level with GitHub alone doesn't show that rn finished, as it can look so before rn's turn begins or while it runs. What shows it is that the turn that took rn's stop began and ended.",
+        "Both tools tell a session's state: `herdr agent get <pane>` gives agent_status (idle, working, blocked, done, unknown) and a state_change_seq that rises at each change of state, and `herdr agent prompt --wait` waits for the turn, though where the agent works already, the end of the turn under way may satisfy it (`herdr --skill`, herdr 0.9.5). `claude agents --json --all` gives status busy or idle for each session.",
+        "The least change that holds: the existing scripts, no new hook, script, or role unless the states can't show it."
+      ],
+      "stage": "design",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

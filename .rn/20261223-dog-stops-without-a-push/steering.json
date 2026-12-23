@@ -24,30 +24,20 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Say in dev/dog/architecture.md how /dog:dn knows that rn has finished its stop and that the piece is whole on GitHub, in place of waiting for a push since the stop, in each place that tells of the stop: its sequence and its strategies.",
-      "kind": "architecture",
-      "rests_on": [
-        "Issue #315: a push since rn's stop never comes where rn had nothing to push, so sessions waits its ten minutes and refuses. The records of two such sessions show rn's turn ending 5 and 8 seconds after /rn:dn.",
-        "A worktree clean and level with GitHub alone doesn't show that rn finished, as it can look so before rn's turn begins or while it runs. What shows it is that the turn that took rn's stop began and ended.",
-        "Both tools tell a session's state: `herdr agent get <pane>` gives agent_status (idle, working, blocked, done, unknown) and a state_change_seq that rises at each change of state, and `herdr agent prompt --wait` waits for the turn, though where the agent works already, the end of the turn under way may satisfy it (`herdr --skill`, herdr 0.9.5). `claude agents --json --all` gives status busy or idle for each session.",
-        "The least change that holds: the existing scripts, no new hook, script, or role unless the states can't show it."
-      ],
-      "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "002",
       "task": "Have sessions' `session stop` end a piece's session as the design in dev/dog/architecture.md says, with its unit tests, and bring what tells of the wait for a push into step: plugins/dog/domain/orchestrator.md, plugins/dog/README.md, and plugins/dog/CHANGELOG.md under Unreleased.",
       "kind": "code",
       "rests_on": [
         "The unit tests in dev/dog/tests/unit/test_dog_sessions_stop.py cover, with herdr and without: nothing to push ends soon; a clean worktree isn't enough before rn's turn has begun and ended; a turn under way as the stop comes; something left unpushed is refused with what it is.",
         "Each answer of a double is a record of what the real tool gave, in dev/dog/tests/recorded/. A new record comes from a throwaway session of herdr's or Claude Code's own, never from the user's sessions, and leaves nothing behind.",
-        "The refusal's message says what keeps the piece in words that hold where no push was due."
+        "The refusal's message says what keeps the piece in words that hold where no push was due.",
+        "Seen with throwaway sessions (Claude Code 2.1.356): right after `claude --resume --bg`, `claude agents --json --all` shows the session idle, busy from about 0.1 s, and idle once the turn ended, with state still working in both idles. So the code has to see busy once before it takes idle as the end, and a look every five seconds can miss a turn that short; one look costs about 0.03 s. A stopped session has no status, which isn't idle.",
+        "Seen with a throwaway session (herdr 0.9.5): after a prompt from idle, the state stays idle for 0.2 to 0.3 s, then working, then idle, and state_change_seq rises by two even for a turn of under a second, so it shows a turn that the looks missed.",
+        "A session that is already gone as the stop comes, such as one that the user deleted in agent view, takes no stop and ends at once where GitHub holds all, as the present code and its unit test have it; dev/dog/architecture.md's strategy on giving rn's stop says so in a clause, which this task adds."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -75,7 +65,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
