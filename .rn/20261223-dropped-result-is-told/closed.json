@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/rn/architecture.md how a role's result that the steering doesn't take reaches the orchestrator, and what an aim keeps, refuses, and says of the tasks and Rounds that it closes or lets go of, in the requirements, strategies, and sequences that this changes.",
+      "kind": "architecture",
+      "rests_on": [
+        "The cause seen (issue #296 and its comment): record._task drops a task's entry whenever the aim names any next, even the one it already has; role/command._by_task then finds no task with that entry and returns nothing, silently; and record._completed checks only that the id exists.",
+        "Claude Code's hooks reference gives a SubagentStop hook no way to put text in the parent conversation; its block reaches the subagent alone. A role that rn's hook had blocked went on, and its new last reply reached the orchestrator (seen in a transcript of rn 0.16.0 on 2026-12-12). So the hook blocks once with why, and the role puts that in its last reply. The hook's input stop_hook_active is true when a stop hook already kept the agent going, but it's also true after a block for a malformed result, so it alone doesn't show that why was told.",
+        "The steering leaves a result untaken in more ways than a changed entry: its task has closed, or its task waits on another next. One is a role resumed with the answer to its point: its first end set next to orchestrator, so record.moved looks up no result for its second end, and the aim can't name the evaluator as next. Decide for each way whether the steering takes the result or tells of it; what it tells has to leave the orchestrator a mend that it can make by steering, never by hand.",
+        "Steering can't tell a running role from one that a stop ended, so it doesn't refuse an aim that lets go of a Round under way, as the orchestrator may mean it; it says so in its output.",
+        "The least change that holds: the existing hook and steering, with no new script, record, or role."
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    }
+  ]
+}

@@ -403,8 +403,8 @@ Strategies:
   Intent: the user's word that ends a stage is theirs.\
   Over: commands that an AI can call, as an AI that gives out work could then end a stage in the
   user's place.
-- The role-ended hook keeps a role going until its result holds the form of its schema, then hands
-  the result to steering. [P7.4]\
+- The role-ended hook keeps a role going until its result holds the form of its schema, or its
+  task has closed, as S7 shows, then hands the result to steering. [P7.4]\
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
@@ -826,7 +826,7 @@ sequenceDiagram
     RL-->>O: gives its result (Result) [P5.1]
   else the task has closed, has let go of that Round or Fix, or holds a later role's result in it [P7.6]
     S-->>H: says that it doesn't take the result, why, and which aim carries the work on (Result) [P7.6]
-    H-->>RL: keeps it going until its last reply carries those words as given (Result) [P7.6]
+    H-->>RL: keeps it going until its last reply carries those words as given, with what it made, found, or asks where the task has closed (Result) [P7.6]
     RL->>H: ends, its last reply carrying them (Result) [P7.6]
     RL-->>O: gives its result, with those words (Result) [P7.6]
     opt what the role made, found, or asked still bears on the work [P5.1]
@@ -842,10 +842,10 @@ sequenceDiagram
   participant O as orchestrator
   participant S as steering
   O->>S: gives the aim, with each task left (Steering) [P5.4]
-  alt the aim completes a task that has no Round and no Fix [P7.9]
+  alt the aim completes a task in which no Round or Fix holds a role's result yet [P7.9]
     S-->>O: refuses the whole aim, naming the task and why (Task) [P7.9]
     O->>S: gives the aim again, mended (Steering) [P7.9]
-  else each task that the aim completes has a Round or a Fix [P7.9]
+  else each task that the aim completes has a Round or a Fix that holds a role's result [P7.9]
     S-->>O: names each task closed, as completed or canceled, and each Round or Fix under way let go of, then what's due (Task) [P7.8]
     opt the orchestrator didn't mean one of them [P7.8]
       O->>S: gives the aim that carries the work on from it (Steering) [P7.6]
@@ -878,6 +878,12 @@ Strategies:
   [hooks reference](https://code.claude.com/docs/en/hooks#subagentstop). Over: letting the role end
   wherever Claude Code marks it as already kept going, as a role kept going for a result out of its
   form carries the same mark, and would end with nothing said.
+- Once a role's task has closed, the role-ended hook asks the role for no result file, but for a last
+  reply that carries, with steering's words, what the role made, found, or asks. At the role's end,
+  steering removes whatever the role wrote in the closed task's Round or Fix after the close.
+  [P7.6]\
+  Intent: the orchestrator has the whole result from the reply alone, and nothing of a closed task's
+  Rounds stays among the work's records.
 - An aim that names for a task the role that its Round or Fix under way waits on keeps that Round or
   Fix, as an aim that names no role does, and only another role lets go of it. A Round or Fix is
   under way until each role that it takes has given its result, and one whose role asked a point
@@ -891,11 +897,11 @@ Strategies:
   Intent: the orchestrator sees a wrong close or a dropped Round while it still holds what it meant.\
   Over: refusing an aim that lets go of a Round under way, as steering can't tell a running role from
   one that a stop ended, and the orchestrator may mean it.
-- steering refuses an aim that completes a task with no Round and no Fix, and changes nothing by it.
-  [P7.9]\
+- steering refuses an aim that completes a task in which no Round or Fix holds a role's result yet,
+  and changes nothing by it. The orchestrator can still cancel such a task by leaving it out of the
+  aim, or start its role again. [P7.9]\
   Intent: a task named by mistake stays to be made.\
-  Over: closing it and saying so, as nothing was made that could hold, so such an aim is never
-  meant.
+  Over: closing it and saying so, as nothing shows that anything was made in it.
 
 ### Deployment
 
