@@ -41,7 +41,8 @@ How to work out each block:
 - Call one thing by one word through the whole document, and choose the word that tells a Japanese reader what the thing is. Keep a loanword only where Japanese engineers use it.
 - Let each sentence follow from the one before it. Split a sentence that holds several points.
 - Put a 読点 only where the sentence would be misread without it.
-- Use です・ます in prose, headings as noun phrases, and one ending style through a list.`,
+- Use です・ます in prose and one ending style through a list. Write a heading as a noun phrase, but one that asks as a question, as the text below it answers.
+- Write in one way throughout, in names as in blocks: a half-width space between Japanese and Latin letters or digits, as in spot は and 3 行; a half-width colon and a space, as in 意図: ; full-width parentheses （） in prose; and the long vowel at a loanword's end, as in ブラウザー and フォルダー.`,
   en: `You are an English technical writer. An engineer will read this document in English only, from top to bottom, to review it, and must understand it at the first read. Write the document that a careful English writer would have written to say the same thing, rather than a rendering of the Japanese sentences.
 
 How to work out each block:
@@ -50,7 +51,7 @@ How to work out each block:
 - Call one thing by one word through the whole document, and choose the word that tells an English reader what the thing is.
 - Let each sentence follow from the one before it. Split a sentence that holds several points.
 - Put a comma only where English grammar asks for it or the sentence would be misread without it.
-- Use the present tense and the active voice in prose, headings in sentence case, and one form through a list.`,
+- Use the present tense and the active voice in prose, and one form through a list. Write a heading in sentence case, and one that asks as a question, as the text below it answers.`,
 } as const;
 
 const KEPT = `- Say all that the original says and nothing more. When a natural sentence and the meaning pull apart, keep the meaning and find another sentence.

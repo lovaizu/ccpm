@@ -64,6 +64,18 @@ test("Given a paragraph over two lines after a heading, when the lines it comes 
   });
 });
 
+test("Given a sentence with prices, a formula, and code, when it's read, then the formula alone is math, as GitHub ends none at a dollar sign right after a space or right before a digit", () => {
+  const [paragraph] = leavesIn(treeOf("約 $0.41（$0.13）、`tidy` で $2。式は $x^2$ です。"));
+  const parts = paragraph !== undefined && "children" in paragraph ? paragraph.children : [];
+  expect(parts.map((part) => [part.type, "value" in part ? part.value : undefined])).toEqual([
+    ["text", "約 $0.41（$0.13）、"],
+    ["inlineCode", "tidy"],
+    ["text", " で $2。式は "],
+    ["inlineMath", "x^2"],
+    ["text", " です。"],
+  ]);
+});
+
 function codeIn(text: string): Code {
   const code = leavesIn(treeOf(text)).find((leaf) => leaf.type === "code");
   if (code === undefined) throw new Error(`the text holds no code block: ${text}`);

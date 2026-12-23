@@ -10,9 +10,13 @@ import { withoutShortcodes } from "./emoji";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "./leaves";
 import { takeAlertsIn } from "./rendered";
 
-// The extensions match those that treeOf() of leaves.ts reads Markdown with.
+// The extensions match those that treeOf() of leaves.ts reads Markdown with. A hard line break goes
+// as a tag, as Haiku lost the backslash of one in 22 of 213 blocks on 2026-12-23.
 function markdownOf(node: Nodes): string {
-  return toMarkdown(node, { extensions: [gfmToMarkdown(), mathToMarkdown()] }).trim();
+  return toMarkdown(node, {
+    extensions: [gfmToMarkdown(), mathToMarkdown()],
+    handlers: { break: () => "<br>\n" },
+  }).trim();
 }
 
 export type Block = Leaf | TableCell;

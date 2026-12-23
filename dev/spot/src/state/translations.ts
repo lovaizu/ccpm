@@ -69,18 +69,6 @@ function askingOf(by: Written, file: FileProse): Asking {
   return asking;
 }
 
-// So that a block that an edit took from the file before it went costs nothing, and goes should it
-// come back.
-function dropGone(asking: Asking): void {
-  const texts = new Set(asking.file.blocks.map(({ text }) => text));
-  for (const [text, settle] of asking.unsent) {
-    if (texts.has(text)) continue;
-    asking.unsent.delete(text);
-    asking.settled.delete(text);
-    settle({ text: undefined });
-  }
-}
-
 function settledOf(asking: Asking, text: string): Accessor<Settled | undefined> {
   const known = asking.settled.get(text);
   if (known !== undefined) return known;
@@ -170,7 +158,6 @@ export function translationOfFile(file: FileProse): FileTranslation | undefined 
   const { path, form } = file;
   const asking = askingOf({ language: language(), model: translationModel(), path, form }, file);
   asking.file = file;
-  dropGone(asking);
   const shown = new Map(file.blocks.map(({ text }) => [text, settledOf(asking, text)]));
   void sendUnsent(asking);
   return {

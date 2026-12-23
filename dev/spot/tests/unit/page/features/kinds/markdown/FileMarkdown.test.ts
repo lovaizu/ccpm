@@ -93,6 +93,16 @@ test("Given the translations of a Markdown file's heading and paragraph, when th
   ]).toEqual([[["1", "Heading"]], [["3", "Run tidy now."]], [["3", "now"]], [["3", "tidy"]], true]);
 });
 
+test("Given a paragraph with a hard line break, when its translation comes with the break's tag, then the translation breaks its line there", async () => {
+  const { sheet } = await show("一行目。\\\n二行目。", {
+    "一行目。<br>\n二行目。": "Line one.<br>\nLine two.",
+  });
+  expect([shownBy(sheet, "p"), sheet.querySelectorAll("p br").length]).toEqual([
+    [["1", "Line one.\nLine two."]],
+    1,
+  ]);
+});
+
 test("Given the translation of a task of a list, when it comes, then the task's box stays before its translation", async () => {
   const { sheet } = await show("- [x] 確認する", { 確認する: "Check it" });
   expect([

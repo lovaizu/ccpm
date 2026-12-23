@@ -1,4 +1,4 @@
-import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, commandIdAt, reply, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
+import { restorePreferences } from "../../../../../src/state/preferences";
 import { after, choose, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
@@ -49,14 +50,19 @@ const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ??
 
 const Passage = v.object({
   command: v.literal("passage"),
-  params: v.object({ blocks: v.array(v.object({ id: v.number(), text: v.string() })) }),
+  params: v.object({
+    model: v.string(),
+    blocks: v.array(v.object({ id: v.number(), text: v.string() })),
+  }),
 });
 
-function blocksAsked(): v.InferOutput<typeof Passage>["params"]["blocks"] {
+function passagesAsked(): v.InferOutput<typeof Passage>["params"][] {
   return bodiesAsked()
     .map((body) => v.safeParse(Passage, body))
-    .flatMap((parsed) => (parsed.success ? parsed.output.params.blocks : []));
+    .flatMap((parsed) => (parsed.success ? [parsed.output.params] : []));
 }
+
+const blocksAsked = () => passagesAsked().flatMap(({ blocks }) => blocks);
 
 const translations = () => blocksAsked().map(({ text }) => text);
 
@@ -234,4 +240,50 @@ test("Given a Markdown file in Japanese, when the user turns translation on, the
     "Translate",
     "Progress",
   ]);
+});
+
+test("Given a Markdown file translated by Sonnet, when the user presses the button of the model, then the same prose goes to Haiku, and shows Haiku's translation once it comes", async () => {
+  await show(false, [{ lines: ["# 選び直し"] }], 1);
+  await after(() => toggle()?.click());
+  await answer({ 選び直し: "By Sonnet" });
+  const shown = [page?.querySelector("h1")?.textContent];
+  reply("PUT /api/preferences", "POST /api/commands, tree");
+  await after(() => modelButton()?.click());
+  await answer({ 選び直し: "By Haiku" });
+  shown.push(page?.querySelector("h1")?.textContent);
+  const went = passagesAsked().map(({ model, blocks }) => [model, blocks.map(({ text }) => text)]);
+  const named = [modelButton()?.textContent, toggle()?.getAttribute("aria-pressed")];
+  restorePreferences({});
+  expect([went, shown, named]).toEqual([
+    [
+      ["sonnet", ["選び直し"]],
+      ["haiku", ["選び直し"]],
+    ],
+    ["By Sonnet", "By Haiku"],
+    ["Haiku", "true"],
+  ]);
+});
+
+test("Given the diff of a Markdown file shown rendered, when the user turns translation on, then the button of the model stands right after Translate, which shows that it's under way until the translation comes", async () => {
+  await show(
+    true,
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -0,0 +1 @@\n+# 差分の進み具合\n",
+        sides: { old: "", new: "# 差分の進み具合\n" },
+      },
+    ],
+    1,
+  );
+  const shown = [isUnderWay()];
+  await after(() => toggle()?.click());
+  shown.push(isUnderWay());
+  await answer();
+  shown.push(isUnderWay());
+  expect([
+    shown,
+    modelButton()?.textContent,
+    toggle()?.nextElementSibling === modelButton(),
+  ]).toEqual([[false, true, false], "Sonnet", true]);
 });

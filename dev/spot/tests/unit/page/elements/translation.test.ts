@@ -33,6 +33,12 @@ test("Given a paragraph of two lines in a quote, when its prose is read, then it
   expect(proseIn("> First line,\n> second line.")).toEqual(["First line,\nsecond line."]);
 });
 
+test("Given a paragraph with a hard line break by a backslash and one by two spaces, when its prose is read, then each is a tag, and a backslash that breaks no line stays", () => {
+  expect(proseIn("One.\\\nTwo.  \nThree \\\\\nfour.")).toEqual([
+    "One.<br>\nTwo.<br>\nThree \\\\\nfour.",
+  ]);
+});
+
 test("Given a paragraph in an item of a list, when its prose is read, then it is its words, without the item's mark", () => {
   expect(proseIn("- An item\n  that goes on.")).toEqual(["An item\nthat goes on."]);
 });

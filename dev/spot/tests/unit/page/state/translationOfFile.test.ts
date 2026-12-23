@@ -109,6 +109,31 @@ test("Given a file with no names kept, when it's translated, then its first pass
   ]);
 });
 
+// The sizes as measured on 2026-12-23 are 1200 and 9000 characters for Sonnet, 1500 and 3000 for
+// Haiku.
+test.each([
+  ["sonnet" as const, [4, 30, 6]],
+  ["haiku" as const, [5, 10, 10, 10, 5]],
+])(
+  "Given a file of 40 blocks of 300 characters, when %s translates it, then the first passage holds as many as its first size takes, and each later one as its larger size takes",
+  async (model, sizes) => {
+    pickModel(model);
+    const page = await openPage();
+    const texts = Array.from({ length: 40 }, (_, index) => `Note ${index}.`.padEnd(300, " note"));
+    page.translationOfFile(fileOf(texts));
+    await settle();
+    const passages = () =>
+      bodiesAsked().map((body) => v.parse(Asked, body).params.blocks.map(({ id }) => id));
+    const [first = []] = passages();
+    settleResult(commandIdAt(0), {
+      names: NAMES,
+      blocks: first.map((id) => ({ id, text: "メモ。" })),
+    });
+    await settle();
+    expect(passages().map((ids) => ids.length)).toEqual(sizes);
+  },
+);
+
 test("Given a file with no names kept, when its first passage fails, then it stays as written, the user is told why, and the next goes alone with the whole file in its place", async () => {
   const page = await openPage();
   const told = (await notices()).length;
