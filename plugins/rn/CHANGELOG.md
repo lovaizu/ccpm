@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- As a work starts, rn asks which model each of its parts runs on, and you can name another for that work at any time.
+
 ## [0.18.1] - 2026-12-23
 
 ### Fixed

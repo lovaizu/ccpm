@@ -116,7 +116,19 @@ your work? Your own words, one a line.
 ```
 
 You type five lines, such as `Judge from the purpose and the desired state` and `Judge by facts,
-not guesses`. dog keeps them as you wrote them. Then you tell dog what you check before each merge:
+not guesses`. dog keeps them as you wrote them. Your private repository holds no model for any part yet,
+so dog asks which each runs on:
+
+```text
+This is how I'd keep which model each part runs on, for every piece:
+
+- rn's orchestrator runs on opus, as it judges each piece.
+- Every other role of rn and dog runs on sonnet, to spend less of your usage.
+
+Keep these, or change which?
+```
+
+You type `Keep them`. Then you tell dog what you check before each merge:
 
 ```text
 For every piece, before the merge, check that each amount prints with its currency.
@@ -224,13 +236,30 @@ session of Claude Code, named for its repository and branch, such as `lovaizu/sh
 You open it in Claude Code's agent view, which `claude agents` shows, or in your terminal by part of
 its name, such as `claude attach 12-invoice-csv`.
 
-### "Can the pieces run with another model, or a plugin from a folder?"
+### "Which model does each part run on?"
+
+The one you set. Where you've set none for a part, dog asks once as it starts, recommending Opus for
+rn's orchestrator, which you talk with in each piece's session and which judges, and Sonnet for
+every other role of rn and dog. Each piece's session, and each role that rn and dog start for it,
+runs on the model set for it, whatever your Claude Code settings say, unless you set
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which forces one model on every role. dog's own conversation
+stays on the model that you started it with.
+
+To change a model for every piece, tell dog, such as `Run every evaluator on opus`. A piece gets the
+change [as it gets all you say once](#does-what-you-say-once-reach-every-piece). Where one piece's
+work needs another model, tell
+[rn in that piece's session](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#can-you-choose-which-model-does-what):
+it holds for that work alone, and the other pieces keep theirs.
+
+### "Can the pieces take other launch options, such as a plugin from a folder?"
 
 Yes. Each piece's session starts with the launch options that you started dog's own conversation
-with. To give every piece an option of Claude Code's, start dog's conversation with it:
+with, except that the model for rn's orchestrator is
+[the one you set](#which-model-does-each-part-run-on). To give every piece an option of Claude
+Code's, start dog's conversation with it:
 
 ```console
-claude --model opus --plugin-dir ~/work/ccpm/plugins/rn
+claude --plugin-dir ~/work/ccpm/plugins/rn
 ```
 
 To give an option to one piece alone, or to every piece but not to dog's conversation, tell dog,
