@@ -1,0 +1,57 @@
+{
+  "ost": {
+    "outcome": "Users of rn, dog, and spot get the changes merged since each plugin's last release as an update, and learn from its release notes what changed.",
+    "opportunities": [
+      {
+        "opportunity": "Changes to rn, dog, and spot are on main, but no update brings them to the plugins' users.",
+        "solutions": [
+          {
+            "solution": "rn 0.18.1, dog 0.2.0, and spot 0.7.0 are ready to tag once the pull request merges, each with its release notes in its CHANGELOG.",
+            "target": true,
+            "assumptions": [
+              "Each plugin.json holds its new version, and no other place holds one that disagrees.",
+              "Each CHANGELOG's Unreleased section became the version's section and tells each change that users notice since the last release."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Release what is merged on main since the last release of rn, dog, and spot, all three together.",
+    "why": "Changes have piled up, and the user wants them to reach users before more issues start."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and brings the user only what needs them.",
+    "rn 0.18.1, dog 0.2.0, and spot 0.7.0 go out together now; #314, which makes spot's translations read better, goes in a later version.",
+    "This release goes ahead of the pieces of lovaizu/ccpm that have not started yet.",
+    "The user agreed that the work goes through development and tests and the inspection with no hand-over between, and hears of it once the pull request is ready to merge; the checks and rn's own reading show the assumptions.",
+    "Only the user marks the pull request ready and merges it; after the merge, this session makes the tags and the GitHub Releases and tells dog, which ends the piece only then."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}
