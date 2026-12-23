@@ -1,0 +1,162 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "- S4: the user wants to read the prose of any file, and of its diff, in their own language, English",
+    "  or Japanese, from top to bottom as if it had been written in that language for them, and give",
+    "  feedback on what they read."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "spot hands each comment, with the exact place that it's on and all that the page has said so far,",
+    "to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so",
+    "that the user reviews on without waiting, leaving the page, or saying a thing twice."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "- P6: spending only on the user's word",
+    "  - P6.1: a file's prose is translated only once the user asks, and each block of it once for each",
+    "- P7: the way the user already works",
+    "  - P7.4: a file's prose is translated by the model that the user picks for it on the page, a pick",
+    "  What each thing that a file tells of is called in the page's language, so that every translation",
+    "  of the file by one model calls it the same."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "  - P6.1: a file's prose is translated only once the user asks, and each block of it once for each",
+    "    language and each model that the user picks for it, so that a change of the file has only what",
+    "    changed translated again.",
+    "  - P7.4: a file's prose is translated by the model that the user picks for it on the page, a pick",
+    "    apart from the works' model, and until they pick, by the one that reads most naturally."
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)",
+    "  One block of a file in the page's language, its prose translated by one model: a paragraph, a",
+    "  What each thing that a file tells of is called in the page's language, so that every translation",
+    "  of the file by one model calls it the same."
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "  Answers for what the user sees and types, and for the lines that each pick names, with the path",
+    "  file's text in the page's language once the user turns on Translate.",
+    "  worker read of the page, as the one part that reaches Claude Code's engine."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- page (Solid web app)\\",
+    "- picker (script)\\",
+    "- server (Bun server)\\",
+    "- /spot:up, /spot:dn (skill)\\",
+    "- mod (mod)\\",
+    "- worker (agent)\\",
+    "- main loop (prompt)\\",
+    "- scripts (script)\\"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "  U->>P: turns on Translate on a file or a diff [S4]",
+    "    P->>T: reads each block's translation by the picked model, and that model's names of the file (Translation, Names) [P6.1, P7.4]",
+    "      else the picked model is Claude Haiku [S4]",
+    "      else the picked model is Claude Sonnet [S4]",
+    "    U->>P: picks Claude Sonnet or Claude Haiku beside Translate [P7.4]",
+    "    P->>B: keeps the pick (Preferences) [P7.4]"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "- The user picks Claude Sonnet or Claude Haiku for the translation beside Translate, wherever a",
+    "- The blocks to translate go in passages, each of blocks that follow one another down the file.",
+    "- One thing keeps one name by the file's names, which each model gives for its own translations.",
+    "- A change of the file sends again only the blocks whose text changed, to the picked model, with",
+    "- The browser keeps each translation, a run's only where every piece goes into its line, and each"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "  participant K as Claude Sonnet or Claude Haiku, as picked",
+    "      M->>K: asks the picked model for one completion, with no tools, its reply in a set shape, each block, or each line of a run, with its number, given what came with the passage (Command, File, Names) [P5.3, P7.4]",
+    "![spot's components in the Claude Code session](images/components-session.svg)",
+    "![spot's deployment](images/deployment.svg)",
+    "- The mod asks the picked model in one completion with no tools, on Claude Code's own credentials,"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![spot's deployment](images/deployment.svg)",
+    "The user runs `/spot:up` in a Claude Code session in their repository, and opens the address that",
+    "it gives in their browser.",
+    "- The server is a Bun process of its own, which the mod starts and pulls from. [P2.1]\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/spot/                what Claude Code installs for the user",
+    "├── hooks/                   the mod",
+    "dev/spot/                    what only spot's developers use",
+    "├── src/                     the page's source",
+    "│   ├── state/               each piece of the page's state in its holder, but the language",
+    "└── images/                  this document's figures"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "  Answers for what the user sees and types, and for the lines that each pick names, with the path",
+    "  worker read of the page, as the one part that reaches Claude Code's engine.",
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |",
+    "| Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |"
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "  preference of its own, and is Sonnet until they pick. [P7.4]\\",
+    "  Intent: the user weighs how a translation reads and how soon it comes against what it costs, for",
+    "  Over: every translation by Sonnet, as the whole of this document cost about $0.41 by it and",
+    "  Over: every translation by Haiku, as in those trials its first passage came after 132 seconds",
+    "  Over: a part of the file alone for Haiku, as it then left sentences hard to make sense of.",
+    "  Over: the passages with no names, as in one trial of this document on 2026-12-23 Sonnet then",
+    "  Intent: a fix that Claude Code makes while the user reads has only what it changed translated,"
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- S4: the user wants to read the prose of any file, and of its diff, in their own language, English",
+    "    apart from the works' model, and until they pick, by the one that reads most naturally.",
+    "- The blocks to translate go in passages, each of blocks that follow one another down the file."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N13",
+   "good_when": "A developer who builds or changes how a file's prose is translated reads in Test strategy what tells them that S4 still holds: that the user reads a translated file from top to bottom as if it had been written in their language, by each model that they can pick. As it stands, the scenario testing row alone checks the prompts, and its criterion names only that a later comment's worker follows earlier feedback and that the terminal's session answers what was said on the page. So a stiff translation, or one that calls a thing by several names, passes every check that the table gives."
+  },
+  {
+   "condition": "N15",
+   "good_when": "A developer who writes the test case of a first passage that fails, on a file that the browser keeps no names of, finds in the document what the page does with the passages after it, and that one thing still keeps one name through them. As it stands, the sequence leaves the failed passage as written and goes on to the others a few at a time, each sent with the whole file and no names, so each reply names the things anew, while the strategy says that each passage but the first goes with the names. Two developers build two behaviors from that, and in one the user reads several names for one thing."
+  }
+ ]
+}
