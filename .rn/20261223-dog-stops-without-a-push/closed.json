@@ -35,6 +35,18 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have dog's design say what /dog:dn does with a session that waits at a question as the stop comes, as the code does it, and have the stop's unit tests show it: outside herdr the session is stopped at its question and woken with rn's stop, and herdr refuses the word at once.",
+      "kind": "architecture",
+      "rests_on": [
+        "What the code does stays: a user who stops dog has left the question for now, so waiting ten minutes for an answer, or refusing where the stop can go through, would keep them from their stop; the session still ends only once rn's stop has ended and GitHub holds all."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

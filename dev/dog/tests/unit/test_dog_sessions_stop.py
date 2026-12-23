@@ -214,6 +214,19 @@ def test_stop_without_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn
     assert calls(shop)[:5] == [LIST, LIST, ("claude", ["stop", SHORT_ID]), LOGS, WAKE]
 
 
+def test_stop_without_herdr_of_a_session_at_a_question_gives_rn_s_stop_at_once(shop: Bench):
+    """Given a background session whose turn waits at a question to its user
+    When sessions runs `session stop`
+    Then it exits 0 once the turn that took rn's stop ended, having stopped the session at its
+    question and woken it with the stop, with no wait for an answer"""
+    run_piece(shop, herdr=False)
+    shop.double.answer("claude agents", "agents --json --all, at a question in the turn")
+    waits = Waits([turn_begins(shop), turn_ends(shop)])
+    assert stop(shop, False, waits) == (0, "", "")
+    assert waits.paused == [0.25, 5.0]
+    assert calls(shop)[:4] == [LIST, ("claude", ["stop", SHORT_ID]), LOGS, WAKE]
+
+
 def test_stop_without_herdr_wakes_the_session_only_once_it_ended(shop: Bench):
     """Given a background session at rest, which goes on ending for a moment after Claude Code's
     stop
@@ -342,12 +355,14 @@ def test_stop_where_a_later_turn_pushes_what_was_left_ends_once_that_turn_ended(
 def test_stop_with_herdr_where_the_agent_waits_at_a_question_gives_herdrs_words(shop: Bench):
     """Given a session that herdr runs, waiting at a question of Claude Code's interface
     When sessions runs `session stop`
-    Then it exits 2 with herdr's words, and the worktree stays"""
+    Then it exits 2 at once with herdr's words, and the worktree stays"""
     run_piece(shop, herdr=True)
+    shop.double.answer("herdr agent get", "agent get, at a question in the turn")
     shop.double.answer(
         "herdr agent prompt", "agent prompt, while the agent waits at a question of its interface"
     )
-    assert stop(shop, True, Waits([])) == (
+    waits = Waits([])
+    assert stop(shop, True, waits) == (
         2,
         "",
         (
@@ -355,6 +370,7 @@ def test_stop_with_herdr_where_the_agent_waits_at_a_question_gives_herdrs_words(
             f" workspace {BRANCH}: agent w8:p1 is blocked and requires interactive input\n"
         ),
     )
+    assert waits.paused == []
     assert os.path.isdir(herdr_worktree(shop, BRANCH))
 
 
