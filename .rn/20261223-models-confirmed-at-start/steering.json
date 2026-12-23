@@ -1,4 +1,8 @@
 {
+  "purpose": {
+    "what": "Run each part of rn and dog on the model that the user sets, by a default that dog holds for every piece and that rn can change for one work.",
+    "why": "The orchestrator, which judges, keeps its quality on Opus, while the other roles run on Sonnet to spend less of the user's usage."
+  },
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
