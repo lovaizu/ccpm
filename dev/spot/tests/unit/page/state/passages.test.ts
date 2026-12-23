@@ -1,6 +1,6 @@
 import "../browser";
 import { expect, test } from "bun:test";
-import { askedOf, passagesOf } from "../../../../src/state/passages";
+import { askedOf, passagesOf, translationIn } from "../../../../src/state/passages";
 
 const blockOf = (id: number, text: string) => ({ id, text });
 const headingOf = (id: number, text: string, headingLevel: number) => ({ id, text, headingLevel });
@@ -84,6 +84,34 @@ test("Given a file with no title, when a passage of it is asked for, then only t
     askedOf({ ...FILE, blocks }, blocks.slice(2), { language: "ja", model: "sonnet", names: [] })
       .context,
   ).toEqual({ above: blocks.slice(0, 1), around: blocks.slice(0, 2) });
+});
+
+const BROKEN = {
+  ...headingOf(1, "One.<br><br>Three.", 2),
+  lines: ["One.", "", "Three."],
+};
+
+test("Given a block that hard line breaks part, when a passage of it is asked for, then each line that isn't blank goes as a block with the id of its place, in the passage as in the file around it", () => {
+  const [title, last] = [headingOf(0, "Notes", 1), blockOf(4, "Pick a line.")];
+  const lines = [headingOf(1, "One.", 2), headingOf(3, "Three.", 2)];
+  const { blocks: asked, context } = askedOf({ ...FILE, blocks: [title, BROKEN, last] }, [BROKEN], {
+    language: "ja",
+    model: "haiku",
+    names: NAMES,
+  });
+  expect([asked, context]).toEqual([lines, { whole: [title, ...lines, last] }]);
+});
+
+test("Given a block that hard line breaks part, when its lines come back, then its translation holds each break where it stood", () => {
+  const came = new Map([
+    [1, "一。"],
+    [3, "三。"],
+  ]);
+  expect(translationIn(came, BROKEN)).toBe("一。<br><br>三。");
+});
+
+test("Given a block that hard line breaks part, when one of its lines doesn't come back, then it has no translation", () => {
+  expect(translationIn(new Map([[1, "一。"]]), BROKEN)).toBeUndefined();
 });
 
 // TODO(rn@ccpm): 005 gives a source its title, and takes `failing` off.

@@ -66,6 +66,21 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend the translation of a rendered Markdown file, so that Haiku's keeps each hard line break, headings change their form in neither way, and a label or a loanword reads the same through the whole file by both models.",
+      "kind": "code",
+      "rests_on": [
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付けるが、「リポジトリ」のように付けないのが普通の語には付けない。",
+        "見出しは名詞句にするが、質問の見出しは質問のまま訳す。質問でない見出しを質問に変えない。",
+        "原文の強制改行は、どのモデルの訳でも残る。残るかどうかをモデルの写し方に任せない。",
+        "「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

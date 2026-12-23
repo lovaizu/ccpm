@@ -95,10 +95,10 @@ test("Given the translations of a Markdown file's heading and paragraph, when th
 
 test("Given a paragraph with a hard line break, when its translation comes with the break's tag, then the translation breaks its line there", async () => {
   const { sheet } = await show("一行目。\\\n二行目。", {
-    "一行目。<br>\n二行目。": "Line one.<br>\nLine two.",
+    "一行目。<br>二行目。": "Line one.<br>Line two.",
   });
   expect([shownBy(sheet, "p"), sheet.querySelectorAll("p br").length]).toEqual([
-    [["1", "Line one.\nLine two."]],
+    [["1", "Line one.Line two."]],
     1,
   ]);
 });

@@ -8,9 +8,9 @@ export type Written = Pick<PassageAsked, "language" | "model"> & Pick<FileProse,
 
 const KEPT = "spot.translation:";
 
-// Raise a model's with each change of the mod's translate.ts after which its translations kept
-// before should go again.
-const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 1, haiku: 1 };
+// Raise a model's with each change of the mod's translate.ts, or of what passages.ts sends, after
+// which its translations kept before should go again.
+const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 2, haiku: 2 };
 
 function keyOf(by: Written, what: "names" | "block", ...text: string[]): string {
   return JSON.stringify([what, WAYS[by.model], by.model, by.language, by.form, by.path, ...text]);

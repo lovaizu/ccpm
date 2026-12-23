@@ -33,7 +33,7 @@ const BLOCKS_REPLY = objectOf({
 });
 
 const TO_NAMED =
-  'calling each thing by its name in <names>. In "names", give the name in Japanese of each thing that the blocks name and <names> lacks, where the rest of the document names it too; else leave it empty.';
+  'calling each thing and wording each label as <names> gives it. In "names", give the name in Japanese of each thing that the blocks name and <names> lacks, where the rest of the document names it too; else leave it empty.';
 const PASSAGE = `<names>
 note = メモ
 </names>
@@ -57,7 +57,7 @@ test.each([
       model: "sonnet",
       effort: "low",
       prompt: `${DOCUMENT}
-First, in "names", give the one name in Japanese that each thing which this document names in several places takes through all of it, from its first block to its last, so that others who translate the rest call it the same. Leave out what stays as written. Then translate the blocks 0, 1 into Japanese by those names. Reply with each of them, by its id, and no other block.`,
+First, in "names", give the one name in Japanese that each thing which this document names in several places takes through all of it, from its first block to its last, and the one wording of each label that opens lines in several places, such as "Note:", so that others who translate the rest write the same. Leave out what stays as written. Then translate the blocks 0, 1 into Japanese by those names. Reply with each of them, by its id, and no other block.`,
     },
   ],
   [

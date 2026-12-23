@@ -2,19 +2,21 @@ import "../../browser";
 import { expect, test } from "bun:test";
 import { htmlProse, markdownProse, sourceProse } from "../../../../../src/features/sheet/fileProse";
 
-test("Given the prose of a Markdown file, when its blocks are taken, then each is numbered from 0 down the page, a heading with its level, and the words tell its language", () => {
+test("Given the prose of a Markdown file, when its blocks are taken, then each is numbered from 0 down the page by the lines that hard line breaks part, a heading with its level, and the words tell its language", () => {
   const prose = [
     { text: "Notes", words: "Notes", lineFrom1: 1, headingLevel: 1 },
-    { text: "It keeps **each** note.", words: "It keeps each note.", lineFrom1: 3 },
+    { text: "One.<br>Two.", lines: ["One.", "Two."], words: "One.Two.", lineFrom1: 3 },
+    { text: "It keeps **each** note.", words: "It keeps each note.", lineFrom1: 6 },
   ];
   expect(markdownProse("README.md", prose)).toEqual({
     path: "README.md",
     form: "markdown",
     blocks: [
       { id: 0, text: "Notes", headingLevel: 1 },
-      { id: 1, text: "It keeps **each** note." },
+      { id: 1, text: "One.<br>Two.", lines: ["One.", "Two."] },
+      { id: 3, text: "It keeps **each** note." },
     ],
-    words: ["Notes", "It keeps each note."],
+    words: ["Notes", "One.Two.", "It keeps each note."],
   });
 });
 

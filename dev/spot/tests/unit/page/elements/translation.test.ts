@@ -35,8 +35,31 @@ test("Given a paragraph of two lines in a quote, when its prose is read, then it
 
 test("Given a paragraph with a hard line break by a backslash and one by two spaces, when its prose is read, then each is a tag, and a backslash that breaks no line stays", () => {
   expect(proseIn("One.\\\nTwo.  \nThree \\\\\nfour.")).toEqual([
-    "One.<br>\nTwo.<br>\nThree \\\\\nfour.",
+    "One.<br>Two.<br>Three \\\\\nfour.",
   ]);
+});
+
+test.each([
+  ["bold words over it", "**One.\\\nTwo.** Three.", ["**One.**", "**Two.** Three."]],
+  [
+    "a link and slanted bold words over it",
+    "[a\\\nb](docs/a.md) ***c\\\nd***",
+    ["[a](docs/a.md)", "[b](docs/a.md) ***c***", "***d***"],
+  ],
+  ["bold words that end at it", "**One.<br>** Two.", ["**One.**", "Two."]],
+  ["spaces around its tag", "One. <br> two **b <br/>\nc**", ["One.", "two **b**", "**c**"]],
+  ["another right after it", "One.<br><br>Two.", ["One.", "", "Two."]],
+  ["a link with no text before it", "[](docs/a.md)One.<br>Two.", ["[](docs/a.md)One.", "Two."]],
+  ["code that names its tag before it", "Write `<br>`.\\\nTwo.", ["Write `<br>`.", "Two."]],
+])(
+  "Given a paragraph with a hard line break and %s, when its prose is taken, then each line between the breaks is Markdown of its own",
+  (_, text, lines) => {
+    expect(proseBlocksOf(text).map((block) => block.lines)).toEqual([lines]);
+  },
+);
+
+test("Given a paragraph of line breaks' tags alone, when its prose is read, then it has none", () => {
+  expect(proseIn("<br> <br>")).toEqual([undefined]);
 });
 
 test("Given a paragraph in an item of a list, when its prose is read, then it is its words, without the item's mark", () => {

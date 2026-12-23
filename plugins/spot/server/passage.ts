@@ -12,8 +12,9 @@ const BLOCK =
   'a block of a passage must be an object of an "id", a whole number from 0, and a "text" that isn\'t blank, with a "headingLevel" from 1 to 6 where it\'s a heading';
 
 /**
- * `id` rises down the file: a block's place among a rendered file's blocks, from 0, or the number of
- * a run's first line in the file, from 1, so that no two runs hold a line of one number.
+ * `id` rises down the file. A block of a rendered file is one line that hard line breaks part, and
+ * its id is its place among them, from 0. A run's is the number of its first line in the file, from
+ * 1, so that no two runs hold a line of one number.
  */
 const Block = JsonObject(
   {

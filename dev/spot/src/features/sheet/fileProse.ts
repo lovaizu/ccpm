@@ -3,14 +3,20 @@ import type { ProseBlock } from "../../elements/translation";
 import type { FileProse } from "../../state/passages";
 
 export function markdownProse(path: string, prose: readonly ProseBlock[]): FileProse {
+  let lineAt = 0;
   return {
     path,
     form: "markdown",
-    blocks: prose.map(({ text, headingLevel }, id) => ({
-      id,
-      text,
-      ...(headingLevel !== undefined && { headingLevel }),
-    })),
+    blocks: prose.map(({ text, lines, headingLevel }) => {
+      const id = lineAt;
+      lineAt += lines?.length ?? 1;
+      return {
+        id,
+        text,
+        ...(lines !== undefined && { lines }),
+        ...(headingLevel !== undefined && { headingLevel }),
+      };
+    }),
     words: prose.map(({ words }) => words),
   };
 }

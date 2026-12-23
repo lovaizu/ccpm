@@ -19,7 +19,7 @@ import {
 } from "./keptTranslations";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
-import { askedOf, type FileProse, PASSAGE_CHARS, passagesOf } from "./passages";
+import { askedOf, type FileProse, PASSAGE_CHARS, passagesOf, translationIn } from "./passages";
 import { useTranslationModel } from "./preferences";
 import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
 
@@ -85,7 +85,7 @@ function unsentIn({ file, unsent }: Asking): Block[] {
   return file.blocks.filter((block) => unsent.has(block.text) && first.get(block.text) === block);
 }
 
-/** By the id of each block of the passage that the reply holds. */
+/** By the id of each block of the passage that the reply holds whole. */
 async function translationsOf(
   { by, file }: Asking,
   passage: readonly Block[],
@@ -105,14 +105,19 @@ async function translationsOf(
     );
     const before = keptNames(by, file) ?? [];
     const named = new Set(before.map(({ written }) => written));
-    for (const { id, text } of passage) {
-      const translation = came.get(id);
-      if (translation === undefined) tellOnce(new Error(t("notice.leftOutTranslation")));
-      else keepTranslation(by, text, translation);
+    const translations = new Map<number, string>();
+    for (const block of passage) {
+      const translation = translationIn(came, block);
+      if (translation === undefined) {
+        tellOnce(new Error(t("notice.leftOutTranslation")));
+      } else {
+        translations.set(block.id, translation);
+        keepTranslation(by, block.text, translation);
+      }
     }
     // After the translations, as a full storage lets go of the names too.
     keepNames(by, [...before, ...names.filter(({ written }) => !named.has(written))]);
-    return came;
+    return translations;
   } catch (error) {
     tellFailed(error);
     return new Map();
