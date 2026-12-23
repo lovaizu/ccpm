@@ -21,21 +21,7 @@
     "what": "Release what is merged on main since the last release of rn, dog, and spot, all three together.",
     "why": "Changes have piled up, and the user wants them to reach users before more issues start."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Raise plugin.json of rn to 0.18.1, of dog to 0.2.0, and of spot to 0.7.0, and turn each CHANGELOG's Unreleased heading into its version and 2026-12-23, by the section Release of .claude/rules/plugin-development.md.",
-      "kind": "general",
-      "rests_on": [
-        "The files are plugins/{rn,dog,spot}/.claude-plugin/plugin.json and plugins/{rn,dog,spot}/CHANGELOG.md; nothing else changes unless it holds a version that disagrees.",
-        "rn rises in the last part, as its section holds only a fix; dog and spot rise in the middle part, as each adds or changes a feature before 1.0.",
-        "The entries under each Unreleased heading were settled in the pull requests that made the changes, so they stay as written unless one misstates what was merged."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and brings the user only what needs them.",
     "rn 0.18.1, dog 0.2.0, and spot 0.7.0 go out together now; #314, which makes spot's translations read better, goes in a later version.",
@@ -51,14 +37,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
