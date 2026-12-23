@@ -2,7 +2,7 @@
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
-    "The request is issue #317. The user decided that whether dog looks after a piece and whether its worktree exists are separate, so a piece taken off dog keeps its worktree and branch by default. The same for a pull request closed without a merge is dog's own addition, which awaits the user's word.",
+    "The request is issue #317, whose shape the user changed at the hearing: basically every piece is dog's, so no piece is taken off dog, and what dog keeps for each is whether it's active. /dog:up and /dog:dn run rn's up and dn on the active pieces. A worktree and a branch are made where they're needed and removed once they aren't. When a worktree and a branch stop being needed awaits the user's word.",
     "Only the user marks the pull request ready and merges it."
   ],
   "flow": {
