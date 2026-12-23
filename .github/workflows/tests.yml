@@ -53,61 +53,13 @@ jobs:
             checks:
               - 'dev/checks/**'
 
-  # The oldest Python that users run and the newest, as `.claude/rules/plugin-development.md` says.
-  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is. When `changes` fails,
-  # this job is skipped, which fails `tests`, so that a push whose reach isn't known is never green.
-  check:
+  # When `changes` fails, this call is skipped, which fails `tests`, so that a push whose reach
+  # isn't known is never green.
+  suites:
     needs: changes
-    strategy:
-      matrix:
-        include:
-          - python: "3.9"
-            os: ubuntu-24.04
-          - python: "3.x"
-            os: ubuntu-latest
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-      - env:
-          UV_PYTHON: ${{ steps.python.outputs.python-path }}
-        run: uv sync --locked --project dev/checks/python ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: "1.4.5"
-      # Install scripts stay off but Claude Code's own, which only links its binary.
-      - working-directory: dev/checks
-        run: |
-          for tools in typescript claude-code mermaid; do
-            bun install --cwd "$tools" --frozen-lockfile
-          done
-          node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
-          echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
-      - if: contains(fromJSON(needs.changes.outputs.plugins), 'spot')
-        working-directory: dev/spot
-        run: node_modules/.bin/playwright install --with-deps chromium
-      - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
-      # No name would run every plugin's tests, so an empty list runs none.
-      - if: needs.changes.outputs.plugins != '[]'
-        env:
-          PLUGINS: ${{ join(fromJSON(needs.changes.outputs.plugins), ' ') }}
-          SPOT_E2E_RECORDS: ${{ runner.temp }}/spot-e2e
-        # $PLUGINS is unquoted so that each name is one argument.
-        run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh $PLUGINS
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: spot-e2e-python-${{ matrix.python }}-${{ matrix.os }}
-          path: ${{ runner.temp }}/spot-e2e
-          if-no-files-found: ignore
-          retention-days: 7
+    uses: ./.github/workflows/suites.yml
+    with:
+      plugins: ${{ needs.changes.outputs.plugins }}
 
   # That plugins/spot/dist and plugins/spot/packages hold what spot's builds make from their
   # sources, from a clean install, as users run spot from those folders and a person builds and
@@ -135,11 +87,11 @@ jobs:
   # What main requires: every job passed. The prose checks run in Lint, which lovaizu/repofiles
   # puts.
   tests:
-    needs: [check, dist]
+    needs: [suites, dist]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
-          CHECKED: ${{ needs.check.result }}
+          SUITES: ${{ needs.suites.result }}
           BUILT: ${{ needs.dist.result }}
-        run: '[ "$CHECKED" = success ] && [ "$BUILT" = success ]'
+        run: '[ "$SUITES" = success ] && [ "$BUILT" = success ]'

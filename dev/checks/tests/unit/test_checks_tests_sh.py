@@ -4,6 +4,7 @@ The cases that run the real suites take minutes, so CI checks them (see dev/READ
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -22,6 +23,16 @@ class Run:
         self.code = code
         self.said = said
         self.ran = ran
+
+    def calls(self) -> list[str]:
+        """Each run keeps its records in a folder of its own, so its path reads as RECORDS."""
+        return [re.sub(r"(report\.ts) .+", r"\1 RECORDS", line) for line in self.ran.splitlines()]
+
+    def pytest_folders(self) -> list[str]:
+        return [line.split()[-1] for line in self.ran.splitlines() if " -m pytest " in line]
+
+    def reported_plugins(self) -> list[str]:
+        return re.findall(r"--include=plugins/(.+)/\*", self.ran)
 
 
 @pytest.fixture
@@ -181,3 +192,86 @@ def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
     assert "playwright" in result.ran
     assert "pytest" not in result.ran
     assert not [line for line in result.ran.splitlines() if line.startswith("coverage ")]
+
+
+UNIT_TESTS = [
+    "bun run --cwd dev/spot --silent test",
+    "bun dev/spot/tests/coverage/report.ts RECORDS",
+]
+E2E_TESTS = ["playwright test -c dev/spot/tests/e2e", "bun dev/spot/tests/e2e/report.ts RECORDS"]
+
+
+def test_only_bun_runs_the_unit_tests_of_spot_without_its_e2e_tests(tests_sh) -> None:
+    """Given spot and --only bun
+    When tests.sh takes them
+    Then the unit tests and their report run, and Playwright doesn't."""
+    result = tests_sh("--only", "bun", "spot")
+    assert result.code == 0
+    assert result.calls() == UNIT_TESTS
+
+
+def test_only_playwright_runs_the_e2e_tests_of_spot_without_its_unit_tests(tests_sh) -> None:
+    """Given spot and --only playwright
+    When tests.sh takes them
+    Then the E2E tests and their report run, and the unit tests don't."""
+    result = tests_sh("--only", "playwright", "spot")
+    assert result.code == 0
+    assert result.calls() == E2E_TESTS
+
+
+def test_only_pytest_leaves_out_the_tests_of_spot_named_beside_a_python_plugin(tests_sh) -> None:
+    """Given a Python plugin, spot, and --only pytest
+    When tests.sh takes them
+    Then only the Python plugin's tests and coverage run."""
+    result = tests_sh("--only", "pytest", "rn", "spot")
+    assert result.code == 0
+    assert result.pytest_folders() == ["dev/rn/tests"]
+    assert result.reported_plugins() == ["rn"]
+    assert {call.split()[0] for call in result.calls()} == {"coverage"}
+
+
+def test_only_pytest_with_no_name_runs_every_python_plugin_and_the_checks(tests_sh) -> None:
+    """Given no name and --only pytest
+    When tests.sh takes it
+    Then each Python plugin's tests and those of the checks run, and none of spot's."""
+    result = tests_sh("--only", "pytest")
+    assert result.code == 0
+    assert result.pytest_folders() == [
+        "dev/checks/tests",
+        "dev/dog/tests",
+        "dev/overnight/tests",
+        "dev/rn/tests",
+    ]
+    assert result.reported_plugins() == ["dog", "overnight", "rn"]
+    assert {call.split()[0] for call in result.calls()} == {"coverage"}
+
+
+def test_a_runner_that_no_named_plugin_has_tests_of_passes_and_says_so(tests_sh) -> None:
+    """Given only a Python plugin and --only bun
+    When tests.sh takes them
+    Then no test runs, and it says so and passes."""
+    result = tests_sh("--only", "bun", "rn")
+    assert result.code == 0
+    assert "rn" in result.said
+    assert "bun" in result.said
+    assert result.calls() == []
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        pytest.param(["--only", "jest", "spot"], id="a runner that isn't valid"),
+        pytest.param(["--only"], id="no runner after --only"),
+    ],
+)
+def test_only_without_a_valid_runner_stops_it_and_lists_the_runners(
+    tests_sh, arguments: list[str]
+) -> None:
+    """Given a runner that isn't valid, or --only with none after it
+    When tests.sh takes it
+    Then it exits nonzero, lists the runners, and runs no test."""
+    result = tests_sh(*arguments)
+    assert result.code != 0
+    for runner in ["pytest", "bun", "playwright"]:
+        assert runner in result.said
+    assert result.calls() == []

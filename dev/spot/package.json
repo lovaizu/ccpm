@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
-    "test": "bun test --isolate --conditions=browser"
+    "test": "bun test --parallel --conditions=browser"
   },
   "dependencies": {
     "@pierre/diffs": "1.7.3",

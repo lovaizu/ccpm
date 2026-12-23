@@ -66,8 +66,10 @@ class Double:
         for program in RECORDS:
             path = os.path.join(self.path, program)
             with open(path, "w", encoding="utf-8") as f:
+                # `-S` keeps coverage from loading by its .pth file in site-packages, as a double
+                # runs none of dog's code, and loading it at each call took most of the cases' time.
                 f.write(
-                    f'#!/bin/sh\nexec "{sys.executable}" "{os.path.abspath(__file__)}"'
+                    f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}"'
                     f' {program} "$@"\n'
                 )
             os.chmod(path, 0o755)
