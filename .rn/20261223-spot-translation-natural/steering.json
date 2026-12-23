@@ -34,7 +34,8 @@
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
       ],
       "stage": "design",
-      "next": "generator"
+      "next": "orchestrator",
+      "entry": "01-content"
     },
     {
       "id": "002",

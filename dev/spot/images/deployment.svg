@@ -71,7 +71,7 @@
   <text class="label mid" x="200" y="590" text-anchor="middle">page, picker in an HTML file&#x27;s frame</text>
   <rect class="store" x="390" y="530" width="220" height="70" rx="6"/>
   <text class="name mid" x="500" y="558" text-anchor="middle">localStorage</text>
-  <text class="data mid" x="500" y="580" text-anchor="middle">Translation</text>
+  <text class="data mid" x="500" y="580" text-anchor="middle">Translation, Names</text>
   <rect class="ext" x="740" y="80" width="230" height="80" rx="6"/>
   <text class="name mid" x="855.0" y="115.0" text-anchor="middle">Anthropic&#x27;s API</text>
   <text class="kind mid" x="855.0" y="135.0" text-anchor="middle">[through Claude Code]</text>
@@ -86,7 +86,7 @@
   <path class="line" d="M300,280 L336,280" marker-end="url(#arrow)"/>
   <path class="line" d="M300,320 L330,320 L330,375 L336,375" marker-end="url(#arrow)"/>
   <path class="line" d="M610,120 L736,120" marker-end="url(#arrow)"/>
-  <text class="label halo mid" x="672" y="110" text-anchor="middle">worker, Haiku</text>
+  <text class="label halo mid" x="672" y="110" text-anchor="middle">worker, Sonnet</text>
   <path class="line" d="M610,180 L690,180 L690,290 L736,290" marker-end="url(#arrow)"/>
   <text class="label halo start" x="700" y="240" text-anchor="start">pull request&#x27;s base</text>
   <path class="line" d="M150,520 L150,344" marker-end="url(#arrow)"/>

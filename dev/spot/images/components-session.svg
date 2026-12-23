@@ -72,7 +72,7 @@
   <text class="name mid" x="500.0" y="515.0" text-anchor="middle">scripts</text>
   <text class="kind mid" x="500.0" y="535.0" text-anchor="middle">[script]</text>
   <rect class="ext" x="750" y="480" width="220" height="80" rx="6"/>
-  <text class="name mid" x="860.0" y="525.0" text-anchor="middle">Claude Haiku</text>
+  <text class="name mid" x="860.0" y="525.0" text-anchor="middle">Claude Sonnet</text>
   <path class="line" d="M250,90 L386,90" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="318" y="80" text-anchor="middle">runs</text>
   <path class="line" d="M610,90 L746,90" marker-end="url(#arrow)"/>
@@ -87,7 +87,8 @@
   <path class="line" d="M390,330 L254,330" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="320" y="352" text-anchor="middle">answers</text>
   <text class="data halo mid" x="320" y="368" text-anchor="middle">Message, Thread,</text>
-  <text class="data halo mid" x="320" y="384" text-anchor="middle">File, Diff, Translation</text>
+  <text class="data halo mid" x="320" y="384" text-anchor="middle">File, Diff, Translation,</text>
+  <text class="data halo mid" x="320" y="400" text-anchor="middle">Names</text>
   <path class="line" d="M610,290 L746,290" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="680" y="246" text-anchor="middle">starts, resumes</text>
   <text class="data halo mid" x="680" y="262" text-anchor="middle">Comment, Reply,</text>
@@ -107,7 +108,7 @@
   <text class="data halo mid" x="320" y="558" text-anchor="middle">File, Diff</text>
   <path class="line" d="M590,350 L790,476" marker-end="url(#arrow)"/>
   <text class="label halo start" x="700" y="405" text-anchor="start">asks</text>
-  <text class="data halo start" x="700" y="421" text-anchor="start">Translation</text>
+  <text class="data halo start" x="700" y="421" text-anchor="start">Translation, Names</text>
   <text class="frame-name start" x="40" y="620" text-anchor="start">Legend</text>
   <rect class="box" x="110" y="605" width="36" height="22" rx="0"/>
   <text class="label start" x="154" y="620" text-anchor="start">component [type], or a store: its data</text>

@@ -62,7 +62,7 @@
   <text class="kind mid" x="500.0" y="345.0" text-anchor="middle">[Bun server]</text>
   <rect class="store" x="30" y="290" width="220" height="80" rx="0"/>
   <text class="name mid" x="140.0" y="325.0" text-anchor="middle">translations kept</text>
-  <text class="data mid" x="140.0" y="343.0" text-anchor="middle">Translation</text>
+  <text class="data mid" x="140.0" y="343.0" text-anchor="middle">Translation, Names</text>
   <rect class="store" x="750" y="290" width="220" height="80" rx="0"/>
   <text class="name mid" x="860.0" y="325.0" text-anchor="middle">work kept</text>
   <text class="data mid" x="860.0" y="343.0" text-anchor="middle">Review, Thread,</text>
@@ -92,7 +92,7 @@
   <text class="data halo start" x="560" y="186" text-anchor="start">Event</text>
   <path class="line" d="M410,130 L410,230 L140,230 L140,286" marker-end="url(#arrow)"/>
   <text class="label halo start" x="150" y="255" text-anchor="start">keeps, reads</text>
-  <text class="data halo start" x="150" y="271" text-anchor="start">Translation</text>
+  <text class="data halo start" x="150" y="271" text-anchor="start">Translation, Names</text>
   <path class="line" d="M860,130 L860,220 L590,220 L590,286" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="725" y="244" text-anchor="middle">loads its own folder</text>
   <text class="data halo mid" x="725" y="260" text-anchor="middle">File</text>
@@ -102,7 +102,7 @@
   <text class="label halo start" x="510" y="404" text-anchor="start">pulls, gets the review</text>
   <text class="data halo start" x="510" y="420" text-anchor="start">Command, Review</text>
   <text class="label halo start" x="510" y="436" text-anchor="start">answers</text>
-  <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation</text>
+  <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation, Names</text>
   <text class="frame-name start" x="40" y="580" text-anchor="start">Legend</text>
   <rect class="box" x="110" y="565" width="36" height="22" rx="0"/>
   <text class="label start" x="154" y="580" text-anchor="start">component [type], or a store: its data</text>
