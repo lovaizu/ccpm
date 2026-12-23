@@ -1,18 +1,80 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A user who stops dog has every piece's session ended within moments of rn's own stop, with each piece whole on GitHub, and never wonders what dog waits for.",
+    "opportunities": [
+      {
+        "opportunity": "I see that every piece has stopped, yet /dog:dn goes on waiting, and I have to ask what it waits for.",
+        "solutions": [
+          {
+            "solution": "/dog:dn ends a piece's session as soon as rn has finished its stop there and all that the worktree holds is on GitHub, whether or not rn had anything to push.",
+            "target": true,
+            "assumptions": [
+              "A piece that waits on its user, with nothing changed since its last push, ends soon after rn's stop, with herdr and without it.",
+              "No session ends before rn has finished its stop, even where the worktree looks clean and level with GitHub as the stop is given.",
+              "No session ends while its worktree holds anything that isn't on GitHub."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have /dog:dn end each piece's session as soon as rn has stopped there, even where rn had nothing to push, and still never before all that the piece made is on GitHub.",
+    "why": "The user wants to break off their work without being kept waiting, or having to ask what dog waits for, once everything has stopped."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/dog/architecture.md how /dog:dn knows that rn has finished its stop and that the piece is whole on GitHub, in place of waiting for a push since the stop, in each place that tells of the stop: its sequence and its strategies.",
+      "kind": "architecture",
+      "rests_on": [
+        "Issue #315: a push since rn's stop never comes where rn had nothing to push, so sessions waits its ten minutes and refuses. The records of two such sessions show rn's turn ending 5 and 8 seconds after /rn:dn.",
+        "A worktree clean and level with GitHub alone doesn't show that rn finished, as it can look so before rn's turn begins or while it runs. What shows it is that the turn that took rn's stop began and ended.",
+        "Both tools tell a session's state: `herdr agent get <pane>` gives agent_status (idle, working, blocked, done, unknown) and a state_change_seq that rises at each change of state, and `herdr agent prompt --wait` waits for the turn, though where the agent works already, the end of the turn under way may satisfy it (`herdr --skill`, herdr 0.9.5). `claude agents --json --all` gives status busy or idle for each session.",
+        "The least change that holds: the existing scripts, no new hook, script, or role unless the states can't show it."
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Have sessions' `session stop` end a piece's session as the design in dev/dog/architecture.md says, with its unit tests, and bring what tells of the wait for a push into step: plugins/dog/domain/orchestrator.md, plugins/dog/README.md, and plugins/dog/CHANGELOG.md under Unreleased.",
+      "kind": "code",
+      "rests_on": [
+        "The unit tests in dev/dog/tests/unit/test_dog_sessions_stop.py cover, with herdr and without: nothing to push ends soon; a clean worktree isn't enough before rn's turn has begun and ended; a turn under way as the stop comes; something left unpushed is refused with what it is.",
+        "Each answer of a double is a record of what the real tool gave, in dev/dog/tests/recorded/. A new record comes from a throwaway session of herdr's or Claude Code's own, never from the user's sessions, and leaves nothing behind.",
+        "The refusal's message says what keeps the piece in words that hold where no push was due."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "The user finds the solution evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
     "Only the user marks the pull request ready and merges it.",
-    "The user reviews each deliverable through a spot URL on its files; faults that a test can show are checked by tests and never put to the user."
+    "The assumptions are shown by unit tests on records of what herdr and Claude Code really gave, never put to the user to check.",
+    "dog's version stays as it is, and the change goes under Unreleased in plugins/dog/CHANGELOG.md, as the user batches releases."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
