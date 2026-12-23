@@ -33,7 +33,7 @@ def first(stage: str, told: str | None) -> str:
         return runs[0]
     if told not in runs:
         raise Wrong(
-            f"the {stage} doesn't run the {told}; give a task in it {' or '.join(runs)} as its next"
+            f"no task in the {stage} starts at the {told}; give it {' or '.join(runs)} as its next"
         )
     return told
 
