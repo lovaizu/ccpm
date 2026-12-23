@@ -1,11 +1,16 @@
 {
+  "purpose": {
+    "what": "Bring spot's documents to the state where, as the best practice of each asks, the people who use the documents reach their aim with them.",
+    "why": "That is how the documents should be."
+  },
   "tasks": [],
   "decisions": [
     "Issue #312 and draft pull request #313 hold the request: a reader of spot's documents learns who spot is for, what they reach with it, and how its developers judge whether a change brings them closer. The documents that the pull request changes were made before rn took up this work.",
     "This work is merged together with the article of lovaizu/articles#22 (its pull request #27), which may still change it: before the merge, the documents are checked against the settled article and brought in step with it. On 2026-12-23 the article's three claims were still open.",
     "The user doesn't read English: rn reads each English deliverable itself, judges it by the purpose and the values, and brings the user only what needs them, in Japanese. The user reviews each deliverable through a spot URL on its files.",
     "Only the user marks the pull request ready and merges it. Where they ask for it to be met before the merge, rn asks dog's session, named \"/dog:up セッション再開\", by SendMessage: \"Review lovaizu/ccpm 312-spot-goal-leads-documents.\"",
-    "The work also refactors plugins/spot/README.md and dev/spot/architecture.md, as dog's session relayed on 2026-12-23 that the user decided with it. The refactoring starts once pull request #310 (issue #290, translation) is merged and main is taken in with what #310 says of translation in both documents; #310 leaves the refactoring out, and dog tells rn of its merge."
+    "The work also refactors plugins/spot/README.md and dev/spot/architecture.md, as dog's session relayed on 2026-12-23 that the user decided with it. The refactoring starts once pull request #310 (issue #290, translation) is merged and main is taken in with what #310 says of translation in both documents; #310 leaves the refactoring out, and dog tells rn of its merge.",
+    "Open, to settle with the user: which gaps to the best practices this work mends. rn's reading on 2026-12-23, with no trial by an evaluator yet, found the README's Walkthrough following one comment only, while the vision promises feedback sent one after another and never said again; its How it works giving eleven headings the same weight; and the architecture holding names and details of the implementation outside Directory structure. It found no such gap in the product vision."
   ],
   "flow": {
     "stages": [
