@@ -4,8 +4,8 @@
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
     "Only the user marks the pull request ready and merges it.",
     "The request is issue #271 of lovaizu/ccpm, read with dog in pair's place: rn and dog confirm at their start which model each of their parts runs on, and fix no model themselves; what the user has confirmed isn't asked again.",
-    "Open, asked and not answered yet: how far one confirmation reaches. Recommended: dog keeps it as an arrangement for every piece and gives it to each piece's rn, which asks only what it wasn't given, and rn without dog asks once a work and keeps it in the work's steering, so that no new store is made. The others: rn also keeps it on the computer for every work; or rn asks at each work.",
-    "By Claude Code's documentation, the Agent tool's model takes an alias alone and holds over an agent definition's model, claude --model sets a session's model for that session, and the documentation shows no way for Claude to switch its own conversation's model, while the user can by /model; dog already passes --model to a piece's session by its start's options."
+    "The models are set in two places: dog holds the default for every piece, which the user confirms once and dog gives to each piece's rn, and rn takes the models that the user names for one work, which hold over dog's default in that work alone.",
+    "By Claude Code's documentation, a subagent's model is the first set of the Agent tool's model, an alias alone, then the agent definition's model, CLAUDE_CODE_SUBAGENT_MODEL, and the main conversation's model, unless CLAUDE_CODE_SUBAGENT_MODEL_FORCE is set; claude --model, with --bg too, sets a session's model at its start; and the documentation shows no way for Claude to switch its own conversation's model, while the user can by /model. dog already passes --model to a piece's session by its start's options."
   ],
   "flow": {
     "stages": [
@@ -24,5 +24,5 @@
       "inspection": "検査"
     }
   },
-  "rn": "0.18.0"
+  "rn": "0.18.1"
 }
