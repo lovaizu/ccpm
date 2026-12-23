@@ -6,12 +6,12 @@
         "opportunity": "On spot's page in Japanese, the user fills in what the text leaves unsaid, meets places that make no sense and commas that aren't needed, and can't follow the text from top to bottom, so they can't review a file by it.",
         "solutions": [
           {
-            "solution": "On Translate, the person reads the file in a translation that Claude Sonnet writes for its reader, knowing the document around each part, in which each sentence says who does what and one thing keeps one name through the file.",
+            "solution": "On Translate, the person reads the file in a translation written for its reader, by a model that knows the document around each part, in which each sentence says who does what and one thing keeps one name through the file; they pick on the page whether Claude Sonnet or Claude Haiku writes it, Sonnet until they pick.",
             "target": true,
             "assumptions": [
-              "The person understands spot's README and architecture document at the first read in Japanese, on spot's page, with nothing to fill in.",
+              "The person understands spot's README and architecture document in Japanese at the first read, on spot's page, with nothing to fill in, as Sonnet translates them, and reviews by Haiku's translation too where they pick it for its cost.",
               "The translation says all that the original says and nothing more, each part in its own place, in every view that translates.",
-              "It comes at two to four times today's cost at most, and the top of the file no later than the person will wait for."
+              "The cost and the wait of each model, as measured on the architecture document, are ones that the person takes for what they read: Sonnet about $0.41 with the first part after about 16 seconds, Haiku about $0.13 with the first part after about 132 seconds."
             ]
           }
         ]
@@ -25,40 +25,47 @@
   "tasks": [
     {
       "id": "001",
-      "task": "Bring dev/spot/architecture.md in step with a translation that reads from top to bottom as if written in the reader's language: S4's story, sequence, and strategies, P6.1, and the Translation concept say that Claude Sonnet translates a file's prose with the document's context, how one thing keeps one name through the file, what goes again when the file changes, and why; the rest stays as main has it.",
+      "task": "Bring dev/spot/architecture.md, with its figures, in step with a translation that reads from top to bottom as if written in the reader's language, by the model that the user picks on the page, Claude Sonnet or Claude Haiku: S4's story, sequence, and strategies, P6.1, P7, and the Translation concept say how a file's prose is translated with the document's context by each model, where the user picks the model and what the pick changes, how one thing keeps one name through the file, what goes again when the file changes, and why. The document on the branch says Sonnet alone, and gives Haiku's sentences as hard to make sense of even with the whole text, which the later trial showed wrong; the rest stays as main has it.",
       "kind": "architecture",
       "rests_on": [
         "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "費用と、最初の部分が出るまでの時間は、decisions の訳すモデルの項目でユーザーが選んだ範囲に収める。",
-        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
       ],
       "stage": "design",
-      "next": "orchestrator",
+      "next": "generator",
       "entry": "01-content"
     },
     {
       "id": "002",
-      "task": "Design, on that architecture, how spot asks for the translation of a file's prose with its document's context, for every view that translates: the request and reply in plugins/spot/hooks/translate.ts with the system prompt, what the page sends together and what it keeps, and how each reply is put back in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "task": "Design, on that architecture, how spot asks for the translation of a file's prose with its document's context, by the model that the user picks, for every view that translates: the request and reply in plugins/spot/hooks/translate.ts with the system prompt, what the page sends together and what it keeps, how each reply is put back in its place, and the control that picks the model with where the server keeps the pick; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
       "kind": "software-design",
       "rests_on": [
         "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "費用と、最初の部分が出るまでの時間は、decisions の訳すモデルの項目でユーザーが選んだ範囲に収める。",
-        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
-        "訳し方の指示は、読み手と目的、誰が何をするかを言うこと、一つの物に一つの名、読み誤る所だけに「、」、足しも引きもしないこと、段落を箇条書きなど別の形に変えないことを伝える。"
+        "訳し方の指示は、読み手と目的、誰が何をするかを言うこと、一つの物に一つの名、読み誤る所だけに「、」、足しも引きもしないこと、段落を箇条書きなど別の形に変えないことを伝える。",
+        "Claude Code の $.model.complete は effort と thinking を受け取る。thinking は既定で切れていて、考えた分も maxTokens から引かれる(上限 64000、返事は 10 分で切れる)。今の maxTokens 8192 は、考えさせる Haiku には足りないことがある。"
       ],
       "stage": "design",
       "next": "generator"
     },
     {
       "id": "003",
-      "task": "Make Translate show a rendered Markdown file and its diff in a translation that reads naturally, by Sonnet with the document's context, with the tests the design names.",
+      "task": "Make Translate show a rendered Markdown file and its diff in a translation that reads naturally, by the model that the user picks beside Translate, Sonnet or Haiku, with the document's context, with the tests the design names.",
       "kind": "code",
       "rests_on": [
         "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "費用と、最初の部分が出るまでの時間は、decisions の訳すモデルの項目でユーザーが選んだ範囲に収める。",
-        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
       ],
       "stage": "development-and-tests",
@@ -70,8 +77,10 @@
       "kind": "code",
       "rests_on": [
         "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "費用と、最初の部分が出るまでの時間は、decisions の訳すモデルの項目でユーザーが選んだ範囲に収める。",
-        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
       ],
       "stage": "development-and-tests",
@@ -83,8 +92,10 @@
       "kind": "code",
       "rests_on": [
         "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "費用と、最初の部分が出るまでの時間は、decisions の訳すモデルの項目でユーザーが選んだ範囲に収める。",
-        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
         "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
       ],
       "stage": "development-and-tests",
@@ -99,7 +110,7 @@
     },
     {
       "id": "007",
-      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that Claude Sonnet translates with the document's context, what it costs, and what goes again when a file changes.",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that the user picks Claude Sonnet or Claude Haiku for it, that it reads the document's context, what each costs, and what goes again when a file changes.",
       "kind": "readme",
       "rests_on": [
         "spot 0.7.0 が 2026-12-23 に出たので、CHANGELOG には 0.7.0 の上に新しい Unreleased の節を作って書く。"
@@ -123,9 +134,9 @@
     "spot の Issue は #314, #257, #288, #256, #297 の順に一つずつ進める。",
     "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up コマンド」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 314-spot-translation-reads-naturally.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
     "対象は spot が訳すすべての表示(描画した Markdown と HTML、JSON、コード、テキスト、それぞれの差分)で、英語から日本語と日本語から英語の両方。まず Markdown を直してユーザーに README とアーキテクチャ文書をページで読んでもらい、よいと言われてから残りの表示に広げる。",
-    "読みやすさはユーザーがページで読んで判断し、訳の抜け、行のずれ、段落が別の形に変わることは単体テストで示す。E2E は足さない。ユーザーに読んでもらう前に、進行役が同じファイルを本物の Sonnet で訳して全部読む。",
+    "読みやすさはユーザーがページで読んで判断し、訳の抜け、行のずれ、段落が別の形に変わることは単体テストで示す。E2E は足さない。ユーザーに読んでもらう前に、進行役が同じファイルを本物の Sonnet と Haiku で訳して全部読む。",
     "spot の README とアーキテクチャ文書は #313 が書き直しているので、この作業では訳について書いた所だけを変え、文書のリファクタリングはしない。",
-    "訳すモデルはユーザーの答え待ち(2026-12-23)。文書の文脈を渡し、読みやすさの指示を付けることは決まっている。ユーザーは初め Sonnet を選んだが、それは費用が今の 2〜4 倍という冒頭だけの概算によるもので、全文で測ると約 6 倍だったので聞き直している。アーキテクチャ文書の全文を claude -p で各 1 回訳した結果: 今の Haiku $0.06、84 秒。Sonnet(effort low、名前の一覧あり)$0.41、最初の部分まで 16 秒、全部で 53〜71 秒、いちばん自然。Haiku(全文と名前の一覧を渡し、effort high)$0.13、最初の部分まで 132 秒、全部で 234 秒、Sonnet に近いが一部に不自然な文が残る。同じ Haiku の effort medium $0.09、最初の部分まで 53 秒、全部で 116 秒、少し硬い。effort low は「S1:」や「いいえ。」が抜けた。Haiku の見直しは README で質があまり変わらず、136 秒が 220 秒に延びた。進行役の推奨は Sonnet。答えが出たら、この項目を決めた内容に書き換え、task 001 のアーキテクチャ文書(今は Sonnet で書いてある)を合わせる。"
+    "訳すモデルは、ユーザーがページで Sonnet と Haiku から選ぶ(2026-12-23)。選ぶまでは Sonnet。理由: Sonnet は訳がいちばん自然で早く読み始められ、Haiku は費用が約 3 分の 1 で済み、どちらを取るかは読む物による。アーキテクチャ文書の全文を claude -p で各 1 回訳した結果: 今の Haiku $0.06、84 秒。Sonnet(effort low、名前の一覧あり)$0.41、最初の部分まで 16 秒、全部で 53〜71 秒。Haiku(どの頼みにも全文と名前の一覧を渡し、effort high)$0.13、最初の部分まで 132 秒、全部で 234 秒、Sonnet に近いが一部に不自然な文が残る。Haiku の effort medium は少し硬く、low は「S1:」や「いいえ。」が抜け、訳の見直しは質があまり変わらず時間だけ延びた。"
   ],
   "flow": {
     "stages": [
