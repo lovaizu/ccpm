@@ -1,0 +1,71 @@
+{
+  "ost": {
+    "outcome": "ccpm's developers learn from Daily's result alone that a link of the repository has died.",
+    "opportunities": [
+      {
+        "opportunity": "Daily fails every day on the same two links, so its failure tells me nothing new.",
+        "solutions": [
+          {
+            "solution": "Each of the two links leads its reader to the source it names, and Daily passes.",
+            "target": true,
+            "assumptions": [
+              "A run of Daily on the branch passes on GitHub's own runner."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Mend the two links that make the Daily workflow fail on main, and nothing else.",
+    "why": "Daily fails on every run, so a link that newly dies goes unnoticed among the failures."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the link at .claude/rules/plugin-development.md:419 and the one at plugins/rn/domain/best-practices/architecture/test-strategy-guide.md:80.",
+      "kind": "general",
+      "rests_on": [
+        "The section that plugin-development.md cites is still there under the heading \"Solve, don't defer\", and only its id is now solve-dont-punt, so the link's text stays.",
+        "The O'Reilly page is sound for a reader but answers 403 to automated access, so the book's link goes to its publisher's own page, https://www.informit.com/store/working-effectively-with-legacy-code-9780131177055, which answers the link check."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The user is away: each question that waits for them goes to the session \"/dog:up コマンド\" by SendMessage, in Japanese, one decision at a time, with its grounds, the options, and a recommendation; what the purpose already answers, rn settles.",
+    "The user doesn't read English, so rn reads each English deliverable itself and brings them only what needs them, with a spot URL on the files to review; what a test can show is never put to them to check.",
+    "Only the user marks the pull request ready and merges it. When they ask for the pull request to be met before its merge, rn sends \"Review lovaizu/ccpm daily-dead-links.\" to dog's session and weighs the review with them.",
+    "A green run of Daily on the branch, started by hand, is the check of the work, so no test is added, and the settings of the link check stay as they are.",
+    "The CHANGELOG of rn stays as it is, as the change of a link's address changes nothing that rn's users do."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "最終点検"
+    }
+  },
+  "rn": "0.18.1"
+}
