@@ -284,8 +284,9 @@ Each piece that runs here ends up whole on GitHub with how far it got, and on no
 it can go on from any computer. Its worktree stays here for its next start, as a removed worktree
 costs the user their place in it. No mend's worktree stays here.
 
-1. `sessions session stop` gives each session rn's stop, waits up to ten minutes until a push holds
-   all that its worktree holds, then ends the session and keeps the worktree.
+1. `sessions session stop` gives each session rn's stop, waits up to ten minutes until rn's stop has
+   ended there and GitHub holds all that its worktree holds, then ends the session and keeps the
+   worktree.
    - Run each in the background, whose exit wakes you, as that's longer than Bash waits in the
      foreground.
    - Take where its piece stands from that exit alone, as the piece of a call cut short may have

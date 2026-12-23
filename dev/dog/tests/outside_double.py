@@ -1,6 +1,6 @@
 """The doubles of herdr, claude, and gh that the unit cases of sessions and watch put on the PATH in
 their place, as the plugin guide's Each result of a double from a record says. Each answer is one
-call's record in recorded/, of herdr 0.9.5, Claude Code 2.1.346, and gh 2.106.1. herdr's double
+call's record in recorded/, which says how it was recorded and from which version. herdr's double
 makes and removes the worktree with git, as herdr does, and gives the record with its path put as
 the worktree it made or opened. A case picks the record of a call by `answer`, of gh's pull request
 list for one branch by naming the branch after the call, and reads the calls that came by
@@ -35,12 +35,14 @@ _DEFAULTS = {
     "herdr worktree create": "worktree create",
     "herdr agent start": "agent start",
     "herdr agent prompt": "agent prompt",
+    "herdr agent get": "agent get, before a turn",
     "herdr worktree remove": "worktree remove",
     "herdr worktree open": "worktree open",
     "claude --bg": "--bg",
     "claude --resume": "--resume --bg, once stopped",
     "claude agents": "agents --json --all, once the turn ended",
     "claude stop": "stop",
+    "claude logs": "logs, once the stopped session ended",
     "claude rm": "rm",
     "gh pr list": "pr list --head, none",
     "gh api rate_limit": "api rate_limit",
