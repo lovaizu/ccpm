@@ -15,6 +15,49 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Build CI to the design: the workflows, tests.sh and its tests, the settings that run spot's unit and E2E tests at once, and the documents of spot that say how they run.",
+      "kind": "code",
+      "rests_on": [
+        "The required check names tests and lint stay, and lint.yml, daily.yml, and lefthook.yml belong to lovaizu/repofiles, so they stay untouched.",
+        "A failed test in any parallel step fails the tests check, shown once on a real run.",
+        "Before the third TODO mark of dev/README.md goes, real runs show also that a run that reaches spot ends in about the time of its slowest suite, and that each suite runs as many tests as before.",
+        "A first push shows the parallel steps' behavior before anything rests on it."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Find why spot's E2E case pr-diff at times waits in vain for the comment field on the added line 7 after its line number is pressed, and mend that cause, in spot where a user's press is lost too, or in the test where only the test errs.",
+      "kind": "code",
+      "rests_on": [
+        "It timed out in CI in jobs 155982419175 and 150917160559, both at the send on the added line, right after the removed line's worker wrote its first word; CI keeps a failed run's trace 7 days as an artifact.",
+        "No retry and no longer wait hides it, as a user whose press is lost would meet the same.",
+        "The failed run's records are the artifact spot-e2e-python-3.9-ubuntu-24.04 of run 50551792415, which GitHub deletes on 2026-12-26: its page.jsonl shows the press on line 7 passing 45 ms after the removed line's thread showed its worker's first word, then no comment field for the rest of the 180 s."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend overnight's double of claude so that its tests lose no time to loading coverage at each of its calls, as dog's doubles no longer do.",
+      "kind": "code",
+      "rests_on": [
+        "The same tests and the same bar of 100% hold, on Python 3.9 and on the newest."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
