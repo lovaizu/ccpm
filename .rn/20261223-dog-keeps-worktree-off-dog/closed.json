@@ -33,6 +33,20 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Bring dog's orchestrator, plugins/dog/domain/orchestrator.md, and what else of dog's prompts tells of a piece's stop or end, to the active and inactive pieces and to the clearing of an ended piece, as dev/dog/architecture.md says.",
+      "kind": "prompt",
+      "rests_on": [
+        "At /dog:up, the user's first message names the inactive pieces too, so that they know what they can take up again.",
+        "The steps name the scripts' commands as the scripts' own usage gives them."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

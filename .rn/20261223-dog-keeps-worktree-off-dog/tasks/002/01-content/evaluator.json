@@ -1,0 +1,88 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N1",
+   "lines": [
+    "\"\"\"What of an ended piece goes, and what counts as work that its end would lose, so that the piece",
+    "\"\"\"What git holds of a piece or a mend on this computer, from the user's checkout to its branch and",
+    "\"\"\"What gh tells of a branch's pull request, its state and its CI, and of GitHub's rate limit, read",
+    "\"\"\"A piece's record: where it lies in the private repository, its form, and which computer may"
+   ]
+  },
+  {
+   "condition": "code N2",
+   "lines": [
+    "def clear(data: str, piece: Piece, loss_confirmed: bool) -> None:",
+    "def uncommitted(worktree: str) -> list[str]:",
+    "def delete_on_github(checkout: str, branch: str) -> None:",
+    "def has_ended(outside: Outside, repository: str, branch: str) -> bool:",
+    "    \"\"\"By its name alone, so that a piece's end finds the mend that another computer made.\"\"\""
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "    # --prune, so that a branch that GitHub deleted at its merge, as a mend's is, isn't taken for",
+    "    # The mend first, as GitHub moves an open pull request into a merged branch that goes onto the",
+    "    # A record kept before dog set pieces aside says nothing of it, and its piece is active.",
+    "    # FETCH_HEAD stays the user's, as they may be at a fetch of their own in the checkout."
+   ]
+  },
+  {
+   "condition": "code N6",
+   "lines": [
+    "    return sessions(shop, herdr, \"session\", \"end\", SHOP, BRANCH, shop.checkout, *confirmed)",
+    "    assert records(laptop, \"piece\", \"activate\", SHOP, BRANCH) == _SENT",
+    "    return main(list(argv), io.StringIO(given), outside(bench, herdr), clock or NO_WAIT)"
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:",
+    "    monkeypatch.setenv(\"GIT_CONFIG_NOSYSTEM\", \"1\")",
+    "NO_WAIT = Clock(lambda: 0.0, _never)"
+   ]
+  },
+  {
+   "condition": "code N9",
+   "lines": [
+    "            f\"{confirmed[0]!r} isn't {_LOSS_CONFIRMED}, the one word that session end takes after\"",
+    "            f\"{piece} is inactive, and runs on no computer until the user takes it up again: once\"",
+    "            \" they do, run records piece activate first.\"",
+    "            f\" name: name it {branch_of(failing)}.\""
+   ]
+  },
+  {
+   "condition": "test-implementation N4",
+   "lines": [
+    "  \"worktree remove --force, of a worktree with a file not committed\": {",
+    "    \"herdr worktree remove --force\": (",
+    "    subprocess.run([\"git\", \"-C\", checkout, \"worktree\", \"remove\", *force, worktree], check=True)"
+   ]
+  },
+  {
+   "condition": "test-implementation N6",
+   "lines": [
+    "    \"\"\"The calls of herdr and claude, as gh is only read.\"\"\"",
+    "    \"\"\"The branch deleted at its pull request's merge, as a repository of GitHub's may be set.\"\"\"",
+    "    # Whole at once, as a case may change an answer while sessions runs the double."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N3",
+   "good_when": "A user whose own checkout stands on a piece's branch, such as after trying the piece there, gets the piece cleared once its pull request is merged or closed with nothing to answer while no work would be lost, as the architecture says of every end, or the maintainer finds there the agreed case that asks them. Today `session end`, with loss-confirmed too, exits 1 with \"which dog didn't make, has the branch p1 checked out ... have the user switch that folder to another branch\", though the merged pull request holds every commit, and the architecture names only lost work and an unreachable GitHub as what holds an end back."
+  },
+  {
+   "condition": "code N5",
+   "good_when": "A maintainer who breaks a case that the architecture asks for sees a test of that name fail. Today every test I ran of pieces, ends, mends, and stops still passes when: the end of an inactive piece's record is refused; a note on an inactive piece makes it active; activate or deactivate makes a record for a piece that isn't under way; an end with the loss confirmed doesn't let go of the mend's uncommitted work; that end doesn't let go of it where herdr's workspace was closed; a mend's branch checked out in another folder isn't noticed before anything goes; or a commit that lies only on the piece's and its mend's going branches counts as held."
+  },
+  {
+   "condition": "code N7",
+   "good_when": "A maintainer learns from the test of ending a piece whose worktree a stop kept that all dog held of it is gone, so that the piece can start anew here. Today every test I ran of pieces, ends, mends, and stops still passes when the end leaves dog's own record of the kept worktree behind, which points the next `session ready` at a folder that's gone, as the cases of a stopped piece look only at the worktree and the branch."
+  }
+ ]
+}

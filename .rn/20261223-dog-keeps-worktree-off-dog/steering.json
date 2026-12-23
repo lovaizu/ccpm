@@ -32,20 +32,9 @@
         "The tests hold the target's three assumptions as far as the scripts carry them, and no more: a record that says nothing of being active; an inactive piece's worktree and branch kept; an end that removes all four, with herdr and without; an end refused, naming what GitHub lacks, until the loss is confirmed; an end after a squash merge whose branch GitHub no longer holds, which isn't refused. Tests of a behavior that goes are removed."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "003",
-      "task": "Bring dog's orchestrator, plugins/dog/domain/orchestrator.md, and what else of dog's prompts tells of a piece's stop or end, to the active and inactive pieces and to the clearing of an ended piece, as dev/dog/architecture.md says.",
-      "kind": "prompt",
-      "rests_on": [
-        "At /dog:up, the user's first message names the inactive pieces too, so that they know what they can take up again.",
-        "The steps name the scripts' commands as the scripts' own usage gives them."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "entry": "01-content"
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1
     }
   ],
   "decisions": [
