@@ -34,17 +34,6 @@
       "stage": "development-and-tests",
       "next": "generator",
       "entry": "01-content"
-    },
-    {
-      "id": "003",
-      "task": "Have plugins/rn/domain/orchestrator.md say each way that a task closes without an aim, a fixer's end among them, and what the orchestrator does when a role's reply says that the steering didn't take its result, as dev/rn/architecture.md has it.",
-      "kind": "prompt",
-      "rests_on": [
-        "The least words that hold, in the steps where the orchestrator meets each case; it says nothing that the scripts' own output says as it happens."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
     }
   ],
   "decisions": [
