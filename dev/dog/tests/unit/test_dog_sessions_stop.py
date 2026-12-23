@@ -28,6 +28,8 @@ from sessions_bench import (
 EXIT = "/exit"
 LIST = ("claude", ["agents", "--json", "--all"])
 GET = ("herdr", ["agent", "get", PANE])
+LOGS = ("claude", ["logs", SHORT_ID])
+WAKE = ("claude", ["--resume", SESSION_ID, "--bg", "--", STOP])
 with_each_tool = pytest.mark.parametrize("herdr", [True, False], ids=["herdr", "claude"])
 
 
@@ -69,7 +71,8 @@ def test_stop_without_herdr_wakes_the_session_with_rn_s_stop_and_removes_it_once
     assert calls(shop) == [
         LIST,
         ("claude", ["stop", SHORT_ID]),
-        ("claude", ["--resume", SESSION_ID, "--bg", "--", STOP]),
+        LOGS,
+        WAKE,
         LIST,
         LIST,
         LIST,
@@ -118,6 +121,43 @@ def test_stop_with_herdr_whose_turn_fell_between_two_looks_ends_the_session(shop
     waits = Waits([turn_ends(shop)])
     assert stop(shop, True, waits) == (0, "", "")
     assert waits.paused == [0.25]
+
+
+def test_stop_with_herdr_whose_ended_turn_the_user_saw_ends_the_session(shop: Bench):
+    """Given a session that herdr runs, whose pane the user looks at once its turn on rn's stop
+    ended
+    When sessions runs `session stop`
+    Then it exits 0 at the first look after that"""
+    run_piece(shop, herdr=True)
+    seen = shows(
+        shop,
+        "agent get, once the user saw the ended turn",
+        "agents --json --all, once the turn ended",
+    )
+    waits = Waits([turn_begins(shop), seen])
+    assert stop(shop, True, waits) == (0, "", "")
+    assert waits.paused == [0.25, 5.0]
+
+
+@with_each_tool
+def test_stop_whose_turn_stops_at_a_question_waits_for_that_turn_to_end(shop: Bench, herdr: bool):
+    """Given a session with all it made on GitHub, whose turn on rn's stop asks its user a question
+    When sessions runs `session stop`, and the turn ends once the user answered
+    Then it exits 0 only once that turn ended"""
+    run_piece(shop, herdr)
+    asks = shows(
+        shop,
+        "agent get, at a question in the turn",
+        "agents --json --all, at a question in the turn",
+    )
+    answered_turn_ends = shows(
+        shop,
+        "agent get, once the next turn ended out of the user's sight",
+        "agents --json --all, once the turn ended",
+    )
+    waits = Waits([turn_begins(shop), asks, answered_turn_ends])
+    assert stop(shop, herdr, waits) == (0, "", "")
+    assert waits.paused == [0.25, 5.0, 5.0]
 
 
 @with_each_tool
@@ -171,12 +211,25 @@ def test_stop_without_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn
     waits = Waits([turn_ends(shop), turn_begins(shop), turn_ends(shop)])
     assert stop(shop, False, waits) == (0, "", "")
     assert waits.paused == [5.0, 0.25, 5.0]
-    assert calls(shop)[:4] == [
-        LIST,
-        LIST,
-        ("claude", ["stop", SHORT_ID]),
-        ("claude", ["--resume", SESSION_ID, "--bg", "--", STOP]),
-    ]
+    assert calls(shop)[:5] == [LIST, LIST, ("claude", ["stop", SHORT_ID]), LOGS, WAKE]
+
+
+def test_stop_without_herdr_wakes_the_session_only_once_it_ended(shop: Bench):
+    """Given a background session at rest, which goes on ending for a moment after Claude Code's
+    stop
+    When sessions runs `session stop`
+    Then it exits 0, having woken the session with rn's stop only once Claude Code had no more logs
+    of it"""
+    run_piece(shop, herdr=False)
+    shop.double.answer("claude logs", "logs, while the stopped session is still ending")
+
+    def session_ended() -> None:
+        shop.double.answer("claude logs", "logs, once the stopped session ended")
+
+    waits = Waits([session_ended, turn_begins(shop), turn_ends(shop)])
+    assert stop(shop, False, waits) == (0, "", "")
+    assert waits.paused == [0.25, 0.25, 5.0]
+    assert calls(shop)[:5] == [LIST, ("claude", ["stop", SHORT_ID]), LOGS, LOGS, WAKE]
 
 
 def test_stop_without_herdr_of_a_session_whose_clear_ended_gives_rn_s_stop_at_once(shop: Bench):
@@ -317,6 +370,22 @@ def test_stop_without_herdr_of_a_session_deleted_in_agent_view_keeps_its_worktre
     assert os.path.isdir(own_worktree(shop, BRANCH))
 
 
+def test_stop_without_herdr_of_a_session_deleted_once_it_took_rn_s_stop_ends(shop: Bench):
+    """Given a background session with all it made on GitHub, which the user deletes in Claude
+    Code's agent view just after it took rn's stop, before a look shows its turn
+    When sessions runs `session stop`
+    Then it exits 0 at the next look, with the worktree kept"""
+    run_piece(shop, herdr=False)
+
+    def deleted() -> None:
+        shop.double.answer("claude agents", "agents --json --all, with no background session")
+
+    waits = Waits([deleted])
+    assert stop(shop, False, waits) == (0, "", "")
+    assert waits.paused == [0.25]
+    assert os.path.isdir(own_worktree(shop, BRANCH))
+
+
 def test_stop_with_herdr_of_an_agent_that_the_user_ended_gives_herdrs_words(shop: Bench):
     """Given a session that herdr ran, whose Claude Code the user ended in its pane
     When sessions runs `session stop`
@@ -355,8 +424,8 @@ def test_stop_without_herdr_where_claude_cant_stop_the_session_gives_claudes_wor
 def test_stop_without_herdr_where_claude_starts_a_copy_removes_it_and_says_to_stop_again(
     shop: Bench,
 ):
-    """Given a background session still ending its turn as it's woken, so that Claude Code starts
-    a copy of it
+    """Given a background session that Claude Code still counts as running as it's woken, so that
+    it starts a copy of it
     When sessions runs `session stop`
     Then it exits 2 saying to stop it again, with Claude Code's words, having stopped and removed
     the copy, and the worktree stays"""
@@ -366,10 +435,10 @@ def test_stop_without_herdr_where_claude_starts_a_copy_removes_it_and_says_to_st
         2,
         "",
         (
-            f"sessions: the session of {SHOP} {BRANCH} was still ending its turn, so Claude Code"
-            " started a copy of it, which sessions removed: stop the session again. Claude Code"
-            " said: note: session ae3a82bb is already running in the background, so this started a"
-            " copy as afadc0dd. `claude attach ae3a82bb` opens the original.\n"
+            f"sessions: Claude Code still counted the session of {SHOP} {BRANCH} as running, so it"
+            " started a copy in place of waking it, which sessions removed: stop the session again."
+            " Claude Code said: note: session ae3a82bb is already running in the background, so"
+            " this started a copy as afadc0dd. `claude attach ae3a82bb` opens the original.\n"
         ),
     )
     assert calls(shop)[-2:] == [("claude", ["stop", "afadc0dd"]), ("claude", ["rm", "afadc0dd"])]

@@ -26,7 +26,7 @@ def leave_whole_on_github(session: Place, clock: Clock) -> None:
     deadline = clock.now() + _LIMIT_SECONDS
     before = _out_of_turn(session, clock, deadline)
     if before:
-        way.say(session, _STOP)
+        way.say(session, _STOP, clock, deadline)
     began = False
     while True:
         now = way.shown(session)

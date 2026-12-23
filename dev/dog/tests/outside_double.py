@@ -42,6 +42,7 @@ _DEFAULTS = {
     "claude --resume": "--resume --bg, once stopped",
     "claude agents": "agents --json --all, once the turn ended",
     "claude stop": "stop",
+    "claude logs": "logs, once the stopped session ended",
     "claude rm": "rm",
     "gh pr list": "pr list --head, none",
     "gh api rate_limit": "api rate_limit",

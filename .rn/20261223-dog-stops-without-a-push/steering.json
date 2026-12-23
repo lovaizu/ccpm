@@ -33,11 +33,14 @@
         "The refusal's message says what keeps the piece in words that hold where no push was due.",
         "Seen with throwaway sessions (Claude Code 2.1.356): right after `claude --resume --bg`, `claude agents --json --all` shows the session idle, busy from about 0.1 s, and idle once the turn ended, with state still working in both idles. So the code has to see busy once before it takes idle as the end, and a look every five seconds can miss a turn that short; one look costs about 0.03 s. A stopped session has no status, which isn't idle.",
         "Seen with a throwaway session (herdr 0.9.5): after a prompt from idle, the state stays idle for 0.2 to 0.3 s, then working, then idle, and state_change_seq rises by two even for a turn of under a second, so it shows a turn that the looks missed.",
-        "A session that is already gone as the stop comes, such as one that the user deleted in agent view, takes no stop and ends at once where GitHub holds all, as the present code and its unit test have it; dev/dog/architecture.md's strategy on giving rn's stop says so in a clause, which this task adds."
+        "A session that is already gone as the stop comes, such as one that the user deleted in agent view, takes no stop and ends at once where GitHub holds all, as the present code and its unit test have it; dev/dog/architecture.md's strategy on giving rn's stop says so in a clause, which this task adds.",
+        "Without herdr, a first `session stop` of a session at rest has to go through: with Claude Code 2.1.356, `claude --resume` right after `claude stop` started a copy in 5 of 5 tries, as the stopped session was still ending, and half a second later it started none. So the wake waits, within the limit, until Claude Code shows that the session has ended, rather than for a fixed time, and a unit test on a record of that moment holds it.",
+        "The tests hold three more cases that a change could break unseen: a session at a question in the turn that took rn's stop isn't at rest; herdr's idle after the turn is its end as done is; a session deleted just after rn's stop was given ends. No test beyond these."
       ],
       "stage": "development-and-tests",
+      "evaluated": 1,
       "next": "evaluator",
-      "entry": "01-content"
+      "entry": "02-content"
     }
   ],
   "decisions": [

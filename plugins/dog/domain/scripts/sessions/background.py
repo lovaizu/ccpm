@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 
+from clock import Clock
 from fault import CantRun
 from program import Ran, run
 
@@ -17,6 +18,7 @@ from sessions.turn import Shown
 
 WAY = "claude"
 _STARTED = re.compile(r"backgrounded · (\w+)")
+_LOOK_FOR_END_SECONDS = 0.25
 
 
 def made(piece: Piece, data: str) -> Place:
@@ -53,20 +55,22 @@ def shown(session: Place) -> Shown | None:
     return Shown(status == "busy", status == "idle")
 
 
-def say(session: Place, word: str) -> None:
+def say(session: Place, word: str, clock: Clock, deadline: float) -> None:
     """The session stopped and woken with the word, as Claude Code gives a word from outside to a
     running background session only as a copy of it, and wakes a stopped one with the options it
     started with."""
     short = session.ids["id"]
     _must(session, "stop", short)
+    while _still_ending(session, short) and clock.now() < deadline:
+        clock.pause(_LOOK_FOR_END_SECONDS)
     woken = _must(session, "--resume", session.ids["session"], "--bg", "--", word)
     started = _STARTED.match(woken.out)
     if started and started.group(1) != short:
         _stop_and_remove(session, started.group(1))
         raise CantRun(
-            f"the session of {session.piece.named} was still ending its turn, so Claude Code"
-            " started a copy of it, which sessions removed: stop the session again. Claude Code"
-            f" said: {woken.said}"
+            f"Claude Code still counted the session of {session.piece.named} as running, so it"
+            " started a copy in place of waking it, which sessions removed: stop the session again."
+            f" Claude Code said: {woken.said}"
         )
 
 
@@ -86,6 +90,12 @@ def remove(place: Place) -> None:
 def _listed(worktree: str, short: str) -> dict[str, object]:
     listed = _claude(worktree, "agents", "--json", "--all")
     return next((each for each in json.loads(listed.out) if each.get("id") == short), {})
+
+
+def _still_ending(session: Place, short: str) -> bool:
+    # By its logs, which Claude Code gives until the session's process has ended, as its list shows
+    # the session as stopped from the stop on, while a wake would still start a copy.
+    return _claude(session.worktree, "logs", short).code == 0
 
 
 def _stop_and_remove(session: Place, short: str) -> None:

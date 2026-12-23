@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from clock import Clock
 from fault import CantRun
 from program import run
 
@@ -76,18 +77,12 @@ def shown(session: Place) -> Shown:
     return Shown(status == "working", status in _AT_REST, agent["state_change_seq"])
 
 
-def say(session: Place, word: str) -> None:
-    try:
-        _herdr("agent", "prompt", session.ids["pane"], word)
-    except _Failed as failed:
-        raise CantRun(
-            f"herdr didn't give the word to the session of {session.piece.named}, in its workspace"
-            f" {session.piece.branch}: {failed}"
-        ) from None
+def say(session: Place, word: str, _: Clock, __: float) -> None:
+    _prompt(session, word)
 
 
 def end(session: Place) -> None:
-    say(session, _EXIT)
+    _prompt(session, _EXIT)
 
 
 def remove(place: Place) -> None:
@@ -97,6 +92,16 @@ def remove(place: Place) -> None:
         # The user may have closed the workspace in herdr, which ends the session and leaves the
         # worktree behind.
         checkout.remove(place.piece.checkout, place.worktree)
+
+
+def _prompt(session: Place, word: str) -> None:
+    try:
+        _herdr("agent", "prompt", session.ids["pane"], word)
+    except _Failed as failed:
+        raise CantRun(
+            f"herdr didn't give the word to the session of {session.piece.named}, in its workspace"
+            f" {session.piece.branch}: {failed}"
+        ) from None
 
 
 def _open(piece: Piece, worktree: str) -> Place:

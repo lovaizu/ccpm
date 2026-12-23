@@ -1,0 +1,14 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/dog/domain/scripts/sessions/background.py",
+  "plugins/dog/domain/scripts/sessions/ending.py",
+  "plugins/dog/domain/scripts/sessions/herdr.py",
+  "plugins/dog/domain/scripts/sessions/ways.py",
+  "plugins/dog/CHANGELOG.md",
+  "dev/dog/tests/unit/test_dog_sessions_stop.py",
+  "dev/dog/tests/outside_double.py",
+  "dev/dog/tests/recorded/claude-code-2.1.346.json",
+  "dev/dog/tests/recorded/herdr-0.9.5.json"
+ ]
+}

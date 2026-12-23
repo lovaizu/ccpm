@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from clock import Clock
 from command_line import Outside
 
 from sessions import background, herdr
@@ -27,7 +28,9 @@ class Way(Protocol):
         """None where the user deleted the session, which takes no word."""
         ...
 
-    def say(self, session: Place, word: str, /) -> None: ...
+    def say(self, session: Place, word: str, clock: Clock, deadline: float, /) -> None:
+        """The deadline is in seconds, as the clock's now."""
+        ...
 
     def end(self, session: Place, /) -> None: ...
 

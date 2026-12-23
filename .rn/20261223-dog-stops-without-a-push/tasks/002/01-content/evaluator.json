@@ -1,0 +1,68 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N1",
+   "lines": [
+    "\"\"\"When a piece's session may end at /dog:dn: once the turn that took rn's stop, given as its user's",
+    "\"\"\"What dog goes by to tell whether a piece's session is in a turn, whichever tool runs it.\"\"\""
+   ]
+  },
+  {
+   "condition": "code N2",
+   "lines": [
+    "    def shown(self, session: Place, /) -> Shown | None:",
+    "        \"\"\"None where the user deleted the session, which takes no word.\"\"\"",
+    "    def say(self, session: Place, word: str, /) -> None: ...",
+    "def leave_whole_on_github(session: Place, clock: Clock) -> None:"
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "# Below the shortest turn, as Claude Code shows a turn only while it runs.",
+    "# herdr's word for an agent at rest is done until the user has seen it there, and idle after.",
+    "    # A session that the user deleted has no turn left to wait for."
+   ]
+  },
+  {
+   "condition": "code N6",
+   "lines": [
+    "    return main(list(argv), io.StringIO(given), outside(bench, herdr), clock or NO_WAIT)",
+    "    return sessions(shop, herdr, \"session\", \"stop\", SHOP, BRANCH, clock=waits.clock())"
+   ]
+  },
+  {
+   "condition": "code N7",
+   "lines": [
+    "    assert stop(shop, herdr, waits) == (0, \"\", \"\")",
+    "    assert waits.paused == [0.25, 5.0]",
+    "    assert sum(waits.paused) == 600.25"
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:",
+    "        return Clock(lambda: self.now, self._pause)",
+    "    monkeypatch.setenv(\"PATH\", double.path + os.pathsep + os.environ[\"PATH\"])"
+   ]
+  },
+  {
+   "condition": "code N9",
+   "lines": [
+    "            f\"no session of {repository} {branch} runs on this computer: start it by session start.\""
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N3",
+   "good_when": "A user without herdr whose session is at rest has it take rn's stop and end from the first `session stop`, as the design says. Today, with Claude Code 2.1.356, each of 5 first stops of a session at rest for over ten seconds was refused in 2.6 seconds with exit 2, before rn's stop reached the session: Claude Code still counted the session as running right after `claude stop` returned and started a copy. The refusal says that the session was still ending its turn, though it was in none, and no case of the design asks for it. The one stop that was tried again went through, and by hand a session woken half a second or more after `claude stop` started no copy."
+  },
+  {
+   "condition": "code N5",
+   "good_when": "A maintainer who breaks one of these cases sees a test fail. Today all 26 tests of `session stop` pass where: a session that stops at a question in the turn that took rn's stop counts as stopped, with herdr or without it, so that dog would end it before rn has finished; herdr's idle, which it gives once the user has looked at the pane after the turn, doesn't count as the turn's end, so that dog would wait ten minutes and refuse; and a session that the user deletes just after rn's stop was given isn't taken as gone."
+  }
+ ]
+}
