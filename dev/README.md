@@ -85,9 +85,8 @@ Only the tests and the install of Chromium for spot's E2E tests vary with the pu
   takes about 30 seconds, longer than most of their suites. Inside the job, each plugin's pytest
   already takes every core, so running them at once ends no sooner.
 - **spot's unit tests take a process for each core, and its E2E tests one for each case.** A
-  process for each core is what bun starts on its own, and more would shorten no one's wait, as the
-  E2E tests beside them take longer. An E2E case mostly waits, as it replays recorded work at its
-  recorded time, so more cases than cores fit at once.
+  process for each core is what bun starts on its own. An E2E case mostly waits, as it replays
+  recorded work at its recorded time, so more cases than cores fit at once.
 - **A failure stops nothing beside it.** The other steps and the other Python's job go on to their
   end, so that one run shows every failure.
 

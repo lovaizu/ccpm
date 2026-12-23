@@ -35,7 +35,6 @@
     "The Python tests run on 3.9, which macOS's developer tools carry, and on the newest; spot's tests don't depend on Python, so they run once.",
     "Running the tests on macOS, which the READMEs name and CI never runs on, widens what's checked, so it stays out of this work, as a need for the user to decide at its end.",
     "CI is built on GitHub Actions' own features alone: the changes job stays as the plan of which tests a change reaches; a matrix holds the Python versions only; spot's unit tests and E2E tests run at once as parallel steps in one job, with one setup; bun's --parallel and Playwright's fullyParallel run each suite's tests at once; and a push and each night call one reusable workflow, as their steps are written twice today. Python's tests aren't split by plugin, as a job's setup takes about 30 seconds and most of those suites 5 to 20.",
-    "Where parallel steps prove unstable in CI, spot's two suites go to two jobs by a matrix instead.",
     "The user judges the work by what real runs of CI show, which rn gives them: how long a run takes, that each test that ran before still runs, and that repeated runs stay green. They chose not to see the design before the building, and to leave out the requirements and the refactoring."
   ],
   "flow": {
@@ -49,7 +48,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "inspection",
