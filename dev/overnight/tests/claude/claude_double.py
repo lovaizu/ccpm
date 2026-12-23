@@ -54,7 +54,9 @@ class Double:
         os.makedirs(self.path)
         claude = os.path.join(self.path, "claude")
         with open(claude, "w", encoding="utf-8") as f:
-            f.write(f'#!/bin/sh\nexec "{sys.executable}" "{os.path.abspath(__file__)}" "$@"\n')
+            # `-S` keeps coverage from loading by its .pth file in site-packages, as the double runs
+            # none of overnight's code, and loading it at each call took half of the cases' time.
+            f.write(f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}" "$@"\n')
         os.chmod(claude, 0o755)
         self.answer()
 
