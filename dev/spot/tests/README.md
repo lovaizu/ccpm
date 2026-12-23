@@ -55,7 +55,6 @@ build runs, by [unit/page/jsx.ts](unit/page/jsx.ts).
 
 1. One module, `server/probe.ts`: its case passed, and the report counted it.
 2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.
-3. Every case three times, each in a shuffled order, by `bun run test --randomize` with the seeds
-   11, 22, and 33: each case passed every time.
-4. The same three orders with the files in a process for each core: each case passed every time, so
-   the files don't lean on each other.
+3. Every case three times, each in a shuffled order, by
+   `bun run --cwd dev/spot test --randomize --seed=<seed>` with the seeds 11, 22, and 33: each case
+   passed every time, so the cases don't lean on each other.

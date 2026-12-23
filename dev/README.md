@@ -82,8 +82,8 @@ Only the tests and the install of Chromium for spot's E2E tests vary with the pu
   They share one setup, and each keeps a log of its own. The step of the E2E tests installs Chromium
   itself, so that the unit tests don't wait for it.
 - **The Python plugins share a job, where their tests run one plugin after another.** A job's setup
-  takes about 30 seconds, longer than most of their suites. Inside the job, each plugin's pytest
-  already takes every core, so running them at once ends no sooner.
+  takes longer than most of their suites. Inside the job, each plugin's pytest already takes every
+  core, so running them at once ends no sooner.
 - **spot's unit tests take a process for each core, and its E2E tests one for each case.** A
   process for each core is what bun starts on its own. An E2E case mostly waits, as it replays
   recorded work at its recorded time, so more cases than cores fit at once.

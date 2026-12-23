@@ -121,6 +121,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Bring to what holds the two places in ccpm's development documents that the inspection found out of step with how CI and spot's tests run.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
