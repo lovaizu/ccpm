@@ -8,8 +8,8 @@ group's holds, as its key result comes first.
 
 - Each piece as the user means it, with nothing said again (O1, KR1.1)
   - S2: the user wants each piece to go by what they value, what they check before each merge, and
-    how they said their work goes, for every piece and for that piece, without saying any of it to a
-    piece again.
+    how they said their work goes, such as which model each part runs on. They want to say each
+    once, for every piece or for that piece, and never again to a piece.
   - S4: the user wants a review of a piece's pull request before they merge it, made as they would
     make it, by what they check before each merge, when they ask for it while they talk with the
     piece.
@@ -65,6 +65,13 @@ departs says so.
   - P2.6: a change to what the user said once reaches each piece the next time its rn starts or
     Claude Code renews its context, and the user says nothing of it to the piece.
   - P2.7: no secret enters the private repository by dog's writes.
+  - P2.8: which model each part runs on is said for every piece too, and where the user has said
+    none, dog asks once as it starts.
+  - P2.9: each piece's session, and each role that dog starts, runs on the model set for it, over
+    what the user's settings for Claude Code give it, unless a setting of theirs forces one model on
+    every role.
+  - P2.10: a model that the user names to a piece's rn for its work holds there over the one that dog
+    gave, for rn's parts in that piece alone.
 - P3: nothing lost between conversations and computers
   - P3.1: dog keeps each change to the private repository on the computer at once, and the change
     reaches every other computer with the first send that the network lets through.
@@ -299,7 +306,7 @@ sequenceDiagram
     else the piece runs here now [P3.2]
       O->>R: asks what the piece is given (Piece of work) [P2.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P2.2]
-      O->>S: starts its session in the worktree, with rn's start, the request, the text, and claude's options (Session) [P4.1]
+      O->>S: starts its session in the worktree, with rn's start, the request, the text, and claude's options, the model set for rn's orchestrator among them (Session) [P4.1, P2.9]
       alt the session fails to start, such as at a question that Claude Code asks first [P4.2]
         S->>R: takes back the record that the piece runs here, sent at once (Piece of work) [P3.2]
         S-->>O: says what stopped it, such as where to answer the question once, and keeps the worktree (Session) [P4.2]
@@ -429,13 +436,30 @@ Strategies:
 - Each piece's session starts with the launch options of claude that dog's own conversation started
   with, except those that belong to that conversation alone. An option that an arrangement gives
   holds over them, and one that the piece's own arrangement gives holds over one for every piece.
-  The orchestrator judges which options these are. The sessions script passes them to claude as
-  given, and adds only dog's own `--plugin-dir`. [P2.1, P2.3, P4.2]\
+  The model that an arrangement sets for rn's orchestrator is such an option. The orchestrator
+  judges which options these are. The sessions script passes them to claude as given, and adds only
+  dog's own `--plugin-dir`. [P2.1, P2.3, P2.9, P4.2]\
   Intent: the user sets every piece by starting dog once as they want, such as with rn from another
-  worktree or with another model, and reconfigures no session by hand.\
+  worktree, and reconfigures no session by hand.\
   Over: a list or a parser of claude's options in the script, as it would go stale as Claude Code
   changes; a record of its own for options, as an arrangement already holds what the user says of
   every piece or of one.
+- The model of each part is an arrangement, set as an alias, such as `opus`. Where none for every
+  piece is kept, dog recommends `opus` for rn's orchestrator and `sonnet` for every other role of rn
+  and dog. dog's own conversation stays on the model that the user started it with. [P2.8]\
+  Intent: the parts that judge each piece keep their quality, while the others spend less of the
+  user's usage.\
+  Over: a field of its own in the private repository, as an arrangement is already kept for every
+  piece or for one and given to each piece's rn.
+- The orchestrator starts the evaluator and the CI agent with the model that the piece's text sets
+  for each as the Agent tool's model, and the piece's rn starts
+  [its roles the same way](../rn/architecture.md#components). [P2.9]\
+  Intent: one arrangement sets every part of a piece.\
+  Over: a model in each role's definition, as dog would then choose it for the user.
+- Where the user named to a piece's rn another model for its work, dog still starts that session on
+  the model that dog holds, and rn there takes its own work's model, as
+  [rn's S8](../rn/architecture.md#s8-the-model-each-part-runs-on) shows. [P2.10]\
+  Intent: the work's model stays in the work's own records, and no other piece changes with it.
 - At a piece's merge, dog tells each other piece's session of the same repository on the computer,
   as another session, to take in the branch that the merge went into, as the watch names it. rn
   there takes it in. A push to that branch other than a piece's merge isn't watched. [P1.2, P4.1,
@@ -625,6 +649,11 @@ sequenceDiagram
     U->>O: gives them, in their words (Value) [P2.5]
     O->>R: keeps them (Value) [P2.5]
   end
+  opt no model is kept for some part [P2.8]
+    O->>U: puts the arrangements for every piece as they'd be kept, with a model recommended for each such part (Arrangement) [P2.8]
+    U->>O: agrees or changes them (Arrangement) [P2.8]
+    O->>R: keeps them (Arrangement) [P2.8]
+  end
   O->>R: keeps the name that other sessions reach dog's conversation by (Session) [P5.1]
 ```
 
@@ -797,7 +826,7 @@ sequenceDiagram
     else the piece runs here [P5.1]
       O->>R: asks what the piece is given (Piece of work) [P5.2]
       R-->>O: gives the piece's text (Value, Evaluation, Arrangement) [P5.2]
-      O->>E: has it review the whole pull request (Pull request, Value, Evaluation, Arrangement) [P5.2]
+      O->>E: has it review the whole pull request, on the model set for it (Pull request, Value, Evaluation, Arrangement) [P5.2, P2.9]
       E-->>O: gives the review (Review) [P5.2]
       O-->>P: hands it on as it came (Review) [P5.3]
       P->>U: weighs it with the user, as rn weighs each fact (Review) [P1.1]
@@ -830,7 +859,7 @@ sequenceDiagram
   end
   W->>O: finds a new failure of a piece's pull request (CI failure) [P6.1]
   O->>R: asks what the piece is given (Piece of work) [P6.4]
-  O->>C: has it mend the failing branch (CI failure, Value, Evaluation, Arrangement) [S5]
+  O->>C: has it mend the failing branch, on the model set for it (CI failure, Value, Evaluation, Arrangement) [S5, P2.9]
   alt the plan expects the failure [P6.3]
     C-->>O: names the words of rn's records that expect it (CI failure) [P6.3]
   else CI's records don't show the cause, or the mend stopped [P6.2]
@@ -858,7 +887,7 @@ sequenceDiagram
     O->>C: has it mend the failure in the same mend (CI failure) [P6.4]
   else CI passes on the mend [P6.4]
     W->>O: finds that CI passed on the mend (Mend) [P6.4]
-    O->>E: has it review the mend's whole pull request (Pull request, Value, Evaluation, Arrangement) [P6.4]
+    O->>E: has it review the mend's whole pull request, on the model set for it (Pull request, Value, Evaluation, Arrangement) [P6.4, P2.9]
     E-->>O: gives the review (Review) [P6.4]
     alt the evaluator finds a fault [P6.4]
       O->>C: has it mend each fault in the same mend (Review) [P6.4]
@@ -937,7 +966,7 @@ dev/dog/                              what only dog's developers use
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Security testing | Architecture | Quality | During the work | The records script refuses each write that holds a token, a key, or a password. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each outside program that dog's scripts run gives the same result as its double. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: `/dog:up` brings back a real piece's worktree, rn there starts with the values, evaluations, and arrangements, a review that the user asks for in the piece's session comes back to it, `/dog:dn` stops, `/dog:up` again goes on from where it stopped, and a piece that the user set aside stays at rest over `/dog:dn` and `/dog:up` until they take it up again. |
+| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused: `/dog:up` brings back a real piece's worktree, rn there starts on the model set for it with the values, evaluations, and arrangements, a review that the user asks for in the piece's session comes back to it, `/dog:dn` stops, `/dog:up` again goes on from where it stopped, and a piece that the user set aside stays at rest over `/dog:dn` and `/dog:up` until they take it up again. |
 | Installation testing | Product | Quality | At stages | Once ccpm's marketplace lists dog, it installs with rn by its README's commands in a fresh home. |
 | Configuration testing | Product | Quality | During the work | Every case passes on Python 3.9 and on the newest Python, and each case of how a session runs passes with each way of running sessions that dog supports. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |

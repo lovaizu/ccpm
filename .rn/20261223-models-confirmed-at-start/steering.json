@@ -28,7 +28,7 @@
       "task": "Say in dev/rn/architecture.md and dev/dog/architecture.md how the model of each part is set, kept, given, and changed: dog's default for every piece, rn's models for one work, and which holds over which, in each place of the two documents that the change reaches, so that both tell it alike.",
       "kind": "architecture",
       "stage": "design",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
