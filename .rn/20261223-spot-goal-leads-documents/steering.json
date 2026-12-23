@@ -5,21 +5,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Mend dev/spot/architecture.md so that it holds only the decisions that stay true while spot's objectives, its one way, and its principles stay, with what only tells how one component works inside left to the code.",
-      "kind": "architecture",
-      "rests_on": [
-        "The user stories keep their grouping by the objective and the key results of dev/spot/product-vision.md, which issue #312 asks for.",
-        "A decision on a technology or a shared form stays with its intent, and with each option not chosen where the evidence against it would keep a developer from bringing that option back.",
-        "What pull request #310 decided on translation stays as decisions, and leaves out the steps and conditions that the code of translation alone spells out.",
-        "Before a detail leaves the document, the code, a test, or a schema that holds it is found, so that nothing a developer needs is lost."
-      ],
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
-    },
-    {
       "id": "003",
       "task": "Refactor plugins/spot/README.md and the page that it hands its later details to, plugins/spot/docs/using-the-page.md.",
       "kind": "readme",

@@ -136,7 +136,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   What the session tells the page as it happens: a thread or a file that changed, the answer to a
   command, or what the page starts from.
 - Session status\
-  What the session does beside the page, such as whether a turn runs and which branch it's on.
+  What the session does beside the page, such as whether a turn runs and which branch it's on, so
+  that the user looks after the session without leaving the page.
 - View\
   The file and the mode that the user stands in, kept for the next visit.
 - Preferences\
@@ -188,13 +189,15 @@ Strategies:
   Answers for what the page knows of a shown HTML file, such as what the user picked in it, and for
   the file's text in the page's language.
 - server (Bun server)\
-  Answers for the threads that the page shows and the review that they make, and for what of the
-  repository the page and a shown HTML file reach.
+  Answers for the threads that the page shows and the review that they make, for telling the page
+  of each file that changes, whoever changed it, and for what of the repository the page and a shown
+  HTML file reach.
 - /spot:up, /spot:dn (skill)\
   Let the user or Claude start spot for the session and stop it.
 - mod (mod)\
   Answers for which work takes each comment and reply, and when, and for what the session and each
-  worker read of the page, as the one part that reaches Claude Code's engine.
+  worker read of the page, as the one part that reaches Claude Code's engine. It also tells the
+  server the session status.
 - worker (agent)\
   Answers for one comment's work, as the feedback of the review asks, and for all that its thread
   says.
@@ -239,7 +242,8 @@ Strategies:
   session's conversations starts, or as `/spot:up` starts the server where none ran then. [P9.1]\
   Intent: only the mod hears from Claude Code that a conversation starts, and the main loop knows
   from its start the talk that each later worker is given.
-- The model that the page picks runs the workers, the session's by default. [P7.2]\
+- The model that the user picks on the page runs the workers, the session's by default, and the mod
+  asks the server for it as it starts each worker. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
 - The page shows its words in English or Japanese, the one that the user picks or else the
@@ -294,6 +298,8 @@ sequenceDiagram
   opt a work on the same file still runs [P2.2]
     Note over M: holds the comment until that work ends [P2.2]
   end
+  M->>B: asks for the model picked on the page (Preferences) [P7.2]
+  B-->>M: the model, or that none is picked (Preferences) [P7.2]
   M->>B: asks for the review as it stands (Review) [P9.2]
   B-->>M: the review (Review) [P9.2]
   M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]
@@ -635,10 +641,10 @@ sequenceDiagram
   participant B as server
   participant H as HTML file, with the picker
   participant P as page
-  X->>B: sends a request [S6]
+  X->>B: sends a request to spot's API, or for a file by a shown HTML file's address [S6]
   alt from another machine [P5.1]
     Note over B: never gets it, as it listens on loopback, or behind a port published to it [P5.1]
-  else without the token, or from another address or origin [P5.1]
+  else without the API's token or the HTML file's key, at another host, or from another site [P5.1]
     B-->>X: refuses it [P5.1]
   end
   H->>B: sends a request to spot's API [S6]
@@ -797,9 +803,9 @@ Strategies:
   page's port listens on every address of a sandbox.\
   Over: the mod's requests on the page's port, as anyone who reaches that port could send them.
 - The token lies after `#` in the page's address, and the page sends it in a header. The server
-  takes a request only where it carries the token, with the host and the origin of the address that
-  `/spot:up` gave. The one other request that it takes is a shown HTML file's read of its folder.
-  [P5.1]\
+  takes a request to its API only with the token, and a shown HTML file's read only with its
+  folder's key, each only at the host that `/spot:up` gave and from no other site. The page itself
+  opens without either, as it holds nothing of the user's until it asks the API. [P5.1]\
   Intent: a browser never sends what follows `#`, and sends a header only with the page's own
   requests.\
   Over: a query string, as it goes with every request and into logs.\
