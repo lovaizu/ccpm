@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and brings the user only what needs them.",
+    "This release goes ahead of the pieces of lovaizu/ccpm that have not started yet.",
+    "Only the user marks the pull request ready and merges it; after the merge, this session makes the tags and the GitHub Releases and tells dog, which ends the piece only then."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}
