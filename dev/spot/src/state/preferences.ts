@@ -20,6 +20,7 @@ import {
   preferencesOf as checkedPreferences,
   type Preferences,
 } from "../../../../plugins/spot/server/preferences";
+import type { TranslationModel } from "../../../../plugins/spot/server/passage";
 
 export type PaneName = "files" | "lane";
 
@@ -144,6 +145,16 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
       });
     },
   ];
+}
+
+// TODO(rn@ccpm): 003 fills this, as useModel() above. It's Sonnet until the user picks.
+/** Of the model that translates, a pick apart from the workers' model. */
+export function useTranslationModel(): {
+  inUse: () => TranslationModel;
+  next: () => TranslationModel;
+  turn: () => void;
+} {
+  throw new Error("useTranslationModel() isn't built yet");
 }
 
 export function widthPxOf(pane: PaneName): number | undefined {

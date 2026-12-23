@@ -11,9 +11,17 @@ test("Given every preference, when preferencesOf reads them, then it gives each"
       files: 240,
       lane: 320.5,
       model: "sonnet",
+      translationModel: "haiku",
       extra: 1,
     }),
-  ).toEqual({ scheme: "dark", language: "ja", files: 240, lane: 320.5, model: "sonnet" });
+  ).toEqual({
+    scheme: "dark",
+    language: "ja",
+    files: 240,
+    lane: 320.5,
+    model: "sonnet",
+    translationModel: "haiku",
+  });
 });
 
 test("Given the workers' model haiku, when preferencesOf reads it, then it gives haiku", () => {

@@ -50,6 +50,23 @@ export function proseOf(block: Block): string | undefined {
   return markdownOf({ type: "paragraph", children: block.children });
 }
 
+/** `words` are the block's text without its marks, which tell the language it's written in. */
+export type ProseBlock = {
+  text: string;
+  words: string;
+  lineFrom1: number;
+  headingLevel?: number;
+};
+
+// TODO(rn@ccpm): 003 fills this from blocksIn() and proseOf(), with each alert's first line taken
+// out as rendered.ts's takeAlertsIn() does, so that Markdown.tsx finds each block that it shows by
+// the same `text`. Markdown.tsx then takes `translated`, a block's translation by its text, in place
+// of `translating`.
+/** In their order down the page. */
+export function proseBlocksOf(_markdown: string): ProseBlock[] {
+  throw new Error("proseBlocksOf() isn't built yet");
+}
+
 function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {
   if (node.type === "definition" || node.type === "footnoteDefinition") return [node];
   return "children" in node ? node.children.flatMap(definitionsIn) : [];

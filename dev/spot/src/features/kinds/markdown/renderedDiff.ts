@@ -3,6 +3,7 @@
 // lies beside.
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
+import type { ProseBlock } from "../../../elements/translation";
 import type { LineRange } from "../../../state/feedback";
 import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
 import { countOn, type Hunk, hunksOf, isOn } from "../../sheet/patch";
@@ -205,6 +206,16 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
     },
     elements: [...elements, ...oldElementsOf(removedBefore(undefined))],
   };
+}
+
+// TODO(rn@ccpm): 003 fills this, and FileMarkdown.tsx and DiffMarkdown.tsx show each block by one
+// translationOfFile() of the whole file or diff, which kind.tsx makes from fileProse.ts.
+/**
+ * What a rendered diff shows while the page translates, down the page, each removed block before
+ * the new block that takes its place, so that both go to the model side by side.
+ */
+export function proseOnDiff(_diff: string, _sides: Sides): ProseBlock[] {
+  throw new Error("proseOnDiff() isn't built yet");
 }
 
 /**

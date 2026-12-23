@@ -37,8 +37,15 @@ function views() {
   ] as const;
 }
 
-// A file and its diff start as written, so that none of the prose goes to Haiku until the developer
-// asks.
+// TODO(rn@ccpm): 003 shows the sign of work under way in this toggle while the kind's
+// isTranslating() is true, and to its right the button of the model that translates: an IconButton as
+// SpotLayout.tsx's of the workers' model, by useTranslationModel(), its tooltip saying "Translation's
+// model: Sonnet (click for Haiku)", or 「翻訳のモデル: Sonnet（クリックで Haiku に切り替え）」. The
+// button shows while isTranslating() gives a boolean, before Translate is on too, so that it never
+// stands beside a view that another model still translates. 005 shows it wherever the toggle shows.
+
+// A file and its diff start as written, so that none of the prose goes to a model until the
+// developer asks.
 function TranslateToggle(props: {
   when: boolean;
   pressed: boolean;

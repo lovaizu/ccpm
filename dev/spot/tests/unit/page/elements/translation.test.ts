@@ -8,6 +8,7 @@ import {
   cellWordsOf,
   definitionsOf,
   footnotesKept,
+  proseBlocksOf,
   proseOf,
   wordsOf,
 } from "../../../../src/elements/translation";
@@ -233,3 +234,34 @@ test("Given a translation with a superscript of its own, when its footnotes are 
   const words = wordsIn(`x<sup>2</sup>${NOTES}`);
   expect(footnotesKept(words, written)).toEqual(words);
 });
+
+// TODO(rn@ccpm): 003 builds proseBlocksOf(), and takes `failing` off.
+test.failing(
+  "Given a file with a heading, a paragraph, code, an alert, and a table, when its prose is taken, then each block comes in order with its line, a heading with its level, and the code, the alert's first line, and a cell of a number alone are left out",
+  () => {
+    const markdown = [
+      "## Get **started**",
+      "",
+      "Run `tidy`.",
+      "",
+      "```sh",
+      "tidy",
+      "```",
+      "",
+      "> [!NOTE]",
+      "> Read this first.",
+      "",
+      "| Part | Size |",
+      "| --- | --- |",
+      "| Page | 12 |",
+    ].join("\n");
+    expect(proseBlocksOf(markdown)).toEqual([
+      { text: "Get **started**", words: "Get started", lineFrom1: 1, headingLevel: 2 },
+      { text: "Run `tidy`.", words: "Run tidy.", lineFrom1: 3 },
+      { text: "Read this first.", words: "Read this first.", lineFrom1: 9 },
+      { text: "Part", words: "Part", lineFrom1: 12 },
+      { text: "Size", words: "Size", lineFrom1: 12 },
+      { text: "Page", words: "Page", lineFrom1: 14 },
+    ]);
+  },
+);

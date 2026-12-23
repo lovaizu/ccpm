@@ -10,7 +10,37 @@ import { writtenIn } from "../i18n/written";
 import { ask, link, textOf } from "./commands";
 import { createLasting } from "./lasting";
 import { showError } from "./notices";
+import type { FileProse } from "./passages";
 import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
+
+/**
+ * `of` gives a block's translation once it has come, and undefined while the block shows as written.
+ * `isComing` is true until the last block that the page asked for has come or failed.
+ */
+export type FileTranslation = {
+  of: (text: string) => string | undefined;
+  isComing: () => boolean;
+};
+
+// TODO(rn@ccpm): 003 fills this for the form "markdown", and 005 for "source", whose pieces go into
+// their lines by proseInPlace.ts. While keptTranslations.ts keeps no names of the file, one passage
+// goes at a time, each cut to the picked model's `first`, until a reply gives the names. The rest
+// then go cut to its `rest`, at most AT_ONCE at once over all files. A call made while an earlier
+// one still waits for the file's names waits with it, as after an edit.
+// A block that a reply leaves out is told of once, as "spot: Claude's translation leaves out some
+// parts, so they show as written". Where a piece's line lies in no run of its passage, the browser
+// keeps none of that passage's runs, as nothing tells whose piece it is.
+/**
+ * Read where a component runs, as it asks for what the file still lacks in the language and by the
+ * model in use, and reads each translation as it comes. Undefined where the file's `words` are
+ * mostly in the language in use already.
+ */
+export function translationOfFile(_file: FileProse): FileTranslation | undefined {
+  throw new Error("translationOfFile() isn't built yet");
+}
+
+// TODO(rn@ccpm): 004 and 005 bring the last views that ask for a block alone to translationOfFile(),
+// and 005 then removes translationOf(), translatorOf(), and what only they use, with their cases.
 
 // At most this many blocks go to Haiku at once, in the order the page reads them, the first ones
 // down the file first, so that the top of the file reads in the page's language soonest and the

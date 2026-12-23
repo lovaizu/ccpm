@@ -2,6 +2,7 @@
 // reads it back, imports it too, so it uses only what JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed } from "./message";
+import { TRANSLATION_MODELS } from "./passage";
 
 const WIDTH =
   'the preferences "files" and "lane" must each be a width in pixels above 0, or left out';
@@ -27,6 +28,12 @@ const Preferences = JsonObject(
       v.picklist(
         ["opus", "sonnet", "haiku"],
         'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
+      ),
+    ),
+    translationModel: v.optional(
+      v.picklist(
+        TRANSLATION_MODELS,
+        'the preference "translationModel" must be "sonnet" or "haiku", or left out until the user picks one',
       ),
     ),
   },
