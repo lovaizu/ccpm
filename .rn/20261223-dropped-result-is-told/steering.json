@@ -32,7 +32,8 @@
         "The CHANGELOG entry is one short sentence of what the user notices."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -42,7 +43,8 @@
         "The least words that hold, in the steps where the orchestrator meets each case; it says nothing that the scripts' own output says as it happens."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
