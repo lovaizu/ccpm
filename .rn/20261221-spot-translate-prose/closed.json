@@ -253,6 +253,18 @@
       "next": "orchestrator",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Say in plugins/spot/README.md, plugins/spot/CHANGELOG.md, and S4 of dev/spot/architecture.md what of an HTML file stays as written on Translate, which parts stay so after a reload, and that a plain-text file now shows translated as its numbered lines.",
+      "kind": "readme",
+      "rests_on": [
+        "#313 が spot の README とアーキテクチャ文書を書き直しているので、事実の違う箇所だけを直し、ほかの文は書かれたまま残す。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
