@@ -47,6 +47,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Give the constant _LOOK_FOR_END_SECONDS of plugins/dog/domain/scripts/sessions/background.py its reason beside it, as the plugin guide asks of each constant.",
+      "kind": "code",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

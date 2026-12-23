@@ -18,6 +18,7 @@ from sessions.turn import Shown
 
 WAY = "claude"
 _STARTED = re.compile(r"backgrounded · (\w+)")
+# Below the 0.6 s or so that an end with work to do takes, but no less, as a look runs `claude`.
 _LOOK_FOR_END_SECONDS = 0.25
 
 
