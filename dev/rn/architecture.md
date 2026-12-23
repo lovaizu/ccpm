@@ -442,7 +442,8 @@ Strategies:
   leaving only `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, a setting of the user's own, over it.\
   Over: a model in each role's definition, as rn would then choose it for the user;
   `CLAUDE_CODE_SUBAGENT_MODEL`, as it gives every role one model.
-- A model for one work is a decision in its steering, which holds over what
+- A model for one work is a decision in its steering, which each aim keeps until the user changes
+  it, as every later start of a role in the work turns on it. It holds over what
   [dog](../dog/architecture.md) gave in rn's start, and rn copies nothing that dog gave into the
   steering. [P2.11]\
   Intent: the work's own model outlasts any stop, while a change to the model for every work still

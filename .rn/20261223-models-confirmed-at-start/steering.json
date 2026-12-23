@@ -24,20 +24,12 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Say in dev/rn/architecture.md and dev/dog/architecture.md how the model of each part is set, kept, given, and changed: dog's default for every piece, rn's models for one work, and which holds over which, in each place of the two documents that the change reaches, so that both tell it alike.",
-      "kind": "architecture",
-      "stage": "design",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
-    },
-    {
       "id": "002",
       "task": "Tell the users in plugins/rn/README.md and plugins/dog/README.md how they set which model each part runs on, for every piece and for one work, with the places that the change makes untrue brought in step, and add the change to plugins/rn/CHANGELOG.md and plugins/dog/CHANGELOG.md under ## [Unreleased].",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -74,7 +66,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
