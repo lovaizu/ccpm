@@ -1,0 +1,78 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/dog/architecture.md, and its figures where they show it, to each piece being active or inactive and to what goes once a piece's pull request is closed, in each place that tells of a piece's start, stop, and end: its principles, concepts, sequences, and strategies.",
+      "kind": "architecture",
+      "rests_on": [
+        "Today's sequences and strategies that change: S1's end at a close without a merge, S3's stop and pick-up, the loop over the worktrees kept here, P1.4, P3.3, P3.4, and P4.3. Issue #317's table is older than the decisions, which hold over it.",
+        "Today the piece's record holds only computer, evaluations, arrangements, and progress (plugins/dog/domain/schemas/piece.schema.json), and /dog:up starts every piece that runs on no computer. A record already kept says nothing of being active, and such a piece is active.",
+        "A piece becomes inactive by the stop that /dog:dn gives each session, for that piece alone, so that it lies whole on GitHub and any computer can take it up. Only the computer that runs a piece writes its record, as today.",
+        "The design says that the pull request of an inactive or stopped piece, closed while no session runs it, is met at the next /dog:up, as today; the watch looks only at the pieces whose sessions run here.",
+        "sessions session end takes the parts that go, as the user chose among them. With no such choice left, all go together, so the parts leave the command, and what it needs is only whether the user confirmed the loss of what GitHub doesn't hold.",
+        "What GitHub doesn't hold is told against the pull request's own commits too, not only the branches on GitHub: after a squash merge with the branch deleted on GitHub, git rev-list HEAD --not --remotes=origin counts every commit of the piece as missing though GitHub keeps them under refs/pull/<number>/head, as it does for #316, and a false alarm would ask the user at each such merge.",
+        "Deleting a piece's branch on GitHub closes each mend's pull request into it, so an ended piece's mends go whole too, their branches on GitHub among them. Where the user has a piece removed whose pull request is still open, they hear first that this closes it.",
+        "The least change that holds: the existing scripts and roles, no new one."
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Tell dog's users in plugins/dog/README.md that a piece can be inactive, how to say so, and what goes once a pull request is closed, and add the changes to plugins/dog/CHANGELOG.md under Unreleased.",
+      "kind": "readme",
+      "rests_on": [
+        "Each part of the README that tells of /dog:up, /dog:dn, or a piece's end agrees with it, such as the section What's left on your computer once a piece ends?, whose answer on a close without a merge no longer holds.",
+        "dog's version stays as it is, as the user batches releases, and each CHANGELOG entry is one short sentence."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Bring dog's orchestrator, plugins/dog/domain/orchestrator.md, and what else of dog's prompts tells of a piece's stop or end, to the active and inactive pieces and to the clearing of an ended piece, as dev/dog/architecture.md says.",
+      "kind": "prompt",
+      "rests_on": [
+        "At /dog:up, the user's first message names the inactive pieces too, so that they know what they can take up again.",
+        "The steps name the scripts' commands as the scripts' own usage gives them."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have dog's records keep whether each piece is active, and its sessions clear an ended piece whole, here and on GitHub, as dev/dog/architecture.md says, with the schema and the unit tests.",
+      "kind": "code",
+      "rests_on": [
+        "Each answer of a double is a record of what the real tool gave, in dev/dog/tests/recorded/. A new record comes from a throwaway repository, session, or worktree, never from the user's, and leaves nothing behind.",
+        "The tests hold the target's three assumptions as far as the scripts carry them, and no more: a record that says nothing of being active; an inactive piece's worktree and branch kept; an end that removes all four, with herdr and without; an end refused, naming what GitHub lacks, until the loss is confirmed; an end after a squash merge whose branch GitHub no longer holds, which isn't refused. Tests of a behavior that goes are removed."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring the two places of dev/dog/product-vision.md that no longer hold to what dog now does: /dog:up goes on with the active pieces alone, and what a piece leaves behind goes once it ends, not only after its merge.",
+      "kind": "product-vision",
+      "rests_on": [
+        "The least change of words in those two places; the vision's aims and key results stay as they are."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

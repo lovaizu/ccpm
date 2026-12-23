@@ -160,11 +160,13 @@ def record_of(
     evaluations: tuple[str, ...] = (),
     arrangements: tuple[str, ...] = (),
     progress: str | None = None,
+    active: bool = True,
 ) -> str:
     """A piece's record as records writes it."""
     return (
         "{\n"
         f'  "computer": {json.dumps(computer)},\n'
+        f'  "active": {json.dumps(active)},\n'
         f'  "evaluations": {_listed(evaluations)},\n'
         f'  "arrangements": {_listed(arrangements)},\n'
         f'  "progress": {json.dumps(progress)}\n'

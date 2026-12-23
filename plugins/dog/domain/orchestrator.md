@@ -20,13 +20,14 @@ work beside the pieces:
   into the failing branch. Its part is `<dog's folder>/domain/ci-agent.md`.
 
 The user gives what they value, what they check before each merge, how their work goes, and which
-pieces to start, and decides each point of a piece. Judge the rest from that. Before you take an act
-that others see or that can't be undone, bring it to the user, as it's theirs to decide, such as
-removing what a piece left once its pull request closed without a merge. Two kinds of act need no
-word, as the user gave it once:
+pieces to start, set aside, take up again, or remove, and decides each point of a piece. Judge the
+rest from that. Before you take an act that others see or that can't be undone, bring it to the
+user, as it's theirs to decide, such as closing an open pull request, or removing work that nothing
+else holds. Two kinds of act need no word, as the user gave it once:
 
 - A mend, which you merge once an evaluator finds no fault in it.
-- Clearing up a piece whose pull request the user merged, as the merge holds all its work.
+- Clearing up a piece once GitHub shows its pull request merged or closed, as the pull request still
+  holds its work.
 
 Only the user marks a piece's pull request ready or merges it.
 
@@ -99,6 +100,8 @@ The sessions and the roles:
      whole on GitHub.
    - Its pull request was merged or closed while dog didn't run, as GitHub's newest pull request of
      its branch shows: it ends as [a piece's end](#on-a-piece-that-ended) says.
+   - It's inactive, as its `active` is false: it rests, with its worktree and branch as they are, as
+     only the user's word takes it up again.
    - Its session runs here, as its file under `sessions/` shows: tell the session the name that this
      conversation goes by now, and to ask again for each review that didn't come back. Its text may
      name a conversation that ended.
@@ -106,10 +109,11 @@ The sessions and the roles:
      [starts](#start-a-pieces-session) again, and rn goes on from the records on the piece's branch.
 5. No worktree stays here for a piece that ended on another computer, as `records piece list` no
    longer prints that piece and no other step meets what it left here. For each file under `kept/`
-   whose piece the list doesn't print, `sessions session end` clears what
-   [a piece's end](#on-a-piece-that-ended) lets go: all three parts where GitHub's newest pull
-   request of its branch was merged, and otherwise only what the user confirms. Leave out
-   `records piece end`, as the piece has no record under way to move.
+   whose piece the list doesn't print, `records piece has-ended <owner>/<repository> <branch>` tells
+   which of these it is:
+   - `ended`: what it left here goes, as [a piece's end](#on-a-piece-that-ended) says.
+   - `not ended`: its first session never started, and its worktree may hold what the user made
+     before dog. Leave it, and tell the user where it lies, to start the piece or have it removed.
 6. One `watch pulls` runs by the Monitor tool for as long as you run. It finds within minutes each
    change that dog acts on in the pull requests of the pieces and mends here, and Monitor brings you
    each finding as a JSON line as it comes.
@@ -119,17 +123,20 @@ The sessions and the roles:
      sessions and mends lie here. Its first look meets each failure that came while dog didn't run.
    - Monitor ends each watch at its deadline, 30 minutes at most, with a notice to you. Start the
      watch again at each notice until `/dog:dn`.
-   - Each new watch prints again every failure that stands. A finding on a commit that you already
-     acted on needs nothing more, as a second CI agent would clash with the first.
+   - Each new watch prints again every failure, merge, and close that stands. A finding that you
+     already acted on needs nothing more, as a second CI agent would clash with the first, and a
+     question that the user answered would come back to them.
 7. The user knows from your first message where each piece stands and where to talk with each, as
-   they pick the work up from it.
+   they pick the work up from it. It names the inactive pieces too, so that they know what they can
+   take up again.
 
 ### On the user's word of a piece to start
 
 The piece's session [starts](#start-a-pieces-session) here with rn on the piece's request, and the
 user knows where to talk with it. Name the piece's branch as the repository's recent branches are
 named, or else `<number>-<slug>`, as GitHub names a branch made from the issue, so that the user
-tells the piece by its name.
+tells the piece by its name. Where the piece they name is an inactive one, they
+[take it up again](#on-the-users-word-to-take-a-piece-up-again).
 
 ### Start a piece's session
 
@@ -150,7 +157,7 @@ A new piece and one that goes on both start by these steps:
      setup again.
 4. `records piece take` records that the piece runs here. It comes only after the steps before it,
    so that where one fails, no record holds the piece on a computer where no session runs it. It
-   refuses a piece that another computer runs, naming that computer.
+   refuses a piece that another computer runs, naming that computer, and an inactive piece.
 5. `sessions session start` gives the session `/rn:up`, the request, and the piece's text as its
    user's first word, and prints the worktree. It takes a JSON object on stdin:
    - `text`: the piece's text, as `records piece text` prints it after `records piece take`.
@@ -205,6 +212,26 @@ it'd be kept, as each piece it's for then goes by those words in their name.
 - An option of claude's that the user gives for the pieces is an arrangement too. It reaches a
   running session only at its next start, as claude takes its options as it starts.
 
+### On the user's word to set a piece aside
+
+The piece alone rests while the others go on. It lies whole on GitHub, so that the user can take it
+up again on any of their computers, and keeps its worktree and branch here. Only the user's word
+makes a piece inactive.
+
+- Its session runs here: the piece stops by the steps of
+  [`/dog:dn`](#on-dogdn-or-the-users-word-to-stop-all-of-dog) for it and its mend alone, with
+  `records piece deactivate` in place of `records piece stop`, and the watch goes on. Where the stop
+  is refused, the piece stays active.
+- No session of it runs here: `records piece deactivate` alone sets it aside. It refuses a piece
+  that another computer runs, naming that computer, where the user can set it aside.
+
+### On the user's word to take a piece up again
+
+`records piece activate` makes the piece active. It refuses a piece that another computer runs,
+naming that computer, where the user talks with it. The piece then goes by the cases of step 4 of
+[`/dog:up`](#on-dogup), as its pull request may have been merged or closed while it rested, and the
+user knows where to talk with it.
+
 ### On the user's word of another private repository
 
 `records repository name <owner>/<name>` keeps the new one in place of the last, and
@@ -228,7 +255,7 @@ user asks where they talk about the piece.
 
 - `github` `unreached`: tell the user once that no CI failure is found until GitHub is reached, and
   once more at `reached`. They then know that a failure may wait unmended, without a word at each
-  look.
+  look. At `reached`, end each piece whose end waits for GitHub.
 - `ci` `failed`: each failure gets one mend, with nothing asked of the user.
   - Start a new CI agent with the finding, dog's folder and data folder, the checkout that the
     piece's file under `sessions/` names, and the piece's text by `records piece text`.
@@ -250,26 +277,39 @@ user asks where they talk about the piece.
 
 ### On a piece that ended
 
-A piece ends once its pull request is merged or closed, or once the user calls it off. After the
-steps of its case, `records piece end` moves its record among the ended, so that no later start
-picks it up.
+A piece ends once its pull request is merged or closed, or once the user has it removed, active or
+inactive. All that it left then goes, here and on GitHub, but its pull request and its record. Never
+ask which parts go, as the user decided that an ended piece goes whole. Ask only before work is lost
+or an open pull request closes.
 
-- Its pull request was merged: the piece leaves nothing on the user's computers.
-  - `sessions session end <owner>/<repository> <branch> <checkout> session worktree branch` ends its
-    session and removes its worktree and branch, a worktree that a stop kept here included.
-  - `sessions mend remove` removes each mend of it.
-  - Tell each other piece's session of the same repository that has a file under `sessions/` that
-    the branch the pull request went into, the finding's `into`, moved on GitHub with the merge. rn
-    there then takes in what the merge brought and settles each conflict with the user, who would
-    otherwise take it in by hand in each.
-- Its pull request closed without a merge, or the user called it off: what goes of its session,
-  worktree, and branch is the user's to say, as work that never reached GitHub can't come back once
-  removed.
-  - Ask them, naming what isn't on GitHub.
-  - Then run `sessions session end` with only the parts they confirmed, even none, as it also leaves
-    the piece no longer dog's, so that no later step acts on it.
-  - `sessions mend stop` takes each mend of it off this computer, its pull request staying on
-    GitHub.
+Where the user has it removed, these hold before the steps:
+
+- The piece runs here or on no computer, as `records piece list` shows after a
+  `records repository sync`. Where another computer runs it, tell the user which, to have it removed
+  there.
+- Where its pull request is open, the user said to go on once you told them that the removal closes
+  it. Otherwise, the piece stays as it stands.
+
+The steps:
+
+1. No CI agent works on a mend of the piece, as its mend goes too. Stop one that does by TaskStop.
+2. `sessions session end <owner>/<repository> <branch> <checkout>` ends the piece's session and
+   removes its worktree, its branch here and on GitHub, and the same of its mend. `<checkout>` is
+   the one that the piece's file under `sessions/` or `kept/` names, or else the user's clone, found
+   as at [a start](#start-a-pieces-session).
+   - Where it refuses as work would be lost, it removed nothing. Ask the user whether the work that
+     it names may go. Once they confirm that, run it again with `loss-confirmed` after the checkout.
+     Where they keep the work, the piece stays as it stands, its record too.
+   - Where GitHub can't be reached, it removed nothing either. Tell the user that the piece ends
+     once GitHub is reached again.
+3. `records piece end` moves the piece's record among the ended, so that no later start picks it up.
+   It comes only after step 2 went through. Leave it out for a piece that `records piece list`
+   doesn't print, as it has no record under way to move.
+
+Where its pull request was merged, tell each other piece's session of the same repository that has a
+file under `sessions/` that the branch the pull request went into moved on GitHub with the merge,
+whether or not the steps went through. rn there then takes in what the merge brought and settles
+each conflict with the user, who would otherwise take it in by hand in each.
 
 ### On the CI agent's result
 
@@ -278,11 +318,12 @@ picks it up.
 - `unknown` or `stopped`: tell the piece's session the result's path and what was found, as it's the
   user's to settle with rn, and they talk about the piece there.
 
-### On `/dog:dn`, or the user's word to stop
+### On `/dog:dn`, or the user's word to stop all of dog
 
 Each piece that runs here ends up whole on GitHub with how far it got, and on no computer, so that
-it can go on from any computer. Its worktree stays here for its next start, as a removed worktree
-costs the user their place in it. No mend's worktree stays here.
+it can go on from any computer. It stays active, so that the next `/dog:up` brings it back. Its
+worktree stays here for its next start, as a removed worktree costs the user their place in it. No
+mend's worktree stays here.
 
 1. `sessions session stop` gives each session rn's stop, waits up to ten minutes until rn's stop has
    ended there and GitHub holds all that its worktree holds, then ends the session and keeps the
@@ -315,11 +356,13 @@ in:
 - Values to keep: the whole list as it'd be kept, in the user's words.
 - Evaluations or arrangements to keep, for every piece or for one: the whole list as it'd be kept,
   in the words it'd be kept in, as the user agrees only to words they read.
+- Work that a piece's end would lose, or an open pull request that a removal would close: what goes
+  and where it lies, and whether it may go.
 - Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,
   by its issue. Say on which computer it runs and where to talk with it, and for a piece that runs
-  on no computer, where it stood. A session that herdr runs lies in herdr's workspace of its branch.
-  Any other is Claude Code's background session named `<owner>/<repository> <branch>`, which
-  `claude attach <branch>` opens.
+  on no computer, where it stood, and whether it's inactive, resting until they take it up again. A
+  session that herdr runs lies in herdr's workspace of its branch. Any other is Claude Code's
+  background session named `<owner>/<repository> <branch>`, which `claude attach <branch>` opens.
 
 The user acts on each claim as checked, so claim only what you saw in this run, such as a record, a
 finding, a script's output, or a role's result. Say what you didn't check and why.

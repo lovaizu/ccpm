@@ -31,8 +31,8 @@ and rn already goes by all that they said once.
   The user says what they value, what they check, and how their work goes one time, and each piece
   and each review goes by it.
 - Picked up where it stood, for O1\
-  The user stops at any time and goes on with every piece by one command, in any conversation on any
-  of their computers.
+  The user stops at any time and goes on by one command with every piece they haven't set aside, in
+  any conversation on any of their computers.
 - Nothing to look after beside the talk, for O1\
   The user meets no chore between their talks with rn, from a piece's start to what it leaves behind
-  after its merge.
+  once it ends.

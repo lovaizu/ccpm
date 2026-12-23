@@ -15,8 +15,8 @@ keeps for its user, so that each of their computers picks up the same knowledge 
   arrangements for every piece, what the user checks before each merge and how each piece's work
   goes, so that the user says them once.
 - `work/`: a record of each piece of work under way, by its repository and branch, so that every
-  computer knows which computer runs the piece, its own evaluations and arrangements apart from
-  every piece's, and how far it got and what's next.
+  computer knows whether the piece is active or set aside, which computer runs it, its own
+  evaluations and arrangements apart from every piece's, and how far it got and what's next.
 - `archive/`: the record of each piece once it ends, for the user to look back on.
 
 Only dog's records script writes here, so that each record keeps its form and holds no secret.

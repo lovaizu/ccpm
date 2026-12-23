@@ -31,8 +31,8 @@ from private_bench import (
 )
 
 _OUT_OF_FORM = (
-    "isn't a piece's record of dog's, which holds computer, with or without evaluations,"
-    " arrangements, and progress, and nothing else.\n"
+    "isn't a piece's record of dog's, which holds computer, with or without active,"
+    " evaluations, arrangements, and progress, and nothing else.\n"
 )
 _NOTE_FORM = (
     "records: the note must be a JSON object of one or more of evaluations, what the user checks"
@@ -224,6 +224,137 @@ def test_the_computer_keeps_its_first_name_while_the_network_renames_its_host(
 
 @pytest.mark.parametrize(
     "stopped",
+    [pytest.param(False, id="it runs here"), pytest.param(True, id="it was stopped")],
+)
+def test_deactivate_records_the_piece_inactive_on_no_computer(
+    github: str, tmp_path: Any, stopped: bool
+):
+    """Given a piece whose session the user had stopped to set it aside, or that /dog:dn stopped
+    before, with its progress noted
+    When records runs `piece deactivate` for it
+    Then it exits 0 printing that its record was sent, and GitHub's record says that it's inactive
+    and names no computer, with the progress as it was"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
+    if stopped:
+        records(desktop, "piece", "stop", SHOP, BRANCH)
+    assert records(desktop, "piece", "deactivate", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS, active=False)
+
+
+@pytest.mark.parametrize("act", ["deactivate", "activate"])
+def test_a_piece_that_another_computer_runs_is_set_aside_or_taken_up_only_there(
+    github: str, tmp_path: Any, act: str
+):
+    """Given a piece that the desktop runs
+    When records runs `piece deactivate` or `piece activate` for it on the laptop
+    Then it exits 1 naming the desktop, and GitHub's record is as it was"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    assert records(laptop, "piece", act, SHOP, BRANCH) == (
+        1,
+        "",
+        f"records: {SHOP} {BRANCH} runs on desktop, not on this computer, laptop.\n",
+    )
+    assert on_github(github, RECORD) == record_of("desktop")
+
+
+def test_deactivate_out_of_github_s_reach_leaves_the_piece_active(github: str, tmp_path: Any):
+    """Given a piece that /dog:dn stopped on the desktop, and GitHub out of its reach
+    When records runs `piece deactivate` for it, and later syncs with GitHub in reach
+    Then the deactivate exits 2, and GitHub's record is still an active piece's"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "stop", SHOP, BRANCH)
+    with unreachable(github):
+        code, printed, _ = records(desktop, "piece", "deactivate", SHOP, BRANCH)
+    assert (code, printed) == (2, "")
+    records(desktop, "repository", "sync")
+    assert on_github(github, RECORD) == record_of(None)
+
+
+def test_take_of_an_inactive_piece_is_refused_on_any_computer(github: str, tmp_path: Any):
+    """Given a piece that the user set aside on the desktop
+    When the laptop runs `piece take` for it
+    Then it exits 1 saying to activate it once the user takes it up again, and GitHub's record is
+    still an inactive piece's, on no computer"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "deactivate", SHOP, BRANCH)
+    assert records(laptop, "piece", "take", SHOP, BRANCH) == (
+        1,
+        "",
+        (
+            f"records: {SHOP} {BRANCH} is inactive, and runs on no computer until the user takes it"
+            " up again: once they do, run records piece activate first.\n"
+        ),
+    )
+    assert on_github(github, RECORD) == record_of(None, active=False)
+
+
+def test_activate_of_a_piece_set_aside_on_another_computer_lets_this_one_take_it(
+    github: str, tmp_path: Any
+):
+    """Given a piece that the user set aside on the desktop, with its progress noted
+    When the user takes it up again on the laptop, which runs `piece activate`, then `piece take`
+    Then both exit 0, and GitHub's record is an active piece's that the laptop runs, with the
+    progress as it was"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
+    records(desktop, "piece", "deactivate", SHOP, BRANCH)
+    assert records(laptop, "piece", "activate", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS)
+    assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("laptop", progress=PROGRESS)
+
+
+def test_a_record_that_says_nothing_of_being_active_is_an_active_piece_s(
+    github: str, tmp_path: Any
+):
+    """Given a piece's record as dog kept it before it set pieces aside, on no computer
+    When records runs `piece take` for it
+    Then it exits 0, and GitHub's record is an active piece's that this computer runs"""
+    pushed_by_hand(github, str(tmp_path), RECORD, '{"computer": null}')
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
+    assert on_github(github, RECORD) == record_of("desktop")
+
+
+def test_has_ended_tells_a_piece_that_ended_on_another_computer(github: str, tmp_path: Any):
+    """Given a piece that ended on the desktop, and the laptop, which synced since
+    When records runs `piece has-ended` for it on the laptop
+    Then it exits 0 printing that it ended"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "end", SHOP, BRANCH)
+    records(laptop, "repository", "sync")
+    assert records(laptop, "piece", "has-ended", SHOP, BRANCH) == (
+        0,
+        f"ended: {SHOP} {BRANCH}\n",
+        "",
+    )
+
+
+def test_has_ended_tells_a_piece_that_never_started(github: str, tmp_path: Any):
+    """Given no record of the piece, under way or ended
+    When records runs `piece has-ended` for it
+    Then it exits 0 printing that it hasn't ended"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "piece", "has-ended", SHOP, BRANCH) == (
+        0,
+        f"not ended: {SHOP} {BRANCH}\n",
+        "",
+    )
+
+
+@pytest.mark.parametrize(
+    "stopped",
     [pytest.param(False, id="it runs here"), pytest.param(True, id="it runs on no computer")],
 )
 def test_end_moves_the_piece_s_record_to_archive(github: str, tmp_path: Any, stopped: bool):
@@ -302,6 +433,7 @@ def test_a_piece_named_out_of_form_is_refused(
         pytest.param('{"progress": null}', id="no computer"),
         pytest.param('{"computer": null, "said": "直して"}', id="a field that the form hasn't"),
         pytest.param('{"computer": ""}', id="an empty computer"),
+        pytest.param('{"computer": null, "active": "no"}', id="active as a word"),
         pytest.param('{"computer": null, "evaluations": "Opens."}', id="evaluations as one string"),
         pytest.param('{"computer": null, "arrangements": [""]}', id="an empty arrangement"),
         pytest.param('{"computer": null, "progress": ""}', id="empty progress"),
@@ -335,8 +467,8 @@ def test_list_prints_each_piece_under_way_with_where_it_stands(github: str, tmp_
     progress noted, and lovaizu/blog feature/rss, whose branch holds a slash, stopped by /dog:dn
     When records runs `piece list` on the laptop
     Then it exits 0 printing a JSON line for each piece, by repository and branch, with the
-    computer that runs it or null, and its evaluations, arrangements, and progress, none for the
-    piece that has none noted"""
+    computer that runs it or null, that it's active, and its evaluations, arrangements, and
+    progress, none for the piece that has none noted"""
     desktop = computer(github, str(tmp_path), "desktop")
     laptop = computer(github, str(tmp_path), "laptop")
     records(desktop, "piece", "take", SHOP, BRANCH)
@@ -354,10 +486,32 @@ def test_list_prints_each_piece_under_way_with_where_it_stands(github: str, tmp_
         0,
         (
             '{"repository": "lovaizu/blog", "branch": "feature/rss", "computer": null,'
-            ' "evaluations": [], "arrangements": [], "progress": null}\n'
+            ' "active": true, "evaluations": [], "arrangements": [], "progress": null}\n'
             f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "computer": "desktop",'
-            f' "evaluations": {json.dumps(list(EVALUATIONS))},'
+            f' "active": true, "evaluations": {json.dumps(list(EVALUATIONS))},'
             f' "arrangements": ["{ARRANGEMENTS[0]}"], "progress": "{PROGRESS}"}}\n'
+        ),
+        "",
+    )
+
+
+def test_list_says_that_a_piece_set_aside_on_another_computer_is_inactive(
+    github: str, tmp_path: Any
+):
+    """Given a piece that the user set aside on the desktop, with its progress noted
+    When records runs `piece list` on the laptop, which synced since
+    Then it exits 0 printing the piece as inactive, on no computer, with its progress"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    laptop = computer(github, str(tmp_path), "laptop")
+    records(desktop, "piece", "take", SHOP, BRANCH)
+    records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
+    records(desktop, "piece", "deactivate", SHOP, BRANCH)
+    records(laptop, "repository", "sync")
+    assert records(laptop, "piece", "list") == (
+        0,
+        (
+            f'{{"repository": "{SHOP}", "branch": "{BRANCH}", "computer": null,'
+            f' "active": false, "evaluations": [], "arrangements": [], "progress": "{PROGRESS}"}}\n'
         ),
         "",
     )

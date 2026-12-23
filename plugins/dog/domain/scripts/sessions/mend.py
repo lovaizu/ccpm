@@ -1,6 +1,6 @@
-"""How long a mend's worktree stays on this computer: until the mend is merged, or all of an open
-one lies on GitHub at /dog:dn, so that a mend leaves nothing on the user's computers and an open
-one goes on at the next start."""
+"""How long a mend's worktree stays on this computer: until the mend is merged, all of an open one
+lies on GitHub at /dog:dn, or its piece ends, so that a mend leaves nothing on the user's computers
+and an open one goes on at the next start."""
 
 from __future__ import annotations
 
@@ -13,7 +13,17 @@ from sessions.register import MENDS, Piece, Place
 _GIT = "git"
 
 
+def branch_of(failing: str) -> str:
+    """By its name alone, so that a piece's end finds the mend that another computer made."""
+    return f"{failing}-ci"
+
+
 def make(data: str, mend: Piece, failing: str, in_herdr: bool) -> str:
+    if mend.branch != branch_of(failing):
+        raise Refused(
+            f"the mend of {failing} can't take the branch {mend.branch}, as dog finds a mend by its"
+            f" name: name it {branch_of(failing)}."
+        )
     held = register.read(data, mend.repository, mend.branch, MENDS)
     if held:
         raise Refused(
@@ -42,6 +52,13 @@ def stop_open(data: str, repository: str, branch: str) -> None:
     _remove(data, place)
 
 
+def remove_worktree(place: Place, loss_confirmed: bool) -> None:
+    if place.way == herdr.WAY:
+        herdr.remove(place, loss_confirmed)
+    else:
+        checkout.remove(place.piece.checkout, place.worktree, loss_confirmed)
+
+
 def _made_by_git(data: str, mend: Piece) -> Place:
     worktree = checkout.own_worktree(data, mend)
     checkout.add(mend.checkout, mend.branch, worktree)
@@ -57,9 +74,6 @@ def _lying_here(data: str, repository: str, branch: str) -> Place:
 
 def _remove(data: str, place: Place) -> None:
     mend = place.piece
-    if place.way == herdr.WAY:
-        herdr.remove(place)
-    else:
-        checkout.remove(mend.checkout, place.worktree)
+    remove_worktree(place, loss_confirmed=False)
     checkout.delete(mend.checkout, mend.branch)
     register.remove(data, mend, MENDS)

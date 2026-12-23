@@ -19,11 +19,17 @@ USAGE = (
     "       records session name <name>  (the name of dog's session)\n"
     "       records knowledge keep       (the knowledge's JSON on stdin)\n"
     "       records piece take|stop|end <owner>/<repository> <branch>\n"
+    "       records piece activate|deactivate <owner>/<repository> <branch>\n"
+    "                                    (on the user's word alone; deactivate only once its\n"
+    "                                    session stopped, as it records too that the piece runs\n"
+    "                                    on no computer; activate before take)\n"
+    "       records piece has-ended <owner>/<repository> <branch>\n"
+    "                                    (prints whether the piece is among the ended)\n"
     "       records piece note <owner>/<repository> <branch>\n"
     "                                    (its evaluations, arrangements, progress, or some of\n"
     "                                    them as JSON on stdin)\n"
     "       records piece text <owner>/<repository> <branch>\n"
-    "       records piece list\n"
+    "       records piece list           (each piece under way, active or inactive)\n"
     "Each takes dog's data folder in CLAUDE_PLUGIN_DATA. repository name keeps the"
     " private repository's name that the user gave on this computer, or, given none, prints the"
     " one kept.\n"
@@ -96,6 +102,19 @@ def _end(args: list[str], _: TextIO, outside: Outside) -> Answer:
     return 0, pieces.end(outside, *args), ""
 
 
+def _activate(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return 0, pieces.activate(outside, *args), ""
+
+
+def _deactivate(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    return 0, pieces.deactivate(outside, *args), ""
+
+
+def _has_ended(args: list[str], _: TextIO, outside: Outside) -> Answer:
+    answer = "ended" if pieces.has_ended(outside, *args) else "not ended"
+    return 0, f"{answer}: {piece.named(*args)}\n", ""
+
+
 def _note(args: list[str], given: TextIO, outside: Outside) -> Answer:
     return 0, pieces.note(outside, *args, given=given.read()), ""
 
@@ -124,5 +143,8 @@ _SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], An
     ("piece", "text", 4): _text,
     ("piece", "stop", 4): _stop,
     ("piece", "end", 4): _end,
+    ("piece", "activate", 4): _activate,
+    ("piece", "deactivate", 4): _deactivate,
+    ("piece", "has-ended", 4): _has_ended,
     ("piece", "list", 2): _list,
 }

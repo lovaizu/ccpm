@@ -85,13 +85,14 @@ def end(session: Place) -> None:
     _prompt(session, _EXIT)
 
 
-def remove(place: Place) -> None:
+def remove(place: Place, loss_confirmed: bool) -> None:
+    force = ("--force",) if loss_confirmed else ()
     try:
-        _herdr("worktree", "remove", "--workspace", place.ids["workspace"])
+        _herdr("worktree", "remove", "--workspace", place.ids["workspace"], *force)
     except _Failed:
         # The user may have closed the workspace in herdr, which ends the session and leaves the
         # worktree behind.
-        checkout.remove(place.piece.checkout, place.worktree)
+        checkout.remove(place.piece.checkout, place.worktree, loss_confirmed)
 
 
 def _prompt(session: Place, word: str) -> None:
