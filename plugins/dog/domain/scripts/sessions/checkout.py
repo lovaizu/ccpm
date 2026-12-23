@@ -89,14 +89,6 @@ def delete(checkout: str, branch: str) -> None:
         git.must(checkout, "branch", "--quiet", "-D", branch)
 
 
-def last_pushed(checkout: str, branch: str) -> str | None:
-    """The commit that this computer last saw on GitHub's branch, which a push from any worktree
-    of the checkout moves."""
-    if not _on_github(checkout, branch):
-        return None
-    return git.must(checkout, "rev-parse", _github_ref(branch)).strip()
-
-
 def uncommitted(worktree: str) -> bool:
     return bool(git.must(worktree, "status", "--porcelain").strip())
 

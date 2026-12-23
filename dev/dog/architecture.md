@@ -464,13 +464,19 @@ sequenceDiagram
   U->>O: stops dog for now (Piece of work) [S3]
   loop each piece that runs here [P3.4]
     O->>S: stops its session (Session) [P3.4]
+    opt a turn runs in the session, and waits at no question [P3.4]
+      S->>P: waits, up to a limit, for that turn to end (Session) [P3.4]
+    end
     S->>P: gives rn's stop, as its user's (Session) [P1.2]
-    P->>GH: pushes all it made, rn's records with where the piece stands among it (Piece of work) [P3.4]
-    S->>GH: waits, up to a limit, for a push since the stop that holds all the worktree holds (Piece of work) [P3.4]
-    alt the limit passes, or something it made isn't on GitHub [P3.4]
-      S-->>O: refuses, naming what isn't (Session) [P3.4]
+    opt something it made isn't on GitHub, rn's records with where the piece stands among it [P3.4]
+      P->>GH: pushes it (Piece of work) [P3.4]
+    end
+    S->>P: waits, up to the limit, for the turn that took rn's stop to begin and end (Session) [P3.4]
+    S->>GH: waits, up to the limit, until it holds all that the worktree holds (Piece of work) [P3.4]
+    alt herdr refuses the stop at a question, or the limit passes first [P3.4]
+      S-->>O: says that herdr refused, or names the turn that goes on or what isn't on GitHub (Session) [P3.4]
       O->>U: says what keeps the piece here (Piece of work) [P3.4]
-    else all it made is on GitHub [P3.4]
+    else rn has stopped, and all it made is on GitHub [P3.4]
       S-->>O: says that it ended the session and kept the worktree (Session) [P3.4]
       O->>GH: reads where the piece stands in rn's records on its branch (Piece of work) [P3.3]
       O->>R: keeps how far the piece got (Piece of work) [P3.3]
@@ -563,10 +569,29 @@ sequenceDiagram
 ```
 
 Strategies:
-- `/dog:dn` ends a session only once a push since rn's stop holds all that its worktree holds.
-  [S3, P3.4]\
-  Intent: every piece lies whole on GitHub for a pick-up anywhere.\
-  Over: waiting for the session to say that it stopped, as no part of dog hears what a session says.
+- `/dog:dn` ends a session as soon as the turn that took rn's stop has ended and GitHub holds all
+  that its worktree holds, whether or not rn had anything to push. [S3, P3.4]\
+  Intent: every piece lies whole on GitHub for a pick-up anywhere, and the user waits for nothing
+  once rn has stopped.\
+  Over: waiting for a push since rn's stop, as none comes where GitHub already holds everything;
+  going by the worktree alone, as it can match GitHub before rn's turn begins or while it runs;
+  waiting for the session to say that it stopped, as no part of dog hears what a session says.
+- The sessions script lets a turn that runs in the session end before it gives rn's stop, but waits
+  for no answer where the turn waits at a question. Outside herdr, the session is then stopped at
+  its question, which ends that turn, and woken with rn's stop. herdr refuses a word at a question,
+  so there the script ends at once with herdr's refusal, and the session goes on waiting. Once the
+  stop is given, the script waits until the state that herdr or Claude Code gives of the session
+  shows that the turn that took the stop began, and then that it ended. A session that's already
+  gone, as the user deleted it in Claude Code's agent view, takes no stop and has no turn to wait
+  for. [P3.4, P4.2]\
+  Intent: whatever runs the session, the end that dog goes by is the end of rn's own stop, and the
+  user who stops dog isn't kept waiting on a question that they left for now.\
+  Over: waiting for the answer to a question, or refusing the stop there outside herdr too, as
+  either keeps the user from a stop that can go through; giving rn's stop while a turn runs, as
+  herdr may take that turn's end for the stop's, and a background session of Claude Code's takes the
+  word only after a stop that would cut the turn short; taking the first state that shows no turn
+  after the stop is given, as each tool still shows none for a moment before the turn begins; a hook
+  that tells of each turn's end, as the state already shows it.
 - `/dog:dn` keeps each piece's worktree, and the next `/dog:up` on that computer starts the piece's
   session in it, brought up to all that GitHub holds of the branch. [S3, P3.3, P3.4]\
   Intent: the user keeps their place in each piece's worktree, such as what git ignores, across a

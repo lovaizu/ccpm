@@ -1,0 +1,61 @@
+{
+  "ost": {
+    "outcome": "A user who stops dog has every piece's session ended within moments of rn's own stop, with each piece whole on GitHub, and never wonders what dog waits for.",
+    "opportunities": [
+      {
+        "opportunity": "I see that every piece has stopped, yet /dog:dn goes on waiting, and I have to ask what it waits for.",
+        "solutions": [
+          {
+            "solution": "/dog:dn ends a piece's session as soon as rn has finished its stop there and all that the worktree holds is on GitHub, whether or not rn had anything to push.",
+            "target": true,
+            "assumptions": [
+              "A piece that waits on its user, with nothing changed since its last push, ends soon after rn's stop, with herdr and without it.",
+              "No session ends before rn has finished its stop, even where the worktree looks clean and level with GitHub as the stop is given.",
+              "No session ends while its worktree holds anything that isn't on GitHub."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have /dog:dn end each piece's session as soon as rn has stopped there, even where rn had nothing to push, and still never before all that the piece made is on GitHub.",
+    "why": "The user wants to break off their work without being kept waiting, or having to ask what dog waits for, once everything has stopped."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "The user finds the solution evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
+    "Only the user marks the pull request ready and merges it.",
+    "The assumptions are shown by unit tests on records of what herdr and Claude Code really gave, never put to the user to check.",
+    "dog's version stays as it is, and the change goes under Unreleased in plugins/dog/CHANGELOG.md, as the user batches releases."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}
