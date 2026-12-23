@@ -1,42 +1,9 @@
 {
-  "ost": {
-    "outcome": "The people who use spot's documents reach their aim with them: a newcomer decides whether spot fits their work and starts using it, and a developer builds and changes spot by what brings its user closer to their goal.",
-    "opportunities": [
-      {
-        "opportunity": "spot's documents don't bring me to my aim: as a newcomer I can't see what spot would give me in work like mine or which part matters, and as a developer I can't trust a document that goes untrue as the code changes.",
-        "solutions": [
-          {
-            "solution": "A newcomer sees in the README's Walkthrough feedback sent one piece after another without waiting and fixed as meant, and finds first in How it works what matters most to their decision; a developer reads in the architecture only the decisions that stay true while spot's insides change.",
-            "target": true,
-            "assumptions": [
-              "A newcomer can say after reading the README what spot would give them on their own work, and whether to try it.",
-              "A developer can decide a change to spot by the architecture, and a change inside one component leaves the document true."
-            ]
-          }
-        ]
-      }
-    ]
-  },
   "purpose": {
     "what": "Bring spot's documents to the state where, as the best practice of each asks, the people who use the documents reach their aim with them.",
     "why": "That is how the documents should be."
   },
   "tasks": [
-    {
-      "id": "001",
-      "task": "Mend plugins/spot/README.md so that its Walkthrough shows what spot promises, feedback sent one piece after another without waiting and fixed as the user meant, and its How it works holds only the problems and doubts that decide whether a reader tries spot, those that matter most first.",
-      "kind": "readme",
-      "rests_on": [
-        "The opening, the GIF, and the walkthrough's video stay as they are, as the user agreed to them; the Walkthrough's text tells the run that the video shows, where the user sends two more comments while Claude Code works on the first.",
-        "Each exchange that the Walkthrough tells comes from a recorded run, such as the records under dev/spot/tests/e2e/recorded/ and dev/spot/video/, and none is made up.",
-        "The golden path of dev/spot/tests/e2e/ follows the Walkthrough, and dev/spot/tests/e2e/README.md links to headings of this README, so the steps that the golden path plays stay in it, and a link to a heading that changes is mended there.",
-        "What a user needs only once they use spot, such as what an HTML file can't do on the page, stays findable, but doesn't stand level with what decides whether they try it.",
-        "Translation is told as it stands since pull request #310, which has any file and any diff translated."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
     {
       "id": "002",
       "task": "Mend dev/spot/architecture.md so that it holds only the decisions that stay true while spot's objectives, its one way, and its principles stay, with what only tells how one component works inside left to the code.",
@@ -53,8 +20,13 @@
     },
     {
       "id": "003",
-      "task": "Refactor plugins/spot/README.md.",
+      "task": "Refactor plugins/spot/README.md and the page that it hands its later details to, plugins/spot/docs/using-the-page.md.",
       "kind": "readme",
+      "rests_on": [
+        "The opening, the GIF, and the walkthrough's video stay as they are, as the user agreed to them.",
+        "Each message that the Walkthrough quotes stays word for word as dev/spot/video/replies.json records it, and the steps that the golden path of dev/spot/tests/e2e/ plays stay in it.",
+        "The headings that dev/spot/tests/e2e/README.md links to stay, or their links are mended there."
+      ],
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
@@ -63,6 +35,10 @@
       "id": "004",
       "task": "Refactor dev/spot/architecture.md.",
       "kind": "architecture",
+      "rests_on": [
+        "The user stories keep their grouping by the objective and the key results of dev/spot/product-vision.md.",
+        "Each decision stays with its intent, and with each option not chosen and its evidence."
+      ],
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"

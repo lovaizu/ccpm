@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend plugins/spot/README.md so that its Walkthrough shows what spot promises, feedback sent one piece after another without waiting and fixed as the user meant, and its How it works holds only the problems and doubts that decide whether a reader tries spot, those that matter most first.",
+      "kind": "readme",
+      "rests_on": [
+        "The opening, the GIF, and the walkthrough's video stay as they are, as the user agreed to them; the Walkthrough's text tells the run that the video shows, where the user sends two more comments while Claude Code works on the first.",
+        "Each exchange that the Walkthrough tells comes from a recorded run, such as the records under dev/spot/tests/e2e/recorded/ and dev/spot/video/, and none is made up.",
+        "The golden path of dev/spot/tests/e2e/ follows the Walkthrough, and dev/spot/tests/e2e/README.md links to headings of this README, so the steps that the golden path plays stay in it, and a link to a heading that changes is mended there.",
+        "What a user needs only once they use spot, such as what an HTML file can't do on the page, stays findable, but doesn't stand level with what decides whether they try it.",
+        "Translation is told as it stands since pull request #310, which has any file and any diff translated."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
