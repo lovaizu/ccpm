@@ -1,9 +1,11 @@
 import "../browser";
 import { expect, test } from "bun:test";
-import { leavesIn, treeOf } from "../../../../src/elements/leaves";
+import { treeOf } from "../../../../src/elements/leaves";
 import { renderedOf } from "../../../../src/elements/rendered";
 import type { Element, ElementContent } from "hast";
 import {
+  blocksIn,
+  cellWordsOf,
   definitionsOf,
   footnotesKept,
   proseOf,
@@ -13,7 +15,7 @@ import {
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 function proseIn(text: string): Array<string | undefined> {
-  return leavesIn(treeOf(text)).map(proseOf);
+  return blocksIn(treeOf(text)).map(proseOf);
 }
 
 test("Given a paragraph with inline code, a link, math, and bold words, when its prose is read, then it is its words as Markdown, each mark kept", () => {
@@ -41,7 +43,7 @@ test("Given an alert's first paragraph as the page shows it, when its prose is r
   ]);
 });
 
-test("Given a code block, a diagram, a formula, a table, raw HTML, and a break, when their prose is read, then none of them has any", () => {
+test("Given a code block, a diagram, a formula, raw HTML, and a break, when their prose is read, then none of them has any", () => {
   expect(
     proseIn(
       [
@@ -57,17 +59,55 @@ test("Given a code block, a diagram, a formula, a table, raw HTML, and a break, 
         "x",
         "$$",
         "",
-        "| a |",
-        "| - |",
-        "| b |",
-        "",
         "<div>c</div>",
         "",
         "***",
       ].join("\n"),
     ),
-  ).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+  ).toEqual([undefined, undefined, undefined, undefined, undefined]);
 });
+
+test("Given a table, when its prose is read, then it is the words of each cell alone, row by row, as Markdown, each mark kept", () => {
+  expect(
+    proseIn(
+      [
+        "| Option | What it does |",
+        "| :-- | --: |",
+        "| **Check** | Runs `a \\| b` on [the files](docs/a.md)<br>at once |",
+      ].join("\n"),
+    ),
+  ).toEqual([
+    "Option",
+    "What it does",
+    "**Check**",
+    "Runs `a | b` on [the files](docs/a.md)<br>at once",
+  ]);
+});
+
+test.each([
+  ["nothing", ""],
+  ["a number", "1,024"],
+  ["a mark", "✓"],
+  ["an emoji's shortcode", ":white_check_mark:"],
+  ["code alone", "`tidy --check`"],
+  ["a formula alone", "$x$"],
+  ["raw HTML alone", "<br>"],
+  ["a footnote's mark alone", "[^a]"],
+  ["an image with no words", "![](docs/a.png)"],
+  ["a bare URL", "https://example.com/guide"],
+])("Given a cell of a table that holds %s, when its prose is read, then it has none", (_, cell) => {
+  expect(proseIn(`| ${cell} |\n| - |\n\n[^a]: 1`)[0]).toBeUndefined();
+});
+
+test.each([
+  ["the text of a link", "[the guide](docs/guide.md)"],
+  ["the alt text of an image", "![A folder](docs/a.png)"],
+])(
+  "Given a cell of a table whose words are %s, when its prose is read, then it is the cell's Markdown",
+  (_, cell) => {
+    expect(proseIn(`| ${cell} |\n| - |`)).toEqual([cell]);
+  },
+);
 
 test("Given a paragraph of an image alone, when its prose is read, then it has none", () => {
   expect(proseIn("![](docs/a.png)")).toEqual([undefined]);
@@ -95,6 +135,19 @@ test("Given a translation of two paragraphs, when its words are read, then they 
     type: "root",
     children: [{ type: "paragraph", children: [{ type: "text", value: "一つ目。\n\n二つ目。" }] }],
   });
+});
+
+test("Given a cell's translation with a bar, an escaped bar, and a line break, when its words are read, then they are one cell that holds each bar, on one line", () => {
+  expect(cellWordsOf("`a | b` か\n**c** \\| d", "")).toEqual(
+    treeOf("| `a \\| b` か **c** \\| d |\n| - |\n\n"),
+  );
+});
+
+test("Given a cell's translation with a reference link, when its words are read with the file's definitions, then the cell holds the link, the definitions after its table", () => {
+  const definitions = "[guide]: https://example.com/guide";
+  expect(cellWordsOf("[手引き][guide]", definitions)).toEqual(
+    treeOf(`| [手引き][guide] |\n| - |\n\n${definitions}`),
+  );
 });
 
 test("Given a file with a link's definition in a quote and a footnote's definition, when its definitions are read, then they are each as Markdown, in their order down the file", () => {

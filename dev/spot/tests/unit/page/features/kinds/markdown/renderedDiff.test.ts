@@ -4,7 +4,6 @@ import {
   elementFrom1OnDiff,
   markedOnDiff,
   renderedDiffOf,
-  sidesOfDiff,
 } from "../../../../../../src/features/kinds/markdown/renderedDiff";
 import { treeOf } from "../../../../../../src/elements/leaves";
 
@@ -380,20 +379,6 @@ test("Given a file added whole, when its rendered diff is laid out, then each bl
     shown.removedAt(1),
     shown.removedAt(undefined),
   ]).toEqual([true, [], []]);
-});
-
-test("Given a diff that gives the file's sides, when the sides of its rendered diff are asked, then they're the sides it gives", () => {
-  const sides = { old: "a\n", new: "b\n" };
-  expect(sidesOfDiff({ diff: "@@ -1 +1 @@\n-a\n+b\n", sides })).toEqual(sides);
-});
-
-test("Given the diff of a file added whole, which gives no sides, when the sides of its rendered diff are asked, then they're read from the diff", () => {
-  const diff = "--- /dev/null\n+++ b/a.md\n@@ -0,0 +1 @@\n+a\n";
-  expect(sidesOfDiff({ diff, sides: null })).toEqual({ old: "", new: "a\n" });
-});
-
-test("Given a diff that gives no sides and holds neither whole, as for a diff too large, when the sides of its rendered diff are asked, then there are none", () => {
-  expect(sidesOfDiff({ diff: "@@ -1 +1 @@\n-a\n+b\n", sides: null })).toBeUndefined();
 });
 
 // With no word marked, so that the changed paragraph shows as a removed block and an added block.

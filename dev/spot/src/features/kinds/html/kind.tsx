@@ -1,11 +1,13 @@
 // What the page does for an HTML file otherwise than for every file: it shows the file as a browser
-// does, where Point picks a part of it for a comment on the part's source lines.
+// does, where Point picks a part of it for a comment on the part's source lines, and translates the
+// text that it draws, and its Source view and its diff by their lines.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
 import { wordsOf } from "../../../i18n/language";
 import type { LineRange } from "../../../state/feedback";
 import type { Body, Kind } from "../../sheet/kind";
+import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import { words } from "./words";
@@ -42,6 +44,7 @@ export const html: Kind = {
       <FileHtml
         path={handed.path}
         pointing={pointing()}
+        translated={handed.translated()}
         onPick={(marks, source) => openFormOnPart(onPick, partOf(handed.lines(), source, marks))}
         onSelect={(selected) =>
           openFormOnPart(
@@ -54,6 +57,7 @@ export const html: Kind = {
       />
     );
     return {
+      ...translatesSourceView(handed),
       renders: () => true,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
@@ -68,4 +72,5 @@ export const html: Kind = {
       elements: () => (handed.rendered() ? [] : undefined),
     };
   },
+  diff: translatesDiff,
 };

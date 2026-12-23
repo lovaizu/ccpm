@@ -4,9 +4,8 @@
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
 import type { LineRange } from "../../../state/feedback";
-import type { Diff } from "../../../state/pullRequest";
 import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
-import { countOn, type Hunk, hunksOf, isOn, wholeSidesOf } from "../../sheet/patch";
+import { countOn, type Hunk, hunksOf, isOn } from "../../sheet/patch";
 import { markedWordsOf } from "./markedWords";
 
 type Sides = { old: string; new: string };
@@ -39,10 +38,6 @@ export type RenderedDiff = {
   markWordsIn: (newTree: Root) => void;
   elements: DiffElement[];
 };
-
-export function sidesOfDiff(diff: Diff): Sides | undefined {
-  return diff.sides ?? wholeSidesOf(diff.diff);
-}
 
 // The outermost item on each line, as an item that starts on the line of another, as in `- - a`,
 // lies within it.
@@ -88,12 +83,12 @@ function runTextOf(text: string, start: number, end: number): string {
   return "\n".repeat(start - 1) + lines.map((line) => line.slice(indent)).join("\n");
 }
 
-type Run = { before: number | undefined; start: number; end: number; leaves: Leaf[] };
+type RemovedRun = { before: number | undefined; start: number; end: number; leaves: Leaf[] };
 
-function runsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): Run[] {
+function removedRunsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): RemovedRun[] {
   const removed = changedOn(hunks, "old");
-  const runs: Run[] = [];
-  let open: Run | undefined;
+  const runs: RemovedRun[] = [];
+  let open: RemovedRun | undefined;
   for (const leaf of leavesShownIn(sides.old)) {
     const { start, end } = linesFrom1Of(leaf);
     if (!holdsAny(removed, start, end)) {
@@ -149,7 +144,7 @@ function keepsOnlyLinesOf(hunks: Hunk[], from: Side, lines: Lines, other: Lines)
 // By the first line of the new block that each rewrites.
 function rewritesOf(
   hunks: Hunk[],
-  runs: Run[],
+  runs: RemovedRun[],
   newLeaves: Leaf[],
   sides: Sides,
 ): Map<number, PhrasingContent[]> {
@@ -176,7 +171,7 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
   const hunks = hunksOf(diff);
   const added = changedOn(hunks, "new");
   const newLeaves = leavesShownIn(sides.new);
-  const all = runsOf(hunks, sides, newLeaves);
+  const all = removedRunsOf(hunks, sides, newLeaves);
   const rewrites = marksWords
     ? rewritesOf(hunks, all, newLeaves, sides)
     : new Map<number, PhrasingContent[]>();

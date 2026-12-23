@@ -2,7 +2,7 @@
 // shows its own way.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
-import type { Element, ElementContent } from "hast";
+import type { Element, ElementContent, Root as HastRoot } from "hast";
 import type { Code, Root } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { find, html } from "property-information";
@@ -14,13 +14,21 @@ import Diagram from "./Diagram";
 import { emojiOf, putEmoji } from "./emoji";
 import Formula from "./Formula";
 import { yamlReaderOf } from "./frontmatter";
-import { drawingOf, type Leaf, leavesIn, treeOf, unrenderedOf } from "./leaves";
+import { drawingOf, type Leaf, treeOf, unrenderedOf } from "./leaves";
 import { namedIn, repositoryPathOf, targetOf } from "./links";
 import { classOf, type Look } from "./prose";
 import RemoteImage from "./RemoteImage";
 import { type Labels, type Mark, type Rendered, renderedOf, takeAlertsIn } from "./rendered";
 import { isDark } from "./schemes";
-import { definitionsOf, footnotesKept, proseOf, wordsOf } from "./translation";
+import {
+  type Block,
+  blocksIn,
+  cellWordsOf,
+  definitionsOf,
+  footnotesKept,
+  proseOf,
+  wordsOf,
+} from "./translation";
 import UnshownImage from "./UnshownImage";
 
 export type ShowLeaf = (leaf: Leaf, rendered: () => JSX.Element) => JSX.Element;
@@ -60,7 +68,7 @@ type How = {
   image?: ShowImage;
   files?: FileLinks;
   translated?: Translated;
-  prose: Map<Leaf, string>;
+  prose: Map<Block, string>;
   look: Look;
   path: string;
   marks: Map<string, Mark>;
@@ -71,20 +79,22 @@ type How = {
 // The elements whose text runs between blocks only as space, which shows nothing there.
 const SPACED = new Set(["table", "thead", "tbody", "tfoot", "tr", "ul", "ol", "picture"]);
 
+function attributeOf(
+  value: NonNullable<Element["properties"][string]>,
+  isCommaSeparated: boolean,
+): string {
+  if (value === true) return "";
+  return Array.isArray(value) ? value.join(isCommaSeparated ? ", " : " ") : String(value);
+}
+
 // No class of the text's own, as prose.ts gives each element its look, and no mark of rendered.ts.
 function attributesOf(element: Element): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const [key, value] of Object.entries(element.properties)) {
-    if (key === "className" || key === "dataSpot" || value === null || value === undefined)
-      continue;
-    if (value === false) continue;
+    if (key === "className" || key === "dataSpot") continue;
+    if (value === null || value === undefined || value === false) continue;
     const info = find(html, key);
-    attributes[info.attribute] =
-      value === true
-        ? ""
-        : Array.isArray(value)
-          ? value.join(info.commaSeparated ? ", " : " ")
-          : String(value);
+    attributes[info.attribute] = attributeOf(value, info.commaSeparated);
   }
   return attributes;
 }
@@ -103,15 +113,20 @@ function kindOf(element: Element): string {
   return element.tagName;
 }
 
-function all(nodes: ElementContent[], how: How, spaced: boolean): JSX.Element {
+function shownNodes(nodes: ElementContent[], how: How, spaced: boolean): JSX.Element {
   return nodes.map((node) => {
     if (node.type === "text") return spaced && node.value.trim() === "" ? undefined : node.value;
-    if (node.type === "element") return one(node, how);
+    if (node.type === "element") return shownElement(node, how);
     return undefined;
   });
 }
 
-function plain(element: Element, how: How, children: JSX.Element, kind?: string): JSX.Element {
+function plainElement(
+  element: Element,
+  how: How,
+  children: JSX.Element,
+  kind?: string,
+): JSX.Element {
   const Tag = dynamic(() => element.tagName);
   return (
     <Tag {...attributesOf(element)} class={classOf(kind ?? kindOf(element), how.look) || undefined}>
@@ -140,18 +155,18 @@ export function Unrendered(props: { code: Code }) {
   );
 }
 
-type Prose = { sources: Map<Leaf, string>; texts: string[] };
+type Prose = { sources: Map<Block, string>; texts: string[] };
 
 // Read before the emoji of each shortcode go in, so that a block goes to be translated as written,
 // whether the emoji have come or not.
 function proseIn(tree: Root): Prose {
-  const sources = new Map<Leaf, string>();
+  const sources = new Map<Block, string>();
   const texts: string[] = [];
-  for (const leaf of leavesIn(tree)) {
-    const source = proseOf(leaf);
+  for (const block of blocksIn(tree)) {
+    const source = proseOf(block);
     if (source === undefined) continue;
-    sources.set(leaf, source);
-    texts.push(toString(leaf));
+    sources.set(block, source);
+    texts.push(toString(block));
   }
   return { sources, texts };
 }
@@ -161,20 +176,36 @@ function putEmojiOf(text: string, tree: Root): void {
   if (emoji !== undefined) putEmoji(tree, emoji);
 }
 
-function translatedIn(translation: string, written: ElementContent[], how: How): JSX.Element {
-  const tree = wordsOf(translation, how.definitions);
+function firstIn(node: HastRoot | Element, tagName: string): Element | undefined {
+  for (const child of node.children) {
+    if (child.type !== "element") continue;
+    const found = child.tagName === tagName ? child : firstIn(child, tagName);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+function translatedIn(
+  translation: string,
+  written: ElementContent[],
+  how: How,
+  within: "paragraph" | "cell",
+): JSX.Element {
+  const readWords = within === "cell" ? cellWordsOf : wordsOf;
+  const tree = readWords(translation, how.definitions);
   putEmojiOf(translation, tree);
   const words = renderedOf(tree, translation, how.labels);
-  const paragraph = words.tree.children.find((child) => child.type === "element");
+  const holder = firstIn(words.tree, within === "cell" ? "th" : "p");
   const said =
-    paragraph?.children ?? /* istanbul ignore next -- wordsOf() gives a paragraph first */ [];
-  return all(footnotesKept(said, written), { ...how, marks: words.marks }, false);
+    holder?.children ?? /* istanbul ignore next -- readWords() gives its holder first */ [];
+  return shownNodes(footnotesKept(said, written), { ...how, marks: words.marks }, false);
 }
 
 function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
   const translated = how.translated;
   const source = how.prose.get(leaf);
-  if (translated === undefined || source === undefined) return all(element.children, how, false);
+  if (translated === undefined || source === undefined)
+    return shownNodes(element.children, how, false);
   const [first] = element.children;
   const boxed = first?.type === "element" && first.tagName === "input";
   // The space after the box goes with the words, as text beside text of another insert would join
@@ -185,12 +216,12 @@ function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
   const words = () => {
     const translation = translated(source);
     return translation === undefined
-      ? all(written, how, false)
-      : [space, translatedIn(translation, written, how)];
+      ? shownNodes(written, how, false)
+      : [space, translatedIn(translation, written, how, "paragraph")];
   };
   return (
     <>
-      {all(box, how, false)}
+      {shownNodes(box, how, false)}
       {words()}
     </>
   );
@@ -208,7 +239,7 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
   if (leaf.type === "yaml") {
     const rendered = () =>
       element.tagName === "table" ? (
-        plain(element, how, all(element.children, how, true))
+        plainElement(element, how, shownNodes(element.children, how, true))
       ) : (
         <CodeBlock>{leaf.value}</CodeBlock>
       );
@@ -216,22 +247,27 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
   }
   // An element that stays with its parent, such as `<summary>`, holds what the caller shows.
   if (what.inside)
-    return plain(
+    return plainElement(
       element,
       how,
-      show(() => all(element.children, how, false)),
+      show(() => shownNodes(element.children, how, false)),
     );
   const kind = what.tight ? "p.tight" : undefined;
-  return show(() => plain(element, how, wordsIn(element, leaf, how), kind));
+  return show(() => plainElement(element, how, wordsIn(element, leaf, how), kind));
 }
 
 function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: How): JSX.Element {
-  const rendered = () => (
-    <div class={classOf("td.content", how.look)}>{all(element.children, how, false)}</div>
-  );
-  const { kind: _, ...cell } = what;
-  const shown = how.cell === undefined ? rendered() : how.cell(cell, rendered);
-  return plain(element, how, shown, `${element.tagName}.cell`);
+  const { kind: _, cell, ...place } = what;
+  const source = how.prose.get(cell);
+  const words = () => {
+    const translation = source === undefined ? undefined : how.translated?.(source);
+    return translation === undefined
+      ? shownNodes(element.children, how, false)
+      : translatedIn(translation, element.children, how, "cell");
+  };
+  const rendered = () => <div class={classOf("td.content", how.look)}>{words()}</div>;
+  const shown = how.cell === undefined ? rendered() : how.cell(place, rendered);
+  return plainElement(element, how, shown, `${element.tagName}.cell`);
 }
 
 // A link to a heading of the text or to a file of the repository is followed by the text's own
@@ -239,7 +275,7 @@ function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: Ho
 function linkOf(element: Element, how: How): JSX.Element {
   const href = typeof element.properties.href === "string" ? element.properties.href : undefined;
   const target = href === undefined ? undefined : targetOf(href, how.path);
-  const children = all(element.children, how, false);
+  const children = shownNodes(element.children, how, false);
   const attributes = attributesOf(element);
   const look = classOf("a", how.look);
   if (target?.kind === "site") {
@@ -307,14 +343,14 @@ function pictureOf(element: Element, how: How): JSX.Element {
   return <>{chosen()}</>;
 }
 
-function one(element: Element, how: How): JSX.Element {
+function shownElement(element: Element, how: How): JSX.Element {
   const key = element.properties.dataSpot;
   const what = typeof key === "string" ? how.marks.get(key) : undefined;
   switch (what?.kind) {
     case "leaf":
       return leafOf(element, what, how);
     case "item": {
-      const rendered = () => plain(element, how, all(element.children, how, false));
+      const rendered = () => plainElement(element, how, shownNodes(element.children, how, false));
       return how.item === undefined ? rendered() : how.item(what.startFrom1, rendered);
     }
     case "cell":
@@ -322,17 +358,19 @@ function one(element: Element, how: How): JSX.Element {
     case "formula":
       return <Formula tex={what.tex} block={false} />;
     case "change":
-      return plain(
+      return plainElement(
         element,
         how,
-        all(element.children, how, false),
+        shownNodes(element.children, how, false),
         `${element.tagName}.change${what.apart ? ".apart" : ""}`,
       );
     case "alert":
       return (
         <div class={classOf("alert", how.look)}>
           <Alert kind={what.alert}>
-            <div class={classOf("alert.body", how.look)}>{all(element.children, how, false)}</div>
+            <div class={classOf("alert.body", how.look)}>
+              {shownNodes(element.children, how, false)}
+            </div>
           </Alert>
         </div>
       );
@@ -358,11 +396,15 @@ function one(element: Element, how: How): JSX.Element {
     case "table":
       return (
         <div class={classOf("table.frame", how.look)}>
-          {plain(element, how, all(element.children, how, true))}
+          {plainElement(element, how, shownNodes(element.children, how, true))}
         </div>
       );
     default:
-      return plain(element, how, all(element.children, how, SPACED.has(element.tagName)));
+      return plainElement(
+        element,
+        how,
+        shownNodes(element.children, how, SPACED.has(element.tagName)),
+      );
   }
 }
 
@@ -424,7 +466,7 @@ export default function Markdown(props: {
     >
       {(() => {
         const now = rendered();
-        return all(
+        return shownNodes(
           now.tree.children.filter((child) => child.type !== "doctype"),
           {
             leaf: props.leaf,
@@ -433,7 +475,7 @@ export default function Markdown(props: {
             image: props.image,
             files: props.files,
             translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
-            prose: now.prose?.sources ?? new Map<Leaf, string>(),
+            prose: now.prose?.sources ?? new Map<Block, string>(),
             look: look(),
             path: props.path ?? "",
             marks: now.marks,

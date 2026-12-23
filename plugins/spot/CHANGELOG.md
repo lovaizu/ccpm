@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Translate** shows the prose of any file and diff in the page's language, such as a code file's comments, a JSON file's descriptions, or an HTML file's text.
+- A plain-text file on **Translate** shows as its numbered lines, no longer as paragraphs on a sheet.
+- spot needs Claude Code 2.1.356 or later, so update Claude Code if yours is older.
+
 ## [0.6.0] - 2026-12-21
 
 ### Added

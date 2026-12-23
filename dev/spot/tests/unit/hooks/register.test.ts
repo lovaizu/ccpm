@@ -322,7 +322,12 @@ test("Given the scripts' commands and one of no route, when the mod pulls, then 
 test("Given a block to translate, when the mod pulls it, then Haiku translates it, and its translation goes back under the command's id", async () => {
   const engine = await started();
   await up(engine);
-  engine.answer("model.complete", "model.complete, English into Japanese");
+  // Haiku's recorded words, in the shape that the request's schema holds a reply to.
+  const translation = resultOf("model.complete, English into Japanese").text;
+  engine.answerWith("model.complete", "model.complete, English into Japanese", {
+    text: JSON.stringify({ text: translation }),
+    isSchemaApplied: true,
+  });
   await pull(engine, "http.fetch, the commands, a translation");
   expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
     [
@@ -337,7 +342,7 @@ test("Given a block to translate, when the mod pulls it, then Haiku translates i
     [
       {
         id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
-        result: { text: resultOf("model.complete, English into Japanese").text },
+        result: { text: translation },
       },
     ],
   ]);

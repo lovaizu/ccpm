@@ -27,7 +27,7 @@ export type Body = (
 
 /**
  * An accessor that gives undefined falls back, as a part left out does, so that a kind shows its
- * own part only in some states, such as a text file's paragraphs only while translated.
+ * own part only in some states, such as a file rendered only in the Rendered view.
  */
 export type Parts = {
   /** The views offer the switch between Source and Rendered only while a kind gives this true. */
@@ -38,6 +38,11 @@ export type Parts = {
 };
 
 export type FileParts = Parts & {
+  /**
+   * The lines that the view draws in place of the file's where the kind gives no body, line for
+   * line, such as the file in the page's language.
+   */
+  shown?: Accessor<string[] | undefined>;
   /** The kind's own controls, which the header shows between Translate and the switch. */
   header?: () => JSX.Element;
   /**
@@ -57,6 +62,11 @@ export type DiffPlaces = {
 };
 
 export type DiffParts = Parts & {
+  /**
+   * The diff that the view draws in place of the file's where the kind gives no body, row for row,
+   * such as the diff in the page's language.
+   */
+  shown?: Accessor<Diff | undefined>;
   /** For a diff that the threads lie beside otherwise than by its rows. */
   places?: Accessor<DiffPlaces | undefined>;
 };

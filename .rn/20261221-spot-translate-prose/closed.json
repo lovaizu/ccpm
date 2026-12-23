@@ -1,0 +1,270 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md in step with translating every kind: the translation stories and S4 say that Translate shows the prose of any file and diff in the page's language, Haiku translating its source in pieces of whole lines and keeping code, keys, identifiers, tags, and other values as written with each line in place, and that a comment on a translated view names the same lines and JSON path; the rest stays as main has it.",
+      "kind": "architecture",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "orchestrator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "In S4 of dev/spot/architecture.md, say that the picker hands the page each text of a rendered HTML file alone, without the line of its nearest marked element, as a pick on a translated block names its lines through the block's own mark.",
+      "kind": "architecture",
+      "stage": "design",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, the translation of a file's source: a source form in plugins/spot/hooks/translate.ts with its system prompt, the cutting of a source into runs of whole lines at blank lines and, for a long run, before its least indented line, the rule that a run whose translation has another number of lines stays as written, the JSON check that the translated file reads with the same paths, each kind's translates for its file and diff views (json document and lines, code and settings files, Markdown's lines, the diffs drawn from each side's translation), and the HTML picker handing the page the frame's text and putting each translation in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make Translate show a JSON file's prose values in the page's language, in its document view and in its lines, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Bring the HTML translation skeleton's cases to reach putWritten in plugins/spot/server/frameText.ts and the Translate-off branch of plugins/spot/server/picker.ts, so that spot's coverage check passes until task 006 builds them.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Take each Haiku translation's reply as structured output through $.model.complete's schema, for each form in plugins/spot/hooks/translate.ts: a run of source lines comes back as an array of its lines, and a Markdown block as its text, so that no line number or fence of backticks reaches the page. A run whose reply has another number of lines, or whose lines break the JSON file's paths, stays as written while every other run of the file shows its translation. In a real Haiku answer for plugins/rn/domain/schemas/steering.schema.json, the run of lines 12 to 35 came back with each line led by its number, which kept the line count and broke the JSON, so the whole file stayed as written, and the runs of lines 62 to 117 and 202 to 232 came back inside a fence of backticks.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "In dev/spot/architecture.md, the S4 sequence (the alt of a JSON file whose translation reads with other paths) and the JSON rule under P1.2 say that only a run whose translated lines read with other paths than the file as written stays as written, and says why, while every other run of the file shows its translation; and that Haiku's reply comes back as structured output, a run as an array of its lines, so a run whose reply breaks that shape or has another number of lines stays as written.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "In dev/spot/architecture.md, the S4 sequence and the rules under it say that Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Haiku replies to a run of source lines with only the lines whose prose it translated, each with its number in the run, and each other line is drawn as the file has it, in plugins/spot/hooks/translate.ts and the page's dev/spot/src/state/translations.ts, with their unit tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Haiku gives each line of a run that it translates as the whole line, keys, quotes, and marks included, in plugins/spot/hooks/translate.ts, with its unit tests and what the page reads of the reply.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "In dev/spot/architecture.md, the S4 sequence and the rules under it say that Haiku replies to a run of source lines with only the prose it translated, each as its line's number, the prose as written, and its translation, that the page puts each translation in its prose's place, and why.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Haiku replies to a run of source lines with only the prose it translated, each as its line's number, the prose as written, and its translation, and the page puts the translation in the prose's place in the line, in plugins/spot/hooks/translate.ts and dev/spot/src/state/translations.ts, with their unit tests.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make Translate show a code or settings file's comments and prose values in the page's language in its colored lines, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Hand Haiku each line of a run as the file holds it, with no JSON escape in it, in plugins/spot/hooks/translate.ts, with its unit tests, so that the prose of a line that holds a quote or a backslash comes back as the line holds it.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make Translate show the prose of each diff of a code, settings, or JSON file in the page's language, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md that Translate shows the prose of any file and diff in the page's language, dropping the Non-goals on code and HTML files.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "In dev/spot/architecture.md, S4's rule on a rendered Markdown file, and in plugins/spot/README.md, the answer on Japanese and English files, say that a table's cells read in the page's language, once the code does it.",
+      "kind": "architecture",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Make Translate show the prose of each cell of a table in a rendered Markdown file and diff in the page's language, the table's shape as written, with unit tests, once task 006 is made.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Have Haiku give each HTML tag of a block back once, as the tag it is, and add none, in the request for the form markdown in plugins/spot/hooks/translate.ts, with its unit tests, so that the translation of a rendered HTML file's text fits the block's own elements.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Make Translate show a rendered HTML file's text in the page's language, the picker handing the page the frame's text and putting each translation in its place, with the tests the design names.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot, plugins/spot/hooks, and plugins/spot/server.",
+      "kind": "code",
+      "rests_on": [
+        "plugins/spot/server/frameText.ts の Place の上のコメントは、中身の言い直しでなく理由を述べる。",
+        "HTML の訳を本文に入れるときは、訳の中のインライン要素に元の要素そのものを使い、中の文字だけを替える。作り直すと、ファイルのスクリプトが付けた動きが止まり、選んだときの行もブロック全体に広がるため。",
+        "HTML は、ピッカーが枠の中の本文だけをページに渡し、ピッカーが訳に差し替える。ページが訳した中身を枠に渡すと、枠の隔離を崩すため。",
+        "行のまとまりの訳は、訳した文章だけを行番号・元の文章・訳の組で受け取り、spot が元の行に置き換える。Haiku は全行や行全体を書き写すと間違え、コードではそれが知らせなしに表示されるため。",
+        "JSON は、パスの並びを崩したまとまりだけを書かれたまま見せ、ほかは訳す。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Refactor dev/spot/architecture.md and plugins/spot/README.md.",
+      "kind": "architecture",
+      "rests_on": [
+        "#313 が lovaizu/articles#22 の記事と一緒にマージされ、main を取り込んでから始める。#313 が両方の文書を書き直すため。"
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "023",
+      "task": "Mend what dev/spot/architecture.md, plugins/spot/README.md, and dev/spot/video/README.md say of the translation where the code does otherwise: when a line stays as written, when the browser keeps a run's translation, and the oldest Claude Code that the video's steps run on.",
+      "kind": "architecture",
+      "rests_on": [
+        "#313 が spot の README とアーキテクチャ文書を書き直しているので、事実の違う箇所だけを直し、ほかの文は書かれたまま残す。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Have the case of dev/spot/tests/unit/server/picker.test.ts on a block of words that the file's script draws while Translate is on pass on every run.",
+      "kind": "test-implementation",
+      "rests_on": [
+        "単体テストは実際の時間を待たず、時計を偽物にする。検査を通すために、確かめる内容を弱めない。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Record Haiku's real reply to a run in the shape that plugins/spot/hooks/translate.ts asks for now, in dev/spot/tests/unit/hooks/recorded/claude-code-2.1.353.json, and have the unit tests on a run's reply rest on it.",
+      "kind": "test-implementation",
+      "rests_on": [
+        "dev/spot/tests/README.md の決まりどおり、本物の代わりは本物の記録から結果を返す。記録で作れない場合だけ手で書く。",
+        "spot が求める Claude Code は 2.1.356 以降とする。README の版を記録の最新の版に合わせるのがリポジトリの決まりで(dev/spot/tests/unit/readme.test.ts)、記録は 2.1.356 で取ったため。README、CHANGELOG、動画の README の版を合わせる。"
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Say in plugins/spot/README.md, plugins/spot/CHANGELOG.md, and S4 of dev/spot/architecture.md what of an HTML file stays as written on Translate, which parts stay so after a reload, and that a plain-text file now shows translated as its numbered lines.",
+      "kind": "readme",
+      "rests_on": [
+        "#313 が spot の README とアーキテクチャ文書を書き直しているので、事実の違う箇所だけを直し、ほかの文は書かれたまま残す。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
