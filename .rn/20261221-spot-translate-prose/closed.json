@@ -204,6 +204,18 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Refactor dev/spot/architecture.md and plugins/spot/README.md.",
+      "kind": "architecture",
+      "rests_on": [
+        "#313 が lovaizu/articles#22 の記事と一緒にマージされ、main を取り込んでから始める。#313 が両方の文書を書き直すため。"
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
     }
   ]
 }
