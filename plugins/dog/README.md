@@ -251,12 +251,12 @@ and settles it with you.
 Yes. dog commits each change to your private repository at once and pushes it. A change made offline
 goes with the first push that the network lets through.
 
-`/dog:dn` ends each session only once a push holds all that its worktree holds. It then records how
-far the piece got and that it runs on no computer, and keeps the worktree on that computer.
-`/dog:up` on any computer brings back each such piece with rn going on in it. Where that computer
-kept the piece's worktree, dog brings it up to all the piece pushed since. Otherwise, dog makes a
-new worktree from all the piece pushed. A piece runs on one computer at a time, so that two sessions
-never make it at once.
+`/dog:dn` ends each session as soon as rn has stopped there and GitHub holds all that its worktree
+holds. It then records how far the piece got and that it runs on no computer, and keeps the worktree
+on that computer. `/dog:up` on any computer brings back each such piece with rn going on in it.
+Where that computer kept the piece's worktree, dog brings it up to all the piece pushed since.
+Otherwise, dog makes a new worktree from all the piece pushed. A piece runs on one computer at a
+time, so that two sessions never make it at once.
 
 ### "Could a secret end up in your private repository?"
 

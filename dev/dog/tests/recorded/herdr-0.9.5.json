@@ -1,6 +1,6 @@
 {
  "herdr": "0.9.5",
- "how": "Recorded from herdr 0.9.5 in a named session of its own, `herdr --session pairprobe server`, apart from the user's, on a checkout of a repository made for it, with Claude Code 2.1.346 as the agent, started with --model haiku and a --settings file. Each run's exit code, stdout, and stderr as herdr gave them. Then curated: the paths put as those of the user's checkout of lovaizu/shop and of herdr's worktree of its branch 12-invoice-csv, the branch's name put as 12-invoice-csv, the agent started without --model and named as dog names it, dog-w8-p1, its paths put as those of dog's data folder, and the pane of the blocked agent, w6:p1, put as w8:p1, that of the others. The start that timed out gave claude a --settings file that wasn't there. The remove of a workspace that isn't there named w99, put as w8. The worktree opens were recorded later from herdr 0.9.5 in a named session of its own, `herdr --session dogprobe server`, with no agent, on a worktree that `worktree create --path` made, once while its workspace was open and once after `workspace close` of it, which left the worktree and gave the reopened workspace w3, put as w8; their paths put as above, and the workspace's label, wt, as 12-invoice-csv.",
+ "how": "Recorded from herdr 0.9.5 in a named session of its own, `herdr --session pairprobe server`, apart from the user's, on a checkout of a repository made for it, with Claude Code 2.1.346 as the agent, started with --model haiku and a --settings file. Each run's exit code, stdout, and stderr as herdr gave them. Then curated: the paths put as those of the user's checkout of lovaizu/shop and of herdr's worktree of its branch 12-invoice-csv, the branch's name put as 12-invoice-csv, the agent started without --model and named as dog names it, dog-w8-p1, its paths put as those of dog's data folder, and the pane of the blocked agent, w6:p1, put as w8:p1, that of the others. The start that timed out gave claude a --settings file that wasn't there. The remove of a workspace that isn't there named w99, put as w8. The worktree opens were recorded later from herdr 0.9.5 in a named session of its own, `herdr --session dogprobe server`, with no agent, on a worktree that `worktree create --path` made, once while its workspace was open and once after `workspace close` of it, which left the worktree and gave the reopened workspace w3, put as w8; their paths put as above, and the workspace's label, wt, as 12-invoice-csv. The agent gets were recorded later from herdr 0.9.5 in a named session of its own, `herdr --session dnstop server`, with Claude Code 2.1.356 as the agent in a workspace out of focus: before a prompt that asks for one word, during its turn and after it, the same for the next prompt, and once /exit had ended the agent; their folder, IDs, agent's name, and title put as those of the others. The gets once the user saw the ended turn, for which `workspace focus` went to its workspace and back, and at a question, Claude Code's AskUserQuestion, which the model's answer called, were recorded later from herdr 0.9.5 in a named session of its own, `herdr --session s315 server`, with Claude Code 2.1.356 as the agent and a double of the model's API; their folder, IDs, agent's name, and counts put as those of the others.",
  "calls": {
   "worktree create": {
    "exit": 0,
@@ -56,6 +56,46 @@
    "exit": 1,
    "stdout": "",
    "stderr": "{\"error\":{\"code\":\"worktree_not_found\",\"message\":\"worktree path not found\"},\"id\":\"cli:worktree:open\"}\n"
+  },
+  "agent get, before a turn": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"idle\",\"completion_seq\":10,\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":10,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, while the turn runs": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"working\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":11,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"◑ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, once the turn ended out of the user's sight": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"done\",\"completion_seq\":12,\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":12,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, once the user saw the ended turn": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"idle\",\"completion_seq\":12,\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":12,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, at a question in the turn": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"blocked\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":12,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, while the next turn runs": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"working\",\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":13,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"◑ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, once the next turn ended out of the user's sight": {
+   "exit": 0,
+   "stdout": "{\"id\":\"cli:agent:get\",\"result\":{\"agent\":{\"agent\":\"claude\",\"agent_session\":{\"agent\":\"claude\",\"kind\":\"id\",\"source\":\"herdr:claude\",\"value\":\"7631fb71-bac7-47ac-be73-09ef7e1df204\"},\"agent_status\":\"done\",\"completion_seq\":14,\"cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"focused\":false,\"foreground_cwd\":\"/home/kiyo/.herdr/worktrees/shop/12-invoice-csv\",\"interactive_ready\":true,\"name\":\"dog-w8-p1\",\"pane_id\":\"w8:p1\",\"revision\":3,\"state_change_seq\":14,\"tab_id\":\"w8:t1\",\"terminal_id\":\"term_6626f21efb8b18\",\"terminal_title\":\"✳ Claude Code\",\"terminal_title_stripped\":\"Claude Code\",\"workspace_id\":\"w8\"},\"type\":\"agent_info\"}}\n",
+   "stderr": ""
+  },
+  "agent get, of a pane whose agent ended": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\":{\"code\":\"agent_not_found\",\"message\":\"agent target w8:p1 not found\"},\"id\":\"cli:agent:get\"}\n"
   }
  }
 }

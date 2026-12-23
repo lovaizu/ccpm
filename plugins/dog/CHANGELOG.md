@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `/dog:dn` ends each piece's session as soon as rn has stopped there, even where rn had nothing left to push.
+- Outside herdr, the first `/dog:dn` stops a piece's session at rest, where it could fail and ask to be run again.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

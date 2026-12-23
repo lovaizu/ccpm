@@ -6,11 +6,13 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from clock import Clock
 from command_line import Outside
 
 from sessions import background, herdr
 from sessions.launch import Launch
 from sessions.register import Piece, Place
+from sessions.turn import Shown
 
 
 class Way(Protocol):
@@ -22,8 +24,12 @@ class Way(Protocol):
 
     def start(self, launch: Launch, /) -> Place: ...
 
-    def say(self, session: Place, word: str, /) -> bool:
-        """False where the user deleted the session, which takes no word."""
+    def shown(self, session: Place, /) -> Shown | None:
+        """None where the user deleted the session, which takes no word."""
+        ...
+
+    def say(self, session: Place, word: str, clock: Clock, deadline: float, /) -> None:
+        """The deadline is in seconds, as the clock's now."""
         ...
 
     def end(self, session: Place, /) -> None: ...

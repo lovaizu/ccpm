@@ -1,6 +1,6 @@
 {
  "claudeCode": "2.1.346",
- "how": "Recorded from Claude Code 2.1.346 on Linux, with --model haiku: its background sessions started by `claude --bg` in a worktree of a repository made for it, with `--` before the prompt, `claude agents --json --all` while the session's turn ran and once it ended, `claude stop` and `claude rm`, `claude --resume <its session id> --bg` once it was stopped, and `claude --bg` in a repository not yet trusted. Each run's exit code, stdout, and stderr as Claude Code gave them. Then curated: the paths put as those of the worktree of lovaizu/shop's branch 12-invoice-csv in dog's data folder, or herdr's in the hook's input, the session's name put as `lovaizu/shop 12-invoice-csv`, --model left out of the saved options, and `claude agents` cut to the background session alone, as it lists every session of the computer. The stop of a session that isn't there named another ID, put as the session's, and `claude agents` with no background session is the list cut to none. The resume while the session still ran was of another session, 95f64a24, put as the session's ID. Later recorded the same way, with a --settings file whose SessionStart hook wrote its input, from a background session woken by `claude --resume <its session id> --bg -- /clear` once stopped: Claude Code took /clear as the word, ran SessionStart with source clear and a new session ID, and no UserPromptSubmit or Stop; `claude agents` then listed the session by the short ID it started with, with the new session ID, idle but still working; and a later `claude --resume <the session id it started with> --bg` went on in the cleared conversation with its saved options, while one with the new session ID started another session without them. That session ID put as c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5.",
+ "how": "Recorded from Claude Code 2.1.346 on Linux, with --model haiku: its background sessions started by `claude --bg` in a worktree of a repository made for it, with `--` before the prompt, `claude agents --json --all` while the session's turn ran and once it ended, `claude stop` and `claude rm`, `claude --resume <its session id> --bg` once it was stopped, and `claude --bg` in a repository not yet trusted. Each run's exit code, stdout, and stderr as Claude Code gave them. Then curated: the paths put as those of the worktree of lovaizu/shop's branch 12-invoice-csv in dog's data folder, or herdr's in the hook's input, the session's name put as `lovaizu/shop 12-invoice-csv`, --model left out of the saved options, and `claude agents` cut to the background session alone, as it lists every session of the computer. The stop of a session that isn't there named another ID, put as the session's, and `claude agents` with no background session is the list cut to none. The resume while the session still ran was of another session, 95f64a24, put as the session's ID. Later recorded the same way, with a --settings file whose SessionStart hook wrote its input, from a background session woken by `claude --resume <its session id> --bg -- /clear` once stopped: Claude Code took /clear as the word, ran SessionStart with source clear and a new session ID, and no UserPromptSubmit or Stop; `claude agents` then listed the session by the short ID it started with, with the new session ID, idle but still working; and a later `claude --resume <the session id it started with> --bg` went on in the cleared conversation with its saved options, while one with the new session ID started another session without them. That session ID put as c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5. The list once woken and before a turn was recorded later the same way from Claude Code 2.1.356, of a session woken by `claude --resume <its session id> --bg -- <a slash command that isn't there>`, which starts no turn, as a turn begins within a moment; its folder, IDs, name, process, and start put as those of the others. The logs were recorded later the same way from Claude Code 2.1.356, of a session stopped by `claude stop`, with a plugin whose SessionEnd hook takes 0.6 seconds: right after the stop, while its process still ran and `claude agents --json --all` already listed it as stopped, and once that process had ended; the ones given while it ran, the session's whole screen, cut to one line of its end. The list at a question in the turn was recorded the same way, at Claude Code's AskUserQuestion, which the model's answer called; both with a double of the model's API, and with their folder, IDs, name, process, and start put as those of the others.",
  "calls": {
   "--bg": {
    "exit": 0,
@@ -56,6 +56,26 @@
    "exit": 0,
    "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"c3d1e7a2-5b8f-4e09-9a6d-2f4b71c0e8d5\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"idle\", \"state\": \"working\"}]\n",
    "stderr": ""
+  },
+  "agents --json --all, once woken, before a turn": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"idle\", \"state\": \"working\"}]\n",
+   "stderr": ""
+  },
+  "agents --json --all, at a question in the turn": {
+   "exit": 0,
+   "stdout": "[{\"pid\": 2233845, \"id\": \"ae3a82bb\", \"cwd\": \"/home/kiyo/.claude/plugins/data/dog-ccpm/worktrees/lovaizu/shop/12-invoice-csv\", \"kind\": \"background\", \"startedAt\": 1797079176872, \"sessionId\": \"ae3a82bb-780c-474b-af11-072f7ddbf921\", \"name\": \"lovaizu/shop 12-invoice-csv\", \"status\": \"waiting\", \"waitingFor\": \"input needed\", \"state\": \"blocked\"}]\n",
+   "stderr": ""
+  },
+  "logs, while the stopped session is still ending": {
+   "exit": 0,
+   "stdout": "Resume this session with:\n",
+   "stderr": ""
+  },
+  "logs, once the stopped session ended": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "Couldn't read logs for ae3a82bb — session not found — it may have already ended\n"
   }
  },
  "hook inputs": {
