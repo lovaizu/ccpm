@@ -44,7 +44,7 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
       body={kindBody(parts, (selected, onPick) => (
         <DiffLines
           path={props.path}
-          diff={diff()}
+          diff={parts().shown?.() ?? diff()}
           selected={selected()}
           onPick={onPick}
           onSelect={onPick}

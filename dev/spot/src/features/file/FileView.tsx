@@ -32,7 +32,12 @@ export default function FileView(props: { path: string; onClose: () => void }) {
       fill={sheet.fill}
       header={sheet.header}
       body={kindBody(parts, (selected, onPick) => (
-        <FileLines path={props.path} lines={lines()} selected={selected()} onPick={onPick} />
+        <FileLines
+          path={props.path}
+          lines={parts().shown?.() ?? lines()}
+          selected={selected()}
+          onPick={onPick}
+        />
       ))}
       elementOn={elementOn}
       topPxOf={(sheet, element) => {

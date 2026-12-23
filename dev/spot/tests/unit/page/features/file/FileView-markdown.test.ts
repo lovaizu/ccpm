@@ -6,7 +6,7 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
-import { after, choose, mount, settleEach } from "../../mount";
+import { after, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
 
@@ -17,7 +17,6 @@ const SECOND = -1;
 // The diff's blocks differ from the file's, as the page asks for each block's translation once
 // while the test's file runs.
 const TEXT = "# 見出し\n\n段落です。\n";
-const CHANGED = "# 変えた見出し\n\n足した段落です。\n";
 
 const FILE = "/?path=docs%2Fa.md";
 
@@ -49,18 +48,6 @@ async function switchTo(
 }
 
 const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
-const showDiff = () =>
-  show(
-    true,
-    [
-      { base: "abc123", paths: ["docs/a.md"] },
-      {
-        diff: "@@ -0,0 +1,3 @@\n+# 変えた見出し\n+\n+足した段落です。\n",
-        sides: { old: "", new: CHANGED },
-      },
-    ],
-    2,
-  );
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
@@ -97,19 +84,6 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   answer();
   expect(now).toEqual(["見出し", "段落です。"]);
 });
-
-test.each([
-  ["a Markdown file", showFile],
-  ["the diff of a Markdown file", showDiff],
-])(
-  "Given %s shown rendered, when the user switches it to Source, then it shows no toggle of translation",
-  async (_, showIt) => {
-    await showIt();
-    const before = toggle()?.textContent;
-    await after(() => choose(page, "Source"));
-    expect([before, toggle()]).toEqual(["Translate", null]);
-  },
-);
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
   const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
@@ -203,4 +177,36 @@ test("Given the diff of a Markdown file whose paragraph changed a word, when the
   expect(page?.querySelector("textarea")?.getAttribute("aria-label")).toBe(
     "Comment on line 1 of the new side",
   );
+});
+
+test("Given the diff of a Markdown file whose table changed a cell, when the user turns translation on, then the old table shows before the new one, the cells of each translated", async () => {
+  await show(
+    true,
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -1,3 +1,3 @@\n | 機能の説明 |\n | - |\n-| 表を読む |\n+| 表を書く |\n",
+        sides: {
+          old: "| 機能の説明 |\n| - |\n| 表を読む |\n",
+          new: "| 機能の説明 |\n| - |\n| 表を書く |\n",
+        },
+      },
+    ],
+    3,
+  );
+  await after(() => toggle()?.click());
+  const english: Record<string, string> = {
+    機能の説明: "What it does",
+    表を読む: "Reads the table",
+    表を書く: "Writes the table",
+  };
+  const asked = translations();
+  asked.forEach((text, index) =>
+    settleResult(commandIdAt(index - asked.length), { text: english[text] }),
+  );
+  await after(() => {});
+  expect([textsOf('[data-side="old"] :is(th, td)'), textsOf("th, td")]).toEqual([
+    ["What it does", "Reads the table"],
+    ["What it does", "Reads the table", "What it does", "Writes the table"],
+  ]);
 });

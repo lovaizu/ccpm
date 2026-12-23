@@ -5,6 +5,8 @@ import * as v from "valibot";
 import { setLanguage } from "../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../src/state/commands";
 import { translationOf, translatorOf } from "../../../../src/state/translations";
+import { translatedOf } from "../../../../../../plugins/spot/hooks/translate";
+import recorded from "../../hooks/recorded/claude-code-2.1.356.json";
 
 // What the browser keeps for the page goes with each case, as a case that reads a block kept
 // before says so.
@@ -100,7 +102,7 @@ test("Given a block translated into English, when the page shows Japanese, then 
   inLanguage("en");
 });
 
-test("Given a block translated as a block of Markdown, when the same text is read as a paragraph of plain text, then the page asks for it as plain text", async () => {
+test("Given a block translated as a block of Markdown, when the same text is read as a run of a file's source, then the page asks for it as source", async () => {
   inLanguage("en");
   await read(["同じ文です。"]);
   settleResult(commandIdAt(0), { text: "The same sentence." });
@@ -108,15 +110,19 @@ test("Given a block translated as a block of Markdown, when the same text is rea
   asked.length = 0;
   open();
   reply("POST /api/commands, tree");
-  const before = translationOf("同じ文です。", "text");
+  const before = translationOf("同じ文です。", "source");
   await settle();
   const params = bodiesAsked();
-  settleResult(commandIdAt(1), { text: "The same sentence, as plain text." });
+  settleResult(commandIdAt(1), {
+    translations: [
+      { lineNumber: 1, prose: "同じ文です。", translation: "The same sentence, as source." },
+    ],
+  });
   await settle();
-  expect([before, params, translationOf("同じ文です。", "text")]).toEqual([
+  expect([before, params, translationOf("同じ文です。", "source")]).toEqual([
     undefined,
-    [{ command: "translate", params: { text: "同じ文です。", language: "en", form: "text" } }],
-    "The same sentence, as plain text.",
+    [{ command: "translate", params: { text: "同じ文です。", language: "en", form: "source" } }],
+    "The same sentence, as source.",
   ]);
 });
 
@@ -168,16 +174,16 @@ test("Given a result with no text, when it comes, then the block stays as writte
 
 test("Given prose in the language in use, when the page asks how to read it, then it reads as written, and no block of it goes to Haiku", async () => {
   inLanguage("en");
-  const translator = translatorOf(["Read it as written.", "Usage"], "markdown");
+  const translator = translatorOf(["Read it as written.", "Usage"]);
   await settle();
   expect([translator, asked]).toEqual([undefined, []]);
 });
 
-test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use, in the form that the page names", async () => {
+test("Given prose in the other language, when the page asks how to read it, then each block reads in the translation that Haiku gives into the language in use, as a block of Markdown", async () => {
   inLanguage("ja");
   open();
   reply("POST /api/commands, tree");
-  const translator = translatorOf(["Read it in Japanese."], "text");
+  const translator = translatorOf(["Read it in Japanese."]);
   translator?.("Read it in Japanese.");
   await settle();
   const params = bodiesAsked();
@@ -187,7 +193,7 @@ test("Given prose in the other language, when the page asks how to read it, then
     [
       {
         command: "translate",
-        params: { text: "Read it in Japanese.", language: "ja", form: "text" },
+        params: { text: "Read it in Japanese.", language: "ja", form: "markdown" },
       },
     ],
     "日本語で読みます。",
@@ -197,7 +203,7 @@ test("Given prose in the other language, when the page asks how to read it, then
 
 test("Given prose with no letter, when the page asks how to read it, then it reads as written", () => {
   inLanguage("en");
-  expect(translatorOf(["123"], "markdown")).toBeUndefined();
+  expect(translatorOf(["123"])).toBeUndefined();
 });
 
 test("Given a block translated on a page before, when a page opened again reads it, then it reads in its translation at once, and the page asks for it no more", async () => {
@@ -258,5 +264,206 @@ test("Given the browser's room for the page full, when a translation comes, then
     undefined,
     "It was translated later.",
     "its own",
+  ]);
+});
+
+// Each case reads a run of its own, as the page asks for a run once.
+async function readRun(run: string, to: "en" | "ja" = "en"): Promise<void> {
+  inLanguage(to);
+  open();
+  reply("POST /api/commands, tree");
+  translationOf(run, "source");
+  await settle();
+}
+
+const keptOf = (run: string, to: "en" | "ja" = "en") =>
+  localStorage.getItem(`spot.translation:${to}\nsource\n${run}`);
+
+// For a run that no record of Haiku holds, such as one with an escape, or a reply that Haiku didn't
+// give, each written by hand in the shape of the recorded ones.
+async function answerRun(run: string, translations: Record<string, unknown>[]): Promise<void> {
+  await readRun(run);
+  settleResult(commandIdAt(0), { translations });
+  await settle();
+}
+
+test.each([
+  [
+    "a line of code with a comment at its end",
+    "\tif (a[0] > 1) run(limit); // 上限まで(一度だけ)。\n\tstop();",
+    [{ lineNumber: 1, prose: "上限まで(一度だけ)。", translation: "Up to the limit (once), $&." }],
+    "\tif (a[0] > 1) run(limit); // Up to the limit (once), $&.\n\tstop();",
+  ],
+  [
+    "a string with an escape",
+    String.raw`"note": "\"開く\"を押します。",`,
+    [
+      {
+        lineNumber: 1,
+        prose: String.raw`\"開く\"を押します。`,
+        translation: String.raw`Press \"Open\".`,
+      },
+    ],
+    String.raw`"note": "Press \"Open\".",`,
+  ],
+  [
+    "a line of several pieces of prose, one of them starting another",
+    'labels: ["開く", "開く前に読む"], // 開く順',
+    [
+      { lineNumber: 1, prose: "開く", translation: "Open" },
+      { lineNumber: 1, prose: "開く前に読む", translation: "Read before you open" },
+      { lineNumber: 1, prose: "開く順", translation: "In the order they open" },
+    ],
+    'labels: ["Open", "Read before you open"], // In the order they open',
+  ],
+  [
+    "a line that holds the same prose twice",
+    'say("終わり"); // 終わり',
+    [
+      { lineNumber: 1, prose: "終わり", translation: "Done" },
+      { lineNumber: 1, prose: "終わり", translation: "The end" },
+    ],
+    'say("Done"); // The end',
+  ],
+])(
+  "Given %s, when the translation of its prose comes, then the translation reads in the prose's place, the rest as written, and the browser keeps the run so",
+  async (_, run, translations, translated) => {
+    const before = (await notices()).length;
+    await answerRun(run, translations);
+    expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
+      translated,
+      translated,
+      [],
+    ]);
+  },
+);
+
+test("Given a run of a file's source with nothing to translate, when its reply comes with no translation, then the run reads as written, and the browser keeps it, so that it isn't sent again", async () => {
+  const run = "const limit = 3;\nrun(limit);";
+  await answerRun(run, []);
+  expect([translationOf(run, "source"), keptOf(run)]).toEqual([run, run]);
+});
+
+test.each([
+  [
+    "English",
+    "Japanese",
+    "ja" as const,
+    recorded.calls["model.complete, a run of JSON in English into Japanese"],
+    [
+      "     {",
+      '      "id": "N1",',
+      '      "about": "モジュールの冒頭",',
+      '      "what": "保守者が初めて出会う時点で、各モジュールが単独で決める一つのことを、冒頭で述べているか？",',
+      '      "why": "一つの振る舞いを変えたい保守者は、本体を読まずに、モジュールの冒頭で述べられていることから開くべき一つのモジュールを見つけ、その一か所でコードを変更できる。",',
+    ],
+  ],
+  [
+    "Japanese",
+    "English",
+    "en" as const,
+    recorded.calls["model.complete, a run of JSON in Japanese into English"],
+    [
+      "     {",
+      '      "id": "N1",',
+      '      "about": "Module opening",',
+      '      "what": "Does each module state, in the first place a maintainer sees, the one thing that only that module decides?",',
+      '      "why": "A maintainer who has one behavior to change finds the module to open from what each module states at its start, without reading the body, and changes the code in that one place.",',
+    ],
+  ],
+])(
+  "Given a run of a JSON file's source in %s, when Haiku's translations of its prose into %s come, then its values read in it, each line's spaces, key, quotes, and comma as written, and the browser keeps the run so",
+  async (_, __, to, { asked: request, result }, lines) => {
+    const before = (await notices()).length;
+    const run = request.text;
+    await readRun(run, to);
+    settleResult(commandIdAt(0), translatedOf({ isAnswered: true, text: result.text }, request));
+    await settle();
+    const translated = lines.join("\n");
+    expect([
+      translationOf(run, "source"),
+      keptOf(run, to),
+      (await notices()).slice(before),
+    ]).toEqual([translated, translated, []]);
+  },
+);
+
+test.each([
+  [
+    "prose that its line doesn't hold",
+    "// 一行目です。\n// 二行目です。",
+    { lineNumber: 2, prose: "2行目です。", translation: "It's line two." },
+  ],
+  [
+    "prose that its line holds in more places than it names",
+    "// 一行目です。\nopen(file); // open",
+    { lineNumber: 2, prose: "open", translation: "Opens it." },
+  ],
+  [
+    "a line break",
+    "// 一行目です。\n// 改行です。",
+    { lineNumber: 2, prose: "改行です。", translation: "It\nbreaks." },
+  ],
+  [
+    "a line past the run's last",
+    "// 一行目です。\n// 後です。",
+    { lineNumber: 3, prose: "後です。", translation: "It's after." },
+  ],
+  [
+    "a line before the run's first",
+    "// 一行目です。\n// 前です。",
+    { lineNumber: 0, prose: "前です。", translation: "It's before." },
+  ],
+])(
+  "Given a run of a file's source, when one of its translations comes with %s, then its line alone stays as written, and the browser doesn't keep the run",
+  async (_, run, unplaced) => {
+    await answerRun(run, [
+      unplaced,
+      { lineNumber: 1, prose: "一行目です。", translation: "It's line one." },
+    ]);
+    expect([translationOf(run, "source"), keptOf(run)]).toEqual([
+      run.replace("一行目です。", "It's line one."),
+      null,
+    ]);
+  },
+);
+
+// The page tells of one reason once while it lives, so the case reads on a page of its own.
+test("Given two runs with translations that don't fit into their lines, when they come, then the user is told once that those lines show as written", async () => {
+  inLanguage("en");
+  const page = await translationsAnew("unplaced");
+  const before = (await notices()).length;
+  open();
+  replyTimes("POST /api/commands, tree", 2);
+  page.translationOf("// 前半です。", "source");
+  page.translationOf("// 後半です。", "source");
+  await settle();
+  const unplaced = { lineNumber: 1, prose: "別の文です。", translation: "It's another." };
+  settleResult(commandIdAt(0), { translations: [unplaced, { ...unplaced, lineNumber: 2 }] });
+  settleResult(commandIdAt(1), { translations: [unplaced] });
+  await settle();
+  expect((await notices()).slice(before)).toEqual([
+    {
+      type: "error",
+      title:
+        "spot: the translation of some lines doesn't fit into them, so those lines show as written",
+    },
+  ]);
+});
+
+test("Given a run of a file's source, when a translation in its reply has no line's number, then the run stays as written, the browser keeps nothing, and the user is told why", async () => {
+  const run = '{\n  "about": "番号なしです。"\n}';
+  const before = (await notices()).length;
+  await answerRun(run, [{ prose: "番号なしです。", translation: "It has none." }]);
+  expect([translationOf(run, "source"), keptOf(run), (await notices()).slice(before)]).toEqual([
+    undefined,
+    null,
+    [
+      {
+        type: "error",
+        title:
+          'spot: the translate result\'s "translations" must be a list of objects of a "lineNumber" and the texts "prose" and "translation", not left out at 0.lineNumber',
+      },
+    ],
   ]);
 });

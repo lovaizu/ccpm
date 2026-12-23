@@ -9,9 +9,9 @@
 //   bun dev/spot/video/replies.ts <demo project, as pull-request.sh makes it> <replies.json> [<name>...]
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { leavesIn, treeOf } from "../src/elements/leaves";
+import { treeOf } from "../src/elements/leaves";
 import { takeAlertsIn } from "../src/elements/rendered";
-import { proseOf } from "../src/elements/translation";
+import { blocksIn, proseOf } from "../src/elements/translation";
 import { recordRun, type Translation } from "../tests/e2e/record";
 import { SCRIPT } from "./script";
 
@@ -41,8 +41,8 @@ if (names.length > 0 && !existsSync(out)) {
 function proseIn(text: string): Translation[] {
   const tree = treeOf(text);
   takeAlertsIn(tree);
-  return leavesIn(tree).flatMap((leaf) => {
-    const source = proseOf(leaf);
+  return blocksIn(tree).flatMap((block) => {
+    const source = proseOf(block);
     return source === undefined ? [] : [{ text: source, language: "en", form: "markdown" }];
   });
 }

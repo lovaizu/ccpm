@@ -1,0 +1,67 @@
+{
+  "ost": {
+    "outcome": "A person who reviews any file through spot, whatever its kind, reads its prose in the page's language, so that they never ask the conversation to translate it.",
+    "opportunities": [
+      {
+        "opportunity": "spot translates only Markdown and plain text, so the prose in a JSON file's values, a settings file's values, a code file's comments, an HTML file's text, and the diffs of these stays in English, and the person has the conversation translate it (lovaizu/articles#32 on 2026-12-19).",
+        "solutions": [
+          {
+            "solution": "Translate turns on for every kind of file and diff. A file's views other than a rendered Markdown file or diff send its source to Haiku in runs of whole lines; Haiku translates only its prose, such as comments and prose values, keeps code, keys, identifiers, and every other value as written and each line where it was, and the page draws the translated source in the kind's own view, the JSON document, the colored lines, or the diff, so that a comment still names the same lines and path. A rendered HTML file's picker hands the page the text that the frame draws, the page translates it as it does a Markdown paragraph, and the picker puts the translation in its place.",
+            "target": true,
+            "assumptions": [
+              "The person reads the prose of a JSON, settings, code, or HTML file, and of its diff, in the page's language on spot, with the rest as written.",
+              "Haiku tells prose from what stays as written in any kind of file and keeps each line where it was, so that each view draws the translated source and a comment still reaches the place it names."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spot でレビューするどのファイルも、その文章をできるだけすべて、シンプルなやり方でページの言語に訳す。",
+    "why": "spot は Markdown とプレーンテキストしか訳さないので、それ以外のファイルの文章を読むときに困る(JSON はその一例)。"
+  },
+  "tasks": [],
+  "decisions": [
+    "会話は日本語、成果物はリポジトリの英語。",
+    "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。一般的な作法から外れる点は些細とせず、作法に合わせる。",
+    "英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを日本語で伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。PR を ready にするのもマージするのもユーザーだけ。",
+    "spot の Issue は #290, #314, #257, #288, #256 の順に一つずつ進める。訳文の読みやすさは #314 で扱い、この作業では、どの文章が訳され、ほかが書かれたまま残るかを扱う。",
+    "確かめ方: 見た目と使い勝手はユーザーが spot で試し、どこを訳しどこを残すかの正しさはユニットテストで示す。E2E は足さない。テストで分かる不具合はユーザーに確かめさせない。",
+    "ユーザーに試してもらう前に、進行役が実際のファイルを実際の Haiku で訳し、文章が訳され、ほかが書かれたままかを確かめる。試す spot は、この会話が --plugin-dir で読む写し /tmp/claude-1000/s/709871465409/scratchpad/spot-290/spot で、確かめる前に今のコードにそろえる。ブラウザーは前の訳を覚えているので、訳し方を直した後はシークレットウィンドウで試してもらう。",
+    "どの種類の訳もユーザーが実際に試し、2026-12-23 によいと言った。HTML で斜体が 2 つある 1 文は、Haiku がタグを増やすと英語のまま残ることがある。訳せない文を書かれたまま見せるのは決めた動きで、訳の頼み方は #314 が作り直すので、この作業では直さない(進行役が決め、引き渡しでユーザーに伝えた)。",
+    "spot の README とアーキテクチャ文書のリファクタリングは #313 で行い、この作業ではしない。#310 は #313 を待たずにマージする。待つとこの作業と次の #314 が止まるため(ユーザーが決めた、2026-12-23)。",
+    "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up セッション再開」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 290-spot-translate-prose.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}

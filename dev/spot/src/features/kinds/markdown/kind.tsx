@@ -1,17 +1,13 @@
 // What the page does for a Markdown file otherwise than for every file: it renders the file and its
-// diff as GitHub does, and translates the rendered prose.
+// diff as GitHub does, and translates the rendered prose, and each Source view by its lines.
 import { createMemo, Show } from "solid-js";
 import { elementsOf } from "../../sheet/element";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
+import { sidesOfDiff } from "../../sheet/patch";
+import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
-import {
-  type DiffElement,
-  elementFrom1OnDiff,
-  markedOnDiff,
-  renderedDiffOf,
-  sidesOfDiff,
-} from "./renderedDiff";
+import { type DiffElement, elementFrom1OnDiff, markedOnDiff, renderedDiffOf } from "./renderedDiff";
 
 // GitHub renders a file of these extensions as Markdown.
 const MARKDOWN = /\.(?:md|markdown)$/i;
@@ -38,8 +34,8 @@ export const markdown: Kind = {
       />
     );
     return {
+      ...translatesSourceView(handed),
       renders: () => true,
-      translates: handed.rendered,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),
@@ -76,11 +72,16 @@ export const markdown: Kind = {
       const laid = shown()?.elements;
       return laid === undefined ? undefined : onShown(laid);
     });
+    const source = translatesDiff({
+      ...handed,
+      translated: () => handed.translated() && shown() === undefined,
+    });
     return {
       renders: () => true,
-      translates: () => shown() !== undefined,
+      translates: source.translates,
       look: () => (shown() === undefined ? "written" : "rendered"),
       body: () => (shown() === undefined ? undefined : rendered),
+      shown: source.shown,
       places,
     };
   },
