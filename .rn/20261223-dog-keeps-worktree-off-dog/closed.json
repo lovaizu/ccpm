@@ -61,6 +61,18 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring the two places of dev/dog/product-vision.md that no longer hold to what dog now does: /dog:up goes on with the active pieces alone, and what a piece leaves behind goes once it ends, not only after its merge.",
+      "kind": "product-vision",
+      "rests_on": [
+        "The least change of words in those two places; the vision's aims and key results stay as they are."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

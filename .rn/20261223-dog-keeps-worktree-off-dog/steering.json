@@ -42,14 +42,13 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
