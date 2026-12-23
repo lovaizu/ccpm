@@ -1,21 +1,150 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A person reads a translated file from top to bottom on spot and understands it at the first read, as if it had been written in their language for them, so that they review by it.",
+    "opportunities": [
+      {
+        "opportunity": "On spot's page in Japanese, the user fills in what the text leaves unsaid, meets places that make no sense and commas that aren't needed, and can't follow the text from top to bottom, so they can't review a file by it.",
+        "solutions": [
+          {
+            "solution": "On Translate, the person reads the file in a translation that Claude Sonnet writes for its reader, knowing the document around each part, in which each sentence says who does what and one thing keeps one name through the file.",
+            "target": true,
+            "assumptions": [
+              "The person understands spot's README and architecture document at the first read in Japanese, on spot's page, with nothing to fill in.",
+              "The translation says all that the original says and nothing more, each part in its own place, in every view that translates.",
+              "It comes at two to four times today's cost at most, and the top of the file no later than the person will wait for."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spot で訳したファイルを、上から下へ一度読めば分かる訳文にする。",
+    "why": "今の訳は、読む側が言葉を補い、意味を推し量らないと読めず、ファイルをレビューできないから。"
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md in step with a translation that reads from top to bottom as if written in the reader's language: S4's story, sequence, and strategies, P6.1, and the Translation concept say that Claude Sonnet translates a file's prose with the document's context, how one thing keeps one name through the file, what goes again when the file changes, and why; the rest stays as main has it.",
+      "kind": "architecture",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "費用は、ユーザーが了承した範囲、つまり今の約 2〜4 倍(アーキテクチャ文書 1 回で約 $0.25、README で約 $0.12。文脈を毎回送る分は含まない概算)に収め、文脈を送る分も実測で確かめる。",
+        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, how spot asks for the translation of a file's prose with its document's context, for every view that translates: the request and reply in plugins/spot/hooks/translate.ts with the system prompt, what the page sends together and what it keeps, and how each reply is put back in its place; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "費用は、ユーザーが了承した範囲、つまり今の約 2〜4 倍(アーキテクチャ文書 1 回で約 $0.25、README で約 $0.12。文脈を毎回送る分は含まない概算)に収め、文脈を送る分も実測で確かめる。",
+        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "訳し方の指示は、読み手と目的、誰が何をするかを言うこと、一つの物に一つの名、読み誤る所だけに「、」、足しも引きもしないこと、段落を箇条書きなど別の形に変えないことを伝える。"
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Make Translate show a rendered Markdown file and its diff in a translation that reads naturally, by Sonnet with the document's context, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "費用は、ユーザーが了承した範囲、つまり今の約 2〜4 倍(アーキテクチャ文書 1 回で約 $0.25、README で約 $0.12。文脈を毎回送る分は含まない概算)に収め、文脈を送る分も実測で確かめる。",
+        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make Translate show a rendered HTML file's text in a translation that reads naturally, by the same way, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "費用は、ユーザーが了承した範囲、つまり今の約 2〜4 倍(アーキテクチャ文書 1 回で約 $0.25、README で約 $0.12。文脈を毎回送る分は含まない概算)に収め、文脈を送る分も実測で確かめる。",
+        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Make Translate show the prose of every view by source lines, such as JSON, code, settings, and text files, and of each unified diff, in a translation that reads naturally, by the same way, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "費用は、ユーザーが了承した範囲、つまり今の約 2〜4 倍(アーキテクチャ文書 1 回で約 $0.25、README で約 $0.12。文脈を毎回送る分は含まない概算)に収め、文脈を送る分も実測で確かめる。",
+        "ファイルの上から順に読め、最初の部分が出るまでの時間を今より大きく延ばさない。冒頭 104 行を Sonnet の effort low で一度に訳すと約 19 秒だった。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Bring what records and replays translations for the video and the E2E tests in step with the new request and reply: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that Claude Sonnet translates with the document's context, what it costs, and what goes again when a file changes.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
     "英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを日本語で伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。テストで分かる不具合はユーザーに確かめさせない。PR を ready にするのもマージするのもユーザーだけ。",
     "spot の Issue は #314, #257, #288, #256, #297 の順に一つずつ進める。",
     "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up セッション再開」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 314-spot-translation-reads-naturally.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
-    "訳すモデルは Haiku から Sonnet に替え、文書のまとまりを文脈ごと渡し、読みやすさの指示を付ける。費用が今の約 2〜4 倍になることはユーザーが了承した(2026-12-23)。README とアーキテクチャ文書の冒頭を claude -p で 1 回ずつ訳した比較では、Haiku は文脈と指示を渡しても、見直しをさせても、effort を high にしても意味の取りにくい文が残り、Sonnet は effort low で今とほぼ同じ時間で自然に読めた。どの方法でも「、」の数はあまり減らず、Sonnet は段落を箇条書きに変えることがあったので、この二つを直す。"
+    "訳すモデルは Haiku から Sonnet に替え、文書のまとまりを文脈ごと渡し、読みやすさの指示を付ける。費用が今の約 2〜4 倍になることはユーザーが了承した(2026-12-23)。README とアーキテクチャ文書の冒頭を claude -p で 1 回ずつ訳した比較では、Haiku は文脈と指示を渡しても、見直しをさせても、effort を high にしても意味の取りにくい文が残り、Sonnet は effort low で今とほぼ同じ時間で自然に読めた。どの方法でも「、」の数はあまり減らず、Sonnet は段落を箇条書きに変えることがあったので、この二つを直す。",
+    "対象は spot が訳すすべての表示(描画した Markdown と HTML、JSON、コード、テキスト、それぞれの差分)で、英語から日本語と日本語から英語の両方。まず Markdown を直してユーザーに README とアーキテクチャ文書をページで読んでもらい、よいと言われてから残りの表示に広げる。",
+    "読みやすさはユーザーがページで読んで判断し、訳の抜け、行のずれ、段落が別の形に変わることは単体テストで示す。E2E は足さない。ユーザーに読んでもらう前に、進行役が同じファイルを本物の Sonnet で訳して全部読む。",
+    "spot の README とアーキテクチャ文書は #313 が書き直しているので、この作業では訳について書いた所だけを変え、文書のリファクタリングはしない。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
