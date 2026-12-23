@@ -1,0 +1,168 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "  - S1: the user wants their feedback on the exact lines or words that they mean, or on no file,",
+    "  - S7: the user wants each piece of feedback that they give on the page followed in every later",
+    "  - S2: the user wants to review what their branch's pull request changes, with each fix in it the",
+    "  - S8: the user wants to talk in the terminal about what they said on the page, without telling it",
+    "  - S5: the user wants to stop reviewing and pick it up later, in this session or a later one, where",
+    "  - S6: the user wants their code to reach no one else, and no site that a file they review loads"
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "spot hands each comment, with the exact place that it's on and all that the page has said so far,",
+    "to a Claude Code worker of its own, and keeps the talk and the fix beside that place on the page, so",
+    "that the user reviews on without waiting, leaving the page, or saying a thing twice."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "  - P2.2: the work on one file goes one at a time, in the order sent, and the work on other files,",
+    "    or on no file, goes alongside it.",
+    "  - P5.2: a file shown as it looks runs apart from the page, and reaches only its own folder of the",
+    "  - P8.4: how a file shows and how its diff shows each change without the other, and what both show"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "![spot's concepts of a comment and its work](images/concept-model-review.svg)",
+    "![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)",
+    "  The lines that the user points at or selects, with the words selected, named in the version of",
+    "  What a work tells the terminal's session as it ends: what it changed, and what it left open.",
+    "  All that was said on the page in the working tree, the resolved threads' talk among it, which"
+   ]
+  },
+  {
+   "condition": "N6",
+   "lines": [
+    "  Answers for what the user sees and types, and for the lines that each pick names, with the path",
+    "  Answers for the threads that the page shows and the review that they make, and for what of the",
+    "  Answers for which work takes each comment and reply, and when, and for what the session and each",
+    "  Answers for one comment's work, as the feedback of the review asks, and for all that its thread",
+    "  Keeps the user's talk in the terminal apart from the page's comments, and takes in what was said"
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- page (Solid web app)\\",
+    "- picker (script)\\",
+    "- server (Bun server)\\",
+    "- /spot:up, /spot:dn (skill)\\",
+    "- mod (mod)\\",
+    "- worker (agent)\\",
+    "- main loop (prompt)\\",
+    "- scripts (script)\\"
+   ]
+  },
+  {
+   "condition": "N8",
+   "lines": [
+    "#### S1: a comment answered and fixed beside its place",
+    "#### S2: the pull request's changes reviewed",
+    "#### S3: an HTML file reviewed as it looks",
+    "#### S4: a file's prose read in the user's language",
+    "#### S5: the review stopped and picked up later",
+    "#### S6: the code kept from others",
+    "#### S7: each piece of feedback followed in later answers",
+    "#### S8: what was said on the page known in the terminal",
+    "#### S9: a JSON file read as a document",
+    "  M->>W: starts a worker in the background (Comment, Review) [P2.1, P9.2]",
+    "  opt a work on the same file still runs [P2.2]"
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "- Each piece of the page's state has one holder, which alone writes it and the record that the",
+    "- The server holds the one list of its events, each with the form of its data, and the page hands",
+    "- Each part checks each piece of data from outside the code where it comes in, by a valibot",
+    "- The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way. [P8.1]\\",
+    "- The page shows its words in English or Japanese, the one that the user picks or else the",
+    "- The server keeps the review, with its threads, and the view in `.spot/` at the working tree's"
+   ]
+  },
+  {
+   "condition": "N11",
+   "lines": [
+    "![spot's deployment](images/deployment.svg)",
+    "The user runs `/spot:up` in a Claude Code session in their repository, and opens the address that",
+    "- The server is a Bun process of its own, which the mod starts and pulls from. [P2.1]\\",
+    "- The server keeps the review, with its threads, and the view in `.spot/` at the working tree's",
+    "- The page is built ahead into the plugin, and the server hands it to the browser. [S1]\\"
+   ]
+  },
+  {
+   "condition": "N12",
+   "lines": [
+    "plugins/spot/                what Claude Code installs for the user",
+    "├── hooks/                   the mod",
+    "└── dist/                    the page, as built from dev/spot/src/",
+    "dev/spot/                    what only spot's developers use",
+    "│   │   │   └── registry.ts  the kinds that the views reach",
+    "│   │   ├── kinds/           each file kind's code, in a folder of its own"
+   ]
+  },
+  {
+   "condition": "N13",
+   "lines": [
+    "| Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |",
+    "| Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |",
+    "| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |",
+    "| Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |",
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |"
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "| Unit testing | Parts | Quality | During the work | Every case passes. |",
+    "| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |",
+    "| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, and the terminal's session answers what was said on the page. |",
+    "- The mod runs one work at a time on each file, in the order that its comments and replies came."
+   ]
+  },
+  {
+   "condition": "N16",
+   "lines": [
+    "- The mod runs one work at a time on each file, in the order that its comments and replies came.",
+    "  [P2.2]\\",
+    "  Intent: two works that change one file at once may write over each other's change.\\",
+    "  Over: one work at a time across the repository, as spot then refused the main loop's call to",
+    "- The browser keeps the translations. [P6.1]\\",
+    "- The mod reaches the server over a Unix socket that only the user who started the session opens."
+   ]
+  },
+  {
+   "condition": "N17",
+   "lines": [
+    "- A translation is found by its language and its block's text, not by its file. [P6.1]\\",
+    "- A part whose translation doesn't fit its place, or would have a pick on it name another place,",
+    "- The server listens on the first free port of a fixed range, and on a port that the system gives",
+    "- A JSON file shows by the shape of its values, as headings, name–value pairs, tables, lists, and",
+    "  What the session does beside the page, such as whether a turn runs and which branch it's on."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N3",
+   "good_when": "The developers can tell what Session status is for: which story, principle, or need of the user's review the page's showing of the session serves, so that they can decide whether a change to what it shows is worth making. As it stands, its line says only what it is, and nothing says why the page has it."
+  },
+  {
+   "condition": "N10",
+   "good_when": "The developers learn one rule for which requests the server takes without the token, and it lets the page open. As it stands, Deployment says that the server takes only requests with the token and a shown HTML file's read, and S6 has every request without the token refused, yet the same section says that the server hands the page to the browser and that a browser never sends the token as it opens the address. A server built to those lines refuses the page itself, and the security test, whose criterion is that each request S6 names is refused, fails on a server that works."
+  },
+  {
+   "condition": "N15",
+   "good_when": "The developers who lay out the parts from the document find, for each thing that the parts need from one another, who gives it to whom. As it stands, they stop at three: how the mod learns the model that the user picked on the page, which only the server keeps as a preference, when it starts a worker; which part tells the server the session status that the server sends the page; and which part answers for noticing that a file changed, whoever changed it, which the fix shown at once and the untouched form rest on."
+  }
+ ]
+}

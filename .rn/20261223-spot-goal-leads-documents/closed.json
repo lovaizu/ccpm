@@ -16,6 +16,15 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend what plugins/spot/README.md says of which requests spot's server answers without the token.",
+      "kind": "readme",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

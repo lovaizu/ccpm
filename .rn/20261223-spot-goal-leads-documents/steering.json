@@ -15,8 +15,9 @@
         "Before a detail leaves the document, the code, a test, or a schema that holds it is found, so that nothing a developer needs is lost."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "003",

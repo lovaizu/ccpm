@@ -212,14 +212,16 @@ with the source lines that it comes from.
 ### "Can someone else read your code through the page?"
 
 No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It answers only
-a request from the page at the address that `/spot:up` gave, carrying the random token after its
-`#`. The token stays in your browser, never in a request's address.
+Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It hands out the
+page itself without a secret, but your repository's files only with one. The page sends the random
+token after the `#` of the address that `/spot:up` gave, never in a request's address. An HTML file
+that you open loads by an address with a key that opens only its folder and the folders under it.
 
 Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
 shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
 script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
-run apart from the page, so they can't reach spot's server or the rest of your repository.
+run apart from the page, so they can read neither the page nor a file of your repository outside
+that folder and the folders under it.
 
 ## Documentation
 
