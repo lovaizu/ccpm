@@ -50,7 +50,7 @@
         "A mend that must reach dev/checks/tests.sh goes in with task 004, which owns that file."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
