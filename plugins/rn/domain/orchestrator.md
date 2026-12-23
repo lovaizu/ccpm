@@ -182,10 +182,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
     starts, at a hearing once you've settled the language of the talk, and keep their answer as a
     decision. Recommend `opus` for yourself and `sonnet` for each role, as the part that judges then
     keeps its quality while the rest spends less of their usage.
-  - A model that they name for this work is a decision too, in place of the one before for that
-    part. Each later aim keeps these decisions until they change them, as every later start of a
-    role turns on them. Put no model from your start in the steering, as it would hold over their
-    later changes to it.
+  - A model that they name for this work is a decision too, wherever they name it, such as in the
+    request that starts the work, in place of the one before for that part. Each later aim keeps
+    these decisions until they change them, as every later start of a role turns on them. A model
+    that each start gives you anew, such as one in the arrangements in a piece's text, goes in no
+    decision, as that copy would hold over their later changes to it.
   - Where your own conversation runs on another model than the one set for you, ask them to switch
     by `/model`, as you can't switch it yourself. Where they keep the model that runs, a decision
     makes that yours for this work.

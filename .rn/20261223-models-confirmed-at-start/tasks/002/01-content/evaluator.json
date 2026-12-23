@@ -1,0 +1,107 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "rn is a Claude Code plugin that makes what you ask for, ready for the people you make it for.",
+    "rn is for you when you have Claude Code make something in a GitHub repository for other people to",
+    "use. With it, you see what you asked for work early, and you decide only what's yours: you",
+    "correct one proposal of what it makes, and say how it works for you once you try it.",
+    "dog is a Claude Code plugin that readies a worktree for each piece of your work, such as a GitHub",
+    "issue, and starts [rn](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md) there to",
+    "make the piece. dog gives rn all that you said once, and keeps where each piece stands in a private",
+    "GitHub repository of yours.",
+    "dog is for you when you have rn make several things at once in your GitHub repositories, talk",
+    "each one through with rn yourself, and go on with that work across conversations and computers.",
+    "With it, you say once what you value, what you check before each merge, and how your work goes.",
+    "Every piece goes by it without your saying it to that piece again. A new conversation on any of",
+    "your computers picks each piece up where it stood. dog also fixes CI failures on a piece's pull",
+    "request without you."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "- rn doesn't put the deliverable in front of real people: you try it as they would, and its AI",
+    "  evaluators try what it builds before you do.",
+    "- rn doesn't make all of your request at once: it makes the least that runs for the need you pick.",
+    "- rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.",
+    "- rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to",
+    "  you.",
+    "- dog doesn't answer rn for you: you talk with each piece's rn in the piece's own session, and dog",
+    "  takes no part in that talk.",
+    "- dog doesn't mark a piece's pull request ready or merge it: you do. The one thing that dog merges",
+    "  is [its fix of a CI failure](#do-you-still-explain-each-ci-failure-to-an-agent), which goes into",
+    "  the failing branch, never into main."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "dog is in development: what it does may still change."
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "[MIT](LICENSE)",
+    "[MIT](LICENSE)"
+   ]
+  },
+  {
+   "condition": "N5",
+   "lines": [
+    "## Non-goals",
+    "## Requirements",
+    "## Installation",
+    "## Walkthrough",
+    "## How it works",
+    "### \"Can you choose which model does what?\"",
+    "## Walkthrough",
+    "## How it works",
+    "### \"Which model does each part run on?\""
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "rn puts in your hands, early, the least that runs for the one need you pick.",
+    "dog gives each piece of your work a worktree and a session of its own, starts rn there with all",
+    "you said once, and keeps where each piece stands in your private GitHub repository."
+   ]
+  },
+  {
+   "condition": "N9",
+   "lines": [
+    "claude plugin install rn@ccpm",
+    "On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with.",
+    "claude plugin install dog@ccpm",
+    "The install ends with `Successfully installed plugin: dog@ccpm (scope: user) (+ 1 dependency:",
+    "rn)`, as it installs rn with dog.",
+    "In Claude Code, `/dog:up` starts dog, which tells you where each piece of your work stands and where",
+    "to talk with each. At its first start on a computer, dog asks which private repository of yours to",
+    "keep your work in, as `<owner>/<name>`, and keeps your answer on that computer."
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+    "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.",
+    "- [Changelog](CHANGELOG.md): for you after an update, the changes in each version.",
+    "- [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N6",
+   "good_when": "The reader of rn's walkthrough sees a run of this version of rn that really happened, from the request to the invoice in hand, with the questions it asked, the model question among them. Now the walkthrough itself says that no end-to-end run of this version records this work yet, so they can't take what it shows as what they'd get."
+  },
+  {
+   "condition": "N8",
+   "good_when": "A reader who wants another model for some part, whether at rn's or dog's question or later, knows from the README which parts there are to name, by the names they type, and which of them judge. Now they read of an orchestrator and, here and there, a generator, an evaluator, and a CI agent, while the question asks them to type which part runs on which, so they can't tell what else runs on Sonnet or what to name to keep its judging on Opus."
+  }
+ ]
+}

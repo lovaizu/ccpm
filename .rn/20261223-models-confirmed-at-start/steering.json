@@ -28,16 +28,9 @@
       "task": "Tell the users in plugins/rn/README.md and plugins/dog/README.md how they set which model each part runs on, for every piece and for one work, with the places that the change makes untrue brought in step, and add the change to plugins/rn/CHANGELOG.md and plugins/dog/CHANGELOG.md under ## [Unreleased].",
       "kind": "readme",
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "003",
-      "task": "Have plugins/rn/domain/orchestrator.md and plugins/dog/domain/orchestrator.md settle the models with the user, keep them, and start each role and each piece's session on them, as the two architecture documents say.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     }
   ],
   "decisions": [
