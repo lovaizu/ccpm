@@ -512,13 +512,13 @@ sequenceDiagram
   U->>P: turns on Translate on a file or a diff [S4]
   alt a rendered HTML file [S4]
     P->>H: asks for the text that the frame draws [S4]
-    H-->>P: each text, its scripts' among them [S4]
+    H-->>P: each text outside code blocks, SVG, math, form fields, and the like, its scripts' among them [S4]
   else a rendered Markdown file or diff [S4]
     Note over P: takes each paragraph, each heading, and each table cell that holds prose as a block [S4]
   else any other view of a file or a diff [S4]
     Note over P: cuts the source, in a diff each side's file, into runs of whole lines, and takes each run that holds a letter as a block [S4]
   end
-  alt a rendered file whose prose is in the page's language already [P6.1]
+  alt a rendered file whose prose is mostly in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
   else
     loop each block, a few at a time, down the file or the diff [S4]
@@ -540,6 +540,9 @@ sequenceDiagram
     alt a rendered HTML file [S4]
       P->>H: hands each translation, with the text that it replaces (Translation) [S4]
       Note over H: puts each translation in its text's place [S4]
+      opt a translation that leaves out, adds, or renames an element of its text [P1.2]
+        Note over H: leaves that text as written [P1.2]
+      end
     else
       Note over P: puts each translation of a run in its prose's place in the line [S4]
       opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than Haiku translated it, or whose translation holds a line break [P1.2]
@@ -575,17 +578,21 @@ Strategies:
   Intent: code, diagrams, formulas, raw HTML, and the shape of a table stay exactly as the file
   holds them, a cell with nothing to translate costs nothing, a comment on a block names the lines
   that it comes from, and the top of the file reads first.
-- A rendered HTML file translates the text that its frame draws. The picker hands the page each
+- A rendered HTML file translates the text that its frame draws, except in code blocks, SVG, math,
+  form fields, and the like, which stay as written. The picker hands the page each
   text alone, the page translates each as a paragraph, and the picker puts each translation in its
-  text's place, where a pick on it names its lines through the mark of its element. [P5.2, S4]\
+  text's place, where a pick on it names its lines through the mark of its element. A text whose
+  translation leaves out, adds, or renames an element of it stays as written. [P1.2, P5.2, S4]\
   Intent: the frame still loads the file from the server in its sandbox, the text that the file's
   scripts draw reads in the page's language too, and a pick names the same lines as on the file as
-  written.\
+  written. The file's own elements stay, as they hold what its script put on them and the lines that
+  a pick names.\
   Over: the translated source loaded in the frame, as the frame reads the file from the server
   alone, and a file that the page handed it would break the sandbox that keeps the file's scripts
   from the page.
 - Every other view of a file, such as its lines, a text file, or a JSON file's document, and every
-  unified diff, sends its source to Haiku in runs of whole lines, a few at a time down the file.
+  unified diff, except one too large to come with both sides whole, which offers no Translate, sends
+  its source to Haiku in runs of whole lines, a few at a time down the file.
   Haiku translates only the prose in them, such as comments and prose values, and keeps as
   written the code, keys, identifiers, tags, and every other value beside it. The page draws the
   translated source in the kind's own view. [P1.2, S4]\
@@ -635,7 +642,8 @@ Strategies:
   page clears them when its storage is full. [P6.1]\
   Intent: a translation rests on the block's text and the language, not on the review, so it needs
   no route of the server. A run with a line left as written goes to Haiku again once the user opens
-  the page anew.
+  the page anew. A text of an HTML file, or a run of a JSON file, whose translation came but doesn't
+  fit the file's elements or paths stays as written then too, as the browser keeps that translation.
 
 #### S5: the review stopped and picked up later
 

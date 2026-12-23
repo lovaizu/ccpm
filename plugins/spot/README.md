@@ -252,17 +252,19 @@ diff of a JSON file opens as code too.
 
 ### "Can you review a Japanese file on an English page, or the other way round?"
 
-Yes, a file of any kind, and its diff. Each opens as written, and **Translate** in its header shows
-its prose in the page's language, where it stands:
+Yes, a file of any kind, and its diff, unless the diff's two versions of the file pass 1 MiB
+together. Each opens as written, and **Translate** in its header shows its prose in the page's
+language, where it stands:
 
 - In a rendered Markdown file, the paragraphs, headings, list items, and table cells. Code,
-  diagrams, and math stay as written.
+  diagrams, math, and blocks of raw HTML stay as written.
 - In a JSON or settings file, the values and comments that a person reads as sentences. Keys and
   every other value stay as written.
 - In a code file, the comments and each string that a person reads as sentences, such as an error
   message. The code stays as written.
 - In an HTML file as your browser shows it, the text that it draws, such as a slide's, even where a
-  script in the file draws it.
+  script in the file draws it. Code blocks, math, form fields, and the labels of a diagram drawn as
+  SVG, such as Mermaid's, stay as written.
 
 A comment on a translated part names the source lines it comes from, so Claude Code reads what you
 read in the words of the file.
@@ -271,8 +273,9 @@ Claude Haiku translates the file part by part through your Claude Code, apart fr
 conversation, so the translation comes even while Claude Code is busy, and your conversation never
 holds it. Each part that Haiku translates counts toward the session's cost, so Haiku translates
 nothing until you press **Translate**, and your browser keeps each translation, so Haiku translates
-a part only once for each language. Where a translation doesn't fit into its line, the line stays as
-written, and Haiku translates that part again when you press **Translate** after a reload.
+a part only once for each language. A part whose translation fails, or doesn't fit its place in the
+file, stays as written, and Haiku may translate it again, at its cost, when you press **Translate**
+after a reload.
 
 ### "Can you review an HTML file as it looks?"
 
