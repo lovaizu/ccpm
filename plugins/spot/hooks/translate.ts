@@ -88,8 +88,10 @@ export function passageRequest(_params: Record<string, unknown>): Completion {
   throw new Error("passageRequest() isn't built yet");
 }
 
-// TODO(rn@ccpm): 003 fills passageTranslated() for the form "markdown", and 005 for "source". Only
-// what the passage asked for goes back, with the marks of each heading taken off again.
+// TODO(rn@ccpm): 003 fills passageTranslated() for the form "markdown", and 005 for "source". A
+// block of the form "markdown" goes back only where the passage asked for it, with the marks of a
+// heading taken off again. Each piece of a source goes back, whatever its line, as the page decides
+// by it which runs to keep.
 export function passageTranslated(
   _completed: Completed,
   _params: Record<string, unknown>,

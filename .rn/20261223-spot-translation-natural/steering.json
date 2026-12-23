@@ -24,28 +24,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Design, on that architecture, how spot asks for the translation of a file's prose with its document's context, by the model that the user picks, for every view that translates: the request and reply in plugins/spot/hooks/translate.ts with the system prompt, what the page sends together and what it keeps, how each reply is put back in its place, and the control that picks the model with where the server keeps the pick; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
-      "kind": "software-design",
-      "rests_on": [
-        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
-        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
-        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
-        "訳のモデルのボタンは、ファイルの見出しの「翻訳」のすぐ右に、「翻訳」が出る所でいつも出す。押す前に、どのモデルで訳すかが見えるようにするため。形と操作はページ上部のワーカーのモデルのボタンと同じ(アイコンとモデル名、押すたびに Sonnet と Haiku が切り替わり、ツールチップで何のモデルかを言う)。上部のボタンはワーカー(フィードバック対応)のモデルのまま変えない。",
-        "訳がまだ届いていない間は「翻訳」のボタンに進行中の印を出す。Haiku では最初の部分まで 2 分ほどかかり、印がないと止まって見えるため。",
-        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
-        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
-        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
-        "訳し方の指示は、読み手と目的、誰が何をするかを言うこと、一つの物に一つの名、読み誤る所だけに「、」、足しも引きもしないこと、段落を箇条書きなど別の形に変えないことを伝える。",
-        "Claude Code の $.model.complete は effort と thinking を受け取る。thinking は既定で切れていて、考えた分も maxTokens から引かれる(上限 64000、返事は 10 分で切れる)。今の maxTokens 8192 は、考えさせる Haiku には足りないことがある。",
-        "最初の部分の訳が失敗してまだ名前の一覧がないときは、次の部分を同じように全文付きで一つだけ頼み、名前の一覧ができてから残りを並べて頼む。"
-      ],
-      "stage": "design",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
-    },
-    {
       "id": "003",
       "task": "Make Translate show a rendered Markdown file and its diff in a translation that reads naturally, by the model that the user picks beside Translate, Sonnet or Haiku, with the document's context, with the tests the design names.",
       "kind": "code",
@@ -151,7 +129,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

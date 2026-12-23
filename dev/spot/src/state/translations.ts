@@ -29,7 +29,8 @@ export type FileTranslation = {
 // one still waits for the file's names waits with it, as after an edit.
 // A block that a reply leaves out is told of once, as "spot: Claude's translation leaves out some
 // parts, so they show as written". Where a piece's line lies in no run of its passage, the browser
-// keeps none of that passage's runs, as nothing tells whose piece it is.
+// keeps none of that passage's runs, as nothing tells whose piece it is, and the user is told so in
+// the words of `notice.unplacedTranslation`, as where a piece doesn't fit into its line.
 /**
  * Read where a component runs, as it asks for what the file still lacks in the language and by the
  * model in use, and reads each translation as it comes. Undefined where the file's `words` are

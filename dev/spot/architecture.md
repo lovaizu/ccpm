@@ -635,7 +635,10 @@ Strategies:
   While the browser keeps none of the picked model's, one passage goes at a time, short, and with
   the whole file, the next one taking the place of one that fails, until a reply gives the names
   beside the translation. Each other passage then goes with the names, a few side by side, and its
-  reply adds only the name of a thing that has none, and a name once kept stays. [S4]\
+  reply adds only the name of a thing that has none. A name once kept stays, unless the file holds
+  fewer than half of the things that the kept names name: the page then asks for new names, as pages
+  of several repositories share one storage of the browser, and the kept ones may be of another
+  repository's file at the same path. [S4]\
   Intent: the passages translated side by side, and those translated again after a change, call
   each thing what the user has read it called, and the top of the file comes as soon as the model
   answers one short passage.\

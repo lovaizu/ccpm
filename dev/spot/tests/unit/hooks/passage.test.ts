@@ -199,12 +199,13 @@ test.failing(
 
 // 005
 test.failing(
-  "Given a reply to a passage of a code file, when it's read, then its pieces go back by their lines' numbers in the file",
+  "Given a reply to a passage of a code file, when it's read, then its pieces go back by their lines' numbers in the file, one whose line the passage doesn't hold among them",
   () => {
     const reply = {
       names: [],
       translations: [
         { lineNumber: 12, prose: "It keeps each note.", translation: "各メモを残します。" },
+        { lineNumber: 14, prose: "It stops.", translation: "止まります。" },
       ],
     };
     const asked = {

@@ -136,6 +136,49 @@ test.failing(
 
 // 003
 test.failing(
+  "Given a file whose first passage is still on its way, when it's read again with a block added, then nothing goes until the names come, and each block that both hold goes once",
+  async () => {
+    const page = await openPage();
+    const before = page.translationOfFile(fileOf(TEXTS.slice(0, 2)));
+    const first = await sent();
+    const after = page.translationOfFile(fileOf(TEXTS));
+    const meanwhile = await sent();
+    await answer(0, 0, "一。", NAMES);
+    const others = await sent();
+    await answer(1, 1, "二。");
+    await answer(2, 2, "三。");
+    expect([first, meanwhile, others, readIn(before, TEXTS.slice(0, 2)), readIn(after)]).toEqual([
+      [["sonnet", [0], ["whole"], undefined]],
+      [],
+      [
+        ["sonnet", [1], ["above", "around"], NAMES],
+        ["sonnet", [2], ["above", "around"], NAMES],
+      ],
+      ["一。", "二。"],
+      ["一。", "二。", "三。"],
+    ]);
+  },
+);
+
+// 003
+test.failing(
+  "Given two files of 6 passages each, when the names of both have come, then 8 of the 10 passages left go at once, and the next once one of them has come",
+  async () => {
+    const page = await openPage();
+    const texts = Array.from({ length: 6 }, (_, index) => long(`Part ${index + 1}.`));
+    page.translationOfFile(fileOf(texts));
+    page.translationOfFile(fileOf(texts, "docs/README.md"));
+    const firsts = (await sent()).length;
+    await answer(0, 0, "第1部。", NAMES);
+    await answer(1, 0, "第1部。", NAMES);
+    const atOnce = (await sent()).length;
+    await answer(2, 1, "第2部。");
+    expect([firsts, atOnce, (await sent()).length]).toEqual([2, 8, 1]);
+  },
+);
+
+// 003
+test.failing(
   "Given a file translated on a page before, when it's opened again with one block changed, then that block alone goes, with the names kept, and the others read at once",
   async () => {
     const before = await openPage();
@@ -218,10 +261,22 @@ test.failing(
 );
 
 // 005
-test.failing(
-  "Given a passage of two runs of a code file, when its pieces come, one of them on a line that its run doesn't hold so, then each other piece reads in its own line, that line as written, and only the run with all its pieces is kept",
-  async () => {
+test.failing.each([
+  [
+    "with prose that its line doesn't hold, then that line stays as written, and its run alone goes",
+    { lineNumber: 5, prose: "It stopped.", translation: "終わります。" },
+    [4],
+  ],
+  [
+    "of a line that neither run holds, then both runs go",
+    { lineNumber: 6, prose: "It ends.", translation: "終わります。" },
+    [1, 4],
+  ],
+])(
+  "Given a passage of two runs of a code file, when one of its pieces comes %s again on a page opened anew, while each other piece reads in its own line, and the user is told",
+  async (_, unplaced, again) => {
     const page = await openPage();
+    const told = (await notices()).length;
     const runs = ["// It keeps notes.\nrun();", "// It stops.\n// It ends."];
     const file: FileProse = {
       path: "src/a.ts",
@@ -238,16 +293,22 @@ test.failing(
       translations: [
         { lineNumber: 1, prose: "It keeps notes.", translation: "メモを残します。" },
         { lineNumber: 4, prose: "It stops.", translation: "止まります。" },
-        { lineNumber: 5, prose: "It stopped.", translation: "終わります。" },
+        unplaced,
       ],
     });
     await settle();
     const shown = readIn(translation, runs);
     const anew = await openPage();
     anew.translationOfFile(file);
-    expect([shown, await sent()]).toEqual([
+    expect([shown, (await notices()).slice(told), await sent()]).toEqual([
       ["// メモを残します。\nrun();", "// 止まります。\n// It ends."],
-      [["sonnet", [4], ["above", "around"], NAMES]],
+      [
+        {
+          type: "error",
+          title: "spot: 一部の行は、届いた訳がその行に当てはまらないため、書かれたまま表示します",
+        },
+      ],
+      [["sonnet", again, ["above", "around"], NAMES]],
     ]);
   },
 );
