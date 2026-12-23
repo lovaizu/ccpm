@@ -240,6 +240,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Record Haiku's real reply to a run in the shape that plugins/spot/hooks/translate.ts asks for now, in dev/spot/tests/unit/hooks/recorded/claude-code-2.1.353.json, and have the unit tests on a run's reply rest on it.",
+      "kind": "test-implementation",
+      "rests_on": [
+        "dev/spot/tests/README.md の決まりどおり、本物の代わりは本物の記録から結果を返す。記録で作れない場合だけ手で書く。",
+        "spot が求める Claude Code は 2.1.356 以降とする。README の版を記録の最新の版に合わせるのがリポジトリの決まりで(dev/spot/tests/unit/readme.test.ts)、記録は 2.1.356 で取ったため。README、CHANGELOG、動画の README の版を合わせる。"
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

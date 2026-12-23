@@ -21,20 +21,7 @@
     "what": "spot でレビューするどのファイルも、その文章をできるだけすべて、シンプルなやり方でページの言語に訳す。",
     "why": "spot は Markdown とプレーンテキストしか訳さないので、それ以外のファイルの文章を読むときに困る(JSON はその一例)。"
   },
-  "tasks": [
-    {
-      "id": "024",
-      "task": "Record Haiku's real reply to a run in the shape that plugins/spot/hooks/translate.ts asks for now, in dev/spot/tests/unit/hooks/recorded/claude-code-2.1.353.json, and have the unit tests on a run's reply rest on it.",
-      "kind": "test-implementation",
-      "rests_on": [
-        "dev/spot/tests/README.md の決まりどおり、本物の代わりは本物の記録から結果を返す。記録で作れない場合だけ手で書く。",
-        "spot が求める Claude Code は 2.1.356 以降とする。README の版を記録の最新の版に合わせるのがリポジトリの決まりで(dev/spot/tests/unit/readme.test.ts)、記録は 2.1.356 で取ったため。README、CHANGELOG、動画の README の版を合わせる。"
-      ],
-      "stage": "inspection",
-      "next": "orchestrator",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。一般的な作法から外れる点は些細とせず、作法に合わせる。",
