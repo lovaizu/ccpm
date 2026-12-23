@@ -5,6 +5,7 @@ nothing beyond Claude Code."""
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from clock import Clock
@@ -83,9 +84,9 @@ def end(session: Place) -> None:
         _stop_and_remove(session, short)
 
 
-def remove(place: Place) -> None:
+def remove(place: Place, loss_confirmed: bool) -> None:
     end(place)
-    checkout.remove(place.piece.checkout, place.worktree)
+    checkout.remove(place.piece.checkout, place.worktree, loss_confirmed)
 
 
 def _listed(worktree: str, short: str) -> dict[str, object]:
@@ -114,4 +115,5 @@ def _must(session: Place, *args: str) -> Ran:
 
 
 def _claude(worktree: str, *args: str) -> Ran:
-    return run(["claude", *args], cwd=worktree)
+    # The user may have removed the worktree by hand, and Claude Code lists its sessions anywhere.
+    return run(["claude", *args], cwd=worktree if os.path.isdir(worktree) else None)

@@ -76,15 +76,15 @@
   <text class="name mid" x="1060.0" y="709">dog&#x27;s data folder</text>
   <text class="kind mid" x="1060.0" y="729">[the clone, and what holds for this computer]</text>
   <path class="line" d="M620,130 L620,236" marker-end="url(#arrow)"/>
-  <text class="label small start" x="630" y="172">starts and stops dog; says what holds once</text>
-  <text class="data start" x="630" y="188">(Value, Evaluation, Arrangement)</text>
+  <text class="label small start" x="630" y="172">starts and stops dog or one piece; says what holds once</text>
+  <text class="data start" x="630" y="188">(Piece of work, Value, Evaluation, Arrangement)</text>
   <path class="line" d="M480,90 L180,90 L180,236" marker-end="url(#arrow)"/>
   <text class="label small start" x="190" y="160">talks with rn about the piece</text>
   <text class="data start" x="190" y="176">(Piece of work)</text>
   <path class="line" d="M620,330 L620,456" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="630" y="382">starts and stops each session,</text>
-  <text class="label small halo start" x="630" y="398">and removes each worktree</text>
-  <text class="data halo start" x="630" y="414">(Session, Mend)</text>
+  <text class="label small halo start" x="630" y="382">starts, stops, and ends each</text>
+  <text class="label small halo start" x="630" y="398">piece&#x27;s session and worktree</text>
+  <text class="data halo start" x="630" y="414">(Session, Piece of work, Mend)</text>
   <path class="line" d="M760,320 L930,456" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="852" y="344">keeps, and asks</text>
   <text class="data halo start" x="852" y="360">(Value, Evaluation,</text>
@@ -108,6 +108,13 @@
   <path class="line" d="M620,550 L620,666" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="630" y="600">runs each session and worktree in</text>
   <text class="data halo start" x="630" y="616">(Session)</text>
+  <rect class="ext" x="40" y="670" width="280" height="90" rx="6"/>
+  <text class="name mid" x="180.0" y="709">GitHub</text>
+  <text class="kind mid" x="180.0" y="729">[the repository that the piece changes]</text>
+  <path class="line" d="M490,550 L320,680" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="372" y="592">reads what it holds, and deletes</text>
+  <text class="label small halo end" x="372" y="608">an ended piece&#x27;s branches</text>
+  <text class="data halo end" x="372" y="624">(Piece of work, Mend)</text>
   <path class="line" d="M1060,550 L1060,666" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="1070" y="600">keeps the clone</text>
   <text class="data halo start" x="1070" y="616">(Private repository)</text>

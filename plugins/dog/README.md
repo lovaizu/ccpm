@@ -31,7 +31,7 @@ request without you.
 - dog doesn't fix every CI failure: it leaves to you each one
   [whose cause CI's records don't show](#could-a-fix-undo-what-the-work-meant-or-hide-what-failed).
 - dog doesn't watch CI once its conversation, the one where you typed `/dog:up`, ends. The next
-  `/dog:up` finds each failure that still stands on a piece's pull request.
+  `/dog:up` finds each failure that still stands on the pull request of a piece that it brings back.
 - dog doesn't watch a pull request that belongs to no piece of yours.
 - dog doesn't tell a running session that you changed what you said once:
   [rn there gets the change later](#does-what-you-say-once-reach-every-piece), at its next start or
@@ -41,8 +41,11 @@ request without you.
 - dog doesn't keep a secret, such as a token, a key, or a password:
   [it refuses to write one](#could-a-secret-end-up-in-your-private-repository) to your private
   repository.
+- dog doesn't keep a piece's branch once its pull request is closed, even without a merge. For a
+  piece that you want to go on with later, leave the pull request open and
+  [set the piece aside](#can-one-piece-rest-while-the-others-go-on).
 - dog doesn't run one piece on two computers at once: a piece moves to another computer only once
-  `/dog:dn` has left all it made on GitHub.
+  `/dog:dn`, or your setting the piece aside, has left all it made on GitHub.
 - dog doesn't carry a worktree from one computer to another: the other computer starts the piece in
   a new worktree from all it pushed. What git ignores, such as a local `.env`, stays where you left
   it.
@@ -82,7 +85,8 @@ to talk with each. At its first start on a computer, dog asks which private repo
 keep your work in, as `<owner>/<name>`, and keeps your answer on that computer.
 
 `/dog:dn` stops dog and each piece's session on that computer, once all that each piece made is on
-GitHub. It keeps each piece's worktree there for the next `/dog:up`.
+GitHub. It keeps each piece's worktree there for the next `/dog:up`. To stop one piece alone,
+[set it aside](#can-one-piece-rest-while-the-others-go-on).
 
 ## Walkthrough
 
@@ -153,9 +157,10 @@ dog's review of #12: an amount in a foreign currency prints without its currency
 for every piece asks for.
 ```
 
-You and rn fix it, and you merge #12. dog stops #12's session and removes its worktree and branch.
-#15's session gets a message from dog that main moved. rn there takes in what #12 brought to main,
-and asks you how to settle a conflict where one comes.
+You and rn fix it, and you merge #12. dog stops #12's session and removes its worktree and its
+branch, both the one on the desktop and the one on GitHub. #15's session gets a message from dog
+that main moved. rn there takes in what #12 brought to main, and asks you how to settle a conflict
+where one comes.
 
 That evening, rn still makes #15. You type in dog's conversation:
 
@@ -196,9 +201,8 @@ for it.
 
 To change any of it, tell dog in its conversation. dog shows you the whole list as it would keep
 it, and keeps it once you agree. rn in each piece gets the change at its next start. rn also gets
-all of it again each time that you start the session again yourself, unless `/dog:dn` stopped it,
-and each time that Claude Code compacts or clears the session's context, so that a long run keeps
-it.
+all of it again each time that you start the session again yourself, unless dog stopped it, and
+each time that Claude Code compacts or clears the session's context, so that a long run keeps it.
 
 ### "Does what you say pile up into rules?"
 
@@ -253,10 +257,25 @@ goes with the first push that the network lets through.
 
 `/dog:dn` ends each session as soon as rn has stopped there and GitHub holds all that its worktree
 holds. It then records how far the piece got and that it runs on no computer, and keeps the worktree
-on that computer. `/dog:up` on any computer brings back each such piece with rn going on in it.
+on that computer. `/dog:up` on any computer brings back each such piece with rn going on in it,
+except one that you [set aside](#can-one-piece-rest-while-the-others-go-on).
 Where that computer kept the piece's worktree, dog brings it up to all the piece pushed since.
 Otherwise, dog makes a new worktree from all the piece pushed. A piece runs on one computer at a
 time, so that two sessions never make it at once.
+
+### "Can one piece rest while the others go on?"
+
+Yes. Each piece is active from its start, and you make it inactive by telling dog so in its
+conversation, in your own words, such as `Set lovaizu/shop#15 aside`. dog stops that piece alone as
+`/dog:dn` would, and keeps its worktree and its branch as they are. dog keeps in your private
+repository that the piece is inactive, so it rests through each `/dog:up` and `/dog:dn` on any of
+your computers. Each `/dog:up` names the inactive pieces, so that you know what you can take up
+again.
+
+To go on with it, tell dog so on any of your computers, such as `Take lovaizu/shop#15 up again`. dog
+makes the piece active and brings it back from where it stood. Where a piece runs on another
+computer, dog names that computer, and you set the piece aside there. A CI failure on an inactive
+piece's pull request waits until you take the piece up again.
 
 ### "Could a secret end up in your private repository?"
 
@@ -274,10 +293,11 @@ that `/dog:up` starts it.
 ### "Do you still explain each CI failure to an agent?"
 
 No, and dog asks you nothing for a fix. While dog's conversation runs, a script that uses no model
-looks at the pull requests of the pieces on that computer. It looks every few minutes, or less often
-where GitHub's rate limit calls for it. On a new failure, dog's CI agent finds the cause in CI's own
-records and fixes it in a pull request of its own into the failing branch. Once CI passes on the fix
-and the evaluator finds no fault in it, dog merges it and sends a message to the piece's session.
+looks at the pull requests of the pieces that run on that computer. It looks every few minutes, or
+less often where GitHub's rate limit calls for it. On a new failure, dog's CI agent finds the cause
+in CI's own records and fixes it in a pull request of its own into the failing branch. Once CI
+passes on the fix and the evaluator finds no fault in it, dog merges it and sends a message to the
+piece's session.
 
 ### "Could a fix undo what the work meant, or hide what failed?"
 
@@ -294,15 +314,25 @@ branch the pull request went into, such as main, moved. rn there takes the chang
 each conflict with you, as dog writes nothing in a piece's worktree while rn works there. A push to
 that branch other than a piece's merge reaches no piece this way.
 
-### "What's left on your computer once a piece ends?"
+### "What's left once a piece ends?"
 
-Nothing, once you merge its pull request: dog stops its session and removes its worktree and
-branch. dog does so at its next start where you merged while it didn't run, even where `/dog:dn` had
-kept the worktree. Where you merged on another computer, the next `/dog:up` on each computer that
-kept the worktree clears it there.
+Only its pull request on GitHub, which still holds the piece's commits, and dog's record of the
+piece in your private repository. A piece ends once you or someone else merges or closes its pull
+request, or once you tell dog to remove it, such as `Remove lovaizu/shop#15`. dog then stops the
+piece's session and removes its worktree, its branch on your computer, and its branch on GitHub. A
+fix of a CI failure that hadn't reached the piece's branch yet goes the same way.
 
-Where someone closes the pull request without a merge, dog asks you which of the session, the
-worktree, and the branch to remove, as work that never reached GitHub can't come back once removed.
+dog does all of this without asking you, except in two cases:
+
+- The removal would lose work: a change that nobody committed, or a commit that neither a pull
+  request nor another branch on GitHub holds. dog names that work, and removes nothing until you
+  confirm the loss. Files that git ignores, such as a local `.env`, don't count as work: they go
+  with the worktree without a question.
+- You tell dog to remove a piece whose pull request is still open, as the removal closes it.
+
+Where the pull request closed, merged or not, while dog didn't run or while the piece was inactive,
+the next `/dog:up` ends the piece. Where the piece ended on another computer, the next `/dog:up` on
+each computer that kept its worktree clears it there.
 
 ## Documentation
 

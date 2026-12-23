@@ -1,0 +1,62 @@
+{
+  "ost": {
+    "outcome": "A user of dog sets any piece of their work aside, takes it up again, and has it cleared away once its pull request is closed, with nothing to answer unless work would be lost.",
+    "opportunities": [
+      {
+        "opportunity": "I want some of my pieces to rest while the others go on, and none to leave me a worktree or a branch to decide about, but dog starts every piece at each start, and asks me what to remove where a piece ends without a merge.",
+        "solutions": [
+          {
+            "solution": "dog keeps for each piece whether it's active. /dog:up and /dog:dn start and stop the active pieces alone, an inactive piece keeps its worktree and branch, and a piece's session, worktree, and branches, here and on GitHub, go once its pull request is closed or the user says to remove them.",
+            "target": true,
+            "assumptions": [
+              "A piece that the user made inactive stays at rest over any number of /dog:up and /dog:dn on any of their computers, with its worktree and branch as they were, until the user makes it active again, and then goes on from where it stood.",
+              "Once a piece's pull request is closed, merged or not, its session, its worktree, its branch here, and its branch on GitHub go with nothing asked of the user.",
+              "Nothing that GitHub doesn't hold goes without the user having confirmed it."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have dog look after every piece of the user's work, with /dog:up and /dog:dn starting and stopping rn in the active pieces alone.",
+    "why": "The user wants to set a piece aside or have it cleared away without dog asking each time and without losing work."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "Basically every piece is dog's, so no piece is taken off dog, and what dog keeps for each is whether it's active. /dog:up and /dog:dn run rn's up and dn on the active pieces alone. Only the user's word makes a piece active or inactive, and /dog:dn leaves it active. This holds over issue #317, which asked for a piece taken off dog to keep its worktree.",
+    "A worktree and a branch are made where an active piece needs them and stay while the piece is inactive. The session, the worktree, the branch here, and the branch on GitHub all go, with nothing asked, once the piece's pull request is closed, merged or not, or on the user's word to remove them. Only what GitHub doesn't hold is told to the user and confirmed before it goes, as it can't come back.",
+    "The user has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
+    "The scripts are shown by unit tests, and the prompts by rn's own reading of them scene by scene, with no Claude Code run to try them.",
+    "Only the user marks the pull request ready and merges it."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}

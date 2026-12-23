@@ -7,9 +7,13 @@
   "additionalProperties": false,
   "properties": {
     "computer": {
-      "description": "The computer that runs the piece, by the name that dog keeps for it in its data folder there, so that a piece runs on one computer at a time, or null where /dog:dn stopped its session with all it made on GitHub, so that any computer picks it up.",
+      "description": "The computer that runs the piece, by the name that dog keeps for it in its data folder there, so that a piece runs on one computer at a time, or null where a stop ended its session with all it made on GitHub, so that any computer picks it up.",
       "type": ["string", "null"],
       "minLength": 1
+    },
+    "active": {
+      "description": "Whether the piece starts and stops with dog, as the user's word alone sets it, so that a piece they set aside stays at rest on every computer until they take it up again. An inactive piece's computer is null. A record without it, as dog kept before, is an active piece's.",
+      "type": "boolean"
     },
     "evaluations": {
       "description": "What the user checks before the piece's merge, as they settled it for this piece alone, beside what knowledge.json's evaluations say for every piece, one sentence each, such as \"The CSV opens in the user's spreadsheet with each amount in yen.\", rewritten whole only when one is settled or changes, which the evaluator checks of the piece's pull request.",
