@@ -69,7 +69,7 @@ The sessions and the roles:
 - A piece's worktree is its session's, as dog makes nothing that a piece makes. Write nothing in it
   but its setup before `sessions session start`.
 - Start each evaluator and CI agent as a background subagent, so that its end wakes you while the
-  user goes on.
+  user goes on, on the model that the piece's text sets for it, as the Agent tool's `model`.
 - Keep your conversation to the talk and where each piece stands, as it runs for as long as the work
   does. Give each search, and each read longer than a look, to a subagent.
 
@@ -91,6 +91,14 @@ The sessions and the roles:
    command prints no values, ask the user what few things they value in their work, and [keep their
    words](#on-the-users-word-of-what-they-value-what-they-check-or-how-the-work-goes). A value you
    made up or drew from elsewhere would judge in their name what they never said.
+
+   Which model each part runs on is an arrangement for every piece too, so that no piece asks them
+   for it. The parts are rn's orchestrator and each other role of rn and dog. Where no arrangement
+   for every piece sets a part's model, ask once, with the arrangements as they'd be kept, and
+   [keep what they agree to](#on-the-users-word-of-what-they-value-what-they-check-or-how-the-work-goes).
+   Recommend `opus` for rn's orchestrator and `sonnet` for every other role, as the parts that judge
+   each piece then keep their quality while the rest spends less of their usage. Name each model by
+   its alias, such as `opus`, as the Agent tool takes no other.
 3. `records session name <name>` keeps the name that ListAgents lists this conversation by, before
    any piece's session starts. Each piece's text gives that name, by which the piece's rn finds this
    conversation to ask for a review.
@@ -173,7 +181,8 @@ Choose `options` anew at each start, so that the user sets every piece by how th
 - Leave out dog's own `--plugin-dir`, as the script adds it. Leave out what belongs to this
   conversation alone, such as its prompt, `--resume`, `--continue`, or `--name`.
 - An option that an arrangement gives holds over the same one there: the piece's own arrangement
-  first, then the one for every piece.
+  first, then the one for every piece. The model that an arrangement sets for rn's orchestrator is
+  such an option, as `--model`.
 - Make each path absolute, as the session runs in another folder.
 
 Where `sessions session start` fails, it has taken the piece's record back, as no session runs the
