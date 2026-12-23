@@ -36,48 +36,10 @@ jobs:
             fi
           done
 
-  # Each check of Tests on the oldest Python and the newest.
-  check:
+  # With no plugins named, every suite runs, so that a new plugin needs no edit here.
+  suites:
     if: github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - python: "3.9"
-            os: ubuntu-24.04
-          - python: "3.x"
-            os: ubuntu-latest
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-      - env:
-          UV_PYTHON: ${{ steps.python.outputs.python-path }}
-        run: uv sync --locked --project dev/checks/python ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24"
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: "1.4.5"
-      - working-directory: dev/checks
-        run: |
-          for tools in typescript claude-code mermaid; do
-            bun install --cwd "$tools" --frozen-lockfile
-          done
-          node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
-          echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
-      # spot's E2E test, which dev/checks/tests.sh runs, plays in this Chromium.
-      - working-directory: dev/spot
-        run: node_modules/.bin/playwright install --with-deps chromium
-      - run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
-      - run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh
+    uses: ./.github/workflows/suites.yml
 
   prose:
     if: github.event_name == 'workflow_dispatch'

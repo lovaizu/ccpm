@@ -60,20 +60,48 @@ take minutes.
 ### CI runs the tests of the plugins a push reaches
 
 A developer waits, on a push, for the tests of the plugins their change reaches, not for spot's
-tests after a change to dog, which take about three minutes. Everything still runs each night.
-`check.sh` and the `dist` job take seconds, so they run whole on every push. Only `tests.sh` and the
-install of Chromium for spot's E2E test vary with the push.
+tests after a change to dog. What doesn't depend on another's result runs beside it, on a push and
+each night alike, so that the whole result comes in about the time of the slowest suite. Everything
+still runs each night. `check.sh` and the `dist` job take seconds, so they run whole on every push.
+Only the tests and the install of Chromium for spot's E2E tests vary with the push.
+
+#### What runs beside what
+
+| Job | What it runs | What it waits for |
+| --- | --- | --- |
+| `changes` of tests.yml | The filter that finds which plugins the push reaches | Nothing |
+| `dist` of tests.yml | The builds of spot, compared with what the repository holds | Nothing |
+| `python` of suites.yml, one job on the oldest Python and one on the newest | `check.sh` beside the pytest tests of the reached plugins | `changes`, on a push |
+| `spot` of suites.yml, one job, only where the plugins to test include spot | spot's unit tests beside its E2E tests | `changes`, on a push |
+| `tests` of tests.yml | Whether every job passed | Every other job |
+
+- **Only what Python's version bears on runs on both.** The plugins' scripts and those of the
+  checks run on each Python. spot's tests use none, so they run once.
+- **A job runs its suites as [parallel
+  steps](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsparallel).**
+  They share one setup, and each keeps a log of its own. The step of the E2E tests installs Chromium
+  itself, so that the unit tests don't wait for it.
+- **The Python plugins share a job, where their tests run one plugin after another.** A job's setup
+  takes longer than most of their suites. Inside the job, each plugin's pytest already takes every
+  core, so running them at once ends no sooner.
+- **spot's unit tests take a process for each core, and its E2E tests one for each case.** A
+  process for each core is what bun starts on its own. An E2E case mostly waits, as it replays
+  recorded work at its recorded time, so more cases than cores fit at once.
+- **A failure stops nothing beside it.** The other steps and the other Python's job go on to their
+  end, so that one run shows every failure.
 
 #### Where each decision lies
 
 | Place | The one decision it holds |
 | --- | --- |
 | `changes` job of [tests.yml](../.github/workflows/tests.yml) | Which plugins a push reaches, and the commit that it compares the push with. |
-| `check` job of tests.yml | That each Python runs `check.sh` whole and the tests of the reached plugins only, and that only a push reaching spot installs Chromium. |
-| `tests` job of tests.yml | What main requires: every job passed. It stays unchanged. |
-| [tests.sh](checks/tests.sh) | How to run the tests of one plugin or of the checks, how to count a plugin's coverage for that plugin alone, and that no name means every one. Its valid names are the folders `dev/<name>/tests` that the repository holds, so it keeps no list of plugins. |
+| [suites.yml](../.github/workflows/suites.yml) | How CI runs the suites, for a push and each night alike: the jobs, their Pythons and setup, and which steps run at once. It takes the plugins to test from the workflow that calls it. |
+| `tests` job of tests.yml | What main requires: every job passed. Its name stays, as main requires the check by that name. |
+| [tests.sh](checks/tests.sh) | How to run the tests of one plugin or of the checks, which runner each takes, how to count a plugin's coverage for that plugin alone, and that no name means every one. Its valid names are the folders `dev/<name>/tests` that the repository holds, so it keeps no list of plugins. |
 | [pyproject.toml](checks/python/pyproject.toml) | The bar, 100%, and that the code under `plugins` counts. Coverage's settings can't give a bar for each plugin, so `tests.sh` holds each plugin to it. |
-| [nightly.yml](../.github/workflows/nightly.yml) | That everything runs each night. It calls `tests.sh` with no name. |
+| `test` script of [package.json](spot/package.json) | How many of spot's unit test files run at once. The hook before a push runs the same script. |
+| [playwright.config.ts](spot/tests/e2e/playwright.config.ts) | How many of spot's E2E cases run at once. It sets no retry, as a pass on a second try hides a fault. |
+| [nightly.yml](../.github/workflows/nightly.yml) | That everything runs each night, and on which branches. It calls suites.yml with no plugins named. |
 
 The `changes` job holds the reach in one filter of
 [dorny/paths-filter](https://github.com/dorny/paths-filter) (MIT), so that a plugin that joins or a
@@ -103,36 +131,45 @@ mend it.
    two differently. On a branch a newer push cancels the older run, as the newer run tests all that
    the cancelled one would have. On main each run goes to its end, never cancelled or left pending,
    as a cancelled run would leave its reach untested until the nightly run while main shows green.
-2. The `changes` job gives the `check` job `plugins`, the JSON array of the names reached, such as
+2. tests.yml gives suites.yml `plugins`, the JSON array of the names reached, such as
    `["dog","rn"]`, which is paths-filter's `changes` output. Each shared path lies in the filter of
    each plugin, so that the array names each plugin and carries no separate value for all. `[]`
-   means none.
-3. The `check` job gives `tests.sh` the names as its arguments, joined by a space:
-   `sh dev/checks/tests.sh [name ...]`. A valid name is the `<name>` of a folder `dev/<name>/tests`
-   that the repository holds, which `tests.sh` finds itself. No name runs everything, `checks`
-   included, and a name that isn't valid stops it with a nonzero exit before any test runs. The job
-   calls it only where the array isn't `[]`, as an empty argument list would run everything.
+   means none, so `check.sh` runs and no test does. nightly.yml leaves `plugins` out, which means
+   every one, so that it keeps no list that a new plugin could be missing from.
+3. Each step of suites.yml that runs tests gives `tests.sh` its runner and the same names, joined by
+   a space: `sh dev/checks/tests.sh [--only pytest|bun|playwright] [name ...]`. `--only` runs, of
+   the named plugins' tests, those of that runner, so a step passes on every name and needn't know
+   which plugin has which tests. Where none of the names has tests of that runner, it says so and
+   passes. Without `--only`, every runner takes its turn. A valid name is the `<name>` of a folder
+   `dev/<name>/tests` that the repository holds, which `tests.sh` finds itself. No name runs
+   everything, `checks` included. A name or a runner that isn't valid stops it with a nonzero exit
+   before any test runs. No step calls it where the array is `[]`, as an empty argument list would
+   run everything.
 4. `tests.sh` runs the tests of each name and reports coverage for each Python plugin by
    `coverage report --include="plugins/<name>/*"`, each at the bar of pyproject.toml, so that no
    plugin leans on another's tests for its 100%. dog, overnight, and rn hold pytest tests alone,
-   and spot holds bun unit tests and the Playwright E2E test alone. `checks` holds pytest tests
-   alone and gets no coverage report, as the coverage counts only the code under `plugins`. Each
-   folder `dev/<name>/tests` runs in a pytest of its own, and `coverage combine` merges their data.
+   and spot holds bun unit tests, whose own report holds them to 100%, and the Playwright E2E tests
+   alone. `checks` holds pytest tests alone and gets no coverage report, as the coverage counts only
+   the code under `plugins`. Each folder `dev/<name>/tests` of a Python plugin or of the checks runs
+   in a pytest of its own, and `coverage combine` merges their data.
    Overnight's tests import `conftest` by that name, so one pytest that held its folder with rn's or
    dog's would load two `conftest.py` files under that name, and overnight's tests couldn't
-   collect. Where the names hold only spot, pytest and the coverage report don't run, as they'd have
-   no data. Where they hold only `checks`, pytest runs and the coverage report doesn't.
-5. A failed `changes` job leaves the `check` job skipped, which the `tests` job counts as a failure,
-   so that a push whose reach isn't known is never green.
-
-One `check` job per Python stays, not one job per plugin, since a job per plugin would install the
-tools and run `check.sh` again for each. A job per plugin may come later with #265, which this work
-leaves out.
+   collect. Where the names hold only spot, pytest and `coverage` don't run, as they'd have no data.
+   Where they hold only `checks`, pytest runs and the coverage report doesn't. Each call keeps its
+   coverage data in a temporary folder of its own, so that calls run at once without mixing them.
+5. The `spot` job keeps the records of a failed E2E run as an artifact, so that a developer can
+   follow what the page showed.
+6. A failed step, a parallel one too, fails its job, a failed job fails the call of suites.yml, and
+   the `tests` job passes only where that call and `dist` succeeded. A failed `changes` job leaves
+   the call skipped, which the `tests` job counts as a failure, so that a push whose reach isn't
+   known is never green. A `spot` job skipped because the push doesn't reach spot fails nothing.
 
 #### Tests of the CI
 
 No test code can run a workflow, so the CI's own jobs on a pull request and the nightly run show
-whether the CI works. They run the real suites, which take minutes. Test code in
+whether the CI works. They run the real suites, which take minutes. The nightly run also shows
+whether spot's tests stay green beside each other, as it runs them on the branch of every open pull
+request. Test code in
 [test_checks_tests_sh.py](checks/tests/unit/test_checks_tests_sh.py) checks `tests.sh` where its
 arguments end it before any test runs, or where one name runs a suite that the double of a tool
 stands in for, as those cases take a moment. Pytest and the hook before a push run them like each

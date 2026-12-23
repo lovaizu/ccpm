@@ -1,0 +1,68 @@
+{
+  "ost": {
+    "outcome": "ccpm's developers get the whole result of CI in about the time of its slowest suite, with nothing checked less, so that each fix and merge goes on sooner.",
+    "opportunities": [
+      {
+        "opportunity": "I wait about 5 minutes for CI on a change to spot, and about 3 on a change to dog, as tests that don't need each other wait for each other and work is repeated.",
+        "solutions": [
+          {
+            "solution": "Every test that depends on no other runs beside the others, each suite runs once unless Python's version bears on it, and no suite is slow by its own overhead, on a push and each night alike.",
+            "target": true,
+            "assumptions": [
+              "A run of CI that reaches spot ends in about 2 minutes, and one that reaches every plugin in about the time of its slowest suite.",
+              "Every test that ran before still runs, with the same bars of coverage.",
+              "spot's E2E tests stay green over repeated runs in CI while they run beside each other and beside the unit tests."
+            ]
+          }
+        ]
+      },
+      {
+        "opportunity": "The plugins' READMEs say that they run on macOS, and no CI run ever tried them there, so a fault on a Mac shows only at a user."
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have the whole of CI, whatever starts it, finish in about the time of its one slowest test suite, checking no less than it does now.",
+    "why": "The sooner the results come, the sooner each fix and each merge goes on."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose, and brings the user only what needs them, in Japanese, with a spot URL on the files to review; what a test can show is never put to the user to check.",
+    "Only the user marks the pull request ready and merges it. When they ask for the pull request to be met before its merge, rn asks dog's session \"/dog:up コマンド\" by SendMessage: \"Review lovaizu/ccpm 265-ci-as-fast-as-slowest-part.\", and weighs the review with them.",
+    "lovaizu/ccpm#314 changes spot's tests at the same time, so whichever is merged later takes in the other.",
+    "All tests that don't depend on each other run side by side, on a push and each night alike; only what must end first, such as finding which plugins a change reaches, comes before them. Lint stays as it is, as it already runs beside the tests and ends in about 30 seconds.",
+    "The Python tests run on 3.9, which macOS's developer tools carry, and on the newest; spot's tests don't depend on Python, so they run once.",
+    "Running the tests on macOS, which the READMEs name and CI never runs on, widens what's checked, so it stays out of this work, as a need for the user to decide at its end.",
+    "CI is built on GitHub Actions' own features alone: the changes job stays as the plan of which tests a change reaches; a matrix holds the Python versions only; spot's unit tests and E2E tests run at once as parallel steps in one job, with one setup; bun's --parallel and Playwright's fullyParallel run each suite's tests at once; and a push and each night call one reusable workflow, as their steps are written twice today. Python's tests aren't split by plugin, as a job's setup takes longer than most of those suites.",
+    "The user judges the work by what real runs of CI show, which rn gives them: how long a run takes, that each test that ran before still runs, and that repeated runs stay green. They chose not to see the design before the building, and to leave out the requirements and the refactoring."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "最終点検"
+    }
+  },
+  "rn": "0.18.1"
+}
