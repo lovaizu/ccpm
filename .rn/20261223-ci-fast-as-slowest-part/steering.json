@@ -32,10 +32,12 @@
       "kind": "code",
       "rests_on": [
         "It timed out in CI in jobs 155982419175 and 150917160559, both at the send on the added line, right after the removed line's worker wrote its first word; CI keeps a failed run's trace 7 days as an artifact.",
-        "No retry and no longer wait hides it, as a user whose press is lost would meet the same."
+        "No retry and no longer wait hides it, as a user whose press is lost would meet the same.",
+        "The failed run's records are the artifact spot-e2e-python-3.9-ubuntu-24.04 of run 50551792415, which GitHub deletes on 2026-12-26: its page.jsonl shows the press on line 7 passing 45 ms after the removed line's thread showed its worker's first word, then no comment field for the rest of the 180 s."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -43,10 +45,13 @@
       "kind": "code",
       "rests_on": [
         "A run of dog's 238 tests left 1,533 coverage data files, one for each process, and took 31 to 50 s under coverage against 10 s without on 4 cores, so coverage loading at each process start is the likely cause, not yet confirmed.",
-        "The mend works on Python 3.9 and on the newest."
+        "The mend works on Python 3.9 and on the newest.",
+        "#318 has since changed dog's tests, so they're counted and measured again first. dev/dog/tests' doubles start a Python for each call of herdr, claude, and gh, which may be most of the starts, not yet measured; coverage is needed only where code under plugins/ runs.",
+        "A mend that must reach dev/checks/tests.sh goes in with task 004, which owns that file."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "004",
@@ -59,7 +64,8 @@
         "A first push shows the parallel steps' behavior before anything rests on it."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
