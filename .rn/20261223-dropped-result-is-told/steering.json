@@ -1,0 +1,61 @@
+{
+  "ost": {
+    "outcome": "A user who leaves work to rn finds that each result its roles gave carried the work on, or that the orchestrator knew at once why it didn't, with nothing stalled for hours or made twice.",
+    "opportunities": [
+      {
+        "opportunity": "My work stood still for ten hours, or was made again, though its role had finished, because rn's record changed or ignored something and told no one.",
+        "solutions": [
+          {
+            "solution": "Whatever the steering doesn't take, lets go of, or closes is told to the orchestrator as it happens, with why, and an aim that copies a task as it stands leaves the work under way as it is.",
+            "target": true,
+            "assumptions": [
+              "A role's result that the steering doesn't take reaches the orchestrator with why, in the role's last reply, and the role still ends.",
+              "An aim that gives a task the next that it already has keeps the Round under way.",
+              "An aim says each task that it closed and each Round under way that it let go of, and refuses to complete a task that has no Round."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn's steering tell the orchestrator, with why, each time it doesn't take a role's result, and have an aim neither drop work under way nor close a task without saying so.",
+    "why": "The user leaves long work to rn, and finished work must not stand still for hours, be made again, or drift further from its records by a repair made by hand."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them, in plain words, as the user hasn't read the issue.",
+    "The user finds the improvement evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
+    "Only the user marks the pull request ready and merges it.",
+    "The assumptions are shown by unit tests, never put to the user to check, and no Claude Code session is run to try a prompt; that a role passes on the hook's words shows only in real use, which the report says.",
+    "rn's version stays as it is, and the change goes under Unreleased, as the user batches releases."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.0"
+}

@@ -19,6 +19,10 @@ def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
     return list(_record(work, schemas)["tasks"])
 
 
+def how(work: WorkPlace, task: str, schemas: str) -> str | None:
+    return next((each["closed"] for each in held(work, schemas) if each["id"] == task), None)
+
+
 def added(
     work: WorkPlace,
     tasks: list[dict[str, Any]],
@@ -33,9 +37,13 @@ def added(
         record["opportunities"] = [*record.get("opportunities", []), *opportunities]
     kept.written_at(work.closed, record)
     for each in tasks:
-        folder = rounds.folder_of(work, each["id"])
-        if os.path.isdir(folder):
-            shutil.rmtree(folder)
+        cleared(work, each["id"])
+
+
+def cleared(work: WorkPlace, task: str) -> None:
+    folder = rounds.folder_of(work, task)
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
 
 
 def _record(work: WorkPlace, schemas: str) -> dict[str, Any]:

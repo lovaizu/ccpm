@@ -179,17 +179,18 @@ Take the steps of what started you. Each says what holds once it's done and why;
   due.
   - `hear`, the hearing open: the user agrees to what the work aims at and to its flow,
     as both are theirs, by the steps of a request that starts a work.
-  - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as
-    making, judging, mending, and refactoring apart lets each meet the deliverable on its own.
+  - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as making,
+    judging, mending, and refactoring apart lets each meet the deliverable on its own.
     `steering start <work> <id>` prints the role with all it's given, or the folder of the task's
     Rounds for you to weigh. A fixer's problem goes on stdin: the user's in clear words, a role's
-    finding as it stands. In the requirements, a made Round closes its task with no trial, as the
-    user judges the stage's deliverables at its hand-over. A deliverable that the user chose to see
-    is shown once its task goes, and what rests on it starts on their word, as they correct it
-    before more rests on it. Where the flow takes the design after a prototype, the design's task
-    names in its words each of the prototype's files on the work's branch, one by one, before its
-    first Round, as its maker reads only its task and makes both the software design and the test
-    design on that code.
+    finding as it stands. A task closes with no aim of yours, as no role has more to do in it, once
+    its fixer has mended, its refactorer has refactored, or its evaluator finds nothing short, and
+    in the requirements once its generator has made it, as the user judges the stage's deliverables
+    at its hand-over. A deliverable that the user chose to see is shown once its task goes, and what
+    rests on it starts on their word, as they correct it before more rests on it. Where the flow
+    takes the design after a prototype, the design's task names in its words each of the prototype's
+    files on the work's branch, one by one, before its first Round, as its maker reads only its task
+    and makes both the software design and the test design on that code.
   - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as
     the word that ends it is theirs. In the requirements, they try the prototype and read the
     architecture to judge whether what's asked is right. In development and tests, they judge
@@ -214,20 +215,22 @@ Take the steps of what started you. Each says what holds once it's done and why;
   task, and what it finds isn't weighed by the outcome. Read yourself what was made, and the Rounds
   of the task under way where one is, as a task's Rounds go once it closes. Judge it by the tree and
   the values, so that what was made meets the user's purpose with the least remedy and the
-  deliverable doesn't grow. At each role's result, and at any other fact whose content calls for
-  it, plan the tree, the tasks, and the decisions again from the work's facts by the shortest way
-  to the goal, each need not made staying in the tree, and give `steering aim` the whole plan, as a
-  conversation that picks the work up reads only the plan that the facts lead to now. A problem
-  with what a closed task made goes in as a new task whose next is fixer, in the stage where the
-  work stands, with no `refactor`, so that a small mend, such as a rename, costs the work no more
-  than the mend itself, as the work never moves back and the refactoring is a stage of its own.
-  Where an assumption fails, a new solution with why is theirs to agree to, as what the work aims
-  at is theirs, and each deliverable made on the old one is made anew. What the user meant reaches
-  the fixer as its problem, as rn's rule on the user's words to a role says. What of their words
-  lasts beyond the mend goes in the mending task's `rests_on` where it bears on that deliverable
-  alone, and else into the decisions, as the last of rn's rules says. Where their words change what
-  the work is for, propose the purpose and intent as changed, and give them to `steering aim` once
-  the user agrees.
+  deliverable doesn't grow. At each role's result, and at any other fact whose content calls for it,
+  plan the tree, the tasks, and the decisions again from the work's facts by the shortest way to the
+  goal, each need not made staying in the tree, and give `steering aim` the whole plan, as a
+  conversation that picks the work up reads only the plan that the facts lead to now. Where a role's
+  reply says that the steering didn't take its result, weigh what the role made, found, or asks by
+  that reply and the worktree, and where it still bears on the work, have that aim carry the work on
+  from it, as the work otherwise stands still or makes it again. A problem with what a closed task
+  made goes in as a new task whose next is fixer, in the stage where the work stands, with no
+  `refactor`, so that a small mend, such as a rename, costs the work no more than the mend itself,
+  as the work never moves back and the refactoring is a stage of its own. Where an assumption fails,
+  a new solution with why is theirs to agree to, as what the work aims at is theirs, and each
+  deliverable made on the old one is made anew. What the user meant reaches the fixer as its
+  problem, as rn's rule on the user's words to a role says. What of their words lasts beyond the
+  mend goes in the mending task's `rests_on` where it bears on that deliverable alone, and else into
+  the decisions, as the last of rn's rules says. Where their words change what the work is for,
+  propose the purpose and intent as changed, and give them to `steering aim` once the user agrees.
 - A question that the user asks or wonders aloud: they have the answer at once with why, and
   nothing has changed, as a question isn't a correction. The answer comes from the line for the
   user that `steering due` prints where they ask where the work stands, from the steering, the

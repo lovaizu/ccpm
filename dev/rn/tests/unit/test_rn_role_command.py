@@ -15,7 +15,9 @@ from steering import command as steering
 
 NAME = "20261126-invoice-from-statement"
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
+POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
 GOOD = {"result": "evaluated", "good": [], "more": []}
+MORE = {"result": "evaluated", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
 
 
 @pytest.fixture
@@ -129,15 +131,157 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     assert nexts(made) == ["orchestrator", "evaluator"]
 
 
-def test_nothing_is_committed_where_nothing_changed(made: WorkPlace) -> None:
-    """Given the work whose steering is committed, no task started, and an evaluator's result.
-    When the evaluator ends.
-    Then it gives 0, and commits nothing."""
-    rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
-    rn_files.write_json(result(made, "evaluator"), GOOD)
+def working(work: WorkPlace, **fields: Any) -> dict[str, Any]:
+    """The steering written with the command at 01-content, as the fields say."""
+    value = rn_files.steering()
+    value["tasks"][0].update({"entry": "01-content", **fields})
+    rn_files.write_json(work.steering, value)
+    return value
+
+
+def test_a_role_that_ends_again_with_the_same_result_changes_nothing(made: WorkPlace) -> None:
+    """Given a steering, committed, whose command waits on its evaluator in 01-content, and the
+    generator's result there.
+    When the generator ends again.
+    Then it gives 0, changes nothing in the steering, and commits nothing."""
+    value = working(made, next="evaluator")
+    rn_files.committed_steering(made.worktree, made.name, value)
+    rn_files.write_json(result(made, "generator"), MADE)
     before = git(made.worktree, "rev-parse", "HEAD")
-    assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
     assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
+def test_what_a_generator_makes_on_the_answer_to_its_point_counts(made: WorkPlace) -> None:
+    """Given a command whose generator's point in 01-content waits on the orchestrator.
+    When the generator, given the answer, ends with its result made.
+    Then the command has its evaluator next."""
+    working(made)
+    rn_files.write_json(result(made, "generator"), POINT)
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    assert nexts(made)[0] == "orchestrator"
+    rn_files.write_json(result(made, "generator"), MADE)
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    assert nexts(made)[0] == "evaluator"
+
+
+def test_a_round_whose_evaluator_ends_twice_counts_once(made: WorkPlace) -> None:
+    """Given a command that waits on its evaluator in 01-content, with findings.
+    When the evaluator ends twice.
+    Then the command waits on the orchestrator, one Round evaluated."""
+    working(made, next="evaluator")
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), MORE)
+    said = named(result(made, "evaluator"))
+    assert [ended("rn:evaluator", said) for _ in range(2)] == [(0, "", "")] * 2
+    with open(made.steering, encoding="utf-8") as f:
+        command = json.load(f)["tasks"][0]
+    assert (command["next"], command["evaluated"]) == ("orchestrator", 1)
+
+
+def aimed(work: WorkPlace, *tasks: dict[str, Any]) -> None:
+    argv = ["aim", f".rn/{NAME}"]
+    words = json.dumps(rn_files.aim(list(tasks)))
+    assert steering.main(argv, work.worktree, rn_files.RN, lambda: words, run)[0] == 0
+
+
+def test_a_result_counts_after_an_aim_that_copied_its_tasks_next(made: WorkPlace) -> None:
+    """Given a command whose generator runs in 01-content, and an aim, taken in meanwhile, that
+    copied the command's next, generator, from the steering and added a task.
+    When the generator ends, its result made.
+    Then it gives 0, and the command has its evaluator next."""
+    working(made, next="generator")
+    os.makedirs(os.path.dirname(result(made, "generator")))
+    command, guide = rn_files.tasks()
+    aimed(made, {**command, "next": "generator"}, guide, rn_files.TASKS[0])
+    rn_files.write_json(result(made, "generator"), MADE)
+    assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
+    assert nexts(made)[0] == "evaluator"
+
+
+GO_ON = (
+    " To go on from what the role left in the worktree, give an aim whose task 001 names as its"
+    " next the role to take it, or completed where what was made holds."
+)
+
+
+@pytest.mark.parametrize(
+    ("fields", "results", "why"),
+    [
+        (
+            {"entry": "02-content"},
+            {"generator": MADE},
+            "the task has let go of 01-content.",
+        ),
+        (
+            {"next": "orchestrator", "evaluated": 1},
+            {"generator": MADE, "evaluator": MORE},
+            "01-content already holds the evaluator's later result.",
+        ),
+    ],
+    ids=["let-go", "later-result"],
+)
+def test_a_result_not_taken_keeps_the_role_going_until_its_reply_says_so(
+    made: WorkPlace, fields: dict[str, Any], results: dict[str, Any], why: str
+) -> None:
+    """Given a command that has let go of 01-content, or whose evaluator gave its result there
+    after its generator's.
+    When 01-content's generator ends, then ends again, its reply carrying the steering's words
+    broken over lines.
+    Then the first end gives 2 with the words, why, and the aim that goes on, and the second gives
+    0, with the steering as it was."""
+    value = working(made, **fields)
+    for role, given in results.items():
+        rn_files.write_json(result(made, role), given)
+    path = result(made, "generator")
+    words = (
+        "The steering didn't take the generator's result in 01-content of task 001, as"
+        f" {why}{GO_ON}"
+    )
+    assert ended("rn:generator", named(path)) == (
+        2,
+        "",
+        (
+            "role: reply once more with the next line as it stands, as only your reply brings it to"
+            f" the orchestrator. End that reply with {path} alone on its last line.\n{words}\n"
+        ),
+    )
+    broken = words.replace(", as ", ", as\n")
+    assert ended("rn:generator", f"{broken}\n{named(path)}") == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
+
+
+def test_a_role_whose_task_closed_ends_on_its_reply_alone(made: WorkPlace) -> None:
+    """Given a command that an aim left out while its generator ran in 01-content, and a result
+    that the generator wrote there after, out of its form.
+    When the generator ends, then ends again, its reply carrying the steering's words.
+    Then the first end gives 2 with the words and asks for what it made in the reply, and no
+    result file, the second gives 0, and nothing of the command's Rounds is left."""
+    working(made, next="generator")
+    aimed(made, rn_files.tasks()[1])
+    path = result(made, "generator")
+    rn_files.write_json(path, {})
+    words = (
+        "The steering didn't take the generator's result in 01-content of task 001, as the task"
+        " has closed as canceled. Where the work still needs what the role made, found, or asks,"
+        " give an aim with a new task for it."
+    )
+    assert ended("rn:generator", named(path)) == (
+        2,
+        "",
+        (
+            "role: reply once more with the next line as it stands, as only your reply brings it to"
+            " the orchestrator. Beside it, say what you made, found, or ask, and write no result"
+            " file, as the closed task keeps none. End that reply with"
+            f" {path} alone on its last line.\n"
+            f"{words}\n"
+        ),
+    )
+    assert not os.path.exists(os.path.join(made.tasks, rn_files.COMMAND_ID))
+    assert ended("rn:generator", f"I made the command.\n{words}\n{named(path)}") == (0, "", "")
 
 
 def test_the_work_before_its_first_aim_keeps_nothing(made: WorkPlace) -> None:
@@ -361,11 +505,11 @@ def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
 
 
 def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_path: Any) -> None:
-    """Given the work with its steering, and other work in another worktree whose role is still
-    writing its result.
-    When the generator ends, naming its result in the work.
+    """Given the work whose command works in 01-content, and other work in another worktree whose
+    role is still writing its result.
+    When the command's generator ends, naming its result.
     Then it gives 0, leaving the other's result unchecked."""
-    rn_files.write_json(made.steering, rn_files.steering())
+    working(made)
     rn_files.write_json(result(made, "generator"), MADE)
     other = WorkPlace(
         rn_files.worktree_of(top(made), str(tmp_path / "rules"), "rules"), "20261127-invoice-rules"
@@ -375,11 +519,12 @@ def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_pat
 
 
 def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace) -> None:
-    """Given the work with its steering, and in the same `.rn/` a piece of work ended and one of an
-    earlier rn, whose steering is in another form, each with a result out of its schema.
+    """Given the work whose command works in 01-content, and in the same `.rn/` a piece
+    of work ended and one of an earlier rn, whose steering is in another form, each with a result
+    out of its schema.
     When the generator ends, naming its result in the work.
     Then it gives 0, leaving both unchecked and their steering as it was."""
-    rn_files.write_json(made.steering, rn_files.steering())
+    working(made)
     rn_files.write_json(result(made, "generator"), MADE)
     done = WorkPlace(made.worktree, "20261125-print")
     rn_files.write_json(done.steering, rn_files.steering(ids=(), at=None))
@@ -396,11 +541,12 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
 def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
     made: WorkPlace, temp: str
 ) -> None:
-    """Given the work with its steering, the command's evaluator's result, and a trial's folder of
-    the command's Round and one of the guide's Round left in the temporary folder.
+    """Given a command that waits on its evaluator in 01-content, the evaluator's result, and a
+    trial's folder of the command's Round and one of the guide's Round left in the temporary
+    folder.
     When the command's evaluator ends, naming its result.
     Then it gives 0, the command's trial's folder is gone, and the guide's stays as it was."""
-    rn_files.committed_steering(made.worktree, made.name, rn_files.steering())
+    working(made, next="evaluator")
     rn_files.write_json(result(made, "evaluator"), GOOD)
     trials = os.path.join(temp, f"rn-trial-{made.name}")
     command = f"{rn_files.COMMAND_ID}-01-content"
