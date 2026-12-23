@@ -104,8 +104,9 @@
   <path class="line" d="M620,230 L690,286" marker-end="url(#arrow)"/>
   <text class="data halo start" x="664" y="250">keeps</text>
   <path class="line" d="M640,212 L1056,212" marker-end="url(#arrow)"/>
-  <text class="data halo mid" x="850" y="232">pushes branches, opens pull requests, merges mends,</text>
-  <text class="data halo mid" x="850" y="248">watches pull requests, reads CI&#x27;s runs and rn&#x27;s records</text>
+  <text class="data halo mid" x="850" y="232">pushes and deletes branches, opens pull requests,</text>
+  <text class="data halo mid" x="850" y="248">merges mends, watches pull requests,</text>
+  <text class="data halo mid" x="850" y="264">reads CI&#x27;s runs and rn&#x27;s records</text>
   <path class="line" d="M980,330 L1020,330 L1020,280 L1056,280" marker-end="url(#arrow)"/>
   <text class="data halo start" x="1028" y="350">pulls, pushes</text>
   <text class="frame-name start" x="340" y="665">Legend</text>

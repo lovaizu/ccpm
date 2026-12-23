@@ -1,5 +1,5 @@
 """What gh tells of a branch's pull request, its state and its CI, and of GitHub's rate limit, read
-into the form that the watch works with, so that a change of gh's output touches this module
+into the form that dog's scripts work with, so that a change of gh's output touches this module
 alone."""
 
 from __future__ import annotations

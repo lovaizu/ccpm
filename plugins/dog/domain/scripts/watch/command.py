@@ -10,12 +10,13 @@ from collections.abc import Sequence
 from functools import partial
 from typing import Any, NamedTuple, NoReturn, TextIO
 
+import github
 from clock import SYSTEM, Clock
 from command_line import Outside, data_folder
 from fault import Answer, answered
 from sessions import register
 
-from watch import github, pace
+from watch import pace
 from watch.findings import Met
 
 USAGE = "usage: watch pulls   (dog's data folder in CLAUDE_PLUGIN_DATA)\n"
