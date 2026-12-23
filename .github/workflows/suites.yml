@@ -1,0 +1,105 @@
+# How CI runs the checks and the tests, for a push and each night alike: what depends on no other
+# result runs beside it, so that the whole result comes in about the time of the slowest suite.
+name: Suites
+
+on:
+  workflow_call:
+    inputs:
+      plugins:
+        description: >-
+          The JSON array of the names whose tests run, as dev/checks/tests.sh takes them. [] runs no
+          test, and leaving it out runs every one.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  # The oldest Python that users run and the newest, as `.claude/rules/plugin-development.md` says.
+  # setup-python has no 3.9 for Ubuntu 26.04, which `ubuntu-latest` now is.
+  python:
+    strategy:
+      # One run shows the failures of both.
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.9"
+            os: ubuntu-24.04
+          - python: "3.x"
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - env:
+          UV_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: uv sync --locked --project dev/checks/python ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      # Install scripts stay off but Claude Code's own, which only links its binary.
+      - working-directory: dev/checks
+        run: |
+          for tools in typescript claude-code mermaid; do
+            bun install --cwd "$tools" --frozen-lockfile
+          done
+          node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
+          echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+      - parallel:
+          - name: Checks
+            run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh
+          # tests.sh takes no name as every name, so an empty array must not reach it.
+          - name: Python tests
+            if: inputs.plugins != '[]'
+            env:
+              PLUGINS: ${{ join(fromJSON(inputs.plugins || '[]'), ' ') }}
+            # $PLUGINS is unquoted so that each name is one argument.
+            run: uv run --project dev/checks/python --no-sync sh dev/checks/tests.sh --only pytest $PLUGINS
+
+  # Python's version bears on none of spot's tests, so they run once.
+  spot:
+    if: contains(fromJSON(inputs.plugins || '["spot"]'), 'spot')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --cwd dev/checks/typescript --frozen-lockfile
+      - parallel:
+          - name: Unit tests
+            env:
+              PLUGINS: ${{ join(fromJSON(inputs.plugins || '[]'), ' ') }}
+            run: sh dev/checks/tests.sh --only bun $PLUGINS
+          # It installs Chromium itself, so that the unit tests don't wait for it. The cases run
+          # headless, so the shell is enough, and GitHub's image already holds the libraries it
+          # needs, so --with-deps would only add a wait for apt.
+          - name: E2E tests
+            env:
+              PLUGINS: ${{ join(fromJSON(inputs.plugins || '[]'), ' ') }}
+              SPOT_E2E_RECORDS: ${{ runner.temp }}/spot-e2e
+            run: |
+              dev/spot/node_modules/.bin/playwright install --only-shell chromium
+              sh dev/checks/tests.sh --only playwright $PLUGINS
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: spot-e2e
+          path: ${{ runner.temp }}/spot-e2e
+          if-no-files-found: ignore
+          retention-days: 7
