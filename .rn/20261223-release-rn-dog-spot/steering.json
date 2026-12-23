@@ -32,7 +32,7 @@
         "The entries under each Unreleased heading were settled in the pull requests that made the changes, so they stay as written unless one misstates what was merged."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],
