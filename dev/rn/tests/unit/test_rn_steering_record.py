@@ -8,7 +8,7 @@ from fault import Wrong
 from steering.record import LIMIT, aimed, moved, taken_in
 from steering.rounds import Stand
 
-MADE_IN = Stand(under_way=None, waits_on=None, has_result=True)
+MADE_IN = Stand(entry_under_way=None, waits_on_role=None, has_result=True)
 
 
 def test_a_first_aim_makes_the_steering_with_its_flow_at_the_hearing() -> None:

@@ -212,16 +212,27 @@ def test_an_aim_that_names_another_role_says_the_round_it_lets_go_of(made: WorkP
     assert command_of(made) == {**rn_files.tasks()[0], "next": "fixer"}
 
 
-def test_a_round_whose_findings_are_weighed_is_made_again_as_a_new_one(made: WorkPlace) -> None:
+@pytest.mark.parametrize(
+    ("told", "due", "kept"),
+    [
+        ({"next": "generator"}, "generator", {"next": "generator"}),
+        ({}, "orchestrator", {"next": "orchestrator", "entry": "01-content"}),
+    ],
+    ids=["made-again", "still-weighed"],
+)
+def test_an_aim_lets_go_of_nothing_where_a_rounds_findings_are_weighed(
+    made: WorkPlace, told: dict[str, Any], due: str, kept: dict[str, Any]
+) -> None:
     """Given a command waiting on the orchestrator's weighing of what 01-content's evaluator found.
-    When an aim whose command names generator as its next is given to `steering aim`.
-    Then the command has its generator next with no entry, and the output is what's due alone, as
-    01-content was no longer under way."""
+    When an aim whose command names generator as its next, or no next, is given to `steering aim`.
+    Then the command has its generator next with no entry, or still waits on the weighing of
+    01-content, and the output is what's due alone, as 01-content was no longer under way."""
     at(made, next="orchestrator", entry="01-content", evaluated=1)
     round_holding(made, {"generator": MADE, "evaluator": MORE})
     line = where.line(held(made)["flow"])
-    assert aimed_next(made, "generator") == (0, f"make\t001\tcode\tgenerator\n{line}\n", "")
-    assert command_of(made) == {**rn_files.tasks()[0], "next": "generator", "evaluated": 1}
+    aim = rn_files.aim([{**rn_files.tasks()[0], **told}, rn_files.tasks()[1]])
+    assert call(made, "aim", words=json.dumps(aim)) == (0, f"make\t001\tcode\t{due}\n{line}\n", "")
+    assert command_of(made) == {**rn_files.tasks()[0], "evaluated": 1, **kept}
 
 
 def test_a_task_left_out_while_its_role_runs_is_named_with_its_round(made: WorkPlace) -> None:

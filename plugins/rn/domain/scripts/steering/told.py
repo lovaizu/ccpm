@@ -16,8 +16,9 @@ def ended(
     return [
         *[f"closed task {each['id']} as {each['closed']}: {each['task']}" for each in closed],
         *[
-            f"let go of {stand.under_way} of task {task}, which waited on its {stand.waits_on}"
+            f"let go of {stand.entry_under_way} of task {task}, which waited on its"
+            f" {stand.waits_on_role}"
             for task, stand in stands.items()
-            if stand.waits_on is not None and entries.get(task) != stand.under_way
+            if stand.waits_on_role is not None and entries.get(task) != stand.entry_under_way
         ],
     ]

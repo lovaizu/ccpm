@@ -22,20 +22,7 @@
     "what": "Have rn's steering tell the orchestrator, with why, each time it doesn't take a role's result, and have an aim neither drop work under way nor close a task without saying so.",
     "why": "The user leaves long work to rn, and finished work must not stand still for hours, be made again, or drift further from its records by a repair made by hand."
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Have rn's role hook and steering do as dev/rn/architecture.md says of results not taken and of what an aim keeps, refuses, and says, with their unit tests, the description of next in plugins/rn/domain/schemas/aim.schema.json, and plugins/rn/CHANGELOG.md under Unreleased.",
-      "kind": "code",
-      "rests_on": [
-        "The unit tests hold the two cases of issue #296, a copied next while a role runs and an aim that completes a task with no Round, and each way of an untaken result that the design names. No test beyond what delivers value.",
-        "The CHANGELOG entry is one short sentence of what the user notices."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them, in plain words, as the user hasn't read the issue.",
     "The user finds the improvement evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
@@ -54,14 +41,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

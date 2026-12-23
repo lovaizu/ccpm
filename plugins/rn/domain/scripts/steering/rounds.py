@@ -35,9 +35,8 @@ class Entry(NamedTuple):
 
 
 class Stand(NamedTuple):
-    # The entry that still waits on a role's result, and that role.
-    under_way: str | None
-    waits_on: str | None
+    entry_under_way: str | None
+    waits_on_role: str | None
     has_result: bool
 
 

@@ -29,6 +29,20 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's role hook and steering do as dev/rn/architecture.md says of results not taken and of what an aim keeps, refuses, and says, with their unit tests, the description of next in plugins/rn/domain/schemas/aim.schema.json, and plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "code",
+      "rests_on": [
+        "The unit tests hold the two cases of issue #296, a copied next while a role runs and an aim that completes a task with no Round, and each way of an untaken result that the design names. No test beyond what delivers value.",
+        "The CHANGELOG entry is one short sentence of what the user notices."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

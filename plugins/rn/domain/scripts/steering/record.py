@@ -109,7 +109,7 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
-    if stand is not None and said is not None and said == stand.waits_on:
+    if stand is not None and said is not None and said == stand.waits_on_role:
         return {**kept, "next": said}
     if said is not None or had is None:
         said = roles.first(told["stage"], said)

@@ -18,7 +18,6 @@ class Untaken(NamedTuple):
 
 
 def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | None:
-    """None where the work goes on from the result."""
     task, entry = os.path.relpath(folder, work.tasks).split(os.sep)
     with kept.alone(work):
         how = closed.how(work, task, schemas)
