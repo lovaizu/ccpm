@@ -1,20 +1,51 @@
 // How the browser's storage keeps each file's translations and names beyond the page's life.
-import type { Name, PassageAsked } from "../../../../plugins/spot/server/passage";
+import * as v from "valibot";
+import { Name, type PassageAsked } from "../../../../plugins/spot/server/passage";
 import type { FileProse } from "./passages";
 
 /** Whose translations and names they are. */
 export type Written = Pick<PassageAsked, "language" | "model"> & Pick<FileProse, "path" | "form">;
 
-// TODO(rn@ccpm): 003 fills these. Each key starts with "spot.translation:", as those of the earlier
-// way in translations.ts do, so that a full storage lets go of theirs too, and holds the way that
-// spot asks the model, a number for each model, raised with each change of the mod's translate.ts
-// after which the translations kept before should go again.
-export function keptTranslation(_by: Written, _text: string): string | undefined {
-  throw new Error("keptTranslation() isn't built yet");
+const KEPT = "spot.translation:";
+
+// Raise a model's with each change of the mod's translate.ts after which its translations kept
+// before should go again.
+const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 1, haiku: 1 };
+
+function keyOf(by: Written, what: "names" | "block", ...text: string[]): string {
+  return JSON.stringify([what, WAYS[by.model], by.model, by.language, by.form, by.path, ...text]);
 }
 
-export function keepTranslation(_by: Written, _text: string, _translation: string): void {
-  throw new Error("keepTranslation() isn't built yet");
+export function keptIn(key: string): string | undefined {
+  return localStorage.getItem(KEPT + key) ?? undefined;
+}
+
+// Only the translations go, as another page of the same address keeps its own in the same room.
+function forgetKept(): void {
+  for (const name of Object.keys(localStorage)) {
+    if (name.startsWith(KEPT)) localStorage.removeItem(name);
+  }
+}
+
+// The translations kept before may give way, as what the user reads again goes to the model once
+// more.
+export function keepIn(key: string, value: string): void {
+  try {
+    localStorage.setItem(KEPT + key, value);
+  } catch (error) {
+    /* istanbul ignore if -- setItem() throws QuotaExceededError alone */
+    if (!(error instanceof DOMException) || error.name !== "QuotaExceededError") throw error;
+    forgetKept();
+    localStorage.setItem(KEPT + key, value);
+  }
+}
+
+export function keptTranslation(by: Written, text: string): string | undefined {
+  return keptIn(keyOf(by, "block", text));
+}
+
+export function keepTranslation(by: Written, text: string, translation: string): void {
+  keepIn(keyOf(by, "block", text), translation);
 }
 
 /**
@@ -22,10 +53,18 @@ export function keepTranslation(_by: Written, _text: string, _translation: strin
  * several repositories share one storage, so the names may be of another repository's file at the
  * same path, such as its README.md.
  */
-export function keptNames(_by: Written, _file: FileProse): Name[] | undefined {
-  throw new Error("keptNames() isn't built yet");
+export function keptNames(by: Written, file: FileProse): Name[] | undefined {
+  const kept = keptIn(keyOf(by, "names"));
+  if (kept === undefined) return undefined;
+  const names = v.parse(v.array(Name), JSON.parse(kept));
+  const words = file.blocks
+    .map(({ text }) => text)
+    .join("\n")
+    .toLowerCase();
+  const told = names.filter(({ written }) => words.includes(written.toLowerCase()));
+  return told.length * 2 < names.length ? undefined : names;
 }
 
-export function keepNames(_by: Written, _names: readonly Name[]): void {
-  throw new Error("keepNames() isn't built yet");
+export function keepNames(by: Written, names: readonly Name[]): void {
+  keepIn(keyOf(by, "names"), JSON.stringify(names));
 }

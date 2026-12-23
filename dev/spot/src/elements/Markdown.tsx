@@ -4,7 +4,6 @@ import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
 import type { Code, Root } from "mdast";
-import { toString } from "mdast-util-to-string";
 import { find, html } from "property-information";
 import { createMemo, Show } from "solid-js";
 import { t } from "../i18n/language";
@@ -22,11 +21,10 @@ import { type Labels, type Mark, type Rendered, renderedOf, takeAlertsIn } from 
 import { isDark } from "./schemes";
 import {
   type Block,
-  blocksIn,
   cellWordsOf,
   definitionsOf,
   footnotesKept,
-  proseOf,
+  proseIn,
   wordsOf,
 } from "./translation";
 import UnshownImage from "./UnshownImage";
@@ -51,9 +49,7 @@ export type ShowImage = (image: {
   height: string | undefined;
 }) => JSX.Element;
 
-type Translated = (source: string) => string | undefined;
-
-export type Translating = (prose: string[]) => Translated | undefined;
+export type Translated = (source: string) => string | undefined;
 
 /** `href` is for a link opened in a tab of its own. */
 export type FileLinks = {
@@ -153,22 +149,6 @@ export function Unrendered(props: { code: Code }) {
       {(name) => <p class="mb-1 text-small text-ink-muted">{t("markdown.unrendered", name())}</p>}
     </Show>
   );
-}
-
-type Prose = { sources: Map<Block, string>; texts: string[] };
-
-// Read before the emoji of each shortcode go in, so that a block goes to be translated as written,
-// whether the emoji have come or not.
-function proseIn(tree: Root): Prose {
-  const sources = new Map<Block, string>();
-  const texts: string[] = [];
-  for (const block of blocksIn(tree)) {
-    const source = proseOf(block);
-    if (source === undefined) continue;
-    sources.set(block, source);
-    texts.push(toString(block));
-  }
-  return { sources, texts };
 }
 
 function putEmojiOf(text: string, tree: Root): void {
@@ -418,7 +398,7 @@ export default function Markdown(props: {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
-  translating?: Translating;
+  translated?: Translated;
   /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */
   marking?: (tree: Root) => void;
 }) {
@@ -427,12 +407,13 @@ export default function Markdown(props: {
     backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
     readYaml: yamlReaderOf(props.text),
   });
-  const rendered = createMemo((): Rendered & { definitions: string; prose?: Prose } => {
+  const rendered = createMemo((): Rendered & { definitions: string; prose: Map<Block, string> } => {
     const tree = treeOf(props.text);
     const definitions = definitionsOf(tree);
     takeAlertsIn(tree);
     props.marking?.(tree);
-    const prose = props.translating === undefined ? undefined : proseIn(tree);
+    // Read before the emoji of each shortcode go in, as a block goes to be translated as written.
+    const prose = props.translated === undefined ? new Map<Block, string>() : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };
   });
@@ -474,8 +455,8 @@ export default function Markdown(props: {
             cell: props.cell,
             image: props.image,
             files: props.files,
-            translated: now.prose === undefined ? undefined : props.translating?.(now.prose.texts),
-            prose: now.prose?.sources ?? new Map<Block, string>(),
+            translated: props.translated,
+            prose: now.prose,
             look: look(),
             path: props.path ?? "",
             marks: now.marks,

@@ -147,14 +147,27 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
   ];
 }
 
-// TODO(rn@ccpm): 003 fills this, as useModel() above. It's Sonnet until the user picks.
+function translationModelIn(kept: Own): TranslationModel {
+  return kept.translationModel ?? "sonnet";
+}
+
+function nextTranslationModel(model: TranslationModel): TranslationModel {
+  return model === "sonnet" ? "haiku" : "sonnet";
+}
+
 /** Of the model that translates, a pick apart from the workers' model. */
 export function useTranslationModel(): {
   inUse: () => TranslationModel;
   next: () => TranslationModel;
   turn: () => void;
 } {
-  throw new Error("useTranslationModel() isn't built yet");
+  const inUse = () => translationModelIn(preferences());
+  return {
+    inUse,
+    next: () => nextTranslationModel(inUse()),
+    turn: () =>
+      prefer((was) => ({ translationModel: nextTranslationModel(translationModelIn(was)) })),
+  };
 }
 
 export function widthPxOf(pane: PaneName): number | undefined {

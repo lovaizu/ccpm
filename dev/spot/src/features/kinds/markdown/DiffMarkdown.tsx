@@ -2,6 +2,7 @@
 // lines of its side, as a line of the unified diff is.
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
+import type { Translated } from "../../../elements/Markdown";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
 import type { RenderedDiff } from "./renderedDiff";
@@ -32,7 +33,7 @@ export default function DiffMarkdown(props: {
   shown: RenderedDiff;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  translated: boolean;
+  translated: Translated | undefined;
 }) {
   const run = (text: string, look: string): JSX.Element => (
     <del data-side="old" class={[CHANGE, REMOVED, look]}>

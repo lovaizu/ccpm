@@ -71,6 +71,8 @@ const ja: Messages = {
     source: "ソース",
     rendered: "プレビュー",
     translate: "翻訳",
+    translationModel: (inUse, next) =>
+      `翻訳のモデル: ${inUse}（クリックで${spaced(next)}に切り替え）`,
     resizeThreads: "スレッド欄の幅を変更",
     line: (line) => `${line} 行目`,
     lines: (start, end) => `${start}〜${end} 行目`,
@@ -214,6 +216,8 @@ const ja: Messages = {
       'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
     notProseTranslations:
       'spot: translate の結果の "translations" は、数の "lineNumber" と文字列の "prose" と "translation" を持つオブジェクトの一覧でなければなりません',
+    badTranslation: (why) => `spot: Claude Code から読み取れない訳が届きました: ${why}`,
+    leftOutTranslation: "spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します",
     unplacedTranslation:
       "spot: 一部の行は、届いた訳がその行に当てはまらないため、書かれたまま表示します",
     came: (what, value, at) =>

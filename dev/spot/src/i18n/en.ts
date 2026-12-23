@@ -67,6 +67,8 @@ const en = {
     source: "Source",
     rendered: "Rendered",
     translate: "Translate",
+    translationModel: (inUse: string, next: string) =>
+      `Translation's model: ${inUse} (click for ${next})`,
     resizeThreads: "Resize threads",
     line: (line: number) => `Line ${line}`,
     lines: (start: number, end: number) => `Lines ${start}-${end}`,
@@ -213,6 +215,9 @@ const en = {
       'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
     notProseTranslations:
       'spot: the translate result\'s "translations" must be a list of objects of a "lineNumber" and the texts "prose" and "translation"',
+    badTranslation: (why: string) =>
+      `spot: Claude Code sent a translation that the page can't read: ${why}`,
+    leftOutTranslation: "spot: Claude's translation leaves out some parts, so they show as written",
     unplacedTranslation:
       "spot: the translation of some lines doesn't fit into them, so those lines show as written",
     came: (what: string, value: string, at: string | null) =>

@@ -3,6 +3,7 @@
 import { Show } from "solid-js";
 import Hint from "../../../elements/Hint";
 import { t } from "../../../i18n/language";
+import type { Translated } from "../../../elements/Markdown";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
 
@@ -11,7 +12,7 @@ export default function FileMarkdown(props: {
   text: string;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  translated: boolean;
+  translated: Translated | undefined;
 }) {
   return (
     <Show when={props.text.trim() !== ""} fallback={<Hint>{t("file.empty")}</Hint>}>

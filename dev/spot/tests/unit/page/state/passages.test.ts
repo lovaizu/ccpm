@@ -2,26 +2,21 @@ import "../browser";
 import { expect, test } from "bun:test";
 import { askedOf, passagesOf } from "../../../../src/state/passages";
 
-// TODO(rn@ccpm): 003 builds these, and 005 the title of a source, and each takes `failing` off its
-// cases.
 const blockOf = (id: number, text: string) => ({ id, text });
 const headingOf = (id: number, text: string, headingLevel: number) => ({ id, text, headingLevel });
 
-test.failing(
-  "Given blocks down a file, when they're cut into passages of at most 10 characters, then each passage takes the blocks that fill it to 10, the next block starts another, and a longer block goes alone, whole",
-  () => {
-    const [a, b, c, long, last] = [
-      blockOf(0, "12345"),
-      blockOf(1, "67890"),
-      blockOf(4, "1"),
-      blockOf(5, "12345678901"),
-      blockOf(6, "1"),
-    ];
-    expect(passagesOf([a, b, c, long, last], 10)).toEqual([[a, b], [c], [long], [last]]);
-  },
-);
+test("Given blocks down a file, when they're cut into passages of at most 10 characters, then each passage takes the blocks that fill it to 10, the next block starts another, and a longer block goes alone, whole", () => {
+  const [a, b, c, long, last] = [
+    blockOf(0, "12345"),
+    blockOf(1, "67890"),
+    blockOf(4, "1"),
+    blockOf(5, "12345678901"),
+    blockOf(6, "1"),
+  ];
+  expect(passagesOf([a, b, c, long, last], 10)).toEqual([[a, b], [c], [long], [last]]);
+});
 
-test.failing("Given no block, when it's cut into passages, then there is none", () => {
+test("Given no block, when it's cut into passages, then there is none", () => {
   expect(passagesOf([], 10)).toEqual([]);
 });
 
@@ -42,7 +37,7 @@ const FILE = { path: "README.md", form: "markdown" as const, blocks: BLOCKS };
 const NAMES = [{ written: "note", name: "メモ" }];
 const PASSAGE = BLOCKS.slice(7, 8);
 
-test.failing.each([
+test.each([
   ["Sonnet, while the file has no names", "sonnet" as const, undefined],
   ["Haiku, with the file's names", "haiku" as const, NAMES],
 ])(
@@ -59,23 +54,39 @@ test.failing.each([
   },
 );
 
-test.failing(
-  "Given a passage for Sonnet with the file's names, when it's asked for, then it goes with the title, the headings that it lies under, and the 4 blocks before it and the 2 after",
-  () => {
-    expect(askedOf(FILE, PASSAGE, { language: "ja", model: "sonnet", names: NAMES })).toEqual({
-      language: "ja",
-      model: "sonnet",
-      form: "markdown",
-      blocks: PASSAGE,
-      names: NAMES,
-      context: {
-        above: [BLOCKS[0], BLOCKS[3], BLOCKS[4]].filter((each) => each !== undefined),
-        around: [...BLOCKS.slice(3, 7), ...BLOCKS.slice(8, 10)],
-      },
-    });
-  },
-);
+test("Given a passage for Sonnet with the file's names, when it's asked for, then it goes with the title, the headings that it lies under, and the 4 blocks before it and the 2 after", () => {
+  expect(askedOf(FILE, PASSAGE, { language: "ja", model: "sonnet", names: NAMES })).toEqual({
+    language: "ja",
+    model: "sonnet",
+    form: "markdown",
+    blocks: PASSAGE,
+    names: NAMES,
+    context: {
+      above: [BLOCKS[0], BLOCKS[3], BLOCKS[4]].filter((each) => each !== undefined),
+      around: [...BLOCKS.slice(3, 7), ...BLOCKS.slice(8, 10)],
+    },
+  });
+});
 
+test("Given a passage whose blocks lie apart, one of them a heading, when it's asked for, then what's above and around each of them goes, and none of its own blocks twice", () => {
+  const passage = [BLOCKS[4], BLOCKS[10]].filter((each) => each !== undefined);
+  expect(askedOf(FILE, passage, { language: "ja", model: "sonnet", names: NAMES }).context).toEqual(
+    {
+      above: [BLOCKS[0], BLOCKS[3]].filter((each) => each !== undefined),
+      around: [...BLOCKS.slice(0, 4), ...BLOCKS.slice(5, 10)],
+    },
+  );
+});
+
+test("Given a file with no title, when a passage of it is asked for, then only the headings that it lies under go above it", () => {
+  const blocks = [headingOf(0, "Use", 2), blockOf(1, "Open the page."), blockOf(2, "Pick a line.")];
+  expect(
+    askedOf({ ...FILE, blocks }, blocks.slice(2), { language: "ja", model: "sonnet", names: [] })
+      .context,
+  ).toEqual({ above: blocks.slice(0, 1), around: blocks.slice(0, 2) });
+});
+
+// TODO(rn@ccpm): 005 gives a source its title, and takes `failing` off.
 test.failing(
   "Given a passage of a code file for Sonnet with the file's names, when it's asked for, then its title is the file's path",
   () => {

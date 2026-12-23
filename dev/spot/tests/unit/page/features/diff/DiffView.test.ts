@@ -11,7 +11,10 @@ import { after, choose, mount, settleEach } from "../../mount";
 
 const Command = v.object({
   command: v.string(),
-  params: v.object({ text: v.optional(v.string()) }),
+  params: v.object({
+    text: v.optional(v.string()),
+    blocks: v.optional(v.array(v.object({ text: v.string() })), []),
+  }),
 });
 
 let page: HTMLElement | undefined;
@@ -41,7 +44,7 @@ const showMarkdown = () =>
         sides: { old: "", new: "# 変えた見出し\n\n足した段落です。\n" },
       },
     ],
-    2,
+    1,
   );
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
@@ -52,15 +55,8 @@ function commands(): v.InferOutput<typeof Command>[] {
 
 function translations(): unknown[] {
   return commands()
-    .filter((body) => body.command === "translate")
-    .map((body) => body.params.text);
-}
-
-// The page asks for the translations of the heading and the paragraph last, in turn, and so that
-// none waits into the next case, each is answered.
-function answer(): void {
-  settleResult(commandIdAt(-2), { text: "Heading" });
-  settleResult(commandIdAt(-1), { text: "A paragraph." });
+    .filter((body) => body.command === "translate" || body.command === "passage")
+    .flatMap(({ params }) => params.text ?? params.blocks.map(({ text }) => text));
 }
 
 async function changed(path: string, results: unknown[]): Promise<string[]> {
@@ -76,7 +72,8 @@ test("Given the diff of a Markdown file in Japanese shown rendered, when the use
   const before = translations();
   await after(() => toggle()?.click());
   const now = translations();
-  answer();
+  // So that the passage waits into no other case.
+  settleResult(commandIdAt(-1), { names: [], blocks: [] });
   expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
 });
 

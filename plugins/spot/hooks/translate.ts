@@ -4,7 +4,14 @@
 // imports this module, and their type checks have none of Claude Code's declarations.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, shown, WrongMessage } from "../server/message";
-import type { BlocksTranslated, PassageAsked, PiecesTranslated } from "../server/passage";
+import {
+  type Block,
+  type BlocksTranslated,
+  blocksTranslatedOf,
+  type PassageAsked,
+  passageAskedOf,
+  type PiecesTranslated,
+} from "../server/passage";
 
 export type Completion = {
   model: string;
@@ -80,23 +87,126 @@ export function sourceGuideOf(language: PassageAsked["language"]): string {
   return `${GUIDES[language]}\n${KEPT}\n${sourceRulesIn(LANGUAGES[language])}`;
 }
 
-// TODO(rn@ccpm): 003 fills passageRequest() for the form "markdown", and 005 for "source": what
-// each model is asked with, as the cases of passage.test.ts give it whole. A heading goes with its
-// Markdown marks, as in the trials that read well. The cap is 64000, the most that a reply can hold,
-// as Haiku spends its thinking from it too.
-export function passageRequest(_params: Record<string, unknown>): Completion {
-  throw new Error("passageRequest() isn't built yet");
+// As in the trials of 2026-12-23 whose translations read well.
+const ASKED_OF = {
+  sonnet: { model: "sonnet", effort: "low" },
+  haiku: { model: "haiku", effort: "high", thinking: true },
+} as const;
+
+// The most that a reply can hold, as Haiku spends its thinking from it too.
+const PASSAGE_MAX_TOKENS = 64000;
+
+function listOf(properties: Record<string, unknown>): Record<string, unknown> {
+  return { type: "array", items: replyOf(properties) };
 }
 
-// TODO(rn@ccpm): 003 fills passageTranslated() for the form "markdown", and 005 for "source". A
-// block of the form "markdown" goes back only where the passage asked for it, with the marks of a
-// heading taken off again. Each piece of a source goes back, whatever its line, as the page decides
-// by it which runs to keep.
+const BLOCKS_REPLY = replyOf({
+  names: listOf({ written: { type: "string" }, name: { type: "string" } }),
+  blocks: listOf({ id: { type: "integer" }, text: { type: "string" } }),
+});
+
+// A heading goes with its marks, so that the model writes it as one.
+function headed({ text, headingLevel }: Block): string {
+  return headingLevel === undefined ? text : `${"#".repeat(headingLevel)} ${text}`;
+}
+
+function section(tag: string, lines: readonly string[]): string {
+  return `<${tag}>\n${lines.join("\n")}\n</${tag}>\n`;
+}
+
+function blocksSection(tag: string, blocks: readonly Block[]): string {
+  return section(
+    tag,
+    blocks.map((block) => `<block id="${block.id}">${headed(block)}</block>`),
+  );
+}
+
+function contextOf({ context }: PassageAsked): string {
+  return "whole" in context
+    ? blocksSection("document", context.whole)
+    : blocksSection("headings_above", context.above) +
+        blocksSection("blocks_around", context.around);
+}
+
+function namingPrompt(blocks: readonly Block[], language: string): string {
+  const ids = blocks.map(({ id }) => id).join(", ");
+  return `
+First, in "names", give the one name in ${language} that each thing which this document names in several places takes through all of it, from its first block to its last, so that others who translate the rest call it the same. Leave out what stays as written. Then translate the blocks ${ids} into ${language} by those names. Reply with each of them, by its id, and no other block.`;
+}
+
+function namedPrompt(
+  blocks: readonly Block[],
+  names: NonNullable<PassageAsked["names"]>,
+  language: string,
+): string {
+  const named = section(
+    "names",
+    names.map(({ written, name }) => `${written} = ${name}`),
+  );
+  return `${named}${blocksSection("blocks_to_translate", blocks)}
+Translate each block of <blocks_to_translate> into ${language}, calling each thing by its name in <names>. In "names", give the name in ${language} of each thing that the blocks name and <names> lacks, where the rest of the document names it too; else leave it empty. Reply with each of them, by its id, and no other.`;
+}
+
+// TODO(rn@ccpm): 005 fills this for the form "source" too, as the cases of passage.test.ts give it.
+export function passageRequest(params: Record<string, unknown>): Completion {
+  const asked = passageAskedOf(params);
+  if (asked.form === "source") throw new Error("a source's passageRequest() isn't built yet");
+  const { model, blocks, names } = asked;
+  const language = LANGUAGES[asked.language];
+  const task =
+    names === undefined ? namingPrompt(blocks, language) : namedPrompt(blocks, names, language);
+  return {
+    ...ASKED_OF[model],
+    system: markdownGuideOf(asked.language),
+    prompt: contextOf(asked) + task,
+    maxTokens: PASSAGE_MAX_TOKENS,
+    schema: BLOCKS_REPLY,
+  };
+}
+
+const MODEL_NAMES = { sonnet: "Claude Sonnet", haiku: "Claude Haiku" } as const;
+
+// A reply that is no JSON stays the text it is, which the check of its shape then refuses.
+function jsonOrText(reply: string): unknown {
+  try {
+    return JSON.parse(reply);
+  } catch (error) {
+    /* istanbul ignore if -- JSON.parse() throws SyntaxError alone */
+    if (!(error instanceof SyntaxError)) throw error;
+    return reply;
+  }
+}
+
+// TODO(rn@ccpm): 005 fills this for the form "source" too. Each piece of a source goes back,
+// whatever its line, as the page decides by it which runs to keep.
 export function passageTranslated(
-  _completed: Completed,
-  _params: Record<string, unknown>,
+  completed: Completed,
+  params: Record<string, unknown>,
 ): BlocksTranslated | PiecesTranslated | { error: string } {
-  throw new Error("passageTranslated() isn't built yet");
+  const { form, model, blocks: asked } = passageAskedOf(params);
+  if (form === "source") throw new Error("a source's passageTranslated() isn't built yet");
+  if (!completed.isAnswered) {
+    return {
+      error: `spot: ${MODEL_NAMES[model]} didn't translate the passage: ${completed.reason}`,
+    };
+  }
+  try {
+    const { names, blocks } = blocksTranslatedOf(jsonOrText(completed.text));
+    const isHeading = new Map(asked.map((block) => [block.id, block.headingLevel !== undefined]));
+    return {
+      names,
+      blocks: blocks
+        .filter(({ id }) => isHeading.has(id))
+        .map(({ id, text }) => ({
+          id,
+          text: isHeading.get(id) === true ? text.replace(/^#+\s+/, "") : text,
+        })),
+    };
+  } catch (error) {
+    /* istanbul ignore if -- blocksTranslatedOf() throws WrongMessage alone */
+    if (!(error instanceof WrongMessage)) throw error;
+    return { error: `spot: ${error.message}` };
+  }
 }
 
 // TODO(rn@ccpm): 005 removes all from here on, with commands.ts's "translate" and its cases, once no

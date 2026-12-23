@@ -25,14 +25,41 @@ export const PASSAGE_CHARS: Readonly<Record<TranslationModel, { first: number; r
   haiku: { first: 1500, rest: 3000 },
 };
 
-// TODO(rn@ccpm): 003 fills passagesOf(), and askedOf() for the form "markdown". 005 fills askedOf()
-// for "source", whose title is the file's path, a block of the id 0 before the first line.
 /**
  * Each passage holds whole blocks in their order, of at most `mostChars` characters together, or one
  * longer block alone.
  */
-export function passagesOf(_blocks: readonly Block[], _mostChars: number): Block[][] {
-  throw new Error("passagesOf() isn't built yet");
+export function passagesOf(blocks: readonly Block[], mostChars: number): Block[][] {
+  const passages: Block[][] = [];
+  let chars = 0;
+  for (const block of blocks) {
+    const open = passages.at(-1);
+    chars += block.text.length;
+    if (open !== undefined && chars <= mostChars) {
+      open.push(block);
+    } else {
+      passages.push([block]);
+      chars = block.text.length;
+    }
+  }
+  return passages;
+}
+
+const AROUND = { before: 4, after: 2 };
+
+// TODO(rn@ccpm): 005 gives a source its title, the file's path as a block of the id 0, which lies
+// before the first line.
+function titleOf(file: FileProse): Block | undefined {
+  return file.blocks.find((block) => block.headingLevel === 1);
+}
+
+function headingsOver(blocks: readonly Block[], at: number): Block[] {
+  let level = blocks[at]?.headingLevel ?? Infinity;
+  return blocks.slice(0, at).reduceRight<Block[]>((over, block) => {
+    if (block.headingLevel === undefined || block.headingLevel >= level) return over;
+    level = block.headingLevel;
+    return [block, ...over];
+  }, []);
 }
 
 /**
@@ -40,9 +67,22 @@ export function passagesOf(_blocks: readonly Block[], _mostChars: number): Block
  * the passage, so what's above and around it is taken for each of its blocks.
  */
 export function askedOf(
-  _file: FileProse,
-  _passage: readonly Block[],
-  _to: Pick<PassageAsked, "language" | "model" | "names">,
+  file: FileProse,
+  passage: readonly Block[],
+  { language, model, names }: Pick<PassageAsked, "language" | "model" | "names">,
 ): PassageAsked {
-  throw new Error("askedOf() isn't built yet");
+  const { form, blocks } = file;
+  const asked = { language, model, form, blocks: [...passage], ...(names && { names }) };
+  if (names === undefined || model === "haiku") {
+    return { ...asked, context: { whole: [...blocks] } };
+  }
+  const own = new Set(passage.map(({ id }) => id));
+  const places = blocks.flatMap(({ id }, at) => (own.has(id) ? [at] : []));
+  const over = new Set([titleOf(file), ...places.flatMap((at) => headingsOver(blocks, at))]);
+  const near = new Set(
+    places.flatMap((at) => blocks.slice(Math.max(0, at - AROUND.before), at + AROUND.after + 1)),
+  );
+  const besidesOwn = (taken: ReadonlySet<Block | undefined>) =>
+    blocks.filter((block) => taken.has(block) && !own.has(block.id));
+  return { ...asked, context: { above: besidesOwn(over), around: besidesOwn(near) } };
 }

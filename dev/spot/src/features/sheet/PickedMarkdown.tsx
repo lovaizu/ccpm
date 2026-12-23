@@ -11,12 +11,12 @@ import Markdown, {
   type ShowCell,
   type ShowImage,
   type ShowItem,
+  type Translated,
   Unrendered,
 } from "../../elements/Markdown";
 import Pickable from "../../elements/Pickable";
 import type { LineRange } from "../../state/feedback";
 import { headingOn, landed, useFileLinks } from "../../state/picked";
-import { translatorOf } from "../../state/translations";
 import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 import { linePicker } from "./linePick";
@@ -57,7 +57,7 @@ export function PickedMarkdown(props: {
   text: string;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  translated: boolean;
+  translated: Translated | undefined;
   side?: "old" | "new";
   around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
   item?: ShowItem;
@@ -133,7 +133,7 @@ export function PickedMarkdown(props: {
       cell={cell}
       image={image}
       files={files}
-      translating={props.translated ? translatorOf : undefined}
+      translated={props.translated}
     />
   );
 }

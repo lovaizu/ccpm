@@ -7,7 +7,8 @@ import { mathToMarkdown } from "mdast-util-math";
 import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
 import { withoutShortcodes } from "./emoji";
-import { type Leaf, leavesIn, treeOf } from "./leaves";
+import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "./leaves";
+import { takeAlertsIn } from "./rendered";
 
 // The extensions match those that treeOf() of leaves.ts reads Markdown with.
 function markdownOf(node: Nodes): string {
@@ -37,7 +38,7 @@ function saysWords(node: Nodes): boolean {
 
 /**
  * Code, diagrams, formulas, and raw HTML stay as written. Many cells of a table hold a number, a
- * mark, or code alone, which would each cost a request that translates nothing.
+ * mark, or code alone, which the user would pay the model to give back as it is.
  */
 export function proseOf(block: Block): string | undefined {
   if (block.type === "tableCell") {
@@ -58,13 +59,26 @@ export type ProseBlock = {
   headingLevel?: number;
 };
 
-// TODO(rn@ccpm): 003 fills this from blocksIn() and proseOf(), with each alert's first line taken
-// out as rendered.ts's takeAlertsIn() does, so that Markdown.tsx finds each block that it shows by
-// the same `text`. Markdown.tsx then takes `translated`, a block's translation by its text, in place
-// of `translating`.
+/** Each block of prose with the text that it goes to be translated by. */
+export function proseIn(tree: Root): Map<Block, string> {
+  // So that the line that names an alert's kind goes to no model.
+  takeAlertsIn(tree);
+  return new Map(
+    blocksIn(tree).flatMap((block): [Block, string][] => {
+      const text = proseOf(block);
+      return text === undefined ? [] : [[block, text]];
+    }),
+  );
+}
+
 /** In their order down the page. */
-export function proseBlocksOf(_markdown: string): ProseBlock[] {
-  throw new Error("proseBlocksOf() isn't built yet");
+export function proseBlocksOf(markdown: string): ProseBlock[] {
+  return [...proseIn(treeOf(markdown))].map(([block, text]) => ({
+    text,
+    words: toString(block),
+    lineFrom1: linesFrom1Of(block).start,
+    ...(block.type === "heading" && { headingLevel: block.depth }),
+  }));
 }
 
 function definitionsIn(node: Nodes): Array<Definition | FootnoteDefinition> {

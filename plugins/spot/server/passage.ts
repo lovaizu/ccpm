@@ -2,7 +2,7 @@
 // given back, with the check of each. The page and the mod import it, so it uses only what
 // JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
-import { JsonObject } from "./message";
+import { JsonObject, parsed } from "./message";
 
 export const TRANSLATION_MODELS = ["sonnet", "haiku"] as const;
 
@@ -28,7 +28,7 @@ export type Block = v.InferOutput<typeof Block>;
 
 const NAME = 'a name must be an object of the texts "written" and "name"';
 
-const Name = JsonObject({ written: v.string(NAME), name: v.string(NAME) }, NAME);
+export const Name = JsonObject({ written: v.string(NAME), name: v.string(NAME) }, NAME);
 
 export type Name = v.InferOutput<typeof Name>;
 
@@ -94,17 +94,16 @@ export type BlocksTranslated = v.InferOutput<typeof Blocks>;
 
 export type PiecesTranslated = v.InferOutput<typeof Pieces>;
 
-// TODO(rn@ccpm): 003 fills passageAskedOf() and blocksTranslatedOf(), and 005 piecesTranslatedOf(),
-// each with parsed() of message.ts and its form above.
-export function passageAskedOf(_value: unknown): PassageAsked {
-  throw new Error("passageAskedOf() isn't built yet");
+export function passageAskedOf(value: unknown): PassageAsked {
+  return parsed(Asked, value);
 }
 
 /** Of a passage asked in the form "markdown". */
-export function blocksTranslatedOf(_value: unknown): BlocksTranslated {
-  throw new Error("blocksTranslatedOf() isn't built yet");
+export function blocksTranslatedOf(value: unknown): BlocksTranslated {
+  return parsed(Blocks, value);
 }
 
+// TODO(rn@ccpm): 005 fills this with parsed() of message.ts and its form above.
 /** Of a passage asked in the form "source". */
 export function piecesTranslatedOf(_value: unknown): PiecesTranslated {
   throw new Error("piecesTranslatedOf() isn't built yet");

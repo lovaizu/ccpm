@@ -1,4 +1,13 @@
-import { asked, bodiesAsked, commandIdAt, notices, reply, replyTimes, settle } from "../browser";
+import {
+  asked,
+  bodiesAsked,
+  commandIdAt,
+  fillRoom,
+  notices,
+  reply,
+  replyTimes,
+  settle,
+} from "../browser";
 import { afterEach, expect, test } from "bun:test";
 import { createMemo, createRoot, flush } from "solid-js";
 import * as v from "valibot";
@@ -227,30 +236,12 @@ test("Given the browser's room for the page full, when a translation comes, then
   await read(["先に訳しました。"]);
   settleResult(commandIdAt(0), { text: "It was translated first." });
   await settle();
-  // happy-dom keeps whatever it's given, where the HTML standard has the browser refuse a value
-  // past its room with QuotaExceededError
-  // (https://html.spec.whatwg.org/multipage/webstorage.html#dom-storage-setitem), so the case puts
-  // the refusal back for the next value.
-  const room = localStorage;
-  let refused = false;
-  const full = new Proxy(room, {
-    get(target, name) {
-      if (name !== "setItem" || refused) {
-        const value: unknown = Reflect.get(target, name);
-        return v.is(v.function(), value) ? value.bind(target) : value;
-      }
-      return () => {
-        refused = true;
-        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
-      };
-    },
-  });
-  Object.defineProperty(globalThis, "localStorage", { value: full, configurable: true });
+  const giveRoom = fillRoom();
   asked.length = 0;
   await read(["後で訳しました。"]);
   settleResult(commandIdAt(1), { text: "It was translated later." });
   await settle();
-  Object.defineProperty(globalThis, "localStorage", { value: room, configurable: true });
+  giveRoom();
   const again = await translationsAnew("full");
   reply("POST /api/commands, tree");
   const shown = [

@@ -254,6 +254,33 @@ function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | 
   return recorded.status === 204 ? null : recorded.body;
 }
 
+/**
+ * For a case whose Given names the browser's room for the page full: the next value that the page
+ * keeps is refused, until the case gives the room back. happy-dom keeps whatever it's given, where
+ * the HTML standard has the browser refuse a value past its room with QuotaExceededError:
+ * https://html.spec.whatwg.org/multipage/webstorage.html#dom-storage-setitem.
+ */
+export function fillRoom(): () => void {
+  const room = localStorage;
+  let refused = false;
+  const full = new Proxy(room, {
+    get(target, name) {
+      if (name !== "setItem" || refused) {
+        const value: unknown = Reflect.get(target, name);
+        return v.is(v.function(), value) ? value.bind(target) : value;
+      }
+      return () => {
+        refused = true;
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      };
+    },
+  });
+  const put = (value: Storage) =>
+    Object.defineProperty(globalThis, "localStorage", { value, configurable: true });
+  put(full);
+  return () => put(room);
+}
+
 export async function settle(): Promise<void> {
   for (let round = 0; round < 50; round++) await new Promise((resolve) => setTimeout(resolve, 0));
 }

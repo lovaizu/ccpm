@@ -8,9 +8,6 @@ import { type FileProse, PASSAGE_CHARS } from "../../../../src/state/passages";
 import { restorePreferences } from "../../../../src/state/preferences";
 import { type FileTranslation, translationOfFile } from "../../../../src/state/translations";
 
-// TODO(rn@ccpm): each case is `failing` until the task that its mark names builds
-// translationOfFile(), and then loses the word.
-
 const Page = v.object({
   translationOfFile: v.custom<typeof translationOfFile>((value) => typeof value === "function"),
 });
@@ -23,6 +20,10 @@ const Asked = v.object({
     names: v.optional(v.unknown()),
     context: v.record(v.string(), v.unknown()),
   }),
+});
+
+const Texts = v.object({
+  params: v.object({ blocks: v.array(v.object({ text: v.string() })) }),
 });
 
 let pages = 0;
@@ -85,182 +86,216 @@ async function answer(at: number, id: number, text: string, names: unknown[] = [
 const readIn = (translation: FileTranslation | undefined, texts = TEXTS) =>
   texts.map((text) => translation?.of(text));
 
-// 003
-test.failing(
-  "Given a file with no names kept, when it's translated, then its first passage goes alone with the whole file, and once it brings the names, the others go side by side with them, each showing as it comes, until none is on its way",
-  async () => {
-    const page = await openPage();
-    const translation = page.translationOfFile(fileOf(TEXTS));
-    const first = await sent();
-    const before = [readIn(translation), translation?.isComing()];
-    await answer(0, 0, "一。", NAMES);
-    const others = await sent();
-    await answer(2, 2, "三。");
-    const between = [readIn(translation), translation?.isComing()];
-    await answer(1, 1, "二。");
-    expect([first, before, others, between, readIn(translation), translation?.isComing()]).toEqual([
-      [["sonnet", [0], ["whole"], undefined]],
-      [[undefined, undefined, undefined], true],
-      [
-        ["sonnet", [1], ["above", "around"], NAMES],
-        ["sonnet", [2], ["above", "around"], NAMES],
-      ],
-      [["一。", undefined, "三。"], true],
-      ["一。", "二。", "三。"],
-      false,
-    ]);
-  },
-);
+test("Given a file with no names kept, when it's translated, then its first passage goes alone with the whole file, and once it brings the names, the others go side by side with them, each showing as it comes, until none is on its way", async () => {
+  const page = await openPage();
+  const translation = page.translationOfFile(fileOf(TEXTS));
+  const first = await sent();
+  const before = [readIn(translation), translation?.isComing()];
+  await answer(0, 0, "一。", NAMES);
+  const others = await sent();
+  await answer(2, 2, "三。");
+  const between = [readIn(translation), translation?.isComing()];
+  await answer(1, 1, "二。");
+  expect([first, before, others, between, readIn(translation), translation?.isComing()]).toEqual([
+    [["sonnet", [0], ["whole"], undefined]],
+    [[undefined, undefined, undefined], true],
+    [
+      ["sonnet", [1], ["above", "around"], NAMES],
+      ["sonnet", [2], ["above", "around"], NAMES],
+    ],
+    [["一。", undefined, "三。"], true],
+    ["一。", "二。", "三。"],
+    false,
+  ]);
+});
 
-// 003
-test.failing(
-  "Given a file with no names kept, when its first passage fails, then it stays as written, the user is told why, and the next goes alone with the whole file in its place",
-  async () => {
-    const page = await openPage();
-    const told = (await notices()).length;
-    const translation = page.translationOfFile(fileOf(TEXTS));
-    await sent();
-    settleResult(commandIdAt(0), {
-      error: "spot: Claude Sonnet didn't translate the passage: overloaded",
-    });
-    const next = await sent();
-    await answer(1, 1, "二。", NAMES);
-    expect([next, await sent(), readIn(translation), (await notices()).slice(told)]).toEqual([
-      [["sonnet", [1], ["whole"], undefined]],
-      [["sonnet", [2], ["above", "around"], NAMES]],
-      [undefined, "二。", undefined],
-      [{ type: "error", title: "spot: Claude Sonnet didn't translate the passage: overloaded" }],
-    ]);
-  },
-);
+test("Given a file with no names kept, when its first passage fails, then it stays as written, the user is told why, and the next goes alone with the whole file in its place", async () => {
+  const page = await openPage();
+  const told = (await notices()).length;
+  const translation = page.translationOfFile(fileOf(TEXTS));
+  await sent();
+  settleResult(commandIdAt(0), {
+    error: "spot: Claude Sonnet didn't translate the passage: overloaded",
+  });
+  const next = await sent();
+  await answer(1, 1, "二。", NAMES);
+  expect([next, await sent(), readIn(translation), (await notices()).slice(told)]).toEqual([
+    [["sonnet", [1], ["whole"], undefined]],
+    [["sonnet", [2], ["above", "around"], NAMES]],
+    [undefined, "二。", undefined],
+    [{ type: "error", title: "spot: Claude Sonnet didn't translate the passage: overloaded" }],
+  ]);
+});
 
-// 003
-test.failing(
-  "Given a file whose first passage is still on its way, when it's read again with a block added, then nothing goes until the names come, and each block that both hold goes once",
-  async () => {
-    const page = await openPage();
-    const before = page.translationOfFile(fileOf(TEXTS.slice(0, 2)));
-    const first = await sent();
-    const after = page.translationOfFile(fileOf(TEXTS));
-    const meanwhile = await sent();
-    await answer(0, 0, "一。", NAMES);
-    const others = await sent();
-    await answer(1, 1, "二。");
-    await answer(2, 2, "三。");
-    expect([first, meanwhile, others, readIn(before, TEXTS.slice(0, 2)), readIn(after)]).toEqual([
-      [["sonnet", [0], ["whole"], undefined]],
-      [],
-      [
-        ["sonnet", [1], ["above", "around"], NAMES],
-        ["sonnet", [2], ["above", "around"], NAMES],
-      ],
-      ["一。", "二。"],
-      ["一。", "二。", "三。"],
-    ]);
-  },
-);
+test("Given a file whose first passage is still on its way, when it's read again with a block added, then nothing goes until the names come, and each block that both hold goes once", async () => {
+  const page = await openPage();
+  const before = page.translationOfFile(fileOf(TEXTS.slice(0, 2)));
+  const first = await sent();
+  const after = page.translationOfFile(fileOf(TEXTS));
+  const meanwhile = await sent();
+  await answer(0, 0, "一。", NAMES);
+  const others = await sent();
+  await answer(1, 1, "二。");
+  await answer(2, 2, "三。");
+  expect([first, meanwhile, others, readIn(before, TEXTS.slice(0, 2)), readIn(after)]).toEqual([
+    [["sonnet", [0], ["whole"], undefined]],
+    [],
+    [
+      ["sonnet", [1], ["above", "around"], NAMES],
+      ["sonnet", [2], ["above", "around"], NAMES],
+    ],
+    ["一。", "二。"],
+    ["一。", "二。", "三。"],
+  ]);
+});
 
-// 003
-test.failing(
-  "Given two files of 6 passages each, when the names of both have come, then 8 of the 10 passages left go at once, and the next once one of them has come",
-  async () => {
-    const page = await openPage();
-    const texts = Array.from({ length: 6 }, (_, index) => long(`Part ${index + 1}.`));
-    page.translationOfFile(fileOf(texts));
-    page.translationOfFile(fileOf(texts, "docs/README.md"));
-    const firsts = (await sent()).length;
-    await answer(0, 0, "第1部。", NAMES);
-    await answer(1, 0, "第1部。", NAMES);
-    const atOnce = (await sent()).length;
-    await answer(2, 1, "第2部。");
-    expect([firsts, atOnce, (await sent()).length]).toEqual([2, 8, 1]);
-  },
-);
+test("Given a file whose first passage is still on its way, when a block that waits is edited, then the block as it was never goes, and once the edit is undone, it goes", async () => {
+  const edited = [TEXTS[0] ?? "", long("Edited."), TEXTS[2] ?? ""];
+  translationOfFile(fileOf(TEXTS, "docs/edited.md"));
+  await sent();
+  translationOfFile(fileOf(edited, "docs/edited.md"));
+  await answer(0, 0, "一。", NAMES);
+  const others = bodiesAsked().map((body) => v.parse(Texts, body).params.blocks[0]?.text);
+  await sent();
+  const undone = translationOfFile(fileOf(TEXTS, "docs/edited.md"));
+  const again = await sent();
+  await answer(3, 1, "二。");
+  expect([others, again, undone?.of(TEXTS[1] ?? "")]).toEqual([
+    [edited[1], edited[2]],
+    [["sonnet", [1], ["above", "around"], NAMES]],
+    "二。",
+  ]);
+});
 
-// 003
-test.failing(
-  "Given a file translated on a page before, when it's opened again with one block changed, then that block alone goes, with the names kept, and the others read at once",
-  async () => {
-    const before = await openPage();
-    before.translationOfFile(fileOf(TEXTS));
-    await sent();
-    await answer(0, 0, "一。", NAMES);
-    await sent();
-    // A name for what has one already doesn't take its place, as the user has read it so called.
-    await answer(1, 1, "二。", [{ written: "note", name: "ノート" }]);
-    await answer(2, 2, "三。", [{ written: "pick", name: "指定箇所" }]);
-    const page = await openPage();
-    const changed = [TEXTS[0] ?? "", long("A pick."), TEXTS[2] ?? ""];
-    const translation = page.translationOfFile(fileOf(changed));
-    expect([await sent(), readIn(translation, changed)]).toEqual([
-      [["sonnet", [1], ["above", "around"], [...NAMES, { written: "pick", name: "指定箇所" }]]],
-      ["一。", undefined, "三。"],
-    ]);
-  },
-);
+test("Given a file that holds one text in two places, when it's translated, then the text goes once, and reads in both", async () => {
+  const translation = translationOfFile(fileOf(["Name", "Size", "Name"], "docs/table.md"));
+  const asked = await sent();
+  settleResult(commandIdAt(0), {
+    names: NAMES,
+    blocks: [
+      { id: 0, text: "名前" },
+      { id: 1, text: "大きさ" },
+    ],
+  });
+  await settle();
+  flush();
+  expect([asked, readIn(translation, ["Name", "Size", "Name"])]).toEqual([
+    [["sonnet", [0, 1], ["whole"], undefined]],
+    ["名前", "大きさ", "名前"],
+  ]);
+});
 
-// 003
-test.failing(
-  "Given a file translated by Sonnet, when the user picks Haiku and then Sonnet again, then Haiku is asked for its own translation and names, and Sonnet's reads again with nothing asked",
-  async () => {
-    const page = await openPage();
-    const file = fileOf([TEXTS[0] ?? ""]);
-    page.translationOfFile(file);
-    await sent();
-    await answer(0, 0, "Sonnet の訳。", NAMES);
-    pickModel("haiku");
-    const byHaiku = page.translationOfFile(file);
-    const toHaiku = await sent();
-    await answer(1, 0, "Haiku の訳。", NAMES);
-    const shown = byHaiku?.of(TEXTS[0] ?? "");
-    pickModel("sonnet");
-    const again = page.translationOfFile(file)?.of(TEXTS[0] ?? "");
-    expect([toHaiku, shown, again, await sent()]).toEqual([
-      [["haiku", [0], ["whole"], undefined]],
-      "Haiku の訳。",
-      "Sonnet の訳。",
-      [],
-    ]);
-  },
-);
+test("Given two files of 6 passages each, when the names of both have come, then 8 of the 10 passages left go at once, and the next once one of them has come", async () => {
+  const page = await openPage();
+  const texts = Array.from({ length: 6 }, (_, index) => long(`Part ${index + 1}.`));
+  page.translationOfFile(fileOf(texts));
+  page.translationOfFile(fileOf(texts, "docs/README.md"));
+  const firsts = (await sent()).length;
+  await answer(0, 0, "第1部。", NAMES);
+  await answer(1, 0, "第1部。", NAMES);
+  const atOnce = (await sent()).length;
+  await answer(2, 1, "第2部。");
+  expect([firsts, atOnce, (await sent()).length]).toEqual([2, 8, 1]);
+});
 
-// 003
-test.failing(
-  "Given a passage of two blocks, when its reply leaves one out, then that block stays as written, the user is told, and it alone goes again on a page opened anew",
-  async () => {
-    const page = await openPage();
-    const told = (await notices()).length;
-    const texts = ["It keeps each note.", "A pick names its lines."];
-    const translation = page.translationOfFile(fileOf(texts));
-    await sent();
-    await answer(0, 1, "指定箇所は行を示します。", NAMES);
-    const shown = readIn(translation, texts);
-    const anew = await openPage();
-    anew.translationOfFile(fileOf(texts));
-    expect([shown, translation?.isComing(), (await notices()).slice(told), await sent()]).toEqual([
-      [undefined, "指定箇所は行を示します。"],
-      false,
-      [
-        {
-          type: "error",
-          title: "spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します",
-        },
-      ],
-      [["sonnet", [0], ["above", "around"], NAMES]],
-    ]);
-  },
-);
+test("Given a file translated on a page before, when it's opened again with one block changed, then that block alone goes, with the names kept, and the others read at once", async () => {
+  const before = await openPage();
+  before.translationOfFile(fileOf(TEXTS, "docs/again.md"));
+  await sent();
+  await answer(0, 0, "一。", NAMES);
+  await sent();
+  // A name for what has one already doesn't take its place, as the user has read it so called.
+  await answer(1, 1, "二。", [{ written: "note", name: "ノート" }]);
+  await answer(2, 2, "三。", [{ written: "pick", name: "指定箇所" }]);
+  const changed = [TEXTS[0] ?? "", long("A pick."), TEXTS[2] ?? ""];
+  const translation = translationOfFile(fileOf(changed, "docs/again.md"));
+  expect([await sent(), readIn(translation, changed)]).toEqual([
+    [["sonnet", [1], ["above", "around"], [...NAMES, { written: "pick", name: "指定箇所" }]]],
+    ["一。", undefined, "三。"],
+  ]);
+});
 
-// 003
-test.failing(
-  "Given a rendered file mostly in the page's language, when it's translated, then it reads as written, and nothing goes",
-  async () => {
-    const translation = translationOfFile(fileOf(["各メモを残します。", "Notes"]));
-    expect([translation, await sent()]).toEqual([undefined, []]);
-  },
-);
+test("Given a file translated by Sonnet, when the user picks Haiku and then Sonnet again, then Haiku is asked for its own translation and names, and Sonnet's reads again with nothing asked", async () => {
+  const page = await openPage();
+  const file = fileOf([TEXTS[0] ?? ""]);
+  page.translationOfFile(file);
+  await sent();
+  await answer(0, 0, "Sonnet の訳。", NAMES);
+  pickModel("haiku");
+  const byHaiku = page.translationOfFile(file);
+  const toHaiku = await sent();
+  await answer(1, 0, "Haiku の訳。", NAMES);
+  const shown = byHaiku?.of(TEXTS[0] ?? "");
+  pickModel("sonnet");
+  const again = page.translationOfFile(file)?.of(TEXTS[0] ?? "");
+  expect([toHaiku, shown, again, await sent()]).toEqual([
+    [["haiku", [0], ["whole"], undefined]],
+    "Haiku の訳。",
+    "Sonnet の訳。",
+    [],
+  ]);
+});
 
-// 005
+test("Given a passage of two blocks, when its reply leaves one out, then that block stays as written, the user is told, and it alone goes again on a page opened anew", async () => {
+  const page = await openPage();
+  const told = (await notices()).length;
+  const texts = ["It keeps each note.", "A pick names its lines."];
+  const translation = page.translationOfFile(fileOf(texts));
+  await sent();
+  await answer(0, 1, "指定箇所は行を示します。", NAMES);
+  const shown = readIn(translation, texts);
+  const anew = await openPage();
+  anew.translationOfFile(fileOf(texts));
+  expect([shown, translation?.isComing(), (await notices()).slice(told), await sent()]).toEqual([
+    [undefined, "指定箇所は行を示します。"],
+    false,
+    [
+      {
+        type: "error",
+        title: "spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します",
+      },
+    ],
+    [["sonnet", [0], ["above", "around"], NAMES]],
+  ]);
+});
+
+test("Given a block whose translation comes blank, when it comes, then the block stays as written, and the user is told that the translation leaves it out", async () => {
+  const told = (await notices()).length;
+  const translation = translationOfFile(fileOf(["It keeps each note."], "docs/blank.md"));
+  await sent();
+  await answer(0, 0, " ", NAMES);
+  expect([
+    readIn(translation, ["It keeps each note."]),
+    (await notices()).slice(told).map(({ title }) => title),
+  ]).toEqual([
+    [undefined],
+    ["spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します"],
+  ]);
+});
+
+test("Given a passage, when a result of another shape comes, then the passage stays as written, and the user is told what it must hold", async () => {
+  const translation = translationOfFile(fileOf(["It keeps each note."], "docs/shape.md"));
+  await sent();
+  settleResult(commandIdAt(0), { names: [] });
+  await settle();
+  flush();
+  expect([
+    readIn(translation, ["It keeps each note."]),
+    translation?.isComing(),
+    (await notices()).at(-1)?.title,
+  ]).toEqual([
+    [undefined],
+    false,
+    'spot: Claude Code から読み取れない訳が届きました: a passage\'s translation must be a JSON object of "names", each a "written" and a "name", and "blocks", each an "id" and a "text", not left out',
+  ]);
+});
+
+test("Given a rendered file mostly in the page's language, when it's translated, then it reads as written, and nothing goes", async () => {
+  const translation = translationOfFile(fileOf(["各メモを残します。", "Notes"]));
+  expect([translation, await sent()]).toEqual([undefined, []]);
+});
+
+// TODO(rn@ccpm): 005 builds translationOfFile() for the form "source", and takes `failing` off.
 test.failing.each([
   [
     "with prose that its line doesn't hold, then that line stays as written, and its run alone goes",

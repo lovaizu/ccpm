@@ -2,9 +2,17 @@
 import type { ProseBlock } from "../../elements/translation";
 import type { FileProse } from "../../state/passages";
 
-// TODO(rn@ccpm): 003 fills markdownProse(), for a file's proseBlocksOf() or a diff's proseOnDiff().
-export function markdownProse(_path: string, _blocks: readonly ProseBlock[]): FileProse {
-  throw new Error("markdownProse() isn't built yet");
+export function markdownProse(path: string, prose: readonly ProseBlock[]): FileProse {
+  return {
+    path,
+    form: "markdown",
+    blocks: prose.map(({ text, headingLevel }, id) => ({
+      id,
+      text,
+      ...(headingLevel !== undefined && { headingLevel }),
+    })),
+    words: prose.map(({ words }) => words),
+  };
 }
 
 // TODO(rn@ccpm): 004 fills htmlProse(), and FileHtml.tsx hands the frame what translationOfFile()

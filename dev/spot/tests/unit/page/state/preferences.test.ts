@@ -164,32 +164,28 @@ test("Given a restored page, when the server refuses a preference, then the user
   });
 });
 
-// TODO(rn@ccpm): 003 builds useTranslationModel(), and takes `failing` off.
-test.failing(
-  "Given Haiku kept for the workers and no model for the translation, when the user turns the translation's model twice, then the page shows Sonnet, Haiku, and Sonnet again, and the server keeps each beside the workers' Haiku",
-  async () => {
-    restorePreferences({ model: "haiku" });
+test("Given Haiku kept for the workers and no model for the translation, when the user turns the translation's model twice, then the page shows Sonnet, Haiku, and Sonnet again, and the server keeps each beside the workers' Haiku", async () => {
+  restorePreferences({ model: "haiku" });
+  flush();
+  asked.length = 0;
+  reply("PUT /api/preferences", "PUT /api/preferences");
+  const { inUse, next, turn } = useTranslationModel();
+  const shown = [[inUse(), next()]];
+  for (let time = 0; time < 2; time += 1) {
+    turn();
     flush();
-    asked.length = 0;
-    reply("PUT /api/preferences", "PUT /api/preferences");
-    const { inUse, next, turn } = useTranslationModel();
-    const shown = [[inUse(), next()]];
-    for (let time = 0; time < 2; time += 1) {
-      turn();
-      flush();
-      shown.push([inUse(), next()]);
-    }
-    await settle();
-    expect([shown, asked.map((each) => each.body)]).toEqual([
-      [
-        ["sonnet", "haiku"],
-        ["haiku", "sonnet"],
-        ["sonnet", "haiku"],
-      ],
-      [
-        '{"model":"haiku","translationModel":"haiku"}',
-        '{"model":"haiku","translationModel":"sonnet"}',
-      ],
-    ]);
-  },
-);
+    shown.push([inUse(), next()]);
+  }
+  await settle();
+  expect([shown, asked.map((each) => each.body)]).toEqual([
+    [
+      ["sonnet", "haiku"],
+      ["haiku", "sonnet"],
+      ["sonnet", "haiku"],
+    ],
+    [
+      '{"model":"haiku","translationModel":"haiku"}',
+      '{"model":"haiku","translationModel":"sonnet"}',
+    ],
+  ]);
+});

@@ -7,10 +7,7 @@ import {
 } from "../../../../../plugins/spot/hooks/translate";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
-
-// TODO(rn@ccpm): each case is `failing` until the task that its mark names builds what it checks,
-// and then loses the word. 003 puts replies of the real models, recorded by $.model.complete, in
-// place of the answers written by hand below, and 005 does so for a source's.
+import recorded from "./recorded/claude-code-2.1.357.json";
 
 // What each system prompt tells is read by the user in the translations that it gives.
 const MARKDOWN_GUIDE = markdownGuideOf("ja");
@@ -52,8 +49,7 @@ const DOCUMENT = `<document>
 </document>
 `;
 
-// 003
-test.failing.each([
+test.each([
   [
     "a file with no names yet, for Sonnet",
     { model: "sonnet", blocks: [TITLE, FIRST], context: { whole: [TITLE, FIRST, PICK] } },
@@ -101,7 +97,7 @@ ${PASSAGE}`,
   },
 );
 
-// 005
+// TODO(rn@ccpm): 005 builds what this checks, and takes `failing` off.
 test.failing(
   "Given a passage of a code file, when the model is asked, then each line of a run goes with its number in the file, and the pieces of prose are asked for",
   () => {
@@ -147,57 +143,53 @@ Translate the prose in each block of <blocks_to_translate> into Japanese, ${TO_N
   },
 );
 
-// 003
-test.failing(
-  "Given a passage with no block, when the model is asked, then the passage is refused, saying what it must hold",
-  () => {
-    const asked = {
-      language: "ja",
-      form: "markdown",
-      model: "sonnet",
-      blocks: [],
-      context: { whole: [TITLE] },
-    };
-    expect(thrown(() => passageRequest(asked))).toEqual({
-      type: WrongMessage,
-      message: "a passage must hold a block to translate, not []",
-    });
-  },
-);
+test("Given a passage with no block, when the model is asked, then the passage is refused, saying what it must hold", () => {
+  const asked = {
+    language: "ja",
+    form: "markdown",
+    model: "sonnet",
+    blocks: [],
+    context: { whole: [TITLE] },
+  };
+  expect(thrown(() => passageRequest(asked))).toEqual({
+    type: WrongMessage,
+    message: "a passage must hold a block to translate, not []",
+  });
+});
 
-const ASKED = {
-  language: "ja",
-  form: "markdown",
-  model: "haiku",
-  blocks: [TITLE, FIRST],
-  context: { whole: [TITLE, FIRST, PICK] },
-};
+const BY_SONNET = recorded.calls["model.complete, a passage of a file with no names, by Sonnet"];
+const BY_HAIKU = recorded.calls["model.complete, a passage with the file's names, by Haiku"];
 
 const answered = (reply: unknown) => ({ isAnswered: true as const, text: JSON.stringify(reply) });
+const completedOf = ({ text }: { text: string }) => ({ isAnswered: true as const, text });
 
-// 003
-test.failing(
-  "Given a reply that holds a heading with its marks, a paragraph, and a block that the passage didn't ask for, when it's read, then the heading goes back without its marks, the paragraph as it came, and the other block not at all",
-  () => {
-    const reply = answered({
-      names: NAMES,
-      blocks: [
-        { id: 0, text: "# メモ帳" },
-        { id: 1, text: "各メモを残します。" },
-        { id: 2, text: "指定箇所は行を示します。" },
-      ],
-    });
-    expect(passageTranslated(reply, ASKED)).toEqual({
-      names: NAMES,
-      blocks: [
-        { id: 0, text: "メモ帳" },
-        { id: 1, text: "各メモを残します。" },
-      ],
-    });
-  },
-);
+test("Given Sonnet's reply that holds a heading with its marks and a paragraph, when it's read, then the names go back, the heading without its marks, and the paragraph as it came", () => {
+  expect(passageTranslated(completedOf(BY_SONNET.result), BY_SONNET.asked)).toEqual({
+    names: NAMES,
+    blocks: [
+      { id: 0, text: "メモ" },
+      { id: 1, text: "それぞれのメモを保持します。" },
+    ],
+  });
+});
 
-// 005
+test("Given Haiku's reply to a passage whose things all have names, when it's read, then its block goes back with no name", () => {
+  expect(passageTranslated(completedOf(BY_HAIKU.result), BY_HAIKU.asked)).toEqual({
+    names: [],
+    blocks: [{ id: 2, text: "ピックは、自身の行に名前を付けます。" }],
+  });
+});
+
+test("Given a reply that holds a block that the passage didn't ask for, when it's read, then that block doesn't go back", () => {
+  const asked = { ...BY_SONNET.asked, blocks: [FIRST] };
+  expect(passageTranslated(completedOf(BY_SONNET.result), asked)).toEqual({
+    names: NAMES,
+    blocks: [{ id: 1, text: "それぞれのメモを保持します。" }],
+  });
+});
+
+// TODO(rn@ccpm): 005 builds what this checks, puts a recorded reply in place of the one by hand,
+// and takes `failing` off.
 test.failing(
   "Given a reply to a passage of a code file, when it's read, then its pieces go back by their lines' numbers in the file, one whose line the passage doesn't hold among them",
   () => {
@@ -209,7 +201,7 @@ test.failing(
       ],
     };
     const asked = {
-      ...ASKED,
+      ...BY_HAIKU.asked,
       form: "source",
       blocks: [{ id: 12, text: "// It keeps each note." }],
     };
@@ -217,8 +209,7 @@ test.failing(
   },
 );
 
-// 003
-test.failing.each([
+test.each([
   [
     "no answer",
     { isAnswered: false as const, reason: "aborted" },
@@ -226,9 +217,9 @@ test.failing.each([
   ],
   [
     "a reply cut short",
-    { isAnswered: true as const, text: '{"names":[],"blo' },
+    completedOf({ text: BY_HAIKU.result.text.slice(0, 16) }),
     'spot: a passage\'s translation must be a JSON object of "names", each a "written" and a "name", and "blocks", each an "id" and a "text", not "{\\"names\\":[],\\"blo"',
   ],
 ])("Given %s, when it's read, then the page is told why", (_, completed, error) => {
-  expect(passageTranslated(completed, ASKED)).toEqual({ error });
+  expect(passageTranslated(completed, BY_HAIKU.asked)).toEqual({ error });
 });

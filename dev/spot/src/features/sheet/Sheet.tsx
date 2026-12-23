@@ -14,19 +14,21 @@ import {
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
-import { Cross } from "../../elements/Icons";
+import { Bot, Cross } from "../../elements/Icons";
 import { CARD_GAP_PX } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
+import Spinner from "../../elements/Spinner";
 import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { keepWidthPx, widthPxOf } from "../../state/preferences";
+import { keepWidthPx, useTranslationModel, widthPxOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
+import type { TranslationModel } from "../../../../../plugins/spot/server/passage";
 import type { Body, Parts } from "./kind";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
@@ -37,25 +39,36 @@ function views() {
   ] as const;
 }
 
-// TODO(rn@ccpm): 003 shows the sign of work under way in this toggle while the kind's
-// isTranslating() is true, and to its right the button of the model that translates: an IconButton as
-// SpotLayout.tsx's of the workers' model, by useTranslationModel(), its tooltip saying "Translation's
-// model: Sonnet (click for Haiku)", or 「翻訳のモデル: Sonnet（クリックで Haiku に切り替え）」. The
-// button shows while isTranslating() gives a boolean, before Translate is on too, so that it never
-// stands beside a view that another model still translates. 005 shows it wherever the toggle shows.
-
 // A file and its diff start as written, so that none of the prose goes to a model until the
 // developer asks.
 function TranslateToggle(props: {
   when: boolean;
+  isTranslating: boolean | undefined;
   pressed: boolean;
   onPressed: (on: boolean) => void;
 }) {
+  const model = useTranslationModel();
+  const nameOf = (name: TranslationModel) => t(`header.${name}`);
   return (
     <Show when={props.when}>
-      <Toggle pressed={props.pressed} onPressed={props.onPressed}>
-        {t("file.translate")}
-      </Toggle>
+      <div class="flex items-center gap-0.5">
+        <Toggle pressed={props.pressed} onPressed={props.onPressed}>
+          <Show when={props.isTranslating} fallback={t("file.translate")}>
+            <Spinner label={t("file.translate")} inherits />
+          </Show>
+        </Toggle>
+        {/* TODO(rn@ccpm): 005 shows the button wherever the toggle shows. Until then, it never stands
+            beside a view that another model still translates. */}
+        <Show when={props.isTranslating !== undefined}>
+          <IconButton
+            label={t("file.translationModel", nameOf(model.inUse()), nameOf(model.next()))}
+            code={nameOf(model.inUse())}
+            onClick={model.turn}
+          >
+            <Bot />
+          </IconButton>
+        </Show>
+      </div>
     </Show>
   );
 }
@@ -184,6 +197,7 @@ export function useKindSheet<P extends Parts>(
     <>
       <TranslateToggle
         when={parts().translates?.() === true}
+        isTranslating={parts().isTranslating?.()}
         pressed={translated()}
         onPressed={setTranslated}
       />
