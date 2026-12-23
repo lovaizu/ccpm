@@ -89,8 +89,8 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
     sort = _SORT[role]
     entry = each.get("entry", "")
-    # An entry of the role's own sort is one that a stop left with no result, as rn's hook moves
-    # the task on once a result is there.
+    # An entry of the role's own sort still waits on the role, as a stop or the role's point left
+    # it, since rn's hook moves the task on once the role has made it.
     if entry.endswith(f"-{sort}"):
         return os.path.join(root, entry)
     made = rounds.entries(root, schemas)

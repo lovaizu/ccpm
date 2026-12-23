@@ -102,9 +102,10 @@
   <text class="label small halo mid" x="838" y="238" text-anchor="middle">gives the aim,</text>
   <text class="label small halo mid" x="838" y="254" text-anchor="middle">starts a task, records a word</text>
   <text class="data halo mid" x="838" y="270" text-anchor="middle">Steering, Task, Sign-off</text>
-  <path class="line dashed" d="M916,318 L764,318" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="840" y="334" text-anchor="middle">names what's due</text>
-  <text class="data halo mid" x="840" y="350" text-anchor="middle">Stage, Task</text>
+  <path class="line dashed" d="M916,304 L764,304" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="840" y="320" text-anchor="middle">names what's due, and what</text>
+  <text class="label small halo mid" x="840" y="336" text-anchor="middle">an aim closed or let go of</text>
+  <text class="data halo mid" x="840" y="352" text-anchor="middle">Stage, Task, Round, Fix</text>
   <path class="line" d="M700,250 L916,120" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="790" y="172" text-anchor="end">pushes, opens the pull request</text>
   <text class="label small halo end" x="790" y="188" text-anchor="end">and issues</text>

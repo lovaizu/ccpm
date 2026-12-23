@@ -13,6 +13,8 @@
 - S5: the user wants to call the work off, keeping only what they choose of it.
 - S6: the user wants what rn makes first for speed, such as a first working version, to end up as
   well designed as the rest of the work, and free of anything that adds nothing.
+- S7: the user wants to leave long work to rn, with each piece that gets finished carrying the work
+  on, so that nothing stands still for hours or is made twice.
 
 ## Solution strategy
 
@@ -91,7 +93,7 @@ the stages of development that the user chooses for the work, and cuts everythin
     each change that would alter either to the user.
   - P6.4: refactoring hands the user each large gap that it finds in a part that no best practice
     has ever been applied to.
-- P7: nothing lost on a stop
+- P7: nothing lost while the work stops or goes on
   - P7.1: the work's records lie in its files on its branch, from which any conversation goes on.
   - P7.2: each end of a purpose, such as a role's result, an agreed aim, or a stop, reaches the
     remote at once.
@@ -99,6 +101,14 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P7.4: each record that this version of rn writes has one writer.
   - P7.5: records that another version of rn wrote are brought into this version's form before the
     work goes on.
+  - P7.6: each result that the work doesn't go on from reaches the one who leads the work at once,
+    with why, and with how the work can go on.
+  - P7.7: a change to what's left to do keeps each making, trial, and mend under way that it neither
+    closes nor replaces with another.
+  - P7.8: each step of the work that such a change closes, and each making, trial, or mend under way
+    that it ends, is named at once to the one who leads the work.
+  - P7.9: a step of the work closes as done only once a role has given a result in it, which can be
+    a point that only the user can settle.
 - P8: one flow for each work, and where the work stands always shown
   - P8.1: rn proposes the basic flow of six stages, in this order: hearing, requirements, design,
     development and tests, refactoring, and inspection.
@@ -356,7 +366,8 @@ Strategies:
 - repository (script)\
   Answers for where the work and its trial copies lie in the user's repository and on the system.
 - role-ended hook (hook, script)\
-  Holds each role until its result is whole, and hands the result on.
+  Holds each role until its result is whole, hands the result on, and answers for the orchestrator
+  hearing of each result that steering doesn't take.
 - permission hook (hook, script)\
   Keeps the work running while the user is away.
 
@@ -393,8 +404,8 @@ Strategies:
   Intent: the user's word that ends a stage is theirs.\
   Over: commands that an AI can call, as an AI that gives out work could then end a stage in the
   user's place.
-- The role-ended hook keeps a role going until its result holds the form of its schema, then hands
-  the result to steering. [P7.4]\
+- The role-ended hook keeps a role going until its result holds the form of its schema, or its
+  task has closed, as S7 shows, then hands the result to steering. [P7.4]\
   Intent: no step reads a result out of its form.\
   Over: the role's last message, as no script can check free text.
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
@@ -483,6 +494,7 @@ sequenceDiagram
     H-->>G: keeps it going, saying what's wrong (Result) [P7.4]
   end
   H->>S: hands on the result (Result) [P7.4]
+  Note over H,S: any role's result that steering doesn't take reaches the orchestrator as S7 shows [S7]
   G-->>O: gives its result (Result) [P5.1]
   alt the result is a point [P2.6]
     O->>U: puts the point as given (Point) [P2.6]
@@ -794,6 +806,103 @@ Strategies:
   Intent: the prototype's code goes through the design, named where the generator reads its task.\
   Over: a record of the prototype's files that steering hands on, as it would give the task's words
   a second writer, while the orchestrator already writes each task's words.
+
+#### S7: each result carries the work on, or the orchestrator knows why not
+
+A role's end:
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant O as orchestrator
+  participant RL as roles
+  participant H as role-ended hook
+  participant S as steering
+  U->>O: leaves the work to rn (Work) [S7]
+  O->>RL: starts a role on its Round or Fix, or gives it the answer to its point (Round) [P2.6]
+  RL->>H: ends, naming its result (Result) [P7.4]
+  H->>S: hands on the result (Result) [P7.4]
+  alt the task still stands at that Round or Fix, with no later role's result in it [S7]
+    S-->>H: takes it, moving the task on (Task) [S7]
+    RL-->>O: gives its result (Result) [P5.1]
+  else the task has closed, has let go of that Round or Fix, or holds a later role's result in it [P7.6]
+    S-->>H: says that it doesn't take the result, why, and which aim carries the work on (Result) [P7.6]
+    H-->>RL: keeps it going until its last reply carries those words as given, with what it made, found, or asks where the task has closed (Result) [P7.6]
+    RL->>H: ends, its last reply carrying them (Result) [P7.6]
+    RL-->>O: gives its result, with those words (Result) [P7.6]
+    opt what the role made, found, or asked still bears on the work [P5.1]
+      O->>S: gives the aim that carries the work on from it (Steering) [P7.6]
+    end
+  end
+```
+
+An aim given while roles run:
+
+```mermaid
+sequenceDiagram
+  participant O as orchestrator
+  participant S as steering
+  O->>S: gives the aim, with each task left (Steering) [P5.4]
+  alt the aim completes a task in which no Round or Fix holds a role's result yet [P7.9]
+    S-->>O: refuses the whole aim, naming the task and why (Task) [P7.9]
+    O->>S: gives the aim again, mended (Steering) [P7.9]
+  else each task that the aim completes has a Round or a Fix that holds a role's result [P7.9]
+    S-->>O: names each task closed, as completed or canceled, and each Round or Fix under way let go of, then what's due (Task) [P7.8]
+    opt the orchestrator didn't mean one of them [P7.8]
+      O->>S: gives the aim that carries the work on from it (Steering) [P7.6]
+    end
+  end
+```
+
+Strategies:
+
+- steering takes a role's result while the task still stands at the role's Round or Fix and no later
+  role has given a result in it, whether the task waits on that role or on what the role's earlier
+  result led to. A Round counts once against the limit on making again, however often its evaluator
+  ends. [S7]\
+  Intent: a role that goes on with the answer to its point, or after it already ended, carries the
+  work on as at its first end.\
+  Over: taking a result only while the task waits on its role, as a point has the task wait on the
+  orchestrator, so what the role makes on the answer would never count. Over: taking every result,
+  as one of a step that the work has moved past would move the task on from where it stands now.
+- steering says of each result that it doesn't take which of three ways left it, and the aim that
+  carries the work on from what the role left in the worktree: where the task has closed, a new task;
+  where the task let go of the Round or Fix, or a later role's result is in it, the same task with
+  the role to take next, or completed where what was made holds. [P7.6]\
+  Intent: the orchestrator mends each case through steering, never by a record made up by hand.
+- The role-ended hook keeps a role whose result steering doesn't take going until the role's last
+  reply carries steering's words as given, and then lets it end. [P7.6]\
+  Intent: the orchestrator learns of it as the role ends, in the reply that it reads anyway, and the
+  role still ends.\
+  Over: the hook telling the orchestrator itself, as Claude Code hands what a hook says at a
+  subagent's end to that subagent alone, by its
+  [hooks reference](https://code.claude.com/docs/en/hooks#subagentstop). Over: letting the role end
+  wherever Claude Code marks it as already kept going, as a role kept going for a result out of its
+  form carries the same mark, and would end with nothing said.
+- Once a role's task has closed, the role-ended hook asks the role for no result file, but for a last
+  reply that carries, with steering's words, what the role made, found, or asks. At the role's end,
+  steering removes whatever the role wrote in the closed task's Round or Fix after the close.
+  [P7.6]\
+  Intent: the orchestrator has the whole result from the reply alone, and nothing of a closed task's
+  Rounds stays among the work's records.
+- An aim that names for a task the role that its Round or Fix under way waits on keeps that Round or
+  Fix, as an aim that names no role does, and only another role lets go of it. A Round or Fix is
+  under way until each role that it takes has given its result, and one whose role asked a point
+  waits on that role still. [P7.7]\
+  Intent: an aim that copies a task as it stands, or that carries the answer to a role's point,
+  leaves the role's work to count.\
+  Over: starting a new Round or Fix wherever an aim names a role, as the result of the role still
+  running would then belong to none, and its work would be made again.
+- steering names, in its answer to an aim, each task that the aim closed, as completed or canceled,
+  and each Round or Fix under way that it let go of. [P7.8]\
+  Intent: the orchestrator sees a wrong close or a dropped Round while it still holds what it meant.\
+  Over: refusing an aim that lets go of a Round under way, as steering can't tell a running role from
+  one that a stop ended, and the orchestrator may mean it.
+- steering refuses an aim that completes a task in which no Round or Fix holds a role's result yet,
+  and changes nothing by it. The orchestrator can still cancel such a task by leaving it out of the
+  aim, or start its role again. [P7.9]\
+  Intent: a task named by mistake stays to be made.\
+  Over: closing it and saying so, as nothing shows that anything was made in it.
 
 ### Deployment
 
