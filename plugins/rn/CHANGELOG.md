@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Long work that you leave to rn no longer stands still for hours, or gets made twice, after one of rn's roles has finished its part.
+
 ## [0.18.0] - 2026-12-23
 
 ### Changed

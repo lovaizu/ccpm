@@ -18,6 +18,8 @@ from steering.command import USAGE, main
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
+POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
+MORE = {"result": "evaluated", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
 RESTS_ON = ["The total has two decimals.", "The invoice fits one page."]
 
 
@@ -138,14 +140,17 @@ def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: Wor
     """Given a steering whose command waits on the orchestrator's weighing of 01-content.
     When an aim that keeps both tasks and says the command is completed is given to `steering
     aim`.
-    Then the guide is due to make, closed.json holds the command, completed, and the command's
-    Rounds are gone, as no role starts for it."""
+    Then it names the command closed as completed, then the guide due to make, closed.json holds
+    the command, completed, and the command's Rounds are gone, as no role starts for it."""
     at(made, next="orchestrator", entry="01-content", evaluated=1)
-    rn_files.write_json(os.path.join(rounds_of(made), "01-content", "generator.json"), MADE)
+    round_holding(made, {"generator": MADE, "evaluator": MORE})
     aim = rn_files.aim([{**rn_files.tasks()[0], "next": "completed"}, rn_files.tasks()[1]])
     assert call(made, "aim", words=json.dumps(aim)) == (
         0,
-        f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator\n{where.line(held(made)['flow'])}\n",
+        (
+            f"closed task 001 as completed: {rn_files.TASKS[0]['task']}\n"
+            f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator\n{where.line(held(made)['flow'])}\n"
+        ),
         "",
     )
     with open(made.closed, encoding="utf-8") as f:
@@ -153,6 +158,106 @@ def test_a_task_the_aim_says_is_completed_closes_into_the_closed_tasks(made: Wor
     command = {**rn_files.tasks()[0], "next": "orchestrator", "entry": "01-content"}
     assert closed == [{**command, "evaluated": 1, "closed": "completed"}]
     assert not os.path.exists(rounds_of(made))
+
+
+def round_holding(work: WorkPlace, results: dict[str, Any], entry: str = "01-content") -> None:
+    os.makedirs(os.path.join(rounds_of(work), entry))
+    for role, result in results.items():
+        rn_files.write_json(os.path.join(rounds_of(work), entry, f"{role}.json"), result)
+
+
+def aimed_next(work: WorkPlace, next_: str) -> tuple[int, str, str]:
+    aim = rn_files.aim([{**rn_files.tasks()[0], "next": next_}, rn_files.tasks()[1]])
+    return call(work, "aim", words=json.dumps(aim))
+
+
+@pytest.mark.parametrize(
+    ("next_", "entry", "results", "told"),
+    [
+        ("generator", "01-content", {}, "generator"),
+        ("evaluator", "01-content", {"generator": MADE}, "evaluator"),
+        ("fixer", "01-fix", {}, "fixer"),
+        ("orchestrator", "01-content", {"generator": POINT}, "generator"),
+    ],
+    ids=["generator-runs", "evaluator-runs", "fixer-runs", "point-answered"],
+)
+def test_an_aim_that_names_the_role_a_round_waits_on_keeps_the_round(
+    made: WorkPlace, next_: str, entry: str, results: dict[str, Any], told: str
+) -> None:
+    """Given a command whose Round or Fix waits on its role, which still runs or asked a point.
+    When an aim that names that role as the command's next is given to `steering aim`.
+    Then the command keeps its Round or Fix, and the output is what's due alone."""
+    at(made, next=next_, entry=entry)
+    round_holding(made, results, entry)
+    line = where.line(held(made)["flow"])
+    assert aimed_next(made, told) == (0, f"make\t001\tcode\t{told}\n{line}\n", "")
+    assert command_of(made) == {**rn_files.tasks()[0], "next": told, "entry": entry}
+
+
+def test_an_aim_that_names_another_role_says_the_round_it_lets_go_of(made: WorkPlace) -> None:
+    """Given a command whose 01-content is made and waits on its evaluator.
+    When an aim whose command names fixer as its next is given to `steering aim`.
+    Then the command has its fixer next with no entry, and the output names 01-content let go of,
+    with the role it waited on, then what's due."""
+    at(made, next="evaluator", entry="01-content")
+    round_holding(made, {"generator": MADE})
+    assert aimed_next(made, "fixer") == (
+        0,
+        (
+            "let go of 01-content of task 001, which waited on its evaluator\n"
+            f"make\t001\tcode\tfixer\n{where.line(held(made)['flow'])}\n"
+        ),
+        "",
+    )
+    assert command_of(made) == {**rn_files.tasks()[0], "next": "fixer"}
+
+
+def test_a_round_whose_findings_are_weighed_is_made_again_as_a_new_one(made: WorkPlace) -> None:
+    """Given a command waiting on the orchestrator's weighing of what 01-content's evaluator found.
+    When an aim whose command names generator as its next is given to `steering aim`.
+    Then the command has its generator next with no entry, and the output is what's due alone, as
+    01-content was no longer under way."""
+    at(made, next="orchestrator", entry="01-content", evaluated=1)
+    round_holding(made, {"generator": MADE, "evaluator": MORE})
+    line = where.line(held(made)["flow"])
+    assert aimed_next(made, "generator") == (0, f"make\t001\tcode\tgenerator\n{line}\n", "")
+    assert command_of(made) == {**rn_files.tasks()[0], "next": "generator", "evaluated": 1}
+
+
+def test_a_task_left_out_while_its_role_runs_is_named_with_its_round(made: WorkPlace) -> None:
+    """Given a command whose generator runs in 01-content.
+    When an aim that keeps the guide alone is given to `steering aim`.
+    Then the output names the command closed as canceled and 01-content let go of, then what's
+    due."""
+    at(made, next="generator", entry="01-content")
+    aim = rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,)))
+    assert call(made, "aim", words=json.dumps(aim)) == (
+        0,
+        (
+            f"closed task 001 as canceled: {rn_files.TASKS[0]['task']}\n"
+            "let go of 01-content of task 001, which waited on its generator\n"
+            f"make\t002\treadme\tgenerator\n{where.line(held(made)['flow'])}\n"
+        ),
+        "",
+    )
+
+
+def test_an_aim_that_completes_a_task_with_no_result_is_refused(made: WorkPlace) -> None:
+    """Given the guide as the only task left, never started.
+    When an aim that says the guide is completed is given to `steering aim`.
+    Then it gives 1 naming the guide and what to do instead, and changes nothing."""
+    steering(made, rn_files.steering((rn_files.GUIDE_ID,)))
+    aim = rn_files.aim([{**rn_files.tasks()[1], "next": "completed"}])
+    assert call(made, "aim", words=json.dumps(aim)) == (
+        1,
+        "",
+        (
+            "steering: task 002 has made nothing to complete, as no Round or Fix of it holds a"
+            " role's result; leave it out to cancel it, or keep it with no next to have it made:"
+            f" {rn_files.TASKS[1]['task']}\n"
+        ),
+    )
+    assert unchanged(made)
 
 
 @pytest.mark.parametrize(

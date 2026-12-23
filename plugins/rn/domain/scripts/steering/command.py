@@ -13,7 +13,7 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, due, flow, kept, older, record, rounds, start
+from steering import closed, due, flow, kept, older, record, rounds, start, told
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
@@ -87,11 +87,12 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     if found:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
-    steering, ended = record.taken_in(held, aim, closed.held(work, schemas))
+    stands = rounds.stands(work, held["tasks"] if held else [])
+    steering, ended = record.taken_in(held, aim, closed.held(work, schemas), stands)
     steering = flow.moved(flow.staged(steering))
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, ended, schemas, aim.get("closed", []))
-    return 0, _lines(due.due(steering)), ""
+    return 0, _lines([*told.ended(steering, ended, stands), *due.due(steering)]), ""
 
 
 def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:

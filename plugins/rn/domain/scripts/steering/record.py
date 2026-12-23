@@ -1,14 +1,15 @@
-"""What each change makes of the work's steering, down to how many evaluated Rounds a task has had
-against their limit."""
+"""What each change makes of the work's steering, within the limit on a task's evaluated Rounds."""
 
 from __future__ import annotations
 
 import copy
+from collections.abc import Mapping
 from typing import Any
 
 from fault import Wrong
 
 from steering import roles, stages
+from steering.rounds import Stand
 
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
@@ -20,10 +21,13 @@ _WAY = ("next", "evaluated", "entry")
 
 
 def taken_in(
-    steering: Steering | None, aim: dict[str, Any], closed: list[dict[str, Any]]
+    steering: Steering | None,
+    aim: dict[str, Any],
+    closed: list[dict[str, Any]],
+    stands: Mapping[str, Stand],
 ) -> tuple[Steering, list[dict[str, Any]]]:
     held = steering or {}
-    tasks, ended = _tasks_taken(held.get("tasks", []), aim["tasks"], closed)
+    tasks, ended = _tasks_taken(held.get("tasks", []), aim["tasks"], closed, stands)
     told: Steering = {}
     if "ost" in aim:
         told["ost"] = copy.deepcopy(aim["ost"])
@@ -38,7 +42,10 @@ def taken_in(
 
 
 def _tasks_taken(
-    held_tasks: list[dict[str, Any]], told_tasks: list[dict[str, Any]], closed: list[dict[str, Any]]
+    held_tasks: list[dict[str, Any]],
+    told_tasks: list[dict[str, Any]],
+    closed: list[dict[str, Any]],
+    stands: Mapping[str, Stand],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """An id is never given again."""
     held = {each["id"]: each for each in held_tasks}
@@ -52,11 +59,12 @@ def _tasks_taken(
                 " fixer, and to make it again from its first Round, a new one with no next"
             )
         if each.get("next") == "completed":
-            completed.append(_completed(each, held))
+            completed.append(_completed(each, held, stands))
             continue
         if "id" not in each:
             last += 1
-        tasks.append(_task(each, held.get(each.get("id", "")), f"{last:03d}"))
+        key = each.get("id", f"{last:03d}")
+        tasks.append(_task({**each, "id": key}, held.get(key), stands.get(key)))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
     return tasks, [*completed, *canceled]
@@ -73,17 +81,25 @@ def solutions(opportunities: list[dict[str, Any]] | None) -> list[dict[str, Any]
     return found
 
 
-def _completed(told: dict[str, Any], held: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _completed(
+    told: dict[str, Any], held: dict[str, dict[str, Any]], stands: Mapping[str, Stand]
+) -> dict[str, Any]:
     if "id" not in told:
         raise Wrong(
             "a new task has made nothing to complete; say completed only of a task that's left,"
             " by its id"
         )
+    if not stands[told["id"]].has_result:
+        raise Wrong(
+            f"task {told['id']} has made nothing to complete, as no Round or Fix of it holds a"
+            " role's result; leave it out to cancel it, or keep it with no next to have it made:"
+            f" {told['task']}"
+        )
     return {**held[told["id"]], "closed": "completed"}
 
 
-def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[str, Any]:
-    kept = {"id": told.get("id", new)}
+def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None) -> dict[str, Any]:
+    kept = {"id": told["id"]}
     kept.update({key: told[key] for key in _TOLD if key in told})
     if kept["stage"] == "refactoring" and "refactor" not in kept:
         raise Wrong(
@@ -93,6 +109,8 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[st
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
+    if stand is not None and said is not None and said == stand.waits_on:
+        return {**kept, "next": said}
     if said is not None or had is None:
         said = roles.first(told["stage"], said)
     if said is None:
@@ -108,28 +126,19 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, new: str) -> dict[st
 
 
 def moved(
-    steering: Steering, results: dict[str, dict[str, dict[str, Any]]]
+    steering: Steering, task: str, role: str, result: dict[str, Any], evaluated: int
 ) -> tuple[Steering, list[dict[str, Any]]]:
+    """Goes by the role that ended, not by the one the task waits on, as a role may end again, such
+    as once it has the answer to its point."""
     marked = copy.deepcopy(steering)
-    left, completed = [], []
-    for each in marked["tasks"]:
-        role = roles.next_role(each)
-        found = results.get(each["id"], {}).get(role) if "entry" in each else None
-        if found is None or not _ended(each, role, found):
-            left.append(each)
-        else:
-            completed.append({**each, "closed": "completed"})
-    marked["tasks"] = left
-    return marked, completed
-
-
-def _ended(each: dict[str, Any], role: str, found: dict[str, Any]) -> bool:
+    each = next(each for each in marked["tasks"] if each["id"] == task)
     if role == "evaluator":
-        each["evaluated"] = each.get("evaluated", 0) + 1
-    goes_to = roles.after(each, role, found)
+        each["evaluated"] = evaluated
+    goes_to = roles.after(each, role, result)
     if goes_to is None:
-        return True
+        marked["tasks"].remove(each)
+        return marked, [{**each, "closed": "completed"}]
     if goes_to == "refactorer":
         each.pop("entry")
     each["next"] = goes_to
-    return False
+    return marked, []

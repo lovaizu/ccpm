@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, its tasks, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds, given by its id, keeps where it is on its way, unless the aim says what it takes next.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, its tasks, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds, given by its id, keeps where it is on its way, unless the aim names another role to take it next.",
  "type": "object",
  "required": [
   "tasks",
@@ -57,9 +57,10 @@
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
+      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started, which takes a Round or Fix of the task that holds a role's result. The role that the task's Round or Fix under way waits on, the evaluator among them, or one whose point is answered, keeps that Round or Fix, and any other role lets go of it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer.",
       "enum": [
        "generator",
+       "evaluator",
        "fixer",
        "refactorer",
        "completed"
