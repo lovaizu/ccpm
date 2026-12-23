@@ -41,8 +41,9 @@
         "最初の部分の訳が失敗してまだ名前の一覧がないときは、次の部分を同じように全文付きで一つだけ頼み、名前の一覧ができてから残りを並べて頼む。"
       ],
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "003",
