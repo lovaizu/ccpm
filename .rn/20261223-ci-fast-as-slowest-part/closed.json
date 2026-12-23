@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring the CI's design in dev/README.md, its software design and test design, to how CI runs its tests side by side on a push and each night.",
+      "kind": "software-design",
+      "rests_on": [
+        "Its section on one check job per Python, which leaves a job per plugin to #265, gives way to what this work settled.",
+        "Measured on 4 cores: spot's unit tests take 83 s one file at a time and 27 s by bun test --parallel=4, with the same 1,838 tests and 100% coverage; its five E2E tests take 76 s one at a time and 23 s with fullyParallel and a worker for each; both at once take 32 s. The E2E tests mostly wait, about 7 s of CPU in 76 s, as they replay recorded work at its recorded time.",
+        "In CI on 2026-12-23, a push that reached spot took 4 min 47 s: spot's unit tests 110 to 127 s, its E2E tests 76 s, check.sh 11 to 19 s, a job's setup about 30 s.",
+        "GitHub Actions' parallel steps are described in https://github.blog/changelog/2026-06-25-actions-steps-can-now-be-run-in-parallel/ and its workflow syntax reference; how a failed step in a group fails the job is to be confirmed on a real run."
+      ],
+      "stage": "design",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

@@ -27,20 +27,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Bring the CI's design in dev/README.md, its software design and test design, to how CI runs its tests side by side on a push and each night.",
-      "kind": "software-design",
-      "rests_on": [
-        "Its section on one check job per Python, which leaves a job per plugin to #265, gives way to what this work settled.",
-        "Measured on 4 cores: spot's unit tests take 83 s one file at a time and 27 s by bun test --parallel=4, with the same 1,838 tests and 100% coverage; its five E2E tests take 76 s one at a time and 23 s with fullyParallel and a worker for each; both at once take 32 s. The E2E tests mostly wait, about 7 s of CPU in 76 s, as they replay recorded work at its recorded time.",
-        "In CI on 2026-12-23, a push that reached spot took 4 min 47 s: spot's unit tests 110 to 127 s, its E2E tests 76 s, check.sh 11 to 19 s, a job's setup about 30 s.",
-        "GitHub Actions' parallel steps are described in https://github.blog/changelog/2026-06-25-actions-steps-can-now-be-run-in-parallel/ and its workflow syntax reference; how a failed step in a group fails the job is to be confirmed on a real run."
-      ],
-      "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "002",
       "task": "Find why spot's E2E case pr-diff at times waits in vain for the comment field on the added line 7 after its line number is pressed, and mend that cause, in spot where a user's press is lost too, or in the test where only the test errs.",
       "kind": "code",
@@ -68,7 +54,9 @@
       "kind": "code",
       "rests_on": [
         "The required check names tests and lint stay, and lint.yml, daily.yml, and lefthook.yml belong to lovaizu/repofiles, so they stay untouched.",
-        "A failed test in any parallel step fails the tests check, shown once on a real run."
+        "A failed test in any parallel step fails the tests check, shown once on a real run.",
+        "Before the third TODO mark of dev/README.md goes, real runs show also that a run that reaches spot ends in about the time of its slowest suite, and that each suite runs as many tests as before.",
+        "A first push shows the parallel steps' behavior before anything rests on it."
       ],
       "stage": "development-and-tests",
       "next": "generator"
@@ -104,7 +92,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
