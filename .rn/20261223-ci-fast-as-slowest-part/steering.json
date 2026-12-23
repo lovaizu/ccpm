@@ -37,7 +37,8 @@
         "GitHub Actions' parallel steps are described in https://github.blog/changelog/2026-06-25-actions-steps-can-now-be-run-in-parallel/ and its workflow syntax reference; how a failed step in a group fails the job is to be confirmed on a real run."
       ],
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
