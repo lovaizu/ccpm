@@ -3,7 +3,7 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
     "The request is issue #317, whose shape the user changed at the hearing: basically every piece is dog's, so no piece is taken off dog, and what dog keeps for each is whether it's active. /dog:up and /dog:dn run rn's up and dn on the active pieces alone. Only the user's word makes a piece active or inactive, and /dog:dn leaves it active.",
-    "A worktree and a branch are made where an active piece needs them and stay while the piece is inactive. They go once the piece's pull request is closed, merged or not, or on the user's word, and what GitHub doesn't hold is told and confirmed before it goes, as it can't come back. This replaces the issue's row by which a close without a merge keeps them, which was dog's own addition.",
+    "A worktree and a branch are made where an active piece needs them and stay while the piece is inactive. The worktree, the branch here, and the branch on GitHub all go once the piece's pull request is closed, merged or not, or on the user's word, and what GitHub doesn't hold is told and confirmed before it goes, as it can't come back. This replaces the issue's row by which a close without a merge keeps them, which was dog's own addition.",
     "Only the user marks the pull request ready and merges it."
   ],
   "flow": {
