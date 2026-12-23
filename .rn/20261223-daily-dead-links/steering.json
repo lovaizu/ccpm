@@ -20,20 +20,7 @@
     "what": "Mend the two links that make the Daily workflow fail on main, and nothing else.",
     "why": "Daily fails on every run, so a link that newly dies goes unnoticed among the failures."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Mend the link at .claude/rules/plugin-development.md:419 and the one at plugins/rn/domain/best-practices/architecture/test-strategy-guide.md:80.",
-      "kind": "general",
-      "rests_on": [
-        "The section that plugin-development.md cites is still there under the heading \"Solve, don't defer\", and only its id is now solve-dont-punt, so the link's text stays.",
-        "The O'Reilly page is sound for a reader but answers 403 to automated access, so the book's link goes to its publisher's own page, https://www.informit.com/store/working-effectively-with-legacy-code-9780131177055, which answers the link check."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user is away: each question that waits for them goes to the session \"/dog:up コマンド\" by SendMessage, in Japanese, one decision at a time, with its grounds, the options, and a recommendation; what the purpose already answers, rn settles.",
