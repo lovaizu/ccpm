@@ -22,27 +22,7 @@
     "what": "Have /dog:dn end each piece's session as soon as rn has stopped there, even where rn had nothing to push, and still never before all that the piece made is on GitHub.",
     "why": "The user wants to break off their work without being kept waiting, or having to ask what dog waits for, once everything has stopped."
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Have sessions' `session stop` end a piece's session as the design in dev/dog/architecture.md says, with its unit tests, and bring what tells of the wait for a push into step: plugins/dog/domain/orchestrator.md, plugins/dog/README.md, and plugins/dog/CHANGELOG.md under Unreleased.",
-      "kind": "code",
-      "rests_on": [
-        "The unit tests in dev/dog/tests/unit/test_dog_sessions_stop.py cover, with herdr and without: nothing to push ends soon; a clean worktree isn't enough before rn's turn has begun and ended; a turn under way as the stop comes; something left unpushed is refused with what it is.",
-        "Each answer of a double is a record of what the real tool gave, in dev/dog/tests/recorded/. A new record comes from a throwaway session of herdr's or Claude Code's own, never from the user's sessions, and leaves nothing behind.",
-        "The refusal's message says what keeps the piece in words that hold where no push was due.",
-        "Seen with throwaway sessions (Claude Code 2.1.356): right after `claude --resume --bg`, `claude agents --json --all` shows the session idle, busy from about 0.1 s, and idle once the turn ended, with state still working in both idles. So the code has to see busy once before it takes idle as the end, and a look every five seconds can miss a turn that short; one look costs about 0.03 s. A stopped session has no status, which isn't idle.",
-        "Seen with a throwaway session (herdr 0.9.5): after a prompt from idle, the state stays idle for 0.2 to 0.3 s, then working, then idle, and state_change_seq rises by two even for a turn of under a second, so it shows a turn that the looks missed.",
-        "A session that is already gone as the stop comes, such as one that the user deleted in agent view, takes no stop and ends at once where GitHub holds all, as the present code and its unit test have it; dev/dog/architecture.md's strategy on giving rn's stop says so in a clause, which this task adds.",
-        "Without herdr, a first `session stop` of a session at rest has to go through: with Claude Code 2.1.356, `claude --resume` right after `claude stop` started a copy in 5 of 5 tries, as the stopped session was still ending, and half a second later it started none. So the wake waits, within the limit, until Claude Code shows that the session has ended, rather than for a fixed time, and a unit test on a record of that moment holds it.",
-        "The tests hold three more cases that a change could break unseen: a session at a question in the turn that took rn's stop isn't at rest; herdr's idle after the turn is its end as done is; a session deleted just after rn's stop was given ends. No test beyond these."
-      ],
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
     "The user finds the solution evident and has rn carry the work through the design, development and tests, and the inspection with no hand-over between, and wants one report alone, before the merge; only a decision that is theirs goes to them earlier.",
@@ -61,14 +41,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
