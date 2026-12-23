@@ -71,7 +71,7 @@
   "decisions": [
     "The talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose, and brings the user only what needs them, in Japanese, with a spot URL on the files to review; what a test can show is never put to the user to check.",
-    "Only the user marks the pull request ready and merges it. When they ask for the pull request to be met before its merge, rn asks dog's session \"/dog:up セッション再開\" by SendMessage: \"Review lovaizu/ccpm 265-ci-as-fast-as-slowest-part.\", and weighs the review with them.",
+    "Only the user marks the pull request ready and merges it. When they ask for the pull request to be met before its merge, rn asks dog's session \"/dog:up コマンド\" by SendMessage: \"Review lovaizu/ccpm 265-ci-as-fast-as-slowest-part.\", and weighs the review with them.",
     "lovaizu/ccpm#314 changes spot's tests at the same time, so whichever is merged later takes in the other.",
     "All tests that don't depend on each other run side by side, on a push and each night alike; only what must end first, such as finding which plugins a change reaches, comes before them. Lint stays as it is, as it already runs beside the tests and ends in about 30 seconds.",
     "The Python tests run on 3.9, which macOS's developer tools carry, and on the newest; spot's tests don't depend on Python, so they run once.",
@@ -108,5 +108,5 @@
       "inspection": "最終点検"
     }
   },
-  "rn": "0.18.0"
+  "rn": "0.18.1"
 }
