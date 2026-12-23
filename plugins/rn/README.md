@@ -85,7 +85,8 @@ You type `1`. rn asks which model each part runs on:
 
 Which model does each part of this work run on?
 
-1. Opus for me, the orchestrator, and Sonnet for every other role (recommended)
+1. Opus for me, the orchestrator, and Sonnet for every other role: the generator, evaluator,
+   fixer, refactorer, and inspector (recommended)
    I judge the work, so Opus keeps its quality, and the others spend less of your usage
 2. Other models
    Type which part runs on which.
@@ -273,11 +274,18 @@ recommending yours and your repository's, and keeps both for every conversation 
 ### "Can you choose which model does what?"
 
 Yes. As a work's hearing starts, rn asks which model each part runs on, unless the request that
-starts rn already names them. A part is the orchestrator, which you talk with and which judges, or a
-role that it starts, such as the generator that makes a deliverable. rn recommends Opus for the
-orchestrator, to keep the quality of what it judges, and Sonnet for every other role, to spend less
-of your usage. To change one later, tell rn, such as `Run this work's evaluator on opus`. What you
-say holds for that work alone, after a stop too.
+starts rn already names them. The parts are:
+
+- The orchestrator, which you talk with and which judges
+- The generator, which makes each deliverable
+- The evaluator, which tries it as its people would
+- The fixer, which mends a problem in it
+- The refactorer, which makes it easier to read
+- The inspector, which reviews the pull request
+
+rn recommends Opus for the orchestrator, to keep the quality of what it judges, and Sonnet for every
+other role, to spend less of your usage. To change one later, tell rn, such as
+`Run this work's evaluator on opus`. What you say holds for that work alone, after a stop too.
 
 The models hold over what your Claude Code settings give each part, except where you set
 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which forces one model on every role. rn can't switch the model

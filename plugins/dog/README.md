@@ -240,7 +240,11 @@ its name, such as `claude attach 12-invoice-csv`.
 
 The one you set. Where you've set none for a part, dog asks once as it starts, recommending Opus for
 rn's orchestrator, which you talk with in each piece's session and which judges, and Sonnet for
-every other role of rn and dog. Each piece's session, and each role that rn and dog start for it,
+every other role of rn and dog. dog's own roles are two: dog's evaluator, which reviews pull
+requests, and the CI agent, which fixes CI failures. rn's parts, among them an evaluator of its own,
+are in
+[rn's list](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#can-you-choose-which-model-does-what).
+Each piece's session, and each role that rn and dog start for it,
 runs on the model set for it, whatever your Claude Code settings say, unless you set
 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which forces one model on every role. dog's own conversation
 stays on the model that you started it with.
