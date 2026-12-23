@@ -86,13 +86,15 @@ jobs:
             env:
               PLUGINS: ${{ join(fromJSON(inputs.plugins || '[]'), ' ') }}
             run: sh dev/checks/tests.sh --only bun $PLUGINS
-          # It installs Chromium itself, so that the unit tests don't wait for it.
+          # It installs Chromium itself, so that the unit tests don't wait for it. The cases run
+          # headless, so the shell is enough, and GitHub's image already holds the libraries it
+          # needs, so --with-deps would only add a wait for apt.
           - name: E2E tests
             env:
               PLUGINS: ${{ join(fromJSON(inputs.plugins || '[]'), ' ') }}
               SPOT_E2E_RECORDS: ${{ runner.temp }}/spot-e2e
             run: |
-              dev/spot/node_modules/.bin/playwright install --with-deps chromium
+              dev/spot/node_modules/.bin/playwright install --only-shell chromium
               sh dev/checks/tests.sh --only playwright $PLUGINS
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
