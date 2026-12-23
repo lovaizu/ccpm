@@ -84,17 +84,23 @@
   <text class="label small halo start" x="632" y="198" text-anchor="start">calls as a role ends</text>
   <text class="data halo start" x="632" y="214" text-anchor="start">Result</text>
   <path class="line" d="M476,275 L324,275" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="400" y="296" text-anchor="middle">keeps it going until</text>
-  <text class="label small halo mid" x="400" y="312" text-anchor="middle">its result holds</text>
+  <text class="label small halo mid" x="400" y="248" text-anchor="middle">keeps it going until</text>
+  <text class="label small halo mid" x="400" y="264" text-anchor="middle">its result holds, and</text>
+  <text class="label small halo mid" x="400" y="296" text-anchor="middle">its reply says why</text>
+  <text class="label small halo mid" x="400" y="312" text-anchor="middle">one isn't taken</text>
   <text class="data halo mid" x="400" y="328" text-anchor="middle">Result</text>
   <path class="line" d="M180,320 L180,426" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="192" y="354" text-anchor="start">write each result; the generator,</text>
   <text class="label small halo start" x="192" y="370" text-anchor="start">the fixer, and the refactorer read</text>
   <text class="label small halo start" x="192" y="386" text-anchor="start">the steering, and the fixer its Fix</text>
   <text class="data halo start" x="192" y="402" text-anchor="start">Result, Steering, Fix</text>
-  <path class="line" d="M620,320 L620,426" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="632" y="370" text-anchor="start">hands on the result</text>
-  <text class="data halo start" x="632" y="386" text-anchor="start">Result</text>
+  <path class="line" d="M580,320 L580,426" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="568" y="370" text-anchor="end">hands on the result</text>
+  <text class="data halo end" x="568" y="386" text-anchor="end">Result</text>
+  <path class="line dashed" d="M660,426 L660,324" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="672" y="362" text-anchor="start">takes it, or says</text>
+  <text class="label small halo start" x="672" y="378" text-anchor="start">why it doesn't</text>
+  <text class="data halo start" x="672" y="394" text-anchor="start">Task, Result</text>
   <path class="line" d="M476,475 L324,475" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="400" y="494" text-anchor="middle">writes, moving</text>
   <text class="label small halo mid" x="400" y="510" text-anchor="middle">the work on</text>
@@ -113,8 +119,9 @@
   <text class="label small halo end" x="568" y="572" text-anchor="end">task, records a word</text>
   <text class="data halo end" x="568" y="588" text-anchor="end">Steering, Task, Sign-off</text>
   <path class="line dashed" d="M660,524 L660,616" marker-end="url(#arrow)"/>
-  <text class="label small halo start" x="672" y="564" text-anchor="start">names what's due</text>
-  <text class="data halo start" x="672" y="580" text-anchor="start">Stage, Task</text>
+  <text class="label small halo start" x="672" y="556" text-anchor="start">names what's due, and what</text>
+  <text class="label small halo start" x="672" y="572" text-anchor="start">an aim closed or let go of</text>
+  <text class="data halo start" x="672" y="588" text-anchor="start">Stage, Task, Round, Fix</text>
   <path class="line" d="M760,665 L890,665 L890,500 L916,500" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="900" y="556" text-anchor="start">makes the work's place,</text>
   <text class="label small halo start" x="900" y="572" text-anchor="start">lists works</text>

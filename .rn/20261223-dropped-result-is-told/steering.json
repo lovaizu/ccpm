@@ -35,7 +35,8 @@
         "The least change that holds: the existing hook and steering, with no new script, record, or role."
       ],
       "stage": "design",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
