@@ -4,7 +4,7 @@
 // browser's PerformanceObserver hands the picker each entry that a test names, as a browser hands
 // it each file that the frame loads; and happy-dom lays nothing out, so a part that a test makes
 // keeps a scroll only up to how far it scrolls, as a browser keeps it.
-import { afterEach, beforeEach, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, expect, jest, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
 import { displayAsInBrowser } from "../displays";
@@ -40,6 +40,7 @@ const hear = (event: Event) => heard.push(event.type);
 const tell = (event: MessageEvent) => told.push(event.data);
 
 beforeEach(() => {
+  jest.useFakeTimers();
   heard = [];
   told = [];
   document.body.innerHTML =
@@ -57,15 +58,18 @@ afterEach(async () => {
   window.removeEventListener("message", tell);
   fromPage({ spot: "point", on: false });
   getSelection()?.removeAllRanges();
+  jest.useRealTimers();
 });
 
 function fromPage(data: unknown, source: Window | null = window): void {
   window.dispatchEvent(new MessageEvent("message", { data, source }));
 }
 
-// The browser delivers what the picker told the page after the event.
-function delivered(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 10));
+// The browser delivers what the picker told the page after the event, and hands the picker what the
+// file's script drew in a microtask before that, however long the picker takes to read it.
+async function delivered(): Promise<void> {
+  await Promise.resolve();
+  jest.advanceTimersByTime(10);
 }
 
 async function toldAfter(act: () => void): Promise<unknown[]> {
@@ -377,8 +381,8 @@ function partScrolling(room: () => number): HTMLElement {
   return part;
 }
 
-function frames(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 50));
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
 test("Given the picker loaded, when it starts, then it observes each file that the frame loads, those loaded before it among them", () => {
@@ -444,7 +448,7 @@ test("Given a part that lays out after the file loads, when the page sends back 
   fromPage({ spot: "restore", scrolls: [{ at: [1, 2], left: 0, top: 200 }] });
   const first = part.scrollTop;
   room = 500;
-  await frames();
+  await nextFrame();
   expect([first, part.scrollTop]).toEqual([10, 200]);
 });
 
@@ -454,7 +458,7 @@ test("Given a part still laying out as it scrolls back, when the user scrolls th
   fromPage({ spot: "restore", scrolls: [{ at: [1, 2], left: 0, top: 200 }] });
   window.dispatchEvent(new WheelEvent("wheel"));
   room = 500;
-  await frames();
+  await nextFrame();
   expect(part.scrollTop).toBe(10);
 });
 
@@ -470,9 +474,9 @@ test.each([
     const clock = spyOn(performance, "now").mockReturnValue(start);
     fromPage({ spot: "restore", scrolls: [{ at: [1, 2], left: 0, top: 200 }] });
     clock.mockReturnValue(start + after);
-    await frames();
+    await nextFrame();
     room = 500;
-    await frames();
+    await nextFrame();
     clock.mockRestore();
     expect(part.scrollTop).toBe(top);
   },
