@@ -138,7 +138,7 @@ class Mod:
         self.project = project
         self.works = {work["name"]: work for work in replies["works"]}
         self.played = dict.fromkeys(self.works, 0)
-        self.passages = replies["translated"]["passages"]
+        self.answers = replies["translated"]["answers"]
         self.ids = {}
         self.asking = {}
         self.running = True
@@ -164,19 +164,21 @@ class Mod:
         self.ids[name] = command["id"]
         return {"taken": True}
 
-    # TODO(rn@ccpm): 014 plays the names and the parts of a passage's answer, by /parts, as the mod.
-    def translate(self, asked):
-        for passage in self.passages:
-            if passage["asked"] == asked:
-                return passage["result"]
-        raise RuntimeError(f"replies.json holds no translation of the passage {asked!r}")
+    def translate(self, command):
+        name, asked = command["command"], command["params"]
+        for answer in self.answers:
+            if answer["command"] == name and answer["asked"] == asked:
+                for part in answer["parts"]:
+                    self.call("POST", "/parts", {"id": command["id"], "part": part})
+                return answer["result"]
+        raise RuntimeError(f"replies.json holds no answer to the command {name} on {asked!r}")
 
     def carry(self, command):
         name = command["command"]
         if name in ("comment", "reply"):
             return self.take(command)
-        if name == "passage":
-            return self.translate(command["params"])
+        if name in ("passage", "names"):
+            return self.translate(command)
         ran = subprocess.run(
             ["bun", str(PLUGIN / "scripts" / f"{name}.ts")],
             input=json.dumps(command["params"]),

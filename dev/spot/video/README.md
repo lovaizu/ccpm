@@ -44,10 +44,11 @@ Debian's `fonts-dejavu-core` puts it:
 
 1. Make the demo project on its pull request's branch, then get the real work of spot's workers on
    it, as [script.ts](script.ts) sends the comments and replies, and Claude Sonnet's translation of
-   its `docs/design.md` into [replies.json](replies.json). This step runs Claude Code, which changes
-   the demo project and pushes its commits to an origin of its own beside it. After the names of
-   some of the script's messages, such as `diff`, or `translation` for the file's, it gets those
-   alone and keeps the rest of replies.json:
+   its `docs/design.md`, in the parts that spot's page gets it in, with the names that it gives the
+   file's things, into [replies.json](replies.json). This step runs Claude Code, which changes the
+   demo project and pushes its commits to an origin of its own beside it. After the names of some of
+   the script's messages, such as `diff`, or `translation` for the file's, it gets those alone and
+   keeps the rest of replies.json:
 
    ```console
    sh dev/spot/video/pull-request.sh /tmp/tidy-replies

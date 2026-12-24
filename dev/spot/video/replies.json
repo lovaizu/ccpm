@@ -280,9 +280,10 @@
   }
  ],
  "translated": {
-  "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.358, on tidy as dev/spot/video/pull-request.sh makes it. Each of passages holds what a page in English asks of the mod's command passage for docs/design.md, and what the mod gave back from Claude Sonnet.",
-  "passages": [
+  "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.358, on tidy as dev/spot/video/pull-request.sh makes it. Each of answers holds a command of the mod with what a page in English asks of it for docs/design.md, and what the mod gave back from Claude Sonnet: the parts in the order that they came in, then the result.",
+  "answers": [
    {
+    "command": "passage",
     "asked": {
      "language": "en",
      "model": "sonnet",
@@ -306,55 +307,89 @@
        "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
       }
      ],
-     "context": {
-      "whole": [
-       {
-        "id": 0,
-        "text": "tidy の設計メモ",
-        "headingLevel": 1
-       },
-       {
-        "id": 1,
-        "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。"
-       },
-       {
-        "id": 2,
-        "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。"
-       },
-       {
-        "id": 3,
-        "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
-       }
-      ]
-     }
-    },
-    "result": {
-     "names": [
-      {
-       "written": "tidy",
-       "name": "tidy"
-      },
-      {
-       "written": "ファイル",
-       "name": "file"
-      }
-     ],
-     "blocks": [
+     "whole": [
       {
        "id": 0,
-       "text": "Design notes for tidy"
+       "text": "tidy の設計メモ",
+       "headingLevel": 1
       },
       {
        "id": 1,
-       "text": "tidy reads a whole file at once. This is because it has to see all the way to the end of the file to remove the blank lines there."
+       "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。"
       },
       {
        "id": 2,
-       "text": "If the tidied result is the same as the original content, tidy does not write to the file. `--check` uses this same comparison: it prints the names of the files that would change and exits with exit code 1."
+       "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。"
       },
       {
        "id": 3,
+       "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
+      }
+     ]
+    },
+    "parts": [
+     [
+      {
+       "id": 0,
+       "text": "Design notes for tidy"
+      }
+     ],
+     [
+      {
+       "id": 1,
+       "text": "tidy reads the whole file at once. It does so because removing the blank lines at the end of a file requires reading all the way to the end."
+      }
+     ],
+     [
+      {
+       "id": 2,
+       "text": "If the tidied result is the same as the original content, tidy does not write to the file. `--check` uses this same comparison: it prints the names of the files that would change and exits with exit code 1."
+      }
+     ],
+     [
+      {
+       "id": 3,
        "text": "If tidy comes to handle large files, we will consider switching to reading them one line at a time."
+      }
+     ]
+    ],
+    "result": {}
+   },
+   {
+    "command": "names",
+    "asked": {
+     "language": "en",
+     "form": "markdown",
+     "whole": [
+      {
+       "id": 0,
+       "text": "tidy の設計メモ",
+       "headingLevel": 1
+      },
+      {
+       "id": 1,
+       "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。"
+      },
+      {
+       "id": 2,
+       "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。"
+      },
+      {
+       "id": 3,
+       "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
+      }
+     ]
+    },
+    "parts": [],
+    "result": {
+     "names": [
+      {
+       "written": "ファイル",
+       "name": "file"
+      },
+      {
+       "written": "空行",
+       "name": "blank line"
       }
      ]
     }
