@@ -37,7 +37,7 @@
     "Only the user marks the pull request ready and merges it. Where they ask for it to be met before the merge, rn asks dog's session, named \"/dog:up コマンド\", by SendMessage: \"Review lovaizu/ccpm 312-spot-goal-leads-documents.\"",
     "This work mends the content of plugins/spot/README.md and dev/spot/architecture.md where they fall short of their best practices, has each tried as its reader, and only then refactors both, as the user chose on 2026-12-23. rn's reading found no such gap in dev/spot/product-vision.md, which changes only where the settled article calls for it.",
     "The pull request changes documents alone, no code and no prompt, so a sentence that says otherwise than the code is mended in the document.",
-    "Issue #314, on how translations read, runs in a session of its own and may change spot's documents too, so main is taken in again before the merge."
+    "Two works in sessions of their own may change spot's documents too, so main is taken in again before the merge: issue #314, on how translations read, and issue #325, the redesign and refactoring of all of spot, which designs on dev/spot/architecture.md as this branch rewrites it. Of this work and #325, whichever is merged later takes in the other."
   ],
   "flow": {
     "stages": [
