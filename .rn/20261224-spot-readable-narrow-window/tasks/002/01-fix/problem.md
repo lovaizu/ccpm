@@ -1,0 +1,6 @@
+The mend that keeps the lane's width as the file tree hides or shows is larger than what it's for, and each part beyond that costs whoever maintains the page:
+
+- laneSize() in features/sheet/Sheet.tsx, and laneBesideHiddenFilesPx(), FILES_REM, and LANE_PERCENT in elements/paneWidths.ts, only make a lane that the user never dragged open, after a reload beside a hidden tree, as wide as beside the shown tree. The user has no need of that: the file has room enough there either way, 830px in place of 921px in a 1280px window. Take it out, with its tests, and give back the sizes that were there before it.
+- collapsedSize on the lane's Pane turns between unset and 0 only to make UI SDK measure the row at once. It rests on how UI SDK's beta works inside, which an update may change unseen, to spare one frame at other widths. Take it out, with the hiddenBeside property that only it needs on Pane, and give the lane its width back by what UI SDK documents, once UI SDK has measured the new row, even where that shows a frame late.
+
+What must hold after it: with the tree hidden or shown by its button, the lane keeps the width that it shows, dragged or not, in Local and PR mode, and the file alone takes or gives up the room. A dragged width still comes back after a reload.
