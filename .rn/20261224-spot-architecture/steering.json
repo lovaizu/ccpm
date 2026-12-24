@@ -1,9 +1,93 @@
 {
+  "ost": {
+    "outcome": "The user keeps getting spot's improvements soon and with nothing broken, so that they go on reviewing on its page without losing what they said.",
+    "opportunities": [
+      {
+        "opportunity": "A fix to spot spreads over many places and breaks others, as its document doesn't say where a change belongs, so the user waits long for each fix and meets new faults.",
+        "solutions": [
+          {
+            "solution": "Whoever changes spot finds in its architecture document the one place that the change belongs to, in the page, the server, the mod, or the tests, changes that place alone, and learns within seconds from the checks and the tests what it broke.",
+            "target": true,
+            "assumptions": [
+              "The user understands from the architecture document which layer does what, what depends on what, and who holds which state, and agrees that spot should be so.",
+              "For each change that spot takes meanwhile and next, #257, #297, and #256 first, the document names one place, and the code holds that place.",
+              "spot works for the user as before, as the smoke and layout tests in a real browser and the screens compared before and after the change show."
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "purpose": {
     "what": "spot を直すとき、どこを直すかがアーキテクチャ文書で決まり、コードもそのとおりになっているようにする。",
     "why": "直しが早く届き、ほかの所が壊れず、フィードバックが失われないようにするため。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the Test strategy of dev/spot/architecture.md so that it holds the smoke and layout tests that the user chose.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書のほかの節の決定、名前、並び、表は変えない。アーキテクチャ文書は変える人が決めるのに要ることだけを持つ、という決定に沿って、行を増やしすぎない。"
+      ],
+      "stage": "requirements",
+      "next": "fixer"
+    },
+    {
+      "id": "002",
+      "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
+      "kind": "software-design",
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
+      "kind": "code",
+      "rests_on": [
+        "始めるのは #314 が main に入ってから。いまのコードで全部通ることを確かめ、続く変更の守りにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Build the logic in its layers, the server's handlers, domain, and infra under plugins/spot/server/ and the mod's under plugins/spot/hooks/, with the server reading the repository in its own process in place of plugins/spot/scripts/ (#288), and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "始めるのは #314 が main に入り、守りのテストが揃ってから。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Build the page in its layers under dev/spot/src/, its state held by the app and the page alone and handed down, and its tests, with what the tests waste gone.",
+      "kind": "code",
+      "rests_on": [
+        "始めるのは #314 が main に入り、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
+        "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Refactor spot's code across the pull request.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "007",
+      "task": "Refactor spot's documents across the pull request.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "2026-12-24 にユーザーが、これまでの変更は残してよいので、rn の最初の手順からやり直すよう求めた。始めの依頼と後の連絡に dog が足した指示は取り消された。効くのは、Issue #325、ユーザーの言葉と記されたもの、このセッションでユーザーが直接決めたことだけ。前の作業の記録は、この枝の履歴(da18ee17d)にある。",
     "会話は日本語、成果物はリポジトリの英語。",
@@ -20,16 +104,35 @@
     "状態は、ユーザーが画面で決め、ほかから計算できないものだけとし、寿命は要件から決める。ページは、Local か PR か、開いているファイル、描画かソースか、幅(ここまでは次に開くときのために保存する、P3.4)、開いているカード(保存し、ファイルを切り替えると閉じる)、書きかけの文と選択(ファイルを切り替えても残し、再読み込みでは消える。P3.2 とフィードバックを失わないため)、翻訳のオンオフ(ファイルごとに頼むので、切り替えるとオフ、P6.1)、リンク先の見出し(移動したら消す)を持つ。Feature と UI部品が持つのは、押した直後の待ち表示、測った高さ、HTML の Point のように、消えてもユーザーが何も失わないものだけ。",
     "要件、設計、開発とテスト、リファクタリング、点検の全部を、一つの PR で行う。",
     "機能を足さない作業なので、今までどおり使えることはテストで確かめ、ユーザーに画面の確認を頼まない。開発とテストの段階は、テストが通れば終わりとし、結果だけを伝える。2026-12-24 の時点で、実際の Chromium で動くテスト(dev/spot/tests/e2e)は、コメントの往復、質問、PR の差分2種類、スレッド欄の幅の5件だけで、HTML、JSON、翻訳、再訪時の復元を通すものはなく、mod は代役である。コードを変える前に、足りない主な操作のテストと、本物の mod と本物のサーバーをつなぐテストを置く。変える前と後の主な画面を画像で比べ、違いがないことも確かめる。",
-    "まだ決めていないこと: 画面の崩れを見るテストを常設するか、ほかの枝(#314、#312、#257、#297、#256)との順番。前に dog の指示で決めた順番は取り消された。dev/spot/architecture.md は、前の作業で書き直した版が枝にあり、ユーザーはまだ良いと言っていない。"
+    "主な画面の layout テストを常設し、CI で毎回動かす。重なり、はみ出し、狭すぎる幅を、画像でなく要素の位置と幅で調べる。幅や動きの崩れが #205、#257、#297 と続いたため。画像の比較は、この PR で変える前と後に一度行うだけで、残さない。",
+    "コードを変え始めるのは #314 が main に入ってから。#314 と同じファイル(翻訳の hooks、server、画面)を書き換えるので、先に変えると二重に直すことになるため。設計は先に進める。#257、#297、#256、#312、HTML ファイルの作業は、main に入ったものから取り込む。#256 はコメントの行の持ち方を変えるので、状態の設計はそれを受け入れられる形にする。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "requirements",
+        "word": "awaited"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "requirements",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
