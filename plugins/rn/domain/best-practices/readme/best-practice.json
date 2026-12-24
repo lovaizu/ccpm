@@ -6,6 +6,17 @@
     "what": "The reader knows whether the product fits their work.",
     "necessary_conditions": [
      {
+      "id": "N11",
+      "about": "the whole",
+      "what": "Does each line serve a newcomer's decision on the product, their start with it, or, as a link, where they go next?",
+      "why": "A newcomer comes to the README to decide and to start, and each line that serves neither buries one that does. A README that takes in a line for each change of the product grows with the product, not with what a newcomer asks.",
+      "items": [
+       "To hold the README to the reader's decision and start, name for each line, those that it already holds among them, what a newcomer decides by it, does with it to start, or opens by it next, and keep only the lines for which you can name one.",
+       "Leave what a reader needs only once they use the product, such as how to change a setting or what happens in a rare case, to the product as it's used and to the documents that the README links, and how its inside works, such as which CI job waits for which, to the code that shows it.",
+       "Where the product changed, or someone found the README short, find the line by which a newcomer would now decide wrongly or fail to start, and mend that line where it stands. Add a line only where none answers what they need for that, and leave the README as it is where they'd decide and start as well without the change."
+      ]
+     },
+     {
       "id": "N1",
       "about": "the opening",
       "what": "Does the opening say what the product is, who it's for, and what it lets them achieve?",
@@ -24,7 +35,7 @@
      {
       "id": "N2",
       "about": "Non-goals",
-      "what": "Does the README list what a reader bringing the role's work would count on the product to do but it doesn't?",
+      "what": "Does the README list what a reader bringing the role's work would count on the product to do but it doesn't, and only what would turn away a reader who needs it?",
       "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it.",
       "items": [
        "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader bringing the role's work to this product would count on too.",
@@ -74,7 +85,7 @@
        "Within each section, put first what every reader of it needs, and after it what only some need, such as the one install command before the steps for another platform.",
        "Read the README from the top as a newcomer in the role that the opening names, and after each section, write down the question you have next.",
        "Where a section answers a question that a newcomer asks only later, move that answer to the section of that question.",
-       "Where the next section doesn't answer the question you wrote, and a newcomer needs the answer to decide or to start, add it at its start. Leave out each answer they need for neither."
+       "Where the next section doesn't answer the question you wrote, and a newcomer needs the answer to decide or to start, add it at its start."
       ]
      }
     ]
@@ -85,15 +96,15 @@
      {
       "id": "N6",
       "about": "Walkthrough",
-      "what": "Does the walkthrough show a real run on typical work that delivers what the product promises by the key results of its users' objectives, in a form the reader can see?",
+      "what": "Does the walkthrough show a real run on typical work that delivers what the product promises by the key results of its users' objectives, in a form the reader can see, by only the exchanges they need to follow how it got there?",
       "why": "A reader trusts a benefit they've seen happen in work like their own more than one they only read about, so the walkthrough shows it happen.",
       "items": [
        "Take as the use the objective of the role that the opening names, as agreed, or, where the role has several, the one whose use most readers come for, by the issues they open where the product has a tracker, and else the first.",
        "Choose the task from the work that readers bring to that use: the issues and questions they open, where the product has a tracker, or else the role's job, as agreed. Take one like most of theirs, small enough to show from start to end, and whose result shows the benefit the opening promises, such as, for a release checker, one release of a small library with one change that breaks its callers.",
        "For each key result of that objective, decide what in the run shows it. For how well, show the result in use as its users would use it, such as the caller's test that fails on the broken release. For how fast, show what the reader spent, such as the questions they answered.",
-       "Decide the cut: keep every exchange from what the reader gives to the result they keep, and cut only output that doesn't bear on the result, such as progress lines.",
+       "Decide the cut: keep the exchanges by which the reader sees what they give, what the product does with it, and the result they keep, and cut the rest, such as progress lines or a second question of a kind that the run already showed. Where an exchange that you keep rests on one that you cut, say in a sentence what happened between them.",
        "Take a recorded run where one ran the same task on the version that the manifest names, such as an end-to-end test's record, as it shows what readers get today. Otherwise run the task with the product from a fresh start, such as in a throwaway copy of the repository with an empty home folder. Keep each input and output as it came. Where the product doesn't run yet, write the run as the agreed use gives it, step by step, as the image that the work builds toward, and take it again from a recorded run once the product runs.",
-       "Write each exchange from that run in the form the reader meets it: text as a code block, and a screen as an image from the run, kept in images/.",
+       "Write each exchange that you keep in the form the reader meets it: text as a code block, and a screen as an image from the run, kept in images/.",
        "Write the result first, so that the reader knows where the run goes.",
        "Check that a newcomer can say, after reading, what the product would give them on their own work."
       ]
@@ -118,18 +129,19 @@
      {
       "id": "N8",
       "about": "How it works",
-      "what": "Does How it works answer the problems and doubts that bring readers to the product, each by the part of the product that answers it and how that part follows from the one way?",
+      "what": "Does How it works answer the problems and doubts over which a newcomer would otherwise turn away, and only those, each by the part of the product that answers it and how that part follows from the one way?",
       "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust.",
       "items": [
        "For each objective of the product's users, as agreed, write the problem its role has in that work today, in their words, such as, for a backup tool, `my backups fail without warning`.",
        "For each key result, write the doubt a reader would raise about whether the product gives it, in their words, such as `does it work with my network drive?`",
        "Where the product has an issue tracker or discussions, read there what people raised before they used the product, and add a problem or doubt only where it bears on an objective or a key result and the list doesn't hold it yet.",
-       "Keep only those whose answer would change whether the reader tries the product, and drop each that the walkthrough already settles.",
+       "Keep only those over which a newcomer would turn away if the README left them open, and drop each that the walkthrough already settles or that comes up only once they use the product, such as how to change a setting.",
        "For each one left, take from the concept the idea that answers it.",
        "Where the concept has none, tell what's missing: an idea that matters to the users, where the answer would change what they do or get, or only the way to make it work, where they'd do and get the same.",
        "Where an idea that matters to the users is missing, end with `point`, asking the user to add it to the ideas by which the product brings its users to their objectives.",
        "Where only the way to make it work is missing, hand it back as a requirement on how the product works, such as with rn's `point`.",
        "Put those parts together as one mechanism below the one way, and say for each part how it follows from that way.",
+       "Write each answer only as far as it settles its problem or doubt: what the product does there, and what the reader gets from it.",
        "Where the answers alone leave the mechanism unclear, show it in one figure, with each problem and doubt beside the part that answers it, and what the reader gets from that part.",
        "Label each part in the reader's words.",
        "Where a part has a name of the product's own, explain the part in a few words.",

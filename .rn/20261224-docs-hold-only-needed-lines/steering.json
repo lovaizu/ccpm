@@ -37,7 +37,8 @@
         "Pull request #330 changes N14 here and the Prompts rule of the test strategy guide, so leave those two places as they are unless the definition needs them changed."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -60,7 +61,8 @@
         "dev/README.md shows how a README grows: it holds how the CI runs inside, such as what runs beside what, and its handoffs."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "004",

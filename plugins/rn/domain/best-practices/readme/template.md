@@ -21,8 +21,8 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<expectation>`: each thing a reader might expect of the product that it doesn't do. Leave out
->   Non-goals where there's none.
+> - `<expectation>`: each thing a reader might expect of the product that it doesn't do, and that
+>   would turn away a reader who needs it. Leave out Non-goals where there's none.
 
 ## Requirements
 
@@ -57,10 +57,10 @@ At the end, you have `<result>`.
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<result>`: what the reader has once the run ends.
-> - `<run>`: a real run on typical work, from what the reader gives to the result in use, in the
->   form the reader meets it, such as a terminal's text in code blocks for a command-line tool, or
->   screens taken from the run, kept in images/, for an app. Its form follows the product, so the
->   template sets none.
+> - `<run>`: a real run on typical work, from what the reader gives to the result in use, by only
+>   the exchanges they need to follow how it got there, in the form the reader meets it, such as a
+>   terminal's text in code blocks for a command-line tool, or screens taken from the run, kept in
+>   images/, for an app. Its form follows the product, so the template sets none.
 
 ## How it works
 
@@ -80,9 +80,9 @@ At the end, you have `<result>`.
 >   text. It shows the product's mechanism as one flow below the one way, with each problem and
 >   doubt beside the part that answers it, and what the reader gets from that part. The skeleton
 >   here is one such form. Leave it out where the answers show the mechanism without it.
-> - `<problem or doubt>`, `<answer>`: each problem or doubt that would change whether the reader
->   tries the product, as they would say it, as a heading of its own, and in a sentence or two the
->   part of the mechanism that answers it, how it follows from the one way, and what the reader
+> - `<problem or doubt>`, `<answer>`: each problem or doubt over which the reader would turn away if
+>   the README left it open, as they would say it, as a heading of its own, and in a sentence or two
+>   the part of the mechanism that answers it, how it follows from the one way, and what the reader
 >   gets from it.
 
 ## Documentation
