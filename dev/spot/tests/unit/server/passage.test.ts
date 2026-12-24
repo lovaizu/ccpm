@@ -1,12 +1,14 @@
 import { expect, test } from "bun:test";
 import {
-  blocksPartOf,
   namesAskedOf,
-  namesCameOf,
   passageAskedOf,
   passageEndedOf,
-  piecesPartOf,
 } from "../../../../../plugins/spot/server/passage";
+import {
+  blocksPartOf,
+  namesCameOf,
+  piecesPartOf,
+} from "../../../../../plugins/spot/server/translationReply";
 
 const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
 const NAMES = [{ written: "note", name: "メモ" }];

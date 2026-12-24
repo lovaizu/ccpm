@@ -24,29 +24,16 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Refactor the code of the translation that this pull request changes under dev/spot and plugins/spot.",
-      "kind": "code",
+      "id": "004",
+      "task": "Mend dev/spot/architecture.md where the refactoring, the mend of the headings, and the measured costs left its words on the translation out of step.",
+      "kind": "architecture",
       "rests_on": [
-        "構造がはっきりし、疎結合で、凝集度が高く、変更が一か所で済み、同じ規則や決定を二度書かない形にする。確かめ方: 訳のモデル、頼み方、返事の形、表示の種類のどれか一つを変えるとき、直すモジュールがその決定を持つ一つで済み、ほかのモジュールはその中身を知らない。",
-        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。",
-        "形を整えるためだけの層や抽象を足さない。",
-        "モデルへの頼みの言葉と、ブラウザーが訳を残す鍵は変えない。実際の訳を読んで確かめたものだから。"
-      ],
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "003",
-      "task": "Mend what plugins/spot/README.md and CHANGELOG.md say of the wait, the cost, and the way of translating to what the page does and was measured to take.",
-      "kind": "readme",
-      "rests_on": [
-        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
       ],
       "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "fixer"
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix"
     }
   ],
   "decisions": [
@@ -72,7 +59,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

@@ -1,11 +1,16 @@
-// Which blocks of a file go to the model together, and in what form with the whole file.
+// Which blocks of a file go to the model together, and in what form with the whole file. A change of
+// either raises WAY_OF_PASSAGES of the mod's translate.ts, and one of the whole file's form
+// WAY_OF_NAMES too.
 import {
   type Block,
   type NamesAsked,
   type PassageAsked,
   SOURCE_TITLE_ID,
-  type TranslationModel,
 } from "../../../../plugins/spot/server/passage";
+import {
+  MODEL_TRAITS,
+  type TranslationModel,
+} from "../../../../plugins/spot/server/translationModel";
 
 export const HARD_LINE_BREAK = "<br>";
 
@@ -26,15 +31,15 @@ export type FileProse = {
   words?: readonly string[];
 };
 
-// As in the trials of 2026-12-24. The first passage is short, so that the top of the file comes
-// soonest. Each passage reads the whole file from the API's cache, which costs little by Haiku, so
-// its others are short too, and Sonnet's longer.
-export const FIRST_PASSAGE_CHARS = 900;
+// As in the trials of 2026-12-24.
+const PASSAGE_CHARS = { short: 900, long: 5000 } as const;
 
-export const PASSAGE_CHARS: Readonly<Record<TranslationModel, number>> = {
-  sonnet: 5000,
-  haiku: FIRST_PASSAGE_CHARS,
-};
+// Short, so that the top of the file comes soonest.
+export const FIRST_PASSAGE_CHARS = PASSAGE_CHARS.short;
+
+export function laterPassageCharsOf(model: TranslationModel): number {
+  return PASSAGE_CHARS[MODEL_TRAITS[model].passagesAfterFirst];
+}
 
 export function passagesOf(blocks: readonly FileBlock[], mostChars: number): FileBlock[][] {
   const passages: FileBlock[][] = [];

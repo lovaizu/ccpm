@@ -11,6 +11,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { passageEndedOf } from "../../../plugins/spot/server/passage";
 import { whyRefused } from "../../../plugins/spot/server/relay";
+import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/server/translationModel";
 import { proseBlocksOf } from "../src/elements/translation";
 import { markdownProse } from "../src/features/sheet/fileProse";
 import { askedOf, namesAskedOf } from "../src/state/passages";
@@ -41,14 +42,13 @@ if (names.length > 0 && !existsSync(out)) {
   process.exit(2);
 }
 
-// The page sends a file as short as this one whole, as one passage, to Sonnet until the user picks,
-// and asks for its names beside it.
+// The page sends a file as short as this one whole, as one passage, and asks for its names beside it.
 function translationOf(project: string, path: string): TranslationAsked[] {
   const file = markdownProse(path, proseBlocksOf(readFileSync(join(project, path), "utf-8")));
   return [
     {
       command: "passage",
-      asked: askedOf(file, file.blocks, { language: "en", model: "sonnet" }),
+      asked: askedOf(file, file.blocks, { language: "en", model: MODEL_UNTIL_PICKED }),
     },
     { command: "names", asked: namesAskedOf(file, "en") },
   ];

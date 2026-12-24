@@ -11,7 +11,10 @@ import {
   untrack,
   type Accessor,
 } from "solid-js";
-import type { TranslationModel } from "../../../../../plugins/spot/server/passage";
+import {
+  MODEL_TRAITS,
+  type TranslationModel,
+} from "../../../../../plugins/spot/server/translationModel";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
@@ -53,7 +56,7 @@ function TranslateToggle(props: {
   onPressed: (on: boolean) => void;
 }) {
   const [model, turnModel] = useTranslationModel();
-  const nameOf = (name: TranslationModel) => t(`header.${name}`);
+  const nameOf = (name: TranslationModel) => MODEL_TRAITS[name].name;
   return (
     <Show when={props.when}>
       <div class="flex items-center gap-0.5">

@@ -1,12 +1,10 @@
 // The form in which the page asks for the translation of a passage of a file and for the file's
-// names, and in which each is given back, with the check of each. The page and the mod import it, so
-// it uses only what JavaScript and the plugin's own files have.
+// names, and in which the mod says how a passage ended, with the check of each. The page and the mod
+// import it, so it uses only what JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed } from "./message";
-
-export const TRANSLATION_MODELS = ["sonnet", "haiku"] as const;
-
-export type TranslationModel = (typeof TRANSLATION_MODELS)[number];
+import { PickedModel } from "./translationModel";
+import { NameList } from "./translationReply";
 
 const BLOCK =
   'a block of a passage must be an object of an "id", a whole number from 0, and a "text" that isn\'t blank, with a "headingLevel" from 1 to 6 where it\'s a heading';
@@ -30,12 +28,6 @@ export type Block = v.InferOutput<typeof Block>;
 /** Of the block that holds a source's path, before the first of its lines. */
 export const SOURCE_TITLE_ID = 0;
 
-const NAME = 'a name must be an object of the texts "written" and "name"';
-
-export const Name = JsonObject({ written: v.string(NAME), name: v.string(NAME) }, NAME);
-
-export type Name = v.InferOutput<typeof Name>;
-
 const fileFields = (what: string) => ({
   language: v.picklist(["en", "ja"], `${what}'s "language" must be "en" or "ja"`),
   form: v.picklist(
@@ -48,9 +40,9 @@ const fileFields = (what: string) => ({
 const Asked = JsonObject(
   {
     ...fileFields("a passage"),
-    model: v.picklist(TRANSLATION_MODELS, 'a passage\'s "model" must be "sonnet" or "haiku"'),
+    model: PickedModel('a passage\'s "model"'),
     blocks: v.pipe(v.array(Block, BLOCK), v.nonEmpty("a passage must hold a block to translate")),
-    names: v.optional(v.array(Name, NAME)),
+    names: v.optional(NameList),
   },
   "a passage must be a JSON object",
 );
@@ -63,30 +55,6 @@ const NamesAsked = JsonObject(
 );
 
 export type NamesAsked = v.InferOutput<typeof NamesAsked>;
-
-const BLOCKS =
-  'a passage\'s translation must be a JSON object of "blocks", each an "id" and a "text"';
-
-export const BlockTranslated = JsonObject({ id: v.number(BLOCKS), text: v.string(BLOCKS) }, BLOCKS);
-
-const Blocks = JsonObject({ blocks: v.array(BlockTranslated, BLOCKS) }, BLOCKS);
-
-const PIECES =
-  'a passage\'s translation must be a JSON object of "translations", each a "lineNumber", a "prose", and a "translation"';
-
-/** `lineNumber` counts in the file, from 1. */
-export const PieceTranslated = JsonObject(
-  { lineNumber: v.number(PIECES), prose: v.string(PIECES), translation: v.string(PIECES) },
-  PIECES,
-);
-
-export type PieceTranslated = v.InferOutput<typeof PieceTranslated>;
-
-const Pieces = JsonObject({ translations: v.array(PieceTranslated, PIECES) }, PIECES);
-
-const NAMES = 'a file\'s names must be a JSON object of "names", each a "written" and a "name"';
-
-const Names = JsonObject({ names: v.array(Name, NAMES) }, NAMES);
 
 const ENDED = 'a passage\'s end must be a JSON object, with the text "unreadable" where it has one';
 
@@ -106,22 +74,6 @@ export function namesAskedOf(value: unknown): NamesAsked {
   return parsed(NamesAsked, value);
 }
 
-export function checkReply(form: PassageAsked["form"], reply: unknown): void {
-  parsed(form === "source" ? Pieces : Blocks, reply);
-}
-
-export function blocksPartOf(value: unknown): v.InferOutput<typeof BlockTranslated>[] {
-  return parsed(v.array(BlockTranslated, BLOCKS), value);
-}
-
-export function piecesPartOf(value: unknown): PieceTranslated[] {
-  return parsed(v.array(PieceTranslated, PIECES), value);
-}
-
 export function passageEndedOf(value: unknown): PassageEnded {
   return parsed(Ended, value);
-}
-
-export function namesCameOf(value: unknown): Name[] {
-  return parsed(Names, value).names;
 }

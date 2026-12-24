@@ -8,8 +8,8 @@
 
 ### Changed
 
-- A translation reads more naturally, as the model reads each part with the document around it and calls each thing by one name throughout.
-- **Translate** costs more: about $0.41 by Sonnet or $0.13 by Haiku for a document of over 10,000 words, up from $0.06.
+- A translation reads more naturally, as the model reads the whole file with each part and keeps one name for each thing.
+- **Translate** costs more by Sonnet: about $0.49 for a document of about 12,000 words, against about $0.08 by Haiku.
 - A file that you translated before the update goes to the model again when you press **Translate**, and from then on, only its changed parts do.
 - spot needs Claude Code 2.1.358 or later, so update Claude Code if yours is older.
 

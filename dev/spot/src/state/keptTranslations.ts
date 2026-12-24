@@ -1,6 +1,8 @@
 // How the browser's storage keeps each file's translations and names beyond the page's life.
 import * as v from "valibot";
-import { Name, type PassageAsked } from "../../../../plugins/spot/server/passage";
+import { WAY_OF_NAMES, WAY_OF_PASSAGES } from "../../../../plugins/spot/hooks/translate";
+import type { PassageAsked } from "../../../../plugins/spot/server/passage";
+import { type Name, NameList } from "../../../../plugins/spot/server/translationReply";
 import type { FileProse } from "./passages";
 
 /** Whose translations they are. A file's names are found by its path and the language alone. */
@@ -10,18 +12,11 @@ type Named = Pick<Written, "language" | "path">;
 
 const KEPT = "spot.translation:";
 
-// Raise a model's with each change of the mod's translate.ts, or of what passages.ts sends, after
-// which its translations kept before should go again.
-const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 4, haiku: 4 };
-
-// Raise it as those, for the names.
-const WAY_OF_NAMES = 3;
-
 function blockKeyOf({ model, language, form, path }: Written, text: string): string {
-  return JSON.stringify(["block", WAYS[model], model, language, form, path, text]);
+  return JSON.stringify(["block", WAY_OF_PASSAGES, model, language, form, path, text]);
 }
 
-function namesKeyOf({ language, path }: Named): string {
+export function namesKeyOf({ language, path }: Named): string {
   return JSON.stringify(["names", WAY_OF_NAMES, language, path]);
 }
 
@@ -65,7 +60,7 @@ export function keepTranslation(by: Written, text: string, translation: string):
 export function keptNames(by: Named, sides: readonly FileProse[]): Name[] | undefined {
   const kept = keptIn(namesKeyOf(by));
   if (kept === undefined) return undefined;
-  const names = v.parse(v.array(Name), JSON.parse(kept));
+  const names = v.parse(NameList, JSON.parse(kept));
   const words = sides
     .flatMap(({ blocks }) => blocks)
     .map(({ text }) => text)

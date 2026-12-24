@@ -9,14 +9,16 @@ import {
   definitionsOf,
   footnotesKept,
   proseBlocksOf,
-  proseOf,
+  proseIn as proseByBlockIn,
   wordsOf,
 } from "../../../../src/elements/translation";
 
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 function proseIn(text: string): Array<string | undefined> {
-  return blocksIn(treeOf(text)).map(proseOf);
+  const tree = treeOf(text);
+  const prose = proseByBlockIn(tree);
+  return blocksIn(tree).map((block) => prose.get(block));
 }
 
 test("Given a paragraph with inline code, a link, math, and bold words, when its prose is read, then it is its words as Markdown, each mark kept", () => {
@@ -68,9 +70,9 @@ test("Given a paragraph in an item of a list, when its prose is read, then it is
 
 test("Given an alert's first paragraph as the page shows it, when its prose is read, then it is its words, without the line that names the alert", () => {
   const text = "> [!NOTE]\n> Read this first.";
-  expect(renderedOf(treeOf(text), text, NO_LABELS).shown.map(proseOf)).toEqual([
-    "Read this first.",
-  ]);
+  const tree = treeOf(text);
+  renderedOf(tree, text, NO_LABELS);
+  expect([...proseByBlockIn(tree).values()]).toEqual(["Read this first."]);
 });
 
 test("Given a code block, a diagram, a formula, raw HTML, and a break, when their prose is read, then none of them has any", () => {

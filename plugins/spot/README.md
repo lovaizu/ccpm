@@ -270,17 +270,20 @@ A comment on a translated part names the source lines it comes from, so Claude C
 read in the words of the file.
 
 You pick who translates, Claude Sonnet or Claude Haiku, with the button beside **Translate**, and
-Sonnet does until you pick. Sonnet's translation reads more naturally and comes sooner, and Haiku's
-costs about a third as much. The table is for an English document of over 10,000 words, put into
-Japanese: each cost comes from one trial, and each wait is typical of three trials on the page.
+Sonnet does until you pick. Sonnet's translation reads more naturally, and Haiku's costs about a
+sixth as much. By either, the page shows each part the moment it's translated, so you start at the
+top while the rest comes. The table is for an English document of about 12,000 words, put into
+Japanese on the page: each cost comes from one trial, and each wait from three.
 
 | Model | Cost | First part shown | Whole document shown |
 | --- | --- | --- | --- |
-| Claude Sonnet | about $0.41 | after about 15 seconds | after about a minute |
-| Claude Haiku | about $0.13 | after about a minute | after about 3 minutes |
+| Claude Sonnet | about $0.49 | after 1.1 to 1.4 seconds | after 22 to 33 seconds |
+| Claude Haiku | about $0.08 | after 1.4 to 1.9 seconds | after 20 to 21 seconds |
 
-The model reads each part with the document around it and calls each thing by one name throughout,
-so that each sentence says who does what, even where the original says only "it" or "this" for them.
+The model reads the whole file with each part, so that each sentence says who does what, even where
+the original says only "it" or "this" for them. Whichever model you pick, Sonnet lists the names
+that the file's things take in the translation, so that each keeps one name. That list is about
+$0.05 of Haiku's cost in the table.
 
 The translation runs through your Claude Code, apart from the session's conversation, so it comes
 even while Claude Code is busy, and your conversation never holds it. Its cost counts toward the
@@ -289,8 +292,9 @@ model translated, so when the file changes, only the parts whose own text change
 rest reads as before.
 
 A part whose translation fails, or doesn't fit its place in the file, stays as written. In a view by
-source lines, a translation that doesn't fit leaves only its own line as written, and the page shows
-a notice of it. Such a part may go again, at its cost, when you press **Translate** after a reload.
+source lines, a translation that doesn't fit leaves only its own line as written, or in a JSON file
+at times the lines around it too, and the page shows a notice of it. Such a part may go again, at
+its cost, when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 

@@ -2,35 +2,30 @@
 // which blocks go to the model when, so that a block goes once to each model in each language, and a
 // file opened again, or edited, sends only the blocks that the model hasn't put into it yet.
 import { type Accessor, createSignal } from "solid-js";
-import {
-  type Name,
-  namesCameOf,
-  type PassageAsked,
-  passageEndedOf,
-} from "../../../../plugins/spot/server/passage";
-import { readByServer } from "../api/server";
-import { language, t } from "../i18n/language";
+import type { Name } from "../../../../plugins/spot/server/translationReply";
+import { language } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
-import { ask, link } from "./commands";
 import {
   keepNames,
   keepTranslation,
   keptNames,
   keptTranslation,
+  namesKeyOf,
   type Written,
 } from "./keptTranslations";
 import { showError } from "./notices";
-import { type HowEnded, type Reply, replyTo } from "./passageReply";
+import { replyTo } from "./passageReply";
 import {
   askedOf,
   type FileBlock,
   type FileProse,
   FIRST_PASSAGE_CHARS,
+  laterPassageCharsOf,
   namesAskedOf,
-  PASSAGE_CHARS,
   passagesOf,
 } from "./passages";
 import { useTranslationModel } from "./preferences";
+import { askForNames, askForPassage } from "./translationAnswers";
 import { createTurns } from "./turns";
 
 export type FileTranslation = {
@@ -111,14 +106,14 @@ const inTurn = createTurns(REQUESTS_AT_ONCE);
 
 const comingNames = new Map<string, Promise<Name[] | undefined>>();
 
-async function askForNames(by: Written, side: FileProse): Promise<Name[] | undefined> {
+async function newNamesOf(by: Written, side: FileProse): Promise<Name[] | undefined> {
   try {
     const asked = namesAskedOf(side, by.language);
-    const names = namesCameOf(await inTurn(() => ask("names", asked), "ahead"));
+    const names = await inTurn(() => askForNames(asked), "ahead");
     keepNames(by, names);
     return names;
   } catch (error) {
-    /* istanbul ignore if -- ask() and the check of the names throw Error alone */
+    /* istanbul ignore if -- askForNames() and keepNames() throw Error alone */
     if (!(error instanceof Error)) throw error;
     // The translation goes on without them, so nothing that the user asked for has failed.
     return undefined;
@@ -128,38 +123,20 @@ async function askForNames(by: Written, side: FileProse): Promise<Name[] | undef
 // Both models translate by one list, so a file asks for it once, whichever of them is picked as it
 // comes.
 function namesOf(by: Written, side: FileProse): Promise<Name[] | undefined> {
-  const key = JSON.stringify([by.language, by.path]);
+  const key = namesKeyOf(by);
   const coming =
-    comingNames.get(key) ?? askForNames(by, side).finally(() => comingNames.delete(key));
+    comingNames.get(key) ?? newNamesOf(by, side).finally(() => comingNames.delete(key));
   comingNames.set(key, coming);
   return coming;
 }
 
-async function endOf(
-  asked: PassageAsked,
-  blocks: readonly FileBlock[],
-  reply: Reply,
-  onPart: () => void,
-): Promise<HowEnded> {
-  try {
-    const result = await ask("passage", asked, {
-      onPart: (part) => {
-        reply.take(part);
-        onPart();
-      },
-    });
-    const badly = (why: string) => t("notice.badTranslation", why);
-    const { unreadable } = readByServer(passageEndedOf, result, badly);
-    if (unreadable !== undefined) {
-      tellOnce(new Error(badly(unreadable)));
-      return "unreadable";
-    }
-    if (reply.idsToKeep("whole").size < blocks.length) tellOnce(new Error(reply.lack()));
-    return "whole";
-  } catch (error) {
-    tellFailed(error);
-    return "cut";
-  }
+// Every passage of a file fails alike, which would tell the user one reason many times.
+const told = new Set<string>();
+
+function tellOnce(error: Error): void {
+  if (told.has(error.message)) return;
+  told.add(error.message);
+  showError(error);
 }
 
 async function showPassage(
@@ -171,7 +148,8 @@ async function showPassage(
   const { language, model, form } = by;
   const reply = replyTo(form, blocks);
   const asked = askedOf(side, blocks, { language, model, names });
-  const ended = await endOf(asked, blocks, reply, () => show(reply.shownById(), true));
+  const { ended, toTell } = await askForPassage(asked, reply, () => show(reply.shownById(), true));
+  if (toTell !== undefined) tellOnce(toTell);
   const shownById = reply.shownById();
   show(shownById, false);
   const toKeep = reply.idsToKeep(ended);
@@ -188,13 +166,15 @@ function translatePassage(
   ahead?: "ahead",
 ): { firstCameOrEnded: Promise<void> } {
   const showing = passage.blocks.map(({ id, text }) => {
-    const show = unsentByText.get(text);
+    const setShown = unsentByText.get(text);
     unsentByText.delete(text);
-    return { id, show };
+    return { id, setShown };
   });
   const firstCameOrEnded = Promise.withResolvers<void>();
   const show = (shownById: ReadonlyMap<number, string>, isComing: boolean) => {
-    for (const { id, show } of showing) show?.({ translation: shownById.get(id), isComing });
+    for (const { id, setShown } of showing) {
+      setShown?.({ translation: shownById.get(id), isComing });
+    }
     firstCameOrEnded.resolve();
   };
   void inTurn(() => showPassage(by, passage, names, show), ahead);
@@ -213,7 +193,7 @@ async function sendUnsent(asking: Asking): Promise<void> {
   await firstCameOrEnded;
   asking.isOpening = false;
   // As the file stands now, as an edit meanwhile gives `asking` other sides.
-  for (const passage of unsentPassages(asking, PASSAGE_CHARS[asking.by.model])) {
+  for (const passage of unsentPassages(asking, laterPassageCharsOf(asking.by.model))) {
     translatePassage(asking, passage, names);
   }
 }
@@ -242,20 +222,4 @@ export function translationOfSides(sides: readonly [FileProse, ...FileProse[]]):
     of: (text) => shown.get(text)?.().translation,
     isComing: () => [...shown.values()].some((each) => each().isComing),
   };
-}
-
-// Every passage of a file fails alike, which would tell the user one reason many times.
-const told = new Set<string>();
-
-function tellOnce(error: Error): void {
-  if (told.has(error.message)) return;
-  told.add(error.message);
-  showError(error);
-}
-
-function tellFailed(error: unknown): void {
-  /* istanbul ignore if -- ask() and each check of its result throw Error alone */
-  if (!(error instanceof Error)) throw error;
-  // Where the link to the session ended, session.ts has told why.
-  if (link() !== "lost") tellOnce(error);
 }
