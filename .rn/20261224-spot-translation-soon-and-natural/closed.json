@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the translation of a rendered HTML file by Claude Haiku, so that its headings show in the page's language.",
+      "kind": "code",
+      "rests_on": [
+        "ファイル自身の要素は置き換えない。訳で要素が欠けたり増えたり別の物になったりした段落は、原文のまま残す。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}
