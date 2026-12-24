@@ -1,18 +1,83 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "Those who leave work to rn get the changes that their purpose needs, and are never asked to choose a change that rn itself hasn't thought through.",
+    "opportunities": [
+      {
+        "opportunity": "rn proposed a change to me without thinking through what it was for, what it reached, what would change, or what new trouble it would bring, so I had to ask before I could decide.",
+        "solutions": [
+          {
+            "solution": "Before rn makes a change or proposes one, it has thought through the change's purpose, impact, difference from now, and new problems, and a question on a change shows them briefly, so that they decide from the question alone.",
+            "target": true,
+            "assumptions": [
+              "A question on a change says what it's for and what its people gain, what it reaches, what changes from now, and any new problem with how it's avoided, briefly enough to decide on at a glance.",
+              "rn finds that a change's problem already doesn't hold before it proposes the change.",
+              "rn still makes each change that the purpose needs, and doesn't take the thinking as a ground to do less."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn's orchestrator and its roles think a change through, as issue #287 lists, before they make it or propose it, and show that briefly in a question on a change.",
+    "why": "rn proposed changes without that thinking, which left the user to find out by asking whether a change was worth making."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/rn/architecture.md that whoever makes or proposes a change in rn first weighs its purpose, impact, difference from now, and new problems, where the prompts hold that, and that a question on a change shows them briefly, in the principles, strategies, and sequences that this changes.",
+      "kind": "architecture",
+      "rests_on": [
+        "P5.1 already has each result, problem, and finding weighed by the user's purpose, and P2.1 has each question carry a recommendation and its reason: extend what stands there, and add only what's missing.",
+        "The least change that holds: no new script, record, or role."
+      ],
+      "stage": "design",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold: a purpose and intent from which the AI judges, never a checklist to fill in; a file that points to the reference names its path alone, with no summary of it.",
+        "The CHANGELOG entry is one short sentence of what the user notices."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
-    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them, in a few plain lines, as long messages lost them.",
     "Only the user marks the pull request ready and merges it.",
-    "The request is issue #287 of lovaizu/ccpm, whose desired state names the five things to weigh; the user has settled that it starts now, and #289, #272, and #264 are issues of their own that follow it."
+    "The request is issue #287 of lovaizu/ccpm; #289, #272, and #264 are issues of their own that follow it.",
+    "The thinking is about a change, whether made or proposed. A question that proposes no change, such as which language to talk in, doesn't show it.",
+    "The points are four: the purpose, which is whose problem the change solves, how much better off they get, and whether the problem still holds; the impact, which is what the change reaches; the difference, which is what changes from what stands now and whether that meets the purpose; and any new problem, with how it's avoided. The issue's fifth, the benefit to the deliverable's people, is part of the purpose, as the user finds the two the same.",
+    "The points lead rn to make the change that the purpose needs, and never serve as a ground to leave it undone, as an AI leans toward doing less.",
+    "rn 0.18.0 already settles the work's purpose and intent with the user and weighs each decision by them, so the change adds only what that lacks.",
+    "The evaluator and the inspector stay as they are, as they change nothing and are kept from the work's purpose, and the orchestrator weighs what they find. dog stays as it is.",
+    "No Claude Code session is run to try a prompt: rn traces the prompts scene by scene itself, and what only real use shows is told to the user.",
+    "rn's version stays as it is, as the user batches releases."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
