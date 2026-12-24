@@ -62,7 +62,7 @@ function TranslateToggle(props: {
       <div class="flex items-center gap-0.5">
         <Toggle pressed={props.pressed} onPressed={props.onPressed}>
           <Show when={props.isTranslating} fallback={t("file.translate")}>
-            <Spinner label={t("file.translate")} inherits />
+            <Spinner label={t("file.translate")} inheritsColor />
           </Show>
         </Toggle>
         <IconButton
