@@ -1,0 +1,29 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English; rn reads each English deliverable itself and brings the user in Japanese only what needs them, and the user reviews files at a spot URL.",
+    "Only the user marks the pull request ready and merges it, and rn's version stays as it is, as the user batches releases.",
+    "The request is issue #328 of lovaizu/ccpm, which takes in #289. #264 (pull request #330) runs at the same time and also changes the architecture best practice and its test strategy guide; whichever merges later takes in the other. #272 follows #264 on the prompt best practice.",
+    "The user finds the documents that rn's product-vision, architecture, and readme best practices make too long, with specifications and details flooding the architecture above all, and wants each document's purpose put into words and what stays thought out anew from it.",
+    "The purposes and the rule in the issue are dog's draft until the user confirms them.",
+    "No Claude Code session is run to try a best practice as a prompt; a test checks what a test can show, and the user isn't asked to check that."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
