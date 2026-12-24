@@ -69,8 +69,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P5.3: the repository's text leaves the machine only to Claude Code.
 - P6: spending only on the user's word
   - P6.1: a file's prose is translated only once the user asks, and each block of it once for each
-    language and each model that the user picks for it, so that a change of the file has only what
-    changed translated again.
+    way that the file shows, each language, and each model that the user picks for it, so that a
+    change of the file has only what changed translated again.
 - P7: the way the user already works
   - P7.1: a comment or a reply goes by the keys that send in the user's Claude Code prompt.
   - P7.2: the works run on the session's model until the user picks another on the page.
@@ -129,7 +129,7 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   to translate.
 - Event\
   What the session tells the page as it happens: a thread or a file that changed, the answer to a
-  command, or what the page starts from.
+  command or a part of it, or what the page starts from.
 - Session status\
   What the session does beside the page: whether a turn runs, its branch and that branch's pull
   request, and how much of its conversation it has used.
@@ -142,8 +142,9 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   heading, or a table's cell of a rendered Markdown file, a text that a rendered HTML file draws, or
   a run of whole lines of a file's source.
 - Names\
-  What each thing that a file tells of is called in the page's language, so that every translation
-  of the file by one model calls it the same.
+  What each thing that a file tells of is called in the page's language, and how each label that
+  opens lines in several places, such as `Note:`, is worded, so that every translation of the file
+  says it the same, whichever model writes it.
 
 Strategies:
 
@@ -162,14 +163,13 @@ Strategies:
   Intent: a reload or a step back shows the same file and mode, and the next `/spot:up` opens where
   the user left off.\
   Over: the address alone, as each `/spot:up` then opened in Local mode.
-- A translation is found by its file, its language, its model, the block's form and text, and the
-  way that spot asks that model for translations. A file's names are found by the file, the
-  language, the model, and that way. [P6.1, P7.4, S4]\
+- A translation is found by its file, its language, its model, the block's text, the way that spot
+  asks that model for translations, and whether the view renders the file or shows its source. A
+  file's names are found by the file, the language, and the way that spot asks for names.
+  [P6.1, P7.4, S4]\
   Intent: a file opened again, or changed by Claude Code, sends only the blocks that the picked
   model hasn't translated yet, a pick changed back shows what that model wrote with nothing sent
   again, and no translation asked for in an earlier way stands among the new ones.\
-  Over: one set of names for both models, as a user who switches because one model reads poorly
-  would still read the names that it chose.\
   Over: the block's text without its file, as a block that two files hold would then stand in one
   of them by the other's names.
 - A review holds each thread from its comment on, and a thread that the user resolves leaves the
@@ -523,7 +523,7 @@ sequenceDiagram
   participant T as browser's storage
   participant B as server
   participant M as mod
-  participant K as Claude Sonnet or Claude Haiku, as picked
+  participant K as Claude Sonnet, Claude Haiku
   U->>P: turns on Translate on a file or a diff [S4]
   alt a rendered HTML file [S4]
     P->>H: asks for the text that the frame draws [S4]
@@ -536,45 +536,51 @@ sequenceDiagram
   alt a rendered file whose prose is mostly in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
   else
-    P->>T: reads each block's translation by the picked model, and that model's names of the file (Translation, Names) [P6.1, P7.4]
-    Note over P: puts the blocks that the browser keeps no such translation of into passages, each of blocks that follow one another, and shows on Translate that translations are on their way until the last one comes [P6.1, S4]
-    loop each passage down the file or the diff, one at a time while the browser keeps no such names, then the others a few at a time [S4]
-      alt the browser keeps no such names [S4]
-        P->>B: sends the passage, with the whole file, the page's language, and the picked model (Command, File) [S4]
-      else the picked model is Claude Haiku [S4]
-        P->>B: sends the passage, with the names, the whole file, the page's language, and the picked model (Command, File, Names) [S4]
-      else the picked model is Claude Sonnet [S4]
-        P->>B: sends the passage, with the names, the file's title, the headings that the passage lies under, the blocks around it, the page's language, and the picked model (Command, Names) [S4]
-      end
+    P->>T: reads each block's translation by the picked model, and the file's names (Translation, Names) [P6.1, P7.4]
+    Note over P: puts the blocks that the browser keeps no such translation of into passages in their order down the file or the diff, the first one short, and shows on Translate that translations are on their way until the last one comes [P6.1, S4]
+    par where a passage is to go and the browser keeps no names of the file [S4]
+      P->>B: asks for the names, with the whole file and the page's language (Command, File) [S4]
       M->>B: pulls it (Command) [S4]
-      M->>K: asks the picked model for one completion, with no tools, its reply in a set shape, each block, or each line of a run, with its number, given what came with the passage (Command, File, Names) [P5.3, P7.4]
-      K-->>M: each block with its prose in the page's language, of a run only each piece of prose translated, with its line's number, the prose as written, and its translation, and the name of each thing that had none, or why not (Translation, Names) [S4]
-      M->>B: answers with it (Translation, Names) [S4]
-      B-->>P: streams the answer (Event, Translation, Names) [S4]
-      alt a reply came in its shape [S4]
-        P->>T: keeps each block's translation as the model's that wrote it, a run's only where every piece goes into its line, and each new name (Translation, Names) [P6.1]
-        opt a block that the reply leaves out [S4]
-          Note over P: leaves the block as written, and says why [S4]
+      M->>K: asks Claude Sonnet for them, whichever model is picked (Command, File) [P5.3, S4]
+      K-->>M: the names, or why not (Names) [S4]
+      M->>B: answers with it (Names) [S4]
+      B-->>P: streams the answer (Event, Names) [S4]
+      opt the names came [S4]
+        P->>T: keeps them (Names) [P6.1]
+      end
+    and each passage, the first at once, and the others side by side once the first one's first translation came, or it ended, and the names came or failed [S4]
+      P->>B: sends the passage, with the whole file, the names that the browser keeps, the page's language, and the picked model (Command, File, Names) [S4]
+      M->>B: pulls it (Command) [S4]
+      M->>K: asks the picked model for one completion, with no tools, its reply in a set shape, given what came with the passage, each block, or each line of a run, with its number (Command, File, Names) [P5.3, P7.4]
+      loop each block, or of a run each piece of its prose, as the model writes it [S4]
+        K-->>M: the block's number and its translation, or the piece's line's number, the prose as written, and its translation (Translation) [S4]
+        M->>B: hands it on once it's whole (Translation) [S4]
+        B-->>P: streams it (Event, Translation) [S4]
+      end
+      K-->>M: the reply's end, or why it broke off [S4]
+      M->>B: answers with it [S4]
+      B-->>P: streams the answer (Event) [S4]
+      P->>T: keeps each block's translation that came whole, a run's only where every piece goes into its line, as the model's that wrote it (Translation) [P6.1]
+      opt a block that didn't come, or whose translation is blank [S4]
+        Note over P: leaves the block as written, and says why [S4]
+      end
+    and each translation, a kept one at once, and a new one as it comes [S4]
+      alt a rendered HTML file [S4]
+        P->>H: hands the translation, with the text that it replaces (Translation) [S4]
+        Note over H: puts the translation in its text's place [S4]
+        opt a translation that leaves out, adds, or renames an element of its text, even with its marks of Markdown read as the tags that they stand for [P1.2]
+          Note over H: leaves that text as written [P1.2]
         end
-      else none came, or it breaks its shape [S4]
-        Note over P: leaves the passage as written, and says why [S4]
+      else
+        Note over P: puts each translation of a run in its prose's place in the line [S4]
+        opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than the model translated it, or whose translation is blank or holds a line break [P1.2]
+          Note over P: leaves that line as written [P1.2]
+        end
+        opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
+          Note over P: leaves the run as written, and says why [P1.2]
+        end
+        Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
       end
-    end
-    alt a rendered HTML file [S4]
-      P->>H: hands each translation, with the text that it replaces (Translation) [S4]
-      Note over H: puts each translation in its text's place [S4]
-      opt a translation that leaves out, adds, or renames an element of its text [P1.2]
-        Note over H: leaves that text as written [P1.2]
-      end
-    else
-      Note over P: puts each translation of a run in its prose's place in the line [S4]
-      opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than the model translated it, or whose translation holds a line break [P1.2]
-        Note over P: leaves that line as written [P1.2]
-      end
-      opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
-        Note over P: leaves the run as written, and says why [P1.2]
-      end
-      Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
     end
   end
   U->>P: picks a translated part, or selects its words (Pick) [P1.2]
@@ -591,65 +597,82 @@ Strategies:
 - The user picks Claude Sonnet or Claude Haiku for the translation beside Translate, wherever a
   file or a diff offers it. The pick shows before they turn Translate on, holds for every file as a
   preference of its own, and is Sonnet until they pick. [P7.4]\
-  Intent: the user weighs how a translation reads and how soon it comes against what it costs, for
-  what they're reading, and knows which model they're about to spend on.\
-  Over: every translation by Sonnet, as the whole of this document cost about $0.41 by it and
-  $0.13 by Haiku, in one trial of each on 2026-12-23.\
-  Over: every translation by Haiku, as in those trials its first passage came after 132 seconds
-  and its last after 234, where Sonnet's came after 16 and at most 71, and some of its sentences
-  read unnaturally.\
+  Intent: the user weighs how a translation reads against what it costs, for what they're reading,
+  and knows which model they're about to spend on.\
+  Over: every translation by Sonnet, as in the trials of 2026-12-24 the whole of this document cost
+  about $0.50 by it, and about a tenth of that by Haiku.\
+  Over: every translation by Haiku, as its sentences make sense but read stiffly.\
   Over: the pick of the workers' model for both, as a user who takes Haiku for a cheap translation
   would then have it make their fixes too.
-- The mod asks the picked model in one completion with no tools, on Claude Code's own credentials,
-  as soon as it takes the command. [P5.3, S4]\
+- The mod asks the model for each passage, and for a file's names, in one completion with no tools,
+  on Claude Code's own credentials, as soon as it takes the command. [P5.3, S4]\
   Intent: the translation comes soon, even while a turn runs, and stays out of the session's
   conversation.\
   Over: a subagent, as it starts later, costs more, and shows in the conversation.\
   Over: the browser's own translator, as the user found that it read poorly.
-- Sonnet translates at low effort, and Haiku thinks before it answers, at high effort. [P7.4, S4]\
+- The mod reads the reply as the model writes it, and hands on each block, or each piece of a run's
+  prose, once it's whole, as a part of the answer to the page's command. The answer itself then says
+  only that the reply ended, or why it broke off. The page shows each part as it comes. [S4]\
+  Intent: the user reads the top of the file while the model still writes the rest, and what came
+  before a reply broke off stays.\
+  Over: each passage once its reply is whole, as the first translation of a slide deck of 27 lines
+  then came after 17 seconds by Sonnet and 45 by Haiku.\
+  Over: the reply's text handed on as it comes, as the page would then have to know the shape that
+  the mod asked the model for.
+- Both models answer at low effort. [P7.4, S4]\
   Intent: the user understands either model's translation at the first read, for the least wait and
   cost that gives it.\
   Over: the default effort for Sonnet, as on this document's opening it then took 40 seconds in
   place of 19, and cost more than twice as much, where low effort already read naturally.\
-  Over: a lower effort for Haiku, as on this document on 2026-12-23 it read stiffer at medium, and
-  at low dropped words such as a story's `S1:`.\
+  Over: medium effort for Haiku, as on spot's README on 2026-12-24 it took 33 seconds in place of
+  19, and left out a block.\
   Over: a second pass by Haiku over its own draft, as the user would wait longer for a text that
   read hardly better in the trial.
 - While a translation that the page asked for is on its way, Translate shows it. [S4]\
-  Intent: the user knows that the translation goes on, as Haiku's first passage can take over two
-  minutes.
-- The blocks to translate go in passages, each of blocks that follow one another down the file.
-  Sonnet gets each with the file's title, the headings that the passage lies under, and the blocks
-  around it, and Haiku gets each with the whole file. [S4]\
-  Intent: each sentence follows from the ones before it and says who does what, as the text around
-  it shows, and the top of the file reads first.\
+  Intent: the user knows that more is to come while they read the top, as in the trials of
+  2026-12-24 the last block of this document came about half a minute after the first.
+- The blocks to translate go in passages, in their order down the file, and after an edit blocks
+  already translated may lie between those of one passage. Each passage goes with the whole file, on
+  a diff its side's. [S4]\
+  Intent: each sentence follows from the ones before it and says who does what, as the whole file
+  shows, and the top of the file reads first.\
   Over: each block alone, as nothing then tells what a word such as "it" stands for, and a block's
   sentences follow from nothing (issue #314).\
-  Over: the whole file in one request, as the user would wait for its end before they read its top,
-  where the first seventh of this document alone took 19 seconds.\
-  Over: the whole file with each passage for Sonnet too, as one changed paragraph of this document
-  then cost about five times as much on 2026-12-23, where the text around it already read
-  naturally.\
-  Over: a part of the file alone for Haiku, as it then left sentences hard to make sense of.
-- One thing keeps one name by the file's names, which each model gives for its own translations.
-  While the browser keeps none of the picked model's, one passage goes at a time, short, and with
-  the whole file, the next one taking the place of one that fails, until a reply gives the names
-  beside the translation. Each other passage then goes with the names, a few side by side, and its
-  reply adds only the name of a thing that has none. A name once kept stays, unless the file holds
-  fewer than half of the things that the kept names name: the page then asks for new names, as pages
-  of several repositories share one storage of the browser, and the kept ones may be of another
-  repository's file at the same path. [S4]\
-  Intent: the passages translated side by side, and those translated again after a change, call
-  each thing what the user has read it called, and the top of the file comes as soon as the model
-  answers one short passage.\
-  Over: the passages with no names, as in one trial of this document on 2026-12-23 Sonnet then
-  called a pick by three names, and the working tree and the main loop by two each.\
+  Over: all the blocks in one request, as the replies for this document took Sonnet over two minutes
+  of writing in all in a trial of 2026-12-24, and 42 seconds side by side.\
+  Over: a part of the file alone with each passage, as Haiku then left sentences hard to make sense
+  of.
+- The first passage is short and goes at once. The others go side by side, sixteen requests at most
+  at a time, once the first one's first translation came, or it ended, and the names came or failed.
+  [S4]\
+  Intent: the top of the file waits for nothing, and the others find the whole file in the API's
+  cache, where reading it costs a fraction of sending it anew.\
+  Over: every passage at once, as each then paid for the whole file anew: in a trial of 2026-12-24,
+  spot's README cost about twice as much by Sonnet.
+- Haiku's passages are all as short as the first, and Sonnet's others are longer. [S4]\
+  Intent: short passages side by side end sooner, but each reads the whole file from the cache
+  again, which costs little by Haiku and more by Sonnet.\
+  Over: short ones for Sonnet too, as in the trials of 2026-12-24 the whole of this document then
+  cost over half as much again, and came only 6 seconds sooner.
+- One thing keeps one name, and one label one wording, by the file's names. Where the browser keeps
+  none, the page asks Sonnet for them beside the first passage, whichever model translates, and
+  every later passage goes with them, or with none where Sonnet gave none. Names once kept stay,
+  unless the file holds fewer than half of the things that they name: the page then asks for new
+  ones, as pages of several repositories share one storage of the browser, and the kept ones may be
+  of another repository's file at the same path. [S4]\
+  Intent: the passages translated side by side, those translated again after a change, and those of
+  either model call each thing what the user has read it called.\
+  Over: the names given by the first passage's reply, as the first block would then wait for them.\
+  Over: the names from Haiku for its own translations, as in the trials of 2026-12-24 they came
+  after 19 seconds, where Sonnet's came after 10.\
+  Over: the passages with no names, as Sonnet then worded this document's label `Over:` in two ways
+  on 2026-12-24, and called a pick by three names the day before.\
   Over: each passage after the one before it, with all translated so far, as the user would wait
   for all that comes before the part that they want to read, and a changed paragraph would take the
   whole translation with it.
 - A change of the file sends again only the blocks whose text changed, to the picked model, with
-  the names that it gave and the context that it takes, as the file now stands. A block that stays
-  as it was keeps its translation, even where the text around it changed. [P6.1]\
+  the names that the browser keeps and the whole file as it now stands. A block that stays as it was
+  keeps its translation, even where the text around it changed. [P6.1]\
   Intent: a fix that Claude Code makes while the user reads has only what it changed translated,
   and the rest of the page reads as they read it before.
 - A file opens as written, and its prose goes to the model only once the user turns on Translate.
@@ -659,16 +682,20 @@ Strategies:
   Over: translating each file in the other language as it opens, as the user then couldn't read it
   as written.
 - A rendered Markdown file or diff sends only its prose to the model, each paragraph, heading, and
-  table cell a block of its own, which the reply gives by its number. A cell that holds no prose,
-  such as a number, a mark, or code alone, stays as written. [P1.2, P6.1, S4]\
+  table cell a block of its own, which the reply gives by its number. Each line of a block that a
+  hard line break ends goes as a piece of its own, and the page puts the break back. A cell that
+  holds no prose, such as a number, a mark, or code alone, stays as written. [P1.2, P6.1, S4]\
   Intent: code, diagrams, formulas, raw HTML, and the shape of a table stay exactly as the file
   holds them, a cell with nothing to translate costs nothing, and a comment on a block names the
   lines that it comes from.
 - A rendered HTML file translates the text that its frame draws, except in code blocks, SVG, math,
-  form fields, and the like, which stay as written. The picker hands the page each
-  text alone, the page translates each as a paragraph, and the picker puts each translation in its
-  text's place, where a pick on it names its lines through the mark of its element. A text whose
-  translation leaves out, adds, or renames an element of it stays as written. [P1.2, P5.2, S4]\
+  form fields, and the like, which stay as written. The picker hands the page the texts, a heading
+  with its level, and a `<br>` parts a text in two. The page translates them together in passages, as
+  the blocks of a Markdown file, and the picker puts each translation in its text's place, where a
+  pick on it names its lines through the mark of its element. Where a translation leaves out, adds,
+  or renames an element of its text, the picker reads it again with its marks of Markdown taken as
+  the tags that they stand for, and the text stays as written only where it doesn't fit then either.
+  [P1.2, P5.2, S4]\
   Intent: the frame still loads the file from the server in its sandbox, the text that the file's
   scripts draw reads in the page's language too, and a pick names the same lines as on the file as
   written. The file's own elements stay, as they hold what its script put on them and the lines
@@ -701,8 +728,8 @@ Strategies:
   holds it, and its translation, so a run with nothing to translate has an empty reply. The page
   puts each translation in its prose's place in the line. A piece whose line is outside the run,
   whose prose isn't in its line or stands there more often than the model translated it, or whose
-  translation holds a line break leaves only that line as written, and a reply that breaks the
-  shape leaves only its passage as written. [P1.2, S4]\
+  translation is blank or holds a line break leaves only that line as written, and a reply that
+  breaks the shape leaves as written only what it gave no translation of. [P1.2, S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
   model's reply, where a slip in copying them could break the line, so they stay the file's own,
   and a pick on a translated line names that line.\
@@ -725,12 +752,14 @@ Strategies:
   key would move to another path, and one such run doesn't take the translation of the rest of the
   file with it.
 - The browser keeps each translation, a run's only where every piece goes into its line, and each
-  file's names, and the page clears them when its storage is full. [P6.1]\
+  file's names, and the page clears them when its storage is full. Of a reply that breaks off, it
+  keeps each block that came, and each run before the one that the last piece lies in. [P6.1]\
   Intent: a translation rests on the file and the language, not on the review, so it needs no route
-  of the server. A run with a line left as written, or a block that a reply left out, goes to the
-  model again once the user opens the page anew. A text of an HTML file, or a run of a JSON file,
-  whose translation came but doesn't fit the file's elements or paths stays as written then too, as
-  the browser keeps that translation.
+  of the server, and nothing tells whether the run where a reply broke off had more prose to come.
+  A run with a line left as written, or a block that a reply left out, goes to the model again once
+  the user opens the page anew. A text of an HTML file, or a run of a JSON file, whose translation
+  came but doesn't fit the file's elements or paths stays as written then too, as the browser keeps
+  that translation.
 
 #### S5: the review stopped and picked up later
 

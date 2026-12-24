@@ -66,7 +66,7 @@
   <rect class="box" x="40" y="430" width="200" height="64" rx="0"/>
   <text class="name mid" x="140.0" y="467.0" text-anchor="middle">Names</text>
   <path class="line" d="M400,80 L240,80"/>
-  <text class="label halo mid" x="374" y="70" text-anchor="middle">0..1</text>
+  <text class="label halo mid" x="374" y="70" text-anchor="middle">0..*</text>
   <text class="label halo mid" x="266" y="70" text-anchor="middle">0..1</text>
   <text class="label halo mid" x="320" y="68" text-anchor="middle">answers</text>
   <path class="line" d="M600,80 L760,80"/>
@@ -99,7 +99,7 @@
   <text class="label halo start" x="510" y="380" text-anchor="start">translates a block of</text>
   <path class="line" d="M400,462 L240,462"/>
   <text class="label halo mid" x="374" y="480" text-anchor="middle">0..*</text>
-  <text class="label halo mid" x="260" y="480" text-anchor="middle">1</text>
+  <text class="label halo mid" x="260" y="480" text-anchor="middle">0..1</text>
   <text class="label halo mid" x="320" y="450" text-anchor="middle">calls things by</text>
   <path class="line" d="M210,430 L410,314"/>
   <text class="label halo mid" x="215" y="410" text-anchor="middle">0..*</text>
