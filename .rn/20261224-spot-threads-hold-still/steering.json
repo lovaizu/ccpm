@@ -1,0 +1,58 @@
+{
+  "ost": {
+    "outcome": "spot's users read the threads undisturbed while Claude Code works on their comments.",
+    "opportunities": [
+      {
+        "opportunity": "While Claude Code works on my comment, the thread I'm reading shifts, sideways and up and down.",
+        "solutions": [
+          {
+            "solution": "An open thread's words, reply field, and buttons keep their place and size whether its comment is Waiting, Doing, or Done, but for the words that Claude Code adds.",
+            "target": true,
+            "assumptions": [
+              "On the real page in Chromium, an open thread gains no scrollbar through a whole turn of the spinner's ring.",
+              "On the real page in Chromium, the line of the comment's state and the row under the reply field keep one height from Doing to Done."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Keep the lane of threads on spot's page from moving while a worker handles a comment, from the work's start to its end.",
+    "why": "Words that shift while the user reads a thread disturb their reading."
+  },
+  "tasks": [],
+  "decisions": [
+    "The user had the work done again from rn's first step, the hearing, and lets the fix already on the branch stay.",
+    "The work mends each shift that the purpose reaches, as the user chose it over the sideways shift alone: the scrollbar's, which the branch already ends, the reply field's 1.5 pixels, and the card's 20 or so.",
+    "The talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The user doesn't read English, so rn reads each deliverable itself and brings them only what needs them, with a spot URL on the files to review; what a test can show is never put to them to check.",
+    "Only the user marks the pull request ready and merges it. When they ask for it to be met before its merge, rn sends \"Review lovaizu/ccpm 257-threads-hold-still.\" to the session \"/dog:up コマンド\" and weighs the review with them.",
+    "#297, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "最終点検"
+    }
+  },
+  "rn": "0.18.1"
+}

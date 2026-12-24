@@ -5,6 +5,7 @@
 ### Fixed
 
 - A comment you send while an earlier one's fix moves the file's lines still lands on the part you picked.
+- While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
 
 ## [0.7.0] - 2026-12-23
 
