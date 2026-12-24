@@ -33,6 +33,31 @@
       "next": "fixer",
       "entry": "03-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring rn's prompts to the architecture strategy, plugins/rn/domain/orchestrator.md above all, with .claude/rules/plugin-development.md, rn's CHANGELOG, and each other place that names the document: it's アーキテクチャ方針 in Japanese, and rn changes it only where a change alters the scope, the roles, or the structure.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make dev/rn/architecture-strategy.md, rn's architecture strategy, in place of dev/rn/architecture.md, with its figures, by the architecture best practice of task 001.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes.",
+        "The user reads this one first, to judge the form before the others are made.",
+        "Each place that names dev/rn/architecture.md or one of its numbered items, such as P4.3 or S3 in a comment of rn's scripts and tests, is brought along, keeping only a reason that still holds."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

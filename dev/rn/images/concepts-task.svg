@@ -63,6 +63,8 @@
   <text class="name mid" x="1090" y="215" text-anchor="middle">Best practice</text>
   <rect class="box" x="330" y="320" width="200" height="60" rx="0"/>
   <text class="name mid" x="430" y="355" text-anchor="middle">Fix</text>
+  <rect class="box" x="660" y="320" width="200" height="60" rx="0"/>
+  <text class="name mid" x="760" y="355" text-anchor="middle">Problem</text>
   <path class="line" d="M240,70 L326,70" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="283" y="60" text-anchor="middle">runs in</text>
   <path class="line" d="M70,100 L70,350 L326,350" marker-end="url(#arrow)"/>
@@ -79,6 +81,10 @@
   <text class="label small halo start" x="600" y="136" text-anchor="start">makes, tries, or refactors</text>
   <path class="line" d="M520,320 L670,244" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="605" y="292" text-anchor="start">mends</text>
+  <path class="line" d="M530,350 L656,350" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="593" y="340" text-anchor="middle">removes</text>
+  <path class="line" d="M760,320 L760,244" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="770" y="286" text-anchor="start">is found in</text>
   <path class="line" d="M860,210 L986,210" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="923" y="200" text-anchor="middle">is made by</text>
   <text class="frame-name start" x="40" y="450" text-anchor="start">Legend</text>

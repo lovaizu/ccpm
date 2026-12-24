@@ -24,34 +24,12 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Make dev/rn/architecture-strategy.md, rn's architecture strategy, in place of dev/rn/architecture.md, with its figures, by the architecture best practice of task 001.",
-      "kind": "architecture",
-      "rests_on": [
-        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes.",
-        "The user reads this one first, to judge the form before the others are made.",
-        "Each place that names dev/rn/architecture.md or one of its numbered items, such as P4.3 or S3 in a comment of rn's scripts and tests, is brought along, keeping only a reason that still holds."
-      ],
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
-    },
-    {
       "id": "004",
       "task": "Bring the software-design, test-design, and code best practices, and any other best practice that rests on the architecture, to the architecture strategy: what it no longer holds, such as each branch and each data field, comes from the user stories and lies in the code and its tests.",
       "kind": "meta",
       "rests_on": [
         "From issue #289: the software design asks where each piece of state lives and for how long, how the parts depend on each other, and which tool checks it, where the detail belongs; the code best practice asks how many calls each request makes to an outside service, as one page request of Nudge ran gh 105 times, 97 of them for one value that no component held."
       ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "005",
-      "task": "Bring rn's prompts to the architecture strategy, plugins/rn/domain/orchestrator.md above all, with .claude/rules/plugin-development.md, rn's CHANGELOG, and each other place that names the document: it's アーキテクチャ方針 in Japanese, and rn changes it only where a change alters the scope, the roles, or the structure.",
-      "kind": "prompt",
       "stage": "development-and-tests",
       "next": "evaluator",
       "entry": "01-content"

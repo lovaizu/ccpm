@@ -52,7 +52,8 @@
 - Deliverable: what the work makes in the user's repository for its people, such as a README.
 - Best practice: what practitioners know of making a Deliverable of one kind.
 - Round: one making, with its trial, or one refactoring of a Task's Deliverables.
-- Fix: one mend of a Task's Deliverables to a problem that someone found in them.
+- Problem: what the user or a role found wrong in a Deliverable.
+- Fix: one mend of a Task's Deliverables to a Problem.
 - Trial copy: a throwaway copy of the user's repository, in which a Deliverable is tried.
 - Result: what a role ends its part of a Round or a Fix with.
 - Point: a question that only the user can settle.
@@ -73,7 +74,7 @@
   aim.
 - evaluator (prompt, subagent): answers for finding where a Deliverable fails its people, as they
   would meet it.
-- fixer (prompt, subagent): answers for mending a problem in a Deliverable.
+- fixer (prompt, subagent): answers for mending a Problem in a Deliverable.
 - refactorer (prompt, subagent): answers for a Deliverable being easy for a person to read and
   change.
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
@@ -143,6 +144,30 @@ sequenceDiagram
   E->>O: Result
 ```
 
+#### A problem reaches the fixer that mends it
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant C as commands
+  participant E as evaluator
+  participant I as inspector
+  participant O as orchestrator
+  participant S as steering
+  participant F as fixer
+  participant H as role-ended hook
+  U->>C: Problem
+  C->>O: Problem
+  E->>O: Result
+  I->>O: Problem
+  O->>S: Task, Problem
+  S->>O: Fix, Best practice
+  O->>F: Fix, Best practice
+  F->>H: Result
+  H->>S: Result
+  F->>O: Result
+```
+
 #### A role asks what only the user can settle
 
 ```mermaid
@@ -200,5 +225,6 @@ dev/rn/                      what only rn's developers need
 | Data compatibility testing | Unit | Quality | During the work | rn reads, without loss, each kind of record that each earlier version of rn wrote. |
 | Scenario testing | E2E | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | E2E | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
+| Configuration testing | E2E | Quality | During the work, as it runs the unit tests and not rn whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux; CI runs nothing on macOS. |
 | Conformance and compliance testing | E2E | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |
 | Alpha and beta testing | E2E | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md), and whether the Steering stays short enough to read whole as a long work goes on. |
