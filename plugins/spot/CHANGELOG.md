@@ -4,7 +4,7 @@
 
 ### Changed
 
-- An HTML file on the page no longer loads `.env` files, keys, certificates, `.npmrc`, `.yarnrc.yml`, or what lies under `.git`.
+- An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.
 
 ## [0.7.0] - 2026-12-23
 

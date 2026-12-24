@@ -152,8 +152,8 @@ function denied(file: string) {
 }
 
 test.each([
-  ".env",
-  ".env.local",
+  ".notes.txt",
+  ".github/logo.svg",
   "server.crt",
   "server.pem",
   "server.key",
@@ -161,10 +161,6 @@ test.each([
   "server.pfx",
   "server.cer",
   "server.der",
-  ".npmrc",
-  ".yarnrc.yml",
-  ".git",
-  ".git/config",
   "SERVER.PEM",
 ])(
   "Given the hidden or secret file %s in the HTML file's folder, when the HTML file asks for it, then it is refused with 403, saying why",
@@ -178,28 +174,37 @@ test.each([
 );
 
 test.each([
-  { link: "data.txt", target: ".env" },
-  { link: ".env", target: "data.txt" },
+  { link: "data.txt", target: ".notes.txt", refused: ".notes.txt" },
+  { link: "server.key", target: "data.txt", refused: "server.key" },
 ])(
   "Given a link $link to $target in the HTML file's folder, when the HTML file asks for the link, then it is refused with 403, naming the hidden or secret one",
-  async ({ link, target }) => {
+  async ({ link, target, refused }) => {
     writeFileSync(join(top, "docs", "slides", target), "secret");
     symlinkSync(target, join(top, "docs", "slides", link));
     const address = beside("docs/slides/deck.html", link);
-    expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual(denied("docs/slides/.env"));
+    expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual(
+      denied(`docs/slides/${refused}`),
+    );
   },
 );
 
-test.each([".environment.js", ".github/logo.svg"])(
-  "Given the file %s, whose name only resembles a hidden or secret file's, when the HTML file asks for it, then it gets it",
-  async (file) => {
-    const path = join(top, "docs", "slides", file);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, "shown");
-    const address = beside("docs/slides/deck.html", file);
-    expect((await answerOf(htmlFileOf(address, top, TOKEN))).text).toBe("shown");
-  },
-);
+test("Given an HTML file in a hidden folder, when it asks for the file beside it, then it gets it", async () => {
+  mkdirSync(join(top, ".vitepress", "dist"), { recursive: true });
+  writeFileSync(join(top, ".vitepress", "dist", "site.css"), "h1 {}");
+  const address = beside(".vitepress/dist/index.html", "site.css");
+  expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual({
+    status: 200,
+    headers: { ...HEADERS, "content-type": "text/css;charset=utf-8" },
+    text: "h1 {}",
+  });
+});
+
+test("Given an HTML file in .git, when it asks for the file beside it, then it is refused with 403, as Vite's list holds all of .git", async () => {
+  mkdirSync(join(top, ".git"));
+  writeFileSync(join(top, ".git", "config"), "secret");
+  const address = beside(".git/index.html", "config");
+  expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual(denied(".git/config"));
+});
 
 test("Given the address of a file above the repository, when the browser asks for it, then it is refused with 403, naming the repository", async () => {
   writeFileSync(join(folder, "out.html"), "out");

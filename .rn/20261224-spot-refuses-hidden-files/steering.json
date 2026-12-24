@@ -35,21 +35,8 @@
         "The CHANGELOG's one line under ## [Unreleased] tells the user what an HTML file on the page no longer loads, hidden files among them, and raises no version."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
-    },
-    {
-      "id": "009",
-      "task": "Have dev/spot/architecture.md say what the server refuses to a shown HTML file now, and tag each such line by the story that it serves.",
-      "kind": "architecture",
-      "rests_on": [
-        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
-        "Both hold for the path asked for and for the path that a link leads to, as now.",
-        "The document claims no more than spot does, and promises nothing in place of what was taken out."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
     }
   ],
   "decisions": [
