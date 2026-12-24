@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { laneBesideHiddenFilesPx, widthsToGive } from "../../../../src/elements/paneWidths";
+import { widthsToGive } from "../../../../src/elements/paneWidths";
 
 test("Given no width picked for the pane, when the panes take the picked widths, then no pane is resized", () => {
   expect(widthsToGive({ lane: undefined }, new Map())).toEqual([]);
@@ -28,13 +28,3 @@ test("Given widths picked for two panes, one of which already has its width, whe
     ),
   ).toEqual([["lane", 560]]);
 });
-
-test.each([
-  ["no width picked for the file tree", undefined, 358],
-  ["a width picked for the file tree", 480, 280],
-])(
-  "Given %s, when the lane opens beside the hidden tree, then it's as wide as beside the shown one",
-  (_name, filesPx, lanePx) => {
-    expect(laneBesideHiddenFilesPx({ pagePx: 1280, remPx: 16, filesPx })).toBe(lanePx);
-  },
-);

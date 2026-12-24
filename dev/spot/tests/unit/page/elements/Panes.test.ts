@@ -208,9 +208,6 @@ async function showLaneInside(kept: { lanePx?: number }) {
             id: "lane",
             size: kept.lanePx === undefined ? 40 : `${kept.lanePx}px`,
             min: "288px",
-            get hiddenBeside() {
-              return isHidden();
-            },
             children: "lane",
           }),
         ];
@@ -253,6 +250,7 @@ async function showLaneInside(kept: { lanePx?: number }) {
       setLanePx(keptLanePx);
       flush();
       await settle();
+      await resizeRow(ROW_PX);
     },
     shown: () => ({ text: widthOf("text"), lane: widthOf("lane") }),
   };

@@ -17,7 +17,6 @@ import IconButton from "../elements/IconButton";
 import { Bot, Globe, LeftPane, LeftPaneHidden, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
-import { FILES_REM } from "../elements/paneWidths";
 import Segments from "../elements/Segments";
 import About from "../features/about/About";
 import FileTree from "../features/tree/FileTree";
@@ -144,13 +143,7 @@ export default function SpotLayout(props: ParentProps) {
             hidden={{ files: isFilesHidden() }}
             onWidthPx={(_, widthPx) => keepWidthPx("files", widthPx)}
           >
-            <Pane
-              id="files"
-              size={`${FILES_REM}rem`}
-              min="10rem"
-              max="50%"
-              hidden={isFilesHidden()}
-            >
+            <Pane id="files" size="16rem" min="10rem" max="50%" hidden={isFilesHidden()}>
               <nav class="h-full" aria-label={t("files.label")}>
                 <Errored fallback={(error) => <Failure error={error} />}>
                   <Loading fallback={<Hint>{t("files.loading")}</Hint>}>

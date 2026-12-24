@@ -19,6 +19,20 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the mend that keeps the lane's width as the file tree hides or shows, of dev/spot/src/elements/Panes.tsx, elements/paneWidths.ts, features/sheet/Sheet.tsx, and layouts/SpotLayout.tsx, no larger than that needs, with its unit tests, and build the page into plugins/spot/dist/ again.",
+      "kind": "code",
+      "rests_on": [
+        "As the tree's pane hides or shows, the lane of threads keeps the width that it shows, so the open file alone takes or gives up the tree's room.",
+        "Which width a lane that the user never dragged opens at beside a hidden tree is left as it was, 35% of the row, as the file has room enough there.",
+        "The page keeps as the user's only a width that the user gave."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

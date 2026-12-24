@@ -36,6 +36,17 @@ export function Panes(
   const shownPx = new Map<string, number>();
   const beforeHidingPx = new Map<string, number>();
   const resize = (id: string, widthPx: number) => controller.resize(id, `${widthPx}px`);
+  let row: HTMLDivElement | undefined;
+  // UI SDK takes a width as a share of the row that it last measured, and measures a row that
+  // changed only in the next frame.
+  const afterRowMeasured = (act: () => void) => {
+    if (row === undefined) return;
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      requestAnimationFrame(act);
+    });
+    observer.observe(row);
+  };
   createEffect(
     () => ({
       widthsPx: { ...props.widthsPx },
@@ -53,8 +64,7 @@ export function Panes(
         resize(id, widthPx);
       }
       if (was !== undefined && was.hiddenBeside !== hiddenBeside) {
-        // Once UI SDK has measured the row anew, as it takes a width as a share of the row it knows.
-        queueMicrotask(() => {
+        afterRowMeasured(() => {
           for (const [id, widthPx] of toStayPx) if (widthPx !== undefined) resize(id, widthPx);
         });
       }
@@ -85,7 +95,7 @@ export function Panes(
     }
   };
   return (
-    <div class={["h-full", { "overflow-y-auto": together() }]}>
+    <div ref={(element) => (row = element)} class={["h-full", { "overflow-y-auto": together() }]}>
       {/* Clipped, not hidden, as UI SDK hides them: a box that hides what overflows it is one that
           a sticky element sticks in, though it never scrolls, while a clipped one is not. */}
       <Resizable
@@ -112,7 +122,6 @@ export function Pane(
     min?: ResizableSize;
     max?: ResizableSize;
     hidden?: boolean;
-    hiddenBeside?: boolean;
     class?: string;
   }>,
 ) {
@@ -126,9 +135,6 @@ export function Pane(
       minSize={props.min}
       maxSize={props.max}
       collapsible={props.hidden}
-      // The same size either way: UI SDK measures the row at once only as a pane's sizes change, and
-      // else a frame later, which would show the panes at wrong widths for that frame.
-      collapsedSize={props.hiddenBeside === true ? 0 : undefined}
     >
       {props.children}
     </ResizablePanel>
