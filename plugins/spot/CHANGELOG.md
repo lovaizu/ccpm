@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- The button beside **Translate** picks who translates, Claude Sonnet or Claude Haiku, and Sonnet does until you pick.
+
+### Changed
+
+- A translation reads more naturally, as the model reads each part with the document around it and calls each thing by one name throughout.
+- **Translate** costs more: about $0.41 by Sonnet or $0.13 by Haiku for a document of over 10,000 words, up from $0.06.
+- A file that you translated before the update goes to the model again when you press **Translate**, and from then on, only its changed parts do.
+- spot needs Claude Code 2.1.358 or later, so update Claude Code if yours is older.
+
+### Fixed
+
+- A rendered Markdown file shows prices such as $5 and $10 as text, no longer as math.
+- The first lines of a code file keep their colors on a busy computer.
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed

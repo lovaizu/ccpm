@@ -43,7 +43,7 @@ export const markdown: Kind = {
         text={text()}
         selected={selected()}
         onPick={onPick}
-        translated={translation()?.of}
+        translationOf={translation()?.of}
       />
     );
     return {
@@ -76,7 +76,7 @@ export const markdown: Kind = {
             shown={shownDiff()}
             selected={selected()}
             onPick={onPick}
-            translated={translation()?.of}
+            translationOf={translation()?.of}
           />
         )}
       </Show>

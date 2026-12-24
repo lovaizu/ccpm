@@ -1,10 +1,8 @@
 import { expect, test } from "bun:test";
 import {
-  htmlGuideOf,
-  markdownGuideOf,
+  guideOf,
   passageRequest,
   passageTranslated,
-  sourceGuideOf,
 } from "../../../../../plugins/spot/hooks/translate";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
@@ -12,9 +10,9 @@ import recorded from "./recorded/claude-code-2.1.357.json";
 import recordedSource from "./recorded/claude-code-2.1.358.json";
 
 // What each system prompt tells is read by the user in the translations that it gives.
-const MARKDOWN_GUIDE = markdownGuideOf("ja");
-const HTML_GUIDE = htmlGuideOf("ja");
-const SOURCE_GUIDE = sourceGuideOf("ja");
+const MARKDOWN_GUIDE = guideOf({ form: "markdown", language: "ja" });
+const HTML_GUIDE = guideOf({ form: "html", language: "ja" });
+const SOURCE_GUIDE = guideOf({ form: "source", language: "ja" });
 
 const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
 const FIRST = { id: 1, text: "It keeps each note." };

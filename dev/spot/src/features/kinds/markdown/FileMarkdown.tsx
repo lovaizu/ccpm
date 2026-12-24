@@ -2,8 +2,8 @@
 // picked for a comment on its source lines.
 import { Show } from "solid-js";
 import Hint from "../../../elements/Hint";
+import type { TranslationOf } from "../../../elements/Markdown";
 import { t } from "../../../i18n/language";
-import type { Translated } from "../../../elements/Markdown";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
 
@@ -12,7 +12,7 @@ export default function FileMarkdown(props: {
   text: string;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  translated: Translated | undefined;
+  translationOf: TranslationOf | undefined;
 }) {
   return (
     <Show when={props.text.trim() !== ""} fallback={<Hint>{t("file.empty")}</Hint>}>
@@ -22,7 +22,7 @@ export default function FileMarkdown(props: {
           text={props.text}
           selected={props.selected}
           onPick={props.onPick}
-          translated={props.translated}
+          translationOf={props.translationOf}
         />
       </MarkdownSheet>
     </Show>

@@ -9,9 +9,9 @@ import {
   blocksTranslatedOf,
   type PassageAsked,
   passageAskedOf,
-  SOURCE_TITLE_ID,
   type PiecesTranslated,
   piecesTranslatedOf,
+  SOURCE_TITLE_ID,
 } from "../server/passage";
 
 export type Completion = {
@@ -70,11 +70,6 @@ const HTML_RULES = `Each block is a piece of an HTML file, with its heading leve
 
 ${BLOCKS_SHAPE}`;
 
-/** The system prompt of a passage whose blocks are Markdown. */
-export function markdownGuideOf(language: PassageAsked["language"]): string {
-  return `${GUIDES[language]}\n${KEPT}\n${MARKDOWN_RULES}`;
-}
-
 // A piece of prose alone comes back, as a model that copies the rest of its line drops a comma or
 // breaks a quote.
 const sourceRulesIn = (
@@ -89,16 +84,6 @@ Your translation of a piece of prose takes its place in its line, and the rest o
 - In a translation, keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it. Elsewhere, write a quote or a backslash with no escape.
 
 Reply with a JSON object alone: "names", a list of objects of "written", a thing's name in the file's prose, never an identifier or a key of its code, and "name", its name in your translation; and "translations", a list of objects of "lineNumber", the number of the piece's line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations".`;
-
-/** The system prompt of a passage whose blocks are HTML. */
-export function htmlGuideOf(language: PassageAsked["language"]): string {
-  return `${GUIDES[language]}\n${KEPT}\n${HTML_RULES}`;
-}
-
-/** The system prompt of a passage whose blocks are runs of a file's lines. */
-export function sourceGuideOf(language: PassageAsked["language"]): string {
-  return `${GUIDES[language]}\n${KEPT}\n${sourceRulesIn(LANGUAGES[language])}`;
-}
 
 // As in the trials of 2026-12-23 whose translations read well.
 const ASKED_OF = {
@@ -141,8 +126,6 @@ const PIECES_REPLY = replyOf({
   }),
 });
 
-type Form = PassageAsked["form"];
-
 // As the file holds each line, not as JSON, as Haiku takes the escapes of JSON for the file's own
 // and copies them into the prose. The mark is one that files seldom hold, so that the number doesn't
 // slip into the translated text.
@@ -153,85 +136,115 @@ function numbered({ id, text }: Block): string {
     .join("\n");
 }
 
-// A heading goes as one, so that the model writes it as one.
-const BLOCK_OF: Readonly<Record<Form, (block: Block) => string>> = {
-  markdown: ({ id, text, headingLevel }) =>
-    `<block id="${id}">${headingLevel === undefined ? "" : `${"#".repeat(headingLevel)} `}${text}</block>`,
-  html: ({ id, text, headingLevel }) =>
-    `<block id="${id}"${headingLevel === undefined ? "" : ` heading="${headingLevel}"`}>${text}</block>`,
-  source: (block) =>
-    block.id === SOURCE_TITLE_ID
-      ? `<block id="${block.id}">${block.text}</block>`
-      : `<block id="${block.id}">\n${numbered(block)}\n</block>`,
+type FormAsked = {
+  rulesIn: (language: string) => string;
+  tagged: (block: Block) => string;
+  /** By what the prompt names a block that stands in the whole file. */
+  placeOf: (block: Block) => string;
+  /** What of each block to translate, where it isn't all of it. */
+  part: string;
+  /** What to reply with, where the passage's blocks stand in the whole file and where alone. */
+  replyWith: { inFile: string; alone: string };
+  schema: Record<string, unknown>;
 };
 
-const GUIDE_OF = { markdown: markdownGuideOf, html: htmlGuideOf, source: sourceGuideOf } as const;
-
-const REPLY_IN = { markdown: BLOCKS_REPLY, html: BLOCKS_REPLY, source: PIECES_REPLY } as const;
-
-const PROSE_IN = { markdown: "", html: "", source: "the prose in " } as const;
+const WHOLE_BLOCKS = {
+  placeOf: ({ id }: Block) => `${id}`,
+  part: "",
+  replyWith: {
+    inFile: "Reply with each of them, by its id, and no other block.",
+    alone: "Reply with each of them, by its id, and no other.",
+  },
+  schema: BLOCKS_REPLY,
+} as const;
 
 const PIECES_ASKED =
   "Reply with each piece of their prose, by its line's number, and none of any other block.";
+
+// A heading goes as one, so that the model writes it as one.
+const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
+  markdown: {
+    ...WHOLE_BLOCKS,
+    rulesIn: () => MARKDOWN_RULES,
+    tagged: ({ id, text, headingLevel }) =>
+      `<block id="${id}">${headingLevel === undefined ? "" : `${"#".repeat(headingLevel)} `}${text}</block>`,
+  },
+  html: {
+    ...WHOLE_BLOCKS,
+    rulesIn: () => HTML_RULES,
+    tagged: ({ id, text, headingLevel }) =>
+      `<block id="${id}"${headingLevel === undefined ? "" : ` heading="${headingLevel}"`}>${text}</block>`,
+  },
+  source: {
+    rulesIn: sourceRulesIn,
+    tagged: (block) =>
+      block.id === SOURCE_TITLE_ID
+        ? `<block id="${block.id}">${block.text}</block>`
+        : `<block id="${block.id}">\n${numbered(block)}\n</block>`,
+    // By its lines too, as the models went on to the lines after the passage where they had the ids
+    // alone.
+    placeOf: ({ id, text }) => `${id} (lines ${id} to ${id + text.split("\n").length - 1})`,
+    part: "the prose in ",
+    replyWith: { inFile: PIECES_ASKED, alone: PIECES_ASKED },
+    schema: PIECES_REPLY,
+  },
+};
+
+/** The system prompt. */
+export function guideOf({ form, language }: Pick<PassageAsked, "form" | "language">): string {
+  return `${GUIDES[language]}\n${KEPT}\n${FORMS[form].rulesIn(LANGUAGES[language])}`;
+}
 
 function section(tag: string, lines: readonly string[]): string {
   return `<${tag}>\n${lines.join("\n")}\n</${tag}>\n`;
 }
 
-function blocksSection(tag: string, blocks: readonly Block[], form: Form): string {
-  return section(tag, blocks.map(BLOCK_OF[form]));
+function blocksSection(tag: string, blocks: readonly Block[], form: FormAsked): string {
+  return section(tag, blocks.map(form.tagged));
 }
 
-function contextOf({ context }: PassageAsked, form: Form): string {
+function contextOf({ context }: PassageAsked, form: FormAsked): string {
   return "whole" in context
     ? blocksSection("document", context.whole, form)
     : blocksSection("headings_above", context.above, form) +
         blocksSection("blocks_around", context.around, form);
 }
 
-// The whole file stands beside the passage, and its blocks are found by the numbers of their lines,
-// as the models went on to the lines after the passage where they had the ids alone.
-function placesOf(blocks: readonly Block[], form: Form): string {
-  return blocks
-    .map(({ id, text }) =>
-      form === "source" ? `${id} (lines ${id} to ${id + text.split("\n").length - 1})` : `${id}`,
-    )
-    .join(", ");
-}
-
-function namingPrompt(blocks: readonly Block[], language: string, form: Form): string {
+function namingTask(blocks: readonly Block[], language: string, form: FormAsked): string {
+  const places = blocks.map(form.placeOf).join(", ");
   return `
-First, in "names", give the one name in ${language} that each thing which this document names in several places takes through all of it, from its first block to its last, and the one wording of each label that opens lines in several places, such as "Note:", so that others who translate the rest write the same. Leave out what stays as written. Then translate ${PROSE_IN[form]}the blocks ${placesOf(blocks, form)} into ${language} by those names. ${form === "source" ? PIECES_ASKED : "Reply with each of them, by its id, and no other block."}`;
+First, in "names", give the one name in ${language} that each thing which this document names in several places takes through all of it, from its first block to its last, and the one wording of each label that opens lines in several places, such as "Note:", so that others who translate the rest write the same. Leave out what stays as written. Then translate ${form.part}the blocks ${places} into ${language} by those names. ${form.replyWith.inFile}`;
 }
 
-function namedPrompt(
+function namedTask(
   blocks: readonly Block[],
   names: NonNullable<PassageAsked["names"]>,
   language: string,
-  form: Form,
+  form: FormAsked,
 ): string {
   const named = section(
     "names",
     names.map(({ written, name }) => `${written} = ${name}`),
   );
   return `${named}${blocksSection("blocks_to_translate", blocks, form)}
-Translate ${PROSE_IN[form]}each block of <blocks_to_translate> into ${language}, calling each thing and wording each label as <names> gives it. In "names", give the name in ${language} of each thing that the blocks name and <names> lacks, where the rest of the document names it too; else leave it empty. ${form === "source" ? PIECES_ASKED : "Reply with each of them, by its id, and no other."}`;
+Translate ${form.part}each block of <blocks_to_translate> into ${language}, calling each thing and wording each label as <names> gives it. In "names", give the name in ${language} of each thing that the blocks name and <names> lacks, where the rest of the document names it too; else leave it empty. ${form.replyWith.alone}`;
 }
 
 export function passageRequest(params: Record<string, unknown>): Completion {
   const asked = passageAskedOf(params);
-  const { form, model, blocks, names } = asked;
+  const { model, blocks, names } = asked;
+  const form = FORMS[asked.form];
   const language = LANGUAGES[asked.language];
   const task =
     names === undefined
-      ? namingPrompt(blocks, language, form)
-      : namedPrompt(blocks, names, language, form);
+      ? namingTask(blocks, language, form)
+      : namedTask(blocks, names, language, form);
   return {
     ...ASKED_OF[model],
-    system: GUIDE_OF[form](asked.language),
+    system: guideOf(asked),
     prompt: contextOf(asked, form) + task,
     maxTokens: PASSAGE_MAX_TOKENS,
-    schema: REPLY_IN[form],
+    schema: form.schema,
   };
 }
 
@@ -248,12 +261,26 @@ function jsonOrText(reply: string): unknown {
   }
 }
 
+function askedBlocksOf(reply: unknown, asked: readonly Block[]): BlocksTranslated {
+  const { names, blocks } = blocksTranslatedOf(reply);
+  const isHeading = new Map(asked.map((block) => [block.id, block.headingLevel !== undefined]));
+  return {
+    names,
+    blocks: blocks
+      .filter(({ id }) => isHeading.has(id))
+      .map(({ id, text }) => ({
+        id,
+        text: isHeading.get(id) === true ? text.replace(/^#+\s+/, "") : text,
+      })),
+  };
+}
+
 // Each piece of a source goes back, whatever its line, as the page decides by it which runs to keep.
 export function passageTranslated(
   completed: Completed,
   params: Record<string, unknown>,
 ): BlocksTranslated | PiecesTranslated | { error: string } {
-  const { form, model, blocks: asked } = passageAskedOf(params);
+  const { form, model, blocks } = passageAskedOf(params);
   if (!completed.isAnswered) {
     return {
       error: `spot: ${MODEL_NAMES[model]} didn't translate the passage: ${completed.reason}`,
@@ -261,18 +288,7 @@ export function passageTranslated(
   }
   try {
     const reply = jsonOrText(completed.text);
-    if (form === "source") return piecesTranslatedOf(reply);
-    const { names, blocks } = blocksTranslatedOf(reply);
-    const isHeading = new Map(asked.map((block) => [block.id, block.headingLevel !== undefined]));
-    return {
-      names,
-      blocks: blocks
-        .filter(({ id }) => isHeading.has(id))
-        .map(({ id, text }) => ({
-          id,
-          text: isHeading.get(id) === true ? text.replace(/^#+\s+/, "") : text,
-        })),
-    };
+    return form === "source" ? piecesTranslatedOf(reply) : askedBlocksOf(reply, blocks);
   } catch (error) {
     /* istanbul ignore if -- each check of a reply throws WrongMessage alone */
     if (!(error instanceof WrongMessage)) throw error;

@@ -117,6 +117,74 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make Translate show the prose of every view by source lines, such as JSON, code, settings, and text files, and of each unified diff, in a translation that reads naturally, by the same way, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付けるが、「リポジトリ」のように付けないのが普通の語には付けない。",
+        "見出しは名詞句にし、原文が質問の見出しだけを質問で訳す。「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that the user picks Claude Sonnet or Claude Haiku for it, that it reads the document's context, what each costs, and what goes again when a file changes.",
+      "kind": "readme",
+      "rests_on": [
+        "spot 0.7.0 が 2026-12-23 に出たので、CHANGELOG には 0.7.0 の上に新しい Unreleased の節を作って書く。",
+        "表示の種類を問わず、選んだモデルで訳す。描画した HTML では、訳でタグが増減した段落は原文のまま残る。ソースの行の表示では、訳が行に合わない行だけが原文のまま残り、画面がそう知らせる。",
+        "描画した Markdown では、値段のように閉じの $ が数字の直前や空白の直後にあるものを数式と読まなくなった。訳していない表示でもそうなるので、CHANGELOG に書く。",
+        "費用と待ち時間は、decisions の測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを足す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend the waits in plugins/spot/README.md's table of the two translation models to those measured on the page.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring what records and replays translations for the video and the E2E tests in step with the new request and reply: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -13,7 +13,7 @@ import { gfmToMarkdown } from "mdast-util-gfm";
 import { mathToMarkdown } from "mdast-util-math";
 import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
-import { LINE_BREAK } from "../state/passages";
+import { HARD_LINE_BREAK } from "../state/passages";
 import { withoutShortcodes } from "./emoji";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "./leaves";
 import { takeAlertsIn } from "./rendered";
@@ -109,7 +109,7 @@ function proseLinesOf(block: Block): string[] | undefined {
 }
 
 export function proseOf(block: Block): string | undefined {
-  return proseLinesOf(block)?.join(LINE_BREAK);
+  return proseLinesOf(block)?.join(HARD_LINE_BREAK);
 }
 
 /**
@@ -125,8 +125,6 @@ export type ProseBlock = {
 };
 
 function proseLinesIn(tree: Root): [Block, string[]][] {
-  // So that the line that names an alert's kind goes to no model.
-  takeAlertsIn(tree);
   return blocksIn(tree).flatMap((block): [Block, string[]][] => {
     const lines = proseLinesOf(block);
     return lines === undefined ? [] : [[block, lines]];
@@ -135,13 +133,16 @@ function proseLinesIn(tree: Root): [Block, string[]][] {
 
 /** Each block of prose with the text that its translation is found by. */
 export function proseIn(tree: Root): Map<Block, string> {
-  return new Map(proseLinesIn(tree).map(([block, lines]) => [block, lines.join(LINE_BREAK)]));
+  return new Map(proseLinesIn(tree).map(([block, lines]) => [block, lines.join(HARD_LINE_BREAK)]));
 }
 
 /** In their order down the page. */
 export function proseBlocksOf(markdown: string): ProseBlock[] {
-  return proseLinesIn(treeOf(markdown)).map(([block, lines]) => ({
-    text: lines.join(LINE_BREAK),
+  const tree = treeOf(markdown);
+  // So that the line that names an alert's kind goes to no model.
+  takeAlertsIn(tree);
+  return proseLinesIn(tree).map(([block, lines]) => ({
+    text: lines.join(HARD_LINE_BREAK),
     ...(lines.length > 1 && { lines }),
     words: toString(block),
     lineFrom1: linesFrom1Of(block).start,

@@ -36,7 +36,7 @@ async function show(
             text,
             selected: undefined,
             onPick,
-            translated: translations && ((source) => come()?.[source]),
+            translationOf: translations && ((source) => come()?.[source]),
           }),
       },
     ],

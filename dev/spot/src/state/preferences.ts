@@ -3,6 +3,7 @@
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal, untrack } from "solid-js";
+import type { TranslationModel } from "../../../../plugins/spot/server/passage";
 import { keep, readByServer } from "../api/server";
 import {
   language,
@@ -20,7 +21,6 @@ import {
   preferencesOf as checkedPreferences,
   type Preferences,
 } from "../../../../plugins/spot/server/preferences";
-import type { TranslationModel } from "../../../../plugins/spot/server/passage";
 
 export type PaneName = "files" | "lane";
 
@@ -151,23 +151,17 @@ function translationModelIn(kept: Own): TranslationModel {
   return kept.translationModel ?? "sonnet";
 }
 
-function nextTranslationModel(model: TranslationModel): TranslationModel {
+export function nextTranslationModel(model: TranslationModel): TranslationModel {
   return model === "sonnet" ? "haiku" : "sonnet";
 }
 
 /** Of the model that translates, a pick apart from the workers' model. */
-export function useTranslationModel(): {
-  inUse: () => TranslationModel;
-  next: () => TranslationModel;
-  turn: () => void;
-} {
+export function useTranslationModel(): [inUse: () => TranslationModel, turn: () => void] {
   const inUse = () => translationModelIn(preferences());
-  return {
+  return [
     inUse,
-    next: () => nextTranslationModel(inUse()),
-    turn: () =>
-      prefer((was) => ({ translationModel: nextTranslationModel(translationModelIn(was)) })),
-  };
+    () => prefer((was) => ({ translationModel: nextTranslationModel(translationModelIn(was)) })),
+  ];
 }
 
 export function widthPxOf(pane: PaneName): number | undefined {

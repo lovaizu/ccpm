@@ -37,16 +37,17 @@ its line "Comment on any line. Claude Code takes it from there."
 
 ## Make it again
 
-From the top of the repository, with Bun, uv, Claude Code 2.1.356 or later, and `ffmpeg` with
+From the top of the repository, with Bun, uv, Claude Code 2.1.358 or later, and `ffmpeg` with
 libx264 on the `PATH`, the Inter fonts in `/usr/share/fonts/opentype/inter`, where Debian's
 `fonts-inter` puts them, and DejaVu Sans Mono in `/usr/share/fonts/truetype/dejavu`, where
 Debian's `fonts-dejavu-core` puts it:
 
-1. Make the demo project on its pull request's branch, then get the real work of spot's workers and
-   Haiku's translations on it into [replies.json](replies.json), as [script.ts](script.ts) sends
-   the comments and replies. This step runs Claude Code, which changes the demo project and pushes
-   its commits to an origin of its own beside it. After the names of some of the script's
-   messages, such as `diff`, it gets those alone and keeps the rest of replies.json:
+1. Make the demo project on its pull request's branch, then get the real work of spot's workers on
+   it, as [script.ts](script.ts) sends the comments and replies, and Claude Sonnet's translation of
+   its `docs/design.md` into [replies.json](replies.json). This step runs Claude Code, which changes
+   the demo project and pushes its commits to an origin of its own beside it. After the names of
+   some of the script's messages, such as `diff`, or `translation` for the file's, it gets those
+   alone and keeps the rest of replies.json:
 
    ```console
    sh dev/spot/video/pull-request.sh /tmp/tidy-replies

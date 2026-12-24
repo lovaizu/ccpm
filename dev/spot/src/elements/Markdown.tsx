@@ -49,7 +49,7 @@ export type ShowImage = (image: {
   height: string | undefined;
 }) => JSX.Element;
 
-export type Translated = (source: string) => string | undefined;
+export type TranslationOf = (text: string) => string | undefined;
 
 /** `href` is for a link opened in a tab of its own. */
 export type FileLinks = {
@@ -63,7 +63,7 @@ type How = {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
-  translated?: Translated;
+  translationOf?: TranslationOf;
   prose: Map<Block, string>;
   look: Look;
   path: string;
@@ -182,9 +182,9 @@ function translatedIn(
 }
 
 function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
-  const translated = how.translated;
+  const translationOf = how.translationOf;
   const source = how.prose.get(leaf);
-  if (translated === undefined || source === undefined)
+  if (translationOf === undefined || source === undefined)
     return shownNodes(element.children, how, false);
   const [first] = element.children;
   const boxed = first?.type === "element" && first.tagName === "input";
@@ -194,7 +194,7 @@ function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
   const written = boxed ? element.children.slice(1) : element.children;
   const space = boxed ? " " : "";
   const words = () => {
-    const translation = translated(source);
+    const translation = translationOf(source);
     return translation === undefined
       ? shownNodes(written, how, false)
       : [space, translatedIn(translation, written, how, "paragraph")];
@@ -240,7 +240,7 @@ function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: Ho
   const { kind: _, cell, ...place } = what;
   const source = how.prose.get(cell);
   const words = () => {
-    const translation = source === undefined ? undefined : how.translated?.(source);
+    const translation = source === undefined ? undefined : how.translationOf?.(source);
     return translation === undefined
       ? shownNodes(element.children, how, false)
       : translatedIn(translation, element.children, how, "cell");
@@ -398,7 +398,7 @@ export default function Markdown(props: {
   cell?: ShowCell;
   image?: ShowImage;
   files?: FileLinks;
-  translated?: Translated;
+  translationOf?: TranslationOf;
   /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */
   marking?: (tree: Root) => void;
 }) {
@@ -413,7 +413,7 @@ export default function Markdown(props: {
     takeAlertsIn(tree);
     props.marking?.(tree);
     // Read before the emoji of each shortcode go in, as a block goes to be translated as written.
-    const prose = props.translated === undefined ? new Map<Block, string>() : proseIn(tree);
+    const prose = props.translationOf === undefined ? new Map<Block, string>() : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };
   });
@@ -455,7 +455,7 @@ export default function Markdown(props: {
             cell: props.cell,
             image: props.image,
             files: props.files,
-            translated: props.translated,
+            translationOf: props.translationOf,
             prose: now.prose,
             look: look(),
             path: props.path ?? "",

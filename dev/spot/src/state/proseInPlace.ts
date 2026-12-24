@@ -4,9 +4,14 @@
 /** `prose` as its line holds it, on the line `lineNumber` of its run, counted from 1. */
 export type ProseTranslation = { lineNumber: number; prose: string; translation: string };
 
+function canStandInLine({ translation }: ProseTranslation): boolean {
+  // A blank would take the prose off the line, and a break would set each line of the file after it
+  // beside another number.
+  return translation.trim() !== "" && !translation.includes("\n");
+}
+
 function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
-  // A break would set each line of the file after it beside another number.
-  if (translations.some(({ translation }) => translation.includes("\n"))) return undefined;
+  if (!translations.every(canStandInLine)) return undefined;
   // The longest first, as one piece of prose may start another.
   const longestFirst = translations
     .map(({ prose }) => prose)

@@ -49,6 +49,8 @@ const showMarkdown = () =>
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
+const isUnderWay = () => page?.querySelector('[data-slot="toggle"] [role="progressbar"]') !== null;
+
 function commands(): v.InferOutput<typeof Command>[] {
   return v.parse(v.array(Command), bodiesAsked());
 }
@@ -175,13 +177,14 @@ test.each(PATHS)(
   },
 );
 
-test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then each line of the diff shows from its side's translation", async () => {
+test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then Translate shows that it's under way until the translation comes, and each line of the diff shows from its side's translation", async () => {
   const path = "docs/a.md";
   await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
   await after(() => choose(page, "Source"));
   await after(() => toggle()?.click());
+  const before = isUnderWay();
   await answerSides(path);
-  expect(rows()).toEqual(translatedRows(path));
+  expect([before, isUnderWay(), rows()]).toEqual([true, false, translatedRows(path)]);
 });
 
 test("Given the diff of a code file that gives no sides and holds neither whole, as one too large, when the page shows it, then it offers no Translate, as no run of a side's file holds its lines", async () => {

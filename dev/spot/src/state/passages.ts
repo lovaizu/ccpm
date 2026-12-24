@@ -6,19 +6,17 @@ import {
   type TranslationModel,
 } from "../../../../plugins/spot/server/passage";
 
-/** What stands for a hard line break in a block's text and in its translation. */
-export const LINE_BREAK = "<br>";
+export const HARD_LINE_BREAK = "<br>";
 
 /**
- * `lines` are those that hard line breaks part the block's text into, left out where none does. The
- * ids from the block's own on are theirs, one for each.
+ * `lines` are those that hard line breaks part the block's text into. The ids from the block's own
+ * on are theirs, one for each.
  */
-type FileBlock = Block & { lines?: readonly string[] };
+export type FileBlock = Block & { lines?: readonly string[] };
 
 /**
- * What a view shows of a file that goes to be translated, its `blocks` down the page. `words` are a
- * rendered file's without its marks, where most letters are prose, and left out for a source, whose
- * code and keys would outnumber its prose.
+ * `blocks` go in their order down the page. `words` are a rendered file's without its marks, where
+ * most letters are prose, and left out for a source, whose code and keys would outnumber its prose.
  */
 export type FileProse = {
   path: string;
@@ -35,10 +33,6 @@ export const PASSAGE_CHARS: Readonly<Record<TranslationModel, { first: number; r
   haiku: { first: 1500, rest: 3000 },
 };
 
-/**
- * Each passage holds whole blocks in their order, of at most `mostChars` characters together, or one
- * longer block alone.
- */
 export function passagesOf(blocks: readonly FileBlock[], mostChars: number): FileBlock[][] {
   const passages: FileBlock[][] = [];
   let chars = 0;
@@ -74,13 +68,14 @@ function sentOf(blocks: readonly FileBlock[]): Block[] {
   );
 }
 
-/** `came` holds what askedOf()'s blocks came back as, by id. Undefined where it lacks a line. */
 export function translationIn(
-  came: ReadonlyMap<number, string>,
+  cameById: ReadonlyMap<number, string>,
   block: FileBlock,
 ): string | undefined {
-  const lines = linesOf(block).map((text, at) => (text === "" ? text : came.get(block.id + at)));
-  return lines.includes(undefined) ? undefined : lines.join(LINE_BREAK);
+  const lines = linesOf(block).map((text, at) =>
+    text === "" ? text : cameById.get(block.id + at),
+  );
+  return lines.includes(undefined) ? undefined : lines.join(HARD_LINE_BREAK);
 }
 
 const AROUND = { before: 4, after: 2 };
@@ -103,21 +98,13 @@ function headingsOver(blocks: readonly FileBlock[], at: number): FileBlock[] {
   }, []);
 }
 
-/**
- * `names` is undefined while the file has none. Blocks already translated may lie between those of
- * the passage, so what's above and around it is taken for each of its blocks.
- */
-export function askedOf(
+// Blocks already translated may lie between those of the passage, so what's above and around it is
+// taken for each of its blocks.
+function nearbyOf(
   file: FileProse,
   passage: readonly FileBlock[],
-  { language, model, names }: Pick<PassageAsked, "language" | "model" | "names">,
-): PassageAsked {
-  const { form, blocks } = file;
-  const asked = { language, model, form, blocks: sentOf(passage), ...(names && { names }) };
-  const title = pathAsTitle(file);
-  if (names === undefined || model === "haiku") {
-    return { ...asked, context: { whole: [...title, ...sentOf(blocks)] } };
-  }
+): Extract<PassageAsked["context"], { above: unknown }> {
+  const { blocks } = file;
   const own = new Set(passage.map(({ id }) => id));
   const places = blocks.flatMap(({ id }, at) => (own.has(id) ? [at] : []));
   const over = new Set([titleOf(file), ...places.flatMap((at) => headingsOver(blocks, at))]);
@@ -126,8 +113,23 @@ export function askedOf(
   );
   const besidesOwn = (taken: ReadonlySet<FileBlock | undefined>) =>
     sentOf(blocks.filter((block) => taken.has(block) && !own.has(block.id)));
+  return { above: [...pathAsTitle(file), ...besidesOwn(over)], around: besidesOwn(near) };
+}
+
+export function askedOf(
+  file: FileProse,
+  passage: readonly FileBlock[],
+  { language, model, names }: Pick<PassageAsked, "language" | "model" | "names">,
+): PassageAsked {
+  const takesWholeFile = names === undefined || model === "haiku";
   return {
-    ...asked,
-    context: { above: [...title, ...besidesOwn(over)], around: besidesOwn(near) },
+    language,
+    model,
+    form: file.form,
+    blocks: sentOf(passage),
+    ...(names && { names }),
+    context: takesWholeFile
+      ? { whole: [...pathAsTitle(file), ...sentOf(file.blocks)] }
+      : nearbyOf(file, passage),
   };
 }

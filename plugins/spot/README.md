@@ -269,13 +269,28 @@ language, where it stands:
 A comment on a translated part names the source lines it comes from, so Claude Code reads what you
 read in the words of the file.
 
-Claude Haiku translates the file part by part through your Claude Code, apart from the session's
-conversation, so the translation comes even while Claude Code is busy, and your conversation never
-holds it. Each part that Haiku translates counts toward the session's cost, so Haiku translates
-nothing until you press **Translate**, and your browser keeps each translation, so Haiku translates
-a part only once for each language. A part whose translation fails, or doesn't fit its place in the
-file, stays as written, and Haiku may translate it again, at its cost, when you press **Translate**
-after a reload.
+You pick who translates, Claude Sonnet or Claude Haiku, with the button beside **Translate**, and
+Sonnet does until you pick. Sonnet's translation reads more naturally and comes sooner, and Haiku's
+costs about a third as much. The table is for an English document of over 10,000 words, put into
+Japanese: each cost comes from one trial, and each wait is typical of three trials on the page.
+
+| Model | Cost | First part shown | Whole document shown |
+| --- | --- | --- | --- |
+| Claude Sonnet | about $0.41 | after about 15 seconds | after about a minute |
+| Claude Haiku | about $0.13 | after about a minute | after about 3 minutes |
+
+The model reads each part with the document around it and calls each thing by one name throughout,
+so that each sentence says who does what, even where the original says only "it" or "this" for them.
+
+The translation runs through your Claude Code, apart from the session's conversation, so it comes
+even while Claude Code is busy, and your conversation never holds it. Its cost counts toward the
+session's, so nothing goes to the model until you press **Translate**. Your browser keeps what each
+model translated, so when the file changes, only the parts whose own text changed go again, and the
+rest reads as before.
+
+A part whose translation fails, or doesn't fit its place in the file, stays as written. In a view by
+source lines, a translation that doesn't fit leaves only its own line as written, and the page shows
+a notice of it. Such a part may go again, at its cost, when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 
