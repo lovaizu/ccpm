@@ -427,7 +427,7 @@ async function translateDeck(tag: string): Promise<void> {
   await answerPassage(translationsOf(tag));
 }
 
-const EN_BY_SONNET = { language: "en", model: "sonnet", form: "markdown" };
+const EN_BY_SONNET = { language: "en", model: "sonnet", form: "html" };
 
 test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then the texts that the frame draws, its script's among them, go in one passage with the whole file, the heading with its level, and the frame shows each translation in its text's place", async () => {
   await translateDeck("on");

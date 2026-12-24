@@ -24,20 +24,6 @@
   },
   "tasks": [
     {
-      "id": "010",
-      "task": "Mend the translation of a rendered HTML file, so that a text that holds elements, such as code or bold words, shows its translation by both models.",
-      "kind": "code",
-      "rests_on": [
-        "HTML のファイルでは、要素を含む段落も訳が出る。モデルが訳を返したのに、タグの代わりに Markdown の記号で返ったという理由で原文のまま残ることがない。",
-        "ファイル自身の要素は置き換えない。訳で要素が欠けたり増えたり別の物になったりした段落は、原文のまま残す。",
-        "描画した Markdown の訳し方と頼み方は、ユーザーがよいとしたので変えない。",
-        "日本語の訳の書き方、名前の一覧、モデルごとの頼み方(Sonnet は effort low、Haiku は effort high で全文を渡す)は Markdown と同じにする。"
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "005",
       "task": "Make Translate show the prose of every view by source lines, such as JSON, code, settings, and text files, and of each unified diff, in a translation that reads naturally, by the same way, with the tests the design names.",
       "kind": "code",

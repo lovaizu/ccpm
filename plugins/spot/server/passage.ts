@@ -40,7 +40,10 @@ const Asked = JsonObject(
   {
     language: v.picklist(["en", "ja"], 'a passage\'s "language" must be "en" or "ja"'),
     model: v.picklist(TRANSLATION_MODELS, 'a passage\'s "model" must be "sonnet" or "haiku"'),
-    form: v.picklist(["markdown", "source"], 'a passage\'s "form" must be "markdown" or "source"'),
+    form: v.picklist(
+      ["markdown", "html", "source"],
+      'a passage\'s "form" must be "markdown", "html", or "source"',
+    ),
     blocks: v.pipe(v.array(Block, BLOCK), v.nonEmpty("a passage must hold a block to translate")),
     /** Left out while the file has none, so that the reply names what the whole file tells of. */
     names: v.optional(v.array(Name, NAME)),
@@ -99,7 +102,7 @@ export function passageAskedOf(value: unknown): PassageAsked {
   return parsed(Asked, value);
 }
 
-/** Of a passage asked in the form "markdown". */
+/** Of a passage asked in the form "markdown" or "html". */
 export function blocksTranslatedOf(value: unknown): BlocksTranslated {
   return parsed(Blocks, value);
 }

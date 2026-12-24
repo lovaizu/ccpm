@@ -189,6 +189,14 @@ function nodesMade(html: string, text: string, translation: string): ChildNode[]
   return [...made.content.childNodes];
 }
 
+// A model now and then gives Markdown for HTML.
+function withTagsForMarks(translation: string): string {
+  return translation
+    .replace(/`([^`]+)`/g, (_, code: string) => `<code>${code.replaceAll("<", "&lt;")}</code>`)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^()\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
 /** Each `text` is a block's content as HTML, in the order the document holds them. */
 export function blockTextsIn(root: Node): { text: string; headingLevel?: number }[] {
   return blocksIn(root).map(({ html, headingLevel }) => ({
@@ -205,7 +213,9 @@ export function putTranslations(root: Node, translations: readonly Translated[])
     const text = html.trim();
     const translation = byText.get(text);
     if (translation === undefined || translation === "") continue;
-    const put = putOf(nodes, nodesMade(html, text, translation));
+    const putAs = (words: string) => putOf(nodes, nodesMade(html, text, words));
+    // The marks may be the text's own words, so they're read as tags only where the tags don't fit.
+    const put = putAs(translation) ?? putAs(withTagsForMarks(translation));
     if (put === undefined) continue;
     for (const { written, shown } of put.places) swap(written, shown);
     for (const [each, { shown }] of put.words) each.data = shown;

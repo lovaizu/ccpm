@@ -27,14 +27,13 @@ function wordsIn(html: string): string {
   return new DOMParser().parseFromString(html, "text/html").body.textContent;
 }
 
-/** Each `text` is HTML, which a block of Markdown may hold. */
 export function htmlProse(
   path: string,
   texts: readonly { text: string; headingLevel?: number }[],
 ): FileProse {
   return {
     path,
-    form: "markdown",
+    form: "html",
     blocks: texts.map((each, id) => ({ id, ...each })),
     words: texts.map(({ text }) => wordsIn(text)),
   };

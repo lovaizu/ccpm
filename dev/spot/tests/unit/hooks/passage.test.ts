@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  htmlGuideOf,
   markdownGuideOf,
   passageRequest,
   passageTranslated,
@@ -11,6 +12,7 @@ import recorded from "./recorded/claude-code-2.1.357.json";
 
 // What each system prompt tells is read by the user in the translations that it gives.
 const MARKDOWN_GUIDE = markdownGuideOf("ja");
+const HTML_GUIDE = htmlGuideOf("ja");
 const SOURCE_GUIDE = sourceGuideOf("ja");
 
 const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
@@ -96,6 +98,39 @@ ${PASSAGE}`,
     });
   },
 );
+
+test("Given a passage of an HTML file, when the model is asked, then it's told that the blocks are HTML, a heading by its level, with no mark of Markdown", () => {
+  const text = "It keeps <b>each</b> note.";
+  const asked = {
+    language: "ja",
+    form: "html",
+    model: "sonnet",
+    blocks: [{ id: 1, text }],
+    names: NAMES,
+    context: { above: [TITLE], around: [PICK] },
+  };
+  expect<unknown>(passageRequest(asked)).toEqual({
+    model: "sonnet",
+    effort: "low",
+    system: HTML_GUIDE,
+    maxTokens: 64000,
+    schema: BLOCKS_REPLY,
+    prompt: `<headings_above>
+<block id="0" heading="1">Notes</block>
+</headings_above>
+<blocks_around>
+<block id="2">A pick names its lines.</block>
+</blocks_around>
+<names>
+note = メモ
+</names>
+<blocks_to_translate>
+<block id="1">${text}</block>
+</blocks_to_translate>
+
+Translate each block of <blocks_to_translate> into Japanese, ${TO_NAMED} Reply with each of them, by its id, and no other.`,
+  });
+});
 
 // TODO(rn@ccpm): 005 builds what this checks, and takes `failing` off.
 test.failing(

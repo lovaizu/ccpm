@@ -24,7 +24,7 @@ test("Given the texts of an HTML file, when its blocks are taken, then each goes
   const texts = [{ text: "Notes", headingLevel: 1 }, { text: "It keeps <b>each</b> note." }];
   expect(htmlProse("deck.html", texts)).toEqual({
     path: "deck.html",
-    form: "markdown",
+    form: "html",
     blocks: [
       { id: 0, text: "Notes", headingLevel: 1 },
       { id: 1, text: "It keeps <b>each</b> note." },

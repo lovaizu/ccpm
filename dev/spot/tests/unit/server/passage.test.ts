@@ -16,6 +16,7 @@ test.each([
     passageAskedOf,
     { ...PASSAGE, context: { above: [TITLE], around: [{ id: 1, text: "It keeps each note." }] } },
   ],
+  ["blocks of HTML", passageAskedOf, { ...PASSAGE, form: "html", context: { whole: [TITLE] } }],
   [
     "its blocks' translations",
     blocksTranslatedOf,

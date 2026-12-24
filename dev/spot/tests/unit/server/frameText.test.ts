@@ -207,6 +207,7 @@ test.each([
   { how: "leaves out its link", translation: "Go on" },
   { how: "names bold words that it doesn't hold", translation: "<a>Next</a> to <b>go on</b>" },
   { how: "puts bold words in its link", translation: "<a><b>Next</b></a> to go on" },
+  { how: "gives Markdown's code in its link's place", translation: "`Next` to go on" },
 ])(
   "Given a sentence with a link, when a translation of it $how, then the sentence stays as written",
   ({ translation }) => {
@@ -214,6 +215,44 @@ test.each([
     expect(shown()).toBe("<a>次へ</a>進む");
   },
 );
+
+test.each([
+  {
+    element: "code",
+    written: "<code>uname</code>で分かる",
+    translation: "`uname` shows it",
+    then: "<code>uname</code> shows it",
+  },
+  {
+    element: "code that holds angle brackets",
+    written: "<code>add &lt;folder&gt;</code>を使う",
+    translation: "Use `add <folder>`",
+    then: "Use <code>add &lt;folder&gt;</code>",
+  },
+  {
+    element: "bold words",
+    written: "行を<strong>指す</strong>",
+    translation: "**Point** at the lines",
+    then: "<strong>Point</strong> at the lines",
+  },
+  {
+    element: "a link that holds code",
+    written: '任意で<a href="https://cli.github.com/"><code>gh</code></a>',
+    translation: "Optionally, [`gh`](https://cli.github.com/)",
+    then: 'Optionally, <a href="https://cli.github.com/"><code>gh</code></a>',
+  },
+])(
+  "Given a sentence with $element, when its translation gives Markdown's marks in place of the tags, then the sentence shows it in the file's own elements",
+  ({ written, translation, then }) => {
+    show(written, translation);
+    expect(shown()).toBe(then);
+  },
+);
+
+test("Given a sentence that holds backticks of its own beside bold words, when its translation keeps both, then the backticks show as they are", () => {
+  show("<b>今</b>`x`を押す", "Press `x` <b>now</b>");
+  expect(shown()).toBe("Press `x` <b>now</b>");
+});
 
 test("Given a translation with its words in another order and more pieces, when the texts are put back as written, then the sentence is as before, with no more pieces than it had", () => {
   show("<a>次へ</a><b>今</b>進む", "Go <b>now</b> to the <a>next</a> one");

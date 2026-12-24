@@ -102,6 +102,21 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend the translation of a rendered HTML file, so that a text that holds elements, such as code or bold words, shows its translation by both models.",
+      "kind": "code",
+      "rests_on": [
+        "HTML のファイルでは、要素を含む段落も訳が出る。モデルが訳を返したのに、タグの代わりに Markdown の記号で返ったという理由で原文のまま残ることがない。",
+        "ファイル自身の要素は置き換えない。訳で要素が欠けたり増えたり別の物になったりした段落は、原文のまま残す。",
+        "描画した Markdown の訳し方と頼み方は、ユーザーがよいとしたので変えない。",
+        "日本語の訳の書き方、名前の一覧、モデルごとの頼み方(Sonnet は effort low、Haiku は effort high で全文を渡す)は Markdown と同じにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
