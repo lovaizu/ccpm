@@ -18,8 +18,8 @@
     ]
   },
   "purpose": {
-    "what": "Have spot refuse hidden and secret files to an HTML file that it shows, as Vite's server.fs.deny does, and take the promise that spot can't keep out of its README.",
-    "why": "So that fewer of the user's secrets reach the scripts of an HTML file that they open, and the README tells them nothing about safety that hasn't been shown to hold."
+    "what": "Have spot give an HTML file that it shows no hidden or secret file, and take out of spot's documents what they can't say for certain that spot protects.",
+    "why": "So that fewer files that the user never meant to show reach the scripts of an HTML file that they open, and no document has them think that they're safer than they are."
   },
   "tasks": [],
   "decisions": [
