@@ -573,7 +573,10 @@ sequenceDiagram
         end
       else
         Note over P: puts each translation of a run in its prose's place in the line [S4]
-        opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than the model translated it, or whose translation is blank or holds a line break [P1.2]
+        opt a piece whose prose isn't in the line that it numbers, but in one other line alone of the passage [S4]
+          Note over P: puts its translation in that other line [S4]
+        end
+        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank or holds a line break [P1.2]
           Note over P: leaves that line as written [P1.2]
         end
         opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
@@ -740,13 +743,16 @@ Strategies:
 - The mod hands the model each line of a run with its number, and the model replies, as structured
   output, with only the prose it translated, each piece as its line's number, the prose as the line
   holds it, and its translation, so a run with nothing to translate has an empty reply. The page
-  puts each translation in its prose's place in the line. A piece whose line is outside the run,
-  whose prose isn't in its line or stands there more often than the model translated it, or whose
+  puts each translation in its prose's place in the line. Where the line of that number doesn't hold
+  the prose, and one line alone of the passage does, the translation goes in that one. A piece whose
+  prose is in neither, or stands in its line more often than the model translated it, or whose
   translation is blank or holds a line break leaves only that line as written, and a reply that
   breaks the shape leaves as written only what it gave no translation of. [P1.2, S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
   model's reply, where a slip in copying them could break the line, so they stay the file's own,
-  and a pick on a translated line names that line.\
+  and a pick on a translated line names that line. The model at times copies the prose exactly and
+  slips on the number alone, and prose in several lines stays as written, as a guess between them
+  could change code or a key unseen.\
   Over: an array of all the run's lines, translated or not, as a model slips while it copies the
   lines that hold no prose: in Haiku's answers for one JSON schema on 2026-12-22, 4 of the 8 runs
   that hold prose came back with a line more or less or with a broken line, so 12 of the file's 28

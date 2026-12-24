@@ -471,11 +471,18 @@ test.each([
     [[4]],
   ],
   [
-    "with a piece of a line that neither run holds, then both runs go",
-    [{ lineNumber: 6, prose: "It ends.", translation: "終わります。" }],
+    "with a piece of a line that neither run holds, its prose in several of theirs, then both runs go",
+    [{ lineNumber: 6, prose: "It", translation: "これ" }],
     {},
     UNPLACED,
     [[1, 4]],
+  ],
+  [
+    "with a second piece of one line's prose, beside another line's number, then that run alone goes",
+    [{ ...STOPS, lineNumber: 5, translation: "やめます。" }],
+    {},
+    UNPLACED,
+    [[4]],
   ],
   [
     "with a piece out of its shape, then both runs go",
@@ -511,12 +518,12 @@ test.each([
   },
 );
 
-test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, then a page opened anew shows the other as written, and asks for nothing", async () => {
+test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);
   await sent();
   await name([]);
-  await part(0, KEEPS);
+  await part(0, { ...KEEPS, lineNumber: 5 });
   await end(0);
   const anew = await openPage();
   const translation = anew.translationOfFile(CODE);

@@ -9,7 +9,7 @@ import {
 import { readByServer } from "../api/server";
 import { t } from "../i18n/language";
 import { type FileBlock, translationIn } from "./passages";
-import { withProseTranslated } from "./proseInPlace";
+import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
 
 /** `unreadable` where a part of the reply broke its shape, and `cut` where it broke off. */
 export type HowEnded = "whole" | "unreadable" | "cut";
@@ -46,9 +46,26 @@ function replyOfBlocks(passage: readonly FileBlock[]): Reply {
   };
 }
 
+// The model at times copies a line's prose exactly and slips on its number alone, so prose that one
+// line of the passage alone holds tells its line better than the number does.
+function inLineOfProse(
+  passage: readonly FileBlock[],
+): (piece: PieceTranslated) => ProseTranslation {
+  const lines = new Map(
+    passage.flatMap(({ id, text }) => text.split("\n").map((line, at) => [id + at, line] as const)),
+  );
+  return (piece) => {
+    if (lines.get(piece.lineNumber)?.includes(piece.prose)) return piece;
+    const [only, another] = [...lines].filter(([, line]) => line.includes(piece.prose));
+    return only === undefined || another !== undefined
+      ? piece
+      : { ...piece, lineNumber: only[0], isMisnumbered: true };
+  };
+}
+
 type Placed = { id: number; endId: number; pieces: number; shown: string; isWhole: boolean };
 
-function placedIn({ id, text }: FileBlock, pieces: readonly PieceTranslated[]): Placed {
+function placedIn({ id, text }: FileBlock, pieces: readonly ProseTranslation[]): Placed {
   const endId = id + text.split("\n").length;
   const own = pieces.filter(({ lineNumber }) => id <= lineNumber && lineNumber < endId);
   const inRun = own.map((piece) => ({ ...piece, lineNumber: piece.lineNumber - id + 1 }));
@@ -56,7 +73,8 @@ function placedIn({ id, text }: FileBlock, pieces: readonly PieceTranslated[]): 
 }
 
 function replyOfPieces(passage: readonly FileBlock[]): Reply {
-  const came: PieceTranslated[] = [];
+  const came: ProseTranslation[] = [];
+  const placedByProse = inLineOfProse(passage);
   const placed = () => passage.map((run) => placedIn(run, came));
   const idsToKeep = (ended: HowEnded) => {
     const runs = placed();
@@ -73,7 +91,7 @@ function replyOfPieces(passage: readonly FileBlock[]): Reply {
   };
   return {
     take: (part) => {
-      came.push(...readByServer(piecesPartOf, part, unreadable));
+      came.push(...readByServer(piecesPartOf, part, unreadable).map(placedByProse));
     },
     shownById: () =>
       new Map(placed().flatMap(({ id, pieces, shown }) => (pieces === 0 ? [] : [[id, shown]]))),

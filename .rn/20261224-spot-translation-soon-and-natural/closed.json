@@ -55,6 +55,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend the translation by source lines, so that prose which the model gives beside the number of another line shows translated in its own line.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
