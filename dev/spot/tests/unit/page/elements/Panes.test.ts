@@ -40,7 +40,9 @@ async function resizeRow(toPx: number): Promise<void> {
 // for: https://www.w3.org/TR/css-flexbox-1/#flex-basis-property.
 function layOut(this: Element): DOMRect {
   const share = getComputedStyle(this).getPropertyValue("--resizable-panel-size");
-  return new DOMRect(0, 0, (Number.parseFloat(share || "50") / 100) * rowPx, 600);
+  const around = this.parentElement?.closest('[data-slot="resizable-panel"]');
+  const roomPx = around ? around.getBoundingClientRect().width : rowPx;
+  return new DOMRect(0, 0, (Number.parseFloat(share || "50") / 100) * roomPx, 600);
 }
 
 let laidOut: { mockRestore: () => void };
@@ -182,4 +184,116 @@ test("Given a pane hidden and shown again, when the user moves its border, then 
   panes.border()?.dispatchEvent(new KeyboardEvent("keyup", key));
   await settle();
   expect([panes.told, panes.shown().list]).toEqual([[330], 330]);
+});
+
+// As in the page, the lane opens at its kept width.
+async function showLaneInside(kept: { lanePx?: number }) {
+  const [isHidden, setHidden] = createSignal(false);
+  const [lanePx, setLanePx] = createSignal(kept.lanePx);
+  const told: number[] = [];
+  const inside = () =>
+    createComponent(Panes, {
+      get widthsPx() {
+        return { lane: lanePx() };
+      },
+      get hiddenBeside() {
+        return isHidden();
+      },
+      onWidthPx: (_id: string, widthPx: number) => told.push(widthPx),
+      get children() {
+        return [
+          createComponent(Pane, { id: "text", min: "320px", children: "text" }),
+          createComponent(PaneBorder, { label: "Resize lane" }),
+          createComponent(Pane, {
+            id: "lane",
+            size: kept.lanePx === undefined ? 40 : `${kept.lanePx}px`,
+            min: "288px",
+            get hiddenBeside() {
+              return isHidden();
+            },
+            children: "lane",
+          }),
+        ];
+      },
+    });
+  const page = await mount(() =>
+    createComponent(Panes, {
+      get hidden() {
+        return { list: isHidden() };
+      },
+      get children() {
+        return [
+          createComponent(Pane, {
+            id: "list",
+            size: "250px",
+            min: "160px",
+            get hidden() {
+              return isHidden();
+            },
+            children: "list",
+          }),
+          createComponent(PaneBorder, { label: "Resize list" }),
+          createComponent(Pane, {
+            id: "file",
+            get children() {
+              return inside();
+            },
+          }),
+        ];
+      },
+    }),
+  );
+  await settle();
+  const widthOf = (id: string) =>
+    Math.round(page.querySelector(`#${id}`)?.getBoundingClientRect().width ?? Number.NaN);
+  return {
+    told,
+    hide: async (hidden: boolean, keptLanePx = lanePx()) => {
+      setHidden(hidden);
+      setLanePx(keptLanePx);
+      flush();
+      await settle();
+    },
+    shown: () => ({ text: widthOf("text"), lane: widthOf("lane") }),
+  };
+}
+
+test.each([
+  ["no kept width", undefined, 300],
+  ["a kept width", 400, 400],
+  ["its least width", 288, 288],
+])(
+  "Given a lane of %s inside the pane beside a list, when the list is hidden, then the lane keeps its width and the text takes the room",
+  async (_name, lanePx, lane) => {
+    const panes = await showLaneInside({ lanePx });
+    await panes.hide(true);
+    expect(panes.shown()).toEqual({ text: ROW_PX - lane, lane });
+  },
+);
+
+test("Given a list hidden beside a lane, when the list shows again, then the lane keeps its width and the text gives up the room", async () => {
+  const panes = await showLaneInside({ lanePx: 400 });
+  await panes.hide(true);
+  await panes.hide(false);
+  expect(panes.shown()).toEqual({ text: 350, lane: 400 });
+});
+
+test("Given a list hidden beside a lane too wide for the text's least width once it's back, when the list shows again, then the lane gives way", async () => {
+  const panes = await showLaneInside({});
+  await panes.hide(true, 600);
+  await panes.hide(false);
+  expect(panes.shown()).toEqual({ text: 320, lane: 430 });
+});
+
+test("Given a lane of no kept width, when its kept width comes as the list is hidden, then the lane takes the kept width", async () => {
+  const panes = await showLaneInside({});
+  await panes.hide(true, 400);
+  expect(panes.shown()).toEqual({ text: 600, lane: 400 });
+});
+
+test("Given a lane inside the pane beside a list, when the list is hidden and shown again, then no width of the lane is told, as the user gave none", async () => {
+  const panes = await showLaneInside({ lanePx: 400 });
+  await panes.hide(true);
+  await panes.hide(false);
+  expect(panes.told).toEqual([]);
 });

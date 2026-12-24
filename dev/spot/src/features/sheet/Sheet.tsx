@@ -1,5 +1,6 @@
 // How a pane shows a file or its diff with the lane of its threads beside it, and which of the
 // pane's parts a file's kind gives in place of the pane's own.
+import type { ResizableSize } from "@ui-sdk/solid/resizable";
 import type { JSX } from "@solidjs/web";
 import {
   createMemo,
@@ -18,12 +19,13 @@ import { Cross } from "../../elements/Icons";
 import { CARD_GAP_PX } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
+import { LANE_PERCENT, laneBesideHiddenFilesPx } from "../../elements/paneWidths";
 import Segments from "../../elements/Segments";
 import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { keepWidthPx, widthPxOf } from "../../state/preferences";
+import { keepWidthPx, useFilesHidden, widthPxOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
@@ -66,12 +68,26 @@ function ViewSwitch(props: { when: boolean; rendered: boolean }) {
   );
 }
 
+function laneSize(isFilesHidden: boolean): ResizableSize {
+  const pickedPx = widthPxOf("lane");
+  if (pickedPx !== undefined) return `${pickedPx}px`;
+  if (!isFilesHidden) return LANE_PERCENT;
+  const widthPx = laneBesideHiddenFilesPx({
+    pagePx: innerWidth,
+    remPx: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+    filesPx: widthPxOf("files"),
+  });
+  return `${widthPx}px`;
+}
+
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
 // lies on the chrome's gray, as MarkdownSheet sets it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
+  const [isFilesHidden] = useFilesHidden();
   return (
     <Panes
       together
+      hiddenBeside={isFilesHidden()}
       widthsPx={{ lane: widthPxOf("lane") }}
       onWidthPx={(_, widthPx) => keepWidthPx("lane", widthPx)}
     >
@@ -82,8 +98,9 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
       {/* At the width the user picked, where the page already has it as the lane opens. */}
       <Pane
         id="lane"
-        size={widthPxOf("lane") === undefined ? 35 : (`${widthPxOf("lane") ?? 0}px` as const)}
+        size={laneSize(isFilesHidden())}
         min="18rem"
+        hiddenBeside={isFilesHidden()}
         class="bg-canvas"
       >
         {props.lane}

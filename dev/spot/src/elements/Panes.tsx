@@ -23,6 +23,11 @@ export function Panes(
     together?: boolean;
     widthsPx?: Record<string, number | undefined>;
     hidden?: Record<string, boolean>;
+    /**
+     * Whether a pane beside the whole row is hidden. The room that it leaves or takes back is for
+     * the panes that no width is kept of.
+     */
+    hiddenBeside?: boolean;
     onWidthPx?: (id: string, widthPx: number) => void;
   }>,
 ) {
@@ -32,11 +37,26 @@ export function Panes(
   const beforeHidingPx = new Map<string, number>();
   const resize = (id: string, widthPx: number) => controller.resize(id, `${widthPx}px`);
   createEffect(
-    () => ({ widthsPx: { ...props.widthsPx }, hidden: { ...props.hidden } }),
-    ({ widthsPx, hidden }) => {
+    () => ({
+      widthsPx: { ...props.widthsPx },
+      hidden: { ...props.hidden },
+      hiddenBeside: props.hiddenBeside,
+      // Measured here, as each effect's first part runs before the second part of any, in which the
+      // panes around these take their new widths.
+      beforePx: Object.keys(props.widthsPx ?? {}).map((id) => [id, widthPxOf(id)] as const),
+    }),
+    ({ widthsPx, hidden, hiddenBeside, beforePx }, was) => {
+      const toStayPx = new Map(beforePx);
       for (const [id, widthPx] of widthsToGive(widthsPx, shownPx)) {
         shownPx.set(id, widthPx);
+        toStayPx.set(id, widthPx);
         resize(id, widthPx);
+      }
+      if (was !== undefined && was.hiddenBeside !== hiddenBeside) {
+        // Once UI SDK has measured the row anew, as it takes a width as a share of the row it knows.
+        queueMicrotask(() => {
+          for (const [id, widthPx] of toStayPx) if (widthPx !== undefined) resize(id, widthPx);
+        });
       }
       for (const [id, isHidden] of Object.entries(hidden)) {
         if (isHidden === controller.isCollapsed(id)) continue;
@@ -92,6 +112,7 @@ export function Pane(
     min?: ResizableSize;
     max?: ResizableSize;
     hidden?: boolean;
+    hiddenBeside?: boolean;
     class?: string;
   }>,
 ) {
@@ -105,6 +126,9 @@ export function Pane(
       minSize={props.min}
       maxSize={props.max}
       collapsible={props.hidden}
+      // The same size either way: UI SDK measures the row at once only as a pane's sizes change, and
+      // else a frame later, which would show the panes at wrong widths for that frame.
+      collapsedSize={props.hiddenBeside === true ? 0 : undefined}
     >
       {props.children}
     </ResizablePanel>
