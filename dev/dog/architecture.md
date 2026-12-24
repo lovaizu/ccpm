@@ -32,10 +32,10 @@ themselves and rn already has all that they said once, and keeps in a repository
 what any conversation on any of their computers needs to pick the piece up where it stood.
 
 dog follows [the plugin guide](../../.claude/rules/plugin-development.md), and runs each piece
-of work through rn by [rn's own principles](../rn/architecture.md#principles). The principles below
-are what dog adds. The user decided that they talk with each piece's rn themselves, in the piece's
-own session. That decision is the reason for each departure from the guide, and each strategy that
-departs says so.
+of work through rn by [rn's own core strategy](../rn/architecture-strategy.md#core-strategy). The
+principles below are what dog adds. The user decided that they talk with each piece's rn themselves,
+in the piece's own session. That decision is the reason for each departure from the guide, and each
+strategy that departs says so.
 
 - P1: the user's own talk with each piece
   - P1.1: the user talks with each piece's rn in the piece's own place, and dog answers no point of

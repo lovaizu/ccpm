@@ -1,0 +1,111 @@
+{
+ "goals": {
+  "architecture": {
+   "what": "The developers build and change the parts of the product so that together they deliver what the product promises its users, each part putting its work on what brings the users there.",
+   "critical_success_factors": [
+    {
+     "what": "The developers read the document whole and rely on every line of it, however often the product and the document change.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "the whole",
+       "what": "Does each line concern the whole product and say how it's built to bring its user stories about, with no rule that one test case, a given, a when, and a then, would show to hold, beside the user stories, which give its scope, and Test strategy, which says how it's checked that they come about?"
+      }
+     ]
+    },
+    {
+     "what": "The developers know which user stories the product is built for, and by which choices.",
+     "necessary_conditions": [
+      {
+       "id": "N2",
+       "about": "User stories",
+       "what": "Does each user story say in one sentence, in the role's words, who wants what, with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?"
+      },
+      {
+       "id": "N3",
+       "about": "Core strategy, Concept model, Components, Flows, Deployment, Directory structure",
+       "what": "Does each choice of how the whole product is built, which developers of different parts would otherwise each make in their own way, stand once, as one line with its aim, in the section that it belongs to, or in Core strategy where it belongs to no other?"
+      }
+     ]
+    },
+    {
+     "what": "Parts that different developers build fit together.",
+     "necessary_conditions": [
+      {
+       "id": "N4",
+       "about": "Concept model",
+       "what": "Does Concept model show how the product's terms relate, in a figure, and say in one sentence what each term means, without its fields?"
+      },
+      {
+       "id": "N5",
+       "about": "Components",
+       "what": "Does each component state its role, what it answers for toward the user stories, in one sentence, with no two components answering for the same?"
+      },
+      {
+       "id": "N6",
+       "about": "Components",
+       "what": "Does each component state its type?"
+      },
+      {
+       "id": "N7",
+       "about": "Components",
+       "what": "Does Components show the layers that the components lie in, the direction in which the layers depend on one another, and the tool that checks it?"
+      },
+      {
+       "id": "N8",
+       "about": "Components",
+       "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it and for how long?"
+      },
+      {
+       "id": "N9",
+       "about": "Flows",
+       "what": "Does Flows show, in one figure for each interaction between the components' roles, who hands what to whom, with no branch, no failure, and no step inside a component?"
+      },
+      {
+       "id": "N10",
+       "about": "the whole",
+       "what": "Do the figures, lists, and sentences agree with one another, and with the architecture that the product builds on, on what each part answers for?"
+      }
+     ]
+    },
+    {
+     "what": "The developers can place, set up, and start every part without asking anyone.",
+     "necessary_conditions": [
+      {
+       "id": "N11",
+       "about": "Deployment",
+       "what": "Does Deployment show each environment the product runs in, what runs in it, each store of data, and each service outside the product, and say how the product starts?"
+      },
+      {
+       "id": "N12",
+       "about": "Directory structure",
+       "what": "Does Directory structure show the folder that each component lies in, with no single files?"
+      }
+     ]
+    },
+    {
+     "what": "The developers know, as they build, that the user stories come about.",
+     "necessary_conditions": [
+      {
+       "id": "N13",
+       "about": "Test strategy",
+       "what": "Does Test strategy give, in its table alone, only the checks that show the product's user stories brought about, picked from the test strategy guide, each with its test target, its kind, when it runs, and for a quality its criterion or for a benchmark what it measures?"
+      },
+      {
+       "id": "N14",
+       "about": "Components, Test strategy",
+       "what": "Does each thing that the document says the product does rest on a part that a unit or integration test can check?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "Those who read a product vision, an architecture strategy, or a README that rn made find in it only what its purpose asks, and those who go on changing the product keep no detail in it that the code and its tests already show.",
+ "solution": "rn's best practices say what each of the three documents is for and what stays out, the architecture document becomes the architecture strategy, and all of ccpm's own documents take that form.",
+ "assumptions": [
+  "The user, reading rn's architecture strategy, finds each line about the whole product and how it's built, and none that they'd call a design or a specification.",
+  "The user still finds in each document all that its purpose asks, with the product vision's and the README's headings as they were.",
+  "A later improvement by rn that changes neither the scope, the roles, nor the structure leaves the architecture strategy as it is."
+ ]
+}

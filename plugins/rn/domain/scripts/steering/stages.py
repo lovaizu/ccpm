@@ -10,7 +10,6 @@ from fault import Wrong
 
 Flow = dict[str, Any]
 
-# As the architecture's P8.1 gives it.
 BASIC = (
     "hearing",
     "requirements",
@@ -19,7 +18,7 @@ BASIC = (
     "refactoring",
     "inspection",
 )
-# As the architecture's P9.2 gives them.
+# The user neither tries nor reads what these make before the work goes on.
 _UNWAITED = ("design", "refactoring")
 
 
