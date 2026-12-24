@@ -21,23 +21,7 @@
     "what": "Have spot refuse hidden and secret files to an HTML file that it shows, as Vite's server.fs.deny does, and take the promise that spot can't keep out of its README.",
     "why": "So that fewer of the user's secrets reach the scripts of an HTML file that they open, and the README tells them nothing about safety that hasn't been shown to hold."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file the files on Vite's default deny list, with the fewest unit tests in dev/spot/tests/unit/server/html.test.ts that show it.",
-      "kind": "code",
-      "rests_on": [
-        "Vite's default list is ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**'] (https://vite.dev/config/server-options.html). Vite matches a pattern without a slash against the name at any depth, in any letter case, names that start with a dot included.",
-        "A refusal is 403 in the form of the other refusals of html.ts, and says why the file is refused.",
-        "The list is judged on the path from the repository's top, never on the folders above it, so that a repository that itself lies under such a name still shows its files. A link in the folder to a file on the list is refused too, by the path that it leads to, as spot already resolves links.",
-        "The change is small, adds no package, and leaves the rest of html.ts as it is, as #319 and #329 also change spot. The header comment of html.ts still says what holds.",
-        "The fewest tests: the refusal of each kind on the list, in one table of cases or the like, its reach by a link, and that a file whose name only resembles one on the list still loads."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, at any depth and in any letter case, as Vite matches them, and no others.",
@@ -55,7 +39,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "inspection",
