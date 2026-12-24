@@ -440,7 +440,7 @@ sequenceDiagram
   P->>H: opens a sandboxed frame at it [P5.2]
   H->>B: loads the file, each start tag marked with its line, the picker first (File) [P1.2]
   H->>B: loads each file of the repository that it names (File) [S3]
-  alt the file lies outside the HTML file's folder [P5.2]
+  alt the file lies outside the HTML file's folder, or is hidden or secret by Vite's list [P5.2]
     B-->>H: refuses [P5.2]
   else
     B-->>H: the file, sandboxed too (File) [P5.2]
@@ -475,6 +475,11 @@ Strategies:
   long kept a local HTML file to its folder.\
   Over: the whole repository, as such a script could then read any of its code.\
   Over: the token in the address, as the file's scripts read their address and could hand it on.
+- Within that folder, the server refuses the hidden and secret files that Vite's development server
+  refuses by default, such as `.env` and all under `.git`. [P5.2]\
+  Intent: fewer of the user's secrets reach the file's scripts, as its folder can hold such files,
+  most of all where it's the repository's top. Vite's list is one that a widely used development
+  server already refuses by.
 - The server marks each start tag with its line in the source, and puts the picker first, so a pick
   on an element that a script drew names the nearest element that the source holds. [P1.2]\
   Intent: a pick names its place in the source, and the picker hears each event before the file's

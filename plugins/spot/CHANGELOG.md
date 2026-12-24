@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- An HTML file on the page no longer loads `.env` files, keys, certificates, `.npmrc`, `.yarnrc.yml`, or what lies under `.git`.
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed

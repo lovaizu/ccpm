@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { defaultTreeAdapter, parse, type DefaultTreeAdapterMap } from "parse5";
 import { addressOf, htmlFileOf } from "../../../../../plugins/spot/server/html";
 import { newFolder } from "../folders";
@@ -142,6 +142,64 @@ test("Given a link in the HTML file's folder to a file elsewhere in the reposito
     text: `spot: secret.txt lies outside ${join(top, "docs", "slides")}`,
   });
 });
+
+function denied(file: string) {
+  return {
+    status: 403,
+    headers: {},
+    text: `spot: ${file} is a hidden or secret file, which no HTML file may load`,
+  };
+}
+
+test.each([
+  ".env",
+  ".env.local",
+  "server.crt",
+  "server.pem",
+  "server.key",
+  "server.p12",
+  "server.pfx",
+  "server.cer",
+  "server.der",
+  ".npmrc",
+  ".yarnrc.yml",
+  ".git",
+  ".git/config",
+  "SERVER.PEM",
+])(
+  "Given the hidden or secret file %s in the HTML file's folder, when the HTML file asks for it, then it is refused with 403, saying why",
+  async (file) => {
+    const path = join(top, "docs", "slides", file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, "secret");
+    const address = beside("docs/slides/deck.html", file);
+    expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual(denied(`docs/slides/${file}`));
+  },
+);
+
+test.each([
+  { link: "data.txt", target: ".env" },
+  { link: ".env", target: "data.txt" },
+])(
+  "Given a link $link to $target in the HTML file's folder, when the HTML file asks for the link, then it is refused with 403, naming the hidden or secret one",
+  async ({ link, target }) => {
+    writeFileSync(join(top, "docs", "slides", target), "secret");
+    symlinkSync(target, join(top, "docs", "slides", link));
+    const address = beside("docs/slides/deck.html", link);
+    expect(await answerOf(htmlFileOf(address, top, TOKEN))).toEqual(denied("docs/slides/.env"));
+  },
+);
+
+test.each([".environment.js", ".github/logo.svg"])(
+  "Given the file %s, whose name only resembles a hidden or secret file's, when the HTML file asks for it, then it gets it",
+  async (file) => {
+    const path = join(top, "docs", "slides", file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, "shown");
+    const address = beside("docs/slides/deck.html", file);
+    expect((await answerOf(htmlFileOf(address, top, TOKEN))).text).toBe("shown");
+  },
+);
 
 test("Given the address of a file above the repository, when the browser asks for it, then it is refused with 403, naming the repository", async () => {
   writeFileSync(join(folder, "out.html"), "out");

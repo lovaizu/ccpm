@@ -1,8 +1,9 @@
 // Which files of the repository an HTML file shown on spot's page loads, and how each is sent: only
 // those of its own folder and the folders under it, as a browser long kept a local HTML file to
-// them, and each so that what it runs reaches neither the page nor spot's API.
+// them, none of them hidden or secret, and each so that what it runs reaches neither the page nor
+// spot's API.
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join, posix } from "node:path";
 import { markedHtml } from "./marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
@@ -82,6 +83,22 @@ function folderOf(path: string, key: string, token: string): string | undefined 
   }
 }
 
+// The default list of Vite's server.fs.deny, as developers already rely on it to keep such files from
+// a browser: https://vite.dev/config/server-options.html#server-fs-deny. In lower case, as Vite
+// matches a name in any case.
+const HIDDEN_OR_SECRET = [
+  "**/.env",
+  "**/.env.*",
+  "**/*.{crt,pem,key,p12,pfx,cer,der}",
+  "**/.npmrc",
+  "**/.yarnrc.yml",
+  "**/.git{,/**}",
+].map((pattern) => new Bun.Glob(pattern));
+
+function isHiddenOrSecret(path: string): boolean {
+  return HIDDEN_OR_SECRET.some((glob) => glob.match(path.toLowerCase()));
+}
+
 export function htmlFileOf(pathname: string, top: string, token: string): Response {
   const [first, ...parts] = pathname.slice(HTML_PATH.length).split("/");
   const key = first ?? /* istanbul ignore next -- split gives one part at least */ "";
@@ -103,6 +120,11 @@ export function htmlFileOf(pathname: string, top: string, token: string): Respon
     return realPathOf(posix.relative(folder, path), posix.join(top, folder));
   });
   if (real instanceof Response) return real;
+  // From the repository's top, as a folder above it, such as one named .git, makes no file secret.
+  const denied = [path, posix.relative(realpathSync(top), real)].find(isHiddenOrSecret);
+  if (denied !== undefined) {
+    return refusal(403, `${denied} is a hidden or secret file, which no HTML file may load`);
+  }
   const file = Bun.file(real);
   if (file.type !== HTML_TYPE) return new Response(file, { headers: HTML_HEADERS });
   const source = readFileSync(real, "utf-8");
