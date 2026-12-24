@@ -24,19 +24,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "Mend dev/spot/architecture.md, with its figures, so that it holds only what whoever changes spot needs to decide where the change belongs and what it must keep.",
-      "kind": "architecture",
-      "rests_on": [
-        "ユーザーは Layers、State、Caches、Failures、Extension point、Directory structure をいま読んでいるので、これらの節の決定、名前、並び、表は変えない。",
-        "翻訳は、origin/314-spot-translation-reads-naturally の dev/spot/architecture.md が今決めている形(935b025b6)に合わせる。残すのは、変える人が守る決定とその理由だけにする。",
-        "操作ごとの節をなくすときは、そこにだけある決定で、変える人が守らないとユーザーが困るものを、受け持つ部品やレイヤの所へ移す。"
-      ],
-      "stage": "requirements",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "002",
       "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it.",
       "kind": "software-design",
