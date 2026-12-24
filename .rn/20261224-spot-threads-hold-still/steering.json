@@ -1,0 +1,72 @@
+{
+  "ost": {
+    "outcome": "spot's users read the threads undisturbed while Claude Code works on their comments.",
+    "opportunities": [
+      {
+        "opportunity": "While a comment's work is in progress, its thread's scrollbar flickers and the words shift sideways each time.",
+        "solutions": [
+          {
+            "solution": "A thread's content keeps its place and width whether the spinner shows or not.",
+            "target": true,
+            "assumptions": [
+              "On the real page in Chromium, with a comment in progress, an open thread gains no scrollbar and its content keeps one width through whole turns of the spinner."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Keep the lane of threads on spot's page still while a worker handles a comment, and change nothing else.",
+    "why": "The scrollbar that comes and goes shifts the threads sideways over and over, just as the user reads them."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Keep the turning ring of dev/spot/src/elements/Spinner.tsx from adding to the scrollable area of what holds it, with the built page in plugins/spot/dist, a check of it on the real page in spot's E2E test, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "The cause, measured on the real page in Chromium with its scrollbars shown: the ring is a 16-pixel square that the page draws round, so as it turns its corners reach past the 20-pixel line. The thread's list of messages, the `ol` of ThreadChat.tsx with overflow-y-auto, then goes from 69 to 70 pixels of scroll height in a 69-pixel box and back, so its scrollbar comes and goes 16 times in 2 seconds, and its content goes between 280 and 265 pixels wide.",
+        "`overflow: clip` on the spinner's own root ended it in the same measurement, with no change of width, and cuts nothing that shows, as the ring is round. So the remedy is that one class on the Progress of Spinner.tsx, not scrollbar-gutter, which would leave the cause and take 15 pixels from every thread.",
+        "happy-dom lays nothing out, so no unit test can show the fault. The check is one Then of an existing case of dev/spot/tests/e2e, taken while a comment shows Doing: over at least one whole turn of the ring, the thread's list never holds more height than its box. It fails without the remedy. Playwright's headless Chromium hides scrollbars, so the check reads the heights and not the width. The case's pilot records and what reads them follow the added Then.",
+        "The pull requests #314 and #325 change the class of the same Progress, so the change to Spinner.tsx stays as small as it can."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
+  "decisions": [
+    "The talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The user may be away and wants the issue worked off quickly: rn settles what the issue and their words already answer, and a question that waits with no answer goes to the session \"/dog:up コマンド\" by SendMessage, in Japanese, one decision at a time, with its grounds, the options, and a recommendation.",
+    "The user doesn't read English, so rn reads each deliverable itself and brings them only what needs them, with a spot URL on the files to review; what a test can show is never put to them to check.",
+    "Only the user marks the pull request ready and merges it. When they ask for it to be met before its merge, rn sends \"Review lovaizu/ccpm 257-threads-hold-still.\" to dog's session and weighs the review with them.",
+    "#297, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others.",
+    "Other sessions use this computer too, so only suites that don't depend on each other run side by side, no more than it bears."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "最終点検"
+    }
+  },
+  "rn": "0.18.1"
+}
