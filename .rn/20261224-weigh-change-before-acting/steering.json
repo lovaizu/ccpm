@@ -22,20 +22,7 @@
     "what": "Have rn's orchestrator and its roles think a change through, as issue #287 lists, before they make it or propose it, and show that briefly in a question on a change.",
     "why": "rn proposed changes without that thinking, which left the user to find out by asking whether a change was worth making."
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased, and take out the TODO(rn@ccpm) mark that dev/rn/architecture.md keeps for them.",
-      "kind": "prompt",
-      "rests_on": [
-        "The least words that hold: a purpose and intent from which the AI judges, never a checklist to fill in; a file that points to the reference names its path alone, with no summary of it.",
-        "The CHANGELOG entry is one short sentence of what the user notices."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them, in a few plain lines, as long messages lost them.",
     "Only the user marks the pull request ready and merges it.",

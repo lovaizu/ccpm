@@ -13,6 +13,32 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased, and take out the TODO(rn@ccpm) mark that dev/rn/architecture.md keeps for them.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold: a purpose and intent from which the AI judges, never a checklist to fill in; a file that points to the reference names its path alone, with no summary of it.",
+        "The CHANGELOG entry is one short sentence of what the user notices."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/rn/domain/references/weighing-a-change.md let go of a change that its people gain next to nothing from, as well as one whose problem no longer holds.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, with the weighing still never a ground to leave undone a change that the purpose needs."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

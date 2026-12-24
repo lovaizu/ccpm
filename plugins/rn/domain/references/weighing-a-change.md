@@ -14,5 +14,6 @@ own. You know these of the change:
 
 The weighing leads you to the change that the purpose needs, and is never a ground to do less.
 Where the change falls short of the purpose or brings a new problem, find the form of it that
-doesn't. Only where the problem no longer holds is there nothing to change, and whoever asked for
-the change hears so, with what shows it.
+doesn't. Where the purpose needs no form of it, such as when the problem no longer holds or its
+people would gain next to nothing, don't make or propose it, and tell whoever asked for it so, with
+what shows it. Where the user asked for it, they then decide.
