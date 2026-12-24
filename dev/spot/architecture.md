@@ -435,12 +435,12 @@ sequenceDiagram
   participant O as other sites
   U->>P: opens an HTML file [S3]
   P->>B: asks for the file's address [P5.2]
-  B-->>P: an address that holds a key of the file's folder [P5.2]
+  B-->>P: an address that holds a key of the file's folder [S3, P5.1]
   P->>H: opens a sandboxed frame at it [P5.2]
   H->>B: loads the file, each start tag marked with its line, the picker first (File) [P1.2]
   H->>B: loads each file of the repository that it names (File) [S3]
-  alt the file lies outside the HTML file's folder, or is hidden or secret by Vite's list [P5.2]
-    B-->>H: refuses [P5.2]
+  alt the file lies outside the HTML file's folder, or is hidden or secret by Vite's list [S3, P5.1]
+    B-->>H: refuses [S3, P5.1]
   else
     B-->>H: the file, sandboxed too (File) [P5.2]
   end
@@ -469,13 +469,13 @@ Strategies:
   Over: the frame's own sandbox alone, as the file opened in a tab of its own would then run with
   the page's origin.
 - An HTML file reads the repository only in its own folder and the folders under it, at an address
-  that holds a key of that folder made from the token. [P5.2]\
+  that holds a key of that folder made from the token. [S3, P5.1]\
   Intent: a script that the file loads from another site reaches only that folder, as a browser
   long kept a local HTML file to its folder.\
   Over: the whole repository, as such a script could then read any of its code.\
   Over: the token in the address, as the file's scripts read their address and could hand it on.
 - Within that folder, the server refuses the hidden and secret files that Vite's development server
-  refuses by default, such as `.env` and all under `.git`. [P5.2]\
+  refuses by default, such as `.env` and all under `.git`. [S3, P5.1]\
   Intent: fewer of the user's secrets reach the file's scripts, as its folder can hold such files,
   most of all where it's the repository's top. Vite's list is one that a widely used development
   server already refuses by.

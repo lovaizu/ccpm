@@ -77,6 +77,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Have each line of dev/spot/architecture.md that P5.2 no longer covers carry the tag of what it serves.",
+      "kind": "architecture",
+      "rests_on": [
+        "Only tags change, no other word."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
