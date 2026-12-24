@@ -1,0 +1,71 @@
+{
+  "purpose": {
+    "what": "Bring spot's documents to the state where, as the best practice of each asks, the people who use the documents reach their aim with them.",
+    "why": "That is how the documents should be."
+  },
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Refactor plugins/spot/README.md and the page that it hands its later details to, plugins/spot/docs/using-the-page.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The opening, the GIF, and the walkthrough's video stay as they are, as the user agreed to them.",
+        "Each message that the Walkthrough quotes stays word for word as dev/spot/video/replies.json records it, and the steps that the golden path of dev/spot/tests/e2e/ plays stay in it.",
+        "The headings that dev/spot/tests/e2e/README.md links to stay, or their links are mended there."
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "004",
+      "task": "Refactor dev/spot/architecture.md.",
+      "kind": "architecture",
+      "rests_on": [
+        "The user stories keep their grouping by the objective and the key results of dev/spot/product-vision.md.",
+        "Each decision stays with its intent, and with each option not chosen and its evidence."
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
+  "decisions": [
+    "Issue #312 and draft pull request #313 hold the request: a reader of spot's documents learns who spot is for, what they reach with it, and how its developers judge whether a change brings them closer. The documents that the pull request changes were made before rn took up this work.",
+    "This work is merged together with the article of lovaizu/articles#22 (its pull request #27), which may still change it: before the merge, the documents are checked against the settled article and brought in step with it. On 2026-12-23 the article's text was still in the user's review, and it takes rn, no longer spot, as its example.",
+    "The user doesn't read English: rn reads each English deliverable itself, judges it by the purpose and the values, and brings the user only what needs them, in Japanese. The user reviews each deliverable through a spot URL on its files.",
+    "Only the user marks the pull request ready and merges it. Where they ask for it to be met before the merge, rn asks dog's session, named \"/dog:up コマンド\", by SendMessage: \"Review lovaizu/ccpm 312-spot-goal-leads-documents.\"",
+    "This work mends the content of plugins/spot/README.md and dev/spot/architecture.md where they fall short of their best practices, has each tried as its reader, and only then refactors both, as the user chose on 2026-12-23. rn's reading found no such gap in dev/spot/product-vision.md, which changes only where the settled article calls for it.",
+    "The pull request changes documents alone, no code and no prompt, so a sentence that says otherwise than the code is mended in the document.",
+    "Two works in sessions of their own may change spot's documents too, so main is taken in again before the merge: issue #314, on how translations read, and issue #325, the redesign and refactoring of all of spot, which designs on dev/spot/architecture.md as this branch rewrites it. Of this work and #325, whichever is merged later takes in the other."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件定義",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.18.1"
+}

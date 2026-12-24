@@ -11,7 +11,7 @@ The golden path follows the Walkthrough of
 [spot's README](../../../../plugins/spot/README.md#walkthrough).
 
 The question follows
-[spot's README](../../../../plugins/spot/README.md#can-you-ask-claude-code-something-before-you-open-a-file),
+[spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
 of its own, as the golden path follows the Walkthrough, which opens a file first.
 

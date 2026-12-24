@@ -81,14 +81,16 @@
   <text class="label halo start" x="510" y="200" text-anchor="start">starts, stops the server,</text>
   <text class="label halo start" x="510" y="216" text-anchor="start">gets its address</text>
   <path class="line" d="M390,290 L254,290" marker-end="url(#arrow)"/>
-  <text class="label halo mid" x="320" y="246" text-anchor="middle">starts, stops it, pulls,</text>
-  <text class="label halo mid" x="320" y="262" text-anchor="middle">gets the review</text>
-  <text class="data halo mid" x="320" y="278" text-anchor="middle">Command, Review</text>
+  <text class="label halo mid" x="320" y="214" text-anchor="middle">starts, stops it, pulls,</text>
+  <text class="label halo mid" x="320" y="230" text-anchor="middle">gets the review</text>
+  <text class="label halo mid" x="320" y="246" text-anchor="middle">and the model</text>
+  <text class="data halo mid" x="320" y="262" text-anchor="middle">Command, Review,</text>
+  <text class="data halo mid" x="320" y="278" text-anchor="middle">Preferences</text>
   <path class="line" d="M390,330 L254,330" marker-end="url(#arrow)"/>
-  <text class="label halo mid" x="320" y="352" text-anchor="middle">answers</text>
+  <text class="label halo mid" x="320" y="352" text-anchor="middle">answers, tells</text>
   <text class="data halo mid" x="320" y="368" text-anchor="middle">Message, Thread,</text>
   <text class="data halo mid" x="320" y="384" text-anchor="middle">File, Diff, Translation,</text>
-  <text class="data halo mid" x="320" y="400" text-anchor="middle">Names</text>
+  <text class="data halo mid" x="320" y="400" text-anchor="middle">Names, Session status</text>
   <path class="line" d="M610,290 L746,290" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="680" y="246" text-anchor="middle">starts, resumes</text>
   <text class="data halo mid" x="680" y="262" text-anchor="middle">Comment, Reply,</text>
