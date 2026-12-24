@@ -36,6 +36,30 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/dog/README.md promise of secrets in the private repository only what holds for every write of dog's.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented, so no script is named."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have the Non-goals of plugins/dog/README.md promise of secrets in the private repository what its answer on secrets promises.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented, so no script is named."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

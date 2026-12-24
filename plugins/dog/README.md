@@ -39,7 +39,7 @@ request without you.
 - dog doesn't turn your corrections into rules:
   [what holds for every piece changes only when you say so](#does-what-you-say-pile-up-into-rules).
 - dog doesn't keep a secret, such as a token, a key, or a password:
-  [it refuses to write one](#could-a-secret-end-up-in-your-private-repository) to your private
+  [it writes none](#could-a-secret-end-up-in-your-private-repository) to your private
   repository.
 - dog doesn't keep a piece's branch once its pull request is closed, even without a merge. For a
   piece that you want to go on with later, leave the pull request open and
@@ -316,7 +316,7 @@ piece's pull request waits until you take the piece up again.
 
 ### "Could a secret end up in your private repository?"
 
-Not from dog. dog refuses to write a token, a key, or a password there.
+Not from dog, which writes no token, key, or password there.
 
 ### "How do you get a review before you merge?"
 
