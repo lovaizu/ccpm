@@ -1,0 +1,645 @@
+# Design of spot's layers and their tests
+
+For whoever makes tasks 003, 004, and 005 of this work. It rests on [spot's
+architecture](../../dev/spot/architecture.md), named here as the architecture, and settles what that
+leaves to them: which module takes today's code, what the modules hand each other, in what order the
+code moves, and which tests show it. No code exists for it yet. The signatures are in TypeScript,
+and a name not yet in the code is new. Once the work is done, the code holds all of it.
+
+## Order of the change
+
+Each step leaves spot working, with every check and test passing. A step that touches the page
+builds and commits `plugins/spot/dist/` too, as CI compares it.
+
+### Task 003: the guards, on today's code
+
+Starts once #314 is in main and main is merged here.
+
+1. Have the double of the mod stop a work, take the answer of a permission request, and replay a
+   translation, and have the harness start the server again, naming in `SPOT_WORKING` the works that
+   still run, as the mod does.
+2. Add the E2E cases `html-file`, `json-file`, `translation`, `cards`, `return`, and `layout`.
+3. Add the integration cases of the real mod and the real server that pass on today's code.
+4. Keep pictures of the main screens outside the repository, at 1280 and 900 pixels wide, light and
+   dark: no file open, `README.md` rendered and as source with a thread open, its diff both ways,
+   `docs/slides.html`, `docs/options.json`, and `docs/design.md` translated.
+
+### Task 004: the logic
+
+1. **Contract.** Move each shared form to `plugins/spot/contract/`, changing imports alone.
+2. **Infra.** Move Git, the file system, and the records to `server/infra/`, which `index.ts` uses
+   meanwhile.
+3. **Handlers and Domain.** Split `index.ts`, and make `main.ts` the file that the mod starts. The
+   path also stands in `hooks/register.ts`, `knip.ts`, `tests/e2e/harness.ts`,
+   `tests/unit/server/server.ts`, and a comment of `vite.config.ts`.
+4. **Keep, then tell.** The server refuses a change it can't keep. In the same step the mod gets
+   `serverClient`, which reads each answer, as a refusal that the mod passes over would lose a
+   message without a word.
+5. **Reads.** Add the server's reads, and the page's callers in `src/state/files.ts`,
+   `pullRequest.ts`, and `keys.ts` ask them. Then remove the mod's script routes,
+   `plugins/spot/scripts/`, and what names it in the settings of Oxlint, knip, TypeScript, and the
+   coverage. The header's Git and `gh` move to the server in this step too.
+6. **The mod's layers.** Move the rest of `hooks/`.
+
+### Task 005: the page
+
+A Feature turns to props while its caller still imports the state. The imports thus climb to Page,
+and only then do the state modules become factories, so that no step needs both forms of one.
+
+1. UI components: give each what it shows by props, and move `createLasting`, `showError`, and
+   `HARD_LINE_BREAK` to `elements/`.
+2. The words: a context in place of the global `t`.
+3. Features, one folder at a time: `feedback/`, `kinds/`, `sheet/`, `file/` and `diff/`, then
+   `tree/`, `session/`, and `about/`.
+4. `src/api/` and `src/state/`: factories, made by App and Page. App makes Page once `ready` came.
+5. What the user writes moves to Page, and a file fails apart from its threads. This is what the
+   user notices, so `CHANGELOG.md` says it.
+6. What the tests waste goes, as [What the tests waste](#what-the-tests-waste) lists.
+7. Compare the main screens with the pictures of task 003, and the tests' time with that of before.
+
+### Settings of the checks
+
+- **Oxlint** gets one rule for each row of the architecture's table of layers, in the step that
+  makes the layer clean. For Domain on `server/infra/` or `hooks/infra/`, and for Features on
+  `src/state/`, the rule takes `allowTypeImports`. A type import is gone once the code runs, so the
+  lower side still depends on nothing, and the form of what it's handed is written once. In a trial,
+  this repository's Oxlint 1.95 refused the value import and let the type import pass.
+- `ASSERTING_NOTHING` in `oxlint.config.ts`, `tsconfig.bun.json`, and `COUNTED` and `COUNTED_PATH`
+  in `tests/coverage/instrument.ts` take `contract/`. The last two match one level of folders today
+  and must match every level, or the new folders go uncounted with no failure.
+
+### What other work brings
+
+| Work | What it brings | Where it goes |
+|---|---|---|
+| #257, in main | A ring that brings no scrollbar, and Stop's kept place | `elements/Spinner.tsx` and `features/feedback/ThreadChat.tsx` stay where they are. Merging meets #314's `inherits` in `Spinner.tsx`: keep both. |
+| #256 | `seen`, the numbered lines around a pick as the user saw them | `Lines` in `contract/thread.ts`. `withSeen` moves from `features/sheet/linesSeen.ts` to `src/routes/`, where a comment gets its place. `seenOf` goes to `hooks/domain/prompts.ts`. |
+| #297 | One press that opens or folds every folder, and one that hides the file list | `features/tree/`, and `src/layouts/` for the pane. Whether the list is hidden is Page's, beside the widths. |
+| #331, `html-files-read-no-hidden-file` | The refusal of hidden files and of those that commonly hold a secret | `server/domain/files.ts`, for a shown HTML file alone, as the user may open any file of theirs on the page. |
+
+## Skeleton
+
+### Module opening
+
+#### Contract, `plugins/spot/contract/`
+
+| Module | The one decision that it hides | From |
+|---|---|---|
+| `message.ts` | How a wrong shape is refused, and in what words | `server/message.ts` |
+| `thread.ts` | What a thread, a message, a choice, a permission request, and a place hold, those of earlier versions included | `server/thread.ts`, `choice.ts`, `permission.ts` |
+| `commands.ts` | Which commands the page may give, and what each carries | `server/relay.ts`, `hooks/commands.ts` |
+| `events.ts` | Which events the server tells | `server/events.ts` |
+| `reads.ts` | What each read of the repository gives | the five scripts |
+| `session.ts` | What the header shows, and which part of it the mod tells | `server/session.ts` |
+| `view.ts`, `preferences.ts` | What is kept of where the user stands, and of what they prefer | the same names |
+| `languages.ts`, `models.ts` | The one list of languages, and that of models with their traits | `i18n/language.ts`, `server/translationModel.ts` |
+| `translation.ts` | What is asked of a model for a passage and for names, what comes back, and the number of the way of asking | `server/passage.ts`, `translationReply.ts`, `WAY_OF_*` of `hooks/translate.ts` |
+| `mod.ts` | What the mod tells the server | the readers in `server/relay.ts` |
+| `picker.ts` | What the page and the picker say to each other, and the mark on each tag | `kinds/html/htmlPicker.ts`, `MARK` |
+| `address.ts` | Which addresses and ports a page may stand on, and how a server proves that it's the one | `server/every.ts`, `ports.ts`, `probe.ts` |
+
+The commands become a closed list, so the server refuses an unknown one, where today the mod does.
+
+#### Server, `plugins/spot/server/`
+
+| Module | The one decision that it hides | From |
+|---|---|---|
+| `main.ts` | What is made as the server starts, and in what order | the end of `index.ts` |
+| `environment.ts` | Which settings the mod hands the server, and the first free port | `settings.ts`, `ports.ts` |
+| `handlers/guard.ts` | Who gets in: host, origin, token, and the key of an HTML file's address | `guard.ts`, `keyOf` of `html.ts` |
+| `handlers/page.ts` | Which request of the page gets which answer, with its headers | `index.ts`, `image.ts`, `html.ts` |
+| `handlers/mod.ts` | The same for the mod's socket | `index.ts` |
+| `handlers/stream.ts` | How events reach every open page | `Relay` |
+| `domain/threads.ts` | What the review holds, and how a comment goes from waiting to done | `threads.ts` |
+| `domain/session.ts` | What waits between the page and the session, for this run alone | `Relay`, `undecided` and `kept` of `index.ts` |
+| `domain/files.ts` | Which files may be read, and as what | `scripts/tree.ts`, `file.ts`, `root.ts`, `image.ts`, `html.ts` |
+| `domain/marks.ts` | How an HTML file is marked with its lines | `marks.ts` |
+| `domain/diff.ts` | Where the pull request starts, what it changes, and how long GitHub's word holds | `scripts/pr.ts`, `diff.ts`, `hooks/header.ts` |
+| `domain/settings.ts` | What Preferences hold, and which keys send | `index.ts`, `scripts/keys.ts` |
+| `infra/git.ts` | How Git is asked | `root.ts`, `scripts/` |
+| `infra/github.ts` | How `gh` is asked | `scripts/pr.ts`, `hooks/header.ts` |
+| `infra/fileSystem.ts` | How files are read and watched | `root.ts`, `changes.ts` |
+| `infra/storage.ts` | How a record is written whole and read back | `kept.ts`, `work.ts`, `data.ts` |
+
+`picker.ts` and `frameText.ts` stay side by side, as the picker's bundle is all that uses the
+second.
+
+#### Mod, `plugins/spot/hooks/`
+
+| Module | The one decision that it hides | From |
+|---|---|---|
+| `register.ts` | What spot does as Claude Code tells it something, and as the page commands | `register.ts`, the table of `commands.ts` |
+| `lifecycle.ts` | When the server starts, stops, and starts again | `register.ts`, `resume.ts` |
+| `domain/workers.ts` | Which work runs when, what each worker has heard, and what is still untold | `workers.ts`, `heard.ts`, `untold.ts` |
+| `domain/prompts.ts` | What a worker and the main loop read of the page | `commands.ts`, `review.ts`, `said.ts` |
+| `domain/translation.ts` | How a model is asked for a translation, and its reply read | `translate.ts`, `items.ts` |
+| `domain/sandbox.ts` | Where the page opens, inside a Docker Sandbox and outside one | `sandbox.ts` |
+| `infra/serverClient.ts` | How the server is reached, and what its answer means | `register.ts`, `published.ts` |
+
+The folder's top is the Handler layer. The E2E test's double of the mod and `record.ts` take
+`workOf` of `prompts.ts` in place of the table, which `register.ts` keeps to itself.
+
+#### Page, `dev/spot/src/`
+
+| Module | The one decision that it hides | From |
+|---|---|---|
+| `App.tsx` | What is the same whatever the page shows, and when Page may start | `App.tsx`, `state/session.ts` |
+| `layouts/SpotLayout.tsx` | Where each part sits, and how wide each pane is | itself, the widths in `Sheet.tsx` |
+| `layouts/page.ts` | What Page's two folders share: a context, as the router hands a route no props | new |
+| `routes/index.tsx` | What is asked for as a file or a diff opens, and what a comment carries of its place | itself, `FileView`, `DiffView` |
+| `api/client.ts` | How the server is asked, and how its refusal reads | `api/server.ts`, `api/token.ts` |
+| `state/link.ts` | How the page follows the server, and links again | `state/session.ts` |
+| `state/commands.ts` | When a command goes, and when it settles | itself |
+| `state/threads.ts` | The threads as last given, and what the user does to them | `state/feedback.ts` |
+| `state/preferences.ts` | What the page holds of Preferences, and when it's sent | itself |
+| `state/view.ts` | Where the user stands: the address, and what is kept of it | itself, `mode.ts`, `picked.ts`, `seen.ts` |
+| `state/drafts.ts` | What the user is writing, by its place, and when it goes | the signals in `Sheet`, `ThreadChat`, `ChoiceCard` |
+| `state/reads.ts` | When something read of the repository is read again | `files.ts`, `pullRequest.ts`, `keys.ts` |
+| `state/translations.ts` | Which block goes to which model when, and what is kept | itself |
+| `i18n/words.ts` | Which language the page's words are in | `i18n/language.ts` |
+
+- The other modules of `state/` that serve the translation, such as `passages.ts` and `turns.ts`,
+  hold no state of the page and stay as they are, imported by `translations.ts` alone.
+- What a Feature needs of these it gets by props, but `FIRST_PASSAGE_CHARS`, by which
+  `features/sheet/runs.ts` cuts the source too, goes to `contract/translation.ts`.
+- `state/copied.ts` becomes a factory that Page makes.
+- What a Feature works out of a thread, such as its state, is a function beside that Feature.
+- `elements/` and `features/` keep their files.
+
+### Interface
+
+#### Server: what crosses the layers
+
+Domain refuses by one error, and only the handlers know statuses.
+
+```ts
+// domain/refusal.ts
+type Why = "wrong" | "outside" | "missing" | "ended" | "unfit" | "unkept" | "failed";
+class Refusal extends Error { readonly why: Why }
+```
+
+| `why` | Status | When |
+|---|---|---|
+| `wrong` | 400 | A wrong shape. `WrongMessage` answers so too. |
+| `outside` | 403 | A path out of the repository, or a file that a shown HTML file may not have |
+| `missing` | 404 | No such file, or no such thread |
+| `ended` | 409 | A permission request already answered, or nothing to stop |
+| `unfit` | 415 | A binary file, one past 1 MiB, a folder's diff, or no image type |
+| `unkept` | 500 | A record that can't be written |
+| `failed` | 502 | Git or `gh` failed, or `gh` has no pull request |
+
+The answer's body holds the words, in plain text after `spot: `, as today.
+
+```ts
+// infra/git.ts: every call but top() is asynchronous, so that a slow one holds up no other answer.
+function gitIn(folder: string): Git;
+type Git = {
+  top: string;
+  branch(): Promise<string | undefined>;
+  files(): Promise<string[]>;
+  mergeBase(upstream: string): Promise<string>;
+  /** The one place of the two commands that pr.ts and diff.ts repeat today. */
+  changedSince(base: string, path?: string): Promise<{ changed: string[]; added: string[] }>;
+  diff(base: string, path: string, context?: "whole file"): Promise<Buffer>;
+  diffFromNothing(path: string): Promise<Buffer>;
+};
+
+// infra/github.ts: one call for the diff and the header, `gh pr view --json
+// baseRefName,number,url,state`, stopped after 10 seconds.
+type GitHub = { pullRequest(): Promise<PullRequest & { base: string }> };
+
+// infra/fileSystem.ts
+type FileSystem = {
+  /** Undefined where nothing is there. Whether the path may be read is Domain's to judge. */
+  realPath(path: string): string | undefined;
+  isFile(real: string): boolean;
+  sizeBytes(real: string): number;
+  bytes(real: string): Promise<Uint8Array>;
+  keybindings(): string | undefined;
+  watch(changed: (path: string) => void): void;
+};
+
+// infra/storage.ts: a write is synchronous, so that no change comes between keeping and telling.
+type Storage = {
+  readWork(): Work; keepWork(work: Work): void;
+  readPreferences(): Preferences; keepPreferences(preferences: Preferences): void;
+};
+```
+
+Git, `gh`, and the file system throw their own error with what they were told. Domain turns it into
+a `Refusal` that says what the user can do.
+
+```ts
+// domain/threads.ts
+class Threads {
+  constructor(from: {
+    work: Work; working: readonly string[]; keep: (work: Work) => void; tell: Tell;
+  });
+  shown(): Thread[]; review(): Thread[]; view(): View;
+  keepView(view: View): void;
+  take(command: ThreadCommand): Command;
+  advance(id: string, state: State): void;
+  say(id: string, said: Said): void;
+  end(id: string, ending: Ending): void;
+  withdraw(id: string, why: string): void;
+  requestPermission(id: string, asked: PermissionRequest): boolean;
+  endPermission(id: string, request: string, decision?: Decision): void;
+  working(id: string): string[];
+  /** Ends the open cards in the same change, and gives what is then to be stopped and settled. */
+  resolve(id: string): { working: string[]; requests: string[] };
+}
+
+// domain/session.ts
+class Session {
+  status: SessionStatus;
+  hold(command: Command): void;
+  take(): Command[];
+  decisionOn(request: string): Promise<Decision | undefined>;
+  settle(request: string, decision?: Decision): void;
+}
+
+// domain/files.ts
+type Files = {
+  tree(): Promise<Tree>;
+  lines(path: string): Promise<FileLines>;
+  image(path: string): Promise<{ bytes: Uint8Array; type: string }>;
+  /** `folder` is the one that the address's key opens. An HTML file comes marked. */
+  shownFile(path: string, folder: string): Promise<{ bytes: Uint8Array; type: string }>;
+};
+
+// domain/diff.ts
+type Diffs = {
+  pullRequest(): Promise<PullRequestFiles>;
+  diff(base: string, path: string): Promise<Diff>;
+  header(): Promise<Pick<Header, "branch" | "pullRequest">>;
+  forgetPullRequest(): void;
+};
+```
+
+- **Each change of `Threads`** is made on a copy, given to `keep`, and only then taken and told.
+  Where `keep` throws, `Threads` throws `unkept`, and holds and has told what it did before.
+- **Stop works with no record**, as it only holds a command. Resolve and an answer on a card are
+  kept first, and stop the work or settle the wait after.
+- **A result always reaches the page**, even where taking its comment back can't be kept, as the
+  page waits on it. The mod then gets the refusal.
+- **`gh`'s word** is kept as the promise, by the branch's name, so that two asks at once run `gh`
+  once. A failure takes its own entry away. `forgetPullRequest` empties the cache, and an answer
+  asked for before that is neither kept nor told.
+- **The header** is read as the server starts, as a session that was busy no longer is, and as a
+  work is done or ended, right after `forgetPullRequest`. It's told by `session`, joined to the last
+  status that the mod gave. A failure of `gh` leaves the pull request out, as today.
+
+The page's reads are answered at once, no longer over the stream:
+
+| Request | Gives |
+|---|---|
+| `GET /api/tree` | `Tree`, `{ paths }` |
+| `GET /api/file?path=` | `FileLines`, `{ lines }` |
+| `GET /api/keys` | `Keys`, `{ submit, newline }` |
+| `GET /api/pull-request` | `PullRequestFiles`, `{ base, paths }` |
+| `GET /api/diff?base=&path=` | `Diff`, `{ diff, sides }` |
+| `PATCH /api/preferences`, in place of `PUT` | The whole of Preferences as then kept |
+
+- `base` stays with the diff, so that the list and each diff that the page shows start at one
+  commit.
+- A `PATCH` carries only what changed, and `null` takes a preference away, such as the workers'
+  model going back to the session's. App holds the language and the scheme, Page the widths, and the
+  server the models, so each sends its own and none writes over another's.
+- The other routes keep their paths.
+
+The limits stay: 1 MiB for a file and for a diff, as a longer one is slow to draw, and 3 MiB for one
+pull of commands. A file is binary by a NUL in its first 8000 bytes. The server has what `gh` and
+the keys need: a running one holds `HOME`, `PATH`, and `GH_TOKEN` of the session beside spot's
+settings.
+
+#### Mod: what crosses the layers
+
+```ts
+// infra/serverClient.ts: made anew in each hook, as Claude Code refuses the calls of a `$` whose
+// dispatch has ended.
+function serverClient($: EngineInterface, socket: string): ServerClient;
+type ServerClient = {
+  commands(): Promise<Command[]>;
+  review(): Promise<Talk[]>;
+  model(): Promise<WorkerModel | undefined>;
+  tell(told: ToldByMod): Promise<void>;
+  ask(request: PermissionRequest & { id: string }): Promise<Decision | undefined>;
+  stop(): Promise<void>;
+};
+class Refused extends Error {}
+class Unreached extends Error {}
+function isPublished($: EngineInterface, url: string): Promise<boolean>;
+
+// domain/prompts.ts
+function workOf(command: Comment | Reply): Asked;
+
+// contract/mod.ts
+type ToldByMod =
+  | { to: "/states"; id: string; state: State }
+  | { to: "/messages"; id: string; said: Said }
+  | { to: "/endings"; id: string; ending: Ending }
+  | { to: "/parts"; id: string; part: unknown }
+  | { to: "/results"; id: string; result: unknown }
+  | { to: "/permission-ends"; id: string; request: string }
+  | { to: "/session"; status: SessionStatus };
+```
+
+The bodies on the socket stay as they are, and `tell` writes them. `SessionStatus` holds `isBusy`
+and `context` alone. Any answer but a success throws `Refused` with the server's words, and no
+answer throws `Unreached`. What the Handler does then:
+
+| What was told | `Refused` | `Unreached` |
+|---|---|---|
+| A worker's message | The tool answers the worker `spot: your message isn't in the thread: <why>. Post it again.`, and the main loop isn't told it | Kept as untold, for the next server, and the tool answers as if none ran |
+| How a work stands or ended | The terminal shows on which place the work is, how it stands, and why the page doesn't show it | Kept as untold |
+| A permission request | The terminal's dialog alone decides, and the terminal says why no card shows | The same |
+| Anything else | The terminal says what the page lacks, and why | The same |
+
+#### Page: what App and Page make
+
+```ts
+// api/client.ts. A refused read throws the server's words alone, as a refused command does today,
+// and a refused image the page's own words for its status, as today.
+function makeClient(token: string, t: Words): Client;
+type Client = {
+  events(signal: AbortSignal): AsyncGenerator<ServerEvent>;
+  command(id: string, command: PageCommand): Promise<void>;
+  resolve(thread: string): Promise<void>;
+  stop(thread: string): Promise<void>;
+  permit(id: string, request: string, decision: Decision): Promise<void>;
+  keepView(view: View): Promise<void>;
+  changePreferences(change: PreferencesChange): Promise<Preferences>;
+  tree(): Promise<string[]>; lines(path: string): Promise<string[]>; keys(): Promise<Keys>;
+  pullRequest(): Promise<PullRequestFiles>; diff(base: string, path: string): Promise<Diff>;
+  image(path: string): Promise<Blob>; htmlAddress(path: string): Promise<string>;
+};
+
+// state/, made by App
+function makeCommands(client: Client): Commands;
+function makeThreads(client: Client, ask: Ask): Threads;
+function makePreferences(client: Client, showError: ShowError): Preferences;
+function followServer(client: Client, holders: Holders, t: Words): Link;
+type Holders = { [E in EventName]: (data: ServerEvents[E]) => void };
+
+// state/, made by Page
+function makeView(kept: View, keep: (view: View) => void, isFile: IsFile): ViewState;
+function makeDrafts(): Drafts;
+function makeReads(client: Client, changes: Changes): Reads;
+function makeTranslations(from: {
+  ask: Ask; language: Accessor<Language>; model: Accessor<TranslationModel>;
+}): Translate;
+
+// i18n/words.ts. App makes the language's signal first, as the client's words follow it.
+function makeWords(language: Accessor<Language>): Words;
+```
+
+- **App** builds `Holders`, so the type check finds an event that no holder takes. It shows Page
+  from the first `ready` on. Until then it shows the link's state, and why it failed. The page's
+  notifications sit in App, so that such an error shows.
+- **At each later `ready`** App takes the threads, the session, the version, and the models. It does
+  not take the view, the language, the scheme, or the widths, and Page and App send what they hold
+  of these instead. `Changes` then tells every reader to read again.
+- **Preferences.** The language and the scheme show at once, and the server keeps them after. A
+  model shows only once the `PATCH` has answered, and its button waits until then, so that two quick
+  presses turn it twice.
+- **`ViewState`** takes the file and the mode from the address alone. Where the address names no
+  file as Page is made, it puts the kept one there, if that's still a file. One effect sends the
+  view as any part of it changes, and none sends what `ready` just gave. The open card and Translate
+  are each a signal derived from the file, which starts over as the file changes. Translate starts
+  over as the mode changes too, as today.
+- **`Reads`** gives memos: `lines(path)`, `diff(path)`, `image(path)`, `htmlAddress(path)`, and one
+  `pullRequest` for the page. Whoever calls one owns it, and it reads again as its file changes
+  while it's shown. A change of any file has `pullRequest` read again, where the page shows it.
+- **`Translate`** outlives the open file, as a file opened again asks for nothing twice.
+
+```ts
+// state/drafts.ts
+type DraftPlace =
+  | { comment: { path?: string; onDiff: boolean } }
+  | { reply: { thread: string } }
+  | { card: { message: string } };
+type Draft = { text: Accessor<string>; write(text: string): void;
+  picks: Accessor<Picks>; pick(picks: Picks): void; clear(): void };
+type Drafts = { at(place: DraftPlace): Draft; forget(thread: Thread): void };
+```
+
+A comment's draft lies by its file and mode, not by its lines, as today a press on another line of
+the file moves the form with its text. It goes once the server has kept the message, once the user
+cancels, or once its thread is resolved, and nothing else takes it away.
+
+#### Page: what a Feature is given
+
+Each object's type lies beside the Feature that takes it, and Page makes the object.
+
+```ts
+// features/feedback/feedback.ts: the one object of the threads
+type Feedback = {
+  on(path: string | undefined, onDiff: boolean): Thread[];
+  comment(place: Place, text: string): Promise<Sent>;
+  reply(thread: string, text: string): Promise<Sent>;
+  sendAgain(exchange: string): Promise<Sent>;
+  permit(id: string, request: string, decision: Decision): Promise<void>;
+  stop(thread: string): Promise<void>;
+  resolve(threads: string[]): Promise<void>;
+  isSeen(message: string): boolean; see(messages: string[]): void;
+  draft(place: DraftPlace): Draft;
+  actionOf(event: KeyboardEvent): KeyAction | undefined; keysShown(): Record<KeyAction, string[]>;
+};
+
+// features/sheet/open.ts: what a view and the kinds are given of the open file
+type OpenFile = {
+  path: string; onClose(): void;
+  rendered: Accessor<boolean>; onRendered(on: boolean): void;
+  translated: Accessor<boolean>; onTranslated(on: boolean): void;
+  model: Accessor<TranslationModel>; onModel(): Promise<void>;
+  translate: Translate;
+  card: Accessor<Open | undefined>; onCard(card: Open | undefined): void;
+  lane: { widthPx: Accessor<number | undefined>; onWidthPx(px: number): void };
+  links: { href(path: string): string; open(path: string, fragment?: string): void };
+  heading: Accessor<string | undefined>; onLanded(): void;
+  image(path: Accessor<string>): Accessor<Blob>;
+  scheme: Accessor<Scheme>; onCopy(text: string, at: Point): void;
+};
+```
+
+`FileView` takes `OpenFile`, `Feedback`, `lines`, and, for an HTML file, `htmlAddress` and the
+changes that the frame hears. `DiffView` takes `OpenFile`, `Feedback`, and `diff`. A kind's `file`
+and `diff` are handed the same objects. The other Features take values: `FileTree` the paths, the
+counts, and the unread marks, the header's parts the session and the link, and `About` the version.
+
+- **Errors.** `Sheet` has a boundary around the file and another around the lane. While the file
+  can't be read, the lane lays every thread at the sheet's top, so it must read no line of it.
+- **Words.** `useWords()` gives `t` where a component runs, and a function outside one takes `t` as
+  an argument, such as `nameOf` of `features/feedback/place.ts`. `useWordsOf(words)` does so for a
+  kind's own.
+- **#256.** `routes/index.tsx` puts the lines seen on a place as the form opens, from the `lines` or
+  the `diff` that it handed the view.
+
+### Prompt
+
+The prompts keep their words, as this work changes none: `plugins/spot/agents/worker.md` and
+`domain/main-loop.md` stay, what differs from one work to the next goes to
+`hooks/domain/prompts.ts`, and the requests to the models with the forms of their replies to
+`hooks/domain/translation.ts`.
+
+### Gaps
+
+None stops the work. Each is a place that the architecture's tree or tables don't name, with what
+the design does meanwhile.
+
+- Directory structure, server: no concern holds what the session does, the commands not yet pulled,
+  and the permission requests not yet answered, which State gives the server. It's
+  `server/domain/session.ts` here.
+- Directory structure, mod: `hooks/domain/` names no place for where the page opens in a sandbox,
+  nor the top of `hooks/` one for starting and stopping the server. They're `domain/sandbox.ts` and
+  `lifecycle.ts`.
+- Layers, contract: it gives the form of what the parts send one another, while the ports, the rule
+  on an address that means every one, and the proof of the server are rules that two parts share.
+  They're `contract/address.ts`.
+- Layers, Domain and Feature: `a layer imports only what this table names` doesn't say whether a
+  type counts. Here a type may be imported of what a layer is handed.
+- Test strategy, layout testing: `gets too narrow to read` at a 900-pixel window doesn't hold today
+  and isn't meant to be mended, as [Layout](#layout) says.
+
+## Test cases
+
+### E2E cases
+
+The product holds prompts, so no case stands for a key result: the user's own E2E run tries that.
+These are the scenario and layout tests that the architecture's test strategy names, in a real
+browser with the real server.
+
+Each is an entry of `CASES` in `tests/e2e/case.ts` with a spec and a pilot record, as `tests.sh`
+takes the report's word alone and the report reads `CASES`: a spec outside it could fail unseen. A
+comment that no record holds shows **Doing** and stays so, which `checks.ts` already takes as meant,
+so only `cards` replays works. `checks.ts` must also take the end of a work that the user stopped.
+
+`html-file`, `json-file`, `translation`, `return`, and `layout` run on a project of their own,
+`tests/e2e/kinds.sh`, which adds `docs/options.json` to tidy on the pull request of
+`pull-request.sh`, and which the harness gives the double of `gh`. tidy itself stays as it is, as
+the recorded works rest on it.
+
+| Case | Given | When | Then |
+|---|---|---|---|
+| `html-file` | tidy's slides open | The user presses Point, picks the first slide's paragraph, and comments; then presses Stop | The thread names the paragraph's line in `docs/slides.html` and shows **Doing**; then the thread says that the work was stopped |
+| `json-file` | tidy with `docs/options.json`, an object that holds a list | The user opens it and comments on a value in the list | The file shows as headings and lists, and the comment sent names the value's line and its JSON path |
+| `translation` | A page in English and `docs/design.md`, in Japanese | The user presses Translate, then turns it off and on again | Each block shows in English, then as written, then in English with no new command sent |
+| `cards` | tidy as `video/pull-request.sh` makes it | The user comments on `README.md`, line 7, picks the recommended option on the card, then comments on the commands of the last slide, lines 31-32, and allows the permission card | The reply names the option and the fix shows in the file; the second card ends as allowed, and the slide's fix shows |
+| `return` | `README.md` shown as source, with an open thread whose work runs | The server stops and starts on the same port, and the user then opens the address in a new tab | The first page links again and shows the thread still **Doing**; the new tab shows the same file as source with the thread open |
+| `layout` | Each main screen at 1280 pixels, then at 900 | It's drawn | What [Layout](#layout) names holds |
+| `draft`, with task 005 | A comment half written on `README.md` | The user opens `src/tidy/cli.py`, comes back, and opens the form again; then sends it while `.spot/` can't be written, and again once it can | The text is there; then the form keeps it and says why, and no thread shows; then its thread shows |
+
+- `translation` replays `translated` of `dev/spot/video/replies.json`, the recorded answer for this
+  very file, found by what the page asks.
+- `cards` replays the works `python`, `pick`, and `slides` of the same file, whose post to
+  `/permissions` is answered with 200, so `checks.ts` must take that status there. The double puts
+  the project's folder in place of `<demo project>` in them.
+- `draft` makes `.spot/` unwritable by putting a file in its place, as a folder's mode doesn't stop
+  a test that runs as root.
+- With step 5 of task 004 the double runs no script. The line `ran` goes from `records.ts`, and from
+  the pilots by running them again. The double of `gh` then answers the one call of
+  `infra/github.ts`, recorded from the real `gh`.
+
+#### Layout
+
+The screens are those of the pictures in task 003, each with a thread open, and one with the comment
+form open. The case reads positions and sizes, to 1 pixel:
+
+- The header, the file list, the file, and the lane don't overlap, and the page has no scroll of its
+  own to the side.
+- In each header, no button, link, or text overlaps another or runs out of it.
+- Each card and the form lie within the lane, and no two cards overlap.
+- At 1280 pixels, the text of a rendered file has at least 320 pixels.
+
+320 pixels are 20 full-width characters at the page's 16 pixels. #297 looked for a number and
+settled none, as no source gives a lower bound. It recorded that studies of Japanese name about 20
+characters as where reading stops getting faster, and this takes that figure. It's a floor against a
+fault, not a width to aim at.
+
+At 900 pixels, `README.md`'s text has 192 pixels today, as #297 measured. #297 answers this with a
+button that hides the file list, not with a narrower layout, so the case doesn't hold the text to
+320 pixels at 900 with the list shown. With the list hidden, it should reach about 420. That check
+needs the button, so where #297 isn't in main as task 003 is done, task 003 leaves it out, and
+whichever of the two merges second adds it. No failing or skipped case waits in between.
+
+### Integration cases
+
+`dev/spot/tests/unit/hooks/joined.test.ts` runs the real `register` on the double of Claude Code's
+engine, with `process.spawn` and `http.fetch` carried to the real server, and the page's side asked
+over HTTP. It lies with the mod's tests, as only these are left out of the type check, which has no
+types of Claude Code's engine. The engine's other answers stay recorded. The clock is the double's,
+so a case waits for no pull.
+
+| Case, with what it supports | Given | When | Then |
+|---|---|---|---|
+| A comment's way, P2.1 and P9.1 | The server started by `/spot:up` | The page sends a comment, its worker writes a message and reports | The thread goes through **Doing** with the message to **Done**, and the main loop was told the comment, the message, and the note |
+| A reply's way, P9.2 | That thread, and a comment made since in another | The page sends a reply | The same worker gets the reply with what was said in the other thread, once |
+| Stop, P4.3 | A work under way and one that waits on the same file | The page stops the first | The first shows stopped, and the second starts |
+| A permission, P2.3 | A worker that asks to edit | The page allows it | The hook gives Claude Code `allow`, and the card ends |
+| The server gone and back, P3.4 | A work under way as `/spot:dn` runs | Its worker writes and ends, and `/spot:up` runs | The thread shows the message and **Done** |
+| A refused message, P3.5, with task 004 | `.spot/` unwritable | The worker writes a message | The tool tells the worker that it isn't in the thread, and the page shows none |
+| A refused end, P3.5, with task 004 | The same | The worker reports | The terminal says how the work stands |
+| The header, S2, with task 004 | A branch with a pull request | A turn ends, then a work | `gh` ran once after each, and the page is told the branch and the pull request |
+
+### Unit cases
+
+What a moved module does stays as its cases of today say, and they move with it, under the path of
+the module. These are new, or take another form. A module of Domain is tried with plain objects for
+Infra, except that Git runs as itself.
+
+| Module | Given | When | Then |
+|---|---|---|---|
+| `domain/threads` | A review whose `keep` throws | Each of: a comment, a reply, a message, an end, a view, a permission's answer, a resolve | `unkept` is thrown, nothing was told, and the review and the view are as before |
+| `domain/threads` | A thread with a running work and two open cards | It's resolved | One change is kept, both cards have ended in it, and the work and both requests are given back |
+| `domain/diff` | A branch with a pull request | Its files and the header are asked for at once, then again | `gh` ran once |
+| `domain/diff` | `gh` that fails, then answers | The files are asked for twice | The first is `failed` with `gh`'s words, the second gives them |
+| `domain/diff` | `gh` still running | `forgetPullRequest` is called, then `gh` answers | The next ask runs `gh` again |
+| `domain/diff` | Another branch checked out | The files are asked for | `gh` runs for that branch |
+| `domain/files` | Each refusal: outside, by a link too, missing, a folder, binary, over 1 MiB | The path is read | The `why` of the table, in today's words less the script's name |
+| `domain/settings` | Preferences kept, with a model | A change of the width, then `model: null` | The rest stays, then no model is kept |
+| `handlers/page` | Domain that throws each `why` | A request | Its status, and the words after `spot: ` |
+| `handlers/page` | An unknown command | It's sent | 400, and nothing is held |
+| `handlers/mod` | A comment whose taking back can't be kept | Its refused result comes | The page is told the result, and the mod gets 500 |
+| `infra/serverClient` | An answer of 204, of 400, of 500, and none | `tell` | Nothing, `Refused` with the words twice, `Unreached` |
+| `hooks/register` | Each cell of the table of refusals | The telling fails so | What the cell says |
+| `api/client` | A refused read, and one with a wrong shape | It's asked | The server's words alone, and what came |
+| `state/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
+| `state/preferences` | A model picked | The `PATCH` answers, or is refused | The new one shows after the answer, or the old one stays with why |
+| `state/view` | An address with no file, and a kept one that exists, or is gone | Page is made | The address names it, or the page asks for a file and keeps none |
+| `state/view` | An open card on one file, with Translate on | Another file opens, then the first | No card is open, and Translate is off |
+| `state/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |
+| `sheet/Sheet` | A half-written reply, and a file that fails to be read | The error shows | It shows in the file's pane alone, and the lane keeps the thread and the text |
+
+Data compatibility: the cases on each earlier version's records in `work.test.ts`, `data.test.ts`,
+and `thread.test.ts` move to `infra/storage` and `contract/thread` unchanged. Security: so do the
+cases of `guard.test.ts` and `html.test.ts`, those of #331 among them, to the handlers and
+`domain/files`, and each new route has one of a request without the token.
+
+#### What the tests waste
+
+Read again on this branch, which holds #314, on 2026-12-24.
+
+| Waste | As it is now | What to do |
+|---|---|---|
+| `settle()` of `unit/page/browser.ts` waits 50 rounds, however soon the page is still | Holds. The 1,937 cases took 11.7 to 11.9 seconds, and 4.4 to 4.5 in a copy that ends after 8 rounds with no change, all passing in each of 3 runs | End after 8 rounds with the document unchanged, and at 50 at most. The copy compared `outerHTML`, which leaves out shadow trees, so watch those too |
+| Cases that `unit/server/index.test.ts` repeats of a form's own | 8 now, not 7: a view, a part and a result without an id, a state, a card, an ending, a permission request, and a session | Remove them. First give the part without an id a case beside the form, as it has none. The case of a body that isn't JSON stays |
+| `DiffView.test.ts` tries Translate off on 5 kinds, and YAML beside TypeScript | Holds, as do the 2 on YAML in `FileView-translated.test.ts`: 7 cases | Keep one kind with Translate off, and drop YAML, which is the same kind as TypeScript |
+| A process for each case of the server and the scripts | Holds. The numbers of processes weren't counted again | The rules of the scripts go to `domain/`, tried in the test's own process. Only what `main.ts` and the socket do, and the start and the stop, start a server |
+
+Whether the coverage stays at 100% without the repeated cases wasn't measured again, and `tests.sh`
+shows it as they go.
+
+### Properties
+
+None.
+
+### Trace
+
+None.
+
+### Gaps
+
+- Test strategy, scenario testing: `each main thing that the user does` lists none. The design takes
+  the README's: comment, reply, resolve, question, choice, permission, stop, pull request, HTML,
+  JSON, translation, and coming back. The buttons for the language, the scheme, and the models, and
+  Compact and Clear, stay with the unit tests.
