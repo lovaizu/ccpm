@@ -1,5 +1,5 @@
 import { settle } from "../../browser";
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { createRoot, createSignal, flush } from "solid-js";
 import { languageIdOf, useRuns } from "../../../../../src/features/sheet/highlight";
 
@@ -24,6 +24,19 @@ test("Given a TypeScript file, when its lines' runs come, then each line's runs 
     ),
     line?.find((run) => run.text === "const")?.style.color,
   ]).toEqual(["const a = 1;", true, "light-dark(#8839EF, #CBA6F7)"]);
+});
+
+test("Given a computer so slow that more than Shiki's half second passes in a line, when its runs come, then each word still has its color", async () => {
+  let now = Date.now();
+  const clock = spyOn(Date, "now").mockImplementation(() => (now += 501));
+  try {
+    const [line] = await runsOf("src/slow.ts", ["const a = 1;"]);
+    expect(line?.find((run) => run.text === "const")?.style.color).toBe(
+      "light-dark(#8839EF, #CBA6F7)",
+    );
+  } finally {
+    clock.mockRestore();
+  }
 });
 
 test("Given a file named Dockerfile in capitals, when its lines' runs come, then the whole name names its language", async () => {

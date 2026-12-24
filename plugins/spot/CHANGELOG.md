@@ -16,6 +16,7 @@
 ### Fixed
 
 - A rendered Markdown file shows prices such as $5 and $10 as text, no longer as math.
+- The first lines of a code file keep their colors on a busy computer.
 
 ## [0.7.0] - 2026-12-23
 
