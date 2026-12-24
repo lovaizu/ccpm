@@ -1,8 +1,0 @@
-{
-  "result": "made",
-  "files": [
-    "plugins/rn/domain/best-practices/prompt/best-practice.json",
-    "plugins/rn/domain/best-practices/architecture/test-strategy-guide.md",
-    "plugins/rn/domain/best-practices/architecture/best-practice.json"
-  ]
-}

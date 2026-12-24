@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In plugins/rn/domain/best-practices/prompt/best-practice.json, widen the last condition, N16, and its factor from the user's E2E run alone to the prompt being known to stand up to real use, with the five steps as its items in order, and bring what the other best practices say of trying a prompt, first of all the Prompts rule of architecture/test-strategy-guide.md, into step with it.",
+      "kind": "meta",
+      "rests_on": [
+        "The five steps, each with its purpose and intent, are in the Desired state of issue #264, read by `gh issue view 264 --repo lovaizu/ccpm --json body`. Its body is the source for what each step says.",
+        "The second step is making the prompt by the rest of this same best practice, so its item points to the other conditions and repeats none of them.",
+        "The first step comes before anything is written, so a maker who reads the best practice from its start must know so before they write by N1.",
+        "The maker is rn's generator, a subagent that can't talk to the user and can run commands but start no subagent. After a trial it hands the facts and the few fixes back as a point, and the UAT takes place later, with the user, once the product's parts are made.",
+        "The test strategy guide still picks the user's E2E run for a product that holds a prompt, which is the UAT; what no longer holds is that nothing else tries a prompt, and that running a prompt on a set scene shows nothing.",
+        "Acting as meant is following each step's intent, reading only what was given, and leaving routine work to the product's scripts, not taking one exact path."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
