@@ -68,6 +68,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Mend what the inspection found in the pull request: the form of the recorded replies, and a line of the CHANGELOG that tells how spot works inside.",
+      "kind": "code",
+      "rests_on": [],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
