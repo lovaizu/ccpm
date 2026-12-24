@@ -28,20 +28,17 @@
     "spot refuses files to a shown HTML file, in any folder, by the same thinking as Vite's server.fs.deny.",
     "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
     "The branch's commits, the pull request, and these records say what the work does, as the repository is public.",
-    "The user wants dog's review of every pull request before its merge."
+    "The user wants dog's review of every pull request before its merge.",
+    "To weigh once the deliverables are settled: in dev/spot/architecture.md, the five lines of S3 on what a shown HTML file reads carry [S3, P5.1], while S6 is the story that they serve; and one comment line of plugins/spot/server/html.ts runs past the file's width of 100."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
-        "word": "given"
-      },
-      {
-        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "inspection",
+    "at": "hearing",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
