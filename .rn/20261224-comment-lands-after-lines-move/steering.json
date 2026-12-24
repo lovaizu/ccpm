@@ -4,6 +4,7 @@
     "Talk in Japanese; deliverables in English, the repository's language.",
     "Issue #256's trouble is real. On 2026-12-24, with the worker's prompt of c660a6f8d run by claude -p, an earlier fix added 4 lines above the picked line 13, and the worker rewrote the wrong item in 3 of 3 runs.",
     "The open comment form keeps its line numbers while an earlier fix changes the file (dev/spot/architecture.md, S1's strategies), so the file read as the comment is sent may already differ from what the user saw.",
+    "Known ways, looked up on 2026-12-24, for the talk on the way once the purpose is agreed to: the lines around the pick carried with the comment, as the W3C TextQuoteSelector's prefix and suffix do, where the AI judges a line that was changed; or the lines mapped through a diff, as Gerrit and GitLab do, which is exact for lines left as they were but needs the file as the user saw it kept. Claude Code offers none of its own, and neither way needs a library.",
     "The user had the hearing done again from its first step on 2026-12-24: the purpose and intent are agreed to alone first, then the way. No way is agreed to yet.",
     "Once the work is finished and CI is green, and before the user is told that the pull request can be merged, ask the session \"/dog:up コマンド\" for a review by SendMessage: \"Review lovaizu/ccpm 256-comment-lands-after-lines-move.\" Ask again after commits that change the deliverables follow a review."
   ],
