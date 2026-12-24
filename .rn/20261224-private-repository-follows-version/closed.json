@@ -60,6 +60,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Set right in plugins/dog/README.md when a change made offline goes, and in plugins/dog/CHANGELOG.md what the user has to do with their other computers.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

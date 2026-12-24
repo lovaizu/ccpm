@@ -16,7 +16,7 @@
     "The work changes no architecture document, so dev/dog/architecture.md stays as it is, even where it says that the records script alone writes the private repository.",
     "A README tells its reader what they get and never how it's implemented, so that a change of the implementation never changes a README. The user can't stand a README that follows the implementation.",
     "No new script and no new file is made: dog's AI edits and commits in the clone of the private repository, and `records repository sync` sends the commit, as a try on a copy showed.",
-    "What was made is tried only on copies of the private repository, in two forms: today's, whose README is dog 0.1.0's, and the one of pair 0.1, which held eleven lessons and their index under knowledge/."
+    "What was made is tried only on copies of the private repository: today's form, whose README is dog 0.1.0's; pair 0.1's, which held eleven lessons and their index under knowledge/; a second start with the same version; and a newer dog's form. On the user's word, Claude Code ran the prompt in each after its last change, commit db6a189ba, and its transcripts showed each go as meant."
   ],
   "flow": {
     "stages": [

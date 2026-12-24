@@ -283,8 +283,8 @@ and settles it with you.
 
 ### "Does the work go on from another computer, or offline?"
 
-Yes. dog sends each change to your private repository at once. A change made offline goes the next
-time that dog reaches GitHub.
+Yes. dog sends each change to your private repository at once. A change made offline goes with the
+next one that the network lets through.
 
 `/dog:dn` ends each session as soon as rn has stopped there and GitHub holds all that its worktree
 holds. It then records how far the piece got and that it runs on no computer, and keeps the worktree
