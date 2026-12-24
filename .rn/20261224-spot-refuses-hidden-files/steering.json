@@ -1,0 +1,29 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
+    "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default: .env, .env.*, *.{crt,pem,key,p12,pfx,cer,der}, .npmrc, .yarnrc.yml, and all under .git, at any depth and in any letter case, as Vite matches them.",
+    "The sentence in plugins/spot/README.md that says the HTML file's scripts can't reach spot's server or the rest of the repository goes, both halves, with no promise in its place, as spot can't promise to prevent this.",
+    "No limit on requests to other sites, and no refusal of files that Git doesn't track.",
+    "The branch's commits, the pull request, and these records say what the work does, that spot refuses hidden and secret files to a shown HTML file as Vite does, as the repository is public.",
+    "The work stays small, to be merged and released soon. #319 and #329 also change spot, and whichever merges later takes in the other."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.18.1"
+}
