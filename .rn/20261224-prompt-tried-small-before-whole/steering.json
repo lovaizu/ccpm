@@ -1,10 +1,71 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "Whoever makes a prompt through rn, in any repository, finds what's wrong in it early and cheaply, and hands it over with confidence.",
+    "opportunities": [
+      {
+        "opportunity": "Trying my product's prompt took hours, as rn tried it only whole, ran it with a gap it already knew, read the result and not the transcript, and piled up case rules without asking me.",
+        "solutions": [
+          {
+            "solution": "rn makes each prompt by five steps, each with its purpose and intent: role-play the work, design and make, role-play with the prompt to form hypotheses, check each hypothesis at its one point, and a UAT.",
+            "target": true,
+            "assumptions": [
+              "A maker who has only rn's prompt best practice takes the five steps in their order and can say why each is there.",
+              "In a check at one point and in the UAT, the maker reads the transcript and judges whether the AI acted as meant before whether the result came of that, so that a good result that came another way doesn't pass.",
+              "After a trial, the user gets the facts with a few fixes that hold for any case, and nothing is fixed before they agree."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn's prompt best practice give the way to make a prompt as five steps, each with its purpose and its intent.",
+    "why": "Whoever makes a prompt knows why each step is there, so that they find what's wrong early and cheaply, and hand the prompt over with confidence."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "In plugins/rn/domain/best-practices/prompt/best-practice.json, widen the last condition, N16, and its factor from the user's E2E run alone to the prompt being known to stand up to real use, with the five steps as its items in order, and bring what the other best practices say of trying a prompt, first of all the Prompts rule of architecture/test-strategy-guide.md, into step with it.",
+      "kind": "meta",
+      "rests_on": [
+        "The five steps, each with its purpose and intent, are in the Desired state of issue #264, read by `gh issue view 264 --repo lovaizu/ccpm --json body`. Its body is the source for what each step says.",
+        "The second step is making the prompt by the rest of this same best practice, so its item points to the other conditions and repeats none of them.",
+        "The first step comes before anything is written, so a maker who reads the best practice from its start must know so before they write by N1.",
+        "The maker is rn's generator, a subagent that can't talk to the user and can run commands but start no subagent. After a trial it hands the facts and the few fixes back as a point, and the UAT takes place later, with the user, once the product's parts are made.",
+        "The test strategy guide still picks the user's E2E run for a product that holds a prompt, which is the UAT; what no longer holds is that nothing else tries a prompt, and that running a prompt on a set scene shows nothing.",
+        "Acting as meant is following each step's intent, reading only what was given, and leaving routine work to the product's scripts, not taking one exact path."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "In plugins/rn/domain/orchestrator.md, have the orchestrator carry the part of the prompt best practice's N16 that no other role can: the UAT with the user, judged from its transcript, and the user's agreement before a prompt is changed for what a trial showed; and bring dev/rn/architecture.md into step where it says otherwise.",
+      "kind": "prompt",
+      "rests_on": [
+        "The orchestrator's part points to the best practice for the steps and repeats none of them, and the change is the least that has the orchestrator do its part."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Bring the Test section of .claude/rules/plugin-development.md into step with the prompt best practice's N16, pointing to it rather than repeating it, and give plugins/rn/CHANGELOG.md its one line under Unreleased.",
+      "kind": "general",
+      "rests_on": [
+        "The guide says today that a plugin's prompts are checked by an end-to-end run alone, which no longer holds.",
+        "The guide's own Release section says what form a CHANGELOG entry takes."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English; the user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose and the user's values, and brings them in Japanese only what needs them.",
-    "The steps of making a prompt are the five that issue #264 holds, each with its purpose and intent, and a trial's transcript is judged first by whether the AI acted as meant, then by whether the result came of that.",
-    "The work rewrites rules, mainly rn's prompt best practice, and no code; whatever else must change for rn to follow the steps is settled from the purpose, and the user is told where it's more than that.",
-    "#287 (PR #327) runs at the same time and changes rn's orchestrator.md, generator.md, fixer.md, and refactorer.md; whichever is merged later takes in the other.",
+    "The five steps are those of issue #264, with the user's own terms kept: role-play, hypothesis, a check at one point, and UAT. A trial's transcript, the JSONL, is judged first by whether the AI acted as meant, then by whether the result came of that.",
+    "The steps lie in rn's prompt best practice, together in its last condition, N16, as only a best practice holds a way of working in rn, and no new file is made. Each gives its purpose and intent and leaves the detailed means to the AI. No code changes.",
+    "A check at one point runs the AI for real, on the one part where it judges, which takes the place of the user's earlier word to run no Claude Code session to try a prompt. This work's own prompts are made by the same steps, and its UAT is the work of #328 after the merge.",
     "#328, which takes in #289, #272, and #277, waits on this work's merge, so what those ask for stays out of it.",
     "Only the user marks the pull request ready and merges it, and the change goes under Unreleased, as the user batches releases."
   ],
@@ -12,10 +73,18 @@
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
