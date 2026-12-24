@@ -1,13 +1,45 @@
 {
+  "ost": {
+    "outcome": "spot's users read the threads undisturbed while Claude Code works on their comments.",
+    "opportunities": [
+      {
+        "opportunity": "While Claude Code works on my comment, the thread I'm reading shifts, sideways and up and down.",
+        "solutions": [
+          {
+            "solution": "An open thread's words, reply field, and buttons keep their place and size whether its comment is Waiting, Doing, or Done, but for the words that Claude Code adds.",
+            "target": true,
+            "assumptions": [
+              "On the real page in Chromium, an open thread gains no scrollbar through a whole turn of the spinner's ring.",
+              "On the real page in Chromium, the line of the comment's state and the row under the reply field keep one height from Doing to Done."
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "purpose": {
     "what": "Keep the lane of threads on spot's page from moving while a worker handles a comment, from the work's start to its end.",
     "why": "Words that shift while the user reads a thread disturb their reading."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Keep an open thread from shifting up and down as its comment's work starts and ends: the spinner's label takes the size of the other states' labels, and Stop keeps its place in the row under the reply field while no work is under way, unseen and out of reach. With the built page in plugins/spot/dist, a check on the real page in spot's E2E test, and the Fixed line under Unreleased in plugins/spot/CHANGELOG.md telling the whole fix.",
+      "kind": "code",
+      "rests_on": [
+        "Measured on the real page in Chromium at 1280 by 720, in English: the state's line is 21 pixels high at 14-pixel text in Waiting and Done, and 19.5 at 13 in Doing, as UI SDK's ProgressLabel sets its own size in dev/spot/src/elements/Spinner.tsx, so the reply field moves 1.5 pixels. The card is 20 pixels or so shorter once Done, as Stop leaves the row in ThreadChat.tsx, and the hint of the keys, which it narrowed to two lines, goes back to one.",
+        "The user agreed to both remedies: the label at the other states' size, and Stop's room kept while no work is under way. Kept as `visibility: hidden` does, Stop takes no press, no focus, and no word of a screen reader, and the row wraps the same in every state. The gap that it leaves beside Resolve is agreed too.",
+        "The branch's overflow-clip on Spinner.tsx, its comment, and the golden path's Then on the ring stay.",
+        "The check is on the real page, as happy-dom lays nothing out: the heights of the state's line and of the row under the reply field are the same in Doing and in Done. It fails without each remedy. The words that Claude Code adds between them change the list's height, so the check leaves the list's and the card's own heights out. The case's pilot records come from a real run.",
+        "The spinner in ContextUsed.tsx and the pull requests #314 and #325 use the same Spinner.tsx, where #314 lets a label inherit its holder's size, so the change there stays as small as it can."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The user had the work done again from rn's first step, the hearing, and lets the fix already on the branch stay.",
-    "The work mends each shift that the purpose reaches, as the user chose it over the sideways shift alone: the scrollbar that comes and goes, which the branch's fix ends; the 1.5 pixels that the reply field moves at the work's start and end, as the label of the spinner is 13 pixels and the other states' 14; and the card's 20 pixels or so, as Stop, which shows only during the work, narrows the hint of the keys to two lines.",
-    "Proposed for the last, not yet agreed: Stop keeps its place in the row, unseen and out of reach, while no work is under way, so that the row holds one shape.",
+    "The work mends each shift that the purpose reaches, as the user chose it over the sideways shift alone: the scrollbar's, which the branch already ends, the reply field's 1.5 pixels, and the card's 20 or so.",
     "The talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user doesn't read English, so rn reads each deliverable itself and brings them only what needs them, with a spot URL on the files to review; what a test can show is never put to them to check.",
     "Only the user marks the pull request ready and merges it. When they ask for it to be met before its merge, rn sends \"Review lovaizu/ccpm 257-threads-hold-still.\" to the session \"/dog:up コマンド\" and weighs the review with them.",
@@ -17,10 +49,18 @@
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
