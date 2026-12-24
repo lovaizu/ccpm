@@ -9,6 +9,11 @@ import {
 import { createEffect, type ParentProps } from "solid-js";
 import { widthsToGive } from "./paneWidths";
 
+function widthPxOf(id: string): number | undefined {
+  const pane = document.getElementById(id);
+  return pane === null ? undefined : Math.round(pane.getBoundingClientRect().width);
+}
+
 /**
  * Where `together` is true, the panes scroll as one, so what lies side by side in them stays side
  * by side.
@@ -17,26 +22,44 @@ export function Panes(
   props: ParentProps<{
     together?: boolean;
     widthsPx?: Record<string, number | undefined>;
+    hidden?: Record<string, boolean>;
     onWidthPx?: (id: string, widthPx: number) => void;
   }>,
 ) {
   const together = () => props.together === true;
   const controller = createResizableController();
   const shownPx = new Map<string, number>();
+  const beforeHidingPx = new Map<string, number>();
+  const resize = (id: string, widthPx: number) => controller.resize(id, `${widthPx}px`);
   createEffect(
-    () => ({ ...props.widthsPx }),
-    (widthsPx) => {
+    () => ({ widthsPx: { ...props.widthsPx }, hidden: { ...props.hidden } }),
+    ({ widthsPx, hidden }) => {
       for (const [id, widthPx] of widthsToGive(widthsPx, shownPx)) {
         shownPx.set(id, widthPx);
-        controller.resize(id, `${widthPx}px`);
+        resize(id, widthPx);
+      }
+      for (const [id, isHidden] of Object.entries(hidden)) {
+        if (isHidden === controller.isCollapsed(id)) continue;
+        if (isHidden) {
+          const widthPx = widthPxOf(id);
+          if (widthPx !== undefined) beforeHidingPx.set(id, widthPx);
+          // By resize(), as collapse() doesn't see yet that the pane has just become collapsible.
+          controller.resize(id, 0);
+        } else {
+          controller.expand(id);
+          // expand() gives back a share of the row, which is another width once the window changed.
+          const widthPx = beforeHidingPx.get(id);
+          if (widthPx !== undefined) resize(id, widthPx);
+        }
       }
     },
   );
-  const tellWidths = () => {
+  // Only a width that the user gives is theirs to keep, never the 0 of a pane that the page hides.
+  const tellWidths = (_layout: number[], { reason }: { reason: string }) => {
+    if (reason === "imperative") return;
     for (const id of Object.keys(props.widthsPx ?? {})) {
-      const pane = document.getElementById(id);
-      if (pane === null) continue;
-      const widthPx = Math.round(pane.getBoundingClientRect().width);
+      const widthPx = widthPxOf(id);
+      if (widthPx === undefined) continue;
       shownPx.set(id, widthPx);
       props.onWidthPx?.(id, widthPx);
     }
@@ -68,27 +91,32 @@ export function Pane(
     size?: ResizableSize;
     min?: ResizableSize;
     max?: ResizableSize;
+    hidden?: boolean;
     class?: string;
   }>,
 ) {
   return (
+    // Collapsible only while it's hidden, as UI SDK also collapses a collapsible pane on its own as
+    // the window narrows, and at a double-click on its border.
     <ResizablePanel
       id={props.id}
       class={["p-0", props.class]}
       defaultSize={props.size}
       minSize={props.min}
       maxSize={props.max}
+      collapsible={props.hidden}
     >
       {props.children}
     </ResizablePanel>
   );
 }
 
-export function PaneBorder(props: { label: string }) {
+export function PaneBorder(props: { label: string; hidden?: boolean }) {
   return (
     <ResizableHandle
       class="bg-rule data-dragging:bg-input data-hovering:bg-input hover:bg-input focus-visible:bg-input"
       aria-label={props.label}
+      hidden={props.hidden}
     />
   );
 }

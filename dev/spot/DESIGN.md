@@ -144,18 +144,19 @@ math, carried with the page, as it loads no font from other sites.
 
 The page is a frame of the header, the file tree at the left, the file in the middle, and the lane
 of threads at the right. The lane shows from the start and keeps its width, so the page keeps one
-layout. The file and the lane scroll as one, so each card stays beside its element.
+layout, and only the developer hides the file tree. The file and the lane scroll as one, so each
+card stays beside its element.
 
 ```text
 +---------------------------------------------------------------------------------+
-| spot  main  PR #12                     [=====-----  420K / 1M]  [m]  [g]  [s]  |
+| [f]  spot  main  PR #12                [=====-----  420K / 1M]  [m]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
-| > dev         | plugins/spot/README.md          [x] | [+]      [Clear comments] |
-| v plugins     |-------------------------------------|---------------------------|
-|   v spot      |  1  # spot                          |                           |
-|     README.md |  2                                  |                           |
-|               |##3##spot lets you give feedback...  |                           |
-|               |##4##at the very place it's          |+lines 3-4 Say which...  ^+|
+| [o] [c]       | plugins/spot/README.md          [x] | [+]      [Clear comments] |
+|---------------|-------------------------------------|---------------------------|
+| > dev         |  1  # spot                          |                           |
+| v plugins     |  2                                  |                           |
+|   v spot      |##3##spot lets you give feedback...  |                           |
+|     README.md |##4##at the very place it's          |+lines 3-4 Say which...  ^+|
 |               |  5                                  ||         (Your comment)  ||
 |               |  6                                  || Claude Code's answer,   ||
 |               |  7                                  ||               [Resolve] ||
@@ -164,9 +165,21 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 +---------------+-------------------------------------+---------------------------+
 ```
 
+`[f]` hides and shows the file tree, `[o]` opens every folder of it, and `[c]` folds every one.
 `[m]` is the workers' model, `[g]` the language with its code, `[s]` the scheme in use, `[x]`
 closes the file, and `^` folds the open card.
 
+- **The file tree hides behind one button at the left end of the header,** as VS Code's title bar
+  has it, so the open file takes the tree's room while the developer reads. The button stays in its
+  place without the tree, so the way back is where the developer left it. The tree stays hidden
+  over a reload and in every repository, and comes back at the width it had.
+- **Only that button hides the file tree, not a drag or a double-click of its border,** as a tree
+  that a slip of the mouse hides reads as lost.
+- **Two buttons in a row on top of the file tree open and fold all its folders,** as JetBrains' and
+  VS Code's trees have them, so the developer finds a file at a glance and gets the short tree back.
+  They're two, not one that turns, so what a press does is clear with only some folders open. Their
+  row is as tall as the file's and the lane's headers, so the three read as one strip, and it stays
+  in place as the tree scrolls.
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.
 - **A new answer shows in the file tree too,** as the lane's pink dot, after its file's count and

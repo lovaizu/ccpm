@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- The button at the left end of the header hides and shows the file list, so the open file gets its room, and the page keeps your choice.
+- Two buttons at the top of the file list expand and collapse all its folders at once.
+
 ### Fixed
 
 - While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.

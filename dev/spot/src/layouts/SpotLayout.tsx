@@ -1,11 +1,20 @@
 // Where each part of the page sits.
 import { Preferences } from "@ui-sdk/solid/preferences";
-import { createMemo, Errored, Loading, Match, onSettled, type ParentProps, Switch } from "solid-js";
+import {
+  createMemo,
+  Errored,
+  Loading,
+  Match,
+  onSettled,
+  type ParentProps,
+  Show,
+  Switch,
+} from "solid-js";
 import CopiedNotice from "../elements/CopiedNotice";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
-import { Bot, Globe, Moon, Screen, Sun } from "../elements/Icons";
+import { Bot, Globe, LeftPane, LeftPaneHidden, Moon, Screen, Sun } from "../elements/Icons";
 import Notifications from "../elements/Notifications";
 import { Pane, PaneBorder, Panes } from "../elements/Panes";
 import Segments from "../elements/Segments";
@@ -27,6 +36,7 @@ import {
   nextScheme,
   scheme,
   type SchemeName,
+  useFilesHidden,
   useLanguage,
   useModel,
   useScheme,
@@ -53,6 +63,7 @@ export default function SpotLayout(props: ParentProps) {
   const [inUse, turnScheme] = useScheme();
   const [language, turnLanguage] = useLanguage();
   const [model, turnModel] = useModel();
+  const [isFilesHidden, turnFilesHidden] = useFilesHidden();
   useKeptPick();
   useKeptMode();
   onSettled(() => {
@@ -64,6 +75,14 @@ export default function SpotLayout(props: ParentProps) {
     <Preferences preferences={[scheme]}>
       <div class="grid h-full grid-rows-[auto_1fr]">
         <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule bg-canvas px-4 py-2">
+          <IconButton
+            label={isFilesHidden() ? t("files.show") : t("files.hide")}
+            onClick={turnFilesHidden}
+          >
+            <Show when={isFilesHidden()} fallback={<LeftPane />}>
+              <LeftPaneHidden />
+            </Show>
+          </IconButton>
           <h1>
             <About />
           </h1>
@@ -121,10 +140,11 @@ export default function SpotLayout(props: ParentProps) {
         <div class="min-h-0 min-w-0">
           <Panes
             widthsPx={{ files: widthPxOf("files") }}
+            hidden={{ files: isFilesHidden() }}
             onWidthPx={(_, widthPx) => keepWidthPx("files", widthPx)}
           >
-            <Pane id="files" size="16rem" min="10rem" max="50%">
-              <nav aria-label={t("files.label")}>
+            <Pane id="files" size="16rem" min="10rem" max="50%" hidden={isFilesHidden()}>
+              <nav class="h-full" aria-label={t("files.label")}>
                 <Errored fallback={(error) => <Failure error={error} />}>
                   <Loading fallback={<Hint>{t("files.loading")}</Hint>}>
                     <FileTree
@@ -137,7 +157,7 @@ export default function SpotLayout(props: ParentProps) {
                 </Errored>
               </nav>
             </Pane>
-            <PaneBorder label={t("files.resize")} />
+            <PaneBorder label={t("files.resize")} hidden={isFilesHidden()} />
             <Pane class="bg-sheet">
               <main class="h-full">{props.children}</main>
             </Pane>

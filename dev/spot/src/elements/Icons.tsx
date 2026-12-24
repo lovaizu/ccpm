@@ -9,6 +9,8 @@ import {
   ArrowUp as ArrowUpNode,
   Bot as BotNode,
   ChevronDown as ChevronDownNode,
+  ChevronsDownUp,
+  ChevronsUpDown,
   ChevronUp as ChevronUpNode,
   GitBranch,
   GitMerge,
@@ -21,6 +23,8 @@ import {
   Monitor,
   Moon as MoonNode,
   OctagonAlert,
+  PanelLeft,
+  PanelLeftDashed,
   Plus as PlusNode,
   Sun as SunNode,
   TriangleAlert,
@@ -68,6 +72,14 @@ export const Cross = () => <Icon drawing={X} />;
 export const ChevronDown = () => <Icon drawing={ChevronDownNode} />;
 
 export const ChevronUp = () => <Icon drawing={ChevronUpNode} />;
+
+export const ChevronsApart = () => <Icon drawing={ChevronsUpDown} />;
+
+export const ChevronsTogether = () => <Icon drawing={ChevronsDownUp} />;
+
+export const LeftPane = () => <Icon drawing={PanelLeft} />;
+
+export const LeftPaneHidden = () => <Icon drawing={PanelLeftDashed} />;
 
 export const ArrowUp = () => <Icon drawing={ArrowUpNode} />;
 

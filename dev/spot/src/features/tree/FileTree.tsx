@@ -28,7 +28,10 @@ export default function FileTree(props: {
     >
       <Tree
         label={t("files.label")}
+        openAllLabel={t("files.openAll")}
+        foldAllLabel={t("files.foldAll")}
         paths={props.paths}
+        folders={foldersHolding(props.paths)}
         current={props.picked}
         onChoose={(path) => {
           if (files().has(path)) props.onPick(path);
