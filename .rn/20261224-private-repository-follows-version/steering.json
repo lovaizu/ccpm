@@ -12,7 +12,8 @@
     "Only the user marks the pull request ready and merges it, and dog reviews every pull request before its merge.",
     "The user values: judge everything from the purpose and the desired state; build up the vital few and eliminate the trivial many; judge by facts, never by guesses; make the minimum deliverable and write the minimum tests that deliver value.",
     "The user reviews each deliverable through a spot URL on its files, and gets the exact steps where they're to try something for real. Faults that a test can show are checked by tests and never put to the user.",
-    "#264 and #328 of lovaizu/ccpm run at the same time as this work, and whichever is merged later takes in the others."
+    "#264 and #328 of lovaizu/ccpm run at the same time as this work, and whichever is merged later takes in the others.",
+    "The work makes and changes no architecture document, so it has no design stage: it goes from the hearing to development and tests, then the inspection."
   ],
   "flow": {
     "stages": [
