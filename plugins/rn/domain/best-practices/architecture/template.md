@@ -1,157 +1,129 @@
-# `<Product>` architecture
+# `<Product>` architecture strategy
 
 ## User stories
 
-- `S<n>`: `<role>` wants `<want>`.
+- `<Role>` wants `<want>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<role>`: a role of the product's users, by the name they have, or the product's developer or
+> - `<Role>`: a role of the product's users, by the name they have, or the product's developer or
 >   operator for a need of development or operation.
-> - `<want>`: a value that the story brings its role on its own, such as the deliverable they're
->   after, or a pause and a pick-up, in the role's words and without the product's means.
-> - The stories together cover each objective of the users and each promise that the product makes
->   them.
+> - `<want>`: a value that the role takes away on its own, in the role's words, in one sentence
+>   with no condition, no exception, and no means of the product.
 
 ## Solution strategy
 
-### Principles
+### Core strategy
 
-`<idea>`.
-
-- `P<n>`: `<value>`
-  - `P<n>.<m>`: `<decision>`.
+- `<Choice>`, so that `<aim>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<idea>`: the one idea by which the product delivers what it promises its users, from the one
->   way by which it brings them to their objectives, in one sentence.
-> - `<value>`: what the principle values, in a few words.
-> - `<decision>`: one decision that carries out the principle, in one sentence, with no name that a
->   later section decides, such as a component, a data, a tool, or a count.
+> - `<Choice>`, `<aim>`: a choice of how the whole product is built to bring the user stories
+>   about, and what it's for, in one line, such as `We take the onion architecture, so that a
+>   change of the host leaves the domain as it is`. A choice that belongs to a later section stands
+>   there, in the same form.
 
 ### Concept model
 
-![The product's concepts](images/template-concept-model.svg)
+- `<Choice>`, so that `<aim>`.
 
-- `<Concept>`\
-  `<purpose>`.
+![The product's terms](images/template-concept-model.svg)
 
-Strategies:
-
-- `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.\
-  Over: `<option>`, as `<evidence>`.
+- `<Term>`: `<meaning>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
->   each at once, the product named in each one's alt text. They draw the concepts as a concept
->   model in class diagrams of the Unified Modeling Language. Each data is a class by its name
->   alone. Each relation between two data has its name, and how many of each it joins at both ends.
-> - `<Concept>`, `<purpose>`: each concept by its name, and what it's for, in one or two sentences, with
->   no role's name.
-> - `<strategy>`, `<tag>`, `<intent>`: each decision of the view, in one sentence, a decision that
->   the implementation spells out item by item stated as its policy; the story or principle item
->   that it carries out, such as P1.1; and its purpose alone, in one sentence. An intent names no
->   means and no key result's ID. Leave out Strategies where the view takes no decision.
-> - `<option>`, `<evidence>`: for a decision whose options were compared, each option not chosen,
->   and the evidence that decided against it, such as a requirement it misses or a measure, never
->   that the chosen one is widely used. Leave out `Over:` where no options were compared.
+> - `<Choice>`, `<aim>`: as in Core strategy, for a choice about the terms. Optional.
+> - The figure: the deliverable's own in images/, the product named in its alt text. It draws the
+>   terms and names each relation between two of them. Where its reader can't take it in at once, split
+>   it.
+> - `<Term>`, `<meaning>`: each term, and what it is, in one sentence.
 
 ### Components
 
+- `<Choice>`, so that `<aim>`.
+
 ![The product's components](images/template-components.svg)
 
-- `<component>` (`<type>`)\
-  `<role>`.
+- `<Component>` (`<type>`): `<role>`.
 
-Strategies:
+`<Tool>` checks the direction of the dependencies between the layers.
 
-- `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.\
-  Over: `<option>`, as `<evidence>`.
+| State | Held by | For how long |
+|---|---|---|
+| `<state>` | `<component>` | `<span>` |
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
->   each at once, the product named in each one's alt text. They draw the roles and how they act on
->   one another and on the data, with no implementation's name. Each box holds its name and its
->   type. Each arrow says what one does to another, with the data it hands on, named as in Concept
->   model. A legend on each explains every symbol it shows.
-> - `<component>`, `<type>`, `<role>`: each component, by its name in the figures; its type, such as
->   prompt or script; and its expected role, what it answers for, not its tasks, in one sentence.
-> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
+> - `<Choice>`, `<aim>`: as in Core strategy, for a choice about the components. Optional.
+> - The figure: the deliverable's own in images/, the product named in its alt text, with the
+>   layers, the components in each, what lies outside the product, and an arrow for each dependency
+>   allowed. Where its reader can't take it in at once, split it.
+> - `<Component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as
+>   script; and what it answers for toward the user stories, in one sentence.
+> - `<Tool>`: the tool that fails on a dependency against the direction.
+> - `<state>`, `<component>`, `<span>`: each piece of state that more than one part needs or that
+>   outlives one use, the one component that holds it, and how long it's held, such as one request.
+>   Leave out the table where the product has none.
 
-### Sequences
+### Flows
 
-#### `S<n>`: `<path>`
+- `<Choice>`, so that `<aim>`.
+
+#### `<Interaction>`
 
 ```mermaid
 sequenceDiagram
   actor U as #lt;role#gt;
   participant A as #lt;component#gt;
-  U->>A: #lt;action#gt; (#lt;Data#gt;) [#lt;tag#gt;]
+  participant B as #lt;component#gt;
+  U->>A: #lt;what's handed on#gt;
+  A->>B: #lt;what's handed on#gt;
+  B->>A: #lt;what's handed on#gt;
 ```
-
-Strategies:
-
-- `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.\
-  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - One section for each user story, its sequence in as many figures as it takes for its reader to
->   take in each at once.
-> - `<path>`: what the story does, in a few words.
-> - `U`, `A`: a short ID for each one that takes part, used in the messages.
-> - `<role>`, `<component>`: the role of the story, and each component and data it reaches, as Concept
->   model and Components name them.
-> - `<action>`, `<Data>`, `<tag>`: one action on each arrow; the data it hands on, in parentheses;
->   and the story or principle item that it carries out, in brackets, on each arrow and each branch
->   condition.
-> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
+> - `<Choice>`, `<aim>`: as in Core strategy, for a choice about the flows. Optional.
+> - One heading and one figure for each interaction between the components' roles, not for each
+>   user story.
+> - `<Interaction>`: what the roles do together, in a few words.
+> - `U`, `A`, `B`: a short ID for each one that takes part, used in the messages.
+> - `<role>`, `<component>`: the role of a user story, and each component as Components names it.
+> - `<what's handed on>`: what the giver hands to the taker, by its term in Concept model, with no
+>   branch, no failure, and no step inside a component.
 
 ### Deployment
 
+- `<Choice>`, so that `<aim>`.
+
 ![The product's deployment](images/template-deployment.svg)
 
-`<start>`.
-
-Strategies:
-
-- `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.\
-  Over: `<option>`, as `<evidence>`.
+`<Start>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - The figures: the deliverable's own in images/, as many as it takes for its reader to take in
->   each at once, the product named in each one's alt text. They hold each environment the product
->   runs in, such as the user's computer or CI, what runs in it, each store of data, and each
->   service outside the product. They show no process or other unit of the implementation.
-> - `<start>`: how the product starts, in one sentence.
-> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
+> - `<Choice>`, `<aim>`: as in Core strategy, for a choice about where the product runs. Optional.
+> - The figure: the deliverable's own in images/, the product named in its alt text, with each
+>   environment the product runs in, such as the user's computer or CI, what runs in it, each store
+>   of data, and each service outside the product. Where its reader can't take it in at once, split
+>   it.
+> - `<Start>`: how the product starts, in one sentence.
 
 ### Directory structure
 
+- `<Choice>`, so that `<aim>`.
+
 ```text
-<path>  <holds>
+<folder>/  <holds>
 ```
-
-Strategies:
-
-- `<strategy>`. [`<tag>`]\
-  Intent: `<intent>`.\
-  Over: `<option>`, as `<evidence>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<path>`, `<holds>`: each folder, by its real name, nested as on disk, with only the files that
->   a developer looks for first; and beside each top folder, its purpose, such as what Claude Code
->   installs for the user.
-> - `<strategy>`, `<tag>`, `<intent>`, `<option>`, `<evidence>`: as in Concept model.
+> - `<Choice>`, `<aim>`: as in Core strategy, for a choice about the folders. Optional.
+> - `<folder>`, `<holds>`: each folder by its real name, nested as on disk, down to the one that
+>   holds a component, and beside it that component or the folder's purpose. No single files.
 
 ## Test strategy
 
@@ -167,6 +139,6 @@ Strategies:
 > - `<kind>`: `Quality` or `Benchmark`, as the guide gives it.
 > - `<when>`: `During the work`, `At stages`, or `Apart from the work`, as the guide's rule of
 >   timing gives it, with why where the row changes it.
-> - `<criterion or measure>`: for a quality, what passes, as a number where it's one, as the guide
->   recommends unless the row says why not, or the policy that sets it where a check's
->   configuration holds the number; for a benchmark, what it measures. No tool and no means.
+> - `<criterion or measure>`: for a quality, what passes, as the guide recommends unless the row
+>   says why not, or the policy that sets it where a check's configuration holds the number; for a
+>   benchmark, what it measures. No tool and no means.

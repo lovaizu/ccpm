@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Bring the readme and the product-vision best practices with their templates to documents as long as their purposes ask, however often rn makes or improves one.",
+      "kind": "meta",
+      "rests_on": [
+        "The purposes and the headings of both kinds stay as they are now.",
+        "dev/README.md shows how a README grows: it holds how the CI runs inside, such as what runs beside what, and its handoffs."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

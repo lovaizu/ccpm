@@ -1,8 +1,9 @@
 # Test strategy guide
 
 This guide is the base of the Test strategy of [the architecture best practice](best-practice.json).
-It lists the checks that teams run, grouped by the test target they test. An architecture picks
-only the checks that its product's purpose needs, since a row for every check decides nothing.
+It lists the checks that teams run, grouped by the test target they test. An architecture
+strategy picks only the checks that show its product's user stories brought about, as a row for
+every check decides nothing.
 
 Each check runs as a quality or as a benchmark:
 
@@ -82,20 +83,22 @@ Unit tests test each part against its contract.
 
 ## Architecture
 
-Integration tests test the joined parts against each element of the architecture.
+Integration tests test the joined parts against the user stories. The architecture strategy draws the
+roles and the handoffs that they cross.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|
-| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | The joined parts against each element of the architecture, including each interface between two parts or to an outside system. | Every case passes. | SWEBOK, CTFL, Fintan |
-| Reliability testing | Quality | When a fault or an interruption must not lose data or state, beyond what the user stories already promise. | Fault tolerance and recoverability, as ISO/IEC 25010 defines them: whether the product works as intended despite faults, and recovers the data directly affected. | The product recovers from each fault that the architecture names, with no data lost. | ISO/IEC 25010, CTAL-TTA, Fintan |
-| Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that the architecture names is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
+| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | The joined parts against each user story, across each interface between two parts or to an outside system. | Every case passes. | SWEBOK, CTFL, Fintan |
+| Reliability testing | Quality | When a fault or an interruption must not lose data or state, beyond what the user stories already promise. | Fault tolerance and recoverability, as ISO/IEC 25010 defines them: whether the product works as intended despite faults, and recovers the data directly affected. | The product recovers from each fault that its cases name, with no data lost. | ISO/IEC 25010, CTAL-TTA, Fintan |
+| Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that its cases name is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
 | Privacy testing | Quality | When the product handles personal data. | Whether the product uses personal data only as it allows. | No personal data reaches a use that the product doesn't allow. | SWEBOK |
 | Contract testing | Quality | When the tests use a double of an outside thing that the product doesn't control, such as its host. | Whether the double gives what the real thing gives. The steps of each recorded run run again on each new version of the real thing. | For each recorded step, the real thing gives the same result as the double. | Added, from [ContractTest](https://martinfowler.com/bliki/ContractTest.html) by Martin Fowler |
-| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each element of the architecture has a test, and each test names an existing element or case one level up, which a script checks by name. Whether each test checks what its element says, such as each branch of a sequence, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their element says. | CTFL |
+| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each user story has a test, and each test names an existing user story or case one level up, which a script checks by name. Whether each test checks what its user story says, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their user story says. | CTFL |
 
 ## Product
 
-End-to-end (E2E) tests test the product in real use against each key result of the users' objectives.
+End-to-end (E2E) tests test the product in real use against the user stories, by the key results of
+the users' objectives.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|
