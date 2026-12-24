@@ -105,7 +105,7 @@
       },
       {
         "stage": "requirements",
-        "word": "handed"
+        "word": "given"
       },
       {
         "stage": "design"
@@ -122,7 +122,7 @@
         "word": "awaited"
       }
     ],
-    "at": "requirements",
+    "at": "design",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
