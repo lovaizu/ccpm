@@ -418,7 +418,7 @@ Strategies:
   Intent: a case that no decision names is met as the user means it, while the decisions stay few.
 - The orchestrator, the generator, the fixer, and the refactorer each read how a change is weighed
   from one reference that they share, while the evaluator and the inspector, which change nothing,
-  don't. TODO(rn@ccpm): the reference, and its reading in the prompts of these four. [P5.1]\
+  don't. [P5.1]\
   Intent: a change is thought through the same way whoever makes or proposes it, before it costs
   the user a question or a mend.\
   Over: the weighing written out in each prompt, as copies of it drift apart. Over: a record of each

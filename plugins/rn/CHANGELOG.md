@@ -6,6 +6,10 @@
 
 - As a work starts, rn asks which model each of its parts runs on, and you can name another for that work at any time.
 
+### Changed
+
+- When rn asks you about a change, it tells you briefly what the change is for and what it would affect.
+
 ## [0.18.1] - 2026-12-23
 
 ### Fixed

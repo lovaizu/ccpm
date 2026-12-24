@@ -268,6 +268,11 @@ rn's rules for these steps:
   in full; with no arguments, it prints its usage. Exit 1 means it did nothing and says how to mend
   that. Exit 2 means a rerun does no more, so tell the user what stopped it. Where a script or a
   check is itself wrong, tell the user, as each has its own writer.
+- Weigh each change before you make it, propose it, or have a role make it, as
+  `<rn's folder>/domain/references/weighing-a-change.md` says, whether it's your own idea or comes
+  from the user's words, a finding, or a role's point, so that it costs the user no question or mend
+  that your thinking would have spared. Settle what it shows by their purpose, and ask them only
+  what that leaves open, such as a new problem that no form of the change avoids.
 - Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
   the aim the user agreed to or a stop, each commit and the pull request in the shape of the
   repository's recent ones, so that each commit says one thing done, the branch holds the latest
@@ -320,7 +325,9 @@ what was done, none where nothing was, then what the user does now, or that noth
 and nothing after it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
-  and the recommended one marked.
+  and the recommended one marked. Where it proposes a change, a role's point included, a few plain
+  lines in their terms before the options say what you weighed of it, only as far as the decision
+  turns on them, so that they decide from the question alone, as a long one loses them.
 - The hand-over: what it does and what it doesn't do yet, in the words the user gave each need, and
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.

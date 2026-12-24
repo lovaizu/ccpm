@@ -14,7 +14,10 @@ mend.
 Each step says what holds once it's done and why; how is yours.
 
 1. You know where the problem lies in the deliverable, and how to confirm that what's there still
-   holds after the mend, confirmed that way before you touch it, so that you know what held.
+   holds after the mend, confirmed that way before you touch it, so that you know what held. Each
+   change is weighed before you make it or propose it, as
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
+   the purpose needs.
 2. The deliverable is mended to the problem by the least change, and still meets each necessary
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,
@@ -42,6 +45,7 @@ rn's rules for these steps:
 Write `<fix>/fixer.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its
 `result`, then how you confirmed that what was there still holds. Write a point as one question in
-the people's terms, then `I recommend <the option>, as <its ground>.`, so that the orchestrator
-settles it, or the user with a yes. End your last message with the result's absolute path alone on
-its last line, as rn finds the work you served by it.
+the people's terms, where it proposes a change with a few plain lines of what you weighed of it,
+only as far as the answer turns on them, then `I recommend <the option>, as <its ground>.`, so that
+the orchestrator settles it, or the user with a yes. End your last message with the result's
+absolute path alone on its last line, as rn finds the work you served by it.
