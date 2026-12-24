@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/rn/architecture.md that whoever makes or proposes a change in rn first weighs its purpose, impact, difference from now, and new problems, where the prompts hold that, and that a question on a change shows them briefly, in the principles, strategies, and sequences that this changes.",
+      "kind": "architecture",
+      "rests_on": [
+        "P5.1 already has each result, problem, and finding weighed by the user's purpose, and P2.1 has each question carry a recommendation and its reason: extend what stands there, and add only what's missing.",
+        "The least change that holds: no new script, record, or role."
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    }
+  ]
+}

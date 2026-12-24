@@ -24,18 +24,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Say in dev/rn/architecture.md that whoever makes or proposes a change in rn first weighs its purpose, impact, difference from now, and new problems, where the prompts hold that, and that a question on a change shows them briefly, in the principles, strategies, and sequences that this changes.",
-      "kind": "architecture",
-      "rests_on": [
-        "P5.1 already has each result, problem, and finding weighed by the user's purpose, and P2.1 has each question carry a recommendation and its reason: extend what stands there, and add only what's missing.",
-        "The least change that holds: no new script, record, or role."
-      ],
-      "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "002",
       "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased, and take out the TODO(rn@ccpm) mark that dev/rn/architecture.md keeps for them.",
       "kind": "prompt",
@@ -44,7 +32,8 @@
         "The CHANGELOG entry is one short sentence of what the user notices."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -77,7 +66,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

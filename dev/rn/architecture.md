@@ -523,8 +523,10 @@ sequenceDiagram
     H->>S: hands on the result (Result) [P7.4]
     E-->>O: gives its answer on each condition (Result) [P4.2]
     opt the trial finds more to do [P4.2]
-      O->>O: weighs the change that the finding asks for (Result) [P5.1]
-      O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
+      O->>O: weighs the change that each finding asks for (Result) [P5.1]
+      opt a finding's problem holds, and the purpose needs its change [P5.1]
+        O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
+      end
     end
   end
   O->>S: gives the aim, without each decision that the deliverables carry out or that no longer serves (Decision) [P5.4]
@@ -554,6 +556,10 @@ sequenceDiagram
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
       O->>O: weighs the change asked for (Problem) [P5.1]
+      opt the weighing shows something that the user's purpose leaves open, such as a new problem that no way of making the change avoids [P2.1]
+        O->>U: asks one question, with a recommendation and why, and with what was weighed of the change (Decision) [P2.1]
+        U->>O: answers, settling what to change (Decision) [P2.1]
+      end
       opt the user's words change what the work is for [P5.3]
         O->>U: proposes the purpose and intent as changed (Purpose) [P5.3]
         U->>O: agrees (Purpose) [P5.3]
