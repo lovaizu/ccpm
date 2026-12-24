@@ -8,7 +8,6 @@ import { t } from "../i18n/language";
 // From spot's server, so that the page reads the mod's refusal as the server does.
 import { whyRefused } from "../../../../plugins/spot/server/relay";
 
-/** `onPart` takes each part of the answer that comes before the result. */
 type Hearing = { onSent?: (id: string) => void; onPart?: (part: unknown) => void };
 
 type Waiter = Pick<Hearing, "onPart"> & {

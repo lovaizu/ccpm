@@ -16,7 +16,6 @@ export type HowEnded = "whole" | "unreadable" | "cut";
 
 export type Reply = {
   take: (part: unknown) => void;
-  /** Left out for each block of which nothing came. */
   shownById: () => ReadonlyMap<number, string>;
   /** The others go to the model again on a page opened anew. */
   idsToKeep: (ended: HowEnded) => ReadonlySet<number>;

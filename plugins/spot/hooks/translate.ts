@@ -90,6 +90,11 @@ const PIECES_SHAPE = `Reply with a JSON object alone: "translations", a list of 
 const namesShapeOf = (written: string) =>
   `Reply with a JSON object alone: "names", a list of objects of "written", ${written}, and "name", its name in your translation.`;
 
+// A model plans its reply before it writes, which keeps the user waiting for the first block. The
+// request for the names leaves this out, as the names came out worse with it in the trials of
+// 2026-12-24.
+const NO_PLANNING = "Write the reply straight away, with no planning first.";
+
 // The most that a reply can hold, as a block goes whole however long it is.
 const MAX_TOKENS = 64000;
 
@@ -214,7 +219,7 @@ export function passageRequest(params: Record<string, unknown>): Completion {
   return {
     model,
     effort: "low",
-    system: `${guideOf(asked)}\n\n${shape}`,
+    system: `${guideOf(asked)}\n\n${shape}\n\n${NO_PLANNING}`,
     prompt: [
       { text: documentOf(asked), cache: true },
       {
@@ -247,8 +252,9 @@ Give the one name in ${language} that each thing which the document names in sev
 
 const MODEL_NAMES = { sonnet: "Claude Sonnet", haiku: "Claude Haiku" } as const;
 
-/** The reader takes each piece of the reply in turn, and gives what goes to the page with it. */
-export function passagePartsOf(params: Record<string, unknown>): (written: string) => unknown[] {
+export function passagePartsOf(
+  params: Record<string, unknown>,
+): (nextWritten: string) => unknown[] {
   const { form, blocks } = passageAskedOf(params);
   const itemsEndedBy = itemReader();
   if (form === "source") {

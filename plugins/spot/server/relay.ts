@@ -51,7 +51,6 @@ export function commandOf(text: string): Command {
   });
 }
 
-/** A part of a command's answer that comes before its result. */
 export function partOf(text: string): { id: string; part?: unknown } {
   return fieldsOf(jsonOf(text, "a part"), "a part", {
     id: commandId("a part"),

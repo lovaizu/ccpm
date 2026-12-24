@@ -548,19 +548,19 @@ sequenceDiagram
       opt the names came [S4]
         P->>T: keeps them (Names) [P6.1]
       end
-    and each passage, the first at once, and the others side by side once the first one's first translation came, or it ended, and the names came or failed [S4]
+    and each passage, the first at once or ahead of all that wait, and the others side by side once the first one's first translation came, or it ended, and the names came or failed [S4]
       P->>B: sends the passage, with the whole file, the names that the browser keeps, the page's language, and the picked model (Command, File, Names) [S4]
       M->>B: pulls it (Command) [S4]
       M->>K: asks the picked model for one completion, with no tools, its reply in a set shape, given what came with the passage, each block, or each line of a run, with its number (Command, File, Names) [P5.3, P7.4]
-      loop each block, or of a run each piece of its prose, as the model writes it [S4]
-        K-->>M: the block's number and its translation, or the piece's line's number, the prose as written, and its translation (Translation) [S4]
+      loop each block, each line of one with hard line breaks, or of a run each piece of its prose, as the model writes it [S4]
+        K-->>M: the block's or the line's number and its translation, or the piece's line's number, the prose as written, and its translation (Translation) [S4]
         M->>B: hands it on once it's whole (Translation) [S4]
         B-->>P: streams it (Event, Translation) [S4]
       end
       K-->>M: the reply's end, or why it broke off [S4]
-      M->>B: answers with it [S4]
+      M->>B: answers with it, or with what in an ended reply is out of the set shape [S4]
       B-->>P: streams the answer (Event) [S4]
-      P->>T: keeps each block's translation that came whole, a run's only where every piece goes into its line, as the model's that wrote it (Translation) [P6.1]
+      P->>T: keeps each block's translation that came whole, a run's only where every piece goes into its line and nothing in the reply was out of the set shape, as the model's that wrote it (Translation) [P6.1]
       opt a block that didn't come, or whose translation is blank [S4]
         Note over P: leaves the block as written, and says why [S4]
       end
@@ -612,7 +612,8 @@ Strategies:
   Over: the browser's own translator, as the user found that it read poorly.
 - The mod reads the reply as the model writes it, and hands on each block, or each piece of a run's
   prose, once it's whole, as a part of the answer to the page's command. The answer itself then says
-  only that the reply ended, or why it broke off. The page shows each part as it comes. [S4]\
+  only that the reply ended, what in an ended one is out of the set shape, or why it broke off. The
+  page shows each part as it comes. [S4]\
   Intent: the user reads the top of the file while the model still writes the rest, and what came
   before a reply broke off stays.\
   Over: each passage once its reply is whole, as the first translation of a slide deck of 27 lines
@@ -628,6 +629,13 @@ Strategies:
   19, and left out a block.\
   Over: a second pass by Haiku over its own draft, as the user would wait longer for a text that
   read hardly better in the trial.
+- The mod asks the model to write a passage's reply straight away, with no planning first, and
+  doesn't ask so for the names. [S4]\
+  Intent: the user starts to read sooner, and the names stay ones that a reader knows.\
+  Over: a model that plans first, as in the trials of 2026-12-24 Haiku's first translation of a
+  slide deck then came after 6 to 9 seconds in place of about 1, and read no better.\
+  Over: the names asked for so too, as they then came out worse, with a loanword for "work" among
+  them.
 - While a translation that the page asked for is on its way, Translate shows it. [S4]\
   Intent: the user knows that more is to come while they read the top, as in the trials of
   2026-12-24 the last block of this document came about half a minute after the first.
@@ -642,13 +650,16 @@ Strategies:
   of writing in all in a trial of 2026-12-24, and 42 seconds side by side.\
   Over: a part of the file alone with each passage, as Haiku then left sentences hard to make sense
   of.
-- The first passage is short and goes at once. The others go side by side, sixteen requests at most
-  at a time, once the first one's first translation came, or it ended, and the names came or failed.
-  [S4]\
-  Intent: the top of the file waits for nothing, and the others find the whole file in the API's
-  cache, where reading it costs a fraction of sending it anew.\
+- The first passage is short and goes at once. The others go side by side, once the first one's first
+  translation came, or it ended, and the names came or failed. Sixteen requests at most go at a
+  time, and where more wait, each file's first passage and its names go ahead of the rest. [S4]\
+  Intent: the top of a file just opened doesn't wait for a long one, and the others find the whole
+  file in the API's cache, where reading it costs a fraction of sending it anew.\
   Over: every passage at once, as each then paid for the whole file anew: in a trial of 2026-12-24,
   spot's README cost about twice as much by Sonnet.
+- The mod takes together only commands of 3 MiB at most. [S4]\
+  Intent: the passages of a long file, each with the whole file, all reach the mod, as Claude Code
+  hands it no answer over 4 MiB.
 - Haiku's passages are all as short as the first, and Sonnet's others are longer. [S4]\
   Intent: short passages side by side end sooner, but each reads the whole file from the cache
   again, which costs little by Haiku and more by Sonnet.\
@@ -683,8 +694,10 @@ Strategies:
   as written.
 - A rendered Markdown file or diff sends only its prose to the model, each paragraph, heading, and
   table cell a block of its own, which the reply gives by its number. Each line of a block that a
-  hard line break ends goes as a piece of its own, and the page puts the break back. A cell that
-  holds no prose, such as a number, a mark, or code alone, stays as written. [P1.2, P6.1, S4]\
+  hard line break ends goes as a piece of its own, and the page puts the break back. The page shows
+  each such line as it comes, the others as written till then, and the browser keeps the block once
+  all its lines came. A cell that holds no prose, such as a number, a mark, or code alone, stays as
+  written. [P1.2, P6.1, S4]\
   Intent: code, diagrams, formulas, raw HTML, and the shape of a table stay exactly as the file
   holds them, a cell with nothing to translate costs nothing, and a comment on a block names the
   lines that it comes from.
@@ -753,13 +766,14 @@ Strategies:
   file with it.
 - The browser keeps each translation, a run's only where every piece goes into its line, and each
   file's names, and the page clears them when its storage is full. Of a reply that breaks off, it
-  keeps each block that came, and each run before the one that the last piece lies in. [P6.1]\
+  keeps each block that came, and each run before the one that the last piece lies in. Of one that
+  ended with an item out of the set shape, it keeps each block that came, and no run. [P6.1]\
   Intent: a translation rests on the file and the language, not on the review, so it needs no route
-  of the server, and nothing tells whether the run where a reply broke off had more prose to come.
-  A run with a line left as written, or a block that a reply left out, goes to the model again once
-  the user opens the page anew. A text of an HTML file, or a run of a JSON file, whose translation
-  came but doesn't fit the file's elements or paths stays as written then too, as the browser keeps
-  that translation.
+  of the server, and nothing tells whether the run where a reply broke off had more prose to come,
+  or which run an item out of shape belongs to. What the browser doesn't keep, such as a block that
+  a reply left out, goes to the model again once the user opens the page anew. A text of an HTML
+  file, or a run of a JSON file, whose translation came but doesn't fit the file's elements or paths
+  stays as written then too, as the browser keeps that translation.
 
 #### S5: the review stopped and picked up later
 

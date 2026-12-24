@@ -511,6 +511,21 @@ test.each([
   },
 );
 
+test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, then a page opened anew shows the other as written, and asks for nothing", async () => {
+  const page = await openPage();
+  page.translationOfFile(CODE);
+  await sent();
+  await name([]);
+  await part(0, KEEPS);
+  await end(0);
+  const anew = await openPage();
+  const translation = anew.translationOfFile(CODE);
+  expect([readIn(translation, RUNS), await sent()]).toEqual([
+    ["// メモを残します。\nrun();", RUNS[1]],
+    [],
+  ]);
+});
+
 test("Given a passage of a code file, when its reply breaks off before any piece, then no run of it is kept", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);

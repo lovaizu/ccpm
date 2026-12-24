@@ -36,7 +36,7 @@ test("Given what the browser kept from spot's earlier way of asking, when it's r
   const { model, language, form, path } = BY;
   const keep = (key: unknown[], value: string) =>
     localStorage.setItem(`spot.translation:${JSON.stringify(key)}`, value);
-  keep(["block", 2, model, language, form, path, "A note."], "ノート。");
+  keep(["block", 3, model, language, form, path, "A note."], "ノート。");
   keep(["names", 2, model, language, form, path], JSON.stringify(NAMES));
   expect([keptTranslation(BY, "A note."), keptNames(BY, [fileOf("A note.")])]).toEqual([
     undefined,

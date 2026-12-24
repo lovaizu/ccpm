@@ -27,14 +27,10 @@ export type Route =
   | { to: "slash"; name: string }
   | { to: "script"; script: string };
 
-/**
- * `partsOf` is left out for a command whose answer comes whole. Its reader takes each piece of the
- * model's reply in turn, and gives the parts of the answer that the page is told at once.
- */
 export type ModelRoute = {
   to: "model";
   request: (params: Params) => Completion;
-  partsOf?: (params: Params) => (written: string) => unknown[];
+  partsOf?: (params: Params) => (nextWritten: string) => unknown[];
   result: (completed: Completed, params: Params) => unknown;
 };
 

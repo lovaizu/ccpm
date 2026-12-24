@@ -15,8 +15,7 @@ export function jsonOrText(text: string): unknown {
 // The reply is one object, whose list holds the items.
 const ITEM_DEPTH = 2;
 
-/** The reader takes each piece of one reply in turn, and gives the items that the piece ends. */
-export function itemReader(): (written: string) => unknown[] {
+export function itemReader(): (nextWritten: string) => unknown[] {
   let depth = 0;
   let isInString = false;
   let isEscaped = false;

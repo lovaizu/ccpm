@@ -38,6 +38,8 @@ const PIECES_REPLY = objectOf({
 // gives.
 const systemOf = (form: "markdown" | "html" | "source", shape: string) =>
   `${guideOf({ form, language: "ja" })}\n\nReply with a JSON object alone: ${shape}`;
+const passageSystemOf = (form: "markdown" | "html" | "source", shape: string) =>
+  `${systemOf(form, shape)}\n\nWrite the reply straight away, with no planning first.`;
 const BLOCKS_SHAPE =
   '"blocks", a list of objects of "id", a block\'s id, and "text", its translation.';
 const PIECES_SHAPE =
@@ -80,7 +82,7 @@ Translate each block of <blocks_to_translate> into Japanese, as a part of the tr
     expect<unknown>(passageRequest({ ...MARKDOWN, ...asked })).toEqual({
       model: asked.model,
       effort: "low",
-      system: systemOf("markdown", BLOCKS_SHAPE),
+      system: passageSystemOf("markdown", BLOCKS_SHAPE),
       prompt: [{ text: DOCUMENT, cache: true }, { text: passage }],
       maxTokens: 64000,
       schema: BLOCKS_REPLY,
@@ -100,7 +102,7 @@ test("Given a passage of an HTML file, when the model is asked, then it's told t
   expect<unknown>(passageRequest(asked)).toEqual({
     model: "sonnet",
     effort: "low",
-    system: systemOf("html", BLOCKS_SHAPE),
+    system: passageSystemOf("html", BLOCKS_SHAPE),
     prompt: [
       {
         text: `<document>
@@ -145,7 +147,7 @@ test("Given a passage of a code file, when the model is asked, then each line go
   expect<unknown>(passageRequest({ ...SOURCE, model: "sonnet", blocks: [RUN] })).toEqual({
     model: "sonnet",
     effort: "low",
-    system: systemOf("source", PIECES_SHAPE),
+    system: passageSystemOf("source", PIECES_SHAPE),
     prompt: [
       { text: SOURCE_DOCUMENT, cache: true },
       {

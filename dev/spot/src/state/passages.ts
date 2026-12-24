@@ -71,7 +71,6 @@ function sentOf(blocks: readonly FileBlock[]): Block[] {
   );
 }
 
-/** `shown` holds as written each line that didn't come. Undefined where none did. */
 export function translationIn(
   cameById: ReadonlyMap<number, string>,
   block: FileBlock,

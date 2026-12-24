@@ -106,17 +106,14 @@ export function namesAskedOf(value: unknown): NamesAsked {
   return parsed(NamesAsked, value);
 }
 
-/** Refuses a model's reply that isn't in the shape that a passage of `form` was asked for in. */
 export function checkReply(form: PassageAsked["form"], reply: unknown): void {
   parsed(form === "source" ? Pieces : Blocks, reply);
 }
 
-/** A part of the answer to a passage asked in the form "markdown" or "html". */
 export function blocksPartOf(value: unknown): v.InferOutput<typeof BlockTranslated>[] {
   return parsed(v.array(BlockTranslated, BLOCKS), value);
 }
 
-/** A part of the answer to a passage asked in the form "source". */
 export function piecesPartOf(value: unknown): PieceTranslated[] {
   return parsed(v.array(PieceTranslated, PIECES), value);
 }

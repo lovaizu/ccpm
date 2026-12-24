@@ -181,25 +181,24 @@ async function showPassage(
   }
 }
 
-/** Resolves once the passage's first translation came, or it ended with none. */
 function translatePassage(
   { by, unsentByText }: Asking,
   passage: Passage,
   names: Name[] | undefined,
   ahead?: "ahead",
-): Promise<void> {
+): { firstCameOrEnded: Promise<void> } {
   const showing = passage.blocks.map(({ id, text }) => {
     const show = unsentByText.get(text);
     unsentByText.delete(text);
     return { id, show };
   });
-  return new Promise((begun) => {
-    const show = (shownById: ReadonlyMap<number, string>, isComing: boolean) => {
-      for (const { id, show } of showing) show?.({ translation: shownById.get(id), isComing });
-      begun();
-    };
-    void inTurn(() => showPassage(by, passage, names, show), ahead);
-  });
+  const firstCameOrEnded = Promise.withResolvers<void>();
+  const show = (shownById: ReadonlyMap<number, string>, isComing: boolean) => {
+    for (const { id, show } of showing) show?.({ translation: shownById.get(id), isComing });
+    firstCameOrEnded.resolve();
+  };
+  void inTurn(() => showPassage(by, passage, names, show), ahead);
+  return { firstCameOrEnded: firstCameOrEnded.promise };
 }
 
 async function sendUnsent(asking: Asking): Promise<void> {
@@ -208,14 +207,14 @@ async function sendUnsent(asking: Asking): Promise<void> {
   if (opening === undefined) return;
   asking.isOpening = true;
   const kept = keptNames(asking.by, asking.sides);
-  const begun = translatePassage(asking, opening, kept, "ahead");
+  const { firstCameOrEnded } = translatePassage(asking, opening, kept, "ahead");
   const names = kept ?? (await namesOf(asking.by, opening.side));
   // By then the API holds the whole file in its cache, where the others find it.
-  await begun;
+  await firstCameOrEnded;
   asking.isOpening = false;
   // As the file stands now, as an edit meanwhile gives `asking` other sides.
   for (const passage of unsentPassages(asking, PASSAGE_CHARS[asking.by.model])) {
-    void translatePassage(asking, passage, names);
+    translatePassage(asking, passage, names);
   }
 }
 

@@ -332,20 +332,26 @@ const PASSAGE = {
 const PASSAGE_ID = "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21";
 const HEADING_PART = { id: PASSAGE_ID, part: [{ id: 0, text: "メモ" }] };
 
-test("Given a passage to translate, when the picked model writes its reply, then each block goes to the page before the reply ends, and the answer after them", async () => {
+test("Given a passage to translate, when the picked model writes its reply, then each block reaches the page once the one before it did, before the reply ends, and the answer after them", async () => {
   const engine = await started();
   await up(engine);
   const posted = () => [postedTo(engine, "/parts"), postedTo(engine, "/results")];
   const beforeEnd: unknown[] = [];
   engine.during("model.stream", () => beforeEnd.push(...posted()));
+  const reached = Promise.withResolvers<void>();
+  engine.during("http.fetch /parts", () => reached.promise);
   engine.answer("model.stream", "model.stream, a passage of a Markdown file, by Sonnet");
   await pull(engine, "http.fetch, the commands, a passage");
+  const beforeFirstReached = posted();
+  reached.resolve();
+  await settle();
   const parts = [
     HEADING_PART,
     { id: PASSAGE_ID, part: [{ id: 1, text: "メモは 1 件ずつすべて保持されます。" }] },
   ];
-  expect([engine.argsOf("model.stream"), beforeEnd, posted()]).toEqual([
+  expect([engine.argsOf("model.stream"), beforeFirstReached, beforeEnd, posted()]).toEqual([
     [[passageRequest(PASSAGE)]],
+    [[HEADING_PART], []],
     [parts, []],
     [parts, [{ id: PASSAGE_ID, result: {} }]],
   ]);

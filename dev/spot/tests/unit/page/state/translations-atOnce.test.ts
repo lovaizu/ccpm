@@ -5,10 +5,11 @@ import { open, settle as settleResult } from "../../../../src/state/commands";
 import { translationOfFile } from "../../../../src/state/translations";
 
 const Asked = v.object({
+  command: v.string(),
   params: v.object({ blocks: v.optional(v.array(v.object({ id: v.number() }))) }),
 });
 
-test("Given 16 requests under way of a file whose other passages wait, when another file is translated, then its first passage waits until one of the 16 ends, and goes before those", async () => {
+test("Given 16 requests under way of a file whose other passages wait, when another file is translated, then its first passage and its names each wait until one of the 16 ends, and go before those", async () => {
   open();
   replyTimes("POST /api/commands, tree", 20);
   // A run longer than any passage goes as one of its own.
@@ -24,7 +25,17 @@ test("Given 16 requests under way of a file whose other passages wait, when anot
   await settle();
   const waiting = bodiesAsked().length - 2;
   settleResult(commandIdAt(2), {});
+  settleResult(commandIdAt(3), {});
   await settle();
-  const last = v.parse(Asked, bodiesAsked().at(-1)).params.blocks;
-  expect([atOnce, waiting, last]).toEqual([16, 16, [{ id: 99 }]]);
+  const next = bodiesAsked()
+    .slice(-2)
+    .map((body) => v.parse(Asked, body));
+  expect([atOnce, waiting, next]).toEqual([
+    16,
+    16,
+    [
+      { command: "passage", params: { blocks: [{ id: 99 }] } },
+      { command: "names", params: {} },
+    ],
+  ]);
 });

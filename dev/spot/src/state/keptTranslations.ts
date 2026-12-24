@@ -12,7 +12,7 @@ const KEPT = "spot.translation:";
 
 // Raise a model's with each change of the mod's translate.ts, or of what passages.ts sends, after
 // which its translations kept before should go again.
-const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 3, haiku: 3 };
+const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 4, haiku: 4 };
 
 // Raise it as those, for the names.
 const WAY_OF_NAMES = 3;
