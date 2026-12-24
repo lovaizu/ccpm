@@ -65,6 +65,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Have P5.2 and P5.3 of dev/spot/architecture.md say no more than spot does.",
+      "kind": "architecture",
+      "rests_on": [
+        "Only these two principles change, with no new promise in their place, and the tags [P5.2] and [P5.3] elsewhere in the document still name what they tag."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

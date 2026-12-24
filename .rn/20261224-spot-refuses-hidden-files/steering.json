@@ -26,10 +26,10 @@
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, at any depth and in any letter case, as Vite matches them, and no others.",
     "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
-    "No limit on requests to other sites, and no refusal of files that Git doesn't track.",
     "The branch's commits, the pull request, and these records say what the work does, that spot refuses hidden and secret files to a shown HTML file as Vite does, as the repository is public.",
     "The refusal is checked by unit tests, never by the user. The user reviews the changed files through a spot URL.",
-    "The work stays small, to be merged and released soon. #319 and #329 also change spot, and whichever merges later takes in the other."
+    "The work stays small, to be merged and released soon. #319 and #329 also change spot, and whichever merges later takes in the other.",
+    "dev/spot/architecture.md claims no more than spot does, as its README does, so P5.2 and P5.3 say what spot itself does, in the words that #329 gives them where they hold, so that the two merge without a conflict."
   ],
   "flow": {
     "stages": [
@@ -38,14 +38,11 @@
         "word": "given"
       },
       {
-        "stage": "development-and-tests",
-        "word": "given"
-      },
-      {
         "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

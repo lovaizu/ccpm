@@ -63,9 +63,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
     again as it is.
 - P5: the code stays the user's
   - P5.1: only the page that the user opened, on their machine, reaches spot.
-  - P5.2: a file shown as it looks runs apart from the page, and reaches only its own folder of the
-    repository.
-  - P5.3: the repository's text leaves the machine only to Claude Code.
+  - P5.2: a file shown as it looks runs apart from the page.
+  - P5.3: what spot itself sends of the repository's text goes only to Claude Code.
 - P6: spending only on the user's word
   - P6.1: a file's prose is translated only once the user asks, and each block once for each
     language.
