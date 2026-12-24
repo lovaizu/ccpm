@@ -48,9 +48,7 @@ the stages of development that the user chooses for the work, and cuts everythin
     on or mends only as what the user meant, never as said. rn puts what the user meant into clear
     words by the purpose, the intent, and the decisions, with what that role needs to know of the
     talk.
-  - P2.7: an approval that would stop the work until the user comes back is turned down, and the
-    one who needs it asks for it while the work goes on.
-  - P2.8: the ready mark and the merge of the work's pull request stay the user's.
+  - P2.7: the ready mark and the merge of the work's pull request stay the user's.
 - P3: best practices in full
   - P3.1: each deliverable meets every necessary condition of its kind's best practice, while
     staying the least that does.
@@ -350,7 +348,7 @@ Strategies:
 
 ![rn's components: the orchestrator and its roles](images/components-roles.svg)
 
-![rn's components: the scripts and the hooks](images/components-scripts.svg)
+![rn's components: the scripts and the hook](images/components-scripts.svg)
 
 - commands (skills)\
   Carry the user's word into the work: a start or a pickup, a stop, an enough, and a change, the
@@ -376,8 +374,6 @@ Strategies:
 - role-ended hook (hook, script)\
   Holds each role until its result is whole, hands the result on, and answers for the orchestrator
   hearing of each result that steering doesn't take.
-- permission hook (hook, script)\
-  Keeps the work running while the user is away.
 
 Strategies:
 
@@ -454,10 +450,6 @@ Strategies:
 - The refactorer gets the refactor best practice of a deliverable's form with each best practice of
   its kind. [P10.5]\
   Intent: refactoring keeps the form that each kind's template gives.
-- The permission hook turns an approval prompt down, in the mode that skips approvals, for a
-  conversation that runs rn or one of its roles, and tells the agent how to go on. [P2.7]\
-  Intent: the work runs on while the user is away, and what the prompt guards stays guarded.\
-  Over: letting the prompt wait, as the work then stops until the user comes back.
 
 ### Sequences
 
@@ -654,7 +646,7 @@ sequenceDiagram
       O->>U: hears it as a new target, its flow chosen as S2 shows (Flow) [P8.3]
     end
   end
-  O->>U: proposes the merge (Work) [P2.8]
+  O->>U: proposes the merge (Work) [P2.7]
 ```
 
 Strategies:
@@ -960,7 +952,7 @@ plugins/rn/                        what Claude Code installs for the user
 ├── .claude-plugin/plugin.json
 ├── skills/<command>/SKILL.md      up starts or picks up, dn stops, ty says enough, gm asks a change
 ├── agents/<role>.md
-├── hooks/hooks.json               the role-ended hook and the permission hook
+├── hooks/hooks.json               the role-ended hook
 ├── domain/
 │   ├── <role>.md                  each role's part, the orchestrator's among them
 │   ├── best-practices/<kind>/
@@ -969,8 +961,7 @@ plugins/rn/                        what Claude Code installs for the user
 │   └── scripts/
 │       ├── steering/
 │       ├── repository/
-│       ├── role/                  the role-ended hook's script
-│       └── permission/            the permission hook's script
+│       └── role/                  the role-ended hook's script
 ├── README.md
 └── CHANGELOG.md
 dev/rn/                            what only rn's developers need, never installed

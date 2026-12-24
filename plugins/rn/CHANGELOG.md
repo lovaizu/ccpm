@@ -9,6 +9,7 @@
 ### Changed
 
 - rn thinks a change through before it proposes it, so it asks you only about ones you need, and tells you briefly what each is for and what it would affect.
+- In `bypassPermissions` mode, the approval prompts that Claude Code still shows now reach you while rn runs, so if you want them turned down, add a [`PermissionRequest` hook](https://code.claude.com/docs/en/hooks#permissionrequest-decision-control) that denies them to your own Claude Code settings.
 
 ## [0.18.1] - 2026-12-23
 

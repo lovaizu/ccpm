@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 790">
-  <title>rn's components: the scripts and the hooks</title>
+  <title>rn's components: the scripts and the hook</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -50,9 +50,6 @@
   <rect class="ext" x="400" y="60" width="340" height="80" rx="6"/>
   <text class="name mid" x="570.0" y="95" text-anchor="middle">Claude Code</text>
   <text class="kind mid" x="570.0" y="115" text-anchor="middle">[outside rn: the host]</text>
-  <rect class="box" x="940" y="60" width="260" height="80" rx="0"/>
-  <text class="name mid" x="1070.0" y="95" text-anchor="middle">permission hook</text>
-  <text class="kind mid" x="1070.0" y="115" text-anchor="middle">[hook, script]</text>
   <rect class="box" x="40" y="230" width="280" height="90" rx="0"/>
   <text class="name mid" x="180.0" y="270" text-anchor="middle">roles</text>
   <text class="kind mid" x="180.0" y="290" text-anchor="middle">[prompts, subagents]</text>
@@ -74,12 +71,6 @@
   <rect class="store" x="920" y="620" width="280" height="90" rx="0"/>
   <text class="name mid" x="1060.0" y="660" text-anchor="middle">trial copies</text>
   <text class="data mid" x="1060.0" y="680" text-anchor="middle">Trial copy</text>
-  <path class="line" d="M740,82 L936,82" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="838" y="52" text-anchor="middle">calls before an</text>
-  <text class="label small halo mid" x="838" y="68" text-anchor="middle">approval prompt</text>
-  <path class="line dashed" d="M936,116 L744,116" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="840" y="134" text-anchor="middle">turns it down, saying</text>
-  <text class="label small halo mid" x="840" y="150" text-anchor="middle">how to go on</text>
   <path class="line" d="M620,140 L620,226" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="632" y="198" text-anchor="start">calls as a role ends</text>
   <text class="data halo start" x="632" y="214" text-anchor="start">Result</text>
