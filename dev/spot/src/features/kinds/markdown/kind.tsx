@@ -7,6 +7,7 @@ import { elementsOf } from "../../sheet/element";
 import { markdownProse } from "../../sheet/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
+import { createRenderedTranslation } from "../../sheet/renderedTranslation";
 import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
@@ -33,10 +34,8 @@ export const markdown: Kind = {
   takes: (path) => MARKDOWN.test(path),
   file: (handed) => {
     const text = () => handed.lines().join("\n");
-    const translation = createMemo(() =>
-      handed.rendered() && handed.translated()
-        ? translationOfFile(markdownProse(handed.path, proseBlocksOf(text())))
-        : undefined,
+    const { translation, isTranslating } = createRenderedTranslation(handed, () =>
+      markdownProse(handed.path, proseBlocksOf(text())),
     );
     const rendered: Body = (selected, onPick) => (
       <FileMarkdown
@@ -50,7 +49,7 @@ export const markdown: Kind = {
     return {
       ...translatesSourceView(handed),
       renders: () => true,
-      isTranslating: () => (handed.rendered() ? translation()?.isComing() === true : undefined),
+      isTranslating,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),

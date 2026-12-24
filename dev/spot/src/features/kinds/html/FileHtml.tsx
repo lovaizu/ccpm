@@ -5,8 +5,9 @@ import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-j
 import { language } from "../../../i18n/language";
 import { copySelected } from "../../../state/copied";
 import { hearChanges, htmlAddressOf } from "../../../state/files";
-import { translatorOf } from "../../../state/translations";
+import { useTranslationModel } from "../../../state/preferences";
 import {
+  type DrawnText,
   type Heard,
   heardOf,
   pointMessage,
@@ -31,25 +32,14 @@ function pathAt(address: string, frameAddress: string): string | undefined {
   }
 }
 
-// Without its tags, whose names and attributes would count as English. The document that the parser
-// makes loads and runs nothing.
-function wordsIn(html: string): string {
-  return new DOMParser().parseFromString(html, "text/html").body.textContent;
-}
-
-function translatedOf(texts: string[]): Translated[] {
-  const translate = translatorOf(texts.map(wordsIn));
-  if (translate === undefined) return [];
-  return texts.flatMap((text) => {
-    const translation = translate(text);
-    return translation === undefined ? [] : [{ text, translation }];
-  });
-}
-
 export default function FileHtml(props: {
   path: string;
   pointing: boolean;
   translated: boolean;
+  translations: readonly Translated[];
+  /** The frame then hands all that it draws anew, where Translate is on. */
+  onTranslateAnew: () => void;
+  onTexts: (texts: DrawnText[]) => void;
   /** `marks` come nearest first, and `shown` is the source of the file that the frame shows. */
   onPick: (marks: string[], shown: string) => void;
   onSelect: (selected: Extract<Heard, { kind: "selected" }>) => void;
@@ -61,18 +51,18 @@ export default function FileHtml(props: {
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
   const tellPointing = (on: boolean) => send(pointMessage(on));
   createEffect(() => props.pointing, tellPointing);
-  // What the frame has handed since it last started to translate.
-  const [texts, setTexts] = createSignal<string[]>([]);
   const startTranslating = (on: boolean) => {
-    setTexts([]);
+    props.onTranslateAnew();
     send(translateMessage(on));
   };
+  const { inUse: translationModel } = useTranslationModel();
+  // The picker translates only what it shows as written, so another language or model starts anew.
   createEffect(
-    () => ({ on: props.translated, to: language() }),
+    () => ({ on: props.translated, to: language(), by: translationModel() }),
     ({ on }) => startTranslating(on),
   );
   createEffect(
-    () => (props.translated ? translatedOf(texts()) : []),
+    () => props.translations,
     (translations) => {
       if (translations.length > 0) send(translationsMessage(translations));
     },
@@ -105,9 +95,7 @@ export default function FileHtml(props: {
     if (heard?.kind === "picked" || heard?.kind === "stopped") props.onStop();
     if (heard?.kind === "used") addUsed(heard.addresses, frame.src);
     // The file's own script may send a text too, which costs nothing until the user asks.
-    if (heard?.kind === "texts" && props.translated) {
-      setTexts((before) => [...new Set([...before, ...heard.texts])]);
-    }
+    if (heard?.kind === "texts" && props.translated) props.onTexts(heard.texts);
     // A place that the page didn't ask for, as a script of the file sent, shows nothing again.
     if (heard?.kind === "place" && asked) {
       asked = false;

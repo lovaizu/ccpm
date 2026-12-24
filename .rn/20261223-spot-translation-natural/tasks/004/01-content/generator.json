@@ -1,0 +1,27 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/kinds/html/FileHtml.tsx",
+    "dev/spot/src/features/kinds/html/htmlPicker.ts",
+    "dev/spot/src/features/kinds/html/kind.tsx",
+    "dev/spot/src/features/kinds/markdown/kind.tsx",
+    "dev/spot/src/features/sheet/fileProse.ts",
+    "dev/spot/src/features/sheet/kind.ts",
+    "dev/spot/src/state/translations.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-html.test.ts",
+    "dev/spot/tests/unit/page/features/kinds/html/htmlPicker.test.ts",
+    "dev/spot/tests/unit/page/features/sheet/fileProse.test.ts",
+    "dev/spot/tests/unit/server/frameText.test.ts",
+    "dev/spot/tests/unit/server/picker.test.ts",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/server/frameText.ts",
+    "plugins/spot/server/picker.ts",
+    "dev/spot/src/features/sheet/renderedTranslation.ts",
+    "plugins/spot/dist/assets/_.404_-DxVHRJTb.js",
+    "plugins/spot/dist/assets/core-Cvq2A6LH.js",
+    "plugins/spot/dist/assets/engine-javascript-C1BY1zpg.js",
+    "plugins/spot/dist/assets/index-CNiVAxwL.js",
+    "plugins/spot/dist/assets/shiki-BLqy_Kwt.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-B1qlNUAJ.js"
+  ]
+}

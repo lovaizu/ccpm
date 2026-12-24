@@ -20,6 +20,7 @@ import FileView from "../../../../../src/features/file/FileView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
+import { restorePreferences } from "../../../../../src/state/preferences";
 import { keptView } from "../../../../../src/state/view";
 import { displayAsInBrowser } from "../../../displays";
 import { newFolder } from "../../../folders";
@@ -373,50 +374,110 @@ const deckOf = (tag: string) => [
   `<script>document.body.append(Object.assign(document.createElement('p'), { textContent: 'あとから描きました ${tag}' }))</script>`,
 ];
 
-const textsOf = (tag: string) => [
-  `資料です ${tag}`,
-  `<a href="#next">次へ</a>進みます ${tag}`,
-  `あとから描きました ${tag}`,
+const blocksOf = (tag: string) => [
+  { id: 0, text: `資料です ${tag}`, headingLevel: 1 },
+  { id: 1, text: `<a href="#next">次へ</a>進みます ${tag}` },
+  { id: 2, text: `あとから描きました ${tag}` },
 ];
 
-const translationsOf = (tag: string) => [
-  `Slides ${tag}`,
-  `<a href="#next">Next</a> to go on ${tag}`,
-  `Drawn later ${tag}`,
+const translationsOf = (tag: string, by = "") => [
+  { id: 0, text: `Slides ${tag}${by}` },
+  { id: 1, text: `<a href="#next">Next</a> to go on ${tag}${by}` },
+  { id: 2, text: `Drawn later ${tag}${by}` },
 ];
+
+const NAMES = [{ written: "資料", name: "slides" }];
 
 // The link is the file's own, with its mark.
-const shownOf = (tag: string) => [
-  `Slides ${tag}`,
-  `<a data-spot-at="3:6" href="#next">Next</a> to go on ${tag}`,
-  `Drawn later ${tag}`,
+const shownOf = (tag: string, by = "") => [
+  `Slides ${tag}${by}`,
+  `<a data-spot-at="3:6" href="#next">Next</a> to go on ${tag}${by}`,
+  `Drawn later ${tag}${by}`,
 ];
 
 const frameTexts = () =>
   [...frameDocument().querySelectorAll("h1, p")].map((each) => each.innerHTML);
 
-// The page asks for the file's lines first, then for the translation of each text in turn.
-async function translateDeck(tag: string): Promise<unknown[]> {
-  const deck = deckOf(tag);
+async function showLines(deck: string[]): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), `${deck.join("\n")}\n`);
   await showDeck(deck);
-  reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
   asked.length = 0;
-  await after(() => translate()?.click());
-  const sent = asked.map((each): unknown => JSON.parse(each.body ?? "{}"));
-  translationsOf(tag).forEach((text, index) => settleResult(commandIdAt(index + 1), { text }));
-  await after(() => {});
-  return sent;
 }
 
-test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then each text that the frame draws, its script's among them, goes to be translated as Markdown, and the frame shows each translation in its text's place", async () => {
-  const sent = await translateDeck("on");
-  expect([sent, frameTexts()]).toEqual([
-    textsOf("on").map((text) => ({
-      command: "translate",
-      params: { text, language: "en", form: "markdown" },
-    })),
+async function answerPassage(blocks: { id: number; text: string }[]): Promise<void> {
+  settleResult(commandIdAt(-1), { names: NAMES, blocks });
+  await after(() => {});
+}
+
+const Passage = v.object({ command: v.literal("passage"), params: v.unknown() });
+
+const passagesAsked = () =>
+  bodiesAsked()
+    .filter((body) => v.is(Passage, body))
+    .map(({ params }) => params);
+
+async function askForDeck(tag: string): Promise<void> {
+  await showLines(deckOf(tag));
+  reply("POST /api/commands, tree");
+  await after(() => translate()?.click());
+}
+
+async function translateDeck(tag: string): Promise<void> {
+  await askForDeck(tag);
+  await answerPassage(translationsOf(tag));
+}
+
+const EN_BY_SONNET = { language: "en", model: "sonnet", form: "markdown" };
+
+test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then the texts that the frame draws, its script's among them, go in one passage with the whole file, the heading with its level, and the frame shows each translation in its text's place", async () => {
+  await translateDeck("on");
+  expect([passagesAsked(), frameTexts()]).toEqual([
+    [{ ...EN_BY_SONNET, blocks: blocksOf("on"), context: { whole: blocksOf("on") } }],
     shownOf("on"),
+  ]);
+});
+
+const isUnderWay = () => page?.querySelector('[data-slot="toggle"] [role="progressbar"]') !== null;
+
+const modelButton = () =>
+  page?.querySelector<HTMLElement>('button[aria-label^="Translation\'s model"]');
+
+test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then Translate, with the button of the model beside it, shows that it's under way until the translation comes", async () => {
+  await askForDeck("under way");
+  const shown = [isUnderWay()];
+  await answerPassage(translationsOf("under way"));
+  shown.push(isUnderWay());
+  expect([shown, translate()?.nextElementSibling === modelButton()]).toEqual([[true, false], true]);
+});
+
+test("Given an HTML file translated by Sonnet, when the user picks Haiku and then Sonnet again, then the frame shows Haiku's translation once it comes, and then Sonnet's with nothing asked", async () => {
+  await translateDeck("model");
+  asked.length = 0;
+  reply("PUT /api/preferences", "POST /api/commands, tree");
+  await after(() => modelButton()?.click());
+  const waiting = frameTexts()[0];
+  await answerPassage(translationsOf("model", " by Haiku"));
+  const byHaiku = frameTexts();
+  const toHaiku = passagesAsked();
+  asked.length = 0;
+  reply("PUT /api/preferences");
+  await after(() => modelButton()?.click());
+  await after(() => {});
+  const bySonnet = frameTexts();
+  restorePreferences({});
+  expect([waiting, toHaiku, byHaiku, bySonnet, passagesAsked()]).toEqual([
+    "資料です model",
+    [
+      {
+        ...EN_BY_SONNET,
+        model: "haiku",
+        blocks: blocksOf("model"),
+        context: { whole: blocksOf("model") },
+      },
+    ],
+    shownOf("model", " by Haiku"),
+    shownOf("model"),
+    [],
   ]);
 });
 
@@ -450,16 +511,15 @@ test("Given an HTML file translated, when the server tells a change to it, then 
   await changeDeck(`${changed.join("\n")}\n`);
   postsAsTheFrame();
   await after(() => {});
-  const sent = asked
-    .map((each): unknown => JSON.parse(each.body ?? "{}"))
-    .filter((body) => JSON.stringify(body).includes('"translate"'));
-  settleResult(commandIdAt(-1), { text: "It's fixed." });
-  await after(() => {});
+  const sent = passagesAsked();
+  await answerPassage([{ id: 1, text: "It's fixed." }]);
   expect([sent, frameTexts()]).toEqual([
     [
       {
-        command: "translate",
-        params: { text: "直しました。", language: "en", form: "markdown" },
+        ...EN_BY_SONNET,
+        blocks: [{ id: 1, text: "直しました。" }],
+        names: NAMES,
+        context: { above: blocksOf("change").slice(0, 1), around: blocksOf("change").slice(0, 1) },
       },
     ],
     ["Slides change", "It's fixed."],
@@ -476,22 +536,12 @@ test("Given an HTML file translated, when its script draws a new text and then a
   });
   postsAsTheFrame();
   await after(() => {});
-  settleResult(commandIdAt(-1), { text: "Next slide again" });
-  await after(() => {});
+  await answerPassage([{ id: 3, text: "Next slide again" }]);
   await after(() => {
     frameDocument().querySelector("h1")?.replaceChildren("資料です again");
   });
   expect(frameTexts()).toEqual([...shownOf("again"), "Next slide again"]);
 });
-
-async function showLines(deck: string[]): Promise<void> {
-  writeFileSync(join(top, "docs", "deck.html"), `${deck.join("\n")}\n`);
-  await showDeck(deck);
-  asked.length = 0;
-}
-
-const textsAsked = () =>
-  bodiesAsked().map((body) => v.parse(v.object({ params: v.unknown() }), body).params);
 
 test("Given an HTML file in the page's language already, when the user turns translation on, then nothing goes to be translated", async () => {
   await showLines(["<h1>Deck in English</h1>"]);
@@ -504,12 +554,16 @@ test("Given an HTML file whose few Japanese words lie in tags of many English na
   await showLines([`<p>${text}</p>`]);
   reply("POST /api/commands, tree");
   await after(() => translate()?.click());
-  expect(textsAsked()).toEqual([{ text, language: "en", form: "markdown" }]);
+  const sent = passagesAsked();
+  await answerPassage([{ id: 0, text }]);
+  expect(sent).toEqual([
+    { ...EN_BY_SONNET, blocks: [{ id: 0, text }], context: { whole: [{ id: 0, text }] } },
+  ]);
 });
 
 test("Given translation off, when a script of the file sends a text in the picker's form, then nothing goes to be translated", async () => {
   await showLines(["<h1>資料</h1>"]);
-  await after(() => fromFrame({ spot: "texts", texts: ["送られた文章です"] }));
+  await after(() => fromFrame({ spot: "texts", texts: [{ text: "送られた文章です" }] }));
   expect(asked).toEqual([]);
 });
 

@@ -21,11 +21,23 @@ export function markdownProse(path: string, prose: readonly ProseBlock[]): FileP
   };
 }
 
-// TODO(rn@ccpm): 004 fills htmlProse(), and FileHtml.tsx hands the frame what translationOfFile()
-// gives of it.
-/** `texts` are HTML, as the picker hands them so far, in the order that the frame draws them. */
-export function htmlProse(_path: string, _texts: readonly string[]): FileProse {
-  throw new Error("htmlProse() isn't built yet");
+// Without its tags, whose names and attributes would count as English. The document that the parser
+// makes loads and runs nothing.
+function wordsIn(html: string): string {
+  return new DOMParser().parseFromString(html, "text/html").body.textContent;
+}
+
+/** Each `text` is HTML, which a block of Markdown may hold. */
+export function htmlProse(
+  path: string,
+  texts: readonly { text: string; headingLevel?: number }[],
+): FileProse {
+  return {
+    path,
+    form: "markdown",
+    blocks: texts.map((each, id) => ({ id, ...each })),
+    words: texts.map(({ text }) => wordsIn(text)),
+  };
 }
 
 // TODO(rn@ccpm): 005 fills sourceProse() by runs.ts, and translatedSource.ts reads each run from

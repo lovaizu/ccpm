@@ -39,7 +39,7 @@
         "強制改行のように訳で失われてはならない形は、モデルの写し方に任せない。Haiku は <br> のタグを渡しても 99 ブロック中 24 で落とした。Markdown では改行で区切った行を別々に渡し、ページがつなぎ直す。"
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

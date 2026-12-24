@@ -33,7 +33,7 @@ export type Parts = {
   /** The views offer the switch between Source and Rendered only while a kind gives this true. */
   renders?: Accessor<true | undefined>;
   translates?: Accessor<boolean>;
-  // TODO(rn@ccpm): 004 gives this for a rendered HTML file, and 005 for every other view.
+  // TODO(rn@ccpm): 005 gives this for every view by source lines.
   /**
    * Whether a translation that the view asked for is still on its way. Undefined in a view that
    * doesn't yet translate by the model that the user picks.

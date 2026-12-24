@@ -6,10 +6,13 @@ import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
 import { wordsOf } from "../../../i18n/language";
 import type { LineRange } from "../../../state/feedback";
+import { htmlProse } from "../../sheet/fileProse";
 import type { Body, Kind } from "../../sheet/kind";
+import { createRenderedTranslation } from "../../sheet/renderedTranslation";
 import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
+import type { DrawnText, Translated } from "./htmlPicker";
 import { words } from "./words";
 
 // A browser opens a file of these extensions from the disk as HTML.
@@ -21,6 +24,11 @@ function openFormOnPart(onPick: (range: LineRange) => void, part: Part, text?: s
   if (part.kind === "lines") onPick({ ...part.range, ...(text !== undefined && { text }) });
   else if (part.kind === "changed") toast.info(say("pickedChanged"));
   else toast.info(say("pickedOutside"));
+}
+
+function withNew(before: DrawnText[], texts: DrawnText[]): DrawnText[] {
+  const known = new Set(before.map(({ text }) => text));
+  return [...before, ...texts.filter(({ text }) => !known.has(text))];
 }
 
 export const html: Kind = {
@@ -40,11 +48,24 @@ export const html: Kind = {
       document.addEventListener("keydown", stopOnEsc);
       return () => document.removeEventListener("keydown", stopOnEsc);
     });
+    // What the frame has handed since it last started to translate.
+    const [texts, setTexts] = createSignal<DrawnText[]>([]);
+    const { translation, isTranslating } = createRenderedTranslation(handed, () =>
+      htmlProse(handed.path, texts()),
+    );
+    const translations = (): Translated[] =>
+      texts().flatMap(({ text }) => {
+        const translated = translation()?.of(text);
+        return translated === undefined ? [] : [{ text, translation: translated }];
+      });
     const shown: Body = (_selected, onPick) => (
       <FileHtml
         path={handed.path}
         pointing={pointing()}
         translated={handed.translated()}
+        translations={translations()}
+        onTranslateAnew={() => setTexts([])}
+        onTexts={(drawn) => setTexts((before) => withNew(before, drawn))}
         onPick={(marks, source) => openFormOnPart(onPick, partOf(handed.lines(), source, marks))}
         onSelect={(selected) =>
           openFormOnPart(
@@ -59,6 +80,7 @@ export const html: Kind = {
     return {
       ...translatesSourceView(handed),
       renders: () => true,
+      isTranslating,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>

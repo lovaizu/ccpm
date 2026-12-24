@@ -171,8 +171,8 @@ export function translationOfFile(file: FileProse): FileTranslation | undefined 
   };
 }
 
-// TODO(rn@ccpm): 004 and 005 bring the last views that ask for a block alone to translationOfFile(),
-// and 005 then removes translationOf(), translatorOf(), and what only they use, with their cases.
+// TODO(rn@ccpm): 005 brings the last views that ask for a block alone to translationOfFile(), and
+// then removes translationOf(), translatorOf(), and what only they use, with their cases.
 
 // At most this many requests go to the models at once over all files, in the order that the page made
 // them, so that the top of a file reads in the page's language soonest and a long file sends no burst
