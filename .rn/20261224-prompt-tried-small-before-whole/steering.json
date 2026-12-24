@@ -1,8 +1,15 @@
 {
+  "purpose": {
+    "what": "Have rn, when it makes a prompt, go from role-play, to design and making, to a role-play that forms hypotheses, to a check of each at its one point, to a UAT, so that it makes the prompt while seeing that the AI acts as meant.",
+    "why": "End the round of adding steps and instructions, running the whole, and mending by the result alone, which takes long, turns the prompt into a pile of ad hoc instructions, and never shows why a good result came."
+  },
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "The user has the work done again from its hearing. What the branch changed so far may stay, and is weighed again by what this hearing settles. Only the issue and what the user said to rn themselves hold, not what dog added to the request or in its messages."
+    "The user has the work done again from its hearing. What the branch changed so far may stay, and is weighed again by what this hearing settles. Only the issue and what the user said to rn themselves hold, not what dog added to the request or in its messages.",
+    "The five steps, with the user's terms written as they are: (1) role-play to picture the work, (2) design and make, (3) role-play to form hypotheses, (4) verify each hypothesis at its pinpoint, (5) UAT. In 4 and 5 the JSONL is judged first by whether the AI acted as meant, then by whether the result came of that.",
+    "Where a run shows a fault, the user agrees first, and then the maker goes back to step 2: designs again by the best practice, mends, and verifies the same pinpoint, never piling up instructions and running the whole again.",
+    "The steps lie in rn's prompt best practice, as only a best practice holds a way of working in rn; rn's orchestrator stays as it is."
   ],
   "flow": {
     "stages": [
