@@ -115,9 +115,9 @@ rn judges each point of your work by what you value, as you would. What few thin
 your work? Your own words, one a line.
 ```
 
-You type five lines, such as `Judge from the purpose and the desired state` and `Judge by facts,
-not guesses`. dog keeps them as you wrote them. Your private repository holds no model for any part yet,
-so dog asks which each runs on:
+You type five lines, such as `Judge from the purpose and the desired state` and
+`Judge by facts, not guesses`. dog keeps them as you wrote them. Your private repository holds no
+model for any part yet, so dog asks which each runs on:
 
 ```text
 This is how I'd keep which model each part runs on, for every piece:
@@ -244,10 +244,9 @@ every other role of rn and dog. dog's own roles are two: dog's evaluator, which 
 requests, and the CI agent, which fixes CI failures. rn's parts, among them an evaluator of its own,
 are in
 [rn's list](https://github.com/lovaizu/ccpm/blob/main/plugins/rn/README.md#can-you-choose-which-model-does-what).
-Each piece's session, and each role that rn and dog start for it,
-runs on the model set for it, whatever your Claude Code settings say, unless you set
-`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which forces one model on every role. dog's own conversation
-stays on the model that you started it with.
+Each piece's session, and each role that rn and dog start for it, runs on the model set for it,
+whatever your Claude Code settings say, unless you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which
+forces one model on every role. dog's own conversation stays on the model that you started it with.
 
 To change a model for every piece, tell dog, such as `Run every evaluator on opus`. A piece gets the
 change [as it gets all you say once](#does-what-you-say-once-reach-every-piece). Where one piece's

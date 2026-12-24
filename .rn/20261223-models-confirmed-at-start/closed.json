@@ -29,6 +29,15 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Rewrap the paragraphs of plugins/dog/README.md that this branch changed to the file's width of about 100 characters, with no word changed.",
+      "kind": "readme",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
