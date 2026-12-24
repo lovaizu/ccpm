@@ -1,7 +1,7 @@
 // Which files of the repository an HTML file shown on spot's page loads, and how each is sent: only
 // those of its own folder and the folders under it, as a browser long kept a local HTML file to
-// them, none of them hidden or secret, and each so that what it runs reaches neither the page nor
-// spot's API.
+// them, none of them on the default list of Vite's server.fs.deny, and each so that what it runs
+// reaches neither the page nor spot's API.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { join, posix } from "node:path";

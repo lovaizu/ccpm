@@ -3,7 +3,7 @@
     "outcome": "A user who opens an HTML file on spot's page keeps their hidden and secret files from that file's scripts, and reads in spot's README no promise that spot can't keep.",
     "opportunities": [
       {
-        "opportunity": "An HTML file that I open on spot's page can load my hidden and secret files, such as .env or what lies under .git, where they lie in its folder or under it, while the README tells me that it can't reach the rest of my repository.",
+        "opportunity": "I want spot to refuse hidden and secret files, such as .env, to an HTML file that I open on its page, as Vite's development server does, and its README to promise nothing that spot can't keep.",
         "solutions": [
           {
             "solution": "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, and the README no longer makes the promise.",
@@ -25,7 +25,7 @@
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, at any depth and in any letter case, as Vite matches them, and no others.",
-    "The README says nothing of what spot protects: the promise about an HTML file's scripts goes in each place that makes it, and the whole section \"Can someone else read your code through the page?\" goes too, with nothing in their place, as the user finds it needlessly complicated.",
+    "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
     "No limit on requests to other sites, and no refusal of files that Git doesn't track.",
     "The branch's commits, the pull request, and these records say what the work does, that spot refuses hidden and secret files to a shown HTML file as Vite does, as the repository is public.",
     "The refusal is checked by unit tests, never by the user. The user reviews the changed files through a spot URL.",

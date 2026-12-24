@@ -53,6 +53,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Have the header comment of plugins/spot/server/html.ts say of the refusal no more than the code does.",
+      "kind": "code",
+      "rests_on": [
+        "Only the comment changes, by a few words."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
