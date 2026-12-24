@@ -71,6 +71,9 @@ the stages of development that the user chooses for the work, and cuts everythin
     much better off they get, and whether the problem still holds; what it reaches; what differs
     from now, and whether that meets the purpose; and any new problem, with how it's avoided. The
     weighing leads to the change that the purpose needs, and is never a ground to leave it undone.
+    A change that the purpose needs in no form, such as one whose problem no longer holds or whose
+    people would gain next to nothing, isn't made or proposed, and where the user asked for it, they
+    hear so with what shows it, and decide.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
     change, at once.
   - P5.3: the user agrees at the hearing to the work's purpose, what they want to do by it, and to
@@ -556,9 +559,9 @@ sequenceDiagram
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
       O->>O: weighs the change asked for (Problem) [P5.1]
-      opt the weighing shows something that the user's purpose leaves open, such as a new problem that no way of making the change avoids [P2.1]
+      opt the weighing shows that the user's purpose needs the change in no form, or something that the purpose leaves open, such as a new problem that no way of making the change avoids [P2.1, P5.1]
         O->>U: asks one question, with a recommendation and why, and with what was weighed of the change (Decision) [P2.1]
-        U->>O: answers, settling what to change (Decision) [P2.1]
+        U->>O: answers, settling what to change, or that nothing changes (Decision) [P2.1]
       end
       opt the user's words change what the work is for [P5.3]
         O->>U: proposes the purpose and intent as changed (Purpose) [P5.3]
@@ -568,13 +571,15 @@ sequenceDiagram
       opt the user's words bear on how the work goes on, beyond the deliverables to mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
-      O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
-      S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
-      O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
-      F->>F: weighs each change before making it (Deliverable) [P5.1]
-      F-->>O: gives its result (Result) [P5.2]
-      O->>U: hands the mend over (Deliverable) [P5.2]
+      opt a change is left to make [P5.1]
+        O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
+        O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
+        S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
+        O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
+        F->>F: weighs each change before making it (Deliverable) [P5.1]
+        F-->>O: gives its result (Result) [P5.2]
+        O->>U: hands the mend over (Deliverable) [P5.2]
+      end
     else the user asks a question [P2.3]
       U->>O: asks (Decision) [P2.3]
       O-->>U: answers with why, changing nothing (Decision) [P2.3]

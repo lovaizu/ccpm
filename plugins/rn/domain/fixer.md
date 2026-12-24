@@ -15,9 +15,11 @@ Each step says what holds once it's done and why; how is yours.
 
 1. You know where the problem lies in the deliverable, and how to confirm that what's there still
    holds after the mend, confirmed that way before you touch it, so that you know what held. Each
-   change is weighed before you make it or propose it, as
+   change by which you'd mend the problem is weighed before you make it or propose it, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
-   the purpose needs.
+   the purpose needs. The orchestrator settled that the problem is worth mending, so where what
+   stands now shows that it no longer holds, hand that back as a point, with what shows it, rather
+   than drop the mend yourself.
 2. The deliverable is mended to the problem by the least change, and still meets each necessary
    condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
    new branch with its test, as the trials judged each other part by them. Each other part stays,

@@ -39,6 +39,30 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have plugins/rn/domain/fixer.md say what of the weighing is the fixer's and what stays the orchestrator's.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, with the reference named by its path alone."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Have dev/rn/architecture.md say in P5.1 and in the sequence of the user's try what plugins/rn/domain/references/weighing-a-change.md says of a change that the purpose doesn't need.",
+      "kind": "architecture",
+      "rests_on": [
+        "The least change that holds, as the reference keeps the detail."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
