@@ -19,8 +19,8 @@
     ]
   },
   "purpose": {
-    "what": "Have rn's prompt best practice give the way to make a prompt as five steps, each with its purpose and its intent.",
-    "why": "Whoever makes a prompt knows why each step is there, so that they find what's wrong early and cheaply, and hand the prompt over with confidence."
+    "what": "Have rn, when it makes a prompt, go from role-play, to design and making, to a role-play that forms hypotheses, to a check of each at its one point, to a UAT, so that it makes the prompt while seeing that the AI acts as meant.",
+    "why": "End the round of adding steps and instructions, running the whole, and mending by the result alone, which takes long, turns the prompt into a pile of ad hoc instructions, and never shows why a good result came."
   },
   "tasks": [
     {
