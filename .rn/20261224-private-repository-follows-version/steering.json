@@ -39,7 +39,7 @@
         "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
