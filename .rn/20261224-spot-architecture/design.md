@@ -278,6 +278,24 @@ type Diffs = {
 
 - **Each change of `Threads`** is made on a copy, given to `keep`, and only then taken and told.
   Where `keep` throws, `Threads` throws `unkept`, and holds and has told what it did before.
+- **A call may come after its thread was resolved or its card ended**, as the works and the page
+  speak on until they hear of it. It then changes nothing, and nothing goes to `keep`. The answers
+  are today's:
+
+  | Call | Its thread is resolved, or was never there | Its card has ended |
+  |---|---|---|
+  | The page's reply, or a comment sent again | `WrongMessage`, 400 | |
+  | The page's stop or resolve | `missing`, 404 | |
+  | The page's decision | `ended`, 409 | `ended`, 409 |
+  | The mod's state, message, or ending | 204 | |
+  | The mod's permission request | `requestPermission` gives false, and the wait is answered `{}` at once | |
+  | The mod's end of a request, which carries no decision | 204 | 204 |
+  | The mod's result that refuses a comment | 204, and the page is told the result | |
+
+  `settle` does nothing where no one waits on the request. To the mod, a 204 is a success, so the
+  worker reads `It's in the thread.` and the terminal says nothing. After `{}`, the terminal's
+  dialog decides, again with no word. The mod in turn takes a stop of a work that has ended, and
+  does nothing.
 - **Stop works with no record**, as it only holds a command. Resolve and an answer on a card are
   kept first, and stop the work or settle the wait after.
 - **A result always reaches the page**, even where taking its comment back can't be kept, as the
@@ -352,8 +370,21 @@ answer throws `Unreached`. What the Handler does then:
 |---|---|---|
 | A worker's message | The tool answers the worker `spot: your message isn't in the thread: <why>. Post it again.`, and the main loop isn't told it | Kept as untold, for the next server, and the tool answers as if none ran |
 | How a work stands or ended | The terminal shows on which place the work is, how it stands, and why the page doesn't show it | Kept as untold |
-| A permission request | The terminal's dialog alone decides, and the terminal says why no card shows | The same |
+| A permission request | The terminal's dialog alone decides, and the terminal says why no card shows | The terminal's dialog alone decides, with no word, as the server has stopped or the wait's 10 minutes are over |
 | Anything else | The terminal says what the page lacks, and why | The same |
+
+Where one side has ended before the answer comes:
+
+- A message kept as untold has no tool call left to answer. Where the next server refuses it, the
+  terminal says so, as for how a work stands.
+- Once the tool call of a permission request has gone on, what its wait gives is dropped with no
+  word.
+- While no server runs, a part, a result, the session, and the end of a permission request are
+  dropped with no word, as the page gave up its commands with the link, and the next server ends
+  the cards left open and is told the session anew.
+- `commands()` that isn't answered is left to the next pull. `stop()` that isn't answered counts as
+  heard, as `/spot:dn` waits for the server's end. `review()` and `model()` that fail do what they
+  do today.
 
 #### Page: what App and Page make
 
@@ -389,6 +420,18 @@ function makeTranslations(from: {
   ask: Ask; language: Accessor<Language>; model: Accessor<TranslationModel>;
 }): Translate;
 
+// layouts/page.ts: what App hands SpotLayout as its props. SpotLayout makes Page's state from it,
+// and gives the routes both by the context.
+type FromApp = {
+  client: Client; ask: Ask; threads: Threads; preferences: Preferences; changes: Changes;
+  link: Accessor<"connecting" | "open" | "lost">;
+  session: Accessor<Session>; version: Accessor<string>;
+  /** As the first `ready` gave them, for Page to start from. */
+  kept: { view: View; widthsPx: { files?: number; lane?: number } };
+};
+/** A path that changed, or undefined as the link opens again, when any may have. */
+type Changes = { hear(take: (path: string | undefined) => void): () => void };
+
 // i18n/words.ts. App makes the language's signal first, as the client's words follow it.
 function makeWords(language: Accessor<Language>): Words;
 ```
@@ -399,6 +442,8 @@ function makeWords(language: Accessor<Language>): Words;
 - **At each later `ready`** App takes the threads, the session, the version, and the models. It does
   not take the view, the language, the scheme, or the widths, and Page and App send what they hold
   of these instead. `Changes` then tells every reader to read again.
+  Page sends the view and the widths as `link` opens again. Before that, and as Page is made, it
+  cuts the messages seen to those that `threads` still holds, as today.
 - **Preferences.** The language and the scheme show at once, and the server keeps them after. A
   model shows only once the `PATCH` has answered, and its button waits until then, so that two quick
   presses turn it twice.
@@ -443,6 +488,7 @@ type Feedback = {
   resolve(threads: string[]): Promise<void>;
   isSeen(message: string): boolean; see(messages: string[]): void;
   draft(place: DraftPlace): Draft;
+  links: FileLinks; image: ReadImage;
   actionOf(event: KeyboardEvent): KeyAction | undefined; keysShown(): Record<KeyAction, string[]>;
 };
 
@@ -455,17 +501,38 @@ type OpenFile = {
   translate: Translate;
   card: Accessor<Open | undefined>; onCard(card: Open | undefined): void;
   lane: { widthPx: Accessor<number | undefined>; onWidthPx(px: number): void };
-  links: { href(path: string): string; open(path: string, fragment?: string): void };
+  links: FileLinks; image: ReadImage;
   heading: Accessor<string | undefined>; onLanded(): void;
-  image(path: Accessor<string>): Accessor<Blob>;
-  scheme: Accessor<Scheme>; onCopy(text: string, at: Point): void;
+  language: Accessor<Language>; scheme: Accessor<Scheme>;
+  onCopy(text: string, at: Point): void;
 };
+
+// features/sheet/Sheet.tsx: the view with no file open
+type NoFileProps = { feedback: Feedback } & Pick<OpenFile, "card" | "onCard" | "lane">;
+
+// features/session/ContextUsed.tsx: settles once Claude Code has run the command, or refused it
+type ContextUsedProps = {
+  session: Session; onUpkeep(command: "compact" | "clear"): Promise<void>;
+};
+
+// elements/FileImage.tsx. FileLinks is the one that elements/Markdown.tsx has today.
+type ReadImage = (path: Accessor<string>) => Accessor<Blob>;
 ```
 
 `FileView` takes `OpenFile`, `Feedback`, `lines`, and, for an HTML file, `htmlAddress` and the
 changes that the frame hears. `DiffView` takes `OpenFile`, `Feedback`, and `diff`. A kind's `file`
 and `diff` are handed the same objects. The other Features take values: `FileTree` the paths, the
 counts, and the unread marks, the header's parts the session and the link, and `About` the version.
+
+- **A worker's message** shows its images and links by `links` and `image` of `Feedback`, so it does
+  so with no file open too. Page gives `OpenFile` the same two. A path in a message starts from the
+  repository's top.
+- **With no file open**, `NoFile` lays out `feedback.on(undefined, false)`. While Page is still
+  finding out whether the kept file is there, `card` gives undefined, as the kept card is that
+  file's and opens with it.
+- **Compact and Clear** go by `ask`, and `ContextUsed` shows why one was refused.
+- **An HTML file** is translated anew as `translated`, `language`, or `model` changes, since the
+  picker translates only what it shows as written.
 
 - **Errors.** `Sheet` has a boundary around the file and another around the lane. While the file
   can't be read, the lane lays every thread at the sheet's top, so it must read no line of it.
@@ -575,6 +642,7 @@ so a case waits for no pull.
 | A comment's way, P2.1 and P9.1 | The server started by `/spot:up` | The page sends a comment, its worker writes a message and reports | The thread goes through **Doing** with the message to **Done**, and the main loop was told the comment, the message, and the note |
 | A reply's way, P9.2 | That thread, and a comment made since in another | The page sends a reply | The same worker gets the reply with what was said in the other thread, once |
 | Stop, P4.3 | A work under way and one that waits on the same file | The page stops the first | The first shows stopped, and the second starts |
+| Resolve, P4.3 and P2.3 | A work under way with a permission card open, and a comment that waits on the same file | The page resolves the first one's thread, and its worker writes once more and ends as stopped | The hook gives what the hooks beneath gave, the tool answers `It's in the thread.`, the terminal says nothing, and the second starts |
 | A permission, P2.3 | A worker that asks to edit | The page allows it | The hook gives Claude Code `allow`, and the card ends |
 | The server gone and back, P3.4 | A work under way as `/spot:dn` runs | Its worker writes and ends, and `/spot:up` runs | The thread shows the message and **Done** |
 | A refused message, P3.5, with task 004 | `.spot/` unwritable | The worker writes a message | The tool tells the worker that it isn't in the thread, and the page shows none |
@@ -591,6 +659,7 @@ Infra, except that Git runs as itself.
 |---|---|---|---|
 | `domain/threads` | A review whose `keep` throws | Each of: a comment, a reply, a message, an end, a view, a permission's answer, a resolve | `unkept` is thrown, nothing was told, and the review and the view are as before |
 | `domain/threads` | A thread with a running work and two open cards | It's resolved | One change is kept, both cards have ended in it, and the work and both requests are given back |
+| `domain/threads` | A `keep` that throws, a thread resolved while its work ran with a card open, and an id that no thread holds | Each call of the table of late calls | What the table says, with nothing kept or told |
 | `domain/diff` | A branch with a pull request | Its files and the header are asked for at once, then again | `gh` ran once |
 | `domain/diff` | `gh` that fails, then answers | The files are asked for twice | The first is `failed` with `gh`'s words, the second gives them |
 | `domain/diff` | `gh` still running | `forgetPullRequest` is called, then `gh` answers | The next ask runs `gh` again |
@@ -600,14 +669,22 @@ Infra, except that Git runs as itself.
 | `handlers/page` | Domain that throws each `why` | A request | Its status, and the words after `spot: ` |
 | `handlers/page` | An unknown command | It's sent | 400, and nothing is held |
 | `handlers/mod` | A comment whose taking back can't be kept | Its refused result comes | The page is told the result, and the mod gets 500 |
+| `handlers/mod` | A thread resolved while its work ran | Each call of the mod in the table of late calls | Its answer, the permission request's at once, and the page is told the result |
 | `infra/serverClient` | An answer of 204, of 400, of 500, and none | `tell` | Nothing, `Refused` with the words twice, `Unreached` |
 | `hooks/register` | Each cell of the table of refusals | The telling fails so | What the cell says |
+| `hooks/register` | A message kept while no server ran | The next server refuses it | The terminal says what the thread lacks, and why |
+| `hooks/register` | A permission request whose tool call has gone on | The server refuses it | The hook gives what the hooks beneath gave, and the terminal says nothing |
+| `hooks/register` | A translation under way as the server stops | A part, then the result comes | Nothing is sent, and the terminal says nothing |
 | `api/client` | A refused read, and one with a wrong shape | It's asked | The server's words alone, and what came |
 | `state/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
 | `state/preferences` | A model picked | The `PATCH` answers, or is refused | The new one shows after the answer, or the old one stays with why |
 | `state/view` | An address with no file, and a kept one that exists, or is gone | Page is made | The address names it, or the page asks for a file and keeps none |
 | `state/view` | An open card on one file, with Translate on | Another file opens, then the first | No card is open, and Translate is off |
 | `state/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |
+| `state/view` | No file in the address, and a kept file with a card open | Page is made, and the paths then come | No card shows with no file open, and the kept one opens with its file |
+| `feedback/ThreadChat` | A message with an image and a link to a heading of a file, in the lane of a file and in that of no file | It shows, and the link is pressed | The image is read by its path, and the file opens at the heading |
+| `session/ContextUsed` | The header | Compact is chosen, and Clear, which is refused | Each is asked for once, and the page says why Clear was refused |
+| `html/FileHtml` | An HTML file with Translate on | The language changes, then the model | Each time the frame is told to translate, and the texts that it handed before are let go |
 | `sheet/Sheet` | A half-written reply, and a file that fails to be read | The error shows | It shows in the file's pane alone, and the lane keeps the thread and the text |
 
 Data compatibility: the cases on each earlier version's records in `work.test.ts`, `data.test.ts`,

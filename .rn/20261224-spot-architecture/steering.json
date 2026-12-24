@@ -24,15 +24,6 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
-      "kind": "software-design",
-      "stage": "design",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
-    },
-    {
       "id": "003",
       "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
@@ -127,7 +118,7 @@
         "word": "awaited"
       }
     ],
-    "at": "design",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

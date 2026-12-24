@@ -11,6 +11,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
