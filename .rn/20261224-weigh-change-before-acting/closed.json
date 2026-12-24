@@ -63,6 +63,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring the question form in plugins/rn/domain/orchestrator.md, the point's description in plugins/rn/domain/schemas/generator-round.schema.json, and the CHANGELOG entry in step with how a change is weighed.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, and a CHANGELOG entry of one short sentence."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -325,9 +325,10 @@ what was done, none where nothing was, then what the user does now, or that noth
 and nothing after it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
-  and the recommended one marked. Where it proposes a change, a role's point included, a few plain
-  lines in their terms before the options say what you weighed of it, only as far as the decision
-  turns on them, so that they decide from the question alone, as a long one loses them.
+  and the recommended one marked. Where it proposes a change, a few plain lines in their terms
+  before the options say what you weighed of it, only as far as the decision turns on them, so that
+  they decide from the question alone, as a long one loses them. A role's point passes on as given
+  instead, with the role's own such lines.
 - The hand-over: what it does and what it doesn't do yet, in the words the user gave each need, and
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.

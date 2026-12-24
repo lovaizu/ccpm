@@ -8,7 +8,7 @@
 
 ### Changed
 
-- When rn asks you about a change, it tells you briefly what the change is for and what it would affect.
+- rn thinks a change through before it proposes it, so it asks you only about ones you need, and tells you briefly what each is for and what it would affect.
 
 ## [0.18.1] - 2026-12-23
 
