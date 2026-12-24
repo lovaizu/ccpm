@@ -11,7 +11,8 @@
     "The product vision and the README keep their purposes and their headings as they are now, and only their length becomes what fits.",
     "The purposes and the rule that the issue drafts are dog's, not the user's.",
     "The architecture document takes the name アーキテクチャ方針 in Japanese, architecture strategy in English, as the name itself says that it holds only the direction chosen for the product's shape. It isn't 開発方針, which would take in how the development goes on, such as branches, reviews, and releases, that .claude/rules/dev.md holds.",
-    "The architecture strategy is neither a design nor a specification, which the code and the test code express, so that each fact stands in one place (DRY). It holds choices at the level of `we take the onion architecture, aiming at ...`, a choice that shapes the whole product with its aim. A rule that gets implemented, such as that the work's records lie on the work's branch, is a specification and stays out, even as one line with its reason. What goes in and what stays out is defined first, before its form."
+    "The architecture strategy is neither a design nor a specification, which the code and the test code express, so that each fact stands in one place (DRY). It holds choices at the level of `we take the onion architecture, aiming at ...`, a choice that shapes the whole product with its aim. A rule that gets implemented, such as that the work's records lie on the work's branch, is a specification and stays out, even as one line with its reason. What goes in and what stays out is defined first, before its form.",
+    "In Japanese, the sections Solution strategy and Test strategy are called 方針 too, ソリューション方針 and テスト方針 in place of 戦略, in line with アーキテクチャ方針; in English all three are `strategy`."
   ],
   "flow": {
     "stages": [
