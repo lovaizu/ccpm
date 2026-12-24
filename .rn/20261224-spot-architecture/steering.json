@@ -24,16 +24,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Mend the Test strategy of dev/spot/architecture.md so that it holds the smoke and layout tests that the user chose.",
-      "kind": "architecture",
-      "rests_on": [
-        "文書のほかの節の決定、名前、並び、表は変えない。アーキテクチャ文書は変える人が決めるのに要ることだけを持つ、という決定に沿って、行を増やしすぎない。"
-      ],
-      "stage": "requirements",
-      "next": "fixer"
-    },
-    {
       "id": "002",
       "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
       "kind": "software-design",

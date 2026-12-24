@@ -700,17 +700,23 @@ Strategies:
 
 ## Test strategy
 
+TODO(rn@ccpm): a smoke test for each main thing that the user does on the page, the layout tests,
+and the cases that join the real mod to the real server. Until they're built, no test in a real
+browser opens an HTML file, a JSON file, a translation, or a page left earlier, and of the layout,
+the tests check only the width of the lane of threads and that each thread lies beside its line.
+
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
 | Lint | Parts | Quality | During the work | 0 findings. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | Every case passes, those of the real mod joined to the real server among them. |
-| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, and the page's modules that draw nothing, as the user checks on the page what it draws. |
+| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, and the page's modules that draw nothing, as scenario and layout testing check what it draws, and the user judges what a new feature draws. |
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request that [Deployment](#deployment) and [How an HTML file shows](#how-an-html-file-shows) keep out is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run shows how the prompts and the parts work together on a real review | Every case passes, and the user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, the terminal's session answers what was said on the page, and the user understands a file translated by each model at the first read. |
+| Scenario testing | Product | Quality | During the work, in CI at each push, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run shows how the prompts and the parts work together on a real review | Every case passes, and each main thing that the user does on the page has a smoke test in a real browser among them, so that the user checks no page by hand for a change that adds no feature. The user's E2E run of a real review reaches its result with no stop that a fault caused: a later comment's worker follows the feedback of an earlier thread, the terminal's session answers what was said on the page, and the user understands a file translated by each model at the first read. |
+| Layout testing | Product | Quality | During the work, in CI at each push, as widths and movement broke in issues #205, #257, and #297 | On each main screen in a real browser, the position and size of the elements, not a picture, show that nothing overlaps, runs out of its place, or gets too narrow to read. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets. |
 | Conformance and compliance testing | Product | Quality | During the work | Claude Code's strict check of the plugin passes. |
