@@ -1,0 +1,63 @@
+{
+  "ost": {
+    "outcome": "Those who have rn and dog make their work get each part run on the model they set, saying it once, so that judging keeps its quality and the rest spends less of their usage.",
+    "opportunities": [
+      {
+        "opportunity": "Every part of rn and dog runs on the model of my Claude Code settings, and nothing asks me which part runs on which.",
+        "solutions": [
+          {
+            "solution": "They tell dog once which model each part runs on and every piece goes by it, and where one work needs another model, they tell rn there and that work alone changes.",
+            "target": true,
+            "assumptions": [
+              "Once they've confirmed the default to dog, no piece asks them for the models again.",
+              "Each role of rn and dog, and each piece's session, starts on the model set for it, whatever their own Claude Code settings say.",
+              "A model named to rn for one work changes that work alone, and holds after a stop or in a new conversation."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Run each part of rn and dog on the model that the user sets, by a default that dog holds for every piece and that rn can change for one work.",
+    "why": "The orchestrator, which judges, keeps its quality on Opus, while the other roles run on Sonnet to spend less of the user's usage."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "Only the user marks the pull request ready and merges it.",
+    "The request is issue #271 of lovaizu/ccpm, read with dog in pair's place: rn and dog confirm at their start which model each of their parts runs on, and fix no model themselves; what the user has confirmed isn't asked again.",
+    "The models are set in two places: dog holds the default for every piece, which the user confirms once and dog gives to each piece's rn, and rn takes the models that the user names for one work, which hold over dog's default in that work alone.",
+    "By Claude Code's documentation, a subagent's model is the first set of the Agent tool's model, an alias alone, then the agent definition's model, CLAUDE_CODE_SUBAGENT_MODEL, and the main conversation's model, unless CLAUDE_CODE_SUBAGENT_MODEL_FORCE is set; claude --model, with --bg too, sets a session's model at its start; and the documentation shows no way for Claude to switch its own conversation's model, while the user can by /model. dog already passes --model to a piece's session by its start's options.",
+    "The change reaches domain/orchestrator.md, README.md, and CHANGELOG.md of plugins/rn and plugins/dog, and architecture.md of dev/rn and dev/dog, and needs no script: dog's default is an arrangement for every piece in knowledge.json of the user's private repository, which dog already keeps and gives to each piece's rn, and the models named for one work are decisions in that work's steering.",
+    "Where no default is held, dog asks for it once as it starts, recommending Opus for rn's orchestrator and Sonnet for the other roles of rn and dog, and changes it on the user's word. rn asks nothing where dog gave the models or the work holds them, and without dog asks once as the work's hearing starts. Where rn's own conversation runs on another model than the one set for the orchestrator, rn asks the user to switch it by /model."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
