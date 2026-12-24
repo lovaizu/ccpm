@@ -24,11 +24,11 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Does the code still carry out each decision of the architecture: each part's job, each concept that the product keeps, and what each part hands another?",
-      "why": "The people who change the code rely on the architecture to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of a part's job, of a concept, or of what one part hands another is a change of the architecture, which is decided before any code follows, as a refactoring changes the code's structure within the architecture.",
+      "what": "Does the code still keep to the architecture: each component's role, the direction in which the layers depend on one another, the component that holds each kind of state, each term, and which component hands what to which?",
+      "why": "The people who change the code rely on the architecture to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of one of these is a change of the architecture, which is decided before any code follows, while a finer one, such as of the modules inside a component, is the code's own, as a refactoring changes the code's structure within the architecture.",
       "items": [
-       "So that the code stays within the architecture that tells the people who change it where each part belongs, ask for each change that you plan whether it moves a job from one component to another, adds or removes a part or a concept, or changes what one part hands another, by the decisions of the architecture that you noted.",
-       "So that the architecture is decided before the code follows it, where a change does, take it out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the decision of the architecture that it changes."
+       "So that the code stays within the architecture that tells the people who change it where each part belongs, ask for each change that you plan whether it moves a role or a kind of state from one component to another, adds or removes a component or a term, turns a dependency against the direction of the layers, or changes which component hands what to which, by the decisions of the architecture that you noted.",
+       "So that the architecture is decided before the code follows it, where a change does, take it out of the plan, and keep in the plan each finer one, such as a module split in two or a field that a handoff carries under another name. Name the one taken out in the `point` you end with: the smell it mends, the places it reaches, and the decision of the architecture that it changes."
       ]
      }
     ]
@@ -39,7 +39,7 @@
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does the code write each rule or decision of the architecture once, in the module whose job it is?",
+      "what": "Does the code write each rule or decision once, in the module whose job it is?",
       "why": "A rule written in several places changes in some of them and not the others, so a change that a reader makes works in one place and breaks in another. Practitioners find these places by the code smells of Fowler's [Refactoring](https://refactoring.com/catalog/), which name the shapes that make one change reach many places, and take first where the code changes most, as Adam Tornhill's hotspot analysis does from the version history.",
       "items": [
        "So that the refactoring eases the changes to come, run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in a file that never changes slows no change. Where the files have no history of their own yet, as code just made, list every file, as each is new to its readers.",
@@ -80,10 +80,10 @@
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test or a decision of the architecture asks for, with none that only works around another or passes a call on?",
+      "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test asks for or a decision of the architecture, with none that only works around another or passes a call on?",
       "why": "Each element is one more thing that the reader holds in mind on each change, of the few that N10 says they hold at once, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the reader pays for both.",
       "items": [
-       "To find what the reader would hold in mind for nothing, write for each module of the files that change most its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test or a decision of the architecture asks for fails without it.",
+       "To find what the reader would hold in mind for nothing, write for each module of the files that change most its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test asks for, or which decision of the architecture, fails without it.",
        "To name what the code holds beyond its behaviors, list each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
        "So that the code reaches the simpler design that a workaround hides, write for each mechanism that only works around another the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the architecture.",
        "So that the reader reads only what the behaviors need, remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",

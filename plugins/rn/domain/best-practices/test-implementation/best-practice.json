@@ -13,7 +13,7 @@
       "items": [
        "Read, from the decisions agreed for the test and what the repository already holds, the key results with what a run records for each, what the agreed testing says of this test, with what it measures or its criterion, and the case with its Given, When, and Then.",
        "Name the decision that the report serves, from what the agreed testing says of this test, such as whether KR1.1 came closer for a benchmark, or whether a response time stays under its criterion for a quality.",
-       "For each value the decision takes, write how it's counted from one run, from what the key results say a run records, such as the share of runs whose order differs from the one that the architecture draws.",
+       "For each value the decision takes, write how it's counted from one run, from what the key results say a run records, such as the share of runs whose order of steps differs from the one that the case gives.",
        "Make the report by code from the records: the decision, each value, the runs it's counted from, and for each counted run the place in its records, such as a file and a line, so that a developer checks each value against the record."
       ]
      },
@@ -65,11 +65,11 @@
      {
       "id": "N5",
       "about": "Stages",
-      "what": "Did each stage, from one pilot run to the size that the agreed testing sets, start only once the stage before showed each run running as meant and each value matching its records?",
+      "what": "Did each stage, from one pilot run to the size that the report's decision takes, start only once the stage before showed each run running as meant and each value matching its records?",
       "why": "A large run that goes wrong mixes the test's faults with the product's, and costs a whole run to find either. Load testers start with a smoke test that checks the script works under minimal load, then step up the load, as [k6's test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) do.",
       "items": [
-       "Set the stages, each larger than the one before: one run of one case, then each case once, then the number of runs or the load that the agreed testing sets, such as a performance test's steps of load.",
-       "Where the agreed testing gives the rule for the number of runs in place of a number, as it does before the product runs, take three runs of each case as the last stage, the fewest in which one run that differs from the others shows. Add runs only to a case whose runs differ, until one more changes no case's count, and write the number reached where the agreed testing keeps the rule, so that later runs take it.",
+       "Set the stages, each larger than the one before: one run of one case, then each case once, then the number of runs or the load that the report's decision takes, such as a performance test's steps of load up to the peak that the users bring.",
+       "Where nothing agreed gives the number of runs, take three runs of each case as the last stage, the fewest in which one run that differs from the others shows. Add runs only to a case whose runs differ, until one more changes no case's count, and write the number reached in Stages, so that later runs take it.",
        "Run the first stage, and keep its records as the pilot records that the checks are tested on.",
        "Watch each run's records as it goes, ask at each step whether it still runs as the case means, and stop it at the first place it departs, since the rest of a run gone astray spends hours that show nothing the stage needs.",
        "Open the records of each stage, and check by the checks that each run ran as meant, and that each value of the report matches what you count by reading the records yourself.",

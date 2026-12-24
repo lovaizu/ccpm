@@ -11,8 +11,8 @@
       "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?",
       "why": "A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.",
       "items": [
-       "Gather what the code must do from the decisions agreed for it and from what the repository already holds that bears on it: the part's job, the principles it follows, each use that the part takes a step in, the interfaces already fixed for it, and its cases. The cases are the code's specification: each behavior of the code answers one of them, and the other decisions, such as the part's job, say only why a case asks what it does.",
-       "List the decisions that the specification leaves to the code: for each case, ask what the code could do in more than one way while the case still passes, such as the layout of a file that only the part reads, or the order in which it tries two sources. Each such choice is a decision left to the code, and a choice that a case, a principle, or an interface fixed for the part already fixes isn't.",
+       "Gather what the code must do from the decisions agreed for it and from what the repository already holds that bears on it: the part's role, the user stories it serves, the choices for the whole product that it keeps to, such as which layers it may depend on and which component holds a value it needs, the interfaces already fixed for it, and its cases. The cases are the code's specification: each behavior of the code answers one of them, and the rest, such as the part's role, says only why a case asks what it does.",
+       "List the decisions that the specification leaves to the code: for each case, ask what the code could do in more than one way while the case still passes, such as the layout of a file that only the part reads, or for how long it keeps a value that it read. Each such choice is a decision left to the code, and a choice that a case, a choice for the whole product, or an interface fixed for the part already fixes isn't.",
        "Give each decision to one module. Keep the modules already fixed for the part, where some exist, which hold the decisions given to the part, and add a module inside the part only for a decision that could change while the rest of the part stays, such as a file's layout that may change apart from the rules that read it. Keep two decisions in one module where a change of one always changes the other.",
        "Where a decision has variants that the cases call for now, such as two remotes that each take their own commands, give each variant its own module behind one interface, and name that shape by its design pattern, such as Adapter, in the module that chooses among them, since the name tells the maintainer where a new variant goes. Make a variant only where a case calls for it.",
        "Write at the top of each module, such as in its docstring, the sentence that the note of Module opening in the template asks for, naming what the module decides, not the steps it takes, such as `The layout of a record on disk.` Where the sentence joins two decisions that change for different reasons, split the module."
@@ -37,7 +37,7 @@
       "why": "Every behavior that no case asks for is code the maintainer must carry and keep working, while no test tells them whether it still holds.",
       "items": [
        "For each option, mode, parameter, and branch that you plan for a module, name the case that calls for it, and drop it from the plan where none does, such as a `--dry-run` flag that no case runs, or a second file format that no case reads.",
-       "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then it tests what no element asks for.",
+       "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then no test tells whether it still holds.",
        "Write the body one test at a time, once you see the test fail for the reason its Then names: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
        "Run the tests once you write the code for a test, and take the next failing test only once all of them pass. Where a test that passed before fails, mend the body before you go on."
       ]
@@ -77,7 +77,7 @@
       "what": "Do the tests call the code only as its callers do, through its interfaces?",
       "why": "A test that calls the code as its callers do fails only where a caller would break, so the maintainer can improve a body without rewriting a test.",
       "items": [
-       "Use in each test the real modules that run fast and wholly inside the test, such as a file in the test's own temporary folder, and a test double only for what's slow or outside the test, such as a network service or a model, as the agreed testing sets for the unit level.",
+       "Use in each test the real modules that run fast and wholly inside the test, such as a file in the test's own temporary folder, and a test double only for what's slow or outside the test, such as a network service or a model.",
        "Read each test and ask whether it reaches anything that a caller can't, such as an internal name, a field of an object, or a file that the part keeps for itself. Where it does, rewrite it to call the interface, such as `store.entries()` in place of `store._lines`.",
        "Once the tests pass, change a body without changing what its interface says, such as by renaming an internal helper, and run the tests. Rewrite each test that fails so that it calls the code through the interface."
       ]
@@ -85,11 +85,12 @@
      {
       "id": "N7",
       "about": "Body, Tests",
-      "what": "Does each test assert the whole result of its case, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?",
-      "why": "The maintainer knows that every behavior still holds only where breaking any of them makes a test fail. The cases, designed before the code, catch each break where each test asserts its whole Then, and coverage shows each line that no test runs, which either lacks its case or does what no case asks.",
+      "what": "Does each test assert the whole result of its case, and for a request that reaches a service outside the product no more calls to it than the result needs, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?",
+      "why": "The maintainer knows that every behavior still holds only where breaking any of them makes a test fail. The cases, designed before the code, catch each break where each test asserts its whole Then, and coverage shows each line that no test runs, which either lacks its case or does what no case asks. A call too many shows in no result, only in how long the users wait: one page of a real product ran a command 105 times, 97 of them for one value, and no test failed.",
       "items": [
        "Have each test assert the whole result that its case's Then names, such as the full list that a call gives, not only that the call returned or that the list isn't empty.",
-       "Once the tests pass, run them with line and branch coverage measured by the tool that the agreed testing names, such as coverage.py, and list each line and branch that no test runs.",
+       "So that a request makes no call twice for one value, read each value from a service outside the product once, and hand it down or take it from the module that holds it. Have the double of the service count the calls, and assert the count that the result needs in a case whose request handles several things, such as a page of several repositories, since a call repeated for each shows only there.",
+       "Once the tests pass, run them with line and branch coverage measured by the tool that the code's setup names, such as coverage.py, and list each line and branch that no test runs.",
        "For each line or branch that no test runs, name the case that calls for it. Where none does, remove it. Where a case that the tests name does, make that case's test reach it through the interface. Where only a case that no test names would, take that case back to whoever designs the cases, such as with `point`, and write its test once they add it.",
        "Where two tests run the same branches for the same case, merge them into one."
       ]

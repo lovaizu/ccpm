@@ -8,6 +8,18 @@
 > DELETE_TEMPLATE_COMMENT:
 > - `<module-opening>`: for each module, one sentence on the one decision that this module alone
 >   hides, at the place the developer meets first when they open the module, such as its docstring.
+>   Where it holds state that other modules need, the sentence says for how long, such as `Each
+>   customer's credit limit, held for one request.`
+
+## Dependency rule
+
+`<dependency-rule>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<dependency-rule>`: the setting of the tool that the architecture names, with each layer by its
+>   folders and each dependency that fails, where the tool reads it. Optional: only where the
+>   architecture names a tool.
 
 ## Interface
 
@@ -36,7 +48,8 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<gaps>`: a list, one gap a line, each naming the element of the architecture it bears on and
->   what the developers can't build because of it, such as `S3: the guard hands the record no kind
->   of data, so no interface carries it`. It goes to whoever decided the architecture, and holds
->   only the gaps that the architecture doesn't yet mend.
+> - `<gaps>`: a list, one gap a line, each naming the user story, the component, or the handoff of
+>   the architecture that it bears on and what the developers can't build because of it, such as
+>   `orders, payments: both answer for refunds, so no one module can hold when one is allowed`. It
+>   goes to whoever decided the architecture, and holds only the gaps that the architecture doesn't
+>   yet mend.
