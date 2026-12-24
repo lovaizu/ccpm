@@ -1,0 +1,77 @@
+{
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Tell in plugins/dog/README.md and plugins/dog/CHANGELOG.md what the user gets once dog's version changes, and take the talk of the implementation out of that README and of the private repository's README, whose text is in plugins/dog/domain/scripts/records/about.py.",
+      "kind": "readme",
+      "rests_on": [
+        "The addition to dog's README is short: after an update, the next /dog:up brings the private repository to what the new dog uses, mends what dog wrote itself, and asks before it removes or rewrites a record of the user's. The CHANGELOG gets one line under Unreleased, in the shape of the lines there.",
+        "The last sentence of the private repository's README, `Only dog's records script writes here, so that each record keeps its form and holds no secret.`, goes and nothing takes its place.",
+        "In both READMEs, any other words that tell only how dog is implemented, such as through which script it writes, go too. What the user gets by them stays, such as that no secret ends up in their private repository, or that watching for CI failures spends no model use. Nothing else of the README is rewritten.",
+        "The version in plugin.json stays, as the user batches the releases."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Have dog's orchestrator, in plugins/dog/domain/orchestrator.md, bring the private repository to the form of the running version of dog at /dog:up.",
+      "kind": "prompt",
+      "rests_on": [
+        "It's a small addition to the step of /dog:up that syncs the private repository, taken right after the sync and before anything there is read or asked for, as the values may lie in an older form.",
+        "The version that runs is in dog's .claude-plugin/plugin.json. The version whose form the repository was last brought to is in the message of the latest commit of the clone that says `Take the form of dog <version>`; where no commit says so, as in every repository today, the repository is compared too.",
+        "The form is what the running version itself shows: its schemas in domain/schemas/, and the README's text and the folders that the records script keeps.",
+        "What dog or its earlier name pair wrote of itself, such as the README that the repository's history shows dog wrote, the AI mends without asking, and tells the user in a line what it did. A README that the user wrote is theirs.",
+        "What would remove or rewrite the user's own records, such as values, evaluations, arrangements, lessons, and pieces' records, it proposes first, naming each and what becomes of it, and does only what they agree to. What they keep stays, and isn't asked again until the version changes.",
+        "The change is made in the clone, committed with that message, even where nothing needed a change, and sent by `records repository sync`. The rule in the same file that the records script alone writes the private repository takes in this one case, and no secret enters by it.",
+        "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration.",
+        "Where the commit names a version newer than the one that runs, dog leaves the repository as it is, tells the user to update dog on this computer, and starts nothing more until they did, as Git, Terraform, and restic refuse data of a newer form too: an older dog that went on could write the older form back.",
+        "Nothing in the clone changes until the user answered what's proposed, so that a proposal left unanswered leaves nothing uncommitted that would stop the next sync."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/dog/README.md promise of secrets in the private repository only what holds for every write of dog's.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented, so no script is named."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have the Non-goals of plugins/dog/README.md promise of secrets in the private repository what its answer on secrets promises.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented, so no script is named."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Set right in plugins/dog/README.md when a change made offline goes, and in plugins/dog/CHANGELOG.md what the user has to do with their other computers.",
+      "kind": "readme",
+      "rests_on": [
+        "A README tells what the user gets and never how it's implemented."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

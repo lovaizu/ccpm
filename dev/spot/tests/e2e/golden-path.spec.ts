@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Locator } from "@playwright/test";
 import { GOLDEN_PATH, PLACE } from "./case";
 import {
   addedLineOf,
@@ -8,6 +9,7 @@ import {
   expectDoing,
   expectDone,
   expectNoReload,
+  expectStand,
   expectToItsWorker,
   openReadme,
   send,
@@ -16,6 +18,54 @@ import {
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
+
+// Headless Chromium hides scrollbars, so the heights show what would bring one, not the width that
+// it takes. The page is read at each frame, as the ring reaches past its line at some angles alone.
+async function expectNothingToScroll(thread: Locator) {
+  const saw = await thread.locator(":scope > ol").evaluate(async (list) => {
+    const ring = list.getAnimations({ subtree: true }).find((each) => each.playState === "running");
+    const turnMs = Number(ring?.effect?.getComputedTiming().duration);
+    const turned = () => Number(ring?.currentTime) / turnMs;
+    const start = turned();
+    let turns = 0;
+    let overflowPx = 0;
+    while (ring?.playState === "running" && turns < 1) {
+      await new Promise(requestAnimationFrame);
+      overflowPx = Math.max(overflowPx, list.scrollHeight - list.clientHeight);
+      turns = turned() - start;
+    }
+    return { turns, overflowPx };
+  });
+  expect(saw.turns, JSON.stringify(saw)).toBeGreaterThanOrEqual(1);
+  expect(saw.overflowPx, JSON.stringify(saw)).toBe(0);
+  return saw;
+}
+
+async function heightsPxOf(thread: Locator) {
+  const heightPx = async (part: Locator) => (await part.boundingBox())?.height;
+  return {
+    state: await heightPx(exchangeOf(thread, 0).locator(":scope > :last-child")),
+    row: await heightPx(thread.getByRole("button", { name: "Resolve" }).locator("..")),
+  };
+}
+
+// The list's and the card's own heights stay out, as the words that Claude Code adds between change
+// them.
+async function expectHeightsKept(thread: Locator) {
+  await expectStand(exchangeOf(thread, 0), "Doing");
+  const doingPx = await heightsPxOf(thread);
+  await expectStand(exchangeOf(thread, 0), "Done");
+  const donePx = await heightsPxOf(thread);
+  expect(donePx).toEqual(doingPx);
+  return { doingPx, donePx };
+}
+
+async function expectStopHidden(thread: Locator) {
+  const stop = thread.getByRole("button", { name: "Stop", exact: true, includeHidden: true });
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeHidden();
+  return { stop: "hidden" };
+}
 
 test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
@@ -40,8 +90,18 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   await spot.then("the comment shows Doing, with its worker's first word in its thread", () =>
     expectDoing(exchangeOf(thread, 0), comment),
   );
+  await spot.then("the thread gains nothing to scroll while Doing's ring turns", () =>
+    expectNothingToScroll(thread),
+  );
+  await spot.then(
+    "the state's line and the row under the reply field keep their heights from Doing to Done",
+    () => expectHeightsKept(thread),
+  );
   await spot.then("the comment's result shows in its thread, and the comment shows Done", () =>
     expectDone(exchangeOf(thread, 0), comment),
+  );
+  await spot.then("Stop keeps its place in the row, hidden, once Done", () =>
+    expectStopHidden(thread),
   );
 
   await spot.did("write the reply and send it", () =>
