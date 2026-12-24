@@ -33,6 +33,19 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/spot/README.md say, where it says what the prompt gives of a comment's place, that the prompt also gives the lines around it as the user saw them, so that the work finds the place after an earlier fix has moved it.",
+      "kind": "readme",
+      "rests_on": [
+        "One short sentence for the user in \"Telling Claude Code which lines you mean takes long, and it still guesses wrong.\", in the README's own words, with nothing of <seen> or of the code.",
+        "A comment on the removed lines of a pull request's diff or on a whole file has no such lines."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
