@@ -1,28 +1,76 @@
 {
+  "ost": {
+    "outcome": "A spot user finds a file in the tree at a glance, and reads the open file with the width it deserves, in a window of any width.",
+    "opportunities": [
+      {
+        "opportunity": "I can't see the whole tree at once when I look for a file, nor fold it back, as each folder opens and folds only one by one."
+      },
+      {
+        "opportunity": "The file tree takes its width even while I read, so in a narrow window a line of the open file holds only one or two words.",
+        "solutions": [
+          {
+            "solution": "One button at the left end of the page's header hides and shows the file tree's pane, and two buttons right above the tree open and fold all its folders at once, in Local and PR mode alike.",
+            "target": true,
+            "assumptions": [
+              "With the tree hidden in a narrow window, the open file's lines are wide enough for the user to read with ease.",
+              "One press opens or folds the whole tree in either mode, and the user finds the file they look for in it.",
+              "The user finds each button where they expect it, and brings the hidden tree back without searching."
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "purpose": {
     "what": "Let the user open and fold every folder of the file tree at once, in Local and PR mode alike, and hide and show the file tree's pane itself.",
     "why": "The user wants to see the whole tree at a glance when looking for a file, and to give the open file's text the width when reading, whatever the window's width."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give spot's page the button that hides and shows the file tree's pane, and the two buttons that open and fold every folder of the tree, in Local and PR mode alike: first the layout as decided in dev/spot/DESIGN.md, then the page's code in dev/spot/src/ and the kept preference in plugins/spot/server/preferences.ts with their unit tests in dev/spot/tests/unit/, the page as built into plugins/spot/dist/, and a line for each under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "The button that hides and shows the pane lies at the left end of the page's header, before spot's name, and stays in that place while the pane is hidden. The buttons that open and fold every folder lie in a row of their own right above the tree, as tall as the headers of the file and the lane, and stay in view as the tree scrolls.",
+        "Opening and folding every folder are two buttons, not one that turns, so that what a press does is clear with only some folders open.",
+        "The pane shows until the user hides it. Hidden, it stays hidden over a reload and a new page, alike in every repository, as the pane's width is kept, and shown again it takes the width it had before.",
+        "While the pane is hidden, its border goes with it, the open file takes its room, and the keyboard and a screen reader don't reach what's in it.",
+        "UI SDK 0.1.0-beta.25, which the page already uses, does the moves: the tree's controller has expandAll() and collapseAll(), and a resizable panel takes collapsible with the group's controller's collapse() and expand(), as its docs/components/tree.md and resizable.md say. No new package.",
+        "Panes.tsx keeps each pane's shown width through onLayoutCommit, so a hidden pane's width of 0 must never be kept as the user's width.",
+        "Opening every folder of a repository of over a thousand files, such as this one, must not make the page stand still; measure it in a real browser."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
     "The request is issue #297 of lovaizu/ccpm. The user had the hearing done again from its first step, and what was made so far may stay.",
     "Only the user marks the pull request ready and merges it, and dog reviews it before its merge, asked once the work is finished and CI is green, as the user wants every pull request reviewed so.",
     "#257, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others.",
-    "Measured in Chromium at a 900px window on main at c660a6f8d with README.md rendered: the file list takes 256px, the lane 288px, and the file's pane 354px, of which the number's margin and the sheet's margins and padding take 162px, so the text gets 192px. A page opened at 1280px and narrowed to 900px gives the file list 180px and the text 268px, as each pane keeps its share.",
     "In place of any layout made for a narrow window, whose need the user doubts, the user asks for two things: opening and folding every folder of the file tree at once, in Local and PR mode alike, and hiding and showing the file tree itself. By calculation, hiding the tree at 900px gives README.md's text about 420px with nothing else changed.",
     "The button that hides and shows the tree's pane lies at the left end of the page's header, where it stays once the pane is hidden. Two buttons, one that opens every folder and one that folds every folder, lie in a row right above the tree, so that what a press does is clear with only some folders open. JetBrains' and VS Code's trees and VS Code's title bar place theirs so.",
     "The tree shows at first, and once hidden stays hidden over a reload and a new page.",
-    "UI SDK's parts that the page already uses can do all of it: the tree's controller opens and folds every branch, and a resizable panel collapses. No new package is needed."
+    "The user checks the use of it by trying it on spot's page; what logic decides is checked by unit tests.",
+    "plugin.json's version stays as it is and the CHANGELOG gives the change under ## [Unreleased], as the user batches releases."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
