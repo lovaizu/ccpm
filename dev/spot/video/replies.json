@@ -279,39 +279,87 @@
    "waited": 257
   }
  ],
- "translated": [
-  {
-   "text": "tidy の設計メモ",
-   "language": "en",
-   "form": "markdown",
-   "result": {
-    "text": "Design notes for tidy"
+ "translated": {
+  "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.358, on tidy as dev/spot/video/pull-request.sh makes it. Each of passages holds what a page in English asks of the mod's command passage for docs/design.md, and what the mod gave back from Claude Sonnet.",
+  "passages": [
+   {
+    "asked": {
+     "language": "en",
+     "model": "sonnet",
+     "form": "markdown",
+     "blocks": [
+      {
+       "id": 0,
+       "text": "tidy の設計メモ",
+       "headingLevel": 1
+      },
+      {
+       "id": 1,
+       "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。"
+      },
+      {
+       "id": 2,
+       "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。"
+      },
+      {
+       "id": 3,
+       "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
+      }
+     ],
+     "context": {
+      "whole": [
+       {
+        "id": 0,
+        "text": "tidy の設計メモ",
+        "headingLevel": 1
+       },
+       {
+        "id": 1,
+        "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。"
+       },
+       {
+        "id": 2,
+        "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。"
+       },
+       {
+        "id": 3,
+        "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。"
+       }
+      ]
+     }
+    },
+    "result": {
+     "names": [
+      {
+       "written": "tidy",
+       "name": "tidy"
+      },
+      {
+       "written": "ファイル",
+       "name": "file"
+      }
+     ],
+     "blocks": [
+      {
+       "id": 0,
+       "text": "Design notes for tidy"
+      },
+      {
+       "id": 1,
+       "text": "tidy reads a whole file at once. This is because it has to see all the way to the end of the file to remove the blank lines there."
+      },
+      {
+       "id": 2,
+       "text": "If the tidied result is the same as the original content, tidy does not write to the file. `--check` uses this same comparison: it prints the names of the files that would change and exits with exit code 1."
+      },
+      {
+       "id": 3,
+       "text": "If tidy comes to handle large files, we will consider switching to reading them one line at a time."
+      }
+     ]
+    }
    }
-  },
-  {
-   "text": "tidy はファイルを一度に全部読み込みます。ファイルの末尾にある空行を消すには、ファイルの終わりまで見る必要があるからです。",
-   "language": "en",
-   "form": "markdown",
-   "result": {
-    "text": "`tidy` reads the whole file at once, because it has to look all the way to the end of the file to remove the blank lines at its end."
-   }
-  },
-  {
-   "text": "整えた結果が元の内容と同じなら、tidy はそのファイルに書き込みません。`--check` はこの比較をそのまま使い、変わるファイルの名前を表示して、終了コード 1 で終わります。",
-   "language": "en",
-   "form": "markdown",
-   "result": {
-    "text": "If the tidied result matches the original content, tidy does not write to that file. `--check` uses this same comparison as is, lists the names of the files that would change, and then exits with code 1."
-   }
-  },
-  {
-   "text": "大きなファイルを扱うようになったら、一行ずつ読む方式に切り替えることを考えます。",
-   "language": "en",
-   "form": "markdown",
-   "result": {
-    "text": "When you start working with large files, consider switching to a method that reads them one line at a time."
-   }
-  }
- ],
- "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit by Edit or Write asked for permission on its card, which the recording allowed at once, and a file written by Bash asked nothing, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. Each work's sent is the milliseconds from the first comment to its own, waited those from its own until it showed Doing, as it showed Waiting until a worker took it, such as once the work before it on the same file ended, and each step's after those from its Doing. <demo project> stands for the demo project's folder, which the replay names by its own. translated holds what Haiku gave each block of the prose of docs/design.md for a page in English, as the mod's command translate gave it. The works of diff were recorded later the same way, from claude -p 2.1.346 in a session of their own, on tidy as dev/spot/video/pull-request.sh makes it, each one's sent from that session's first comment."
+  ]
+ },
+ "how": "Recorded by dev/spot/video/replies.ts from claude -p 2.1.346 in one session, on tidy as dev/spot/video/demo.sh makes it, given an origin of its own, so that the workers' pushes land, with --permission-mode default and Bash and mcp__spot__start allowed, so that each edit by Edit or Write asked for permission on its card, which the recording allowed at once, and a file written by Bash asked nothing, and --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it. The comments and replies are those of dev/spot/video/script.ts, each work's steps as dev/spot/tests/e2e/record.ts records them, a post to /permissions being a card that the recording allowed. Each work's sent is the milliseconds from the first comment to its own, waited those from its own until it showed Doing, as it showed Waiting until a worker took it, such as once the work before it on the same file ended, and each step's after those from its Doing. <demo project> stands for the demo project's folder, which the replay names by its own. The works of diff were recorded later the same way, from claude -p 2.1.346 in a session of their own, on tidy as dev/spot/video/pull-request.sh makes it, each one's sent from that session's first comment."
 }

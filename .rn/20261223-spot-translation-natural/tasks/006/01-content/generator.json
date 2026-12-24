@@ -1,0 +1,10 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/tests/e2e/record.ts",
+  "dev/spot/video/README.md",
+  "dev/spot/video/record.py",
+  "dev/spot/video/replies.json",
+  "dev/spot/video/replies.ts"
+ ]
+}

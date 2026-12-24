@@ -28,19 +28,6 @@
       "task": "Bring what records and replays translations for the video and the E2E tests in step with the new request and reply: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
       "kind": "code",
       "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "007",
-      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that the user picks Claude Sonnet or Claude Haiku for it, that it reads the document's context, what each costs, and what goes again when a file changes.",
-      "kind": "readme",
-      "rests_on": [
-        "spot 0.7.0 が 2026-12-23 に出たので、CHANGELOG には 0.7.0 の上に新しい Unreleased の節を作って書く。",
-        "表示の種類を問わず、選んだモデルで訳す。描画した HTML では、訳でタグが増減した段落は原文のまま残る。ソースの行の表示では、訳が行に合わない行だけが原文のまま残り、画面がそう知らせる。",
-        "描画した Markdown では、値段のように閉じの $ が数字の直前や空白の直後にあるものを数式と読まなくなった。訳していない表示でもそうなるので、CHANGELOG に書く。",
-        "費用と待ち時間は、decisions の測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを足す。"
-      ],
-      "stage": "development-and-tests",
       "next": "evaluator",
       "entry": "01-content"
     },

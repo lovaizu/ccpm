@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 import type { Question } from "../../../../plugins/spot/server/choice";
 import { parsed } from "../../../../plugins/spot/server/message";
+import type { PassageAsked } from "../../../../plugins/spot/server/passage";
 import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/spot/server/thread";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
@@ -35,19 +36,10 @@ type Row = v.InferOutput<typeof Kept> & { at: number };
 
 const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
 
-// TODO(rn@ccpm): 006 sends the page's command "passage" in place of "translate", which the mod no
-// longer takes, so a recording with translations now brings back refusals alone.
-/** A block of a file's prose as the page's command `translate` took it. */
-export type Translation = {
-  text: string;
-  language: "en" | "ja";
-  form: "markdown" | "source";
-};
-
 /** With `editsAsked`, the run allows each edit's card at once, as the user would. */
-export type Options = { editsAsked?: true; translations?: readonly Translation[] };
+export type Options = { editsAsked?: true; passages?: readonly PassageAsked[] };
 
-export type Translated = Translation & { result: unknown };
+export type Translated = { asked: PassageAsked; result: unknown };
 
 /**
  * `sent` in milliseconds from the run's first message to the work's own, and `waited` from its own
@@ -496,9 +488,9 @@ export async function recordRun(
     const seen: Seen[] = [];
     let isEnding = false;
     const { send, results } = pageOf(await started.page, project, seen, () => isEnding, editsAsked);
-    const translations = options.translations ?? [];
+    const passages = options.passages ?? [];
     const translating = await Promise.all(
-      translations.map(async (block) => ({ block, id: await send("translate", block) })),
+      passages.map(async (asked) => ({ asked, id: await send("passage", asked) })),
     );
     const posted: Posted[] = [];
     const isDone = () =>
@@ -522,12 +514,12 @@ export async function recordRun(
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
     const works = worksOf(messages, posted, seen, kept, project);
-    const translated = translating.map(({ block, id }) => ({ ...block, result: results.get(id) }));
+    const translated = translating.map(({ asked, id }) => ({ asked, result: results.get(id) }));
     return {
       claudeCode: version,
       model: modelOf(kept),
       works,
-      ...(options.translations !== undefined && { translated }),
+      ...(options.passages !== undefined && { translated }),
     };
   } finally {
     // A run that fails leaves no session waiting on the file that would end it.
