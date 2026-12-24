@@ -1,0 +1,10 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/domain/orchestrator.md",
+  ".claude/rules/plugin-development.md",
+  "plugins/rn/CHANGELOG.md",
+  "plugins/rn/domain/schemas/steering.schema.json",
+  "plugins/rn/domain/scripts/steering/stages.py"
+ ]
+}

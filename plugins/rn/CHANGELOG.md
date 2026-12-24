@@ -9,6 +9,11 @@
 ### Changed
 
 - rn thinks a change through before it proposes it, so it asks you only about ones you need, and tells you briefly what each is for and what it would affect.
+- The architecture document that rn makes is now the architecture strategy, アーキテクチャ方針 in Japanese.
+- The architecture strategy holds only how your whole product is built and tested to bring its user stories about, leaving out each branch, data field, and single file.
+- rn changes the architecture strategy only where your work changes the product's scope, its components' roles, or its structure.
+- The README that rn makes stays short as your product grows, holding only what a newcomer decides and starts by.
+- The product vision that rn makes stays short as your product grows, holding only what its developers decide by.
 
 ## [0.18.1] - 2026-12-23
 

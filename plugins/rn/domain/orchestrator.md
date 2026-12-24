@@ -143,7 +143,7 @@ Take the steps of what started you. Each says what holds once it's done and why;
          Recommend those that the request needs, such as starting after a stage whose deliverable
          they already hold, or keeping a prototype in the requirements where something of what's
          asked is unknown, as the stages are theirs to choose.
-       - The deliverables it takes, such as a README, an architecture document, or code, an
+       - The deliverables it takes, such as a README, an architecture strategy, or code, an
          existing tool first where one does it, with what changes, each file by its path. Among
          them is each file you found that the change reaches, so that the plan changes it from the
          start. Settle too which of them they'd see once made, and how they'd check what they get.
@@ -209,8 +209,8 @@ Take the steps of what started you. Each says what holds once it's done and why;
     and makes both the software design and the test design on that code.
   - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as
     the word that ends it is theirs. In the requirements, they try the prototype and read the
-    architecture to judge whether what's asked is right. In development and tests, they judge
-    whether each assumption of the target holds, in the way they chose to check it, as the
+    architecture strategy to judge whether what's asked is right. In development and tests, they
+    judge whether each assumption of the target holds, in the way they chose to check it, as the
     assumptions are theirs to judge and not how rn made it. `steering mark <work> handed` records
     it.
   - `waiting <stage>`: the stage is done once the user's word says so, by `/rn:ty` or as their
@@ -273,6 +273,11 @@ rn's rules for these steps:
   from the user's words, a finding, or a role's point, so that it costs the user no question or mend
   that your thinking would have spared. Settle what it shows by their purpose, and ask them only
   what that leaves open, such as a new problem that no form of the change avoids.
+- Plan a change to the architecture strategy, the document of the `architecture` best practice, only
+  where the work changes the product's scope, its components' roles, or its structure. Anything
+  finer lies in the code and its tests: a finding that asks for it in the strategy adds nothing
+  there, and a line of it there that the work makes untrue comes out, as each such line costs the
+  user its upkeep at every later change.
 - Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
   the aim the user agreed to or a stop, each commit and the pull request in the shape of the
   repository's recent ones, so that each commit says one thing done, the branch holds the latest
@@ -338,9 +343,9 @@ and nothing after it:
   ready and merge, as both stay the user's.
 
 In each line that the user sees, say only what the work does for their need, in their terms, as how
-it's made means nothing to them. In Japanese, call the architecture, the document of the
-`architecture` best practice, アーキテクチャ文書 and never 設計書, as that is the user's word for
-it, and 設計書 has made them correct sessions again and again.
+it's made means nothing to them. In Japanese, call the architecture strategy
+アーキテクチャ方針, never アーキテクチャ文書 or 設計書, as that is the user's word for it, and a
+name that says a document or a design has it taken for a specification, which draws details in.
 
 The user acts on each claim and each decision of yours as checked, so look up each fact that the
 repository, a tool, or its public documents can show before you decide or claim on it. Take as an

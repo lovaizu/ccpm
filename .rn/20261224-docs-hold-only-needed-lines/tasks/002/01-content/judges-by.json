@@ -9,7 +9,7 @@
       {
        "id": "N1",
        "about": "the whole",
-       "what": "Does each line concern the whole product and say how it's built to bring its user stories about, with no rule that one test case, a given, a when, and a then, would show to hold, beside the user stories, which give its scope, and Test strategy, which says how it's checked that they come about?"
+       "what": "Does each line concern the whole product and say how it's built to bring its user stories about, beside the user stories, which give its scope, and Test strategy, which says how it's tested: either as what a later condition asks for, at the level it asks for it, or as a choice of how the parts divide, depend, and act on one another, what they're built with, or how they're tested?"
       }
      ]
     },
@@ -89,7 +89,7 @@
       {
        "id": "N13",
        "about": "Test strategy",
-       "what": "Does Test strategy give, in its table alone, only the checks that show the product's user stories brought about, picked from the test strategy guide, each with its test target, its kind, when it runs, and for a quality its criterion or for a benchmark what it measures?"
+       "what": "Does Test strategy give, in its table alone, the checks that the test strategy guide says to pick always and each other that the user stories need by the guide's condition for it, and no more, each with its test target, its kind, when it runs, and for a quality its criterion or for a benchmark what it measures?"
       },
       {
        "id": "N14",

@@ -236,7 +236,7 @@
    "additionalProperties": false,
    "properties": {
     "stage": {
-     "description": "One of the basic flow's six stages, in its order: the hearing; the requirements, the architecture and any prototype; the design, the software design and the test design; development and tests; the refactoring; and the inspection.",
+     "description": "One of the basic flow's six stages, in its order: the hearing; the requirements, the architecture strategy and any prototype; the design, the software design and the test design; development and tests; the refactoring; and the inspection.",
      "enum": [
       "hearing",
       "requirements",
@@ -255,7 +255,7 @@
      ]
     },
     "prototype": {
-     "description": "On the requirements, true where the user keeps a prototype in them, which the work keeps and grows, so that the design takes its code in; absent where the requirements make the architecture alone.",
+     "description": "On the requirements, true where the user keeps a prototype in them, which the work keeps and grows, so that the design takes its code in; absent where the requirements make the architecture strategy alone.",
      "const": true
     }
    }

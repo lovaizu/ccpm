@@ -77,7 +77,7 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
         if each.get("prototype") and name != "requirements":
             raise Wrong(
                 f"the flow keeps a prototype in {name!r}; keep it only in the requirements, which"
-                " make it with the architecture"
+                " make it with the architecture strategy"
             )
         last = BASIC.index(name)
     return told["stages"]
