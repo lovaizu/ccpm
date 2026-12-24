@@ -1,9 +1,12 @@
 {
+  "purpose": {
+    "what": "In a narrow window, let a person read an open file's text at a readable width, with the file list and the threads still at hand.",
+    "why": "In a narrow window a line holds only one or two words, which gets in the way of what spot is for: reading a file and commenting on what one notices."
+  },
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
     "The request is issue #297 of lovaizu/ccpm. The user had the hearing done again from its first step, and what was made so far may stay.",
-    "The user agrees to the purpose and the intent first, a sentence each, before any question on the way to mend the width.",
     "Only the user marks the pull request ready and merges it, and dog reviews it before its merge, asked once the work is finished and CI is green, as the user wants every pull request reviewed so.",
     "#257, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others.",
     "Measured in Chromium at a 900px window on main at c660a6f8d with README.md rendered: the file list takes 256px, the lane 288px, and the file's pane 354px, of which the number's margin and the sheet's margins and padding take 162px, so the text gets 192px. A page opened at 1280px and narrowed to 900px gives the file list 180px and the text 268px, as each pane keeps its share.",
