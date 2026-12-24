@@ -35,7 +35,8 @@
         "The tests are the fewest that show the lines reaching the prompt from the file and from the diff, unchanged when the file changes under the open form, and bounded for a long pick."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -47,7 +48,8 @@
         "`<seen>` holds the few numbered lines around the pick, and of a long pick only those around its first and its last line, which another task has the prompt carry."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
