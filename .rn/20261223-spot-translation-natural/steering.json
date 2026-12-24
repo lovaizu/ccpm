@@ -24,20 +24,13 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Bring what records and replays translations for the video and the E2E tests in step with the new request and reply: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "008",
       "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot.",
       "kind": "code",
       "refactor": "refactor-code",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     }
   ],
   "decisions": [
