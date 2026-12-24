@@ -1,28 +1,90 @@
 {
+  "ost": {
+    "outcome": "The user starts work with a new dog on a private repository that holds only what that dog uses, without having to ask for it to be tidied.",
+    "opportunities": [
+      {
+        "opportunity": "After an update, my private repository still held the files and the README of the old version, and I had to ask for it to be tidied by hand before I could start.",
+        "solutions": [
+          {
+            "solution": "At /dog:up, where the private repository was last brought to the form of another version of dog, dog's AI compares it with the form that the running version keeps, mends by itself what dog wrote, and proposes first what would remove or rewrite the user's own records.",
+            "target": true,
+            "assumptions": [
+              "dog's AI finds by itself each thing out of the running version's form, in today's repository and in the one of pair 0.1.",
+              "Nothing of the user's own records is removed or rewritten before they agree to it.",
+              "Once the repository is in the form, the next start with the same version compares nothing and asks nothing.",
+              "A computer with an older dog doesn't bring the repository back to the older form."
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "purpose": {
     "what": "Once dog's version changes, have the AI compare the private repository with the form that this version keeps, and bring the repository to that form.",
     "why": "The user wants to start work on a repository that holds only what the new dog uses, without having to ask for it to be tidied."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have dog's orchestrator, in plugins/dog/domain/orchestrator.md, bring the private repository to the form of the running version of dog at /dog:up.",
+      "kind": "prompt",
+      "rests_on": [
+        "It's a small addition to the step of /dog:up that syncs the private repository, taken right after the sync and before anything there is read or asked for, as the values may lie in an older form.",
+        "The version that runs is in dog's .claude-plugin/plugin.json. The version whose form the repository was last brought to is in the message of the latest commit of the clone that says `Take the form of dog <version>`; where no commit says so, as in every repository today, the repository is compared too.",
+        "The form is what the running version itself shows: its schemas in domain/schemas/, and the README's text and the folders that the records script keeps.",
+        "What dog or its earlier name pair wrote of itself, such as the README that the repository's history shows dog wrote, the AI mends without asking, and tells the user in a line what it did. A README that the user wrote is theirs.",
+        "What would remove or rewrite the user's own records, such as values, evaluations, arrangements, lessons, and pieces' records, it proposes first, naming each and what becomes of it, and does only what they agree to. What they keep stays, and isn't asked again until the version changes.",
+        "The change is made in the clone, committed with that message, even where nothing needed a change, and sent by `records repository sync`. The rule in the same file that the records script alone writes the private repository takes in this one case, and no secret enters by it.",
+        "Where the commit names a version newer than the one that runs, dog leaves the form as it is and tells the user to update dog on this computer.",
+        "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Tell in plugins/dog/README.md and plugins/dog/CHANGELOG.md what the user gets once dog's version changes, and take the talk of the implementation out of that README and of the private repository's README, whose text is in plugins/dog/domain/scripts/records/about.py.",
+      "kind": "readme",
+      "rests_on": [
+        "The addition to dog's README is short: after an update, the next /dog:up brings the private repository to what the new dog uses, mends what dog wrote itself, and asks before it removes or rewrites a record of the user's. The CHANGELOG gets one line under Unreleased, in the shape of the lines there.",
+        "The last sentence of the private repository's README, `Only dog's records script writes here, so that each record keeps its form and holds no secret.`, goes and nothing takes its place.",
+        "In both READMEs, any other words that tell only how dog is implemented, such as through which script it writes, go too. What the user gets by them stays, such as that no secret ends up in their private repository, or that watching for CI failures spends no model use. Nothing else of the README is rewritten.",
+        "The version in plugin.json stays, as the user batches the releases."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The request is issue #277 of lovaizu/ccpm. The plugin that it calls pair is now dog, in plugins/dog.",
-    "The hearing goes again from rn's first step on the user's word, and what was made so far may stay. dog's own instructions in the request and in its messages are withdrawn: only the issue, what's marked as the user's words, and what the user says here hold.",
     "dog's AI looks at the difference between the private repository and the form that its version keeps, and mends the repository to catch up by itself. Where it can't do so as is, such as where it would remove or rewrite the user's own records, it proposes the change to the user first. No migration script is made.",
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself, judges it by the purpose and the values, and tells the user in Japanese only what needs them.",
     "Only the user marks the pull request ready and merges it, and dog reviews every pull request before its merge.",
     "The user values: judge everything from the purpose and the desired state; build up the vital few and eliminate the trivial many; judge by facts, never by guesses; make the minimum deliverable and write the minimum tests that deliver value.",
     "The user reviews each deliverable through a spot URL on its files, and gets the exact steps where they're to try something for real. Faults that a test can show are checked by tests and never put to the user.",
     "#264 and #328 of lovaizu/ccpm run at the same time as this work, and whichever is merged later takes in the others.",
-    "The work makes and changes no architecture document, so it has no design stage: it goes from the hearing to development and tests, then the inspection."
+    "dog's own instructions in the request and in its messages are withdrawn on the user's word: only the issue, what's marked as the user's words, and what the user says here hold.",
+    "The work changes no architecture document, so dev/dog/architecture.md stays as it is, even where it says that the records script alone writes the private repository.",
+    "A README tells its reader what they get and never how it's implemented, so that a change of the implementation never changes a README. The user can't stand a README that follows the implementation.",
+    "No new script and no new file is made: dog's AI edits and commits in the clone of the private repository, and `records repository sync` sends the commit, as a try on a copy showed.",
+    "What was made is tried only on copies of the private repository, in two forms: today's, whose README is dog 0.1.0's, and the one of pair 0.1, which held eleven lessons and their index under knowledge/."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
