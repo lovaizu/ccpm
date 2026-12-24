@@ -34,11 +34,13 @@
         "名前の一覧はどちらのモデルの訳でも Sonnet が作るので、ファイルと言語ごとに一つだけ残し、モデルごとに分けない。一覧作りが失敗しても、訳は一覧なしで進む。",
         "訳の途中で返事が切れても、届いた段落は表示し、残す。届かなかった段落は原文のまま残り、理由が画面に出る。",
         "訳はモデルごとに残す。前の頼み方で作った訳がブラウザーに残っていても使わない。ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。",
-        "訳の書き方の指示(GUIDES、KEPT と、形ごとの規則の訳し方の部分)は、ユーザーがよいとした訳を作った言葉なので変えない。返事の形と頼みの文だけを変える。"
+        "訳の書き方の指示(GUIDES、KEPT と、形ごとの規則の訳し方の部分)は、ユーザーがよいとした訳を作った言葉なので変えない。返事の形と頼みの文だけを変える。",
+        "訳の頼みには「下書きを考えず、すぐ返事を書き始める」と伝える(2026-12-24 の測定)。Haiku のスライドの冒頭は 6〜9 秒が約 1 秒になり、訳文の質は変わらなかった。名前の一覧の頼みには加えない。「作業」が「ワーク」になるなど、名前の質が落ちた。"
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "014",
@@ -48,7 +50,8 @@
         "walkthrough.mp4 と、訳のほかの記録は変えない。"
       ],
       "stage": "development-and-tests",
-      "next": "fixer"
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "015",
@@ -59,6 +62,17 @@
       ],
       "stage": "development-and-tests",
       "next": "fixer"
+    },
+    {
+      "id": "017",
+      "task": "Mend S4 of dev/spot/architecture.md where the translation block by block turned out to work otherwise than it says.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
     },
     {
       "id": "016",

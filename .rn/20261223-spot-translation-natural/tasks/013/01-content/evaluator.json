@@ -1,0 +1,114 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "code N1",
+      "lines": [
+        "// When each item of the list that a model's JSON reply holds is whole, while the model still writes",
+        "// What a passage's translation gives the page as it comes: how each block of the passage shows, and",
+        "// Which blocks of a file go to the model together, and in what form with the whole file.",
+        "// In what order the works that wait for a turn go, where only a few may go at once."
+      ]
+    },
+    {
+      "condition": "code N3",
+      "lines": [
+        "  // By then the API holds the whole file in its cache, where the others find it.",
+        "  const names = kept ?? (await namesOf(asking.by, opening.side));",
+        "    if (part.length > 0) await tellServer($, socket, \"/parts\", { id, part });",
+        "      const doneBefore = ended === \"cut\" ? (came.at(-1)?.lineNumber ?? 0) : Infinity;"
+      ]
+    },
+    {
+      "condition": "code N4",
+      "lines": [
+        "      // The model may have had more to write of the run where a reply broke off.",
+        "// So few that a long file sends no burst that the API's rate limit turns away.",
+        "// No mark for the cache, as the first passage goes beside it, so neither finds the other's there.",
+        "  // So that the file waits into no other case."
+      ]
+    },
+    {
+      "condition": "code N6",
+      "lines": [
+        "import { passageEnded, passagePartsOf } from \"../../../../../../plugins/spot/hooks/translate\";",
+        "  await pull(engine, \"http.fetch, the commands, a passage\");",
+        "    await server.tell(\"/parts\", { method: \"POST\", ...json(part) });"
+      ]
+    },
+    {
+      "condition": "code N8",
+      "lines": [
+        "(cd dev/checks/typescript && bun install --frozen-lockfile)",
+        "bun run --cwd dev/spot test",
+        "   `bun run --cwd dev/spot test --randomize --seed=<seed>` with the seeds 11, 22, and 33: each case"
+      ]
+    },
+    {
+      "condition": "code N9",
+      "lines": [
+        "  const asked = passageAskedOf(params);",
+        "    blocks: v.pipe(v.array(Block, BLOCK), v.nonEmpty(\"a passage must hold a block to translate\")),",
+        "    text: \"spot: a part's \\\"id\\\" must be a command's id, not left out\","
+      ]
+    },
+    {
+      "condition": "test-implementation N1",
+      "lines": [
+        "The report serves one decision: whether every behavior of spot's code still holds, so that a",
+        "The report serves one decision: whether spot's cases hold on its real server and page, so that the"
+      ]
+    },
+    {
+      "condition": "test-implementation N2",
+      "lines": [
+        "- `<process>-<id>.json`: what one process counted, which the report merges.",
+        "- `page.jsonl`: each step of the case that the run took, from which the report counts each Then."
+      ]
+    },
+    {
+      "condition": "test-implementation N3",
+      "lines": [
+        "[checks.ts](checks.ts) checks, from a run's records alone, that the run ran as its case means. The",
+        "report counts a run only where it passes them all."
+      ]
+    },
+    {
+      "condition": "test-implementation N4",
+      "lines": [
+        "No case asks a judge. Each double of something outside spot gives each result from a record of",
+        "Code decides each Then and each check, so no step asks a judge. Each test of a check fails where",
+        "    if (!(\"chunks\" in answer && \"result\" in answer)) throw new Error(`${name} holds no reply`);"
+      ]
+    },
+    {
+      "condition": "test-implementation N5",
+      "lines": [
+        "1. One module, `server/probe.ts`: its case passed, and the report counted it.",
+        "2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.",
+        "3. Every case three times, each in a shuffled order, by"
+      ]
+    },
+    {
+      "condition": "test-implementation N6",
+      "lines": [
+        "// A reload of the page takes the mark away, so that expectNoReload() tells whether the page",
+        "// How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS."
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "code N2",
+      "good_when": "A maintainer who calls what this change offers learns how from its names and types alone, and each doc comment they meet tells them a purpose, a reason, a policy, or a unit or base. Now several retell behavior that would go stale unseen as the code changes: that a reader \"takes each piece\" of a reply \"in turn\" and gives what it ends stands in three places (itemReader() in items.ts, passagePartsOf() in translate.ts, ModelRoute in commands.ts), and the like stands on checkReply(), blocksPartOf(), piecesPartOf(), partOf(), and translationIn(). A maintainer who awaits translatePassage() takes from its name that the passage is translated, and learns only from its comment that it resolves at the first translation."
+    },
+    {
+      "condition": "code N5",
+      "good_when": "A maintainer who breaks any behavior of the translation sees a test fail whose name says the case. Two cases have none now. A run of a source that the model found nothing to translate in is kept as written, so that a page opened anew shows its code and asks for nothing: with an empty text kept in its place, that page showed the run blank, and all 1934 tests still passed. And the names of a file opened while a long file's passages wait go ahead of those, as its first passage does: with the names put behind them, all tests still passed too, though the rest of that file waits for its names."
+    },
+    {
+      "condition": "code N7",
+      "good_when": "A maintainer who changes how the mod hands on a reply learns from the tests when a part could reach the server out of the model's order or after the answer, as the page drops a part that comes after its answer and leaves that block as written. Now the test named \"each block goes to the page before the reply ends, and the answer after them\" passes, with every other test, even where the mod no longer waits for each part to reach the server, so it doesn't show what its name and the code's own comment promise."
+    }
+  ]
+}
