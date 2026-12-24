@@ -37,12 +37,13 @@
         "While the pane is hidden, its border goes with it, the open file takes its room, and the keyboard and a screen reader don't reach what's in it.",
         "UI SDK 0.1.0-beta.25, which the page already uses, does the moves: the tree's controller has expandAll() and collapseAll(), and a resizable panel takes collapsible with the group's controller's collapse() and expand(), as its docs/components/tree.md and resizable.md say. No new package.",
         "Panes.tsx keeps each pane's shown width through onLayoutCommit, so a hidden pane's width of 0 must never be kept as the user's width.",
+        "As the pane hides or shows, the lane of threads keeps the width that it shows, so the open file alone takes or gives up the tree's room.",
         "Opening every folder of a repository of over a thousand files, such as this one, must not make the page stand still; measure it in a real browser."
       ],
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     }
   ],
   "decisions": [
