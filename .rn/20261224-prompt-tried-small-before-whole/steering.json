@@ -31,7 +31,7 @@
         "The orchestrator's part points to the best practice for the steps and repeats none of them, and the change is the least that has the orchestrator do its part."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "orchestrator",
       "entry": "01-content"
     }
   ],

@@ -211,8 +211,12 @@ Take the steps of what started you. Each says what holds once it's done and why;
     the word that ends it is theirs. In the requirements, they try the prototype and read the
     architecture to judge whether what's asked is right. In development and tests, they judge
     whether each assumption of the target holds, in the way they chose to check it, as the
-    assumptions are theirs to judge and not how rn made it. `steering mark <work> handed` records
-    it.
+    assumptions are theirs to judge and not how rn made it. Where the work made a prompt, they also
+    run the product whole with it, its user acceptance test (UAT), and you judge that run from its
+    transcript, as the last condition of
+    `<rn's folder>/domain/best-practices/prompt/best-practice.json` says, as the prompt's maker can't
+    talk to them, and the result that they see doesn't show whether it came by luck.
+    `steering mark <work> handed` records the hand-over.
   - `waiting <stage>`: the stage is done once the user's word says so, by `/rn:ty` or as their
     decisions already give it, such as checks they chose to judge it by, as only they know whether
     what they hold does what they're after; `steering mark <work> signed` records it. Before that,
@@ -240,7 +244,11 @@ Take the steps of what started you. Each says what holds once it's done and why;
   from it, as the work otherwise stands still or makes it again. A problem with what a closed task
   made goes in as a new task whose next is fixer, in the stage where the work stands, with no
   `refactor`, so that a small mend, such as a rename, costs the work no more than the mend itself,
-  as the work never moves back and the refactoring is a stage of its own. Where an assumption fails,
+  as the work never moves back and the refactoring is a stage of its own. A change to a prompt for
+  what a run of it showed, whether the user's UAT, a role's run, or your own, is the user's to agree
+  to before anyone makes it, from the facts and the fixes that the prompt best practice's last
+  condition asks for, as mends made run after run without them pile up into rules that each hold for
+  one case. Where an assumption fails,
   a new solution with why is theirs to agree to, as what the work aims at is theirs, and each
   deliverable made on the old one is made anew. What the user meant reaches the fixer as its
   problem, as rn's rule on the user's words to a role says. What of their words lasts beyond the
