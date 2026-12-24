@@ -52,6 +52,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Bring N16 of plugins/rn/domain/best-practices/prompt/best-practice.json, and what points to it, to the design of the five steps that the user agreed to.",
+      "kind": "meta",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

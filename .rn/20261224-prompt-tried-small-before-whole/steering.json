@@ -22,16 +22,7 @@
     "what": "Have rn, when it makes a prompt, go from role-play, to design and making, to a role-play that forms hypotheses, to a check of each at its one point, to a UAT, so that it makes the prompt while seeing that the AI acts as meant.",
     "why": "End the round of adding steps and instructions, running the whole, and mending by the result alone, which takes long, turns the prompt into a pile of ad hoc instructions, and never shows why a good result came."
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Bring N16 of plugins/rn/domain/best-practices/prompt/best-practice.json, and what points to it, to the design of the five steps that the user agreed to.",
-      "kind": "meta",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English; the user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose and the user's values, and brings them in Japanese only what needs them.",
     "The user agreed to the design of the text: five steps named with their terms, role-play, hypothesis, verify, pinpoint, and UAT, which the best practice writes as they are: (1) role-play to picture the work, (2) design and make, (3) role-play to form hypotheses, (4) verify each hypothesis at its pinpoint, (5) UAT. In 4 and 5 the JSONL is judged first by whether the AI acted as meant, then by whether the result came of that. A fault goes, with the facts and proposed fixes, to the user, and once they agree back to step 2: design again by the best practice, mend, and verify the same pinpoint, never piling up instructions and running the whole again.",

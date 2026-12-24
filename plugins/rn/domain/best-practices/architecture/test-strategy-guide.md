@@ -40,11 +40,12 @@ guide links them and copies nothing:
 - Prompts\
   A product that holds a prompt is tested during the work by the unit tests of its scripts, static
   analysis, and code coverage. Whoever makes a prompt tries it by the steps in the last condition of
-  [the prompt best practice](../prompt/best-practice.json): alone at each point where its AI judges,
-  and last by the user's E2E run, which is its user acceptance test (UAT), once the product's unit
-  tests pass. The Test strategy picks the E2E run, and leaves the checks at one point to the making
-  of the prompt. It picks no integration testing, property-based testing, or traceability.
-  A check at one point shows early whether the AI judges there as meant, and which part a fault comes
+  [the prompt best practice](../prompt/best-practice.json): alone at each pinpoint,
+  a point where its AI judges, and last by the user's E2E run, which is its user acceptance test
+  (UAT), once the product's unit tests pass. The Test strategy picks the E2E run, and leaves the
+  runs at a pinpoint to the making of the prompt. It picks no integration testing, property-based
+  testing, or traceability.
+  A run at a pinpoint shows early whether the AI judges there as meant, and which part a fault comes
   from, but only for the situation it's given. The E2E run shows how the AI judges each new fact of
   a real request, and how the parts work together. A test that plays a prompt's part checks only
   what its writer copied of the prompt, so its cases pass while the prompt and the scripts drift
