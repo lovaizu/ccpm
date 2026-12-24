@@ -24,8 +24,8 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Mend N16 of plugins/rn/domain/best-practices/prompt/best-practice.json, so that a fault that a trial shows takes the maker back to design by the best practice, and a check at one point keeps the maker's own setup out.",
+      "id": "005",
+      "task": "Bring N16 of plugins/rn/domain/best-practices/prompt/best-practice.json, and what points to it, to the design of the five steps that the user agreed to.",
       "kind": "meta",
       "stage": "development-and-tests",
       "next": "fixer",
@@ -34,12 +34,11 @@
   ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English; the user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose and the user's values, and brings them in Japanese only what needs them.",
-    "The five steps are those of issue #264, with the user's own terms kept: role-play, hypothesis, a check at one point, and UAT. A trial's transcript, the JSONL, is judged first by whether the AI acted as meant, then by whether the result came of that.",
+    "The user agreed to the design of the text: five steps named with their terms, role-play, hypothesis, verify, pinpoint, and UAT, which the best practice writes as they are: (1) role-play to picture the work, (2) design and make, (3) role-play to form hypotheses, (4) verify each hypothesis at its pinpoint, (5) UAT. In 4 and 5 the JSONL is judged first by whether the AI acted as meant, then by whether the result came of that. A fault goes, with the facts and proposed fixes, to the user, and once they agree back to step 2: design again by the best practice, mend, and verify the same pinpoint, never piling up instructions and running the whole again.",
     "The work adds the five steps to rn's prompt best practice, together in its last condition, N16, and brings only the texts that contradict them into step: the test strategy guide, the architecture best practice's N14, ccpm's plugin guide, and the CHANGELOG. rn's orchestrator and other roles stay as they are, as the user takes the work to be the best practice alone. No code changes.",
     "#328, with #289, and #277 run beside this work, and #328 changes the architecture best practice and the test strategy guide too, so this work keeps its part there small and whichever is merged later takes in the other. #272 changes the prompt best practice and waits on this work's merge.",
     "Only the user marks the pull request ready and merges it, and the change goes under Unreleased, as the user batches releases.",
-    "Where a trial shows a fault, the maker goes back to the best practice, designs again, and only then mends, rather than piling up instructions and comparing results run after run.",
-    "This work itself goes by the five steps, as the user agreed: a role-play as a maker of a prompt, a design shown to the user in Japanese and agreed before the best practice is written, a role-play with what was written to form hypotheses, a check of each at its one point by a real AI run judged from its JSONL, with a fault taken back to the design once the user agrees, and before the merge a UAT in which rn makes a real prompt and the user sees it. What's on the branch so far is material for the design, not agreed text."
+    "This work itself goes by the five steps, as the user agreed: a role-play as a maker of a prompt, a design shown to the user in Japanese and agreed before the best practice is written, a role-play with what was written to form hypotheses, a check of each at its one point by a real AI run judged from its JSONL, with a fault taken back to the design once the user agrees, and before the merge a UAT in which rn makes a real prompt and the user sees it. The first role-play is done and the user agreed to the design."
   ],
   "flow": {
     "stages": [

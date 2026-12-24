@@ -43,6 +43,15 @@
       "next": "orchestrator",
       "entry": "01-content",
       "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Mend N16 of plugins/rn/domain/best-practices/prompt/best-practice.json, so that a fault that a trial shows takes the maker back to design by the best practice, and a check at one point keeps the maker's own setup out.",
+      "kind": "meta",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }
