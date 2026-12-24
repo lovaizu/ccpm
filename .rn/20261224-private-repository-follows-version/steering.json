@@ -26,14 +26,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "handed"
+        "word": "given"
       },
       {
         "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
