@@ -2,11 +2,11 @@
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
-    "The request is issue #297 of lovaizu/ccpm, and the work keeps to what it names, as the user wants the remaining issues worked off quickly.",
+    "The request is issue #297 of lovaizu/ccpm.",
     "Only the user marks the pull request ready and merges it.",
     "#257, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others; #314 changes dev/spot/src/features/sheet/Sheet.tsx too.",
     "Measured in Chromium at a 900px window on main at c660a6f8d with README.md rendered: the file list takes 256px, the lane 288px, and the file's pane 354px, of which the number's margin and the sheet's margins and padding take 162px, so the text gets 192px. The page narrowed from 1280px to 900px gives the file list 180px, as each pane keeps its share, while a page opened at 900px gives it its fixed 256px.",
-    "Proposed to the user and waiting for their word: the file list opens at a fifth of the window, no wider than its 256px of now, and a narrow pane takes smaller margins around the text, so that the text gets 332px at 900px with the lane as it is, as a trial in Chromium showed, with no change to Sheet.tsx, which #314 changes.",
+    "The user agrees to the purpose and the intent first, a sentence each and alone, and only then is asked how to mend the width. The way to propose then: the file list opens at a fifth of the window, no wider than its 256px of now, and a narrow pane takes smaller margins around the text, so that the text gets 332px at 900px with the lane as it is, as a trial in Chromium showed, with no change to Sheet.tsx, which #314 changes.",
     "Once the work is finished and CI is green, and before the user is told that it can be merged, dog reviews the pull request, asked by the message \"Review lovaizu/ccpm 297-readable-width-in-narrow-window.\" to the session /dog:up コマンド, and again where commits that change the deliverables follow the review, as the user wants every pull request reviewed before its merge."
   ],
   "flow": {
