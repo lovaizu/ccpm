@@ -24,17 +24,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Bring the software-design, test-design, and code best practices, and any other best practice that rests on the architecture, to the architecture strategy: what it no longer holds, such as each branch and each data field, comes from the user stories and lies in the code and its tests.",
-      "kind": "meta",
-      "rests_on": [
-        "From issue #289: the software design asks where each piece of state lives and for how long, how the parts depend on each other, and which tool checks it, where the detail belongs; the code best practice asks how many calls each request makes to an outside service, as one page request of Nudge ran gh 105 times, 97 of them for one value that no component held."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "006",
       "task": "Bring rn's and dog's product visions, dev/rn/product-vision.md and dev/dog/product-vision.md, to their purpose by the product-vision best practice of task 003.",
       "kind": "product-vision",

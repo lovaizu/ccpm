@@ -27,10 +27,11 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<interface>`: for each handoff of the architecture that reaches the module, one name with the
->   types it takes and gives, a doc comment only for the purpose, the intent, the reason for a
->   choice, a policy, or a unit or a base, such as pixels or counted from 1, that the name can't
->   carry as `widthPx` or `lineFrom1` does, and a body that fails when called.
+> - `<interface>`: for each handoff that reaches the module, whether the architecture draws it or
+>   leaves it to the components' roles to tell, one name with the types it takes and gives, a doc
+>   comment only for the purpose, the intent, the reason for a choice, a policy, or a unit or a
+>   base, such as pixels or counted from 1, that the name can't carry as `widthPx` or `lineFrom1`
+>   does, and a body that fails when called.
 
 ## Prompt
 
