@@ -10,6 +10,12 @@ value of the report, checked on the page, where the user meets what spot's worke
 The golden path follows the Walkthrough of
 [spot's README](../../../../plugins/spot/README.md#walkthrough).
 
+The golden path also checks that the thread holds still while a worker handles its comment, on the
+real page, as the unit tests' DOM lays nothing out. It reads the thread through a whole turn of the
+ring that shows Doing, as issue #257 reports a scrollbar that came and went there. It compares the
+heights of the state's line and of the row under the reply field in Doing and in Done, as a change
+of either moves the thread when the work ends.
+
 The question follows
 [spot's README](../../../../plugins/spot/README.md#can-you-ask-claude-code-something-before-you-open-a-file),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
