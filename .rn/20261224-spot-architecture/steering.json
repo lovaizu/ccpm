@@ -28,14 +28,16 @@
       "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
       "kind": "software-design",
       "stage": "design",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "003",
       "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
       "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
         "始めるのは #314 が main に入ってから。いまのコードで全部通ることを確かめ、続く変更の守りにする。"
       ],
       "stage": "development-and-tests",
@@ -46,6 +48,7 @@
       "task": "Build the logic in its layers, the server's handlers, domain, and infra under plugins/spot/server/ and the mod's under plugins/spot/hooks/, with the server reading the repository in its own process in place of plugins/spot/scripts/ (#288), and its tests.",
       "kind": "code",
       "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
         "始めるのは #314 が main に入り、守りのテストが揃ってから。"
       ],
       "stage": "development-and-tests",
@@ -56,6 +59,7 @@
       "task": "Build the page in its layers under dev/spot/src/, its state held by the app and the page alone and handed down, and its tests, with what the tests waste gone.",
       "kind": "code",
       "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
         "始めるのは #314 が main に入り、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
         "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
       ],

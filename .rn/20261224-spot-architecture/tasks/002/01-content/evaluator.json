@@ -1,0 +1,104 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "software-design N1",
+   "lines": [
+    "| Module | The one decision that it hides | From |",
+    "| `thread.ts` | What a thread, a message, a choice, a permission request, and a place hold, those of earlier versions included | `server/thread.ts`, `choice.ts`, `permission.ts` |",
+    "| `domain/threads.ts` | What the review holds, and how a comment goes from waiting to done | `threads.ts` |",
+    "| `domain/files.ts` | Which files may be read, and as what | `scripts/tree.ts`, `file.ts`, `root.ts`, `image.ts`, `html.ts` |",
+    "| `infra/git.ts` | How Git is asked | `root.ts`, `scripts/` |",
+    "| `domain/workers.ts` | Which work runs when, what each worker has heard, and what is still untold | `workers.ts`, `heard.ts`, `untold.ts` |",
+    "| `infra/serverClient.ts` | How the server is reached, and what its answer means | `register.ts`, `published.ts` |",
+    "| `routes/index.tsx` | What is asked for as a file or a diff opens, and what a comment carries of its place | itself, `FileView`, `DiffView` |"
+   ]
+  },
+  {
+   "condition": "software-design N3",
+   "lines": [
+    "The prompts keep their words, as this work changes none: `plugins/spot/agents/worker.md` and",
+    "`domain/main-loop.md` stay, what differs from one work to the next goes to",
+    "`hooks/domain/prompts.ts`, and the requests to the models with the forms of their replies to"
+   ]
+  },
+  {
+   "condition": "software-design N4",
+   "lines": [
+    "None stops the work. Each is a place that the architecture's tree or tables don't name, with what",
+    "- Directory structure, server: no concern holds what the session does, the commands not yet pulled,",
+    "- Directory structure, mod: `hooks/domain/` names no place for where the page opens in a sandbox,",
+    "- Layers, contract: it gives the form of what the parts send one another, while the ports, the rule",
+    "- Layers, Domain and Feature: `a layer imports only what this table names` doesn't say whether a",
+    "- Test strategy, layout testing: `gets too narrow to read` at a 900-pixel window doesn't hold today"
+   ]
+  },
+  {
+   "condition": "test-design N1",
+   "lines": [
+    "The product holds prompts, so no case stands for a key result: the user's own E2E run tries that.",
+    "| `html-file` | tidy's slides open | The user presses Point, picks the first slide's paragraph, and comments; then presses Stop | The thread names the paragraph's line in `docs/slides.html` and shows **Doing**; then the thread says that the work was stopped |",
+    "| `json-file` | tidy with `docs/options.json`, an object that holds a list | The user opens it and comments on a value in the list | The file shows as headings and lists, and the comment sent names the value's line and its JSON path |",
+    "| `translation` | A page in English and `docs/design.md`, in Japanese | The user presses Translate, then turns it off and on again | Each block shows in English, then as written, then in English with no new command sent |",
+    "| `cards` | tidy as `video/pull-request.sh` makes it | The user comments on `README.md`, line 7, picks the recommended option on the card, then comments on the commands of the last slide, lines 31-32, and allows the permission card | The reply names the option and the fix shows in the file; the second card ends as allowed, and the slide's fix shows |",
+    "| `return` | `README.md` shown as source, with an open thread whose work runs | The server stops and starts on the same port, and the user then opens the address in a new tab | The first page links again and shows the thread still **Doing**; the new tab shows the same file as source with the thread open |"
+   ]
+  },
+  {
+   "condition": "test-design N2",
+   "lines": [
+    "| A comment's way, P2.1 and P9.1 | The server started by `/spot:up` | The page sends a comment, its worker writes a message and reports | The thread goes through **Doing** with the message to **Done**, and the main loop was told the comment, the message, and the note |",
+    "| A reply's way, P9.2 | That thread, and a comment made since in another | The page sends a reply | The same worker gets the reply with what was said in the other thread, once |",
+    "| Stop, P4.3 | A work under way and one that waits on the same file | The page stops the first | The first shows stopped, and the second starts |",
+    "| A permission, P2.3 | A worker that asks to edit | The page allows it | The hook gives Claude Code `allow`, and the card ends |",
+    "| The server gone and back, P3.4 | A work under way as `/spot:dn` runs | Its worker writes and ends, and `/spot:up` runs | The thread shows the message and **Done** |",
+    "| A refused message, P3.5, with task 004 | `.spot/` unwritable | The worker writes a message | The tool tells the worker that it isn't in the thread, and the page shows none |",
+    "| A refused end, P3.5, with task 004 | The same | The worker reports | The terminal says how the work stands |",
+    "| The header, S2, with task 004 | A branch with a pull request | A turn ends, then a work | `gh` ran once after each, and the page is told the branch and the pull request |"
+   ]
+  },
+  {
+   "condition": "test-design N3",
+   "lines": [
+    "What a moved module does stays as its cases of today say, and they move with it, under the path of",
+    "| `domain/threads` | A review whose `keep` throws | Each of: a comment, a reply, a message, an end, a view, a permission's answer, a resolve | `unkept` is thrown, nothing was told, and the review and the view are as before |",
+    "| `domain/diff` | `gh` that fails, then answers | The files are asked for twice | The first is `failed` with `gh`'s words, the second gives them |",
+    "| `domain/files` | Each refusal: outside, by a link too, missing, a folder, binary, over 1 MiB | The path is read | The `why` of the table, in today's words less the script's name |",
+    "| `handlers/page` | Domain that throws each `why` | A request | Its status, and the words after `spot: ` |",
+    "| `infra/serverClient` | An answer of 204, of 400, of 500, and none | `tell` | Nothing, `Refused` with the words twice, `Unreached` |",
+    "| `hooks/register` | Each cell of the table of refusals | The telling fails so | What the cell says |",
+    "| `state/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |",
+    "| `state/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |"
+   ]
+  },
+  {
+   "condition": "test-design N4",
+   "lines": [
+    "### Properties",
+    "None."
+   ]
+  },
+  {
+   "condition": "test-design N6",
+   "lines": [
+    "### Trace",
+    "None."
+   ]
+  },
+  {
+   "condition": "test-design N7",
+   "lines": [
+    "- Test strategy, scenario testing: `each main thing that the user does` lists none. The design takes",
+    "  the README's: comment, reply, resolve, question, choice, permission, stop, pull request, HTML,",
+    "  JSON, translation, and coming back. The buttons for the language, the scheme, and the models, and",
+    "  Compact and Clear, stay with the unit tests."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "software-design N2",
+   "good_when": "The makers build both sides of every handoff from the design, with nothing left to settle by themselves. For the page: whoever turns the threads to props finds, among what a thread is given, how a worker's message shows an image of the repository and opens a file that it links to, as ThreadChat does today, also in the lane with no file open, where no open file's object exists; what that no-file view is handed; how the header's part asks for Compact and Clear; how the HTML view learns that the page's language changed, on which it translates anew; and what App hands Page. For the server and the mod: whoever builds the threads and their handlers knows what each call does where its thread was resolved or its permission request has already ended, and what the mod is then answered, so that a user who resolves a thread while its work runs or its permission card is open, as they often do, meets no false word in the terminal that something is missing from the page, and its worker isn't told to post again to a thread that is gone."
+  }
+ ]
+}
