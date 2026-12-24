@@ -6,19 +6,17 @@ import {
   type TranslationModel,
 } from "../../../../plugins/spot/server/passage";
 
-/** What stands for a hard line break in a block's text and in its translation. */
-export const LINE_BREAK = "<br>";
+export const HARD_LINE_BREAK = "<br>";
 
 /**
- * `lines` are those that hard line breaks part the block's text into, left out where none does. The
- * ids from the block's own on are theirs, one for each.
+ * `lines` are those that hard line breaks part the block's text into. The ids from the block's own
+ * on are theirs, one for each.
  */
 type FileBlock = Block & { lines?: readonly string[] };
 
 /**
- * What a view shows of a file that goes to be translated, its `blocks` down the page. `words` are a
- * rendered file's without its marks, where most letters are prose, and left out for a source, whose
- * code and keys would outnumber its prose.
+ * `blocks` go in their order down the page. `words` are a rendered file's without its marks, where
+ * most letters are prose, and left out for a source, whose code and keys would outnumber its prose.
  */
 export type FileProse = {
   path: string;
@@ -35,10 +33,6 @@ export const PASSAGE_CHARS: Readonly<Record<TranslationModel, { first: number; r
   haiku: { first: 1500, rest: 3000 },
 };
 
-/**
- * Each passage holds whole blocks in their order, of at most `mostChars` characters together, or one
- * longer block alone.
- */
 export function passagesOf(blocks: readonly FileBlock[], mostChars: number): FileBlock[][] {
   const passages: FileBlock[][] = [];
   let chars = 0;
@@ -74,13 +68,14 @@ function sentOf(blocks: readonly FileBlock[]): Block[] {
   );
 }
 
-/** `came` holds what askedOf()'s blocks came back as, by id. Undefined where it lacks a line. */
 export function translationIn(
-  came: ReadonlyMap<number, string>,
+  cameById: ReadonlyMap<number, string>,
   block: FileBlock,
 ): string | undefined {
-  const lines = linesOf(block).map((text, at) => (text === "" ? text : came.get(block.id + at)));
-  return lines.includes(undefined) ? undefined : lines.join(LINE_BREAK);
+  const lines = linesOf(block).map((text, at) =>
+    text === "" ? text : cameById.get(block.id + at),
+  );
+  return lines.includes(undefined) ? undefined : lines.join(HARD_LINE_BREAK);
 }
 
 const AROUND = { before: 4, after: 2 };
@@ -104,8 +99,8 @@ function headingsOver(blocks: readonly FileBlock[], at: number): FileBlock[] {
 }
 
 /**
- * `names` is undefined while the file has none. Blocks already translated may lie between those of
- * the passage, so what's above and around it is taken for each of its blocks.
+ * Blocks already translated may lie between those of the passage, so what's above and around it is
+ * taken for each of its blocks.
  */
 export function askedOf(
   file: FileProse,

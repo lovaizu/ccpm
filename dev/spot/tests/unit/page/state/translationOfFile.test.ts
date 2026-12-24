@@ -335,6 +335,11 @@ test.each([
     [4],
   ],
   [
+    "blank, then that line stays as written, and its run alone goes",
+    { lineNumber: 5, prose: "It ends.", translation: " " },
+    [4],
+  ],
+  [
     "of a line that neither run holds, then both runs go",
     { lineNumber: 6, prose: "It ends.", translation: "終わります。" },
     [1, 4],

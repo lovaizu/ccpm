@@ -43,12 +43,12 @@ test("Given a run of one character more than a run holds, when the source is cut
   ]);
 });
 
-test("Given a long run whose lines after its first hold one least indented, when the source is cut into runs, then it's cut before that line, each part staying with the lines within it", () => {
+test("Given a long run whose lines after its first hold one least indented, away from its middle, when the source is cut into runs, then it's cut before that line, each part staying with the lines within it", () => {
   const half = "x".repeat(LONGEST_RUN / 2);
-  const lines = ["intro:", `  ${half}`, "next:", `  ${half}`];
+  const lines = ["intro:", `  ${half}`, "next:", `  ${half}`, "  one", "  two", "  three"];
   expect(runsOf(lines)).toEqual([
     { text: `intro:\n  ${half}`, linesFrom1: { start: 1, end: 2 } },
-    { text: `next:\n  ${half}`, linesFrom1: { start: 3, end: 4 } },
+    { text: `next:\n  ${half}\n  one\n  two\n  three`, linesFrom1: { start: 3, end: 7 } },
   ]);
 });
 

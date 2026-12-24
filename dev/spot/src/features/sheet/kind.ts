@@ -33,7 +33,6 @@ export type Parts = {
   /** The views offer the switch between Source and Rendered only while a kind gives this true. */
   renders?: Accessor<true | undefined>;
   translates?: Accessor<boolean>;
-  /** Whether a translation that the view asked for is still on its way. */
   isTranslating?: Accessor<boolean>;
   look?: Accessor<SheetLook>;
   body?: Accessor<Body | undefined>;
