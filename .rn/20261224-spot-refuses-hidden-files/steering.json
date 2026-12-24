@@ -21,24 +21,7 @@
     "what": "Have spot give an HTML file that it shows no hidden or secret file, and take out of spot's documents what they can't say for certain that spot protects.",
     "why": "So that fewer files that the user never meant to show reach the scripts of an HTML file that they open, and no document has them think that they're safer than they are."
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file every hidden file and folder beside the files on Vite's default list, with its unit tests in dev/spot/tests/unit/server/html.test.ts and its line in plugins/spot/CHANGELOG.md.",
-      "kind": "code",
-      "rests_on": [
-        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
-        "Both hold for the path asked for and for the path that a link leads to, as now.",
-        "This builds on what the branch has: html.ts already refuses Vite's list, and html.test.ts tests it. The test that .github/logo.svg loads turns into one of its refusal.",
-        "The tests are the fewest that show it: a hidden file, a file in a hidden folder, a link to one, and an HTML file in a hidden folder that gets the file beside it but none on Vite's list.",
-        "The comments say what holds now, and no line is wider than 100. The change adds no package.",
-        "The CHANGELOG's one line under ## [Unreleased] tells the user what an HTML file on the page no longer loads, hidden files among them, and raises no version."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, each file and folder whose name starts with a dot, and the files on the default list of Vite's server.fs.deny. The user chose this over Vite's list alone, as Express, Jupyter Server, and h5bp's nginx settings leave out hidden files as a whole. An HTML file that itself lies in a hidden folder, such as .vitepress/dist/, still opens and loads the files of its own folder, but none on Vite's list.",
@@ -55,7 +38,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "inspection",
