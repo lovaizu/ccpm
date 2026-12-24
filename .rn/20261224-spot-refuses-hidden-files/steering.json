@@ -1,16 +1,16 @@
 {
   "ost": {
-    "outcome": "A user who opens an HTML file on spot's page keeps their hidden and secret files from that file's scripts, and reads in spot's README no promise that spot can't keep.",
+    "outcome": "A user who opens an HTML file on spot's page keeps their hidden and secret files from that file's scripts, and reads in spot's documents no protection that spot can't keep.",
     "opportunities": [
       {
-        "opportunity": "I want spot to refuse hidden and secret files, such as .env, to an HTML file that I open on its page, as Vite's development server does, and its README to promise nothing that spot can't keep.",
+        "opportunity": "I want an HTML file that I open on spot's page to get no file that I never meant to show, and spot's documents to promise nothing that spot can't keep.",
         "solutions": [
           {
-            "solution": "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, and the README no longer makes the promise.",
+            "solution": "spot refuses to a shown HTML file, in any folder, every hidden file and folder and the files on Vite's default list, and its documents make no promise beyond what spot itself does.",
             "target": true,
             "assumptions": [
-              "An HTML file in any folder gets none of the files on Vite's default list, by their own name or through a link, and still gets the files that it draws with, which unit tests show.",
-              "The README makes the promise nowhere, which a reading of it shows."
+              "A shown HTML file gets no hidden file and none on Vite's list, by its own name or through a link, and still gets the files that it draws with, which unit tests show.",
+              "An HTML file that lies in a hidden folder still opens with the files of its own folder, which unit tests show."
             ]
           }
         ]
@@ -21,24 +21,61 @@
     "what": "Have spot give an HTML file that it shows no hidden or secret file, and take out of spot's documents what they can't say for certain that spot protects.",
     "why": "So that fewer files that the user never meant to show reach the scripts of an HTML file that they open, and no document has them think that they're safer than they are."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "008",
+      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file every hidden file and folder beside the files on Vite's default list, with its unit tests in dev/spot/tests/unit/server/html.test.ts and its line in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
+        "Both hold for the path asked for and for the path that a link leads to, as now.",
+        "This builds on what the branch has: html.ts already refuses Vite's list, and html.test.ts tests it. The test that .github/logo.svg loads turns into one of its refusal.",
+        "The tests are the fewest that show it: a hidden file, a file in a hidden folder, a link to one, and an HTML file in a hidden folder that gets the file beside it but none on Vite's list.",
+        "The comments say what holds now, and no line is wider than 100. The change adds no package.",
+        "The CHANGELOG's one line under ## [Unreleased] tells the user what an HTML file on the page no longer loads, hidden files among them, and raises no version."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "009",
+      "task": "Have dev/spot/architecture.md say what the server refuses to a shown HTML file now, and tag each such line by the story that it serves.",
+      "kind": "architecture",
+      "rests_on": [
+        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
+        "Both hold for the path asked for and for the path that a link leads to, as now.",
+        "The document claims no more than spot does, and promises nothing in place of what was taken out."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
-    "The user has the work done again from its hearing: what the branch holds may stay, and the purpose, the stages, the deliverables, and which files spot refuses are settled with them again, one question at a time. What dog had added to the request on its own holds no more.",
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, each file and folder whose name starts with a dot, and the files on the default list of Vite's server.fs.deny. The user chose this over Vite's list alone, as Express, Jupyter Server, and h5bp's nginx settings leave out hidden files as a whole. An HTML file that itself lies in a hidden folder, such as .vitepress/dist/, still opens and loads the files of its own folder, but none on Vite's list.",
     "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
     "The branch's commits, the pull request, and these records say what the work does, as the repository is public.",
     "The user wants dog's review of every pull request before its merge.",
-    "To weigh once the deliverables are settled: in dev/spot/architecture.md, the five lines of S3 on what a shown HTML file reads carry [S3, P5.1], while S6 is the story that they serve; and one comment line of plugins/spot/server/html.ts runs past the file's width of 100."
+    "The user chose the stages of development and tests, then the inspection. The README stays as it is, and unit tests show the refusal."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
