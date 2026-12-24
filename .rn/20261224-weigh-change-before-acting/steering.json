@@ -32,12 +32,12 @@
         "The least change that holds: no new script, record, or role."
       ],
       "stage": "design",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
       "id": "002",
-      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased.",
+      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased, and take out the TODO(rn@ccpm) mark that dev/rn/architecture.md keeps for them.",
       "kind": "prompt",
       "rests_on": [
         "The least words that hold: a purpose and intent from which the AI judges, never a checklist to fill in; a file that points to the reference names its path alone, with no summary of it.",
