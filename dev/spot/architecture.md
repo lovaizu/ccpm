@@ -164,7 +164,7 @@ Strategies:
   the user left off.\
   Over: the address alone, as each `/spot:up` then opened in Local mode.
 - A translation is found by its file, its language, its model, the block's text, the way that spot
-  asks that model for translations, and whether the view renders the file or shows its source. A
+  asks either model for translations, and whether the view renders the file or shows its source. A
   file's names are found by the file, the language, and the way that spot asks for names.
   [P6.1, P7.4, S4]\
   Intent: a file opened again, or changed by Claude Code, sends only the blocks that the picked
@@ -568,7 +568,7 @@ sequenceDiagram
       alt a rendered HTML file [S4]
         P->>H: hands the translation, with the text that it replaces (Translation) [S4]
         Note over H: puts the translation in its text's place [S4]
-        opt a translation that leaves out, adds, or renames an element of its text, even with its marks of Markdown read as the tags that they stand for [P1.2]
+        opt a translation that leaves out, adds, or renames an element of its text, even with a heading's own tag around it taken off and its marks of Markdown read as the tags that they stand for [P1.2]
           Note over H: leaves that text as written [P1.2]
         end
       else
@@ -599,8 +599,8 @@ Strategies:
   preference of its own, and is Sonnet until they pick. [P7.4]\
   Intent: the user weighs how a translation reads against what it costs, for what they're reading,
   and knows which model they're about to spend on.\
-  Over: every translation by Sonnet, as in the trials of 2026-12-24 the whole of this document cost
-  about $0.50 by it, and about a tenth of that by Haiku.\
+  Over: every translation by Sonnet, as on the page on 2026-12-24 the whole of this document cost
+  about $0.49 by it, and about $0.08 by Haiku, with Sonnet's list of the names in it.\
   Over: every translation by Haiku, as its sentences make sense but read stiffly.\
   Over: the pick of the workers' model for both, as a user who takes Haiku for a cheap translation
   would then have it make their fixes too.
@@ -705,10 +705,11 @@ Strategies:
   form fields, and the like, which stay as written. The picker hands the page the texts, a heading
   with its level, and a `<br>` parts a text in two. The page translates them together in passages, as
   the blocks of a Markdown file, and the picker puts each translation in its text's place, where a
-  pick on it names its lines through the mark of its element. Where a translation leaves out, adds,
-  or renames an element of its text, the picker reads it again with its marks of Markdown taken as
-  the tags that they stand for, and the text stays as written only where it doesn't fit then either.
-  [P1.2, P5.2, S4]\
+  pick on it names its lines through the mark of its element. The picker takes off a tag of the
+  heading's own level around a heading's whole translation, as Haiku at times adds one. Where a
+  translation still leaves out, adds, or renames an element of its text, the picker reads it again
+  with its marks of Markdown taken as the tags that they stand for, and the text stays as written
+  only where it doesn't fit then either. [P1.2, P5.2, S4]\
   Intent: the frame still loads the file from the server in its sandbox, the text that the file's
   scripts draw reads in the page's language too, and a pick names the same lines as on the file as
   written. The file's own elements stay, as they hold what its script put on them and the lines

@@ -22,20 +22,7 @@
     "what": "spot で訳したファイルを、待たされずに、上から下へ一度読めば分かる訳文で読めるようにする。",
     "why": "以前の訳は言葉を補わないと読めず、読みやすくした訳は遅すぎて、どちらもレビューに使えなかったから。"
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Mend dev/spot/architecture.md where the refactoring, the mend of the headings, and the measured costs left its words on the translation out of step.",
-      "kind": "architecture",
-      "rests_on": [
-        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
-      ],
-      "refactor": "refactor-doc",
-      "stage": "inspection",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",

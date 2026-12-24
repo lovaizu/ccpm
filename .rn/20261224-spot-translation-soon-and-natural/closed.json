@@ -42,6 +42,19 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend dev/spot/architecture.md where the refactoring, the mend of the headings, and the measured costs left its words on the translation out of step.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
+      ],
+      "refactor": "refactor-doc",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
