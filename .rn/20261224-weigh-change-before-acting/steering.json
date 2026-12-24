@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "Only the user marks the pull request ready and merges it.",
+    "The request is issue #287 of lovaizu/ccpm, whose desired state names the five things to weigh; the user has settled that it starts now, and #289, #272, and #264 are issues of their own that follow it."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
