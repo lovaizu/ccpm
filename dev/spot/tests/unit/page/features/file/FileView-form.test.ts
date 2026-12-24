@@ -1,4 +1,4 @@
-import "../../browser";
+import { bodiesAsked, reply } from "../../browser";
 import { expect, test } from "bun:test";
 import { setAll } from "../../../../../src/state/feedback";
 import { after } from "../../mount";
@@ -52,6 +52,29 @@ test("Given the comment form open on a line with a draft in it, when the file ch
   const before = form();
   await change(["zero", "one", "two", "three"]);
   expect([form() === before, form()?.value]).toEqual([true, "Why two?"]);
+});
+
+test("Given the comment form open on a line, when the file changes under it and the user sends the comment, then the comment carries the lines from three before its own to three after as they stood at the pick, each after its number", async () => {
+  await show(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]);
+  await pick(5);
+  await type("Why five?");
+  await change(["zero", "one", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  reply("POST /api/commands, tree");
+  await after(() =>
+    [...(page?.querySelectorAll("button") ?? [])]
+      .find((button) => button.textContent === "Send to Claude Code")
+      ?.click(),
+  );
+  expect(bodiesAsked().at(-1)).toEqual({
+    command: "comment",
+    params: {
+      path: PATH,
+      start: 5,
+      end: 5,
+      seen: "2\ttwo\n3\tthree\n4\tfour\n5\tfive\n6\tsix\n7\tseven\n8\teight",
+      comment: "Why five?",
+    },
+  });
 });
 
 test("Given the comment form open on a line below a thread's, when the file shrinks to fewer lines than either, then the form lies first at the file's last line", async () => {

@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Have plugins/spot/agents/worker.md tell the worker to find the part that the user means by the lines that the comment carries in `<seen>`, as the user saw them, and to ask on a card where it can't tell which part that is now.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, in step 2, where the worker now counts lines in the working tree. The trial's words were: `A comment names its lines by their numbers in the file as the user saw it, and another comment's work may have moved them since, so the lines in <seen> say which part the user means.`",
+        "A comment on the old side of the pull request's diff, on a whole file, or on no file carries no `<seen>`.",
+        "`<seen>` holds the few numbered lines around the pick, and of a long pick only those around its first and its last line, which another task has the prompt carry."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+ "result": "made",
+ "files": [
+  "dev/spot/src/features/diff/DiffView.tsx",
+  "dev/spot/src/features/file/FileView.tsx",
+  "dev/spot/src/features/sheet/Sheet.tsx",
+  "dev/spot/src/features/sheet/patch.ts",
+  "dev/spot/src/features/sheet/translatedSource.ts",
+  "dev/spot/tests/e2e/mod.ts",
+  "dev/spot/tests/unit/hooks/commands.test.ts",
+  "dev/spot/tests/unit/page/features/diff/DiffView.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileView-form.test.ts",
+  "dev/spot/tests/unit/page/features/file/FileView-html.test.ts",
+  "plugins/spot/CHANGELOG.md",
+  "plugins/spot/dist/assets/_.404_-DOTRYLDX.js",
+  "plugins/spot/dist/assets/core-aV861zxQ.js",
+  "plugins/spot/dist/assets/engine-javascript-B-xK48CB.js",
+  "plugins/spot/dist/assets/index-B-yalWFi.js",
+  "plugins/spot/dist/assets/shiki-DcaEMQBt.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CU43dEfH.js",
+  "plugins/spot/dist/index.html",
+  "plugins/spot/hooks/commands.ts",
+  "plugins/spot/server/thread.ts",
+  "dev/spot/src/features/sheet/linesSeen.ts",
+  "dev/spot/tests/unit/page/features/sheet/linesSeen.test.ts",
+  "plugins/spot/dist/assets/_.404_-BDWru_HZ.js",
+  "plugins/spot/dist/assets/core-84GmkAag.js",
+  "plugins/spot/dist/assets/engine-javascript-B_TgPc3w.js",
+  "plugins/spot/dist/assets/index-CVK83wCg.js",
+  "plugins/spot/dist/assets/shiki-peGT4Ogh.js",
+  "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-DzRw2wB-.js"
+ ]
+}

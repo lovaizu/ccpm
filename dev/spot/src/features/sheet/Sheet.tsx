@@ -28,6 +28,7 @@ import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import type { Body, Parts } from "./kind";
+import { withSeen } from "./linesSeen";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
@@ -251,6 +252,8 @@ export default function Sheet(props: {
   fill?: boolean;
   header?: JSX.Element;
   body: Body;
+  /** The file's own, whatever the view shows, a line that the page doesn't have being a hole. */
+  sourceLines: string[];
   elementOn: (range: LineRange | undefined) => number;
   topPxOf: (sheet: HTMLElement, element: number) => number;
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
@@ -263,6 +266,8 @@ export default function Sheet(props: {
     () => keptView().open,
     (range) => props.elementOn(range),
   );
+  // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
+  const pick = (range: LineRange) => openForm(withSeen(range, props.sourceLines));
   const selected = () => props.selectedOf(open(), openThread());
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
@@ -276,7 +281,7 @@ export default function Sheet(props: {
     const range = selected && linesSelected(selected, framesIn(event.currentTarget, props.onDiff));
     if (range === undefined) return;
     void copySelected(range.text, { x: event.clientX, y: event.clientY });
-    openForm(range);
+    pick(range);
   };
   return (
     <section class="h-full">
@@ -300,7 +305,7 @@ export default function Sheet(props: {
                 >
                   {props.header}
                 </FileHeader>
-                {props.body(selected, openForm)}
+                {props.body(selected, pick)}
               </div>
             </Loading>
           }

@@ -34,6 +34,8 @@ const DECK = [
   "<script>document.body.append(Object.assign(document.createElement('div'), { id: 'drawn' }))</script>",
 ];
 
+const SEEN = DECK.map((line, index) => `${index + 1}\t${line}`).join("\n");
+
 displayAsInBrowser();
 
 let top: string;
@@ -202,7 +204,7 @@ test("Given Point on, when a part of the HTML file is clicked, then the comment 
     pointing: isPointing(),
   }).toEqual({
     pointed: true,
-    open: { kind: "form", range: { start: 2, end: 2 } },
+    open: { kind: "form", range: { start: 2, end: 2, seen: SEEN } },
     form: "Comment on line 2",
     pointing: false,
   });
@@ -213,7 +215,7 @@ test("Given a part picked, when another part is clicked, then the form stays on 
   await after(() => point()?.click());
   await after(() => clickInFrame("h1"));
   await after(() => clickInFrame("section"));
-  expect(keptView().open).toEqual({ kind: "form", range: { start: 2, end: 2 } });
+  expect(keptView().open).toEqual({ kind: "form", range: { start: 2, end: 2, seen: SEEN } });
 });
 
 test("Given Point on, when Esc is pressed in the frame, then Point turns off and no form opens", async () => {
@@ -323,7 +325,10 @@ test("Given Point on, when the file changes, then the new version shows with Poi
   await after(() => clickInFrame("h1"));
   expect([shownTitle(), keptView().open]).toEqual([
     "Fixed",
-    { kind: "form", range: { start: 3, end: 3 } },
+    {
+      kind: "form",
+      range: { start: 3, end: 3, seen: "1\t<section>\n2\t\n3\t  <h1>Fixed</h1>\n4\t</section>" },
+    },
   ]);
 });
 
