@@ -34,7 +34,8 @@
         "The spinner in ContextUsed.tsx and the pull requests #314 and #325 use the same Spinner.tsx, where #314 lets a label inherit its holder's size, so the change there stays as small as it can."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

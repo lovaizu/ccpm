@@ -133,7 +133,7 @@ test("Given a step after one that failed, when the checks read the run, then the
 
 test("Given a run that passed with a step missing at the end, when the checks read it, then the order fails after the last line", () => {
   const folder = broken("page.jsonl", (lines) => lines.slice(0, -1));
-  expect(found(folder)).toEqual([{ check: CHECKS.order, place: "page.jsonl:15" }]);
+  expect(found(folder)).toEqual([{ check: CHECKS.order, place: "page.jsonl:17" }]);
 });
 
 test("Given a run that failed at a step and took none after it, when the checks read it, then they find no fault", () => {

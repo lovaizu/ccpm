@@ -65,7 +65,12 @@ export const GOLDEN_PATH = {
     { kind: "did", name: "write the comment and send it" },
     { kind: "then", name: "the comment shows Doing, with its worker's first word in its thread" },
     { kind: "then", name: "the thread gains nothing to scroll while Doing's ring turns" },
+    {
+      kind: "then",
+      name: "the state's line and the row under the reply field keep their heights from Doing to Done",
+    },
     { kind: "then", name: "the comment's result shows in its thread, and the comment shows Done" },
+    { kind: "then", name: "Stop keeps its place in the row, hidden, once Done" },
     { kind: "did", name: "write the reply and send it" },
     { kind: "then", name: "the reply goes to the worker of its thread" },
     {

@@ -9,6 +9,7 @@ import {
   expectDoing,
   expectDone,
   expectNoReload,
+  expectStand,
   expectToItsWorker,
   openReadme,
   send,
@@ -40,6 +41,32 @@ async function expectNothingToScroll(thread: Locator) {
   return saw;
 }
 
+async function heightsPxOf(thread: Locator) {
+  const heightPx = async (part: Locator) => (await part.boundingBox())?.height;
+  return {
+    state: await heightPx(exchangeOf(thread, 0).locator(":scope > :last-child")),
+    row: await heightPx(thread.getByRole("button", { name: "Resolve" }).locator("..")),
+  };
+}
+
+// The list's and the card's own heights stay out, as the words that Claude Code adds between change
+// them.
+async function expectHeightsKept(thread: Locator) {
+  await expectStand(exchangeOf(thread, 0), "Doing");
+  const doingPx = await heightsPxOf(thread);
+  await expectStand(exchangeOf(thread, 0), "Done");
+  const donePx = await heightsPxOf(thread);
+  expect(donePx).toEqual(doingPx);
+  return { doingPx, donePx };
+}
+
+async function expectStopHidden(thread: Locator) {
+  const stop = thread.getByRole("button", { name: "Stop", exact: true, includeHidden: true });
+  await expect(stop).toHaveCount(1);
+  await expect(stop).toBeHidden();
+  return { stop: "hidden" };
+}
+
 test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
   const thread = page.getByRole("region", { name: `Thread on ${LINES}` });
@@ -66,8 +93,15 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   await spot.then("the thread gains nothing to scroll while Doing's ring turns", () =>
     expectNothingToScroll(thread),
   );
+  await spot.then(
+    "the state's line and the row under the reply field keep their heights from Doing to Done",
+    () => expectHeightsKept(thread),
+  );
   await spot.then("the comment's result shows in its thread, and the comment shows Done", () =>
     expectDone(exchangeOf(thread, 0), comment),
+  );
+  await spot.then("Stop keeps its place in the row, hidden, once Done", () =>
+    expectStopHidden(thread),
   );
 
   await spot.did("write the reply and send it", () =>

@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- While Claude Code works on your comment, the words of its thread no longer shift sideways as a scrollbar comes and goes.
+- While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
 
 ## [0.7.0] - 2026-12-23
 
