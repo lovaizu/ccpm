@@ -47,7 +47,8 @@
         "The orchestrator's part points to the best practice for the steps and repeats none of them, and the change is the least that has the orchestrator do its part."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "003",
@@ -58,7 +59,8 @@
         "The guide's own Release section says what form a CHANGELOG entry takes."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

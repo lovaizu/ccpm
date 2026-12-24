@@ -1,0 +1,56 @@
+{
+ "goals": {
+  "general": {
+   "what": "The people that a deliverable is made for use it toward their aim, where no best practice of its kind exists, as it holds what their aim needs and nothing more.",
+   "critical_success_factors": [
+    {
+     "what": "The people get from the deliverable what their aim needs, and nothing more.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "the whole",
+       "what": "Does the deliverable give each of its people what they need for their aim, as agreed?"
+      },
+      {
+       "id": "N2",
+       "about": "the whole",
+       "what": "Does each part of the deliverable give its people something they need for their aim?"
+      }
+     ]
+    },
+    {
+     "what": "The deliverable fits where it lies.",
+     "necessary_conditions": [
+      {
+       "id": "N3",
+       "about": "the whole",
+       "what": "Is the deliverable in the form that the program or the person who reads it takes?"
+      },
+      {
+       "id": "N4",
+       "about": "the whole",
+       "what": "Does the deliverable say what the repository already holds, wherever it carries it?"
+      }
+     ]
+    },
+    {
+     "what": "The people can tell that the deliverable is right.",
+     "necessary_conditions": [
+      {
+       "id": "N5",
+       "about": "the whole",
+       "what": "Does the deliverable pass the check agreed for it, run as its people meet it?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "Whoever makes a prompt through rn, in any repository, finds what's wrong in it early and cheaply, and hands it over with confidence.",
+ "solution": "rn makes each prompt by five steps, each with its purpose and intent: role-play the work, design and make, role-play with the prompt to form hypotheses, check each hypothesis at its one point, and a UAT.",
+ "assumptions": [
+  "A maker who has only rn's prompt best practice takes the five steps in their order and can say why each is there.",
+  "In a check at one point and in the UAT, the maker reads the transcript and judges whether the AI acted as meant before whether the result came of that, so that a good result that came another way doesn't pass.",
+  "After a trial, the user gets the facts with a few fixes that hold for any case, and nothing is fixed before they agree."
+ ]
+}
