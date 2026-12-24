@@ -5,7 +5,8 @@
     "Issue #256's trouble is real. On 2026-12-24, with the worker's prompt of c660a6f8d run by claude -p, an earlier fix added 4 lines above the picked line 13, and the worker rewrote the wrong item in 3 of 3 runs.",
     "The place must be caught as the user picks it, not as the comment is sent or taken: the open comment form keeps its line numbers while an earlier fix changes the file, so the file read at sending already differs from what the user saw.",
     "Proposed to the user, not agreed yet: the comment carries the few lines around the picked line, each with its number, as the page showed them at the pick, and the worker finds the part by them. In claude -p runs of that prompt, the worker found the part in 4 of 4, 2 of them where the same words stand in several places.",
-    "The smallest change that brings the desired state, resting on as little of the structure of plugins/spot/hooks and plugins/spot/server as it can, as #325 redesigns them afterwards."
+    "The smallest change that brings the desired state, resting on as little of the structure of plugins/spot/hooks and plugins/spot/server as it can, as #325 redesigns them afterwards.",
+    "Once the work is finished and CI is green, and before the user is told that the pull request can be merged, ask the session \"/dog:up コマンド\" for a review by SendMessage: \"Review lovaizu/ccpm 256-comment-lands-after-lines-move.\" Ask again after commits that change the deliverables follow a review."
   ],
   "flow": {
     "stages": [
