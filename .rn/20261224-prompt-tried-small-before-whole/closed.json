@@ -31,6 +31,18 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "In plugins/rn/domain/orchestrator.md, have the orchestrator carry the part of the prompt best practice's N16 that no other role can: the UAT with the user, judged from its transcript, and the user's agreement before a prompt is changed for what a trial showed; and bring dev/rn/architecture.md into step where it says otherwise.",
+      "kind": "prompt",
+      "rests_on": [
+        "The orchestrator's part points to the best practice for the steps and repeats none of them, and the change is the least that has the orchestrator do its part."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }

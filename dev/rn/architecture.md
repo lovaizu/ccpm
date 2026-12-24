@@ -51,8 +51,6 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P2.7: an approval that would stop the work until the user comes back is turned down, and the
     one who needs it asks for it while the work goes on.
   - P2.8: the ready mark and the merge of the work's pull request stay the user's.
-  - P2.9: a prompt changes for what a run of it showed only once the user, given the facts of the
-    run, agrees to the fix.
 - P3: best practices in full
   - P3.1: each deliverable meets every necessary condition of its kind's best practice, while
     staying the least that does.
@@ -67,8 +65,6 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P4.2: a trial says what the people get once the deliverable is good, never how to make it.
   - P4.3: a deliverable is made again on its trials only a limited number of times, and each
     shortfall that they leave is mended on its own.
-  - P4.4: where the work makes a prompt, the user runs the product whole with it, and rn judges
-    that run from its transcript, by how the AI acted before what came of it.
 - P5: each fork weighed by the user's purpose
   - P5.1: each result, problem, and finding is weighed by the user's purpose before anything is
     done on it, and so is each change by whoever makes or proposes it: whose problem it solves, how
@@ -532,10 +528,6 @@ sequenceDiagram
     opt the trial finds more to do [P4.2]
       O->>O: weighs the change that each finding asks for (Result) [P5.1]
       opt a finding's problem holds, and the purpose needs its change [P5.1]
-        opt a run of a prompt showed it [P2.9]
-          O->>U: asks which fix to make, with the facts of the run and a recommendation (Decision) [P2.9]
-          U->>O: answers (Decision) [P2.9]
-        end
         O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
       end
     end
@@ -563,14 +555,6 @@ sequenceDiagram
   S-->>O: names the stage's hand-over, as it waits on the user's word (Stage) [P9.3]
   O->>U: hands over what the stage made, with how to check it (Deliverable) [P9.3]
   O->>S: records it as in the user's hands, the work still in its stage (Stage) [P9.4]
-  opt the work made a prompt, and the stage is development and tests [P4.4]
-    U->>O: runs the product whole on a real request (Deliverable) [P4.4]
-    O->>O: judges the run from its transcript (Problem) [P4.4]
-    opt the run shows the prompt falling short [P2.9]
-      O->>U: asks which fix to make, with the facts of the run and a recommendation (Decision) [P2.9]
-      U->>O: answers, and the fix is made as a change of theirs below (Decision) [P2.9]
-    end
-  end
   loop until the user gives their word [P9.3]
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
