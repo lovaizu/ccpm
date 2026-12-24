@@ -1,0 +1,90 @@
+import { expect, test } from "bun:test";
+import { withProseTranslated } from "../../../../src/state/proseInPlace";
+
+test.each([
+  [
+    "a line of code with a comment at its end",
+    "\tif (a[0] > 1) run(limit); // 上限まで(一度だけ)。\n\tstop();",
+    [{ lineNumber: 1, prose: "上限まで(一度だけ)。", translation: "Up to the limit (once), $&." }],
+    "\tif (a[0] > 1) run(limit); // Up to the limit (once), $&.\n\tstop();",
+  ],
+  [
+    "a string with an escape",
+    String.raw`"note": "\"開く\"を押します。",`,
+    [
+      {
+        lineNumber: 1,
+        prose: String.raw`\"開く\"を押します。`,
+        translation: String.raw`Press \"Open\".`,
+      },
+    ],
+    String.raw`"note": "Press \"Open\".",`,
+  ],
+  [
+    "a line of several pieces of prose, one of them starting another",
+    'labels: ["開く", "開く前に読む"], // 開く順',
+    [
+      { lineNumber: 1, prose: "開く", translation: "Open" },
+      { lineNumber: 1, prose: "開く前に読む", translation: "Read before you open" },
+      { lineNumber: 1, prose: "開く順", translation: "In the order they open" },
+    ],
+    'labels: ["Open", "Read before you open"], // In the order they open',
+  ],
+  [
+    "a line that holds the same prose twice",
+    'say("終わり"); // 終わり',
+    [
+      { lineNumber: 1, prose: "終わり", translation: "Done" },
+      { lineNumber: 1, prose: "終わり", translation: "The end" },
+    ],
+    'say("Done"); // The end',
+  ],
+])(
+  "Given %s, when the translations of its prose are put in, then each reads in the prose's place, the rest as written",
+  (_, run, translations, translated) => {
+    expect(withProseTranslated(run, translations)).toEqual({ shown: translated, isWhole: true });
+  },
+);
+
+test("Given a run with nothing to translate, when no translation is put in, then it reads as written, whole", () => {
+  const run = "const limit = 3;\nrun(limit);";
+  expect(withProseTranslated(run, [])).toEqual({ shown: run, isWhole: true });
+});
+
+test.each([
+  [
+    "prose that its line doesn't hold",
+    "// 一行目です。\n// 二行目です。",
+    { lineNumber: 2, prose: "2行目です。", translation: "It's line two." },
+  ],
+  [
+    "prose that its line holds in more places than it names",
+    "// 一行目です。\nopen(file); // open",
+    { lineNumber: 2, prose: "open", translation: "Opens it." },
+  ],
+  [
+    "a line break",
+    "// 一行目です。\n// 改行です。",
+    { lineNumber: 2, prose: "改行です。", translation: "It\nbreaks." },
+  ],
+  [
+    "a line past the run's last",
+    "// 一行目です。\n// 後です。",
+    { lineNumber: 3, prose: "後です。", translation: "It's after." },
+  ],
+  [
+    "a line before the run's first",
+    "// 一行目です。\n// 前です。",
+    { lineNumber: 0, prose: "前です。", translation: "It's before." },
+  ],
+])(
+  "Given a run of a file's source, when one of its translations comes with %s, then its line alone stays as written, and the run isn't whole",
+  (_, run, unplaced) => {
+    expect(
+      withProseTranslated(run, [
+        unplaced,
+        { lineNumber: 1, prose: "一行目です。", translation: "It's line one." },
+      ]),
+    ).toEqual({ shown: run.replace("一行目です。", "It's line one."), isWhole: false });
+  },
+);

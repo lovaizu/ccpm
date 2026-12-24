@@ -2,14 +2,7 @@
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text, Words } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
-import {
-  type Completed,
-  type Completion,
-  passageRequest,
-  passageTranslated,
-  translatedOf,
-  translateRequest,
-} from "./translate";
+import { type Completed, type Completion, passageRequest, passageTranslated } from "./translate";
 import type { Work } from "./workers";
 
 /** A command's parameters, as the page sent them. */
@@ -121,7 +114,6 @@ const TABLE: Readonly<Record<string, Route>> = {
   pr: { to: "script", script: "pr" },
   diff: { to: "script", script: "diff" },
   passage: { to: "model", request: passageRequest, result: passageTranslated },
-  translate: { to: "model", request: translateRequest, result: translatedOf },
   comment: { to: "worker", work: commentWork },
   reply: { to: "worker", work: replyWork },
   compact: { to: "slash", name: "compact" },

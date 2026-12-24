@@ -2,17 +2,18 @@
 // which blocks go to the model when, so that a block goes once to each model in each language, and a
 // file opened again, or edited, sends only the blocks that the model hasn't put into it yet.
 import type { Accessor } from "solid-js";
-import * as v from "valibot";
-import { blocksTranslatedOf } from "../../../../plugins/spot/server/passage";
-import { fieldOf, readAnswer, readByServer } from "../api/server";
-import { language, t, type LanguageName } from "../i18n/language";
-import { writtenIn } from "../i18n/written";
-import { ask, link, textOf } from "./commands";
 import {
-  keepIn,
+  blocksTranslatedOf,
+  type Name,
+  piecesTranslatedOf,
+} from "../../../../plugins/spot/server/passage";
+import { readByServer } from "../api/server";
+import { language, t } from "../i18n/language";
+import { writtenIn } from "../i18n/written";
+import { ask, link } from "./commands";
+import {
   keepNames,
   keepTranslation,
-  keptIn,
   keptNames,
   keptTranslation,
   type Written,
@@ -21,7 +22,7 @@ import { createLasting } from "./lasting";
 import { showError } from "./notices";
 import { askedOf, type FileProse, PASSAGE_CHARS, passagesOf, translationIn } from "./passages";
 import { useTranslationModel } from "./preferences";
-import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
+import { withProseTranslated } from "./proseInPlace";
 
 /**
  * `of` gives a block's translation once it has come, and undefined while the block shows as written.
@@ -42,10 +43,12 @@ type Block = FileProse["blocks"][number];
 /** `text` is undefined where the block stays as written. */
 type Settled = { text: string | undefined };
 
-/** What the page asks of one file's prose, `file` as it last stood. */
+type Passage = { side: FileProse; blocks: readonly Block[] };
+
+/** What the page asks of one file's prose, `sides` as they last stood. */
 type Asking = {
   by: Written;
-  file: FileProse;
+  sides: readonly FileProse[];
   /** By the text of each block, and undefined while its translation is on its way. */
   settled: Map<string, Accessor<Settled | undefined>>;
   /** By the text of each block that has gone in no passage yet. */
@@ -56,15 +59,16 @@ type Asking = {
 const askings = new Map<string, Asking>();
 const { inUse: translationModel } = useTranslationModel();
 
-function askingOf(by: Written, file: FileProse): Asking {
+function askingOf(by: Written, sides: readonly FileProse[]): Asking {
   const key = JSON.stringify([by.model, by.language, by.form, by.path]);
   const asking = askings.get(key) ?? {
     by,
-    file,
+    sides,
     settled: new Map(),
     unsent: new Map(),
     isNaming: false,
   };
+  asking.sides = sides;
   askings.set(key, asking);
   return asking;
 }
@@ -80,44 +84,87 @@ function settledOf(asking: Asking, text: string): Accessor<Settled | undefined> 
   return settled;
 }
 
-function unsentIn({ file, unsent }: Asking): Block[] {
-  const first = new Map(file.blocks.toReversed().map((block) => [block.text, block]));
-  return file.blocks.filter((block) => unsent.has(block.text) && first.get(block.text) === block);
+/** A text that several places or both sides hold goes once, from the first of them. */
+function unsentPassages({ sides, unsent }: Asking, mostChars: number): Passage[] {
+  const taken = new Set<string>();
+  return sides.flatMap((side) => {
+    const blocks = side.blocks.filter(({ text }) => {
+      if (!unsent.has(text) || taken.has(text)) return false;
+      taken.add(text);
+      return true;
+    });
+    return passagesOf(blocks, mostChars).map((passage) => ({ side, blocks: passage }));
+  });
 }
 
-/** By the id of each block of the passage that the reply holds whole. */
+/**
+ * `texts` holds what the passage's blocks show, by id. `whole` holds the ids of those that the
+ * browser keeps, as the others go again on a page opened anew.
+ */
+type Came = {
+  names: readonly Name[];
+  texts: ReadonlyMap<number, string>;
+  whole: ReadonlySet<number>;
+};
+
+function cameAsBlocks(result: unknown, passage: readonly Block[]): Came {
+  const { names, blocks } = readByServer(blocksTranslatedOf, result, (why) =>
+    t("notice.badTranslation", why),
+  );
+  const came = new Map(blocks.flatMap(({ id, text }) => (text.trim() === "" ? [] : [[id, text]])));
+  const texts = new Map(
+    passage.flatMap((block) => {
+      const translation = translationIn(came, block);
+      return translation === undefined ? [] : [[block.id, translation]];
+    }),
+  );
+  if (texts.size < passage.length) tellOnce(new Error(t("notice.leftOutTranslation")));
+  return { names, texts, whole: new Set(texts.keys()) };
+}
+
+// A piece whose line lies in no run of the passage tells that the reply counts its lines otherwise
+// than the file, and nothing tells of which run, so the browser keeps none of them.
+function cameAsPieces(result: unknown, passage: readonly Block[]): Came {
+  const { names, translations } = readByServer(piecesTranslatedOf, result, (why) =>
+    t("notice.badTranslation", why),
+  );
+  const placed = passage.map(({ id, text }) => {
+    const end = id + text.split("\n").length;
+    const own = translations.filter(({ lineNumber }) => id <= lineNumber && lineNumber < end);
+    const inRun = own.map((piece) => ({ ...piece, lineNumber: piece.lineNumber - id + 1 }));
+    return { id, pieces: own.length, ...withProseTranslated(text, inRun) };
+  });
+  const isEachPlaced = placed.reduce((sum, { pieces }) => sum + pieces, 0) === translations.length;
+  const whole = new Set(placed.flatMap(({ id, isWhole }) => (isEachPlaced && isWhole ? [id] : [])));
+  if (whole.size < passage.length) tellOnce(new Error(t("notice.unplacedTranslation")));
+  return { names, texts: new Map(placed.map(({ id, shown }) => [id, shown])), whole };
+}
+
+/** By the id of each block of the passage that shows its translation. */
 async function translationsOf(
-  { by, file }: Asking,
-  passage: readonly Block[],
+  { by, sides }: Asking,
+  { side, blocks }: Passage,
 ): Promise<ReadonlyMap<number, string>> {
   await takeTurn();
   try {
-    const { language, model } = by;
+    const { language, model, form } = by;
     const result = await ask(
       "passage",
-      askedOf(file, passage, { language, model, names: keptNames(by, file) }),
+      askedOf(side, blocks, { language, model, names: keptNames(by, sides) }),
     );
-    const { names, blocks } = readByServer(blocksTranslatedOf, result, (why) =>
-      t("notice.badTranslation", why),
+    const { names, texts, whole } = (form === "source" ? cameAsPieces : cameAsBlocks)(
+      result,
+      blocks,
     );
-    const came = new Map(
-      blocks.flatMap(({ id, text }) => (text.trim() === "" ? [] : [[id, text]])),
-    );
-    const before = keptNames(by, file) ?? [];
+    const before = keptNames(by, sides) ?? [];
     const named = new Set(before.map(({ written }) => written));
-    const translations = new Map<number, string>();
-    for (const block of passage) {
-      const translation = translationIn(came, block);
-      if (translation === undefined) {
-        tellOnce(new Error(t("notice.leftOutTranslation")));
-      } else {
-        translations.set(block.id, translation);
-        keepTranslation(by, block.text, translation);
-      }
+    for (const { id, text } of blocks) {
+      const translation = texts.get(id);
+      if (translation !== undefined && whole.has(id)) keepTranslation(by, text, translation);
     }
     // After the translations, as a full storage lets go of the names too.
     keepNames(by, [...before, ...names.filter(({ written }) => !named.has(written))]);
-    return translations;
+    return texts;
   } catch (error) {
     tellFailed(error);
     return new Map();
@@ -126,8 +173,8 @@ async function translationsOf(
   }
 }
 
-async function translatePassage(asking: Asking, passage: readonly Block[]): Promise<void> {
-  const settling = passage.map(({ id, text }) => {
+async function translatePassage(asking: Asking, passage: Passage): Promise<void> {
+  const settling = passage.blocks.map(({ id, text }) => {
     const settle = asking.unsent.get(text);
     asking.unsent.delete(text);
     return { id, settle };
@@ -140,19 +187,15 @@ async function sendUnsent(asking: Asking): Promise<void> {
   if (asking.isNaming) return;
   const { first, rest } = PASSAGE_CHARS[asking.by.model];
   asking.isNaming = true;
-  while (keptNames(asking.by, asking.file) === undefined) {
-    const [passage] = passagesOf(unsentIn(asking), first);
+  while (keptNames(asking.by, asking.sides) === undefined) {
+    const [passage] = unsentPassages(asking, first);
     if (passage === undefined) break;
     await translatePassage(asking, passage);
   }
   asking.isNaming = false;
-  for (const passage of passagesOf(unsentIn(asking), rest)) void translatePassage(asking, passage);
+  for (const passage of unsentPassages(asking, rest)) void translatePassage(asking, passage);
 }
 
-// TODO(rn@ccpm): 005 fills this for the form "source", whose pieces go into their lines by
-// proseInPlace.ts. Where a piece's line lies in no run of its passage, the browser keeps none of that
-// passage's runs, as nothing tells whose piece it is, and the user is told so in the words of
-// `notice.unplacedTranslation`, as where a piece doesn't fit into its line.
 /**
  * Read where a component runs, as it asks for what the file still lacks in the language and by the
  * model in use, and reads each translation as it comes. Undefined where the file's `words` are
@@ -160,10 +203,19 @@ async function sendUnsent(asking: Asking): Promise<void> {
  */
 export function translationOfFile(file: FileProse): FileTranslation | undefined {
   if (file.words !== undefined && isAsWritten(file.words)) return undefined;
-  const { path, form } = file;
-  const asking = askingOf({ language: language(), model: translationModel(), path, form }, file);
-  asking.file = file;
-  const shown = new Map(file.blocks.map(({ text }) => [text, settledOf(asking, text)]));
+  return translationOfSides([file]);
+}
+
+/**
+ * As translationOfFile(), for a diff that shows a source as it stood on each side. The sides go as
+ * one file, so that they share its names, and what stands on both goes once.
+ */
+export function translationOfSides(sides: readonly [FileProse, ...FileProse[]]): FileTranslation {
+  const [{ path, form }] = sides;
+  const asking = askingOf({ language: language(), model: translationModel(), path, form }, sides);
+  const shown = new Map(
+    sides.flatMap(({ blocks }) => blocks.map(({ text }) => [text, settledOf(asking, text)])),
+  );
   void sendUnsent(asking);
   return {
     of: (text) => shown.get(text)?.()?.text,
@@ -171,35 +223,11 @@ export function translationOfFile(file: FileProse): FileTranslation | undefined 
   };
 }
 
-// TODO(rn@ccpm): 005 brings the last views that ask for a block alone to translationOfFile(), and
-// then removes translationOf(), translatorOf(), and what only they use, with their cases.
-
 // At most this many requests go to the models at once over all files, in the order that the page made
 // them, so that the top of a file reads in the page's language soonest and a long file sends no burst
 // that the API's rate limit turns away.
 const AT_ONCE = 8;
 
-/**
- * The form of a block that the page shows translated: "markdown", a block of a Markdown file, whose
- * translation the page renders as Markdown; or "source", a run of whole lines of a file's source,
- * whose prose alone the page draws translated, each piece in its place.
- */
-export type Form = "markdown" | "source";
-
-function proseTranslationsOf(result: unknown): ProseTranslation[] {
-  const not = t("notice.notProseTranslations");
-  const Translation = v.object(
-    { lineNumber: v.number(not), prose: v.string(not), translation: v.string(not) },
-    not,
-  );
-  return readAnswer(v.array(Translation, not), fieldOf(result, "translations", not));
-}
-
-type LoneBlock = { key: string; source: string; to: LanguageName; form: Form };
-
-// Each made at the first read of its block, from what the browser kept of it where it kept the
-// block, so that the block goes to Haiku once in each language.
-const translations = new Map<string, Accessor<string | undefined>>();
 const waiting: (() => void)[] = [];
 let running = 0;
 // Each reason that a translation failed that the user has heard, as every block of a file fails
@@ -232,53 +260,4 @@ function tellFailed(error: unknown): void {
   if (!(error instanceof Error)) throw error;
   // Where the link to the session ended, session.ts has told why.
   if (link() !== "lost") tellOnce(error);
-}
-
-async function translate(block: LoneBlock): Promise<string | undefined> {
-  await takeTurn();
-  try {
-    const result = await ask("translate", {
-      text: block.source,
-      language: block.to,
-      form: block.form,
-    });
-    const { shown, isWhole } =
-      block.form === "source"
-        ? withProseTranslated(block.source, proseTranslationsOf(result))
-        : { shown: textOf(result, "text", "translate"), isWhole: true };
-    // The browser keeps no run with a line left out, so that the page asks for that line again once
-    // the user opens it anew.
-    if (isWhole) keepIn(block.key, shown);
-    else tellOnce(new Error(t("notice.unplacedTranslation")));
-    return shown;
-  } catch (error) {
-    tellFailed(error);
-    return undefined;
-  } finally {
-    passTurn();
-  }
-}
-
-export function translationOf(source: string, form: Form): string | undefined {
-  const to = language();
-  const key = `${to}\n${form}\n${source}`;
-  let translation = translations.get(key);
-  if (translation === undefined) {
-    const kept = keptIn(key);
-    const block = { key, source, to, form };
-    translation = kept === undefined ? createLasting(() => translate(block)) : () => kept;
-    translations.set(key, translation);
-  }
-  return translation();
-}
-
-/**
- * For the prose of a rendered file alone, where most letters are prose: written in the language in
- * use, or holding no letter, it reads as written, and none of its blocks goes to Haiku.
- */
-export function translatorOf(
-  prose: string[],
-): ((source: string) => string | undefined) | undefined {
-  if (isAsWritten(prose)) return undefined;
-  return (source) => translationOf(source, "markdown");
 }

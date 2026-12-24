@@ -1,6 +1,7 @@
-import { asked, bodiesAsked, commandIdAt, notices } from "../../browser";
+import { asked, bodiesAsked, notices } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
-import { settle as settleResult } from "../../../../../src/state/commands";
+import { PASSAGE_CHARS } from "../../../../../src/state/passages";
+import { answerPieces, firstPassage } from "../../sourcePassages";
 import { after, choose, toggleNamed } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
@@ -27,11 +28,12 @@ let page: HTMLElement | undefined;
 
 afterEach(() => {
   getSelection()?.removeAllRanges();
+  localStorage.clear();
 });
 
-/** `runs` is how many runs of the file go to be translated. */
-async function show(lines: string[], runs = 0): Promise<void> {
-  page = await showFile(PATH, lines, runs);
+/** `passages` is how many passages of the file go to be translated. */
+async function show(lines: string[], passages = 0): Promise<void> {
+  page = await showFile(PATH, lines, passages);
 }
 
 // The file's header, whose number is 0, names the file in a heading of its own.
@@ -308,8 +310,8 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
 const translate = () => toggleNamed(page, "Translate");
 
 // Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
-// as no blank line parts it. The page asks for the file's lines first, then for the run's
-// translation.
+// as no blank line parts it. The page asks for the file's lines first, then for its first
+// passage.
 const noteOf = (tag: string) => [
   "{",
   '  "name": "spot",',
@@ -317,7 +319,7 @@ const noteOf = (tag: string) => [
   "}",
 ];
 
-const RUN = 1;
+const PASSAGE = 1;
 
 async function translateNote(
   tag: string,
@@ -328,16 +330,11 @@ async function translateNote(
   asked.length = 0;
   await after(() => translate()?.click());
   const sent = bodiesAsked();
-  settleResult(commandIdAt(RUN), {
-    translations: [
-      {
-        lineNumber: 3,
-        prose: `開いてすぐ読めます。${tag}`,
-        translation: `It reads as soon as it opens. ${tag}`,
-      },
-    ],
-  });
-  await after(() => {});
+  await answerPieces(PASSAGE, [
+    3,
+    `開いてすぐ読めます。${tag}`,
+    `It reads as soon as it opens. ${tag}`,
+  ]);
   return sent;
 }
 
@@ -358,12 +355,7 @@ test("Given a JSON file in Japanese drawn as a document, when the page shows it,
 test("Given a JSON file in Japanese drawn as a document, when the user turns translation on, then its run goes to be translated as source, and the document reads the translated values under the names as written", async () => {
   const sent = await translateNote("on");
   expect([sent, shown().pairs]).toEqual([
-    [
-      {
-        command: "translate",
-        params: { text: noteOf("on").join("\n"), language: "en", form: "source" },
-      },
-    ],
+    [firstPassage(PATH, [{ id: 1, text: noteOf("on").join("\n") }])],
     [
       ["name", "spot"],
       ["note", "It reads as soon as it opens. on"],
@@ -387,54 +379,47 @@ test("Given a JSON file shown as Source, when the user turns translation on, the
   ]);
 });
 
-// Two runs, as a blank line parts them: the name's, lines 1 to 2, and the note's, lines 4 to 5.
-const twoRunsOf = (tag: string) => [
-  "{",
-  `  "name": "名前です。${tag}",`,
-  "",
-  `  "note": "開いてすぐ読めます。${tag}"`,
-  "}",
-];
+// Two runs, as a blank line parts them, each a passage of its own, as the spaces at the end of the
+// first fill the file's first passage: the note's, lines 1 to 2, and the name's, lines 4 to 5.
+function twoRunsOf(tag: string): string[] {
+  const note = `  "note": "開いてすぐ読めます。${tag}",`;
+  const opening = "{".padEnd(PASSAGE_CHARS.sonnet.first - `\n${note}`.length);
+  return [opening, note, "", `  "name": "名前です。${tag}"`, "}"];
+}
 
 test.each([
   ["Rendered", "a bare quote", "開いてすぐ読めます。", 'It "reads".'],
   ["Source", "a key translated", "note", "メモ"],
 ] as const)(
-  "Given a JSON file of two runs in its %s view, when the second run's translation comes with %s and then the first's comes, then the second run alone shows as written, the first reads translated, and the user is told once why",
+  "Given a JSON file of two runs in its %s view, when the first run's translation comes with %s and then the second's comes, then the first run alone shows as written, the second reads translated, and the user is told once why",
   async (view, _, prose, translation) => {
     const before = (await notices()).length;
     await show(twoRunsOf(view), 2);
     if (view === "Source") await after(() => choose(page, "Source"));
     await after(() => translate()?.click());
-    settleResult(commandIdAt(2), { translations: [{ lineNumber: 1, prose, translation }] });
-    await after(() => {});
-    settleResult(commandIdAt(1), {
-      translations: [
-        { lineNumber: 2, prose: `名前です。${view}`, translation: `It's a name. ${view}` },
-      ],
-    });
-    await after(() => {});
+    await answerPieces(PASSAGE, [2, prose, translation]);
+    await answerPieces(PASSAGE + 1, [4, `名前です。${view}`, `It's a name. ${view}`]);
     expect([
       view === "Source" ? linesShown() : shown().pairs,
       (await notices()).slice(before),
     ]).toEqual([
       view === "Source"
         ? [
-            "1{",
-            `2  "name": "It's a name. ${view}",`,
-            "3",
-            `4  "note": "開いてすぐ読めます。${view}"`,
+            ...twoRunsOf(view)
+              .slice(0, 3)
+              .map((line, at) => `${at + 1}${line}`),
+            `4  "name": "It's a name. ${view}"`,
             "5}",
           ]
         : [
-            ["name", `It's a name. ${view}`],
             ["note", `開いてすぐ読めます。${view}`],
+            ["name", `It's a name. ${view}`],
           ],
       [
         {
           type: "info",
           title:
-            "spot: the translation of lines 4-5 names this file's parts by other paths, so those lines show as written",
+            "spot: the translation of lines 1-2 names this file's parts by other paths, so those lines show as written",
         },
       ],
     ]);
@@ -448,19 +433,9 @@ test("Given a .json file with a comment, which isn't strict JSON, in Japanese, w
   asked.length = 0;
   await after(() => translate()?.click());
   const sent = bodiesAsked();
-  settleResult(commandIdAt(RUN), {
-    translations: [
-      { lineNumber: 2, prose: "待ち受けるポートです。", translation: "The port it listens on." },
-    ],
-  });
-  await after(() => {});
+  await answerPieces(PASSAGE, [2, "待ち受けるポートです。", "The port it listens on."]);
   expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
-    [
-      {
-        command: "translate",
-        params: { text: lines.join("\n"), language: "en", form: "source" },
-      },
-    ],
+    [firstPassage(PATH, [{ id: 1, text: lines.join("\n") }])],
     ["1{", "2  // The port it listens on.", '3  "port": 8080', "4}"],
     [],
   ]);

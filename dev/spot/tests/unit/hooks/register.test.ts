@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/said";
-import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import { passageRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, resultOf, settle, type Engine } from "./engine";
 import { postedTo, pull, resumeKept, spawnedEnv, started, up } from "./mod";
 
@@ -319,54 +319,49 @@ test("Given the scripts' commands and one of no route, when the mod pulls, then 
   ]);
 });
 
-test("Given a block to translate, when the mod pulls it, then Haiku translates it, and its translation goes back under the command's id", async () => {
+const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
+const FIRST = { id: 1, text: "It keeps each note." };
+const PASSAGE = {
+  language: "ja",
+  form: "markdown",
+  model: "sonnet",
+  blocks: [TITLE, FIRST],
+  context: { whole: [TITLE, FIRST, { id: 2, text: "A pick names its lines." }] },
+};
+
+test("Given a passage to translate, when the mod pulls it, then the picked model translates it, and its translation goes back under the command's id", async () => {
   const engine = await started();
   await up(engine);
-  // Haiku's recorded words, in the shape that the request's schema holds a reply to.
-  const translation = resultOf("model.complete, English into Japanese").text;
-  engine.answerWith("model.complete", "model.complete, English into Japanese", {
-    text: JSON.stringify({ text: translation }),
-    isSchemaApplied: true,
+  const reply = { names: [], blocks: [{ id: 1, text: "各メモを残します。" }] };
+  engine.answerWith("model.complete", "model.complete, a passage of a code file, by Sonnet", {
+    text: JSON.stringify(reply),
   });
-  await pull(engine, "http.fetch, the commands, a translation");
+  await pull(engine, "http.fetch, the commands, a passage");
   expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
-    [
-      [
-        translateRequest({
-          text: "Run `tidy --check` to see what [tidy](https://example.com/tidy) would change,\nwithout writing any file.",
-          language: "ja",
-          form: "markdown",
-        }),
-      ],
-    ],
-    [
-      {
-        id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
-        result: { text: translation },
-      },
-    ],
+    [[passageRequest(PASSAGE)]],
+    [{ id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21", result: reply }],
   ]);
 });
 
-test("Given a block whose translation is cut short, when the mod pulls it, then the refusal that names the reason goes back under the command's id", async () => {
+test("Given a passage whose translation is cut short, when the mod pulls it, then the refusal that names the reason goes back under the command's id", async () => {
   const engine = await started();
   await up(engine);
   engine.answer("model.complete", "model.complete, cut short");
-  await pull(engine, "http.fetch, the commands, a translation");
+  await pull(engine, "http.fetch, the commands, a passage");
   expect(postedTo(engine, "/results")).toEqual([
     {
       id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
-      result: { error: "spot: Haiku didn't translate the block: aborted" },
+      result: { error: "spot: Claude Sonnet didn't translate the passage: aborted" },
     },
   ]);
 });
 
-test("Given translations of no text and of a language that the page doesn't show, when the mod pulls them, then no model is asked, and each refusal goes back under its command's id", async () => {
+test("Given passages of no block and of a language that the page doesn't show, when the mod pulls them, then no model is asked, and each refusal goes back under its command's id", async () => {
   const engine = await started();
   await up(engine);
   await pull(
     engine,
-    "http.fetch, the commands, translations of no text and of no language of the page",
+    "http.fetch, the commands, passages of no block and of no language of the page",
   );
   expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
     [],
@@ -374,15 +369,14 @@ test("Given translations of no text and of a language that the page doesn't show
       {
         id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
         result: {
-          error:
-            'spot: translate failed: Error: a translation\'s "text" must be the block to translate, not " "',
+          error: "spot: passage failed: Error: a passage must hold a block to translate, not []",
         },
       },
       {
         id: "e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33",
         result: {
           error:
-            'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja", not "fr"',
+            'spot: passage failed: Error: a passage\'s "language" must be "en" or "ja", not "fr"',
         },
       },
     ],

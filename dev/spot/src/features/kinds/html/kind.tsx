@@ -9,7 +9,7 @@ import type { LineRange } from "../../../state/feedback";
 import { htmlProse } from "../../sheet/fileProse";
 import type { Body, Kind } from "../../sheet/kind";
 import { createRenderedTranslation } from "../../sheet/renderedTranslation";
-import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
+import { translatesDiff } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import type { DrawnText, Translated } from "./htmlPicker";
@@ -50,7 +50,7 @@ export const html: Kind = {
     });
     // What the frame has handed since it last started to translate.
     const [texts, setTexts] = createSignal<DrawnText[]>([]);
-    const { translation, isTranslating } = createRenderedTranslation(handed, () =>
+    const { translation, parts } = createRenderedTranslation(handed, () =>
       htmlProse(handed.path, texts()),
     );
     const translations = (): Translated[] =>
@@ -78,9 +78,7 @@ export const html: Kind = {
       />
     );
     return {
-      ...translatesSourceView(handed),
-      renders: () => true,
-      isTranslating,
+      ...parts,
       look: () => (handed.rendered() ? "filled" : "written"),
       header: () => (
         <Show when={handed.rendered()}>

@@ -213,8 +213,6 @@ const en = {
       `spot: the ${command} result's "${field}" must be text`,
     notSides:
       'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
-    notProseTranslations:
-      'spot: the translate result\'s "translations" must be a list of objects of a "lineNumber" and the texts "prose" and "translation"',
     badTranslation: (why: string) =>
       `spot: Claude Code sent a translation that the page can't read: ${why}`,
     leftOutTranslation: "spot: Claude's translation leaves out some parts, so they show as written",

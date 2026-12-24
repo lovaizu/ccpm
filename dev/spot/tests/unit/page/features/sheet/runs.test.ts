@@ -53,7 +53,7 @@ test("Given a long run whose lines after its first hold one least indented, when
 });
 
 test("Given a long run whose lines after its first hold several least indented, when the source is cut into runs, then it's cut before the one nearest its middle", () => {
-  const words = "y".repeat(600);
+  const words = "y".repeat(LONGEST_RUN / 2 - 10);
   const lines = [`one ${words}`, `two ${words}`, `three ${words}`, `four ${words}`];
   expect(runsOf(lines)).toEqual([
     { text: `one ${words}\ntwo ${words}`, linesFrom1: { start: 1, end: 2 } },
@@ -62,7 +62,7 @@ test("Given a long run whose lines after its first hold several least indented, 
 });
 
 test("Given a long run whose halves are long too, when the source is cut into runs, then each half is cut again the same way", () => {
-  const words = "z".repeat(600);
+  const words = "z".repeat(LONGEST_RUN / 2 - 10);
   const lines = Array.from({ length: 8 }, (_, index) => `${index + 1} ${words}`);
   expect(runsOf(lines)).toEqual([
     { text: `1 ${words}\n2 ${words}`, linesFrom1: { start: 1, end: 2 } },

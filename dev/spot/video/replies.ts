@@ -37,6 +37,7 @@ if (names.length > 0 && !existsSync(out)) {
   process.exit(2);
 }
 
+// TODO(rn@ccpm): 006 takes the file's passages as the page now sends them in place of these blocks.
 // The page reads the file's prose so, as Markdown.tsx does before it asks for a translation.
 function proseIn(text: string): Translation[] {
   const tree = treeOf(text);

@@ -1,8 +1,9 @@
 // Which blocks of a file go to the model together, and with how much of the file around them.
-import type {
-  Block,
-  PassageAsked,
-  TranslationModel,
+import {
+  type Block,
+  type PassageAsked,
+  SOURCE_TITLE_ID,
+  type TranslationModel,
 } from "../../../../plugins/spot/server/passage";
 
 /** What stands for a hard line break in a block's text and in its translation. */
@@ -84,10 +85,13 @@ export function translationIn(
 
 const AROUND = { before: 4, after: 2 };
 
-// TODO(rn@ccpm): 005 gives a source its title, the file's path as a block of the id 0, which lies
-// before the first line.
 function titleOf(file: FileProse): FileBlock | undefined {
   return file.blocks.find((block) => block.headingLevel === 1);
+}
+
+// A source has no heading that names it, but its path does.
+function pathAsTitle({ form, path }: FileProse): Block[] {
+  return form === "source" ? [{ id: SOURCE_TITLE_ID, text: path }] : [];
 }
 
 function headingsOver(blocks: readonly FileBlock[], at: number): FileBlock[] {
@@ -110,8 +114,9 @@ export function askedOf(
 ): PassageAsked {
   const { form, blocks } = file;
   const asked = { language, model, form, blocks: sentOf(passage), ...(names && { names }) };
+  const title = pathAsTitle(file);
   if (names === undefined || model === "haiku") {
-    return { ...asked, context: { whole: sentOf(blocks) } };
+    return { ...asked, context: { whole: [...title, ...sentOf(blocks)] } };
   }
   const own = new Set(passage.map(({ id }) => id));
   const places = blocks.flatMap(({ id }, at) => (own.has(id) ? [at] : []));
@@ -121,5 +126,8 @@ export function askedOf(
   );
   const besidesOwn = (taken: ReadonlySet<FileBlock | undefined>) =>
     sentOf(blocks.filter((block) => taken.has(block) && !own.has(block.id)));
-  return { ...asked, context: { above: besidesOwn(over), around: besidesOwn(near) } };
+  return {
+    ...asked,
+    context: { above: [...title, ...besidesOwn(over)], around: besidesOwn(near) },
+  };
 }

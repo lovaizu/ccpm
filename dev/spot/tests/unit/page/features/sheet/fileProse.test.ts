@@ -33,17 +33,13 @@ test("Given the texts of an HTML file, when its blocks are taken, then each goes
   });
 });
 
-// TODO(rn@ccpm): 005 builds sourceProse(), and takes `failing` off.
-test.failing(
-  "Given the lines of a code file, when its blocks are taken, then each run that holds a letter goes by its first line's number, with no words, as its code would count as English",
-  () => {
-    expect(sourceProse("src/a.ts", ["// メモ", "run();", "", "});", "", "stop();"])).toEqual({
-      path: "src/a.ts",
-      form: "source",
-      blocks: [
-        { id: 1, text: "// メモ\nrun();" },
-        { id: 6, text: "stop();" },
-      ],
-    });
-  },
-);
+test("Given the lines of a code file, when its blocks are taken, then each run that holds a letter goes by its first line's number, with no words, as its code would count as English", () => {
+  expect(sourceProse("src/a.ts", ["// メモ", "run();", "", "});", "", "stop();"])).toEqual({
+    path: "src/a.ts",
+    form: "source",
+    blocks: [
+      { id: 1, text: "// メモ\nrun();" },
+      { id: 6, text: "stop();" },
+    ],
+  });
+});

@@ -7,11 +7,12 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
 import { after, mount } from "../../mount";
+import { answerPieces } from "../../sourcePassages";
 
 let page: HTMLElement | undefined;
 
-// The page asks for the file's lines first, then for the translation of its one run.
-const RUN = 1;
+// The page asks for the file's lines first, then for its first passage.
+const PASSAGE = 1;
 
 async function show(path: string, lines: string[]): Promise<void> {
   setLanguage("en");
@@ -56,12 +57,7 @@ test("Given a text file translated, when the user picks another text file, then 
   settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
   await after(() => {});
   await after(() => toggle()?.click());
-  settleResult(commandIdAt(RUN), {
-    translations: [
-      { lineNumber: 1, prose: "最初のファイルです。", translation: "The first file." },
-    ],
-  });
-  await after(() => {});
+  await answerPieces(PASSAGE, [1, "最初のファイルです。", "The first file."]);
   asked.length = 0;
   await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
   settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });

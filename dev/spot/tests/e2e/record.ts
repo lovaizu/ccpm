@@ -35,7 +35,9 @@ type Row = v.InferOutput<typeof Kept> & { at: number };
 
 const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
 
-/** A block of a file's prose as the page's command `translate` takes it. */
+// TODO(rn@ccpm): 006 sends the page's command "passage" in place of "translate", which the mod no
+// longer takes, so a recording with translations now brings back refusals alone.
+/** A block of a file's prose as the page's command `translate` took it. */
 export type Translation = {
   text: string;
   language: "en" | "ja";

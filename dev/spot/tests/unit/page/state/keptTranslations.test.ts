@@ -40,19 +40,19 @@ test("Given a translation that the browser kept from spot's earlier way of askin
 test("Given names kept, when the file still tells of half of them, then they read, and for the other model there are none", () => {
   keepNames(BY, NAMES);
   const file = fileOf("Notes", "It keeps each note.");
-  expect([keptNames(BY, file), keptNames({ ...BY, model: "haiku" }, file)]).toEqual([
+  expect([keptNames(BY, [file]), keptNames({ ...BY, model: "haiku" }, [file])]).toEqual([
     NAMES,
     undefined,
   ]);
 });
 
 test("Given no names kept, when a file's are read, then it has none", () => {
-  expect(keptNames(BY, fileOf("It keeps each note."))).toBeUndefined();
+  expect(keptNames(BY, [fileOf("It keeps each note.")])).toBeUndefined();
 });
 
 test("Given names kept of another repository's file at the same path, when this file tells of fewer than half of them, then it has none", () => {
   keepNames(BY, NAMES);
-  expect(keptNames(BY, fileOf("It plays music."))).toBeUndefined();
+  expect(keptNames(BY, [fileOf("It plays music.")])).toBeUndefined();
 });
 
 test("Given the browser's room for the page full, when a translation is kept, then those kept before go, the earlier way's among them, the new one stays, and so does what another page keeps", () => {

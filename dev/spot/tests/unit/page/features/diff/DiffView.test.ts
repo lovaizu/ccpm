@@ -8,11 +8,11 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
 import { after, choose, mount, settleEach } from "../../mount";
+import { answerPieces } from "../../sourcePassages";
 
 const Command = v.object({
   command: v.string(),
   params: v.object({
-    text: v.optional(v.string()),
     blocks: v.optional(v.array(v.object({ text: v.string() })), []),
   }),
 });
@@ -55,8 +55,8 @@ function commands(): v.InferOutput<typeof Command>[] {
 
 function translations(): unknown[] {
   return commands()
-    .filter((body) => body.command === "translate" || body.command === "passage")
-    .flatMap(({ params }) => params.text ?? params.blocks.map(({ text }) => text));
+    .filter((body) => body.command === "passage")
+    .flatMap(({ params }) => params.blocks.map(({ text }) => text));
 }
 
 async function changed(path: string, results: unknown[]): Promise<string[]> {
@@ -137,15 +137,10 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
   };
 }
 
-// The page asks for the old side's run, then the new side's, after the pull request and the diff.
-function answerSides(path: string): Promise<void> {
-  settleResult(commandIdAt(2), {
-    translations: [{ lineNumber: 2, prose: `古い行 ${path}`, translation: `An old line ${path}` }],
-  });
-  settleResult(commandIdAt(3), {
-    translations: [{ lineNumber: 2, prose: `新しい行 ${path}`, translation: `A new line ${path}` }],
-  });
-  return after(() => {});
+// The page asks for the new side's run, then the old side's, after the pull request and the diff.
+async function answerSides(path: string): Promise<void> {
+  await answerPieces(2, [2, `新しい行 ${path}`, `A new line ${path}`]);
+  await answerPieces(3, [2, `古い行 ${path}`, `An old line ${path}`]);
 }
 
 const translatedRows = (path: string) => [
@@ -174,16 +169,9 @@ test.each(PATHS)(
   async (path) => {
     await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
     await after(() => toggle()?.click());
-    // After the pull request and the diff.
-    const sent = bodiesAsked().slice(2);
     await answerSides(path);
-    expect([sent, rows()]).toEqual([
-      [oldNote(path), newNote(path)].map((text) => ({
-        command: "translate",
-        params: { text, language: "en", form: "source" },
-      })),
-      translatedRows(path),
-    ]);
+    const sent = translations();
+    expect([sent, rows()]).toEqual([[newNote(path), oldNote(path)], translatedRows(path)]);
   },
 );
 
@@ -245,25 +233,17 @@ test.each([
   async (_, line, place) => {
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
-    const first = {
-      lineNumber: 1,
-      prose: `一行目 ${place}`,
-      translation: `Line one ${place}`,
-    };
-    settleResult(commandIdAt(2), {
-      translations: [
-        first,
-        { lineNumber: 2, prose: "古い二行目", translation: "An old line two" },
-        { lineNumber: 3, prose: "古い三行目", translation: "An old line three" },
-      ],
-    });
-    settleResult(commandIdAt(3), {
-      translations: [
-        first,
-        { lineNumber: 2, prose: "新しい二行目", translation: "A new line two" },
-      ],
-    });
-    await after(() => {});
+    await answerPieces(
+      2,
+      [1, `一行目 ${place}`, "Line one"],
+      [2, "新しい二行目", "A new line two"],
+    );
+    await answerPieces(
+      3,
+      [1, `一行目 ${place}`, "Line one"],
+      [2, "古い二行目", "An old line two"],
+      [3, "古い三行目", "An old line three"],
+    );
     const row = [
       ...(page
         ?.querySelector("diffs-container")

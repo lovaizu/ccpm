@@ -9,6 +9,7 @@ import {
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 import recorded from "./recorded/claude-code-2.1.357.json";
+import recordedSource from "./recorded/claude-code-2.1.358.json";
 
 // What each system prompt tells is read by the user in the translations that it gives.
 const MARKDOWN_GUIDE = markdownGuideOf("ja");
@@ -132,30 +133,29 @@ Translate each block of <blocks_to_translate> into Japanese, ${TO_NAMED} Reply w
   });
 });
 
-// TODO(rn@ccpm): 005 builds what this checks, and takes `failing` off.
-test.failing(
-  "Given a passage of a code file, when the model is asked, then each line of a run goes with its number in the file, and the pieces of prose are asked for",
-  () => {
-    const asked = {
-      language: "ja",
-      form: "source",
-      model: "sonnet",
-      names: NAMES,
-      blocks: [{ id: 12, text: "// It keeps each note.\nrun();" }],
-      context: { above: [{ id: 0, text: "src/notes.ts" }], around: [{ id: 9, text: "// Notes" }] },
-    };
-    expect(passageRequest(asked)).toEqual({
-      model: "sonnet",
-      effort: "low",
-      system: SOURCE_GUIDE,
-      maxTokens: 64000,
-      schema: objectOf({
-        names: NAMES_REPLY,
-        translations: listOf(
-          objectOf({ lineNumber: { type: "integer" }, prose: STRING, translation: STRING }),
-        ),
-      }),
-      prompt: `<headings_above>
+const PIECES_REPLY = objectOf({
+  names: NAMES_REPLY,
+  translations: listOf(
+    objectOf({ lineNumber: { type: "integer" }, prose: STRING, translation: STRING }),
+  ),
+});
+
+test("Given a passage of a code file, when the model is asked, then each line of a run goes with its number in the file, and the pieces of prose are asked for", () => {
+  const asked = {
+    language: "ja",
+    form: "source",
+    model: "sonnet",
+    names: NAMES,
+    blocks: [{ id: 12, text: "// It keeps each note.\nrun();" }],
+    context: { above: [{ id: 0, text: "src/notes.ts" }], around: [{ id: 9, text: "// Notes" }] },
+  };
+  expect<unknown>(passageRequest(asked)).toEqual({
+    model: "sonnet",
+    effort: "low",
+    system: SOURCE_GUIDE,
+    maxTokens: 64000,
+    schema: PIECES_REPLY,
+    prompt: `<headings_above>
 <block id="0">src/notes.ts</block>
 </headings_above>
 <blocks_around>
@@ -174,9 +174,42 @@ note = メモ
 </blocks_to_translate>
 
 Translate the prose in each block of <blocks_to_translate> into Japanese, ${TO_NAMED} Reply with each piece of their prose, by its line's number, and none of any other block.`,
-    });
-  },
-);
+  });
+});
+
+test("Given a passage of a code file with no names yet, when the model is asked, then the whole file goes, and the passage's runs are named by their lines too", () => {
+  const runs = [
+    { id: 1, text: "// Notes" },
+    { id: 3, text: '// Answers "yes" from C:\\temp.\nrun();' },
+  ];
+  const context = {
+    whole: [{ id: 0, text: "src/notes.ts" }, ...runs, { id: 6, text: "stop();" }],
+  };
+  const asked = { language: "ja", form: "source", model: "haiku", blocks: runs, context };
+  expect<unknown>(passageRequest(asked)).toEqual({
+    model: "haiku",
+    effort: "high",
+    thinking: true,
+    system: SOURCE_GUIDE,
+    maxTokens: 64000,
+    schema: PIECES_REPLY,
+    prompt: `<document>
+<block id="0">src/notes.ts</block>
+<block id="1">
+1→// Notes
+</block>
+<block id="3">
+3→// Answers "yes" from C:\\temp.
+4→run();
+</block>
+<block id="6">
+6→stop();
+</block>
+</document>
+
+First, in "names", give the one name in Japanese that each thing which this document names in several places takes through all of it, from its first block to its last, and the one wording of each label that opens lines in several places, such as "Note:", so that others who translate the rest write the same. Leave out what stays as written. Then translate the prose in the blocks 1 (lines 1 to 1), 3 (lines 3 to 4) into Japanese by those names. Reply with each piece of their prose, by its line's number, and none of any other block.`,
+  });
+});
 
 test("Given a passage with no block, when the model is asked, then the passage is refused, saying what it must hold", () => {
   const asked = {
@@ -195,7 +228,6 @@ test("Given a passage with no block, when the model is asked, then the passage i
 const BY_SONNET = recorded.calls["model.complete, a passage of a file with no names, by Sonnet"];
 const BY_HAIKU = recorded.calls["model.complete, a passage with the file's names, by Haiku"];
 
-const answered = (reply: unknown) => ({ isAnswered: true as const, text: JSON.stringify(reply) });
 const completedOf = ({ text }: { text: string }) => ({ isAnswered: true as const, text });
 
 test("Given Sonnet's reply that holds a heading with its marks and a paragraph, when it's read, then the names go back, the heading without its marks, and the paragraph as it came", () => {
@@ -223,26 +255,34 @@ test("Given a reply that holds a block that the passage didn't ask for, when it'
   });
 });
 
-// TODO(rn@ccpm): 005 builds what this checks, puts a recorded reply in place of the one by hand,
-// and takes `failing` off.
-test.failing(
-  "Given a reply to a passage of a code file, when it's read, then its pieces go back by their lines' numbers in the file, one whose line the passage doesn't hold among them",
-  () => {
-    const reply = {
+const OF_CODE = recordedSource.calls["model.complete, a passage of a code file, by Sonnet"];
+
+test.each([
+  ["a passage of a code file", OF_CODE.asked.blocks],
+  ["a passage that doesn't hold a piece's line", [{ id: 13, text: "run();" }]],
+])(
+  "Given a reply to %s, when it's read, then its pieces go back by their lines' numbers in the file",
+  (_, blocks) => {
+    expect(passageTranslated(completedOf(OF_CODE.result), { ...OF_CODE.asked, blocks })).toEqual({
       names: [],
       translations: [
-        { lineNumber: 12, prose: "It keeps each note.", translation: "各メモを残します。" },
-        { lineNumber: 14, prose: "It stops.", translation: "止まります。" },
+        {
+          lineNumber: 12,
+          prose: "It keeps each note.",
+          translation: "すべてのメモを保持します。",
+        },
       ],
-    };
-    const asked = {
-      ...BY_HAIKU.asked,
-      form: "source",
-      blocks: [{ id: 12, text: "// It keeps each note." }],
-    };
-    expect(passageTranslated(answered(reply), asked)).toEqual(reply);
+    });
   },
 );
+
+test("Given a reply to a passage of a code file with a piece that has no line's number, when it's read, then the page is told what a piece must hold", () => {
+  const reply = { names: [], translations: [{ prose: "It stops.", translation: "止まります。" }] };
+  expect(passageTranslated(completedOf({ text: JSON.stringify(reply) }), OF_CODE.asked)).toEqual({
+    error:
+      'spot: a passage\'s translation must be a JSON object of "names", each a "written" and a "name", and "translations", each a "lineNumber", a "prose", and a "translation", not left out at translations.0.lineNumber',
+  });
+});
 
 test.each([
   [

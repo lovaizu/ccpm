@@ -8,7 +8,7 @@ import { markdownProse } from "../../sheet/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
 import { createRenderedTranslation } from "../../sheet/renderedTranslation";
-import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
+import { translatesDiff } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import {
@@ -34,7 +34,7 @@ export const markdown: Kind = {
   takes: (path) => MARKDOWN.test(path),
   file: (handed) => {
     const text = () => handed.lines().join("\n");
-    const { translation, isTranslating } = createRenderedTranslation(handed, () =>
+    const { translation, parts } = createRenderedTranslation(handed, () =>
       markdownProse(handed.path, proseBlocksOf(text())),
     );
     const rendered: Body = (selected, onPick) => (
@@ -47,9 +47,7 @@ export const markdown: Kind = {
       />
     );
     return {
-      ...translatesSourceView(handed),
-      renders: () => true,
-      isTranslating,
+      ...parts,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),
@@ -99,7 +97,7 @@ export const markdown: Kind = {
     return {
       renders: () => true,
       translates: source.translates,
-      isTranslating: () => (shown() === undefined ? undefined : translation()?.isComing() === true),
+      isTranslating: () => translation()?.isComing() === true || source.isTranslating(),
       look: () => (shown() === undefined ? "written" : "rendered"),
       body: () => (shown() === undefined ? undefined : rendered),
       shown: source.shown,

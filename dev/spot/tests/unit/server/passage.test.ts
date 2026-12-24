@@ -22,19 +22,12 @@ test.each([
     blocksTranslatedOf,
     { names: NAMES, blocks: [{ id: 0, text: "メモ" }] },
   ],
+  [
+    "its pieces' translations",
+    piecesTranslatedOf,
+    { names: [], translations: [{ lineNumber: 1, prose: "Notes", translation: "メモ" }] },
+  ],
 ])("Given a passage with %s, when it's read, then it comes as it was sent", (_, read, sent) => {
   const came: unknown = JSON.parse(JSON.stringify(sent));
   expect<unknown>(read(came)).toEqual(sent);
 });
-
-// TODO(rn@ccpm): 005 builds piecesTranslatedOf(), and takes `failing` off.
-test.failing(
-  "Given a passage with its pieces' translations, when it's read, then it comes as it was sent",
-  () => {
-    const sent = {
-      names: [],
-      translations: [{ lineNumber: 1, prose: "Notes", translation: "メモ" }],
-    };
-    expect(piecesTranslatedOf(JSON.parse(JSON.stringify(sent)))).toEqual(sent);
-  },
-);

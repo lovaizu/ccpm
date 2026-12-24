@@ -16,7 +16,7 @@ function keyOf(by: Written, what: "names" | "block", ...text: string[]): string 
   return JSON.stringify([what, WAYS[by.model], by.model, by.language, by.form, by.path, ...text]);
 }
 
-export function keptIn(key: string): string | undefined {
+function keptIn(key: string): string | undefined {
   return localStorage.getItem(KEPT + key) ?? undefined;
 }
 
@@ -29,7 +29,7 @@ function forgetKept(): void {
 
 // The translations kept before may give way, as what the user reads again goes to the model once
 // more.
-export function keepIn(key: string, value: string): void {
+function keepIn(key: string, value: string): void {
   try {
     localStorage.setItem(KEPT + key, value);
   } catch (error) {
@@ -51,13 +51,14 @@ export function keepTranslation(by: Written, text: string, translation: string):
 /**
  * Undefined where none are kept, or where the file holds fewer than half of what they name: pages of
  * several repositories share one storage, so the names may be of another repository's file at the
- * same path, such as its README.md.
+ * same path, such as its README.md. `sides` are the file's on a diff, and else the file alone.
  */
-export function keptNames(by: Written, file: FileProse): Name[] | undefined {
+export function keptNames(by: Written, sides: readonly FileProse[]): Name[] | undefined {
   const kept = keptIn(keyOf(by, "names"));
   if (kept === undefined) return undefined;
   const names = v.parse(v.array(Name), JSON.parse(kept));
-  const words = file.blocks
+  const words = sides
+    .flatMap(({ blocks }) => blocks)
     .map(({ text }) => text)
     .join("\n")
     .toLowerCase();

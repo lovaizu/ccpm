@@ -214,8 +214,6 @@ const ja: Messages = {
       `spot: ${command} の結果の "${field}" は文字列でなければなりません`,
     notSides:
       'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
-    notProseTranslations:
-      'spot: translate の結果の "translations" は、数の "lineNumber" と文字列の "prose" と "translation" を持つオブジェクトの一覧でなければなりません',
     badTranslation: (why) => `spot: Claude Code から読み取れない訳が届きました: ${why}`,
     leftOutTranslation: "spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します",
     unplacedTranslation:

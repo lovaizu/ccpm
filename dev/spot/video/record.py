@@ -167,6 +167,8 @@ class Mod:
         self.ids[name] = command["id"]
         return {"taken": True}
 
+    # TODO(rn@ccpm): 006 answers the page's command "passage", which it sends in place of
+    # "translate".
     def translate(self, params):
         for block in self.translated:
             if all(block[key] == params[key] for key in ("text", "language", "form")):

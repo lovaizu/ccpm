@@ -25,6 +25,9 @@ const Block = JsonObject(
   BLOCK,
 );
 
+/** Of the block that holds a source's path, before the first of its lines. */
+export const SOURCE_TITLE_ID = 0;
+
 export type Block = v.InferOutput<typeof Block>;
 
 const NAME = 'a name must be an object of the texts "written" and "name"';
@@ -107,8 +110,7 @@ export function blocksTranslatedOf(value: unknown): BlocksTranslated {
   return parsed(Blocks, value);
 }
 
-// TODO(rn@ccpm): 005 fills this with parsed() of message.ts and its form above.
 /** Of a passage asked in the form "source". */
-export function piecesTranslatedOf(_value: unknown): PiecesTranslated {
-  throw new Error("piecesTranslatedOf() isn't built yet");
+export function piecesTranslatedOf(value: unknown): PiecesTranslated {
+  return parsed(Pieces, value);
 }

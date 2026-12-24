@@ -114,19 +114,30 @@ test("Given a block that hard line breaks part, when one of its lines doesn't co
   expect(translationIn(new Map([[1, "一。"]]), BROKEN)).toBeUndefined();
 });
 
-// TODO(rn@ccpm): 005 gives a source its title, and takes `failing` off.
-test.failing(
-  "Given a passage of a code file for Sonnet with the file's names, when it's asked for, then its title is the file's path",
-  () => {
-    const [first, second] = [blockOf(1, "// Notes"), blockOf(3, "// It keeps each note.")];
-    const file = { path: "src/a.ts", form: "source" as const, blocks: [first, second] };
-    expect(askedOf(file, [second], { language: "ja", model: "sonnet", names: [] })).toEqual({
+const [CODE_TOP, CODE_NEXT] = [blockOf(1, "// Notes"), blockOf(3, "// It keeps each note.")];
+const CODE = { path: "src/a.ts", form: "source" as const, blocks: [CODE_TOP, CODE_NEXT] };
+const CODE_TITLE = blockOf(0, "src/a.ts");
+
+test.each([
+  [
+    "with the file's names",
+    [],
+    { names: [], context: { above: [CODE_TITLE], around: [CODE_TOP] } },
+  ],
+  [
+    "while the file has no names",
+    undefined,
+    { context: { whole: [CODE_TITLE, CODE_TOP, CODE_NEXT] } },
+  ],
+])(
+  "Given a passage of a code file for Sonnet %s, when it's asked for, then its title is the file's path",
+  (_, names, given) => {
+    expect(askedOf(CODE, [CODE_NEXT], { language: "ja", model: "sonnet", names })).toEqual({
       language: "ja",
       model: "sonnet",
       form: "source",
-      blocks: [second],
-      names: [],
-      context: { above: [blockOf(0, "src/a.ts")], around: [first] },
+      blocks: [CODE_NEXT],
+      ...given,
     });
   },
 );

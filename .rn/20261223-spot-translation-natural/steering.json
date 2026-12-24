@@ -38,7 +38,8 @@
         "見出しは名詞句にし、原文が質問の見出しだけを質問で訳す。「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。"
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "006",

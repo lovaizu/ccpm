@@ -43,7 +43,7 @@ function views() {
 // developer asks.
 function TranslateToggle(props: {
   when: boolean;
-  isTranslating: boolean | undefined;
+  isTranslating: boolean;
   pressed: boolean;
   onPressed: (on: boolean) => void;
 }) {
@@ -57,17 +57,13 @@ function TranslateToggle(props: {
             <Spinner label={t("file.translate")} inherits />
           </Show>
         </Toggle>
-        {/* TODO(rn@ccpm): 005 shows the button wherever the toggle shows. Until then, it never stands
-            beside a view that another model still translates. */}
-        <Show when={props.isTranslating !== undefined}>
-          <IconButton
-            label={t("file.translationModel", nameOf(model.inUse()), nameOf(model.next()))}
-            code={nameOf(model.inUse())}
-            onClick={model.turn}
-          >
-            <Bot />
-          </IconButton>
-        </Show>
+        <IconButton
+          label={t("file.translationModel", nameOf(model.inUse()), nameOf(model.next()))}
+          code={nameOf(model.inUse())}
+          onClick={model.turn}
+        >
+          <Bot />
+        </IconButton>
       </div>
     </Show>
   );
@@ -197,7 +193,7 @@ export function useKindSheet<P extends Parts>(
     <>
       <TranslateToggle
         when={parts().translates?.() === true}
-        isTranslating={parts().isTranslating?.()}
+        isTranslating={parts().isTranslating?.() === true}
         pressed={translated()}
         onPressed={setTranslated}
       />

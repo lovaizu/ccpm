@@ -1,6 +1,8 @@
 // Which blocks of a file go to be translated from each way that a view shows it.
 import type { ProseBlock } from "../../elements/translation";
+import { writtenIn } from "../../i18n/written";
 import type { FileProse } from "../../state/passages";
+import { runsOf } from "./runs";
 
 export function markdownProse(path: string, prose: readonly ProseBlock[]): FileProse {
   let lineAt = 0;
@@ -39,8 +41,12 @@ export function htmlProse(
   };
 }
 
-// TODO(rn@ccpm): 005 fills sourceProse() by runs.ts, and translatedSource.ts reads each run from
-// what translationOfFile() gives of it, for each side's file of a unified diff too.
-export function sourceProse(_path: string, _lines: readonly string[]): FileProse {
-  throw new Error("sourceProse() isn't built yet");
+export function sourceProse(path: string, lines: readonly string[]): FileProse {
+  return {
+    path,
+    form: "source",
+    blocks: runsOf(lines).flatMap(({ text, linesFrom1 }) =>
+      writtenIn([text]) === undefined ? [] : [{ id: linesFrom1.start, text }],
+    ),
+  };
 }

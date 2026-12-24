@@ -7,7 +7,7 @@ import { createEffect, createMemo } from "solid-js";
 import { wordsOf } from "../../../i18n/language";
 import type { Body, Kind } from "../../sheet/kind";
 import { type TranslatedRun, withRuns } from "../../sheet/runs";
-import { translatedRunsOf, translatesDiff } from "../../sheet/translatedSource";
+import { createTranslatedRuns, translatesDiff } from "../../sheet/translatedSource";
 import { partsOf, placesOf } from "./document";
 import JsonDocument from "./JsonDocument";
 import { type Value, valueOf } from "./parse";
@@ -38,9 +38,7 @@ export const json: Kind = {
     const written = createMemo(async () => valueOf(handed.lines().join("\n")), {
       loadingValue: undefined,
     });
-    const runs = createMemo(() =>
-      handed.translated() ? translatedRunsOf(handed.lines()) : undefined,
-    );
+    const { runs, isTranslating } = createTranslatedRuns(handed);
     const shown = createMemo(
       async () => {
         const [value, translated] = [written(), runs()];
@@ -80,6 +78,7 @@ export const json: Kind = {
     return {
       renders: () => (written() === undefined ? undefined : true),
       translates: () => true,
+      isTranslating,
       look: () => (drawn() === undefined ? "written" : "rendered"),
       body: () => (drawn() === undefined ? undefined : document),
       shown: () => shown()?.lines,

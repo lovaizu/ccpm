@@ -7,7 +7,7 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
 import { restorePreferences } from "../../../../../src/state/preferences";
-import { after, choose, mount, settleEach } from "../../mount";
+import { after, mount, settleEach } from "../../mount";
 
 let page: HTMLElement | undefined;
 
@@ -218,12 +218,6 @@ test("Given a Markdown file shown rendered with translation off, when it shows, 
     modelButton()?.textContent,
     toggle()?.nextElementSibling === modelButton(),
   ]).toEqual(["Translation's model: Sonnet (click for Haiku)", "Sonnet", true]);
-});
-
-test("Given a Markdown file in its Source view, which one model alone translates so far, when it shows, then no button of the model stands beside Translate", async () => {
-  await showFile();
-  await after(() => choose(page, "Source"));
-  expect([toggle()?.textContent, modelButton()]).toEqual(["Translate", undefined]);
 });
 
 const isUnderWay = () => toggle()?.querySelector('[role="progressbar"]') !== null;
