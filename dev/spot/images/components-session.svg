@@ -103,7 +103,8 @@
   <text class="label halo start" x="150" y="430" text-anchor="start">reads</text>
   <text class="data halo start" x="150" y="446" text-anchor="start">File, Diff</text>
   <path class="line" d="M590,350 L790,476" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="730" y="385" text-anchor="start">asks the one picked</text>
+  <text class="label halo start" x="730" y="369" text-anchor="start">asks the one picked, and</text>
+  <text class="label halo start" x="730" y="385" text-anchor="start">Sonnet for the names</text>
   <text class="data halo start" x="730" y="401" text-anchor="start">Command, File, Names</text>
   <text class="label halo start" x="730" y="417" text-anchor="start">gets</text>
   <text class="data halo start" x="730" y="433" text-anchor="start">Translation, Names</text>
