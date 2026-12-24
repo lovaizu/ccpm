@@ -33,18 +33,6 @@
       "stage": "development-and-tests",
       "next": "generator",
       "entry": "01-content"
-    },
-    {
-      "id": "003",
-      "task": "Bring the Test section of .claude/rules/plugin-development.md into step with the prompt best practice's N16, pointing to it rather than repeating it, and give plugins/rn/CHANGELOG.md its one line under Unreleased.",
-      "kind": "general",
-      "rests_on": [
-        "The guide says today that a plugin's prompts are checked by an end-to-end run alone, which no longer holds.",
-        "The guide's own Release section says what form a CHANGELOG entry takes."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
     }
   ],
   "decisions": [
