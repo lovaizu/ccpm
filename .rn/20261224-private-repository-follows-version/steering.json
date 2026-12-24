@@ -1,24 +1,4 @@
 {
-  "ost": {
-    "outcome": "The user starts work with a new dog on a private repository that holds only what that dog uses, without having to ask for it to be tidied.",
-    "opportunities": [
-      {
-        "opportunity": "After an update, my private repository still held the files and the README of the old version, and I had to ask for it to be tidied by hand before I could start.",
-        "solutions": [
-          {
-            "solution": "At /dog:up, where the private repository was last brought to the form of another version of dog, dog's AI compares it with the form that the running version keeps, mends by itself what dog wrote, and proposes first what would remove or rewrite the user's own records.",
-            "target": true,
-            "assumptions": [
-              "dog's AI finds by itself each thing out of the running version's form, in today's repository and in the one of pair 0.1.",
-              "Nothing of the user's own records is removed or rewritten before they agree to it.",
-              "Once the repository is in the form, the next start with the same version compares nothing and asks nothing.",
-              "A computer with an older dog doesn't bring the repository back to the older form."
-            ]
-          }
-        ]
-      }
-    ]
-  },
   "purpose": {
     "what": "Once dog's version changes, have the AI compare the private repository with the form that this version keeps, and bring the repository to that form.",
     "why": "The user wants to start work on a repository that holds only what the new dog uses, without having to ask for it to be tidied."
@@ -35,26 +15,13 @@
         "What dog or its earlier name pair wrote of itself, such as the README that the repository's history shows dog wrote, the AI mends without asking, and tells the user in a line what it did. A README that the user wrote is theirs.",
         "What would remove or rewrite the user's own records, such as values, evaluations, arrangements, lessons, and pieces' records, it proposes first, naming each and what becomes of it, and does only what they agree to. What they keep stays, and isn't asked again until the version changes.",
         "The change is made in the clone, committed with that message, even where nothing needed a change, and sent by `records repository sync`. The rule in the same file that the records script alone writes the private repository takes in this one case, and no secret enters by it.",
-        "Where the commit names a version newer than the one that runs, dog leaves the form as it is and tells the user to update dog on this computer.",
-        "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration."
+        "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration.",
+        "Where the commit names a version newer than the one that runs, dog leaves the repository as it is, tells the user to update dog on this computer, and starts nothing more until they did, as Git, Terraform, and restic refuse data of a newer form too: an older dog that went on could write the older form back.",
+        "Nothing in the clone changes until the user answered what's proposed, so that a proposal left unanswered leaves nothing uncommitted that would stop the next sync."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "002",
-      "task": "Tell in plugins/dog/README.md and plugins/dog/CHANGELOG.md what the user gets once dog's version changes, and take the talk of the implementation out of that README and of the private repository's README, whose text is in plugins/dog/domain/scripts/records/about.py.",
-      "kind": "readme",
-      "rests_on": [
-        "The addition to dog's README is short: after an update, the next /dog:up brings the private repository to what the new dog uses, mends what dog wrote itself, and asks before it removes or rewrites a record of the user's. The CHANGELOG gets one line under Unreleased, in the shape of the lines there.",
-        "The last sentence of the private repository's README, `Only dog's records script writes here, so that each record keeps its form and holds no secret.`, goes and nothing takes its place.",
-        "In both READMEs, any other words that tell only how dog is implemented, such as through which script it writes, go too. What the user gets by them stays, such as that no secret ends up in their private repository, or that watching for CI failures spends no model use. Nothing else of the README is rewritten.",
-        "The version in plugin.json stays, as the user batches the releases."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer"
     }
   ],
   "decisions": [

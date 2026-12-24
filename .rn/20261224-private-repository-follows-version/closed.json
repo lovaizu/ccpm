@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "002",
+      "task": "Tell in plugins/dog/README.md and plugins/dog/CHANGELOG.md what the user gets once dog's version changes, and take the talk of the implementation out of that README and of the private repository's README, whose text is in plugins/dog/domain/scripts/records/about.py.",
+      "kind": "readme",
+      "rests_on": [
+        "The addition to dog's README is short: after an update, the next /dog:up brings the private repository to what the new dog uses, mends what dog wrote itself, and asks before it removes or rewrites a record of the user's. The CHANGELOG gets one line under Unreleased, in the shape of the lines there.",
+        "The last sentence of the private repository's README, `Only dog's records script writes here, so that each record keeps its form and holds no secret.`, goes and nothing takes its place.",
+        "In both READMEs, any other words that tell only how dog is implemented, such as through which script it writes, go too. What the user gets by them stays, such as that no secret ends up in their private repository, or that watching for CI failures spends no model use. Nothing else of the README is rewritten.",
+        "The version in plugin.json stays, as the user batches the releases."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
