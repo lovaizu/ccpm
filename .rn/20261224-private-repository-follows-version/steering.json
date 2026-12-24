@@ -1,10 +1,14 @@
 {
+  "purpose": {
+    "what": "Once dog's version changes, have the AI compare the private repository with the form that this version keeps, and bring the repository to that form.",
+    "why": "The user wants to start work on a repository that holds only what the new dog uses, without having to ask for it to be tidied."
+  },
   "tasks": [],
   "decisions": [
     "The request is issue #277 of lovaizu/ccpm. The plugin that it calls pair is now dog, in plugins/dog.",
     "The hearing goes again from rn's first step on the user's word, and what was made so far may stay. dog's own instructions in the request and in its messages are withdrawn: only the issue, what's marked as the user's words, and what the user says here hold.",
+    "dog's AI looks at the difference between the private repository and the form that its version keeps, and mends the repository to catch up by itself. Where it can't do so as is, such as where it would remove or rewrite the user's own records, it proposes the change to the user first. No migration script is made.",
     "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself, judges it by the purpose and the values, and tells the user in Japanese only what needs them.",
-    "The issue settles that an AI, not a script, compares the private repository with the form that dog's version keeps and changes it by its judgment, and that the user agrees first to what it would remove or rewrite of their own records.",
     "Only the user marks the pull request ready and merges it, and dog reviews every pull request before its merge.",
     "The user values: judge everything from the purpose and the desired state; build up the vital few and eliminate the trivial many; judge by facts, never by guesses; make the minimum deliverable and write the minimum tests that deliver value.",
     "The user reviews each deliverable through a spot URL on its files, and gets the exact steps where they're to try something for real. Faults that a test can show are checked by tests and never put to the user.",
