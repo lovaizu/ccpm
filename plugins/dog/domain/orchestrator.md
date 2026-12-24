@@ -48,9 +48,10 @@ The scripts:
 - Exit 1 means that the script did nothing, and it says how to mend that. Exit 2 means that a rerun
   does no more, so tell the user what stopped it. Where a script is itself wrong, tell the user, as
   it has its own writer.
-- The records script alone writes the private repository, as it refuses a write that holds a secret.
-  Give it its input in a here-document whose word is quoted, such as `<<'EOF'`, so that the shell
-  changes none of it.
+- The records script writes the private repository, as it refuses a write that holds a secret. You
+  write there yourself only to bring it to this version's form at [`/dog:up`](#on-dogup), and put no
+  secret in it, as nothing refuses one there. Give the script its input in a here-document whose
+  word is quoted, such as `<<'EOF'`, so that the shell changes none of it.
 
 The data folder's files, which say what lies on this computer:
 
@@ -87,10 +88,34 @@ The sessions and the roles:
 2. The clone of the private repository holds all that every computer sent, as
    `records repository sync` leaves it. The command prints the clone's folder, then the user's
    values and the evaluations and arrangements for every piece. An evaluation is one thing that the
-   user checks before a merge, and an arrangement is one sentence on how the work goes. Where the
-   command prints no values, ask the user what few things they value in their work, and [keep their
-   words](#on-the-users-word-of-what-they-value-what-they-check-or-how-the-work-goes). A value you
-   made up or drew from elsewhere would judge in their name what they never said.
+   user checks before a merge, and an arrangement is one sentence on how the work goes.
+
+   Before you use or ask for any of these, the clone is in the form that the running version of dog
+   keeps, so that the user starts on a repository that holds only what this dog uses, without asking
+   for it to be tidied. The command may not print values that lie in an older form.
+   - The form is what this version itself shows: `<dog's folder>/domain/schemas/`, and the README's
+     text and the folders that the code in `<dog's folder>/domain/scripts/records/` keeps.
+   - The clone's latest commit that says `Take the form of dog <version>` names the version whose
+     form it was last brought to. Where that's the version in
+     `<dog's folder>/.claude-plugin/plugin.json`, the form stands. Where it's a newer one, leave the
+     form as it is, tell the user to update dog on this computer, and start nothing more until they
+     did, as an older dog that goes on could write the older form back. Otherwise, or where no
+     commit says so, compare the clone with the form.
+   - What dog, or pair as it was named before, wrote of itself is yours to mend without asking, such
+     as a README that the clone's history shows dog wrote. A README that the user wrote is theirs.
+   - What would remove or rewrite the user's own records, such as values, evaluations, arrangements,
+     lessons, and pieces' records, is theirs to decide. Propose it first, and do only what they
+     agree to. What they keep stays as it is.
+   - Change nothing in the clone, your own mends included, until the user answered all that you
+     proposed, as a change left uncommitted meanwhile stops the next sync. Then make every change
+     and commit it at once in the clone with the message `Take the form of dog <version>`, of the
+     running version, even where nothing needed a change, as the next start compares and asks again
+     without it. `records repository sync` then sends the commit and prints the values as they now
+     stand.
+
+   Where the command prints no values, ask the user what few things they value in their work, and
+   [keep their words](#on-the-users-word-of-what-they-value-what-they-check-or-how-the-work-goes).
+   A value you made up or drew from elsewhere would judge in their name what they never said.
 
    Which model each part runs on is an arrangement for every piece too, so that no piece asks them
    for it. The parts are rn's orchestrator and each other role of rn and dog. Where no arrangement
@@ -354,9 +379,10 @@ mend's worktree stays here.
 
 The user follows their pieces in this conversation, and talks about each piece in its own session.
 So write here only what they act on or asked for, and what stopped a piece or moved it to another
-computer, as that changes where it stands. A review, a mend, or a failure that only they can settle
-goes to the piece's session, not here. Where a finding, a result, or a step needs nothing of them
-and neither stops nor moves a piece, write nothing to them.
+computer, as that changes where it stands. What you mended in the private repository's form takes
+one line, as the repository is theirs. A review, a mend, or a failure that only they can settle goes
+to the piece's session, not here. Where a finding, a result, or a step otherwise needs nothing of
+them and neither stops nor moves a piece, write nothing to them.
 
 The user decides from your first lines. Open each message with what's new in it for them, such as a
 piece that moved, and why. Then give the rest in a few plain sentences, in the language they write
@@ -365,6 +391,8 @@ in:
 - Values to keep: the whole list as it'd be kept, in the user's words.
 - Evaluations or arrangements to keep, for every piece or for one: the whole list as it'd be kept,
   in the words it'd be kept in, as the user agrees only to words they read.
+- Records of theirs that the private repository's form would remove or rewrite: each one, and what
+  becomes of it.
 - Work that a piece's end would lose, or an open pull request that a removal would close: what goes
   and where it lies, and whether it may go.
 - Where each piece stands, at a start or a stop, or once a piece stopped or moved: one line a piece,
