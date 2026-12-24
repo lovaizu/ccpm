@@ -1,0 +1,29 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English; the user doesn't read English, so rn reads each English deliverable itself, judges it by the purpose and the user's values, and brings them in Japanese only what needs them.",
+    "The steps of making a prompt are the five that issue #264 holds, each with its purpose and intent, and a trial's transcript is judged first by whether the AI acted as meant, then by whether the result came of that.",
+    "The work rewrites rules, mainly rn's prompt best practice, and no code; whatever else must change for rn to follow the steps is settled from the purpose, and the user is told where it's more than that.",
+    "#287 (PR #327) runs at the same time and changes rn's orchestrator.md, generator.md, fixer.md, and refactorer.md; whichever is merged later takes in the other.",
+    "#328, which takes in #289, #272, and #277, waits on this work's merge, so what those ask for stays out of it.",
+    "Only the user marks the pull request ready and merges it, and the change goes under Unreleased, as the user batches releases."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
