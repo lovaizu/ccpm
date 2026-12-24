@@ -2,7 +2,15 @@
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text, Words } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
-import { type Completed, type Completion, passageRequest, passageTranslated } from "./translate";
+import {
+  type Completed,
+  type Completion,
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "./translate";
 import type { Work } from "./workers";
 
 /** A command's parameters, as the page sent them. */
@@ -14,14 +22,21 @@ export type Asked = Work &
 
 /** `model` runs through the session's own client, which counts toward the session's cost. */
 export type Route =
+  | ModelRoute
   | { to: "worker"; work: (params: Params, id: string) => Asked }
   | { to: "slash"; name: string }
-  | { to: "script"; script: string }
-  | {
-      to: "model";
-      request: (params: Params) => Completion;
-      result: (completed: Completed, params: Params) => unknown;
-    };
+  | { to: "script"; script: string };
+
+/**
+ * `partsOf` is left out for a command whose answer comes whole. Its reader takes each piece of the
+ * model's reply in turn, and gives the parts of the answer that the page is told at once.
+ */
+export type ModelRoute = {
+  to: "model";
+  request: (params: Params) => Completion;
+  partsOf?: (params: Params) => (written: string) => unknown[];
+  result: (completed: Completed, params: Params) => unknown;
+};
 
 // The header and the text are quoted as JSON quotes them, so that Claude Code finds the very cell
 // on that line of the source.
@@ -113,7 +128,13 @@ const TABLE: Readonly<Record<string, Route>> = {
   keys: { to: "script", script: "keys" },
   pr: { to: "script", script: "pr" },
   diff: { to: "script", script: "diff" },
-  passage: { to: "model", request: passageRequest, result: passageTranslated },
+  passage: {
+    to: "model",
+    request: passageRequest,
+    partsOf: passagePartsOf,
+    result: passageEnded,
+  },
+  names: { to: "model", request: namesRequest, result: namesCame },
   comment: { to: "worker", work: commentWork },
   reply: { to: "worker", work: replyWork },
   compact: { to: "slash", name: "compact" },

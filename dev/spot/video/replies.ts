@@ -41,6 +41,7 @@ if (names.length > 0 && !existsSync(out)) {
   process.exit(2);
 }
 
+// TODO(rn@ccpm): 014 asks for the file's names too, as the page does beside its first passage.
 // The page sends a file as short as this one whole, as one passage, to Sonnet until the user picks.
 function passageOf(project: string, path: string): PassageAsked {
   const file = markdownProse(path, proseBlocksOf(readFileSync(join(project, path), "utf-8")));
@@ -60,6 +61,7 @@ const run = JSON.parse(
     project,
   ),
 );
+// TODO(rn@ccpm): 014 keeps the parts that each passage's answer came in, as its result holds none.
 const refusals = run.translated.flatMap(({ result }: Translated) => whyRefused(result) ?? []);
 if (refusals.length > 0) {
   console.error(`replies.ts: ${TRANSLATED} came back untranslated, so run it again: ${refusals}`);

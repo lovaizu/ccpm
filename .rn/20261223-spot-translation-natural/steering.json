@@ -37,7 +37,8 @@
         "訳の書き方の指示(GUIDES、KEPT と、形ごとの規則の訳し方の部分)は、ユーザーがよいとした訳を作った言葉なので変えない。返事の形と頼みの文だけを変える。"
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "014",
@@ -63,6 +64,11 @@
       "id": "016",
       "task": "Refactor the code of the translation that this pull request changes under dev/spot and plugins/spot, after the change to show it block by block.",
       "kind": "code",
+      "rests_on": [
+        "訳のコードは、構造がはっきりし、疎結合で、凝集度が高く、変更が一か所で済み、同じ規則や決定を二度書かない形にする。確かめ方: 訳のモデル、頼み方、返事の形、表示の種類のどれか一つを変えるとき、直すモジュールがその決定を持つ一つで済み、ほかのモジュールはその中身を知らない。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。リファクタリングの前と後で、ページでの時間を同じファイルで測って比べる。",
+        "形を整えるためだけの層や抽象を足さない。"
+      ],
       "refactor": "refactor-code",
       "stage": "refactoring",
       "next": "refactorer"

@@ -2,16 +2,13 @@
 // kind.
 import { asked, bodiesAsked, reply, replyTimes } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
-import { answerPieces, firstPassage } from "../../sourcePassages";
+import { answerPieces, firstPassage, partComes, passagesAsked, pieceOf } from "../../translating";
 import { after, choose, toggleNamed } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
 let page: HTMLElement | undefined;
 
 afterEach(() => localStorage.clear());
-
-// The page asks for the file's lines first, then for its first passage.
-const PASSAGE = 1;
 
 // Two runs of a file named by `tag`, a blank line between them, as written and as translated.
 const linesOf = (tag: string) => [`// 一行目です。${tag}`, "run();", "", `// 次です。${tag}`];
@@ -46,7 +43,7 @@ function shownLines(): (string | null)[] {
 
 const answerRuns = (tag: string) =>
   answerPieces(
-    PASSAGE,
+    0,
     [1, `一行目です。${tag}`, `It's line one. ${tag}`],
     [4, `次です。${tag}`, `It's next. ${tag}`],
   );
@@ -75,7 +72,7 @@ test.each([
     await showSource(path, toSource);
     asked.length = 0;
     await turnTranslation();
-    const sent = bodiesAsked();
+    const sent = passagesAsked();
     await answerRuns(path);
     expect([sent, shownLines()]).toEqual([
       [
@@ -85,6 +82,22 @@ test.each([
         ]),
       ],
       numbered(translatedOf(path)),
+    ]);
+  },
+);
+
+test.each([
+  ["a code file", "src/coming-one.ts", false],
+  ["a Markdown file in its Source view", "docs/coming-one.md", true],
+])(
+  "Given %s whose translation is on its way, when the model has written one line's, then that line shows from it, the other as written, while Translate shows that it's under way",
+  async (_, path, toSource) => {
+    await showSource(path, toSource);
+    await turnTranslation();
+    await partComes(0, pieceOf([1, `一行目です。${path}`, `It's line one. ${path}`]));
+    expect([shownLines(), isUnderWay()]).toEqual([
+      numbered([...translatedOf(path).slice(0, 3), ...linesOf(path).slice(3)]),
+      true,
     ]);
   },
 );
@@ -134,10 +147,11 @@ test("Given a code file translated, when Claude Code changes a line of its secon
           form: "source",
           blocks: [{ id: 4, text: "// 直しました。edit" }],
           names: [],
-          context: {
-            above: [{ id: 0, text: "src/edit.ts" }],
-            around: [{ id: 1, text: "// 一行目です。edit\nrun();" }],
-          },
+          whole: [
+            { id: 0, text: "src/edit.ts" },
+            { id: 1, text: "// 一行目です。edit\nrun();" },
+            { id: 4, text: "// 直しました。edit" },
+          ],
         },
       },
     ],

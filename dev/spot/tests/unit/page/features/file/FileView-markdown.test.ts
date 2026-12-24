@@ -1,13 +1,20 @@
-import { asked, bodiesAsked, commandIdAt, reply, replyTimes } from "../../browser";
+import { asked, reply, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { open } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
 import { restorePreferences } from "../../../../../src/state/preferences";
 import { after, mount, settleEach } from "../../mount";
+import {
+  answerPassage,
+  partComes,
+  passagesAsked,
+  PassageSent,
+  replyToTranslation,
+} from "../../translating";
 
 let page: HTMLElement | undefined;
 
@@ -26,7 +33,8 @@ async function show(
 ): Promise<(onDiff: boolean) => void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length + passages);
+  replyTimes("POST /api/commands, tree", results.length);
+  replyToTranslation(passages);
   const history = memoryHistory(onDiff ? `${FILE}&mode=pr` : FILE);
   const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
   page = await mount(() => createComponent(Router, {}));
@@ -48,28 +56,16 @@ const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 1
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
-const Passage = v.object({
-  command: v.literal("passage"),
-  params: v.object({
-    model: v.string(),
-    blocks: v.array(v.object({ id: v.number(), text: v.string() })),
-  }),
-});
+const passagesSent = () =>
+  v.parse(v.array(PassageSent), passagesAsked()).map(({ params }) => params);
 
-function passagesAsked(): v.InferOutput<typeof Passage>["params"][] {
-  return bodiesAsked()
-    .map((body) => v.safeParse(Passage, body))
-    .flatMap((parsed) => (parsed.success ? [parsed.output.params] : []));
-}
-
-const blocksAsked = () => passagesAsked().flatMap(({ blocks }) => blocks);
+const blocksAsked = () => passagesSent().flatMap(({ blocks }) => blocks);
 
 const translations = () => blocksAsked().map(({ text }) => text);
 
 function answer(english: Readonly<Record<string, string>> = {}): Promise<void> {
   const blocks = blocksAsked().map(({ id, text }) => ({ id, text: english[text] ?? "English" }));
-  settleResult(commandIdAt(-1), { names: [], blocks });
-  return after(() => {});
+  return answerPassage(-1, blocks);
 }
 
 test("Given a Markdown file in Japanese picked, when it shows rendered, then it reads as written with translation off, and none of it goes to be translated", async () => {
@@ -87,6 +83,16 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   const now = translations();
   await answer();
   expect(now).toEqual(["見出し", "段落です。"]);
+});
+
+test("Given a Markdown file whose translation is on its way, when the model has written its heading's, then the heading shows from it, and the paragraph as written", async () => {
+  await show(false, [{ lines: ["# 途中の見出し", "", "途中の段落です。"] }], 1);
+  await after(() => toggle()?.click());
+  await partComes(0, { id: 0, text: "A heading midway" });
+  const read = [textsOf("h1"), textsOf("p"), isUnderWay()];
+  // So that the file waits into no other case.
+  await answerPassage(0, []);
+  expect(read).toEqual([["A heading midway"], ["途中の段落です。"], true]);
 });
 
 test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
@@ -245,7 +251,7 @@ test("Given a Markdown file translated by Sonnet, when the user presses the butt
   await after(() => modelButton()?.click());
   await answer({ 選び直し: "By Haiku" });
   shown.push(page?.querySelector("h1")?.textContent);
-  const went = passagesAsked().map(({ model, blocks }) => [model, blocks.map(({ text }) => text)]);
+  const went = passagesSent().map(({ model, blocks }) => [model, blocks.map(({ text }) => text)]);
   const named = [modelButton()?.textContent, toggle()?.getAttribute("aria-pressed")];
   restorePreferences({});
   expect([went, shown, named]).toEqual([

@@ -1,4 +1,4 @@
-import { notices, reply, replyThenStop, settle } from "../browser";
+import { notices, replyThenStop, replyTimes, settle } from "../browser";
 import { expect, test } from "bun:test";
 import { setLanguage } from "../../../../src/i18n/language";
 import { connect } from "../../../../src/state/session";
@@ -14,7 +14,7 @@ test("Given two files waiting for their translation, when the link to the sessio
     translationOfFile({ path, form: "source", blocks: [{ id: 1, text }] }),
   );
   replyThenStop("GET /api/events");
-  reply("POST /api/commands, tree", "POST /api/commands, tree");
+  replyTimes("POST /api/commands, tree", 4);
   const stop = connect();
   await settle();
   stop();

@@ -164,6 +164,7 @@ class Mod:
         self.ids[name] = command["id"]
         return {"taken": True}
 
+    # TODO(rn@ccpm): 014 plays the names and the parts of a passage's answer, by /parts, as the mod.
     def translate(self, asked):
         for passage in self.passages:
             if passage["asked"] == asked:

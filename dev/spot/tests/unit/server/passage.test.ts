@@ -1,33 +1,31 @@
 import { expect, test } from "bun:test";
 import {
-  blocksTranslatedOf,
+  blocksPartOf,
+  namesAskedOf,
+  namesCameOf,
   passageAskedOf,
-  piecesTranslatedOf,
+  passageEndedOf,
+  piecesPartOf,
 } from "../../../../../plugins/spot/server/passage";
 
 const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
 const NAMES = [{ written: "note", name: "メモ" }];
-const PASSAGE = { language: "ja", form: "markdown", model: "haiku", blocks: [TITLE], names: NAMES };
+const FILE = { language: "ja", form: "markdown", whole: [TITLE] };
+const PASSAGE = { ...FILE, model: "haiku", blocks: [TITLE] };
 
 test.each([
-  ["the whole file", passageAskedOf, { ...PASSAGE, context: { whole: [TITLE] } }],
-  [
-    "what's above and around it",
-    passageAskedOf,
-    { ...PASSAGE, context: { above: [TITLE], around: [{ id: 1, text: "It keeps each note." }] } },
-  ],
-  ["blocks of HTML", passageAskedOf, { ...PASSAGE, form: "html", context: { whole: [TITLE] } }],
-  [
-    "its blocks' translations",
-    blocksTranslatedOf,
-    { names: NAMES, blocks: [{ id: 0, text: "メモ" }] },
-  ],
-  [
-    "its pieces' translations",
-    piecesTranslatedOf,
-    { names: [], translations: [{ lineNumber: 1, prose: "Notes", translation: "メモ" }] },
-  ],
-])("Given a passage with %s, when it's read, then it comes as it was sent", (_, read, sent) => {
+  ["a passage with the file's names", passageAskedOf, { ...PASSAGE, names: NAMES }],
+  ["a passage of HTML with no names", passageAskedOf, { ...PASSAGE, form: "html" }],
+  ["a request for a file's names", namesAskedOf, FILE],
+  ["a part of blocks", blocksPartOf, [{ id: 0, text: "メモ" }]],
+  ["a part of pieces", piecesPartOf, [{ lineNumber: 1, prose: "Notes", translation: "メモ" }]],
+  ["the end of a whole reply", passageEndedOf, {}],
+  ["the end of a reply out of its shape", passageEndedOf, { unreadable: "not in its shape" }],
+])("Given %s, when it's read, then it comes as it was sent", (_, read, sent) => {
   const came: unknown = JSON.parse(JSON.stringify(sent));
   expect<unknown>(read(came)).toEqual(sent);
+});
+
+test("Given a file's names, when they're read, then the list alone is given", () => {
+  expect(namesCameOf({ names: NAMES })).toEqual(NAMES);
 });

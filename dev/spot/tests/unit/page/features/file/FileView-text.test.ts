@@ -7,12 +7,9 @@ import { setLanguage } from "../../../../../src/i18n/language";
 import { open, settle as settleResult } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
 import { after, mount } from "../../mount";
-import { answerPieces } from "../../sourcePassages";
+import { answerPieces, replyToTranslation } from "../../translating";
 
 let page: HTMLElement | undefined;
-
-// The page asks for the file's lines first, then for its first passage.
-const PASSAGE = 1;
 
 async function show(path: string, lines: string[]): Promise<void> {
   setLanguage("en");
@@ -50,17 +47,19 @@ test.each(["docs/notes.txt", "logs/run.log", "NOTES"])(
 test("Given a text file translated, when the user picks another text file, then the other shows its lines as written with translation off, and none of it goes to be translated", async () => {
   setLanguage("en");
   open();
-  reply("POST /api/commands, tree", "POST /api/commands, tree", "POST /api/commands, tree");
+  reply("POST /api/commands, tree");
+  replyToTranslation(1);
+  reply("POST /api/commands, tree");
   const history = memoryHistory("/?path=NOTES");
   const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
   page = await mount(() => createComponent(Router, {}));
   settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
   await after(() => {});
   await after(() => toggle()?.click());
-  await answerPieces(PASSAGE, [1, "最初のファイルです。", "The first file."]);
+  await answerPieces(0, [1, "最初のファイルです。", "The first file."]);
   asked.length = 0;
   await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
-  settleResult(commandIdAt(2), { lines: ["別のファイルです。"] });
+  settleResult(commandIdAt(-1), { lines: ["別のファイルです。"] });
   await after(() => {});
   expect(shown()).toEqual({
     lines: ["1別のファイルです。"],

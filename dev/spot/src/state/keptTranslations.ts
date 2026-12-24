@@ -3,17 +3,26 @@ import * as v from "valibot";
 import { Name, type PassageAsked } from "../../../../plugins/spot/server/passage";
 import type { FileProse } from "./passages";
 
-/** Whose translations and names they are. */
+/** Whose translations they are. A file's names are found by its path and the language alone. */
 export type Written = Pick<PassageAsked, "language" | "model"> & Pick<FileProse, "path" | "form">;
+
+type Named = Pick<Written, "language" | "path">;
 
 const KEPT = "spot.translation:";
 
 // Raise a model's with each change of the mod's translate.ts, or of what passages.ts sends, after
 // which its translations kept before should go again.
-const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 2, haiku: 2 };
+const WAYS: Readonly<Record<Written["model"], number>> = { sonnet: 3, haiku: 3 };
 
-function keyOf(by: Written, what: "names" | "block", ...text: string[]): string {
-  return JSON.stringify([what, WAYS[by.model], by.model, by.language, by.form, by.path, ...text]);
+// Raise it as those, for the names.
+const WAY_OF_NAMES = 3;
+
+function blockKeyOf({ model, language, form, path }: Written, text: string): string {
+  return JSON.stringify(["block", WAYS[model], model, language, form, path, text]);
+}
+
+function namesKeyOf({ language, path }: Named): string {
+  return JSON.stringify(["names", WAY_OF_NAMES, language, path]);
 }
 
 function keptIn(key: string): string | undefined {
@@ -41,11 +50,11 @@ function keepIn(key: string, value: string): void {
 }
 
 export function keptTranslation(by: Written, text: string): string | undefined {
-  return keptIn(keyOf(by, "block", text));
+  return keptIn(blockKeyOf(by, text));
 }
 
 export function keepTranslation(by: Written, text: string, translation: string): void {
-  keepIn(keyOf(by, "block", text), translation);
+  keepIn(blockKeyOf(by, text), translation);
 }
 
 /**
@@ -53,8 +62,8 @@ export function keepTranslation(by: Written, text: string, translation: string):
  * several repositories share one storage, so the names may be of another repository's file at the
  * same path, such as its README.md. `sides` are the file's on a diff, and else the file alone.
  */
-export function keptNames(by: Written, sides: readonly FileProse[]): Name[] | undefined {
-  const kept = keptIn(keyOf(by, "names"));
+export function keptNames(by: Named, sides: readonly FileProse[]): Name[] | undefined {
+  const kept = keptIn(namesKeyOf(by));
   if (kept === undefined) return undefined;
   const names = v.parse(v.array(Name), JSON.parse(kept));
   const words = sides
@@ -66,6 +75,6 @@ export function keptNames(by: Written, sides: readonly FileProse[]): Name[] | un
   return told.length * 2 < names.length ? undefined : names;
 }
 
-export function keepNames(by: Written, names: readonly Name[]): void {
-  keepIn(keyOf(by, "names"), JSON.stringify(names));
+export function keepNames(by: Named, names: readonly Name[]): void {
+  keepIn(namesKeyOf(by), JSON.stringify(names));
 }

@@ -1,14 +1,20 @@
-import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, replyTimes } from "../../browser";
 import * as v from "valibot";
 import { afterEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { open } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
 import { after, choose, mount, settleEach } from "../../mount";
-import { answerPieces } from "../../sourcePassages";
+import {
+  answerPassage,
+  answerPieces,
+  partComes,
+  pieceOf,
+  replyToTranslation,
+} from "../../translating";
 
 const Command = v.object({
   command: v.string(),
@@ -23,7 +29,8 @@ let page: HTMLElement | undefined;
 async function show(path: string, results: unknown[], translations = 0): Promise<void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length + translations);
+  replyTimes("POST /api/commands, tree", results.length);
+  replyToTranslation(translations);
   const Router = createRouter({
     routes: [
       { path: "/", component: () => createComponent(DiffView, { path, onClose: () => {} }) },
@@ -75,7 +82,7 @@ test("Given the diff of a Markdown file in Japanese shown rendered, when the use
   await after(() => toggle()?.click());
   const now = translations();
   // So that the passage waits into no other case.
-  settleResult(commandIdAt(-1), { names: [], blocks: [] });
+  await answerPassage(0, []);
   expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
 });
 
@@ -139,10 +146,10 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
   };
 }
 
-// The page asks for the new side's run, then the old side's, after the pull request and the diff.
+// The page asks for the new side's run, then the old side's.
 async function answerSides(path: string): Promise<void> {
-  await answerPieces(2, [2, `新しい行 ${path}`, `A new line ${path}`]);
-  await answerPieces(3, [2, `古い行 ${path}`, `An old line ${path}`]);
+  await answerPieces(0, [2, `新しい行 ${path}`, `A new line ${path}`]);
+  await answerPieces(1, [2, `古い行 ${path}`, `An old line ${path}`]);
 }
 
 const translatedRows = (path: string) => [
@@ -176,6 +183,21 @@ test.each(PATHS)(
     expect([sent, rows()]).toEqual([[newNote(path), oldNote(path)], translatedRows(path)]);
   },
 );
+
+test("Given a code file's diff whose translation is on its way, when the model has written one line's, then that line shows from it, and the others as written", async () => {
+  const place = "midway";
+  await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
+  await after(() => toggle()?.click());
+  await partComes(0, pieceOf([2, "新しい二行目", "A new line two"]));
+  const read = [rows(), isUnderWay()];
+  // So that the file waits into no other case.
+  await answerPassage(0, []);
+  await answerPassage(1, []);
+  expect(read).toEqual([
+    [`// 一行目 ${place}`, "// 古い二行目", "// 古い三行目", "// A new line two", "run();"],
+    true,
+  ]);
+});
 
 test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then Translate shows that it's under way until the translation comes, and each line of the diff shows from its side's translation", async () => {
   const path = "docs/a.md";
@@ -237,12 +259,12 @@ test.each([
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
     await answerPieces(
-      2,
+      0,
       [1, `一行目 ${place}`, "Line one"],
       [2, "新しい二行目", "A new line two"],
     );
     await answerPieces(
-      3,
+      1,
       [1, `一行目 ${place}`, "Line one"],
       [2, "古い二行目", "An old line two"],
       [3, "古い三行目", "An old line three"],

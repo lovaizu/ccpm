@@ -201,6 +201,7 @@ function pageOf(
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
         if (data === undefined) continue;
+        // TODO(rn@ccpm): 014 takes each event "part", which holds a passage's translations.
         if (event === "result") {
           const { id, result } = v.parse(Result, JSON.parse(data));
           results.set(id, result);

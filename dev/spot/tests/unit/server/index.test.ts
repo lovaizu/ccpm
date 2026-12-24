@@ -458,6 +458,30 @@ test("Given a comment, when the mod tells it was refused, then the stream tells 
   ]);
 });
 
+test("Given a passage, when the mod tells a part of its result and then the result, then the stream tells the part, then the result", async () => {
+  const server = await startServer(newRepository());
+  const part = { id: ID, part: [{ id: 0, text: "メモ" }] };
+  const events = await eventsOf(server, 3, async () => {
+    await server.tell("/parts", { method: "POST", ...json(part) });
+    await server.tell("/results", { method: "POST", ...json({ id: ID, result: {} }) });
+  });
+  await server.stop();
+  expect(events.slice(1)).toEqual([
+    { event: "part", data: part },
+    { event: "result", data: { id: ID, result: {} } },
+  ]);
+});
+
+test("Given a part with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
+  const server = await startServer(newRepository());
+  const read = await answerOf(await server.tell("/parts", { method: "POST", body: "{}" }));
+  await server.stop();
+  expect(read).toEqual({
+    status: 400,
+    text: "spot: a part's \"id\" must be a command's id, not left out",
+  });
+});
+
 test("Given a result with no id, when the mod tells it, then it is refused with 400, naming the id", async () => {
   const server = await startServer(newRepository());
   const read = await answerOf(await server.tell("/results", { method: "POST", body: "{}" }));

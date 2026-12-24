@@ -1,6 +1,6 @@
-// The form in which the page asks for the translation of a passage of a file, and in which it's
-// given back, with the check of each. The page and the mod import it, so it uses only what
-// JavaScript and the plugin's own files have.
+// The form in which the page asks for the translation of a passage of a file and for the file's
+// names, and in which each is given back, with the check of each. The page and the mod import it, so
+// it uses only what JavaScript and the plugin's own files have.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed } from "./message";
 
@@ -36,81 +36,95 @@ export const Name = JsonObject({ written: v.string(NAME), name: v.string(NAME) }
 
 export type Name = v.InferOutput<typeof Name>;
 
-const CONTEXT =
-  'a passage\'s "context" must hold the blocks of the "whole" file, or those "above" and "around" it';
+const fileFields = (what: string) => ({
+  language: v.picklist(["en", "ja"], `${what}'s "language" must be "en" or "ja"`),
+  form: v.picklist(
+    ["markdown", "html", "source"],
+    `${what}'s "form" must be "markdown", "html", or "source"`,
+  ),
+  whole: v.array(Block, `${what}'s "whole" must hold the blocks of the whole file`),
+});
 
 const Asked = JsonObject(
   {
-    language: v.picklist(["en", "ja"], 'a passage\'s "language" must be "en" or "ja"'),
+    ...fileFields("a passage"),
     model: v.picklist(TRANSLATION_MODELS, 'a passage\'s "model" must be "sonnet" or "haiku"'),
-    form: v.picklist(
-      ["markdown", "html", "source"],
-      'a passage\'s "form" must be "markdown", "html", or "source"',
-    ),
     blocks: v.pipe(v.array(Block, BLOCK), v.nonEmpty("a passage must hold a block to translate")),
-    /** Left out while the file has none, so that the reply names what the whole file tells of. */
     names: v.optional(v.array(Name, NAME)),
-    /** `above` holds the file's title, then the headings that the passage lies under. */
-    context: v.union(
-      [
-        JsonObject({ whole: v.array(Block, BLOCK) }),
-        JsonObject({ above: v.array(Block, BLOCK), around: v.array(Block, BLOCK) }),
-      ],
-      CONTEXT,
-    ),
   },
   "a passage must be a JSON object",
 );
 
 export type PassageAsked = v.InferOutput<typeof Asked>;
 
-const BLOCKS =
-  'a passage\'s translation must be a JSON object of "names", each a "written" and a "name", and "blocks", each an "id" and a "text"';
-
-const Blocks = JsonObject(
-  {
-    names: v.array(Name, BLOCKS),
-    blocks: v.array(JsonObject({ id: v.number(BLOCKS), text: v.string(BLOCKS) }, BLOCKS), BLOCKS),
-  },
-  BLOCKS,
+const NamesAsked = JsonObject(
+  fileFields("a request for names"),
+  "a request for names must be a JSON object",
 );
 
-const PIECES =
-  'a passage\'s translation must be a JSON object of "names", each a "written" and a "name", and "translations", each a "lineNumber", a "prose", and a "translation"';
+export type NamesAsked = v.InferOutput<typeof NamesAsked>;
 
-const Pieces = JsonObject(
-  {
-    names: v.array(Name, PIECES),
-    /** `lineNumber` counts in the file, from 1. */
-    translations: v.array(
-      JsonObject(
-        {
-          lineNumber: v.number(PIECES),
-          prose: v.string(PIECES),
-          translation: v.string(PIECES),
-        },
-        PIECES,
-      ),
-      PIECES,
-    ),
-  },
+const BLOCKS =
+  'a passage\'s translation must be a JSON object of "blocks", each an "id" and a "text"';
+
+export const BlockTranslated = JsonObject({ id: v.number(BLOCKS), text: v.string(BLOCKS) }, BLOCKS);
+
+const Blocks = JsonObject({ blocks: v.array(BlockTranslated, BLOCKS) }, BLOCKS);
+
+const PIECES =
+  'a passage\'s translation must be a JSON object of "translations", each a "lineNumber", a "prose", and a "translation"';
+
+/** `lineNumber` counts in the file, from 1. */
+export const PieceTranslated = JsonObject(
+  { lineNumber: v.number(PIECES), prose: v.string(PIECES), translation: v.string(PIECES) },
   PIECES,
 );
 
-export type BlocksTranslated = v.InferOutput<typeof Blocks>;
+export type PieceTranslated = v.InferOutput<typeof PieceTranslated>;
 
-export type PiecesTranslated = v.InferOutput<typeof Pieces>;
+const Pieces = JsonObject({ translations: v.array(PieceTranslated, PIECES) }, PIECES);
+
+const NAMES = 'a file\'s names must be a JSON object of "names", each a "written" and a "name"';
+
+const Names = JsonObject({ names: v.array(Name, NAMES) }, NAMES);
+
+const ENDED = 'a passage\'s end must be a JSON object, with the text "unreadable" where it has one';
+
+const Ended = JsonObject({ unreadable: v.optional(v.string(ENDED)) }, ENDED);
+
+/**
+ * What the mod answers a passage with once each of its parts has gone to the page. `unreadable` says
+ * what of the model's reply broke the shape that it was asked for.
+ */
+export type PassageEnded = v.InferOutput<typeof Ended>;
 
 export function passageAskedOf(value: unknown): PassageAsked {
   return parsed(Asked, value);
 }
 
-/** Of a passage asked in the form "markdown" or "html". */
-export function blocksTranslatedOf(value: unknown): BlocksTranslated {
-  return parsed(Blocks, value);
+export function namesAskedOf(value: unknown): NamesAsked {
+  return parsed(NamesAsked, value);
 }
 
-/** Of a passage asked in the form "source". */
-export function piecesTranslatedOf(value: unknown): PiecesTranslated {
-  return parsed(Pieces, value);
+/** Refuses a model's reply that isn't in the shape that a passage of `form` was asked for in. */
+export function checkReply(form: PassageAsked["form"], reply: unknown): void {
+  parsed(form === "source" ? Pieces : Blocks, reply);
+}
+
+/** A part of the answer to a passage asked in the form "markdown" or "html". */
+export function blocksPartOf(value: unknown): v.InferOutput<typeof BlockTranslated>[] {
+  return parsed(v.array(BlockTranslated, BLOCKS), value);
+}
+
+/** A part of the answer to a passage asked in the form "source". */
+export function piecesPartOf(value: unknown): PieceTranslated[] {
+  return parsed(v.array(PieceTranslated, PIECES), value);
+}
+
+export function passageEndedOf(value: unknown): PassageEnded {
+  return parsed(Ended, value);
+}
+
+export function namesCameOf(value: unknown): Name[] {
+  return parsed(Names, value).names;
 }

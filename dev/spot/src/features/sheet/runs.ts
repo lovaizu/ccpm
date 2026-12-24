@@ -2,7 +2,7 @@
 // run's translated lines go back: it's cut at each blank line, and a long run again before its least
 // indented line, so that where a run ends rests on its own lines, not on where it lies in the file,
 // and an edit sends again only the runs that it touches.
-import { PASSAGE_CHARS } from "../../state/passages";
+import { FIRST_PASSAGE_CHARS } from "../../state/passages";
 
 export type Run = { text: string; linesFrom1: { start: number; end: number } };
 
@@ -11,7 +11,7 @@ export type TranslatedRun = { linesFrom1: Run["linesFrom1"]; lines: string[] };
 
 // A passage holds whole runs, so a longer one at the top would keep the user waiting past what a
 // file's first passage takes.
-export const LONGEST_RUN = PASSAGE_CHARS.sonnet.first;
+export const LONGEST_RUN = FIRST_PASSAGE_CHARS;
 
 export function runsOf(lines: readonly string[]): Run[] {
   const runs: Run[] = [];

@@ -32,15 +32,22 @@ test("Given a translation kept, when it's read by its own file, language, model,
   ]).toEqual(["メモです。", undefined, undefined, undefined, undefined, undefined]);
 });
 
-test("Given a translation that the browser kept from spot's earlier way of asking, when it's read, then it isn't used", () => {
-  localStorage.setItem("spot.translation:ja\nmarkdown\nA note.", "ノート。");
-  expect(keptTranslation(BY, "A note.")).toBeUndefined();
+test("Given what the browser kept from spot's earlier way of asking, when it's read, then none of it is used", () => {
+  const { model, language, form, path } = BY;
+  const keep = (key: unknown[], value: string) =>
+    localStorage.setItem(`spot.translation:${JSON.stringify(key)}`, value);
+  keep(["block", 2, model, language, form, path, "A note."], "ノート。");
+  keep(["names", 2, model, language, form, path], JSON.stringify(NAMES));
+  expect([keptTranslation(BY, "A note."), keptNames(BY, [fileOf("A note.")])]).toEqual([
+    undefined,
+    undefined,
+  ]);
 });
 
-test("Given names kept, when the file still tells of half of them, then they read, and for the other model there are none", () => {
+test("Given names kept, when the file still tells of half of them, then they read, whichever model asks, and in the other language there are none", () => {
   keepNames(BY, NAMES);
   const file = fileOf("Notes", "It keeps each note.");
-  expect([keptNames(BY, [file]), keptNames({ ...BY, model: "haiku" }, [file])]).toEqual([
+  expect([keptNames(BY, [file]), keptNames({ ...BY, language: "en" }, [file])]).toEqual([
     NAMES,
     undefined,
   ]);
