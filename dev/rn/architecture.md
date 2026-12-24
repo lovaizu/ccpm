@@ -15,8 +15,6 @@
   well designed as the rest of the work, and free of anything that adds nothing.
 - S7: the user wants to leave long work to rn, with each piece that gets finished carrying the work
   on, so that nothing stands still for hours or is made twice.
-- S8: the user wants each part of their work done by a model as strong as that part needs, of their
-  choosing and said once, so that judging keeps its quality and the rest spends less of their usage.
 
 ## Solution strategy
 
@@ -52,11 +50,6 @@ the stages of development that the user chooses for the work, and cuts everythin
   - P2.7: an approval that would stop the work until the user comes back is turned down, and the
     one who needs it asks for it while the work goes on.
   - P2.8: the ready mark and the merge of the work's pull request stay the user's.
-  - P2.9: each part of rn runs on the model that the user set for it, over what their settings for
-    Claude Code give it, unless a setting of theirs forces one model on every role.
-  - P2.10: rn asks which model each part runs on only where nothing the user said settles it.
-  - P2.11: a model that the user names for one work holds in that work alone, over the one they set
-    for every work, through any stop.
 - P3: best practices in full
   - P3.1: each deliverable meets every necessary condition of its kind's best practice, while
     staying the least that does.
@@ -436,28 +429,6 @@ Strategies:
   Over: the orchestrator in a subagent, as only the main conversation can ask the user, by Claude
   Code's [subagents](https://code.claude.com/docs/en/sub-agents). Over: one agent that makes and
   judges, as a maker reads what it meant, not what it wrote.
-- The orchestrator starts each role with the model set for it as the Agent tool's model, and each
-  model is set as an alias, such as `opus`, which is all that the Agent tool takes. [P2.9]\
-  Intent: the user's model holds over each role's definition and `CLAUDE_CODE_SUBAGENT_MODEL`,
-  leaving only `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, a setting of the user's own, over it.\
-  Over: a model in each role's definition, as rn would then choose it for the user;
-  `CLAUDE_CODE_SUBAGENT_MODEL`, as it gives every role one model.
-- A model for one work is a decision in its steering, which each aim keeps until the user changes
-  it, as every later start of a role in the work turns on it. It holds over what
-  [dog](../dog/architecture.md) gave in rn's start, and rn copies nothing that dog gave into the
-  steering. [P2.11]\
-  Intent: the work's own model outlasts any stop, while a change to the model for every work still
-  reaches each work that names none.\
-  Over: a copy of dog's models in the steering, as it would hold over each later change to them.
-- Where dog gave no model for a part and the work holds none, the orchestrator asks once, as the
-  hearing starts or at the pickup of a work whose flow hasn't ended, recommending `opus` for itself
-  and `sonnet` for each other role. [P2.10]\
-  Intent: the part that judges keeps its quality, while the others spend less of the user's usage.
-- Where the orchestrator's own conversation runs on another model than the one set for it, it asks
-  the user to switch by `/model`. [P2.9]\
-  Intent: the orchestrator too judges on the model that the user set.\
-  Over: rn switching it, as Claude Code's documentation shows no way for Claude to switch its own
-  conversation's model.
 - The evaluator tries the deliverable in a trial copy that repository makes. [P4.1]\
   Intent: the trial meets only what the deliverable's people have.\
   Over: the work's worktree, as a trial there would change the deliverable and meet the work's
@@ -491,7 +462,6 @@ sequenceDiagram
   O->>U: proposes the languages to talk and write in (Decision) [P2.5]
   U->>O: settles them (Decision) [P2.5]
   O->>S: gives the aim, with the languages settled, and the stages' names in the language of the talk (Steering) [P2.5]
-  Note over U,S: the models of the work's parts are settled, as S8 shows [S8]
   loop each point that the user's purpose leaves open [P2.1]
     O->>U: asks one question, with a recommendation and why (Decision) [P2.1]
     U->>O: answers (Decision) [P2.1]
@@ -775,7 +745,6 @@ sequenceDiagram
     N->>S: gives the aim, with the purpose and intent, each decision weighed by them (Steering) [P5.4]
   end
   N->>D: reads the steering whole, its purpose, intent, and decisions among it (Steering) [P5.4]
-  Note over U,N: the models of the work's parts are settled, as S8 shows [S8]
   N->>RL: starts again each role that the stop left without its result (Round) [P7.3]
   N->>U: tells where the work stands, by steering's line as given (Stage) [S3]
 ```
@@ -934,35 +903,6 @@ Strategies:
   aim, or start its role again. [P7.9]\
   Intent: a task named by mistake stays to be made.\
   Over: closing it and saying so, as nothing shows that anything was made in it.
-
-#### S8: the model each part runs on
-
-```mermaid
-sequenceDiagram
-  actor U as user
-  participant O as orchestrator
-  participant S as steering
-  participant RL as roles
-  opt the flow hasn't ended, and neither dog's start nor the work gives a part's model [P2.10]
-    O->>U: proposes the model of each such part, with why (Decision) [P2.10]
-    U->>O: agrees or names others (Decision) [P2.10]
-    O->>S: gives the aim, with them as a decision (Decision) [P2.11]
-  end
-  opt the user names another model for this work [P2.11]
-    U->>O: names it (Decision) [P2.11]
-    O->>S: gives the aim, with it as a decision, in the place of the one before (Decision) [P2.11]
-  end
-  opt the orchestrator's conversation runs on another model than the one set for it [P2.9]
-    O->>U: asks them to switch by /model (Decision) [P2.9]
-    alt the user switches [P2.9]
-      U->>O: switches, and says to go on (Decision) [P2.9]
-    else the user keeps the model that runs [P2.11]
-      U->>O: says so (Decision) [P2.11]
-      O->>S: gives the aim, with that model as the work's, as a decision (Decision) [P2.11]
-    end
-  end
-  O->>RL: starts each role on the model set for it (Round) [P2.9]
-```
 
 ### Deployment
 
