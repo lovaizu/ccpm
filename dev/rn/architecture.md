@@ -34,7 +34,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     or kept in an issue.
 - P2: the user decides what's theirs
   - P2.1: rn asks the user only what their purpose leaves open, one question at a time, each
-    question with the answer it recommends and the reason for that answer.
+    question with the answer it recommends and the reason for that answer, and one that proposes a
+    change also with what was weighed of it, briefly.
   - P2.2: rn looks up each fact itself, and shows the user each fact that the work rests on.
   - P2.3: a question from the user gets its answer with why, and changes nothing.
   - P2.4: the user's word that what they tried is right or enough counts only when they give it
@@ -66,7 +67,13 @@ the stages of development that the user chooses for the work, and cuts everythin
     shortfall that they leave is mended on its own.
 - P5: each fork weighed by the user's purpose
   - P5.1: each result, problem, and finding is weighed by the user's purpose before anything is
-    done on it.
+    done on it, and so is each change by whoever makes or proposes it: whose problem it solves, how
+    much better off they get, and whether the problem still holds; what it reaches; what differs
+    from now, and whether that meets the purpose; and any new problem, with how it's avoided. The
+    weighing leads to the change that the purpose needs, and is never a ground to leave it undone.
+    A change that the purpose needs in no form, such as one whose problem no longer holds or whose
+    people would gain next to nothing, isn't made or proposed, and where the user asked for it, they
+    hear so with what shows it, and decide.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
     change, at once.
   - P5.3: the user agrees at the hearing to the work's purpose, what they want to do by it, and to
@@ -216,8 +223,9 @@ the stages of development that the user chooses for the work, and cuts everythin
 - Result\
   What a Round or a Fix ended with: what was made, the trial's answer on each condition, or a point.
 - Point\
-  A question that only the user can settle. It comes with the answer it recommends, and why. The
-  user's answer goes back to the one who asked as what the user meant, in clear words.
+  A question that only the user can settle. It comes with the answer it recommends, and why, and
+  where it proposes a change, with what was weighed of the change, briefly. The user's answer goes
+  back to the one who asked as what the user meant, in clear words.
 - Trial copy\
   A throwaway copy of the user's repository, without the work's records, in which a deliverable is
   tried as its people would meet it.
@@ -411,6 +419,14 @@ Strategies:
 - The generator, the fixer, and the refactorer read the work's purpose and intent beside its
   decisions in the steering, at the path that steering names with each of their tasks. [P5.6]\
   Intent: a case that no decision names is met as the user means it, while the decisions stay few.
+- The orchestrator, the generator, the fixer, and the refactorer each read how a change is weighed
+  from one reference that they share, while the evaluator and the inspector, which change nothing,
+  don't. [P5.1]\
+  Intent: a change is thought through the same way whoever makes or proposes it, before it costs
+  the user a question or a mend.\
+  Over: the weighing written out in each prompt, as copies of it drift apart. Over: a record of each
+  weighing that a script checks, as a script sees only that the record is filled in, not whether the
+  change was thought through.
 - steering gives the generator, the fixer, and the refactorer what their task's deliverables alone
   rest on as it starts them, and never gives it to the evaluator. [P4.1, P5.6]\
   Intent: each deliverable is made as the user decided, and tried with only what its people have.
@@ -463,7 +479,7 @@ sequenceDiagram
   U->>O: settles them (Decision) [P2.5]
   O->>S: gives the aim, with the languages settled, and the stages' names in the language of the talk (Steering) [P2.5]
   loop each point that the user's purpose leaves open [P2.1]
-    O->>U: asks one question, with a recommendation and why (Decision) [P2.1]
+    O->>U: asks one question, with a recommendation and why, and with what was weighed of a change it proposes (Decision) [P2.1]
     U->>O: answers (Decision) [P2.1]
     O->>S: gives the aim, with the answer in clear words, joined with like decisions (Decision) [P5.5]
   end
@@ -489,6 +505,7 @@ sequenceDiagram
   O->>S: starts the stage's next task (Task) [P8.4]
   S-->>O: names its next role, with what the role is given, the steering's path and what its deliverables alone rest on among it (Round) [P10.1]
   O->>G: makes the Round by the kind's best practice, by the purpose, intent, and decisions read at the steering's path, and by what its deliverables alone rest on (Round) [P5.6]
+  G->>G: weighs each change before making it (Deliverable) [P5.1]
   G->>H: ends, naming its result (Result) [P7.4]
   opt the result is out of its form [P7.4]
     H-->>G: keeps it going, saying what's wrong (Result) [P7.4]
@@ -509,7 +526,10 @@ sequenceDiagram
     H->>S: hands on the result (Result) [P7.4]
     E-->>O: gives its answer on each condition (Result) [P4.2]
     opt the trial finds more to do [P4.2]
-      O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
+      O->>O: weighs the change that each finding asks for (Result) [P5.1]
+      opt a finding's problem holds, and the purpose needs its change [P5.1]
+        O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
+      end
     end
   end
   O->>S: gives the aim, without each decision that the deliverables carry out or that no longer serves (Decision) [P5.4]
@@ -538,6 +558,11 @@ sequenceDiagram
   loop until the user gives their word [P9.3]
     alt the user finds something to change [P2.4]
       U->>O: says what to change, in their words (Problem) [S1]
+      O->>O: weighs the change asked for (Problem) [P5.1]
+      opt the weighing shows that the user's purpose needs the change in no form, or something that the purpose leaves open, such as a new problem that no way of making the change avoids [P2.1, P5.1]
+        O->>U: asks one question, with a recommendation and why, and with what was weighed of the change (Decision) [P2.1]
+        U->>O: answers, settling what to change, or that nothing changes (Decision) [P2.1]
+      end
       opt the user's words change what the work is for [P5.3]
         O->>U: proposes the purpose and intent as changed (Purpose) [P5.3]
         U->>O: agrees (Purpose) [P5.3]
@@ -546,12 +571,15 @@ sequenceDiagram
       opt the user's words bear on how the work goes on, beyond the deliverables to mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
-      O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
-      S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
-      O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
-      F-->>O: gives its result (Result) [P5.2]
-      O->>U: hands the mend over (Deliverable) [P5.2]
+      opt a change is left to make [P5.1]
+        O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
+        O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
+        S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
+        O->>F: mends it, with each deliverable that lays out what it changes (Fix) [P10.2]
+        F->>F: weighs each change before making it (Deliverable) [P5.1]
+        F-->>O: gives its result (Result) [P5.2]
+        O->>U: hands the mend over (Deliverable) [P5.2]
+      end
     else the user asks a question [P2.3]
       U->>O: asks (Decision) [P2.3]
       O-->>U: answers with why, changing nothing (Decision) [P2.3]
@@ -585,6 +613,7 @@ sequenceDiagram
     O->>S: starts the kind's task of the refactoring (Task) [P10.5]
     S-->>O: names the refactorer, with each best practice of the kind, the steering's path, and what its deliverables alone rest on (Best practice) [P10.5]
     O->>RF: refactors the kind's deliverables across the pull request (Round) [P6.2]
+    RF->>RF: weighs each change before making it (Deliverable) [P5.1]
     RF-->>O: gives its result (Result) [P6.3]
     opt a change would alter what a deliverable does or means, or a large gap shows [P6.3]
       O->>U: puts the point as given (Point) [P6.4]
@@ -606,6 +635,7 @@ sequenceDiagram
       O->>S: starts the task, with the finding in the inspector's words (Problem) [P5.6]
       S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
       O->>F: mends it, with no refactoring after (Fix) [P10.6]
+      F->>F: weighs each change before making it (Deliverable) [P5.1]
     end
   end
   O->>S: records the inspection's pass (Sign-off) [P9.5]
@@ -935,7 +965,7 @@ plugins/rn/                        what Claude Code installs for the user
 │   ├── <role>.md                  each role's part, the orchestrator's among them
 │   ├── best-practices/<kind>/
 │   ├── schemas/                   the form of each record and each result
-│   ├── references/
+│   ├── references/                how to use a best practice, and how to weigh a change
 │   └── scripts/
 │       ├── steering/
 │       ├── repository/
