@@ -10,7 +10,8 @@
     "The user values: judge everything from the purpose and the desired state; build up the vital few and eliminate the trivial many; judge by facts, never by guesses; make the minimum deliverable and write the minimum tests that deliver value.",
     "The user is asked as little as the purpose allows. A question that waited here for some time with no answer goes to the session \"/dog:up コマンド\" by SendMessage, in Japanese, one decision at a time, with its grounds, the options, and the recommendation.",
     "The user reviews each deliverable through a spot URL on its files, and gets the exact steps where they're to try something for real. Faults that a test can show are checked by tests and never put to the user.",
-    "#264 and #328 of lovaizu/ccpm run at the same time as this work, and whichever is merged later takes in the others."
+    "#264 and #328 of lovaizu/ccpm run at the same time as this work, and whichever is merged later takes in the others.",
+    "Once the work is finished and CI is green, rn asks the session \"/dog:up コマンド\" for dog's review by \"Review lovaizu/ccpm 277-private-repository-follows-dogs-version.\" before telling the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review. That session relayed this as the user's word for every pull request."
   ],
   "flow": {
     "stages": [
