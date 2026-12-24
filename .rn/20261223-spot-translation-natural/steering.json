@@ -22,17 +22,7 @@
     "what": "spot で訳したファイルを、上から下へ一度読めば分かる訳文にする。",
     "why": "今の訳は、読む側が言葉を補い、意味を推し量らないと読めず、ファイルをレビューできないから。"
   },
-  "tasks": [
-    {
-      "id": "008",
-      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot.",
-      "kind": "code",
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
@@ -55,7 +45,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "handed"
       },
       {
         "stage": "refactoring"
