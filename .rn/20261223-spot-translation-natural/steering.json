@@ -22,31 +22,7 @@
     "what": "spot で訳したファイルを、上から下へ一度読めば分かる訳文にする。",
     "why": "今の訳は、読む側が言葉を補い、意味を推し量らないと読めず、ファイルをレビューできないから。"
   },
-  "tasks": [
-    {
-      "id": "015",
-      "task": "Mend what plugins/spot/README.md and CHANGELOG.md say of the wait, the cost, and the way of translating to what the page does and was measured to take.",
-      "kind": "readme",
-      "rests_on": [
-        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
-      "id": "016",
-      "task": "Refactor the code of the translation that this pull request changes under dev/spot and plugins/spot, after the change to show it block by block.",
-      "kind": "code",
-      "rests_on": [
-        "訳のコードは、構造がはっきりし、疎結合で、凝集度が高く、変更が一か所で済み、同じ規則や決定を二度書かない形にする。確かめ方: 訳のモデル、頼み方、返事の形、表示の種類のどれか一つを変えるとき、直すモジュールがその決定を持つ一つで済み、ほかのモジュールはその中身を知らない。",
-        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。リファクタリングの前と後で、ページでの時間を同じファイルで測って比べる。",
-        "形を整えるためだけの層や抽象を足さない。"
-      ],
-      "refactor": "refactor-code",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
