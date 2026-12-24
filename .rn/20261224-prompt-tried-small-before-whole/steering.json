@@ -36,7 +36,7 @@
         "Acting as meant is following each step's intent, reading only what was given, and leaving routine work to the product's scripts, not taking one exact path."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

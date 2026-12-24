@@ -190,11 +190,11 @@
       "id": "N14",
       "about": "Components, Test strategy",
       "what": "Does each thing that the document says the product does rest on a part that a unit or integration test can check?",
-      "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's the user's E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only in that run. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
+      "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's the user's E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only where the prompt is tried, never in a unit or integration test. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
       "items": [
        "For each thing the document says the product does, name the part that holds it.",
        "Where only a prompt holds a rule that must hold on every run, give the rule to a part that a test can run, such as a hook, and draw that part in Components.",
-       "Leave a judgment that only an AI can make, such as whether a point is the user's, with the AI, and try it by the user's E2E run of the test strategy guide."
+       "Leave a judgment that only an AI can make, such as whether a point is the user's, with the AI, to be tried as the test strategy guide's rule of Prompts says."
       ]
      },
      {

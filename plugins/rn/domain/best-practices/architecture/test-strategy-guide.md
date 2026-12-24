@@ -39,18 +39,22 @@ guide links them and copies nothing:
   it has no row of its own.
 - Prompts\
   A product that holds a prompt is tested during the work by the unit tests of its scripts, static
-  analysis, and code coverage, and its prompts by the user's E2E run alone, once its unit tests
-  pass. It picks no integration testing, property-based testing, or traceability.
-  A test that runs a prompt on fixed scenes meets only the cases that its writer set up, and can't
-  show whether the AI judges each new fact by the prompt's goal. A test that plays a prompt's part
-  checks only what its writer copied of the prompt, so its cases pass while the prompt and the
-  scripts drift apart, and each change must keep them. A script gives one right result for each
-  input, so its unit tests check it whole.
-  The user runs a real request through the product as it ships, and answers it as they would. The
-  run uses the model and the host that the product's people use. The developer watches the run, reads each reply against what
-  the product promises its people, and takes each place where the product fails its people back to its cause, which
-  the developer proposes to mend with that cause. Only this run shows where the product and its
-  host differ, and the run's record becomes the README's walkthrough.
+  analysis, and code coverage. Whoever makes a prompt tries it by the steps in the last condition of
+  [the prompt best practice](../prompt/best-practice.json): alone at each point where its AI judges,
+  and last by the user's E2E run, which is its user acceptance test (UAT), once the product's unit
+  tests pass. The Test strategy picks the E2E run, and leaves the checks at one point to the making
+  of the prompt. It picks no integration testing, property-based testing, or traceability.
+  A check at one point shows early whether the AI judges there as meant, and which part a fault comes
+  from, but only for the situation it's given. The E2E run shows how the AI judges each new fact of
+  a real request, and how the parts work together. A test that plays a prompt's part checks only
+  what its writer copied of the prompt, so its cases pass while the prompt and the scripts drift
+  apart, and each change must keep them. A script gives one right result for each input, so its unit
+  tests check it whole.
+  In the E2E run, the user runs a real request through the product as it ships, and answers it as
+  they would. The run uses the model and the host that the product's people use. The developer
+  judges the run from its transcript and proposes each fix with its cause, as the same condition
+  says. Only this run shows where the whole product and its host differ, and the run's record
+  becomes the README's walkthrough.
 - Timing\
   Each check runs at one of three times, which the Test strategy's row names.
   - During the work, each check of the parts and of the architecture that decides whether a change

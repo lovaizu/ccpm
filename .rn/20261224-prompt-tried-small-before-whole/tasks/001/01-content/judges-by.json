@@ -1,0 +1,66 @@
+{
+ "goals": {
+  "meta": {
+   "what": "A maker who follows a best practice builds each deliverable up from only what its people need to reach their aim soonest, and cuts everything else.",
+   "critical_success_factors": [
+    {
+     "what": "The best practice names the few states of the deliverable that its people need to reach their aim soonest.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "goal",
+       "what": "Does the goal state, in one sentence, who uses the deliverable and what purpose it serves for them?"
+      },
+      {
+       "id": "N2",
+       "about": "critical_success_factors",
+       "what": "Do the critical success factors name the few things that must all hold for the users to reach the goal?"
+      },
+      {
+       "id": "N3",
+       "about": "necessary_conditions",
+       "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs?"
+      }
+     ]
+    },
+    {
+     "what": "Following the best practice, the maker thinks from the people's aim toward each of those states, and piles up those alone.",
+     "necessary_conditions": [
+      {
+       "id": "N4",
+       "about": "template",
+       "what": "Does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form?"
+      },
+      {
+       "id": "N5",
+       "about": "why, items",
+       "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer?"
+      },
+      {
+       "id": "N6",
+       "about": "the whole",
+       "what": "Does following the best practice put into the deliverable only the parts without which its users fail their goal or reach it later?"
+      }
+     ]
+    },
+    {
+     "what": "Each deliverable stays consistent with what it rests on and with what rests on it.",
+     "necessary_conditions": [
+      {
+       "id": "N7",
+       "about": "necessary_conditions",
+       "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "Whoever makes a prompt through rn, in any repository, finds what's wrong in it early and cheaply, and hands it over with confidence.",
+ "solution": "rn makes each prompt by five steps, each with its purpose and intent: role-play the work, design and make, role-play with the prompt to form hypotheses, check each hypothesis at its one point, and a UAT.",
+ "assumptions": [
+  "A maker who has only rn's prompt best practice takes the five steps in their order and can say why each is there.",
+  "In a check at one point and in the UAT, the maker reads the transcript and judges whether the AI acted as meant before whether the result came of that, so that a good result that came another way doesn't pass.",
+  "After a trial, the user gets the facts with a few fixes that hold for any case, and nothing is fixed before they agree."
+ ]
+}
