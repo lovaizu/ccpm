@@ -1,41 +1,142 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user keeps getting spot's improvements soon and with nothing broken, so that they go on reviewing on its page without losing what they said.",
+    "opportunities": [
+      {
+        "opportunity": "A fix to spot spreads over many places and breaks others, as its document doesn't say where a change belongs, so the user waits long for each fix and meets new faults.",
+        "solutions": [
+          {
+            "solution": "Whoever changes spot finds in its architecture document the one place that the change belongs to, in the page, the server, the mod, or the tests, changes that place alone, and learns within seconds from the checks and the tests what it broke.",
+            "target": true,
+            "assumptions": [
+              "The user understands from the architecture document which layer does what, what depends on what, and who holds which state, and agrees that spot should be so.",
+              "For the next changes, #257, #256, and #297, the document names one place for each, and the code holds that place.",
+              "The user reviews on the page as before, reads a file with less wait, and keeps what they were writing as they go from file to file."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spot のどこを直すかがアーキテクチャ文書で決まり、コードもそのとおりになっているようにする。",
+    "why": "直しを早く届け、ユーザーのフィードバックを失わないため。"
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Rewrite dev/spot/architecture.md, with its figures in dev/spot/images/, so that it settles spot's layers, their roles and dependencies, who holds which state, the caches, the failures, the extension point, and the tests, for the page, the server, and the mod, and names one place for each change.",
+      "kind": "architecture",
+      "rests_on": [
+        "ユーザーはこの文書を、レイヤと役割、依存、状態の順で、画面から先に見る。",
+        "今の文書は #312 の構成と書き方に、#314 が訳について決めた内容を入れたもの。S4 の Strategies は #314 の文のままで、ほかの節より長い。訳について決めたことは変えず、#312 の節と同じ短さにする。",
+        "新しい道具は足さない。層の向きと Git を呼ぶ所は今の Oxlint の no-restricted-imports と no-restricted-properties で検査でき、状態は Solid 2 自身の方法、Git と gh は非同期の Bun.spawn で足りる。",
+        "読み取り(#288): 今は mod が読み取りごとに scripts/ の Bun を起動する。測ると一つのファイルの読み取りが 154 ms から 1 ms になる。待ちの大半は mod が 250 ms ごとに取りに行く間隔で、Bun の起動は約 10 ms。gh pr view は 0.6〜0.9 秒かかるので、答えをブランチごとに覚える。これがロジックで足すただ一つのキャッシュ。Git を呼ぶ所と gh を呼ぶ所はそれぞれ一か所にする。",
+        "失敗: サーバーは保存してから画面に知らせ、保存できなければ断る。画面は断られた文を残し、mod は届かなかった返事を届いたと言わない。実際に動かすと、.spot に書けないときコメントが「待ち」のまま残り、止められなかった。",
+        "翻訳のキャッシュは #314 が決めた形のままで、画面が頼んだ訳が失敗したときは、再読み込みなしで頼み直せる。",
+        "ページは、サーバーから最初の状態(ready)を受けてから作る。そうすると、前回の続きかを示す旗と、URL と記録を合わせる effect が要らない。スレッドの欄には、必要なデータと操作を一つのまとまりにして props で渡す。画面の言葉だけは Context からどこでも読める。",
+        "三者(画面、サーバー、mod)が送り合うデータの形は一つのフォルダーに一度だけ書き、valibot だけを使う。",
+        "ファイルの表示と同じ所に出るスレッドの欄は、ファイルの読み直しの失敗で消えない。今は一つの Errored がファイルとスレッドの両方を包む。",
+        "テスト: 画面には代役の API を渡し、Domain は Git もサーバーの起動もなしで試す。本物の mod と本物のサーバーをつなぐテストを一つ置く。Git は本物を使う。",
+        "作り直さない: 翻訳のまとめ方、差分の描画、ファイルの種類の registry、サーバーを別プロセスにすること、コメントごとに別のワーカー。足さない: データベース、問い合わせのライブラリ、先に成功と見せる更新、すべての物へのインターフェース。",
+        "各決定には、広く使われている出典か、この製品で測った事実か、自分の判断かが分かる理由を添える。"
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it.",
+      "kind": "software-design",
+      "rests_on": [
+        "#314 がマージされるまで、#314 が触るコードは変えない。"
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Build the logic in its layers, the server's handlers, domain, and infra under plugins/spot/server/ and the mod's under plugins/spot/hooks/, with the server reading the repository in its own process in place of plugins/spot/scripts/ (#288), and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "始めるのは #314 がマージされてから。最初に本物の mod と本物のサーバーをつなぐテストを置き、続く変更の守りにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Build the page in its layers under dev/spot/src/, its state held by the app and the page alone and handed down, and its tests, with what the tests waste gone.",
+      "kind": "code",
+      "rests_on": [
+        "始めるのは #314 がマージされてから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。",
+        "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Refactor spot's code across the pull request.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "006",
+      "task": "Refactor spot's documents across the pull request.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
+    "会話は日本語、成果物はリポジトリの英語。",
+    "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
+    "英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを、普通のエンジニアに分かる短い日本語で、一つずつ伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。テストで分かる不具合はユーザーに確かめさせない。PR を ready にするのもマージするのもユーザーだけ。",
+    "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up コマンド」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 325-spot-architecture-names-each-place.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
     "#325 の望む状態を一つの作業で全部かなえる。設計の多くは dev/spot/architecture.md の各階層に書き、コードだけに置かない。",
-    "#314 の枝から始めて設計を先に行い、#314 が進むたびに取り込む。#314 が触るコードを変えるのは #314 がマージされてからで、この作業の PR は #314 のマージ後に main へ出す。",
-    "アーキテクチャ文書は #312 の枝が書き直した版の上に設計する。#312 を待たず、後でマージされる方が他方を取り込む。",
+    "#314 と #312 の枝を取り込んで進め、どちらも進むたびに取り込む。#314 が触るコードを変えるのは #314 がマージされてからで、この作業の PR は #314 のマージ後に main へ出す。#312 とは、後でマージされる方が他方を取り込む。",
     "#288 はこの作業に含める。#257、#256、#297 はこの設計の後に別に直す。",
-    "状態、キャッシュ、失敗、同時実行、開始と停止、残すデータ、速さ、安全は一部しか見られていないので、設計は目的からそれぞれを改めて見る。",
     "直すのは、実際に起きると分かっている困りごとだけにする。同じ作業ツリーで二つ目の spot が動くとコメントが消えうることは、試験で起こしただけで使う中で起きた記録がなく、worktree ごとに作業を分けるので、仕組みを足さず今のままにする。取り残されたサーバーの引き継ぎも足さない。",
-    "各判断は、目的と望む状態から、少数の要点に絞り、推測でなく事実で、最小の成果物と最小のテストで行う。",
-    "決定(2026-12-24): 画面のレイヤは App → Page → Feature → UI部品 の4つで、上が下だけを使う。API は App が起動時に一つだけ作って Page に渡し、呼ぶのは App と Page だけ。Feature は、したいことを callback で Page に伝える。設計は一つずつ、短く、例を添えて決める。",
-    "決定(2026-12-24): アプリの状態はトークン、日英、配色の3つだけ。日英と配色は保存した値を最初に受け取り、その後は画面で変えてサーバーに保存する。Local か PR か、開いているファイルは表示の状態で、ページが URL に持つ。ワーカーと翻訳のモデルは表示ではなく設定なので、サーバーが持つ。スレッドとセッションはサーバーのデータで、画面は受け取って表示するだけで書き換えない。改善案の画面の状態と食い違う所は、この決定が優先する。",
-    "決定(2026-12-24、ユーザーが状態の考え方と要件から判断するよう任せた): 状態は、ユーザーが画面で決め、ほかから計算できないものだけとし、寿命は要件から決める。ページは、Local か PR か、開いているファイル、描画かソースか、幅(ここまでは次に開くときのために保存する、P3.4)、開いているカード(保存し、ファイルを切り替えると閉じる)、書きかけの文と選択(ファイルを切り替えても残し、再読み込みでは消える。P3.2 とフィードバックを失わないため)、翻訳のオンオフ(ファイルごとに頼むので、切り替えるとオフ、P6.1)、リンク先の見出し(移動したら消す)を持つ。Feature と UI部品が持つのは、押した直後の待ち表示、測った高さ、HTML の Point のように、消えてもユーザーが何も失わないものだけ。",
-    "決定(2026-12-24): ロジックのレイヤは Handler、Domain、Infra(フォルダーは infra/)。Handler → Domain の向きで、Infra は main が起動時に作って Domain に渡し、Domain は Infra を import しない。サーバーは server/main.ts、handlers/(page、mod)、domain/(threads、files、diff)、infra/(git、github、fileSystem、storage)。mod は hooks/register.ts が Handler、domain/(workers、prompts、translation)、infra/(serverClient)で、Claude Code の $ は包まずに使う。画面は App.tsx が App、layouts/ と routes/ が Page、features/ が Feature、elements/ が UI部品。改善案の doors、jobs、outside、link の名は使わない。",
-    "決定(2026-12-24、目的から判断): サーバーはリポジトリの読み取り(#288)とスレッドの保存を、mod はコメントを作業にすることを受け持ち、作業の順番は mod が持つ。サーバーを止めても作業が続くため。",
-    "新しい道具は足さない。2026-12-24 の調べで、層の向きと Git を呼ぶ所は今の Oxlint の no-restricted-imports と no-restricted-properties で検査でき、状態は Solid 2 自身の方法、Git は Bun.spawn(非同期)で足りる。scripts/ の spawnSync をそのままサーバーへ移すとサーバーが止まる。",
-    "速さは測った値から決める(2026-12-24)。読み取りごとの Bun の起動は 10 ms ほどで、待ちの大半は mod の 250 ms ごとの取りに行く間隔と gh(PR の読み取り約 0.9 秒、PR モードではファイルが変わるたびに再実行)。単体テストは 1,899 件で約 11 秒、ほぼページの分。",
-    "設計は、フィードバックが失われる次の所をなくす。実際に動かして確かめたもの: .spot に書けないとコメントが「待ち」のまま残り止められない、送れなかった返信がほかのスレッドのフィードバックを伝達済みにする、同じ作業ツリーの二つ目のセッションが一つ目の実行中の作業を失敗と書く。コードで読んだもの: サーバーが拒んでもワーカーには届いたと答える、送信中に打った文字が消える、サーバーがない間の伝言がセッションの終わりで消える。",
-    "ユーザーは、全部の観点の最新のベストプラクティスを調べた上での設計を求めている。各判断には、どの出典によるか、自分の判断かを添える。",
-    "ユーザーは設計を、まずレイヤと役割、依存、状態の順で見る。状態は機能ごとに切らず、アプリとページの単位で最低限にし、計算できるものは持たない。状態や API がグローバル変数になる形は最悪とする。画面から先に決める。",
-    "改善案(2026-12-24 にフロントエンドとバックエンドの専門家役が目的から考え、今のコードの場面でたどって確かめた。まだ合意していない)、画面: App が client とアプリの状態を一度だけ作って渡し、状態を読むのは Layout と Page だけ。Feature と Element は props だけで動く。スレッドの欄には、必要なデータと操作を一つのまとまり Talk で渡す。ページは最初の ready を受けてから作り、isRestored の旗と、URL と記録を合わせる effect をなくす。画面の言葉だけは Context からどこでも読める。",
-    "改善案、画面の状態: アプリは接続、セッション、スレッドと既読、好み、翻訳のキャッシュ。ページは URL のファイルとモード、開いているカード、描画かソースか、書きかけの文と選択(コメントはファイルとモードごと、返信はスレッドごと)、翻訳のオンオフ、移動先の見出し。行、差分、一覧、件数、未読は計算する。",
-    "改善案、ロジック: サーバーはリポジトリを見せることとレビューを残すこと、mod はコメントを作業にすることを受け持つ。どちらも doors(受付)→ jobs(サーバーは review、repository、mod は works、words)で、outside(git、github、files、kept、mod は link と $)は main が jobs に渡す。部品の間の約束は contract/ に一度だけ書き、valibot だけを使う。作業の順番は mod に置く(サーバーが止まっても作業が続くため)。",
-    "改善案、失わない: サーバーは変更を書き、それから知らせ、書けなければ全部を戻して断る。mod はサーバーが受け取るまで伝言を outbox に持ち、伝言に id を付けて二重にしない。ターミナルへ伝えられなくても作業は始める。ロジックのキャッシュは gh pr view の答えだけで、ブランチごとに持つ。",
-    "改善案、順番: 本物の mod と本物のサーバーをつなぐテスト → 失わない直し(outbox、書いてから知らせる、書きかけをページが持つ、読み直し)→ 読み取りをサーバーへ(#288。測ると一つのファイルの読み取りが 154 ms から 1 ms。待ちの主因は 250 ms のポーリングで、Bun の起動ではない)→ 状態を create 関数にして App と Page から渡す → contract と lint。翻訳のまとめ方と差分の描画は作り直さない。",
-    "#257 の原因の見込みは、回る印の箱がスクロールの枠からはみ出すこと(最小の写しでは、はみ出しを切ると止まった。spot の画面では未確認)。#256 は、ページがユーザーの見た行をコメントに添える形で直せる見込み。",
-    "案(2026-12-24、ユーザーの返事待ち): 拡張点はファイルの種類だけで、今の registry の形を残す。増えた実績があるため(HTML、JSON)。モデルと言語は拡張点にせず、いくつかの所に書かれた一覧を一つにまとめる。",
-    "決定(2026-12-24): テストの速さに目標値は置かず、無駄を省いて、どれだけ速くなったかを測って示す。一番の無駄は page/browser.ts の settle() が画面の落ち着いた後も 50 回待つことで、DOM の変化が 8 回続けてなければ終える形にした写しでは、1,899 件が 9.86 秒から 2.87 秒、カバレッジ付きで 10.47 秒から 4.15 秒になった。全コアを埋めた中でも 2 回とも全部通り、コードを 5 か所壊すと、前と同じ失敗を一つも落とさず見つけた。",
-    "調べたこと(2026-12-24): テストの残りの無駄。(1) ケース: 14 件が重複で、外してもカバレッジは 100% のまま。server/index.test.ts の形の拒否 7 件(形は relay などの単体テストが持ち、400 で断る処理は answerMessage 一つで、JSON でない 1 件が残る)と、画面の 7 件(DiffView の翻訳オフは 5 種類を 1 種類に、yaml は ts と同じ code の種類なので外す)。html、json、text の種類は別の定義なので残し、差分の翻訳を外すと各 1 件が落ちることを確かめた。(2) 入出力: サーバーを 59 回、スクリプトを 73 回、別プロセスで起動する。サーバーの起動と停止に約 30 ミリ秒、頼み 1 回は 0.3 ミリ秒。#288 でスクリプトがなくなり、決まりは Domain を直接試し、サーバーを起動する試験は受付のつながりと起動停止だけにする。(3) 規模: 1 MiB の境目 6 件は合計約 0.24 秒、言語 30 種は種類ごとに別の文法を読むので残す。全体の時間は 14 件を外しても 3.0 秒前後で、測定の揺れに隠れる。効かなかったもの: bun の起動の仕方、長いファイルの分割、プロセス数。遅い順に走らせると約 0.3 秒縮むが、時間の記録を保ち続ける手間が要るので採らない。"
+    "画面のレイヤは App → Page → Feature → UI部品 の4つで、上が下だけを使う。API は App が起動時に一つだけ作って Page に渡し、呼ぶのは App と Page だけ。Feature は、したいことを callback で Page に伝える。状態と API はグローバル変数にせず、下の層が import したら Oxlint が止める。",
+    "アプリの状態はトークン、日英、配色の3つだけ。日英と配色は保存した値を最初に受け取り、その後は画面で変えてサーバーに保存する。Local か PR か、開いているファイルは表示の状態で、ページが URL に持つ。ワーカーと翻訳のモデルは表示ではなく設定なので、サーバーが持つ。スレッドとセッションはサーバーのデータで、画面は受け取って表示するだけで書き換えない。",
+    "状態は、ユーザーが画面で決め、ほかから計算できないものだけとし、寿命は要件から決める。ページは、Local か PR か、開いているファイル、描画かソースか、幅(ここまでは次に開くときのために保存する、P3.4)、開いているカード(保存し、ファイルを切り替えると閉じる)、書きかけの文と選択(ファイルを切り替えても残し、再読み込みでは消える。P3.2 とフィードバックを失わないため)、翻訳のオンオフ(ファイルごとに頼むので、切り替えるとオフ、P6.1)、リンク先の見出し(移動したら消す)を持つ。Feature と UI部品が持つのは、押した直後の待ち表示、測った高さ、HTML の Point のように、消えてもユーザーが何も失わないものだけ。",
+    "ロジックのレイヤは Handler、Domain、Infra(フォルダーは infra/)。Handler → Domain の向きで、Infra は main が起動時に作って Domain に渡し、Domain は Infra を import しない。サーバーは server/main.ts、handlers/(page、mod)、domain/(threads、files、diff)、infra/(git、github、fileSystem、storage)。mod は hooks/register.ts が Handler、domain/(workers、prompts、translation)、infra/(serverClient)で、Claude Code の $ は包まずに使う。画面は App.tsx が App、layouts/ と routes/ が Page、features/ が Feature、elements/ が UI部品。",
+    "サーバーはリポジトリの読み取り(#288)とスレッドの保存を、mod はコメントを作業にすることを受け持ち、作業の順番は mod が持つ。サーバーを止めても作業が続くため。",
+    "拡張点はファイルの種類だけで、今の registry の形を残す。HTML と JSON を足してきた実績があるため。モデルと言語は拡張点にせず、いくつかの所に書かれた一覧を一つにまとめる。",
+    "テストの速さに目標値は置かず、無駄を省いて、どれだけ速くなったかを測って示す。一番の無駄は page/browser.ts の settle() が画面の落ち着いた後も 50 回待つことで、DOM の変化が 8 回続けてなければ終える形にした写しでは、1,899 件が 9.86 秒から 2.87 秒、カバレッジ付きで 10.47 秒から 4.15 秒になった。全コアを埋めた中でも 2 回とも全部通り、コードを 5 か所壊すと、前と同じ失敗を一つも落とさず見つけた。",
+    "テストの残りの無駄。(1) ケース: 14 件が重複で、外してもカバレッジは 100% のまま。server/index.test.ts の形の拒否 7 件(形は relay などの単体テストが持ち、400 で断る処理は answerMessage 一つで、JSON でない 1 件が残る)と、画面の 7 件(DiffView の翻訳オフは 5 種類を 1 種類に、yaml は ts と同じ code の種類なので外す)。html、json、text の種類は別の定義なので残し、差分の翻訳を外すと各 1 件が落ちることを確かめた。(2) 入出力: サーバーを 59 回、スクリプトを 73 回、別プロセスで起動する。サーバーの起動と停止に約 30 ミリ秒、頼み 1 回は 0.3 ミリ秒。#288 でスクリプトがなくなり、決まりは Domain を直接試し、サーバーを起動する試験は受付のつながりと起動停止だけにする。(3) 規模: 1 MiB の境目 6 件は合計約 0.24 秒、言語 30 種は種類ごとに別の文法を読むので残す。全体の時間は 14 件を外しても 3.0 秒前後で、測定の揺れに隠れる。効かなかったもの: bun の起動の仕方、長いファイルの分割、プロセス数。遅い順に走らせると約 0.3 秒縮むが、時間の記録を保ち続ける手間が要るので採らない。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "requirements",
+        "word": "awaited"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "requirements",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
