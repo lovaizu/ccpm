@@ -3,27 +3,7 @@
     "what": "Once dog's version changes, have the AI compare the private repository with the form that this version keeps, and bring the repository to that form.",
     "why": "The user wants to start work on a repository that holds only what the new dog uses, without having to ask for it to be tidied."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Have dog's orchestrator, in plugins/dog/domain/orchestrator.md, bring the private repository to the form of the running version of dog at /dog:up.",
-      "kind": "prompt",
-      "rests_on": [
-        "It's a small addition to the step of /dog:up that syncs the private repository, taken right after the sync and before anything there is read or asked for, as the values may lie in an older form.",
-        "The version that runs is in dog's .claude-plugin/plugin.json. The version whose form the repository was last brought to is in the message of the latest commit of the clone that says `Take the form of dog <version>`; where no commit says so, as in every repository today, the repository is compared too.",
-        "The form is what the running version itself shows: its schemas in domain/schemas/, and the README's text and the folders that the records script keeps.",
-        "What dog or its earlier name pair wrote of itself, such as the README that the repository's history shows dog wrote, the AI mends without asking, and tells the user in a line what it did. A README that the user wrote is theirs.",
-        "What would remove or rewrite the user's own records, such as values, evaluations, arrangements, lessons, and pieces' records, it proposes first, naming each and what becomes of it, and does only what they agree to. What they keep stays, and isn't asked again until the version changes.",
-        "The change is made in the clone, committed with that message, even where nothing needed a change, and sent by `records repository sync`. The rule in the same file that the records script alone writes the private repository takes in this one case, and no secret enters by it.",
-        "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration.",
-        "Where the commit names a version newer than the one that runs, dog leaves the repository as it is, tells the user to update dog on this computer, and starts nothing more until they did, as Git, Terraform, and restic refuse data of a newer form too: an older dog that went on could write the older form back.",
-        "Nothing in the clone changes until the user answered what's proposed, so that a proposal left unanswered leaves nothing uncommitted that would stop the next sync."
-      ],
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The request is issue #277 of lovaizu/ccpm. The plugin that it calls pair is now dog, in plugins/dog.",
     "dog's AI looks at the difference between the private repository and the form that its version keeps, and mends the repository to catch up by itself. Where it can't do so as is, such as where it would remove or rewrite the user's own records, it proposes the change to the user first. No migration script is made.",

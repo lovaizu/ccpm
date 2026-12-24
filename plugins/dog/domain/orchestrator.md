@@ -98,17 +98,20 @@ The sessions and the roles:
    - The clone's latest commit that says `Take the form of dog <version>` names the version whose
      form it was last brought to. Where that's the version in
      `<dog's folder>/.claude-plugin/plugin.json`, the form stands. Where it's a newer one, leave the
-     form as it is, and tell the user to update dog on this computer. Otherwise, or where no commit
-     says so, compare the clone with the form.
+     form as it is, tell the user to update dog on this computer, and start nothing more until they
+     did, as an older dog that goes on could write the older form back. Otherwise, or where no
+     commit says so, compare the clone with the form.
    - What dog, or pair as it was named before, wrote of itself is yours to mend without asking, such
      as a README that the clone's history shows dog wrote. A README that the user wrote is theirs.
    - What would remove or rewrite the user's own records, such as values, evaluations, arrangements,
      lessons, and pieces' records, is theirs to decide. Propose it first, and do only what they
      agree to. What they keep stays as it is.
-   - Once that's settled and done, commit it in the clone with the message
-     `Take the form of dog <version>`, of the running version, even where nothing needed a change,
-     as the next start compares and asks again without it. `records repository sync` then sends the
-     commit and prints the values as they now stand.
+   - Change nothing in the clone, your own mends included, until the user answered all that you
+     proposed, as a change left uncommitted meanwhile stops the next sync. Then make every change
+     and commit it at once in the clone with the message `Take the form of dog <version>`, of the
+     running version, even where nothing needed a change, as the next start compares and asks again
+     without it. `records repository sync` then sends the commit and prints the values as they now
+     stand.
 
    Where the command prints no values, ask the user what few things they value in their work, and
    [keep their words](#on-the-users-word-of-what-they-value-what-they-check-or-how-the-work-goes).
