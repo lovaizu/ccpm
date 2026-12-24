@@ -1,6 +1,6 @@
 import "../browser";
 import { expect, test } from "bun:test";
-import { askedOf, passagesOf, translationIn } from "../../../../src/state/passages";
+import { askedOf, namesAskedOf, passagesOf, translationIn } from "../../../../src/state/passages";
 
 const blockOf = (id: number, text: string) => ({ id, text });
 const headingOf = (id: number, text: string, headingLevel: number) => ({ id, text, headingLevel });
@@ -22,68 +22,25 @@ test("Given no block, when it's cut into passages, then there is none", () => {
 
 const BLOCKS = [
   headingOf(0, "Notes", 1),
-  headingOf(1, "Install", 2),
-  blockOf(2, "Run the installer."),
-  headingOf(3, "Use", 2),
-  headingOf(4, "Keep a note", 3),
-  blockOf(5, "Open the page."),
-  blockOf(6, "Pick a line."),
-  blockOf(7, "Write the note."),
-  blockOf(8, "Send it."),
-  blockOf(9, "Read the answer."),
-  blockOf(10, "Close the page."),
+  blockOf(1, "Open the page."),
+  blockOf(2, "Write the note."),
 ];
 const FILE = { path: "README.md", form: "markdown" as const, blocks: BLOCKS };
 const NAMES = [{ written: "note", name: "メモ" }];
-const PASSAGE = BLOCKS.slice(7, 8);
+const PASSAGE = BLOCKS.slice(1, 2);
 
 test.each([
-  ["Sonnet, while the file has no names", "sonnet" as const, undefined],
-  ["Haiku, with the file's names", "haiku" as const, NAMES],
-])(
-  "Given a passage for %s, when it's asked for, then it goes with the whole file",
-  (_, model, names) => {
-    expect(askedOf(FILE, PASSAGE, { language: "ja", model, names })).toEqual({
-      language: "ja",
-      model,
-      form: "markdown",
-      blocks: PASSAGE,
-      ...(names !== undefined && { names }),
-      context: { whole: BLOCKS },
-    });
-  },
-);
-
-test("Given a passage for Sonnet with the file's names, when it's asked for, then it goes with the title, the headings that it lies under, and the 4 blocks before it and the 2 after", () => {
-  expect(askedOf(FILE, PASSAGE, { language: "ja", model: "sonnet", names: NAMES })).toEqual({
+  ["with no names of the file", undefined],
+  ["with the file's names", NAMES],
+])("Given a passage %s, when it's asked for, then it goes with the whole file", (_, names) => {
+  expect(askedOf(FILE, PASSAGE, { language: "ja", model: "haiku", names })).toEqual({
     language: "ja",
-    model: "sonnet",
+    model: "haiku",
     form: "markdown",
     blocks: PASSAGE,
-    names: NAMES,
-    context: {
-      above: [BLOCKS[0], BLOCKS[3], BLOCKS[4]].filter((each) => each !== undefined),
-      around: [...BLOCKS.slice(3, 7), ...BLOCKS.slice(8, 10)],
-    },
+    ...(names !== undefined && { names }),
+    whole: BLOCKS,
   });
-});
-
-test("Given a passage whose blocks lie apart, one of them a heading, when it's asked for, then what's above and around each of them goes, and none of its own blocks twice", () => {
-  const passage = [BLOCKS[4], BLOCKS[10]].filter((each) => each !== undefined);
-  expect(askedOf(FILE, passage, { language: "ja", model: "sonnet", names: NAMES }).context).toEqual(
-    {
-      above: [BLOCKS[0], BLOCKS[3]].filter((each) => each !== undefined),
-      around: [...BLOCKS.slice(0, 4), ...BLOCKS.slice(5, 10)],
-    },
-  );
-});
-
-test("Given a file with no title, when a passage of it is asked for, then only the headings that it lies under go above it", () => {
-  const blocks = [headingOf(0, "Use", 2), blockOf(1, "Open the page."), blockOf(2, "Pick a line.")];
-  expect(
-    askedOf({ ...FILE, blocks }, blocks.slice(2), { language: "ja", model: "sonnet", names: [] })
-      .context,
-  ).toEqual({ above: blocks.slice(0, 1), around: blocks.slice(0, 2) });
 });
 
 const BROKEN = {
@@ -91,15 +48,15 @@ const BROKEN = {
   lines: ["One.", "", "Three."],
 };
 
-test("Given a block that hard line breaks part, when a passage of it is asked for, then each line that isn't blank goes as a block with the id of its place, in the passage as in the file around it", () => {
+test("Given a block that hard line breaks part, when a passage of it is asked for, then each line that isn't blank goes as a block with the id of its place, in the passage as in the whole file", () => {
   const [title, last] = [headingOf(0, "Notes", 1), blockOf(4, "Pick a line.")];
   const lines = [headingOf(1, "One.", 2), headingOf(3, "Three.", 2)];
-  const { blocks: asked, context } = askedOf({ ...FILE, blocks: [title, BROKEN, last] }, [BROKEN], {
+  const { blocks: asked, whole } = askedOf({ ...FILE, blocks: [title, BROKEN, last] }, [BROKEN], {
     language: "ja",
     model: "haiku",
     names: NAMES,
   });
-  expect([asked, context]).toEqual([lines, { whole: [title, ...lines, last] }]);
+  expect([asked, whole]).toEqual([lines, [title, ...lines, last]]);
 });
 
 test("Given a block that hard line breaks part, when its lines come back, then its translation holds each break where it stood", () => {
@@ -107,37 +64,32 @@ test("Given a block that hard line breaks part, when its lines come back, then i
     [1, "一。"],
     [3, "三。"],
   ]);
-  expect(translationIn(came, BROKEN)).toBe("一。<br><br>三。");
+  expect(translationIn(came, BROKEN)).toEqual({ shown: "一。<br><br>三。", isWhole: true });
 });
 
-test("Given a block that hard line breaks part, when one of its lines doesn't come back, then it has no translation", () => {
-  expect(translationIn(new Map([[1, "一。"]]), BROKEN)).toBeUndefined();
+test("Given a block that hard line breaks part, when one of its lines is still to come, then it holds that line as written, and is not whole", () => {
+  expect(translationIn(new Map([[1, "一。"]]), BROKEN)).toEqual({
+    shown: "一。<br><br>Three.",
+    isWhole: false,
+  });
+});
+
+test("Given a block that hard line breaks part, when none of its lines came, then it has no translation", () => {
+  expect(translationIn(new Map(), BROKEN)).toBeUndefined();
 });
 
 const [CODE_TOP, CODE_NEXT] = [blockOf(1, "// Notes"), blockOf(3, "// It keeps each note.")];
 const CODE = { path: "src/a.ts", form: "source" as const, blocks: [CODE_TOP, CODE_NEXT] };
 const CODE_TITLE = blockOf(0, "src/a.ts");
 
-test.each([
-  [
-    "with the file's names",
-    [],
-    { names: [], context: { above: [CODE_TITLE], around: [CODE_TOP] } },
-  ],
-  [
-    "while the file has no names",
-    undefined,
-    { context: { whole: [CODE_TITLE, CODE_TOP, CODE_NEXT] } },
-  ],
-])(
-  "Given a passage of a code file for Sonnet %s, when it's asked for, then its title is the file's path",
-  (_, names, given) => {
-    expect(askedOf(CODE, [CODE_NEXT], { language: "ja", model: "sonnet", names })).toEqual({
-      language: "ja",
-      model: "sonnet",
-      form: "source",
-      blocks: [CODE_NEXT],
-      ...given,
-    });
-  },
-);
+test("Given a code file, when a passage of it and its names are asked for, then each goes with the whole file, under the file's path as its title", () => {
+  const whole = [CODE_TITLE, CODE_TOP, CODE_NEXT];
+  const of = { language: "ja", form: "source" };
+  expect<unknown[]>([
+    askedOf(CODE, [CODE_NEXT], { language: "ja", model: "sonnet" }),
+    namesAskedOf(CODE, "ja"),
+  ]).toEqual([
+    { ...of, model: "sonnet", blocks: [CODE_NEXT], whole },
+    { ...of, whole },
+  ]);
+});

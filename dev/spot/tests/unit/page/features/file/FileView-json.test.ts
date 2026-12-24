@@ -1,7 +1,14 @@
 import { asked, bodiesAsked, notices } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
-import { PASSAGE_CHARS } from "../../../../../src/state/passages";
-import { answerPieces, firstPassage } from "../../sourcePassages";
+import { FIRST_PASSAGE_CHARS } from "../../../../../src/state/passages";
+import {
+  answerPassage,
+  answerPieces,
+  firstPassage,
+  partComes,
+  passagesAsked,
+  pieceOf,
+} from "../../translating";
 import { after, choose, toggleNamed } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
@@ -310,16 +317,13 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
 const translate = () => toggleNamed(page, "Translate");
 
 // Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
-// as no blank line parts it. The page asks for the file's lines first, then for its first
-// passage.
+// as no blank line parts it.
 const noteOf = (tag: string) => [
   "{",
   '  "name": "spot",',
   `  "note": "開いてすぐ読めます。${tag}"`,
   "}",
 ];
-
-const PASSAGE = 1;
 
 async function translateNote(
   tag: string,
@@ -329,12 +333,8 @@ async function translateNote(
   if (view === "Source") await after(() => choose(page, "Source"));
   asked.length = 0;
   await after(() => translate()?.click());
-  const sent = bodiesAsked();
-  await answerPieces(PASSAGE, [
-    3,
-    `開いてすぐ読めます。${tag}`,
-    `It reads as soon as it opens. ${tag}`,
-  ]);
+  const sent = passagesAsked();
+  await answerPieces(0, [3, `開いてすぐ読めます。${tag}`, `It reads as soon as it opens. ${tag}`]);
   return sent;
 }
 
@@ -363,6 +363,19 @@ test("Given a JSON file in Japanese drawn as a document, when the user turns tra
   ]);
 });
 
+test("Given a JSON file drawn as a document whose translation is on its way, when the model has written one value's, then the document reads it translated, and the other as written", async () => {
+  await show(["{", '  "name": "名前です。",', '  "note": "開いてすぐ読めます。"', "}"], 1);
+  await after(() => translate()?.click());
+  await partComes(0, pieceOf([2, "名前です。", "It's a name."]));
+  const { pairs } = shown();
+  // So that the file waits into no other case.
+  await answerPassage(0, []);
+  expect(pairs).toEqual([
+    ["name", "It's a name."],
+    ["note", "開いてすぐ読めます。"],
+  ]);
+});
+
 test("Given a JSON file translated as a document, when the user picks a translated value, then the comment form opens on its line and its path, as on the file as written", async () => {
   await translateNote("pick");
   await pickText("dd", "It reads as soon as it opens. pick");
@@ -383,7 +396,7 @@ test("Given a JSON file shown as Source, when the user turns translation on, the
 // first fill the file's first passage: the note's, lines 1 to 2, and the name's, lines 4 to 5.
 function twoRunsOf(tag: string): string[] {
   const note = `  "note": "開いてすぐ読めます。${tag}",`;
-  const opening = "{".padEnd(PASSAGE_CHARS.sonnet.first - `\n${note}`.length);
+  const opening = "{".padEnd(FIRST_PASSAGE_CHARS - `\n${note}`.length);
   return [opening, note, "", `  "name": "名前です。${tag}"`, "}"];
 }
 
@@ -397,8 +410,8 @@ test.each([
     await show(twoRunsOf(view), 2);
     if (view === "Source") await after(() => choose(page, "Source"));
     await after(() => translate()?.click());
-    await answerPieces(PASSAGE, [2, prose, translation]);
-    await answerPieces(PASSAGE + 1, [4, `名前です。${view}`, `It's a name. ${view}`]);
+    await answerPieces(0, [2, prose, translation]);
+    await answerPieces(1, [4, `名前です。${view}`, `It's a name. ${view}`]);
     expect([
       view === "Source" ? linesShown() : shown().pairs,
       (await notices()).slice(before),
@@ -432,8 +445,8 @@ test("Given a .json file with a comment, which isn't strict JSON, in Japanese, w
   await show(lines, 1);
   asked.length = 0;
   await after(() => translate()?.click());
-  const sent = bodiesAsked();
-  await answerPieces(PASSAGE, [2, "待ち受けるポートです。", "The port it listens on."]);
+  const sent = passagesAsked();
+  await answerPieces(0, [2, "待ち受けるポートです。", "The port it listens on."]);
   expect([sent, linesShown(), (await notices()).slice(before)]).toEqual([
     [firstPassage(PATH, [{ id: 1, text: lines.join("\n") }])],
     ["1{", "2  // The port it listens on.", '3  "port": 8080', "4}"],

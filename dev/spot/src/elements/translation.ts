@@ -108,10 +108,6 @@ function proseLinesOf(block: Block): string[] | undefined {
   return lines.every((line) => line === "") ? undefined : lines;
 }
 
-export function proseOf(block: Block): string | undefined {
-  return proseLinesOf(block)?.join(HARD_LINE_BREAK);
-}
-
 /**
  * `lines` are left out where no hard line break parts the block. `words` are the block's text without
  * its marks, which tell the language it's written in.

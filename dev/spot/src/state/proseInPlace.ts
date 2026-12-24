@@ -2,7 +2,12 @@
 // prose, such as code, keys, and quotes, stays the file's own.
 
 /** `prose` as its line holds it, on the line `lineNumber` of its run, counted from 1. */
-export type ProseTranslation = { lineNumber: number; prose: string; translation: string };
+export type ProseTranslation = {
+  lineNumber: number;
+  prose: string;
+  translation: string;
+  isMisnumbered?: boolean;
+};
 
 function canStandInLine({ translation }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it
@@ -41,9 +46,15 @@ export function withProseTranslated(
   let isWhole = true;
   for (const [lineNumber, ofLine] of Map.groupBy(translations, (each) => each.lineNumber)) {
     const written = lines[lineNumber - 1];
-    const placed = written === undefined ? undefined : placedIn(written, ofLine);
+    if (written === undefined) {
+      isWhole = false;
+      continue;
+    }
+    const placed = placedIn(written, ofLine);
     if (placed === undefined) isWhole = false;
-    else lines[lineNumber - 1] = placed;
+    // So that a misnumbered piece never takes from a line what its own pieces show.
+    const rightlyNumbered = ofLine.filter(({ isMisnumbered }) => !isMisnumbered);
+    lines[lineNumber - 1] = placed ?? placedIn(written, rightlyNumbered) ?? written;
   }
   return { shown: lines.join("\n"), isWhole };
 }

@@ -1,0 +1,80 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Say in dev/rn/architecture.md that whoever makes or proposes a change in rn first weighs its purpose, impact, difference from now, and new problems, where the prompts hold that, and that a question on a change shows them briefly, in the principles, strategies, and sequences that this changes.",
+      "kind": "architecture",
+      "rests_on": [
+        "P5.1 already has each result, problem, and finding weighed by the user's purpose, and P2.1 has each question carry a recommendation and its reason: extend what stands there, and add only what's missing.",
+        "The least change that holds: no new script, record, or role."
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's prompts weigh each change before it's made or proposed, as dev/rn/architecture.md has it: the points once in a reference under plugins/rn/domain/references/, which plugins/rn/domain/orchestrator.md, generator.md, fixer.md, and refactorer.md read, the orchestrator's form of a question on a change, and an entry in plugins/rn/CHANGELOG.md under Unreleased, and take out the TODO(rn@ccpm) mark that dev/rn/architecture.md keeps for them.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold: a purpose and intent from which the AI judges, never a checklist to fill in; a file that points to the reference names its path alone, with no summary of it.",
+        "The CHANGELOG entry is one short sentence of what the user notices."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Have plugins/rn/domain/references/weighing-a-change.md let go of a change that its people gain next to nothing from, as well as one whose problem no longer holds.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, with the weighing still never a ground to leave undone a change that the purpose needs."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have plugins/rn/domain/fixer.md say what of the weighing is the fixer's and what stays the orchestrator's.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, with the reference named by its path alone."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Have dev/rn/architecture.md say in P5.1 and in the sequence of the user's try what plugins/rn/domain/references/weighing-a-change.md says of a change that the purpose doesn't need.",
+      "kind": "architecture",
+      "rests_on": [
+        "The least change that holds, as the reference keeps the detail."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring the question form in plugins/rn/domain/orchestrator.md, the point's description in plugins/rn/domain/schemas/generator-round.schema.json, and the CHANGELOG entry in step with how a change is weighed.",
+      "kind": "prompt",
+      "rests_on": [
+        "The least words that hold, and a CHANGELOG entry of one short sentence."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

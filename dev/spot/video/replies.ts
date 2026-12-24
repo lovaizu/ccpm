@@ -9,12 +9,13 @@
 //   bun dev/spot/video/replies.ts <demo project, as pull-request.sh makes it> <replies.json> [<name>...]
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { PassageAsked } from "../../../plugins/spot/server/passage";
+import { passageEndedOf } from "../../../plugins/spot/server/passage";
 import { whyRefused } from "../../../plugins/spot/server/relay";
+import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/server/translationModel";
 import { proseBlocksOf } from "../src/elements/translation";
 import { markdownProse } from "../src/features/sheet/fileProse";
-import { askedOf } from "../src/state/passages";
-import { recordRun, type Translated } from "../tests/e2e/record";
+import { askedOf, namesAskedOf } from "../src/state/passages";
+import { recordRun, type Translated, type TranslationAsked } from "../tests/e2e/record";
 import { SCRIPT } from "./script";
 
 const TRANSLATED = "docs/design.md";
@@ -41,10 +42,22 @@ if (names.length > 0 && !existsSync(out)) {
   process.exit(2);
 }
 
-// The page sends a file as short as this one whole, as one passage, to Sonnet until the user picks.
-function passageOf(project: string, path: string): PassageAsked {
+// The page sends a file as short as this one whole, as one passage, and asks for its names beside it.
+function translationOf(project: string, path: string): TranslationAsked[] {
   const file = markdownProse(path, proseBlocksOf(readFileSync(join(project, path), "utf-8")));
-  return askedOf(file, file.blocks, { language: "en", model: "sonnet" });
+  return [
+    {
+      command: "passage",
+      asked: askedOf(file, file.blocks, { language: "en", model: MODEL_UNTIL_PICKED }),
+    },
+    { command: "names", asked: namesAskedOf(file, "en") },
+  ];
+}
+
+function whyNotTranslated({ command, result }: Translated): string | undefined {
+  const refused = whyRefused(result);
+  if (refused !== undefined || command === "names") return refused;
+  return passageEndedOf(result).unreadable;
 }
 
 // Claude Code names a file by its real path, as /private/tmp on macOS for /tmp.
@@ -53,14 +66,14 @@ function withStandIn(text: string, project: string): string {
 }
 
 const isTranslated = names.length === 0 || names.includes(TRANSLATION);
-const passages = isTranslated ? [passageOf(project, TRANSLATED)] : [];
+const translation = isTranslated ? translationOf(project, TRANSLATED) : [];
 const run = JSON.parse(
   withStandIn(
-    JSON.stringify(await recordRun(project, messages, { editsAsked: true, passages })),
+    JSON.stringify(await recordRun(project, messages, { editsAsked: true, translation })),
     project,
   ),
 );
-const refusals = run.translated.flatMap(({ result }: Translated) => whyRefused(result) ?? []);
+const refusals = run.translated.flatMap((each: Translated) => whyNotTranslated(each) ?? []);
 if (refusals.length > 0) {
   console.error(`replies.ts: ${TRANSLATED} came back untranslated, so run it again: ${refusals}`);
   process.exit(1);
@@ -86,8 +99,8 @@ const partly =
 const how = names.length === 0 ? whole : partly;
 const translated = isTranslated
   ? {
-      how: `Recorded by dev/spot/video/replies.ts from claude -p ${run.claudeCode}, on tidy as dev/spot/video/pull-request.sh makes it. Each of passages holds what a page in English asks of the mod's command passage for ${TRANSLATED}, and what the mod gave back from Claude Sonnet.`,
-      passages: run.translated,
+      how: `Recorded by dev/spot/video/replies.ts from claude -p ${run.claudeCode}, on tidy as dev/spot/video/pull-request.sh makes it. Each of answers holds a command of the mod with what a page in English asks of it for ${TRANSLATED}, and what the mod gave back from Claude Sonnet: the parts in the order that they came in, then the result.`,
+      answers: run.translated,
     }
   : kept.translated;
 writeFileSync(out, `${JSON.stringify({ ...kept, works, translated, how }, null, 1)}\n`);

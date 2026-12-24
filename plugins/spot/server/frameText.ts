@@ -197,6 +197,13 @@ function withTagsForMarks(translation: string): string {
     .replace(/\[([^\]]+)\]\(([^()\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
+// Claude Haiku may give a heading back in its tag, which the block's text doesn't hold.
+function withoutHeadingTag(translation: string, headingLevel: number | undefined): string {
+  if (headingLevel === undefined) return translation;
+  const tag = `h${headingLevel}`;
+  return translation.replace(new RegExp(`^\\s*<${tag}>(.*)</${tag}>\\s*$`, "s"), "$1");
+}
+
 /** Each `text` is a block's content as HTML, in the order the document holds them. */
 export function blockTextsIn(root: Node): { text: string; headingLevel?: number }[] {
   return blocksIn(root).map(({ html, headingLevel }) => ({
@@ -209,10 +216,10 @@ export function blockTextsIn(root: Node): { text: string; headingLevel?: number 
 export function putTranslations(root: Node, translations: readonly Translated[]): void {
   if (puts.some(isBroken)) putWritten();
   const byText = new Map(translations.map(({ text, translation }) => [text, translation]));
-  for (const { nodes, html } of blocksIn(root)) {
+  for (const { nodes, html, headingLevel } of blocksIn(root)) {
     const text = html.trim();
-    const translation = byText.get(text);
-    if (translation === undefined || translation === "") continue;
+    const translation = withoutHeadingTag(byText.get(text) ?? "", headingLevel);
+    if (translation === "") continue;
     const putAs = (words: string) => putOf(nodes, nodesMade(html, text, words));
     // The marks may be the text's own words, so they're read as tags only where the tags don't fit.
     const put = putAs(translation) ?? putAs(withTagsForMarks(translation));

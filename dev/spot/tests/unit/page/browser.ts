@@ -16,6 +16,7 @@ import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
 import permissions from "./recorded/spot-server-0.2.0-permissions.json";
 import stop from "./recorded/spot-server-0.2.0-stop.json";
 import workers from "./recorded/spot-server-0.3.0-workers.json";
+import parts from "./recorded/spot-server-0.7.0-parts.json";
 
 export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
 export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
@@ -38,6 +39,7 @@ const replies = {
   ...permissions.replies,
   ...stop.replies,
   ...workers.replies,
+  ...parts.replies,
 };
 
 export type ReplyName = keyof typeof replies;
@@ -67,7 +69,7 @@ type Way =
   | { fails: "the server stopped" };
 
 const ways: Way[] = [];
-const commands: string[] = [];
+const commands: { id: string; command: string }[] = [];
 
 afterEach(() => {
   asked.length = 0;
@@ -120,9 +122,13 @@ export function replyHeldBefore(name: ReplyName, event: string): () => void {
 
 /** The id that the page gave each command it sent in the case, in the order it sent them. */
 export function commandIdAt(index: number): string {
-  const id = commands.at(index);
-  if (id === undefined) throw new Error(`the page sent no command at ${index}`);
-  return id;
+  const sent = commands.at(index);
+  if (sent === undefined) throw new Error(`the page sent no command at ${index}`);
+  return sent.id;
+}
+
+export function commandIdsOf(name: string): string[] {
+  return commands.filter(({ command }) => command === name).map(({ id }) => id);
 }
 
 export function failAsStopped(): void {
@@ -235,8 +241,11 @@ globalThis.fetch = Object.assign(fetchDouble, { preconnect: fetch.preconnect });
 // A case reads the random id that the page gave a command by commandIdAt, and what it asked in
 // asked.
 function commandIn(body: BodyInit | null | undefined): string {
-  const { id, ...command } = v.parse(v.looseObject({ id: v.string() }), JSON.parse(String(body)));
-  commands.push(id);
+  const { id, ...command } = v.parse(
+    v.looseObject({ id: v.string(), command: v.string() }),
+    JSON.parse(String(body)),
+  );
+  commands.push({ id, command: command.command });
   return JSON.stringify(command);
 }
 

@@ -516,9 +516,10 @@ Strategies:
   Over: each block alone, as nothing then tells what a word such as "it" stands for (issue #314).\
   Over: a part of the file alone, as Haiku then left sentences hard to make sense of.
 - The first passage is short and goes at once. The others go side by side, once the first one's
-  first translation came and the names came, or either failed. [S4]\
-  Intent: the top of the file waits for nothing, and the others find the whole file in the API's
-  cache, where reading it costs a fraction of sending it anew.\
+  first translation came and the names came, or either failed. Where more wait than go at a time,
+  each file's first passage and its names go ahead of the rest. [S4]\
+  Intent: the top of a file just opened doesn't wait for a long one, and the others find the whole
+  file in the API's cache, where reading it costs a fraction of sending it anew.\
   Over: every passage at once, as spot's README then cost about twice as much by Sonnet in a trial
   of 2026-12-24.
 - Sonnet's passages after the first are longer than Haiku's. [S4]\
@@ -532,6 +533,12 @@ Strategies:
   has read it called. Names that don't fit may be of another repository's file at the same path, as
   the repositories share the browser's storage.\
   Over: the names from Haiku, as they came after 19 seconds, where Sonnet's came after 10.
+- The mod asks for a passage's translation straight away, with no planning first, and doesn't ask so
+  for the names. [S4]\
+  Intent: the user starts to read sooner, and the names stay ones that a reader knows.\
+  Over: a model that plans first, as Haiku's first translation of a slide deck then came after 6 to 9
+  seconds in place of about 1, and read no better.\
+  Over: the names asked for so too, as they then came out worse.
 - Both models answer at low effort. [P7.4, S4]\
   Intent: the user understands either translation at the first read, and waits and pays no more than
   that takes.\
@@ -540,7 +547,7 @@ Strategies:
   Over: medium effort for Haiku, as spot's README then took 33 seconds in place of 19, and lost a
   block.
 - A translation is found by its file, its language, its model, the block's text, the way that spot
-  asks that model, and whether the view renders the file or shows its source. A file's names are
+  asks either model, and whether the view renders the file or shows its source. A file's names are
   found by the file, the language, and the way that spot asks for names. Where a run of lines ends
   rests on its own lines, not on where it lies in the file. [P6.1, P7.4]\
   Intent: a change of the file sends only the blocks whose text changed, a pick changed back sends
@@ -549,7 +556,8 @@ Strategies:
   reply that broke off, it leaves out the run that the last piece lies in. [P6.1]\
   Intent: nothing tells whether a run where the reply broke off had more prose to come.
 - A model gets a run of source with its lines numbered, and gives back only the prose that it
-  translated, which the page puts in its place in the line. What doesn't fit its place stays as
+  translated, which the page puts in its place in the line, or in the one other line of the
+  passage that holds that prose where the model slipped on the number. What fits neither stays as
   written. [P1.2, S4]\
   Intent: the keys, quotes, and code of a line never pass through the model's reply, so a slip
   can't break them.\

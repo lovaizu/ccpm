@@ -249,6 +249,17 @@ test.each([
   },
 );
 
+test("Given two headings, when the translation of each comes in the tag of the first one's level, then the first shows its translation in the file's own elements, and the second stays as written", () => {
+  document.body.innerHTML = '<h1 data-spot-at="1:1">章の<b>題</b></h1><h2>節の題</h2>';
+  putTranslations(document.body, [
+    { text: "章の<b>題</b>", translation: "<h1><b>Title</b> of the chapter</h1>" },
+    { text: "節の題", translation: "<h1>Title of the section</h1>" },
+  ]);
+  expect(document.body.innerHTML).toBe(
+    '<h1 data-spot-at="1:1"><b>Title</b> of the chapter</h1><h2>節の題</h2>',
+  );
+});
+
 test("Given a sentence that holds backticks of its own beside bold words, when its translation keeps both, then the backticks show as they are", () => {
   show("<b>今</b>`x`を押す", "Press `x` <b>now</b>");
   expect(shown()).toBe("Press `x` <b>now</b>");

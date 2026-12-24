@@ -16,7 +16,7 @@
    ]
   },
   "point": {
-   "description": "With point: the point, with the role's recommendation and its ground, which the orchestrator weighs first, settling it where the goal and the records do, and else asking the user.",
+   "description": "With point: the point, where it proposes a change with what the role weighed of it, briefly, then the role's recommendation and its ground, which the orchestrator weighs first, settling it where the goal and the records do, and else asking the user.",
    "type": "string",
    "minLength": 1
   },

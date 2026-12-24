@@ -1,7 +1,7 @@
-import { asked, replyTimes, settle } from "../../browser";
+import { asked, settle } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { type Accessor, createRoot, flush } from "solid-js";
-import { answerPieces, firstPassage, passagesAsked } from "../../sourcePassages";
+import { answerPieces, firstPassage, passagesAsked, replyToTranslation } from "../../translating";
 import { translatesDiff, translatesFile } from "../../../../../src/features/sheet/translatedSource";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open } from "../../../../../src/state/commands";
@@ -22,7 +22,7 @@ async function readTracked<T>(
   setLanguage("en");
   open();
   asked.length = 0;
-  replyTimes("POST /api/commands, tree", answers.length);
+  replyToTranslation(answers.length);
   const [{ shown, isTranslating }, dispose] = createRoot((dispose) => [part(), dispose]);
   flush();
   await settle();
@@ -69,7 +69,7 @@ test("Given a file that holds no letter, when its lines are read in the page's l
   });
 });
 
-test("Given the diff of a file with both sides in Japanese, when it's read in the page's language, then the new side's runs go first, then with its names those that the old side alone holds, and each line reads from its side's translation", async () => {
+test("Given the diff of a file with both sides in Japanese, when it's read in the page's language, then the new side's runs go first, then those that the old side alone holds, with the file's names, and each line reads from its side's translation", async () => {
   const diff: Diff = {
     diff: "diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,3 +1,3 @@\n // 一行目\n \n-// 古い行\n+// 新しい行\n",
     sides: { old: "// 一行目\n\n// 古い行\n", new: "// 一行目\n\n// 新しい行\n" },
@@ -99,7 +99,7 @@ test("Given the diff of a file with both sides in Japanese, when it's read in th
           form: "source",
           blocks: [{ id: 3, text: "// 古い行" }],
           names: [],
-          context: { above: [{ id: 0, text: "a.ts" }], around: [first] },
+          whole: [{ id: 0, text: "a.ts" }, first, { id: 3, text: "// 古い行" }],
         },
       },
     ],
