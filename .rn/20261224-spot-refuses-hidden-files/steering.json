@@ -34,31 +34,8 @@
         "The fewest tests: the refusal of each kind on the list, in one table of cases or the like, its reach by a link, and that a file whose name only resembles one on the list still loads."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
-    },
-    {
-      "id": "002",
-      "task": "Take the promise about an HTML file's scripts out of plugins/spot/README.md, and give the refusal a line in plugins/spot/CHANGELOG.md.",
-      "kind": "readme",
-      "rests_on": [
-        "The README only loses text: it gains no promise, no word on which files spot refuses, and no other statement of safety, as the user wants none written of what isn't properly tested.",
-        "The CHANGELOG's line goes under ## [Unreleased] in the form of the file's earlier entries, says only what changed for the user, and raises no version."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
-      "id": "003",
-      "task": "Have dev/spot/architecture.md say that the server refuses hidden and secret files to a shown HTML file.",
-      "kind": "architecture",
-      "rests_on": [
-        "The document makes no promise like the README's, so nothing leaves it but what the refusal makes untrue. The change is the least that keeps S3's sequence and strategy in step with the code, with the reason for following Vite's default list."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
     }
   ],
   "decisions": [

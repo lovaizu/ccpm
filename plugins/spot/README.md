@@ -304,9 +304,7 @@ click.
 The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
 web font, as your browser would. From your repository, it loads only the files of its own folder
 and the folders under it, so a file that it names through `../` doesn't load, and the part that
-uses that file is missing. For what keeps its scripts away from spot's server and the rest of
-your repository, see
-[how spot keeps others from reading your code](#can-someone-else-read-your-code-through-the-page).
+uses that file is missing.
 
 ### "Does the page fit how you work?"
 
@@ -333,8 +331,7 @@ a request from the page at the address that `/spot:up` gave, carrying the random
 
 Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
 shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
-script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
-run apart from the page, so they can't reach spot's server or the rest of your repository.
+script, or a web font. Neither request carries the token to those sites.
 
 ## Documentation
 
