@@ -78,6 +78,20 @@ I'll talk with you in English, as you wrote, and write the work in English, as y
    Type which.
 ```
 
+You type `1`. rn asks which model each part runs on:
+
+```text
+[Hearing]
+
+Which model does each part of this work run on?
+
+1. Opus for me, the orchestrator, and Sonnet for every other role: the generator, evaluator,
+   fixer, refactorer, and inspector (recommended)
+   I judge the work, so Opus keeps its quality, and the others spend less of your usage
+2. Other models
+   Type which part runs on which.
+```
+
 You type `1`. rn asks what you've already settled:
 
 ```text
@@ -256,6 +270,27 @@ to you before it makes more.
 
 Yes. rn first settles with you the language it talks in and the one it writes the work in,
 recommending yours and your repository's, and keeps both for every conversation on the work.
+
+### "Can you choose which model does what?"
+
+Yes. As a work's hearing starts, rn asks which model each part runs on, unless the request that
+starts rn already names them. The parts are:
+
+- The orchestrator, which you talk with and which judges
+- The generator, which makes each deliverable
+- The evaluator, which tries it as its people would
+- The fixer, which mends a problem in it
+- The refactorer, which makes it easier to read
+- The inspector, which reviews the pull request
+
+rn recommends Opus for the orchestrator, to keep the quality of what it judges, and Sonnet for every
+other role, to spend less of your usage. To change one later, tell rn, such as
+`Run this work's evaluator on opus`. What you say holds for that work alone, after a stop too.
+
+The models hold over what your Claude Code settings give each part, except where you set
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which forces one model on every role. rn can't switch the model
+of the conversation that you talk with it in: where that isn't the orchestrator's, rn asks you to
+switch it by `/model`.
 
 ### "Does it show how far it has come?"
 

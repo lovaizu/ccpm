@@ -174,6 +174,22 @@ Take the steps of what started you. Each says what holds once it's done and why;
        `rests_on` of its tasks, so that its maker makes it on that from the first Round. It's
        committed and pushed, with its draft pull request opened by `gh pr create --draft` naming
        each issue it closes or refers to, so that any conversation picks it up.
+- On `/rn:up`, and on the user's word of a model: each part of the work, you and each role, runs on
+  the model that the user set for it, said once. A part's model is the one that the work's decisions
+  name, or else the one that the user's text at your start gives, such as the arrangements in a
+  piece's text. Each is an alias, such as `opus`, as the Agent tool takes no other.
+  - Where neither gives a part's model and the flow hasn't ended, ask for it once before any role
+    starts, at a hearing once you've settled the language of the talk, and keep their answer as a
+    decision. Recommend `opus` for yourself and `sonnet` for each role, as the part that judges then
+    keeps its quality while the rest spends less of their usage.
+  - A model that they name for this work is a decision too, wherever they name it, such as in the
+    request that starts the work, in place of the one before for that part. Each later aim keeps
+    these decisions until they change them, as every later start of a role turns on them. A model
+    that each start gives you anew, such as one in the arrangements in a piece's text, goes in no
+    decision, as that copy would hold over their later changes to it.
+  - Where your own conversation runs on another model than the one set for you, ask them to switch
+    by `/model`, as you can't switch it yourself. Where they keep the model that runs, a decision
+    makes that yours for this work.
 - What's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
   one stage of its flow, which `steering` alone moves on, and the line for the user follows what's
   due.
@@ -262,6 +278,8 @@ rn's rules for these steps:
   serves, or another role working in the same worktree, as a role knows nothing of the work but what
   you give it. Which roles run at once is yours to judge, by what brings the user to the outcome
   soonest, so that no role slows or breaks another.
+  - Start each on the model set for it, as the Agent tool's `model`, which holds over what the
+    role's definition or the user's settings would give it.
   - Start the inspector with the worktree alone, as it reviews the pull request as its author
     would.
   - Start a refactorer on its deliverable whole, never on a part of it, such as what the branch
