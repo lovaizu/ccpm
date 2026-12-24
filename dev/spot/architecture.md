@@ -33,6 +33,17 @@ group's holds, as its key result comes first. The trust that S6 keeps gives way 
 
 ## Solution strategy
 
+Each decision rests on the source that it links, or on the issue or the measure that it gives. With
+none of these, it's spot's own judgment.
+
+TODO(rn@ccpm): the layers of the server and the mod, with the contract, the server's own reads, the
+cache of the pull request, and each change kept before it's told. Until they're built, the mod
+starts a script for each read.
+
+TODO(rn@ccpm): the layers of the page, with its state as State gives it, a file that fails without
+its threads, and a failed translation asked for again. Until they're built, the page's state and its
+API client are global variables that any layer imports.
+
 ### Principles
 
 spot hands each comment, with the exact place that it's on and all that the page has said so far,
@@ -57,6 +68,7 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
     wherever it shows it, and draws no other file anew.
   - P2.5: the terminal's session goes on undisturbed, and learns at its next turn what was said on
     the page and what each work changed.
+  - P2.6: what the user opens shows without waiting for the session.
 - P3: what the user sees and types, kept
   - P3.1: as a message comes or a file changes, all that doesn't show the changed file stays as
     drawn: the threads and each message in them, with the user's selection, images, and diagrams.
@@ -65,6 +77,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P3.3: a file shown again after a change opens where the user was in it.
   - P3.4: a reload, a stop and a start, or a resumed session brings back the open threads, the file
     and the mode, and the works that still run.
+  - P3.5: what the user sends shows as sent only once it's kept, and else stays where they typed it,
+    with why.
 - P4: a thread read at a glance
   - P4.1: each message gives its conclusion and its reason in a few plain sentences, in the
     comment's language.
@@ -89,14 +103,18 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - P8: code that its developer changes by what they know
   - P8.1: the page does each thing that its framework has a way for by that way, and by no way
     written by hand.
-  - P8.2: each piece of what the page holds lies in one place, and what was kept of it for a later
-    visit is read only when the page first links.
+  - P8.2: each piece of what spot holds has one holder, and what can be worked out from another
+    piece is worked out where it's needed.
   - P8.3: each thing that the page hears from the session goes to the one place that holds what it
     says, and a check finds one that no place takes.
   - P8.4: how a file shows and how its diff shows each change without the other, and what both show
     lies in one place.
   - P8.5: each value's type holds what the value is, and data from outside the code that comes in
     a wrong shape fails where it comes in, saying what came.
+  - P8.6: each part answers for one thing, and what depends on what runs one way, so that a change
+    stays in its one place.
+  - P8.7: each thing outside spot, such as Git or Claude Code, is reached in one place, and the rest
+    is tried without it.
 - P9: said once
   - P9.1: the terminal's session knows all that was said on the page, as it's said.
   - P9.2: each work is given all that was said on the page up to the moment that it starts or goes
@@ -134,8 +152,7 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
 - Diff\
   What the branch's pull request changes in one file, with the fixes not yet pushed.
 - Command\
-  What the page asks of the session, such as a comment to work on, a file to read, or a passage
-  to translate.
+  What the page asks of the session, such as a comment to work on or a passage to translate.
 - Event\
   What the session tells the page as it happens: a thread or a file that changed, the answer to a
   command, or what the page starts from.
@@ -143,7 +160,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   What the session does beside the page, such as whether a turn runs and which branch it's on, so
   that the user looks after the session without leaving the page.
 - View\
-  The file and the mode that the user stands in, kept for the next visit.
+  Where the user stands, such as the file, the mode, and the open card, and the messages that they
+  have seen, kept for the next visit.
 - Preferences\
   What the user sets on the page, alike in every repository.
 - Translation\
@@ -199,29 +217,242 @@ Strategies:
 ![spot's components in the Claude Code session](images/components-session.svg)
 
 - page (Solid web app)\
-  Answers for what the user sees and types, and for the lines that each pick names, with the path
-  of a part of a JSON file.
+  Answers for what the user sees and types, and for the lines that each pick names, with the path of
+  a part of a JSON file.
 - picker (script)\
   Answers for what the page knows of a shown HTML file, such as what the user picked in it, and for
   the file's text in the page's language.
 - server (Bun server)\
-  Answers for the threads that the page shows and the review that they make, for telling the page
-  of each file that changes, whoever changed it, and for what of the repository the page and a shown
-  HTML file reach.
+  Answers for the review and its threads, for what the page and a shown HTML file read of the
+  repository and its pull request, and for telling the page of each file that changes, whoever
+  changed it.
 - /spot:up, /spot:dn (skill)\
   Let the user or Claude start spot for the session and stop it.
 - mod (mod)\
   Answers for which work takes each comment and reply, and when, and for what the session and each
   worker read of the page, as the one part that reaches Claude Code's engine. It also tells the
-  server the session status.
+  server what the session does.
 - worker (agent)\
   Answers for one comment's work, as the feedback of the review asks, and for all that its thread
   says.
 - main loop (prompt)\
   Keeps the user's talk in the terminal apart from the page's comments, and takes in what was said
   on the page and what each work changed.
-- scripts (script)\
-  Read the repository's files, its tree, and its pull request's diffs from git and GitHub.
+
+#### Layers
+
+![The layers of spot's page, server, and mod](images/layers.svg)
+
+With a capital, App and Page name the two upper layers of the page.
+
+| Part | Layer | What it answers for | What it uses |
+|---|---|---|---|
+| page | App | Makes the one API client, links to the server, and holds what is the same whatever the page shows. | Page, the API client |
+| page | Page | Lays out the panes, holds what the user decides of the view, asks the server for what it shows, and sends what the user writes with the place that it's on. | Feature, UI component, the API client that App hands it |
+| page | Feature | Shows one thing that the user reviews by, such as a file, a diff, or the threads, and tells Page by a callback what the user wants. | UI component |
+| page | UI component | Shows one thing that looks alike wherever it stands, such as a button. | Other UI components |
+| server | main | Reads the settings, makes Infra, hands it to Domain, and starts the handlers. | Every layer of the server |
+| server | Handler | Lets a request in or refuses it, checks its form, and answers with what Domain gives. One handler serves the page, and one the mod. | Domain |
+| server | Domain | Decides what the review holds and where each comment stands, which files may be read, and what the pull request changes. | Infra, only as main hands it |
+| server | Infra | Reaches Git, GitHub, the file system, and spot's own records, each in one place. | What lies outside spot |
+| mod | Handler | Hears Claude Code, pulls the page's commands, and has Claude Code do what Domain decides. It's the mod's main too. | Domain, Infra, Claude Code's engine |
+| mod | Domain | Decides which work runs when, what Claude Code reads of the page, and how a translation is asked for. | Infra, only as the Handler hands it |
+| mod | Infra | Reaches the server, in one place. | The server |
+| all three | contract | Gives the form of all that the page, the server, and the mod send one another, with the one list of events, of languages, and of models. | Nothing of spot |
+
+Strategies:
+
+- Each part is split into layers by what each layer answers for, a layer imports only what this
+  table names, and the linter refuses an import that goes against that. [P8.6]\
+  Intent: a change to a layer reaches only the layers that use it, as in [presentation, domain, and
+  data layers](https://martinfowler.com/bliki/PresentationDomainDataLayering.html) and in a
+  [one-way
+  codebase](https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md).\
+  Over: one module for all that meets Claude Code, as it grew to 703 lines that held the server's
+  start, the requests, the works, and the permissions together (issue #325).
+- Only App and Page call the API. A Feature takes what it shows, and what it can ask for, in its
+  props, the threads and what the user does to them as one object. The page's words alone come from
+  a context, as every part shows words. [P8.6, P8.7]\
+  Intent: a Feature's props say all that it depends on, and it's tried with no server.\
+  Over: the state and the API as global variables that any layer imports, as the component of an
+  image then called the server by itself, and no props showed it.
+- Domain imports no Infra: main makes Infra as the server starts and hands Domain what it needs, by
+  the [dependency
+  rule](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). [P8.7]\
+  Intent: what spot decides is tried without Git and with no server started.\
+  Over: an interface declared for each thing outside, as each has one implementation, and the
+  interface would be one more thing to keep in step.\
+  Over: a wrapper around Claude Code's engine, as the mod runs nowhere else, and its tests already
+  stand in for the engine by what it was recorded to give.
+- The server reads the repository in its own process and answers the page at once, running Git and
+  `gh` beside its other answers. [P2.6]\
+  Intent: a file opens without waiting for the session, and a slow answer of GitHub holds up
+  nothing else.\
+  Over: a script that the mod starts for each read, as one file took 154 ms, most of it until the
+  mod's next pull, where the server's own read took 1 ms on 2026-12-24 (issue #288).
+- Git is called in one place and `gh` in another, both in the server's Infra. [P8.7]\
+  Intent: how spot asks Git changes in one place.\
+  Over: each module calling what it needs, as five modules then called Git, and two of them had to
+  keep the same commands in step (issue #325).
+- The server reads the repository and keeps the review, while the mod turns comments into works and
+  holds their order. [P2.2, P3.4]\
+  Intent: the works go on in order while the server is stopped.\
+  Over: the order in the server, as the works would stop with it.
+- The form of each piece of data that two parts share is written once, as a valibot schema whose
+  type the code takes. Each part checks by it what comes in, and the linter refuses a type taken on
+  the code's word. [P8.3, P8.5]\
+  Intent: the type check finds a form or an event that one side alone changed, and whoever sent a
+  wrong shape reads what to fix.\
+  Over: a type guard written by hand for each shape, which can drift from its type unseen.\
+  Over: the form written again on each side, as a comment then had to ask the maintainer to keep the
+  two alike.
+- The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way, the
+  state and what loads from the server among them. [P8.1]\
+  Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
+  holds the cases that a hand-written way had to check, such as an answer that comes after a newer
+  one was asked for.\
+  Over: the hand-written ways that issue #227 names, as each did by hand what one call of Solid 2
+  does.\
+  Over: a library for queries, or the router's own, as Solid 2 loads again what a change touched,
+  and a change comes with no navigation.
+- A test stands in only for what lies outside the part that it tries: the page's parts take a
+  double of the API, and the mod's a recorded engine. Git runs as itself, and one test joins the
+  real mod to the real server. [P8.7]\
+  Intent: a developer learns within seconds what a change broke, and where the two processes meet,
+  the real ones show it. A few tests at the joins and many below them follow the [test
+  pyramid](https://martinfowler.com/articles/practical-test-pyramid.html).\
+  Over: a double of the mod at each join, as the mod then took no notice of a refusal of the
+  server, and no test showed it (issue #325).\
+  Over: a target for the tests' time, as a target can be met by cutting a test that finds faults.
+
+#### State
+
+State is what the user decides and nothing else gives, or what a part must remember to go on. Each
+piece has the one holder that this table names, which alone changes it. What is kept of it for a
+later visit is a record, not a second holder.
+
+| Holder | What it holds | How long it stays, and why |
+|---|---|---|
+| App | The token | As long as the page is open, from the page's address. [P5.1] |
+| App | The language and the color scheme | Kept in Preferences. Until the user picks, the browser's. [S4, S5] |
+| Page | Local or PR, and the open file | In the page's address, and in the View for the next visit. [P3.4] |
+| Page | Rendered or source, and the messages that the user has seen | Kept in the View. [P3.4] |
+| Page | The width of each pane | Kept in Preferences. [S5] |
+| Page | The open card, with the lines that a new comment is on | Kept in the View, and closed as the user turns to another file. [P3.4] |
+| Page | What the user is writing, by its place: a comment's or a reply's text, and the options picked on a card | Until the server has kept it. It stays as the user turns to another file, and a reload drops it. [P3.2, P3.5] |
+| Page | Whether Translate is on | For the open file alone, as the user asks file by file. [P6.1] |
+| Page | The heading that a followed link names | Until the page has scrolled to it. [P3.3] |
+| Feature, UI component | What the user loses nothing by, such as a pressed button's wait, a measured height, or Point | As long as it's drawn. [P8.2] |
+| server | The review, with the record of the View | In `.spot/`, as long as the working tree. [P9.3, P3.4] |
+| server | The workers' and the translation's model, with the record of Preferences | In spot's data folder, in every repository. [P7.2, P7.4] |
+| server | What the session does, the commands not yet pulled, and the permission requests not yet answered | While the server runs. A comment left unpulled shows as failed at the next start, to send again. [P2.3, P4.3] |
+| mod | The works that run and wait on each file, each thread's worker, and what each worker has heard | As long as the session's process, with or without a server. A thing counts as heard once the worker has taken it. [P2.2, P9.2] |
+| mod | What the works say while no server runs, and the review as last read | Until the next server takes it. [P3.4] |
+| mod | The server's address and token | Kept by Claude Code from the session's end until it's resumed. [P3.4] |
+
+The page only shows the threads, the session status, the models, the files, and the diffs, as the
+server last gave them. From them and its own state it works out the rest where it shows, such as a
+thread's state, the counts, the unread marks, and a diff's rows.
+
+Strategies:
+
+- What can be worked out from another piece is held nowhere, and each piece has a [single source of
+  truth](https://react.dev/learn/sharing-state-between-components). [P8.2]\
+  Intent: no two pieces can disagree, as [redundant
+  state](https://react.dev/learn/choosing-the-state-structure) does.\
+  Over: two holders kept in step by hand, as one written alone then showed a value that the server
+  didn't keep.
+- App makes Page once the server has told what the page starts from. The page reads the kept record
+  only then. When it links again after it lost the link, it sends the server what it holds of the
+  View and Preferences, and asks again for what it shows. [P8.2, P3.4]\
+  Intent: the view starts whole, a change made while the link was down stays, and the page misses
+  no file that changed meanwhile.\
+  Over: the page drawn before its record came, as it then needed a flag of whether the record had
+  come, and effects that kept the address and the record in step.\
+  Over: the record read at each link, as it took back each change made while the link was down.
+- Page, not the form, holds what the user is writing. [P3.2]\
+  Intent: the user reads another file in the middle of a comment and comes back to it.\
+  Over: the form's own state, as the text then went with the form once the user opened another file.
+- The page shows a change of what the server holds, such as a thread or a picked model, only as the
+  server gives it back. [P3.5]\
+  Intent: what the page shows is kept.\
+  Over: showing the change ahead of the answer, as the page would then take back what the user
+  already read as sent.
+- App hands each event of the server to the holder of what it tells, by the one list of events,
+  from the page's start. [P8.3]\
+  Intent: a developer follows each event to its holder at once, and no event comes before what
+  takes it.\
+  Over: a listener of each holder on the stream, as a holder that began to listen late lost what
+  came before (issue #239).\
+  Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
+- The page shows its words in English or Japanese, the one that the user picks or else the
+  browser's, and translates the prose of a file or a diff into that language. [S4]\
+  Intent: the user reads the page and the file's prose in one language.
+
+#### Caches
+
+spot keeps an answer that it could get again only where getting it again costs money or a wait that
+the user notices. Losing either cache loses nothing of the user's.
+
+| Cache | What it saves | When an entry goes | How large it grows | After a failure |
+|---|---|---|---|---|
+| Translations and names, in the browser's storage | The model's cost and wait, which S4 gives | Never by age, as a changed text, model, language, or way of asking is another entry | Until the storage is full, when the page clears them all | Nothing is kept, and the page asks again once the user turns Translate on again |
+| The branch's pull request, in the server | 0.6 to 0.9 seconds of `gh`, as measured on 2026-12-24, at each change of a file in PR mode | As a turn or a work ends, either of which may open, retarget, or merge a pull request | One entry for each branch, until the server stops | Nothing is kept, and the next ask runs `gh` again |
+
+Strategies:
+
+- The server keeps what `gh` says of the branch's pull request, by the branch's name, and gives it
+  to the diff and to the page's header alike. [S2, P2.6]\
+  Intent: a fix shows in PR mode without a wait for GitHub.\
+  Over: a cache of the files and the diffs too, as the server reads a file in 1 ms, and a kept one
+  could show an old fix.
+
+#### Failures
+
+| What fails | What stays, and what the user meets |
+|---|---|
+| The server can't keep a comment, a reply, or another change | It refuses the change and tells no one of it. What the user typed stays where they typed it, with why. [P3.5] |
+| The server refuses what a work says or how it ended | The mod tells the worker that its message isn't in the thread, or the terminal how the work stands. [P3.5] |
+| A record in `.spot/` or the data folder can't be read | The server doesn't start, and `/spot:up` names the file to mend. [P9.3] |
+| The page loses the link | The page says so, keeps what it holds, and links again by itself. [P3.2] |
+| A file or a diff can't be read | Its own place says why, and the threads beside it stay, with what the user types. [P3.1] |
+| `gh` has no pull request to give, or fails | PR mode says why, and Local goes on. [S2] |
+| A translation doesn't come, or doesn't fit | The text stays as written, with why. [S4] |
+| A work fails, or the user stops it | Its thread says so, and the next work on the file starts. [P4.3] |
+| The server stops by itself | The terminal says so, and the works go on until `/spot:up`. [P3.4] |
+
+Strategies:
+
+- The server keeps each change before it tells the page or the mod of it, and refuses the change
+  where it can't. [P3.5]\
+  Intent: whatever the page shows as sent outlives a stop.\
+  Over: telling first, as in a trial on 2026-12-24 with `.spot/` closed to writing, a comment then
+  stayed waiting, and nothing could stop it.
+- The mod reads each answer of the server, and passes on a refusal in place of saying that the
+  message arrived. [P3.5]\
+  Intent: the worker writes again what the user would otherwise never read.\
+  Over: every post taken as arrived, as a refused message was then lost without a word (issue #325).
+- What shows a file and what shows its threads fail apart, by [error boundaries in several
+  areas](https://github.com/alan2207/bulletproof-react/blob/master/docs/error-handling.md). [P3.1,
+  P3.2]\
+  Intent: the user goes on writing beside a file that can't be read for a moment.\
+  Over: one boundary around both, as a failed read of the file then took the threads away too.
+
+#### Extension point
+
+Strategies:
+
+- A file kind is the one extension point: it says which files it takes, and gives only the parts of
+  the file and diff views that it shows otherwise, and the views do the rest. [P8.4]\
+  Intent: support for one more kind of file is one module and one line, as it was for HTML and for
+  JSON.\
+  Over: an extension point for a language, a model, or a source of diffs, as spot has met no need
+  to add one, and a point that no one uses [costs each other
+  change](https://martinfowler.com/bliki/Yagni.html). The contract holds one list of each instead.\
+  Over: the list of the languages written in each part that needs it, as it then stood in three
+  places (issue #325).
+
+#### The works and what they hear
 
 Strategies:
 
@@ -262,37 +493,6 @@ Strategies:
   asks the server for it as it starts each worker. [P7.2]\
   Intent: where a result falls short or speed comes first, the user switches on the page, and the
   main loop keeps its own model.
-- The page shows its words in English or Japanese, the one that the user picks or else the
-  browser's, and translates the prose of a file or a diff into that language. [S4]\
-  Intent: the user reads the page and the file's prose in one language.
-- The page is built on Solid 2, and meets each case that Solid 2 has a way for by that way. [P8.1]\
-  Intent: a developer who knows Solid 2 reads and changes the page by what they know, and Solid
-  holds the cases that a hand-written way had to check, such as an answer that comes after a newer
-  one was asked for.\
-  Over: the hand-written ways that issue #227 names, as each did by hand what one call of Solid 2
-  does.\
-  Over: the router's query for what loads again on a change, as it loads data for a navigation, and
-  a change comes with no navigation.
-- Each piece of the page's state has one holder, which alone writes it and the record that the
-  server or the browser keeps of it. The page reads the record only when it first links. When the
-  page links again after it lost the link, it sends the server what it holds. [P8.2, P3.4]\
-  Intent: a developer finds each piece in one place, and a change made while the link was down
-  stays.\
-  Over: two holders kept in step by hand, as one written alone then showed a value that the server
-  didn't keep.\
-  Over: the record read at each link, as it took back each change made while the link was down.
-- The server holds the one list of its events, each with the form of its data, and the page hands
-  each event to its holder by that list, each holder there from the page's start. [P8.3]\
-  Intent: a developer follows each event to its holder at once, the type check finds an event that
-  one side alone changed, and no event comes before what takes it.\
-  Over: a listener of each holder on the stream, as a holder that began to listen late lost what
-  came before (issue #239).\
-  Over: a chain of tests of each event's name, as it dropped an unknown name without a word.
-- Each part checks each piece of data from outside the code where it comes in, by a valibot
-  schema whose type the code takes, and the linter refuses a type taken on the code's word. [P8.5]\
-  Intent: a developer of spot trusts each type in its code, and whoever sent a wrong shape reads
-  what to fix.\
-  Over: a type guard written by hand for each shape, which can drift from its type unseen.
 
 ### Sequences
 
@@ -305,11 +505,16 @@ sequenceDiagram
   participant B as server
   participant M as mod
   participant W as worker
-  participant S as scripts
   participant L as main loop
-  P->>B: asks for the keys that send in the user's prompt, as it asks for the file below (Command) [P7.1]
+  P->>B: asks for the keys that send in the user's prompt [P7.1]
+  B-->>P: the keys [P7.1]
   U->>P: picks lines or words, or none, and writes a comment (Pick, Comment) [S1]
   P->>B: sends it by those keys (Command) [P1.1]
+  alt the server can't keep it [P3.5]
+    B-->>P: refuses it, and the page leaves the text where the user typed it, with why [P3.5]
+  else
+    B-->>P: streams the thread, once it's kept (Event, Thread) [P3.5]
+  end
   M->>B: pulls it (Command) [P2.1]
   opt a work on the same file still runs [P2.2]
     Note over M: holds the comment until that work ends [P2.2]
@@ -323,12 +528,13 @@ sequenceDiagram
   B-->>P: streams the thread (Event) [P3.1]
   W->>M: writes a first word, then its result (Message) [P4.1]
   M->>B: hands each message on (Message) [P4.1]
+  opt the server can't keep it [P3.5]
+    B-->>M: refuses it [P3.5]
+    M-->>W: says that the message isn't in the thread, and why [P3.5]
+  end
   B-->>P: streams the thread, and that the file changed (Event) [P2.4]
-  P->>B: asks for the file again (Command) [P2.4]
-  M->>S: runs the command (Command) [P2.4]
-  S-->>M: the file as it stands (File) [P2.4]
-  M->>B: answers with it (File) [P2.4]
-  B-->>P: streams the answer, and the open comment form keeps its text (Event) [P3.2]
+  P->>B: asks for the file again [P2.4]
+  B-->>P: the file as it stands, and the open comment form keeps its text (File) [P2.6, P3.2]
   alt the work needs the user's choice [P2.3]
     W->>M: asks on a card, then ends (Message) [P2.3]
     U->>P: picks an option, or writes an answer [P2.3]
@@ -388,28 +594,30 @@ sequenceDiagram
   participant P as page
   participant B as server
   participant M as mod
-  participant S as scripts
-  participant G as git, GitHub
+  participant G as Git, GitHub
   U->>P: turns to PR [S2]
-  P->>B: asks for the pull request's files (Command) [S2]
-  M->>B: pulls it (Command) [S2]
-  M->>S: runs it (Command) [S2]
-  S->>G: asks the pull request's base branch, and what changed since it [S2]
-  alt no pull request, or GitHub can't be asked [S2]
-    S-->>M: why not [S2]
-  else
-    S-->>M: each file changed, untracked ones among them (Diff) [S2]
+  P->>B: asks for the pull request's files [S2]
+  opt the server doesn't hold the branch's pull request [P2.6]
+    B->>G: asks GitHub for it [S2]
   end
-  M->>B: answers with it (Diff) [S2]
-  B-->>P: streams the answer, which the page lists or says why not (Event) [S2]
+  B->>G: asks Git what changed since it left its base branch [S2]
+  alt no pull request, or GitHub can't be asked [S2]
+    B-->>P: why not [S2]
+  else
+    B-->>P: each file changed, untracked ones among them (Diff) [S2]
+  end
   U->>P: opens a file [S2]
-  P->>B: asks for its diff, which goes as the files did (Command, Diff) [S2]
+  P->>B: asks for its diff [S2]
+  B-->>P: the diff (Diff) [S2]
   U->>P: comments on lines of one side, or on a rendered block (Pick, Comment) [P1.1]
   P->>B: sends the comment, on the pull request, which goes on as in S1 (Command) [S2]
   loop each change of a file [P2.4]
     B-->>P: streams the change (Event) [P2.4]
-    P->>B: asks for the files again (Command, Diff) [P2.4]
+    P->>B: asks for the files again, and for the open file's diff where that file changed [P2.4]
+    B-->>P: the files, and the diff (Diff) [P2.6]
   end
+  M->>B: says that a turn or a work ended (Session status, Thread) [S2]
+  Note over B: lets go of the pull request that it held, as it may now stand otherwise [S2]
 ```
 
 Strategies:
@@ -515,81 +723,54 @@ sequenceDiagram
   participant M as mod
   participant K as Claude Sonnet or Claude Haiku, as picked
   U->>P: turns on Translate on a file or a diff [S4]
-  alt a rendered HTML file [S4]
+  opt a rendered HTML file [S4]
     P->>H: asks for the text that the frame draws [S4]
-    H-->>P: each text outside code blocks, SVG, math, form fields, and the like, its scripts' among them [S4]
-  else a rendered Markdown file or diff [S4]
-    Note over P: takes each paragraph, each heading, and each table cell that holds prose as a block [S4]
-  else any other view of a file or a diff [S4]
-    Note over P: cuts the source, in a diff each side's file, into runs of whole lines, and takes each run that holds a letter as a block [S4]
+    H-->>P: each text outside code blocks, SVG, math, form fields, and the like [S4]
   end
   alt a rendered file whose prose is mostly in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
   else
     P->>T: reads each block's translation by the picked model, and that model's names of the file (Translation, Names) [P6.1, P7.4]
-    Note over P: puts the blocks that the browser keeps no such translation of into passages, each of blocks that follow one another, and shows on Translate that translations are on their way until the last one comes [P6.1, S4]
-    loop each passage down the file or the diff, one at a time while the browser keeps no such names, then the others a few at a time [S4]
-      alt the browser keeps no such names [S4]
-        P->>B: sends the passage, with the whole file, the page's language, and the picked model (Command, File) [S4]
-      else the picked model is Claude Haiku [S4]
-        P->>B: sends the passage, with the names, the whole file, the page's language, and the picked model (Command, File, Names) [S4]
-      else the picked model is Claude Sonnet [S4]
-        P->>B: sends the passage, with the names, the file's title, the headings that the passage lies under, the blocks around it, the page's language, and the picked model (Command, Names) [S4]
-      end
+    loop each passage of the blocks with no such translation, down the file, one at a time until the browser keeps such names, then a few at a time [S4]
+      P->>B: sends the passage, with the names and the text around it that the picked model takes (Command, File, Names) [S4]
       M->>B: pulls it (Command) [S4]
-      M->>K: asks the picked model for one completion, with no tools, its reply in a set shape, each block, or each line of a run, with its number, given what came with the passage (Command, File, Names) [P5.3, P7.4]
-      K-->>M: each block with its prose in the page's language, of a run only each piece of prose translated, with its line's number, the prose as written, and its translation, and the name of each thing that had none, or why not (Translation, Names) [S4]
+      M->>K: asks for one completion, with no tools (Command, File, Names) [P5.3, P7.4]
+      K-->>M: the prose in the page's language, and the name of each thing that had none, or why not (Translation, Names) [S4]
       M->>B: answers with it (Translation, Names) [S4]
       B-->>P: streams the answer (Event, Translation, Names) [S4]
-      alt a reply came in its shape [S4]
-        P->>T: keeps each block's translation as the model's that wrote it, a run's only where every piece goes into its line, and each new name (Translation, Names) [P6.1]
-        opt a block that the reply leaves out [S4]
-          Note over P: leaves the block as written, and says why [S4]
-        end
-      else none came, or it breaks its shape [S4]
-        Note over P: leaves the passage as written, and says why [S4]
+      alt a translation came in its shape [S4]
+        P->>T: keeps it as the model's that wrote it, with each new name (Translation, Names) [P6.1]
+      else none came, it breaks its shape, or it leaves out a block [S4]
+        Note over P: leaves the text as written, says why, and asks again once the user turns Translate on again [S4]
       end
     end
-    alt a rendered HTML file [S4]
+    opt a rendered HTML file [S4]
       P->>H: hands each translation, with the text that it replaces (Translation) [S4]
-      Note over H: puts each translation in its text's place [S4]
-      opt a translation that leaves out, adds, or renames an element of its text [P1.2]
-        Note over H: leaves that text as written [P1.2]
-      end
-    else
-      Note over P: puts each translation of a run in its prose's place in the line [S4]
-      opt a piece whose line is outside its run, whose prose isn't in its line or stands there more often than the model translated it, or whose translation holds a line break [P1.2]
-        Note over P: leaves that line as written [P1.2]
-      end
-      opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
-        Note over P: leaves the run as written, and says why [P1.2]
-      end
-      Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
+      Note over H: puts it in its text's place, or leaves the text as written where its elements differ [P1.2]
     end
   end
   U->>P: picks a translated part, or selects its words (Pick) [P1.2]
   Note over P: the comment names the same lines, and a JSON part's path, as on the file as written, and goes on as in S1 [P1.2]
   opt the user wants the other model's translation [P7.4]
     U->>P: picks Claude Sonnet or Claude Haiku beside Translate [P7.4]
-    P->>B: keeps the pick (Preferences) [P7.4]
+    P->>B: has it keep the pick (Preferences) [P7.4]
     Note over P: while Translate is on, goes on from the picked model's translations that the browser keeps, as above [P6.1]
   end
 ```
 
 Strategies:
 
-- The user picks Claude Sonnet or Claude Haiku for the translation beside Translate, wherever a
-  file or a diff offers it. The pick shows before they turn Translate on, holds for every file as a
-  preference of its own, and is Sonnet until they pick. [P7.4]\
-  Intent: the user weighs how a translation reads and how soon it comes against what it costs, for
-  what they're reading, and knows which model they're about to spend on.\
-  Over: every translation by Sonnet, as the whole of this document cost about $0.41 by it and
-  $0.13 by Haiku, in one trial of each on 2026-12-23.\
-  Over: every translation by Haiku, as in those trials its first passage came after 132 seconds
-  and its last after 234, where Sonnet's came after 16 and at most 71, and some of its sentences
-  read unnaturally.\
-  Over: the pick of the workers' model for both, as a user who takes Haiku for a cheap translation
-  would then have it make their fixes too.
+- The user picks Claude Sonnet or Claude Haiku beside Translate, before they turn it on. The pick
+  holds for every file, apart from the workers' model, and is Sonnet until they pick. [P7.4]\
+  Intent: the user weighs how a translation reads and how soon it comes against what it costs, and
+  knows which model they're about to spend on.\
+  Over: every translation by Sonnet, as this whole document cost about $0.41 by it and $0.13 by
+  Haiku, in one trial of each on 2026-12-23.\
+  Over: every translation by Haiku, as its first passage then came after 132 seconds and its last
+  after 234, where Sonnet's came after 16 and at most 71, and some of its sentences read
+  unnaturally.\
+  Over: the workers' model for both, as a user who takes Haiku for a cheap translation would then
+  have it make their fixes too.
 - The mod asks the picked model in one completion with no tools, on Claude Code's own credentials,
   as soon as it takes the command. [P5.3, S4]\
   Intent: the translation comes soon, even while a turn runs, and stays out of the session's
@@ -597,130 +778,76 @@ Strategies:
   Over: a subagent, as it starts later, costs more, and shows in the conversation.\
   Over: the browser's own translator, as the user found that it read poorly.
 - Sonnet translates at low effort, and Haiku thinks before it answers, at high effort. [P7.4, S4]\
-  Intent: the user understands either model's translation at the first read, for the least wait and
-  cost that gives it.\
-  Over: the default effort for Sonnet, as on this document's opening it then took 40 seconds in
-  place of 19, and cost more than twice as much, where low effort already read naturally.\
-  Over: a lower effort for Haiku, as on this document on 2026-12-23 it read stiffer at medium, and
-  at low dropped words such as a story's `S1:`.\
-  Over: a second pass by Haiku over its own draft, as the user would wait longer for a text that
-  read hardly better in the trial.
-- While a translation that the page asked for is on its way, Translate shows it. [S4]\
-  Intent: the user knows that the translation goes on, as Haiku's first passage can take over two
-  minutes.
-- The blocks to translate go in passages, each of blocks that follow one another down the file.
-  Sonnet gets each with the file's title, the headings that the passage lies under, and the blocks
-  around it, and Haiku gets each with the whole file. [S4]\
-  Intent: each sentence follows from the ones before it and says who does what, as the text around
-  it shows, and the top of the file reads first.\
-  Over: each block alone, as nothing then tells what a word such as "it" stands for, and a block's
-  sentences follow from nothing (issue #314).\
-  Over: the whole file in one request, as the user would wait for its end before they read its top,
-  where the first seventh of this document alone took 19 seconds.\
-  Over: the whole file with each passage for Sonnet too, as one changed paragraph of this document
-  then cost about five times as much on 2026-12-23, where the text around it already read
-  naturally.\
+  Intent: the user understands either translation at the first read, for the least wait and cost
+  that gives it.\
+  Over: the default effort for Sonnet, as this document's opening then took 40 seconds in place of
+  19 and cost more than twice as much, where low effort already read naturally.\
+  Over: a lower effort for Haiku, as it then read stiffer or dropped words, on 2026-12-23.\
+  Over: a second pass by Haiku over its own draft, as it added a wait for a text that read hardly
+  better.
+- A file opens as written. Once the user turns on Translate, which shows it until the last
+  translation comes, only the blocks that the picked model hasn't translated go to it, and after a
+  change of the file only those whose text changed. [P6.1]\
+  Intent: a file that the user never translates costs nothing, and after a fix the rest of the page
+  reads as they read it before.\
+  Over: translating each file as it opens, as the user then couldn't read it as written.
+- The blocks go in passages, each of blocks that follow one another down the file. Sonnet gets each
+  with the file's title, the headings that it lies under, and the blocks around it, and Haiku with
+  the whole file. [S4]\
+  Intent: each sentence follows from the ones before it and says who does what, and the top of the
+  file reads first.\
+  Over: each block alone, as nothing then tells what a word such as "it" stands for (issue #314).\
+  Over: the whole file in one request, as its first seventh alone took 19 seconds for this
+  document.\
+  Over: the whole file with each passage for Sonnet too, as one changed paragraph then cost about
+  five times as much, where the text around it already read naturally.\
   Over: a part of the file alone for Haiku, as it then left sentences hard to make sense of.
 - One thing keeps one name by the file's names, which each model gives for its own translations.
-  While the browser keeps none of the picked model's, one passage goes at a time, short, and with
-  the whole file, the next one taking the place of one that fails, until a reply gives the names
-  beside the translation. Each other passage then goes with the names, a few side by side, and its
-  reply adds only the name of a thing that has none. A name once kept stays, unless the file holds
-  fewer than half of the things that the kept names name: the page then asks for new names, as pages
-  of several repositories share one storage of the browser, and the kept ones may be of another
-  repository's file at the same path. [S4]\
-  Intent: the passages translated side by side, and those translated again after a change, call
-  each thing what the user has read it called, and the top of the file comes as soon as the model
-  answers one short passage.\
-  Over: the passages with no names, as in one trial of this document on 2026-12-23 Sonnet then
-  called a pick by three names, and the working tree and the main loop by two each.\
-  Over: each passage after the one before it, with all translated so far, as the user would wait
-  for all that comes before the part that they want to read, and a changed paragraph would take the
-  whole translation with it.
-- A change of the file sends again only the blocks whose text changed, to the picked model, with
-  the names that it gave and the context that it takes, as the file now stands. A block that stays
-  as it was keeps its translation, even where the text around it changed. [P6.1]\
-  Intent: a fix that Claude Code makes while the user reads has only what it changed translated,
-  and the rest of the page reads as they read it before.
-- A file opens as written, and its prose goes to the model only once the user turns on Translate.
-  [P6.1]\
-  Intent: a file that the user never translates costs nothing, and they can always read it as
-  written.\
-  Over: translating each file in the other language as it opens, as the user then couldn't read it
-  as written.
-- A rendered Markdown file or diff sends only its prose to the model, each paragraph, heading, and
-  table cell a block of its own, which the reply gives by its number. A cell that holds no prose,
-  such as a number, a mark, or code alone, stays as written. [P1.2, P6.1, S4]\
-  Intent: code, diagrams, formulas, raw HTML, and the shape of a table stay exactly as the file
-  holds them, a cell with nothing to translate costs nothing, and a comment on a block names the
-  lines that it comes from.
-- A rendered HTML file translates the text that its frame draws, except in code blocks, SVG, math,
-  form fields, and the like, which stay as written. The picker hands the page each
-  text alone, the page translates each as a paragraph, and the picker puts each translation in its
-  text's place, where a pick on it names its lines through the mark of its element. A text whose
-  translation leaves out, adds, or renames an element of it stays as written. [P1.2, P5.2, S4]\
-  Intent: the frame still loads the file from the server in its sandbox, the text that the file's
-  scripts draw reads in the page's language too, and a pick names the same lines as on the file as
-  written. The file's own elements stay, as they hold what its script put on them and the lines
-  that a pick names.\
-  Over: the translated source loaded in the frame, as the frame reads the file from the server
-  alone, and a file that the page handed it would break the sandbox that keeps the file's scripts
-  from the page.
-- Every other view of a file, such as its lines, a text file, or a JSON file's document, and every
-  unified diff, except one too large to come with both sides whole, which offers no Translate,
-  sends its source to the model in runs of whole lines, each run a block. The model translates only
-  the prose in them, such as comments and prose values, and keeps as written the code, keys,
-  identifiers, tags, and every other value beside it. The page draws the translated source in the
-  kind's own view. [P1.2, S4]\
-  Intent: the user reads the prose of a file of any kind where it shows, the model telling prose
-  from the rest as it already does in a Markdown block, and a comment on a translation names the
-  same lines and JSON path as on the file as written.
-- A view that translates by source sends each run that holds a letter, whatever its language, and
-  the model keeps the prose that is in the page's language already. [P6.1, S4]\
-  Intent: the prose of a file reads in the page's language wherever it isn't, and a run goes to
-  the model once in each language where the browser keeps its translation.\
-  Over: the file shown as written where its letters are mostly in the page's language, as in source
-  the words of code and keys outnumber the prose, so an English code file with Japanese comments
-  counted as English, and on an English page its comments never translated.
-- A run of lines ends at a blank line, and the page cuts a long run before its least indented line.
-  [P6.1]\
-  Intent: where a run ends rests on its own lines, not on where it lies in the file, so an edit
-  sends again only the runs that it touches.
-- The mod hands the model each line of a run with its number, and the model replies, as structured
-  output, with only the prose it translated, each piece as its line's number, the prose as the line
-  holds it, and its translation, so a run with nothing to translate has an empty reply. The page
-  puts each translation in its prose's place in the line. A piece whose line is outside the run,
-  whose prose isn't in its line or stands there more often than the model translated it, or whose
-  translation holds a line break leaves only that line as written, and a reply that breaks the
-  shape leaves only its passage as written. [P1.2, S4]\
-  Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
-  model's reply, where a slip in copying them could break the line, so they stay the file's own,
-  and a pick on a translated line names that line.\
-  Over: an array of all the run's lines, translated or not, as a model slips while it copies the
-  lines that hold no prose: in Haiku's answers for one JSON schema on 2026-12-22, 4 of the 8 runs
-  that hold prose came back with a line more or less or with a broken line, so 12 of the file's 28
-  descriptions stayed in English.\
-  Over: each translated line whole, with its number, as a model slips on what stands beside the
-  prose too: in three of Haiku's translations of one JSON file on 2026-12-22, 7 of 99 runs came
-  back with lines that lacked the comma at their end, and stayed in English.
-- A unified diff translates the file on each of its sides in runs, the file where the branch left
-  its base branch and the working tree's, takes its changes from the files as written, and draws
-  each line from its side's translation at the same line number. [P1.1, S4]\
-  Intent: the lines of each side line up with their translation, so a removed line and an added
-  line each name their own line in their own side's file, as on the diff as written.
-- A JSON file leaves as written only each run whose translated lines read with other paths than
-  the file as written, and says why, while each other run of the file shows its translation.
-  [P1.2]\
-  Intent: a comment on a translated part names the part that the user meant, which a translated
-  key would move to another path, and one such run doesn't take the translation of the rest of the
-  file with it.
-- The browser keeps each translation, a run's only where every piece goes into its line, and each
-  file's names, and the page clears them when its storage is full. [P6.1]\
+  Until the browser keeps them, one short passage goes at a time, with the whole file. The others
+  then go with the names, a few side by side, and add only a name that's missing. Where a file
+  holds fewer than half of the things that its kept names name, the page asks for new ones. [S4]\
+  Intent: passages translated side by side, or again after a change, call each thing what the user
+  has read it called. Pages of several repositories share the browser's storage, so kept names may
+  be of another file at the same path.\
+  Over: the passages with no names, as Sonnet then called a pick by three names in one trial of
+  this document.\
+  Over: each passage after the one before it, with all translated so far, as the user would wait for
+  all that comes before the part that they want to read.
+- A rendered Markdown file or diff sends only its prose, each paragraph, heading, and table cell a
+  block of its own. A cell with no prose, such as a number or code alone, stays as written. [P1.2,
+  P6.1, S4]\
+  Intent: code, diagrams, formulas, raw HTML, and a table's shape stay as the file holds them, and a
+  comment on a block names the lines that it comes from.
+- A rendered HTML file sends the text that its frame draws, but for code blocks, SVG, math, form
+  fields, and the like. The picker puts each translation in its text's place, and leaves as written
+  a text whose translation leaves out, adds, or renames an element. [P1.2, P5.2, S4]\
+  Intent: what the file's scripts draw reads in the page's language too, and a pick names the same
+  lines as on the file as written.\
+  Over: the translated source loaded in the frame, as a file that the page handed it would break the
+  sandbox that keeps the file's scripts from the page.
+- Every other view of a file, and every unified diff but one too large to come with both sides
+  whole, sends its source in runs of whole lines, each run a block, whatever its language. A run
+  ends at a blank line, and a long one before its least indented line. [P1.2, P6.1, S4]\
+  Intent: the user reads the prose of a file of any kind where it shows, and an edit sends again
+  only the runs that it touches.\
+  Over: the file left as written where its letters are mostly in the page's language, as an English
+  code file's Japanese comments then never translated on an English page.
+- For a run, the model gives only the prose that it translated, each piece with its line's number
+  and its words as written, and the page puts each in its place in the line. A piece that has no
+  one such place leaves its line as written. [P1.2, S4]\
+  Intent: the keys, quotes, and code of a line never pass through the model's reply, so a slip
+  can't break them.\
+  Over: all the run's lines, or each translated line whole, as Haiku then broke 4 of the 8 runs that
+  held prose in one JSON file, and 7 of 99 in three translations of another, on 2026-12-22.
+- A unified diff translates the file on each of its sides, takes its changes from the files as
+  written, and draws each line from its side's translation. A run of a JSON file whose translated
+  lines read with other paths stays as written, and the page says why. [P1.1, P1.2, S4]\
+  Intent: a comment on a translation names the line, the side, or the JSON path that the user meant.
+- The browser keeps each translation and each file's names. What failed isn't kept, and goes again
+  once the user turns Translate on again. A run with a line left as written goes again once the
+  user opens the page anew. [P6.1]\
   Intent: a translation rests on the file and the language, not on the review, so it needs no route
-  of the server. A run with a line left as written, or a block that a reply left out, goes to the
-  model again once the user opens the page anew. A text of an HTML file, or a run of a JSON file,
-  whose translation came but doesn't fit the file's elements or paths stays as written then too, as
-  the browser keeps that translation.
+  of the server, and the user tries again without losing what they're writing to a reload.
 
 #### S5: the review stopped and picked up later
 
@@ -752,8 +879,10 @@ sequenceDiagram
   U->>P: opens it, or keeps the page left open [S5]
   P->>B: follows the server's events [S5]
   B-->>P: what the page starts from (Event, Thread, View, Preferences, Session status) [P3.4]
-  opt a link again after the page lost it [P8.2]
-    P->>B: keeps the view and the preferences that it holds (View, Preferences) [P8.2]
+  opt a link again after the page lost it [P3.4]
+    P->>B: sends what it holds of the view and the preferences (View, Preferences) [P3.4]
+    P->>B: asks again for what it shows [P2.4]
+    B-->>P: what it shows, as it stands (File, Diff) [P2.4]
   end
 ```
 
@@ -894,14 +1023,9 @@ sequenceDiagram
   actor U as user
   participant P as page
   participant B as server
-  participant M as mod
-  participant S as scripts
   U->>P: opens a JSON file [S9]
-  P->>B: asks for the file (Command) [S9]
-  M->>S: runs the command (Command) [S9]
-  S-->>M: the file as it stands (File) [S9]
-  M->>B: answers with it (File) [S9]
-  B-->>P: streams the answer (Event) [S9]
+  P->>B: asks for the file [S9]
+  B-->>P: the file as it stands (File) [P2.6]
   Note over P: draws the file as a document, each part with its path in the JSON and its lines [S9]
   U->>P: picks a part [S9]
   Note over P: opens the comment form on the part's lines and path, as in S1 [P1.2]
@@ -960,7 +1084,8 @@ Strategies:
   top, which ignores itself in git, and the preferences in spot's data folder. [P3.4, P9.3]\
   Intent: the review and the view belong to one working tree, the review outlives a stop of spot,
   a cleared conversation, and the session's end, the preferences hold alike in every repository,
-  and the user's own `.gitignore` stays untouched.
+  and the user's own `.gitignore` stays untouched.\
+  Over: a database, as one review is small enough to write whole at each change.
 - The page is built ahead into the plugin, and the server hands it to the browser. [S1]\
   Intent: the user gets the page by installing spot, as a plugin installs no packages.
 
@@ -971,54 +1096,81 @@ plugins/spot/                what Claude Code installs for the user
 ├── skills/                  /spot:up and /spot:dn
 ├── agents/worker.md         the worker
 ├── domain/main-loop.md      the main loop
-├── hooks/                   the mod
-├── scripts/                 the scripts
-├── packages/                what the server, the mod, and the scripts carry of valibot
+├── contract/                the contract
 ├── server/                  the server
-│   ├── events.ts            the list of the server's events
+│   ├── main.ts
+│   ├── handlers/            page, mod
+│   ├── domain/              threads, files, diff, settings
+│   ├── infra/               git, github, fileSystem, storage
 │   └── picker.ts            the picker
+├── hooks/                   the mod
+│   ├── register.ts          its Handler
+│   ├── domain/              workers, prompts, translation
+│   └── infra/               serverClient
+├── packages/                what the server and the mod carry of valibot
 └── dist/                    the page, as built from dev/spot/src/
 dev/spot/                    what only spot's developers use
 ├── packages/                the build of plugins/spot/packages/
 ├── src/                     the page's source
-│   ├── layouts/
-│   ├── routes/
-│   ├── features/
+│   ├── App.tsx              App
+│   ├── layouts/             Page, around what it shows
+│   ├── routes/              Page, by what the address names
+│   ├── features/            Feature
 │   │   ├── sheet/           what the views and the kinds share
-│   │   ├── file/            a file
-│   │   ├── diff/            a diff of the pull request
+│   │   ├── file/
+│   │   ├── diff/
 │   │   ├── kinds/           each file kind's code, in a folder of its own
-│   │   │   ├── json/        a JSON file drawn as a document
 │   │   │   └── registry.ts  the kinds that the views reach
 │   │   ├── feedback/        the threads and the comment form
 │   │   ├── tree/
 │   │   ├── session/
 │   │   └── about/
-│   ├── elements/
-│   ├── state/               each piece of the page's state in its holder, but the language
-│   │   └── session.ts       the table from each event to its holder
-│   ├── api/                 the page's requests to the server
-│   └── i18n/                the page's words, and the language that it shows
+│   ├── elements/            UI component
+│   ├── state/               what App and Page make their state by
+│   ├── api/                 what App makes the API client by
+│   └── i18n/                the page's words
 ├── tests/                   the unit and E2E tests
 └── images/                  this document's figures
 ```
 
+Each change goes in the one place that this table names:
+
+| What changes | Where |
+|---|---|
+| How wide each pane is, such as in a narrow window | `src/layouts/` |
+| What the page asks for as a file or a diff opens, and what a comment carries of its place, such as the words that its lines held as the user saw them | `src/routes/` |
+| What the page holds and for how long, and how it asks for and keeps translations | `src/state/` |
+| How the threads look, and hold still while a work goes on | `src/features/feedback/` |
+| How one kind of file shows | `src/features/kinds/<kind>/` |
+| How a part shows that looks alike everywhere | `src/elements/` |
+| Who gets in, and the form of an answer | `server/handlers/` |
+| What the review holds and the View with it, and how a comment goes from waiting to done | `server/domain/`, threads |
+| Which files the page and a shown HTML file read, and how an HTML file is marked | `server/domain/`, files |
+| What PR mode lists and shows | `server/domain/`, diff |
+| What Preferences hold, and which keys send | `server/domain/`, settings |
+| How spot asks Git, or `gh` and when again, reads and watches files, or writes its records | `server/infra/` |
+| Which work runs when, and when it stops | `hooks/domain/`, workers |
+| What a worker and the main loop read of the page | `hooks/domain/`, prompts |
+| How a model is asked for a translation | `hooks/domain/`, translation |
+| What spot does as Claude Code tells it of a turn, a tool, or a session | `hooks/register.ts` |
+| The form of what the parts send one another, or a list of events, languages, or models | `contract/`, and the type check names each part to follow |
+
 Strategies:
 
-- The page's folders of what it draws import only from those below them, in the order `layouts/`,
-  `routes/`, `features/`, `elements/`, and `state/` and `api/` import none of them. [P8.2, P8.4]\
-  Intent: a change to a part reaches only the folders that come before its own in that order, and
-  what the page holds and asks of the server stays in one place, apart from each part that draws it.
+- The folders carry the layers' order: `src/App.tsx`, `src/layouts/` and `src/routes/`,
+  `src/features/`, `src/elements/`. Only App and Page import `src/state/` and `src/api/`, which
+  export functions that make a state or a client, never one already made. [P8.2, P8.6]\
+  Intent: the linter holds each layer to its bounds by its folder.
 - `features/file/` and `features/diff/` import neither the other. Each file kind's code lies in
-  `features/kinds/<kind>/`, which imports no other kind and no view, and the views reach a kind only
-  through `features/kinds/registry.ts`. What the views and the kinds share lies in
+  `features/kinds/<kind>/`, which imports no other kind and no view, and the views reach a kind
+  only through `features/kinds/registry.ts`. What the views and the kinds share lies in
   `features/sheet/`. The linter refuses each import that crosses a kind's bounds. [P8.4]\
   Intent: a developer changes how a file shows, or how its diff shows, without reading the other,
   and a contributor adds or changes a kind with its folder and its line in the registry alone.\
   Over: `features/diff/` importing `features/file/`, as a change of a file's view then reached the
   diff unseen.\
-  Over: what both show in `elements/`, as it shows the threads of `features/feedback/`, and
-  `elements/` imports no feature.
+  Over: what both show in `elements/`, as it knows of the threads, and a UI component knows nothing
+  of spot.
 
 ## Test strategy
 
@@ -1027,8 +1179,8 @@ Strategies:
 | Lint | Parts | Quality | During the work | 0 findings. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
-| Unit testing | Parts | Quality | During the work | Every case passes. |
-| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |
+| Unit testing | Parts | Quality | During the work | Every case passes, those of the real mod joined to the real server among them. |
+| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, and the page's modules that draw nothing, as the user checks on the page what it draws. |
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in `.spot/` or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request that S6 names is refused. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code, GitHub's command-line tool, and the browser, the real thing gives the same result as the double. |

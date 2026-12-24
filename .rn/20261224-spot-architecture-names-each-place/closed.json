@@ -1,0 +1,27 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Rewrite dev/spot/architecture.md, with its figures in dev/spot/images/, so that it settles spot's layers, their roles and dependencies, who holds which state, the caches, the failures, the extension point, and the tests, for the page, the server, and the mod, and names one place for each change.",
+      "kind": "architecture",
+      "rests_on": [
+        "ユーザーはこの文書を、レイヤと役割、依存、状態の順で、画面から先に見る。",
+        "今の文書は #312 の構成と書き方に、#314 が訳について決めた内容を入れたもの。S4 の Strategies は #314 の文のままで、ほかの節より長い。訳について決めたことは変えず、#312 の節と同じ短さにする。",
+        "新しい道具は足さない。層の向きと Git を呼ぶ所は今の Oxlint の no-restricted-imports と no-restricted-properties で検査でき、状態は Solid 2 自身の方法、Git と gh は非同期の Bun.spawn で足りる。",
+        "読み取り(#288): 今は mod が読み取りごとに scripts/ の Bun を起動する。測ると一つのファイルの読み取りが 154 ms から 1 ms になる。待ちの大半は mod が 250 ms ごとに取りに行く間隔で、Bun の起動は約 10 ms。gh pr view は 0.6〜0.9 秒かかるので、答えをブランチごとに覚える。これがロジックで足すただ一つのキャッシュ。Git を呼ぶ所と gh を呼ぶ所はそれぞれ一か所にする。",
+        "失敗: サーバーは保存してから画面に知らせ、保存できなければ断る。画面は断られた文を残し、mod は届かなかった返事を届いたと言わない。実際に動かすと、.spot に書けないときコメントが「待ち」のまま残り、止められなかった。",
+        "翻訳のキャッシュは #314 が決めた形のままで、画面が頼んだ訳が失敗したときは、再読み込みなしで頼み直せる。",
+        "ページは、サーバーから最初の状態(ready)を受けてから作る。そうすると、前回の続きかを示す旗と、URL と記録を合わせる effect が要らない。スレッドの欄には、必要なデータと操作を一つのまとまりにして props で渡す。画面の言葉だけは Context からどこでも読める。",
+        "三者(画面、サーバー、mod)が送り合うデータの形は一つのフォルダーに一度だけ書き、valibot だけを使う。",
+        "ファイルの表示と同じ所に出るスレッドの欄は、ファイルの読み直しの失敗で消えない。今は一つの Errored がファイルとスレッドの両方を包む。",
+        "テスト: 画面には代役の API を渡し、Domain は Git もサーバーの起動もなしで試す。本物の mod と本物のサーバーをつなぐテストを一つ置く。Git は本物を使う。",
+        "作り直さない: 翻訳のまとめ方、差分の描画、ファイルの種類の registry、サーバーを別プロセスにすること、コメントごとに別のワーカー。足さない: データベース、問い合わせのライブラリ、先に成功と見せる更新、すべての物へのインターフェース。",
+        "各決定には、広く使われている出典か、この製品で測った事実か、自分の判断かが分かる理由を添える。"
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content",
+      "closed": "completed"
+    }
+  ]
+}

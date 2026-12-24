@@ -53,7 +53,7 @@
   <rect class="unit" x="50" y="80" width="560" height="120" rx="6"/>
   <text class="name mid" x="330" y="110" text-anchor="middle">Claude Code session</text>
   <text class="kind mid" x="330" y="130" text-anchor="middle">[Claude Code, the plugin spot]</text>
-  <text class="label mid" x="330" y="152" text-anchor="middle">/spot:up, /spot:dn, mod, worker, main loop, scripts</text>
+  <text class="label mid" x="330" y="152" text-anchor="middle">/spot:up, /spot:dn, mod, worker, main loop</text>
   <rect class="unit" x="50" y="250" width="250" height="90" rx="6"/>
   <text class="name mid" x="175" y="285" text-anchor="middle">server</text>
   <text class="kind mid" x="175" y="305" text-anchor="middle">[Bun process]</text>
@@ -88,8 +88,8 @@
   <path class="line" d="M610,120 L736,120" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="672" y="94" text-anchor="middle">worker, Sonnet</text>
   <text class="label halo mid" x="672" y="110" text-anchor="middle">or Haiku</text>
-  <path class="line" d="M610,180 L690,180 L690,290 L736,290" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="700" y="240" text-anchor="start">pull request&#x27;s base</text>
+  <path class="line" d="M250,340 L250,425 L690,425 L690,290 L736,290" marker-end="url(#arrow)"/>
+  <text class="label halo mid" x="855" y="350" text-anchor="middle">the branch&#x27;s pull request</text>
   <path class="line" d="M150,520 L150,344" marker-end="url(#arrow)"/>
   <text class="label halo start" x="160" y="455" text-anchor="start">HTTP on a loopback port,</text>
   <text class="label halo start" x="160" y="471" text-anchor="start">or one published to the host</text>

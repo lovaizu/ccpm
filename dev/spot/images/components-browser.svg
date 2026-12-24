@@ -85,13 +85,15 @@
   <text class="label halo mid" x="678" y="178" text-anchor="middle">hands translations</text>
   <text class="data halo mid" x="678" y="194" text-anchor="middle">Translation</text>
   <path class="line" d="M490,130 L490,286" marker-end="url(#arrow)"/>
-  <text class="label halo end" x="480" y="170" text-anchor="end">sends</text>
+  <text class="label halo end" x="480" y="170" text-anchor="end">asks, sends</text>
   <text class="data halo end" x="480" y="186" text-anchor="end">Command,</text>
   <text class="data halo end" x="480" y="202" text-anchor="end">View,</text>
   <text class="data halo end" x="480" y="218" text-anchor="end">Preferences</text>
   <path class="line" d="M550,290 L550,134" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="560" y="170" text-anchor="start">streams</text>
-  <text class="data halo start" x="560" y="186" text-anchor="start">Event</text>
+  <text class="label halo start" x="560" y="170" text-anchor="start">gives</text>
+  <text class="data halo start" x="560" y="186" text-anchor="start">Event,</text>
+  <text class="data halo start" x="560" y="202" text-anchor="start">File,</text>
+  <text class="data halo start" x="560" y="218" text-anchor="start">Diff</text>
   <path class="line" d="M400,130 L400,230 L140,230 L140,286" marker-end="url(#arrow)"/>
   <text class="label halo start" x="150" y="255" text-anchor="start">keeps, reads</text>
   <text class="data halo start" x="150" y="271" text-anchor="start">Translation, Names</text>
@@ -104,7 +106,7 @@
   <text class="label halo start" x="510" y="404" text-anchor="start">pulls, gets the review and the model</text>
   <text class="data halo start" x="510" y="420" text-anchor="start">Command, Review, Preferences</text>
   <text class="label halo start" x="510" y="436" text-anchor="start">answers, tells</text>
-  <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, File, Diff, Translation, Names,</text>
+  <text class="data halo start" x="510" y="452" text-anchor="start">Message, Thread, Translation, Names,</text>
   <text class="data halo start" x="510" y="468" text-anchor="start">Session status</text>
   <text class="frame-name start" x="40" y="580" text-anchor="start">Legend</text>
   <rect class="box" x="110" y="565" width="36" height="22" rx="0"/>
