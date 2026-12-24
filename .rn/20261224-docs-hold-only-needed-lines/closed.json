@@ -13,6 +13,26 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Bring the architecture best practice, its template with its figures, its decision examples, and its test strategy guide at plugins/rn/domain/best-practices/architecture/ to the architecture strategy as the decisions define it, so that a document made or mended by it any number of times holds that and nothing more.",
+      "kind": "meta",
+      "rests_on": [
+        "The definition comes first in the best practice, as a condition that the maker, the evaluator, and the fixer each hold every line to, at a new document and at each later change alike: a line concerns the whole product and says how it's built.",
+        "The sections are: User stories; Solution strategy, with Core strategy (基本方針, in place of Principles: the choices taken to bring the user stories about, each with its aim), Concept model (the terms and how they relate, a figure and one sentence a term), Components (the parts' roles, the layers with the direction of their dependencies and the tool that checks it, and which part holds each piece of state and for how long), the flow figures, Deployment, and Directory structure; and Test strategy (how it's checked that the user stories are brought about).",
+        "A choice that belongs to one section stands there as one line with its aim. Options not chosen aren't written: the pull request keeps how the choice came about. The tags such as [P1.2] and the numbered rules under each principle go, as they made the document a specification.",
+        "The conditions that made the documents long go or change with it: a sequence for each user story with its branches and tags, and Strategies with Intent and Over in every view.",
+        "Widely accepted guides agree: C4 says to use dynamic diagrams sparingly (https://c4model.com/diagrams/dynamic), arc42 that 1 to 3 runtime scenarios are enough (https://docs.arc42.org/tips/6-2/), and matklad to specify only what's unlikely to change often (https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html).",
+        "The folder keeps its name, architecture, as steering's records and the users' own .rn/best-practices/ name the kind by it; only the document takes the new name, architecture-strategy.md.",
+        "Pull request #330 changes N14 here and the Prompts rule of the test strategy guide, so leave those two places as they are unless the definition needs them changed.",
+        "The trial of the first Round found two ways by which the document still grows. N1's questions let through a rule that concerns the whole product, such as that files are replaced whole, so give the ground by which two makers answer alike: a line that one test case would show to hold is a rule for the code and its tests; decision-examples.md must show choices no finer than that. And N8 asked for a row for each piece of state, so each new setting or lock added one: ask only for the state whose holder developers of other parts would get wrong, by its kind, so that a small feature leaves it as it is."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
     }
   ]
 }

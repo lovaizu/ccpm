@@ -6,10 +6,10 @@ leave it open each go their own way. No standard lists these decisions for every
 so the examples show how far down such a decision goes and where to find it. For a product of any
 kind, such as a batch job, a command-line tool, or a web app, research the decisions that its kind
 settles in widely accepted guides and real examples, as these rows do. The rows aren't a list to
-pick from: an architecture strategy holds only the decisions that its user stories need. No row
-or option is finer than a choice of how the parts divide, depend, and act on one another, or of what
-they're built with. What one test case would show to hold, such as the form of an API's dates or an
-attribute of a cookie, is a rule that the code and its tests hold.
+pick from: an architecture strategy holds only the decisions that its user stories need. Each
+row and option is a choice of how the parts divide, depend, and act on one another, or of what
+they're built with. Anything finer, such as the form of an API's dates or an attribute of a cookie,
+is a rule for the code and its tests.
 
 Each row gives the decision by its common name, a few common options to weigh, and the source that
 shows the decision and its options.

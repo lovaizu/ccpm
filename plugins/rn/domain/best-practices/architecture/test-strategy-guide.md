@@ -2,8 +2,8 @@
 
 This guide is the base of the Test strategy of [the architecture best practice](best-practice.json).
 It lists the checks that teams run, grouped by the test target they test. An architecture
-strategy picks only the checks that show its product's user stories brought about, as a row for
-every check decides nothing.
+strategy picks the checks to pick always, and each other whose condition its product meets in
+bringing its user stories about, as a row for any other check decides nothing.
 
 Each check runs as a quality or as a benchmark:
 
