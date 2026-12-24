@@ -64,6 +64,7 @@ export const GOLDEN_PATH = {
     { kind: "did", name: "press line 9 with Shift" },
     { kind: "did", name: "write the comment and send it" },
     { kind: "then", name: "the comment shows Doing, with its worker's first word in its thread" },
+    { kind: "then", name: "the thread gains nothing to scroll while Doing's ring turns" },
     { kind: "then", name: "the comment's result shows in its thread, and the comment shows Done" },
     { kind: "did", name: "write the reply and send it" },
     { kind: "then", name: "the reply goes to the worker of its thread" },

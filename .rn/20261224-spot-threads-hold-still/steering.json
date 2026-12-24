@@ -32,7 +32,8 @@
         "The pull requests #314 and #325 change the class of the same Progress, so the change to Spinner.tsx stays as small as it can."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

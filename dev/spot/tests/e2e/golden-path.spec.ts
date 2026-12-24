@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Locator } from "@playwright/test";
 import { GOLDEN_PATH, PLACE } from "./case";
 import {
   addedLineOf,
@@ -16,6 +17,28 @@ import {
 
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
+
+// Headless Chromium hides scrollbars, so the heights show what would bring one, not the width that
+// it takes. The page is read at each frame, as the ring reaches past its line at some angles alone.
+async function expectNothingToScroll(thread: Locator) {
+  const saw = await thread.locator(":scope > ol").evaluate(async (list) => {
+    const ring = list.getAnimations({ subtree: true }).find((each) => each.playState === "running");
+    const turnMs = Number(ring?.effect?.getComputedTiming().duration);
+    const turned = () => Number(ring?.currentTime) / turnMs;
+    const start = turned();
+    let turns = 0;
+    let overflowPx = 0;
+    while (ring?.playState === "running" && turns < 1) {
+      await new Promise(requestAnimationFrame);
+      overflowPx = Math.max(overflowPx, list.scrollHeight - list.clientHeight);
+      turns = turned() - start;
+    }
+    return { turns, overflowPx };
+  });
+  expect(saw.turns, JSON.stringify(saw)).toBeGreaterThanOrEqual(1);
+  expect(saw.overflowPx, JSON.stringify(saw)).toBe(0);
+  return saw;
+}
 
 test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const before = readFileSync(join(spot.project, PLACE.path), "utf-8").split("\n");
@@ -39,6 +62,9 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
 
   await spot.then("the comment shows Doing, with its worker's first word in its thread", () =>
     expectDoing(exchangeOf(thread, 0), comment),
+  );
+  await spot.then("the thread gains nothing to scroll while Doing's ring turns", () =>
+    expectNothingToScroll(thread),
   );
   await spot.then("the comment's result shows in its thread, and the comment shows Done", () =>
     expectDone(exchangeOf(thread, 0), comment),

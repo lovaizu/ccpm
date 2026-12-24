@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- While Claude Code works on your comment, the words of its thread no longer shift sideways as a scrollbar comes and goes.
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed
