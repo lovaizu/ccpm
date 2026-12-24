@@ -416,7 +416,7 @@ context
 ([skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts)).
 An error left to the role costs it a turn to work out, while a message that says how to fix the
 input lets it go on at once
-([solve, don't defer](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-defer);
+([solve, don't defer](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-punt);
 [Command Line Interface Guidelines](https://clig.dev/#errors)). A plan checked before it applies
 catches a wrong change before it touches anything
 ([verifiable intermediate outputs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#create-verifiable-intermediate-outputs)).
