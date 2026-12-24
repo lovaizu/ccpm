@@ -8,10 +8,11 @@
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Does each line concern the whole product and say how it's built to bring its user stories about, beside the user stories, which give its scope, and Test strategy, which says how it's checked that they come about?",
+      "what": "Does each line concern the whole product and say how it's built to bring its user stories about, with no rule that one test case, a given, a when, and a then, would show to hold, beside the user stories, which give its scope, and Test strategy, which says how it's checked that they come about?",
       "why": "The developers open the document to decide where a change belongs and what it must keep. Each other line buries what they decide by, says again what the code and its tests already show, and goes untrue at their next change. Alex Kladov's [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) keeps such a document short by specifying only what's unlikely to change often.",
       "items": [
-       "So that the document stays an architecture strategy each time it's made, judged, or mended, ask of each line, before you write it, ask for it, or keep it, whether it concerns the whole product and whether it says how the product is built. `We take the onion architecture, so that a change of the host leaves the domain as it is` does both, while `the work's records lie on the work's branch` is a rule that gets implemented, whatever reason stands beside it.",
+       "So that the document stays an architecture strategy each time it's made, judged, or mended, ask of each line, before you write it, ask for it, or keep it, whether it concerns the whole product and whether it says how the product is built: how its parts divide, depend, and act on one another, what they're built with, or how they're tested.",
+       "So that two makers or judges answer alike, try to write one test case, a given, a when, and a then, that would show the line to hold. Where you can, it's a rule that gets implemented, whatever reason stands beside it, and goes to the code and its tests: a case shows that `the work's records lie on the work's branch`, or that `each file is replaced whole`, while none shows `We take the onion architecture, so that a change of the host leaves the domain as it is`.",
        "So that each fact stands in one place, leave what the product does or provides to its tests and its README, and how one part is built inside to its code, and drop a choice that serves no user story.",
        "So that the line stays true, ask whether it would need rewriting while the product's scope, its components' roles, and its structure stay, and take it out where it would.",
        "So that a later change adds no detail, change the document only where the scope, the roles, or the structure change. Where a finding, a gap, or a request asks for anything finer, meet it in the code or its tests."
@@ -39,7 +40,7 @@
       "what": "Does each choice of how the whole product is built, which developers of different parts would otherwise each make in their own way, stand once, as one line with its aim, in the section that it belongs to, or in Core strategy where it belongs to no other?",
       "why": "Developers who make the same choice apart build parts that don't fit, and one who can't see a choice's aim undoes it. The aim also carries them to a case that no line names. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up the few choices that shape the whole in this way.",
       "items": [
-       "To find the choices, take each user story and ask what must hold across the parts for it to come about, and keep on coming about as the product changes, that developers of two parts would settle differently, from the decisions agreed and what the repository already holds.",
+       "To find the choices, take each user story and ask which choice of how the parts divide, depend, and act on one another, or of what they're built with, it rests on, now and as the product changes, that developers of two parts would settle differently, from the decisions agreed and what the repository already holds.",
        "To find a choice that the stories don't show, name the product's kind, such as a web API or a command-line tool, and research what products of that kind settle for the whole, in widely accepted guides and real examples, as [decision-examples.md](decision-examples.md) does. Take those that a user story needs.",
        "To settle a choice, compare its options by how far each brings the user stories about. Where the product builds on another's architecture that settles it, such as a guide to building a plugin of its host, point to that and write only what this product adds or changes.",
        "So that a developer reads what holds and why, write the choice as one line with its aim, such as `We take the onion architecture, so that a change of the host leaves the domain as it is`, and leave the options not chosen to the pull request, which keeps how the choice came about."
@@ -68,7 +69,7 @@
       "why": "A developer finds the one part that a change belongs to, and leaves the rest to the others. Two components that answer for the same thing each hold a copy of it, and the copies drift apart. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) gives each module one decision that's hard to make or likely to change.",
       "items": [
        "To find the components, walk the user stories, and ask which decisions that are hard to make or likely to change the product takes to bring them about, such as how a payment is taken. Give each to one component, and join two that would always change together.",
-       "So that a developer knows what to build there and what to leave to the others, write what the component answers for, not its tasks, such as `Answers for each payment being taken once`.",
+       "So that a developer knows what to build there and what to leave to the others, write what the component answers for, not its tasks, such as `Answers for taking the payments`.",
        "So that no part costs effort for no one, name for each component the user story that fails without it, and take out one with none.",
        "Where a design or a test case made from the document shows a decision that no component or more than one answers for, mend the roles here."
       ]
@@ -96,11 +97,12 @@
      {
       "id": "N8",
       "about": "Components",
-      "what": "Does Components say, for each piece of state that more than one part needs or that outlives one use, which component holds it and for how long?",
+      "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it and for how long?",
       "why": "State that no component holds is read or kept again by each part that needs it, which costs time at each use and lets the copies disagree. In one product built without this, a page made 97 calls to an outside service for one value that no component held.",
       "items": [
-       "To find the state, ask what the parts need that isn't handed to them as they're called: what the product keeps from one use to the next, and what several parts read from a service outside the product.",
-       "So that each has one holder, give it to the component that answers for it, and have the others get it from there.",
+       "To find the state, ask what several parts need that a developer of one of them, seeing only the roles, would read or keep there again, such as what the product reads from a service outside it. Leave what one component keeps for itself, such as a lock, to its code.",
+       "So that a new setting or file leaves the table as it is, name the state by its kind, such as `the user's settings`, never each value of it.",
+       "So that each kind has one holder, give it to the component that answers for it, and have the others get it from there.",
        "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request, the life of the process, or until the user deletes it."
       ]
      },

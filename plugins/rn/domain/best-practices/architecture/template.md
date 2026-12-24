@@ -63,9 +63,10 @@
 > - `<Component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as
 >   script; and what it answers for toward the user stories, in one sentence.
 > - `<Tool>`: the tool that fails on a dependency against the direction.
-> - `<state>`, `<component>`, `<span>`: each piece of state that more than one part needs or that
->   outlives one use, the one component that holds it, and how long it's held, such as one request.
->   Leave out the table where the product has none.
+> - `<state>`, `<component>`, `<span>`: each kind of state that developers of other parts would
+>   otherwise read or keep again in their own, such as `the user's settings`; the one component that
+>   holds it; and how long it's held, such as one request. Leave out the table where the product has
+>   none.
 
 ### Flows
 

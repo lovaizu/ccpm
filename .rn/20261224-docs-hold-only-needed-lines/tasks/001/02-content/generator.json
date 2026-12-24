@@ -1,0 +1,8 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/rn/domain/best-practices/architecture/best-practice.json",
+    "plugins/rn/domain/best-practices/architecture/template.md",
+    "plugins/rn/domain/best-practices/architecture/decision-examples.md"
+  ]
+}

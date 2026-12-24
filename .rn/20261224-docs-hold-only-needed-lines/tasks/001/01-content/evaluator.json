@@ -1,0 +1,60 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N1",
+   "lines": [
+    "The developers build and change the parts of the product so that together they deliver what the product promises its users, each part putting its work on what brings the users there."
+   ]
+  },
+  {
+   "condition": "N2",
+   "lines": [
+    "The developers read the document whole and rely on every line of it, however often the product and the document change.",
+    "The developers know which user stories the product is built for, and by which choices.",
+    "Parts that different developers build fit together.",
+    "The developers can place, set up, and start every part without asking anyone.",
+    "The developers know, as they build, that the user stories come about."
+   ]
+  },
+  {
+   "condition": "N3",
+   "lines": [
+    "Does each line concern the whole product and say how it's built to bring its user stories about, beside the user stories, which give its scope, and Test strategy, which says how it's checked that they come about?",
+    "Does each user story say in one sentence, in the role's words, who wants what, with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?",
+    "Does each component state its role, what it answers for toward the user stories, in one sentence, with no two components answering for the same?",
+    "Does Components show the layers that the components lie in, the direction in which the layers depend on one another, and the tool that checks it?",
+    "Does Directory structure show the folder that each component lies in, with no single files?"
+   ]
+  },
+  {
+   "condition": "N4",
+   "lines": [
+    "- `<Choice>`, so that `<aim>`.",
+    "- `<Component>` (`<type>`): `<role>`.",
+    "`<Tool>` checks the direction of the dependencies between the layers.",
+    "> - `<Component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as",
+    ">   script; and what it answers for toward the user stories, in one sentence.",
+    "> - `<Start>`: how the product starts, in one sentence."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "Does each user story say in one sentence, in the role's words, who wants what, with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?",
+    "To find what each role is after, take each objective of the users and each promise that the product makes them, as agreed, and ask what value the role takes away on its own from a use of the product, such as a deliverable, or a pause and a pick-up. Write it as a story in the role's words.",
+    "Do the figures, lists, and sentences agree with one another, and with the architecture that the product builds on, on what each part answers for?"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N5",
+   "good_when": "A maker who weighs a choice about the whole product can tell, by a ground the best practice gives, whether it belongs in the strategy or is a rule for the code, and two makers or judges of the same line answer alike. Today N1's questions let through the very kind of line that N1 calls a rule: `the work's records lie on the work's branch` is about the whole product, says how it's built, and stays true while the scope, the roles, and the structure stay. In the trial, `We pass everything between processes through files that are replaced whole, so that a stop at any moment leaves nothing half written` passed each question too, as did several of the strategies of rn's document as main holds it, such as each record being JSON checked on each read. decision-examples.md, which N3 sends the maker to for the depth of a choice, shows choices as fine, such as a token in a cookie with `HttpOnly` or an `operation-location` header, so the maker writes in lines that the user would call a design."
+  },
+  {
+   "condition": "N6",
+   "good_when": "Developers who add a small feature that changes neither the scope, the roles, nor the structure find the strategy still whole as it stands, and a judge of it asks for nothing more. Today N1 says to leave the document as it is, while N8 asks `for each piece of state that more than one part needs or that outlives one use` for a row. In the trial on overnight, the later change that lets the user set how many works run at once brought a row for that kept number, and the same question then brought one for the runner's lock, though no role or part changed. Each setting, lock, or file that a product comes to keep adds a row in the same way, and the table grows into a list of what the code shows, which its readers pass over to find the state whose holder they'd get wrong."
+  }
+ ]
+}

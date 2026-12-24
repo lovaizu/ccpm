@@ -34,11 +34,13 @@
         "The conditions that made the documents long go or change with it: a sequence for each user story with its branches and tags, and Strategies with Intent and Over in every view.",
         "Widely accepted guides agree: C4 says to use dynamic diagrams sparingly (https://c4model.com/diagrams/dynamic), arc42 that 1 to 3 runtime scenarios are enough (https://docs.arc42.org/tips/6-2/), and matklad to specify only what's unlikely to change often (https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html).",
         "The folder keeps its name, architecture, as steering's records and the users' own .rn/best-practices/ name the kind by it; only the document takes the new name, architecture-strategy.md.",
-        "Pull request #330 changes N14 here and the Prompts rule of the test strategy guide, so leave those two places as they are unless the definition needs them changed."
+        "Pull request #330 changes N14 here and the Prompts rule of the test strategy guide, so leave those two places as they are unless the definition needs them changed.",
+        "The trial of the first Round found two ways by which the document still grows. N1's questions let through a rule that concerns the whole product, such as that files are replaced whole, so give the ground by which two makers answer alike: a line that one test case would show to hold is a rule for the code and its tests; decision-examples.md must show choices no finer than that. And N8 asked for a row for each piece of state, so each new setting or lock added one: ask only for the state whose holder developers of other parts would get wrong, by its kind, so that a small feature leaves it as it is."
       ],
       "stage": "development-and-tests",
       "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "entry": "02-content"
     },
     {
       "id": "002",
@@ -50,7 +52,8 @@
         "Each place that names dev/rn/architecture.md or one of its numbered items, such as P4.3 or S3 in a comment of rn's scripts and tests, is brought along, keeping only a reason that still holds."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "004",
@@ -196,7 +199,7 @@
     "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up コマンド\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
     "The request is issue #328 of lovaizu/ccpm, which takes in #289. #264 (pull request #330) runs at the same time and changes the architecture best practice too; whichever merges later takes in the other.",
     "The architecture document takes the name アーキテクチャ方針 in Japanese, architecture strategy in English, at architecture-strategy.md, as the name itself says that it holds only the direction chosen for the product's shape. In Japanese its sections are 方針 too: ソリューション方針, 基本方針, and テスト方針. It isn't 開発方針, which would take in how the development goes on, such as branches, reviews, and releases.",
-    "The architecture strategy holds a line only where it both concerns the whole product and says how the product is built to bring its user stories about, such as `we take the onion architecture, aiming at ...`. What the product does or provides is the tests' and the README's, and how one part is built inside is the code's, so that each fact stands in one place (DRY). A rule that gets implemented, such as that the work's records lie on the work's branch, stays out even as one line with its reason. A choice that serves no user story stays out, and so does a line that needs rewriting while the scope, the roles, and the structure stay.",
+    "The architecture strategy holds a line only where it both concerns the whole product and says how the product is built to bring its user stories about, such as `we take the onion architecture, aiming at ...`. What the product does or provides is the tests' and the README's, and how one part is built inside is the code's, so that each fact stands in one place (DRY). Its choices are of the parts, how they divide, depend, and act on one another, what they're built with, and how they're tested. A line that one test case, a given, a when, and a then, would show to hold is a rule that gets implemented, such as that the work's records lie on the work's branch, and stays out even as one line with its reason. A choice that serves no user story stays out, and so does a line that needs rewriting while the scope, the roles, and the structure stay.",
     "The architecture strategy keeps three parts, each only as fine as what it's for. The user stories give the scope of the strategy and the implementation, which neither the product vision nor the README gives: who wants what, a sentence each, with no condition or exception. The flow figures show how the components' roles act on one another: who hands what to whom, with no branch, failure, or step inside a component, and one figure for each interaction, not for each story. The folder list maps the logical parts to the physical places: components to folders, with no single files.",
     "What keeps the three documents as their purposes ask lies in their best practices, which every role that makes, tries, or mends a document already reads. No count of words or lines is a check, as a count made the target stops serving the reader.",
     "The work brings the documents of the three kinds of rn, dog, spot, and overnight, and dev/README.md, to their purposes; the repository's top README.md is already short and stays, and no document is made where a plugin has none. spot's come last, on what #313, #319, and #329 made of them.",
