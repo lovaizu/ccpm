@@ -432,7 +432,7 @@ Strategies:
   The orchestrator judges which options these are. The sessions script passes them to claude as
   given, and adds only dog's own `--plugin-dir`. [P2.1, P2.3, P4.2]\
   Intent: the user sets every piece by starting dog once as they want, such as with rn from another
-  worktree or with another model, and reconfigures no session by hand.\
+  worktree, and reconfigures no session by hand.\
   Over: a list or a parser of claude's options in the script, as it would go stale as Claude Code
   changes; a record of its own for options, as an arrangement already holds what the user says of
   every piece or of one.
