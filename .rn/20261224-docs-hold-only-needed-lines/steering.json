@@ -1,12 +1,17 @@
 {
+  "purpose": {
+    "what": "Have the product vision, the architecture document, and the README that rn makes stay as their purposes ask, both when rn makes them new and as rn goes on improving them.",
+    "why": "Each of them tends to grow long, and the architecture document above all is taken for a design or a specification, so details slip into it and cost needless upkeep."
+  },
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, by the user's instructions; the user reviews files at a spot URL.",
     "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up コマンド\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
     "The request is issue #328 of lovaizu/ccpm, which takes in #289. #264 (pull request #330) runs at the same time and changes the architecture best practice too; whichever merges later takes in the other.",
-    "What the user wants, in the words that they have yet to agree to: the three documents, the product vision, the architecture document, and the README, stay as their purposes ask however often rn makes or improves them; and why: each tends to grow long, and the architecture document is taken for a design or a specification, so details slip in and cost needless upkeep. The purposes and the rule that the issue drafts are dog's, not the user's.",
     "The product vision and the README keep their purposes and their headings as they are now, and only their length becomes what fits.",
-    "The architecture document has its name and its purpose thought out anew, while what it holds changes little, so its kinds of content stay. What it is gets put into words: neither a design nor a specification, which the code and the test code express, so that each fact stands in one place (DRY)."
+    "The architecture document has its name and its purpose thought out anew, while what it holds changes little, so its kinds of content stay. What it is gets put into words: neither a design nor a specification, which the code and the test code express, so that each fact stands in one place (DRY).",
+    "The purposes and the rule that the issue drafts are dog's, not the user's.",
+    "The user leans toward an architecture document with no prose, which is still open: whether its form holds figures alone, or figures with a short line for each reason that no code or test shows."
   ],
   "flow": {
     "stages": [
