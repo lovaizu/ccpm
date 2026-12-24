@@ -39,7 +39,7 @@ request without you.
 - dog doesn't turn your corrections into rules:
   [what holds for every piece changes only when you say so](#does-what-you-say-pile-up-into-rules).
 - dog doesn't keep a secret, such as a token, a key, or a password:
-  [it refuses to write one](#could-a-secret-end-up-in-your-private-repository) to your private
+  [it writes none](#could-a-secret-end-up-in-your-private-repository) to your private
   repository.
 - dog doesn't keep a piece's branch once its pull request is closed, even without a merge. For a
   piece that you want to go on with later, leave the pull request open and
@@ -151,10 +151,10 @@ said once:
 You open each in herdr and talk with rn there yourself. You repeat neither your values nor your
 check, as rn in each already has them.
 
-In the afternoon, CI fails on the pull request of #15. dog's CI agent, a subagent, finds the cause
-in CI's records and fixes it in a pull request of its own into #15's branch. dog's evaluator,
-another subagent, reviews the fix, and dog merges it. #15's session gets a message from dog, and rn
-there takes the fix in.
+In the afternoon, CI fails on the pull request of #15. dog's CI agent finds the cause in CI's
+records and fixes it in a pull request of its own into #15's branch. dog's evaluator, which didn't
+make the fix, reviews it, and dog merges it. #15's session gets a message from dog, and rn there
+takes the fix in.
 
 Before you merge #12, you ask in its session:
 
@@ -206,10 +206,9 @@ you said once, and keeps where each piece stands in your private GitHub reposito
 
 ### "Does what you say once reach every piece?"
 
-Yes. dog keeps your values, and what you check and how your work goes for every piece, in
-`knowledge.json` of your private repository. It keeps what you check and how the work goes for one
-piece in that piece's own record there. Where the two differ, what you said of the one piece holds
-for it.
+Yes. dog keeps your values, and what you check and how your work goes for every piece, in your
+private repository. It also keeps there what you check and how the work goes for one piece alone.
+Where the two differ, what you said of the one piece holds for it.
 
 To change any of it, tell dog in its conversation. dog shows you the whole list as it would keep
 it, and keeps it once you agree. rn in each piece gets the change at its next start. rn also gets
@@ -284,8 +283,8 @@ and settles it with you.
 
 ### "Does the work go on from another computer, or offline?"
 
-Yes. dog commits each change to your private repository at once and pushes it. A change made offline
-goes with the first push that the network lets through.
+Yes. dog sends each change to your private repository at once. A change made offline goes with the
+next one that the network lets through.
 
 `/dog:dn` ends each session as soon as rn has stopped there and GitHub holds all that its worktree
 holds. It then records how far the piece got and that it runs on no computer, and keeps the worktree
@@ -294,6 +293,12 @@ except one that you [set aside](#can-one-piece-rest-while-the-others-go-on).
 Where that computer kept the piece's worktree, dog brings it up to all the piece pushed since.
 Otherwise, dog makes a new worktree from all the piece pushed. A piece runs on one computer at a
 time, so that two sessions never make it at once.
+
+### "Do you have to tidy your private repository after an update?"
+
+No. After an update of dog, the next `/dog:up` brings your private repository to what the new dog
+uses. dog mends what it wrote there itself, and asks you before it removes or rewrites a record of
+yours.
 
 ### "Can one piece rest while the others go on?"
 
@@ -311,8 +316,7 @@ piece's pull request waits until you take the piece up again.
 
 ### "Could a secret end up in your private repository?"
 
-Not from dog. dog writes your private repository through one script, which refuses a write that
-holds a token, a key, or a password.
+Not from dog, which writes no token, key, or password there.
 
 ### "How do you get a review before you merge?"
 
@@ -324,27 +328,26 @@ that `/dog:up` starts it.
 
 ### "Do you still explain each CI failure to an agent?"
 
-No, and dog asks you nothing for a fix. While dog's conversation runs, a script that uses no model
-looks at the pull requests of the pieces that run on that computer. It looks every few minutes, or
-less often where GitHub's rate limit calls for it. On a new failure, dog's CI agent finds the cause
-in CI's own records and fixes it in a pull request of its own into the failing branch. Once CI
-passes on the fix and the evaluator finds no fault in it, dog merges it and sends a message to the
-piece's session.
+No, and dog asks you nothing for a fix. While dog's conversation runs, dog looks at the pull
+requests of the pieces that run on that computer, which spends no model usage. It looks every few
+minutes, or less often where GitHub's rate limit calls for it. On a new failure, dog's CI agent
+finds the cause in CI's own records and fixes it in a pull request of its own into the failing
+branch. Once CI passes on the fix and the evaluator finds no fault in it, dog merges it and sends a
+message to the piece's session.
 
 ### "Could a fix undo what the work meant, or hide what failed?"
 
 No. The CI agent fixes only a failure whose cause CI's records show. Where they don't show it, the
 CI agent changes nothing, and dog sends the piece's session what they do show, for you to settle
-there with rn. The CI agent also leaves alone a failure that the pull request's plan expects, as
-rn's records on its branch say.
+there with rn. The CI agent also leaves alone a failure that the pull request's plan expects.
 
 ### "Do the other pieces take in what you merged?"
 
-Yes. Once the script that watches the pull requests finds a piece's pull request merged, dog sends a
-message to each other piece's session of that repository on that computer. The message says that the
-branch the pull request went into, such as main, moved. rn there takes the change in and settles
-each conflict with you, as dog writes nothing in a piece's worktree while rn works there. A push to
-that branch other than a piece's merge reaches no piece this way.
+Yes. Once dog finds a piece's pull request merged, it sends a message to each other piece's session
+of that repository on that computer. The message says that the branch the pull request went into,
+such as main, moved. rn there takes the change in and settles each conflict with you, as dog writes
+nothing in a piece's worktree while rn works there. A push to that branch other than a piece's merge
+reaches no piece this way.
 
 ### "What's left once a piece ends?"
 
