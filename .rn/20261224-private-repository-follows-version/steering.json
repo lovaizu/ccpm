@@ -39,7 +39,8 @@
         "The AI judges what to change. The prompt gives no list of what each version changed and no steps of a migration."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -52,7 +53,8 @@
         "The version in plugin.json stays, as the user batches the releases."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

@@ -18,8 +18,6 @@ keeps for its user, so that each of their computers picks up the same knowledge 
   computer knows whether the piece is active or set aside, which computer runs it, its own
   evaluations and arrangements apart from every piece's, and how far it got and what's next.
 - `archive/`: the record of each piece once it ends, for the user to look back on.
-
-Only dog's records script writes here, so that each record keeps its form and holds no secret.
 """
 
 

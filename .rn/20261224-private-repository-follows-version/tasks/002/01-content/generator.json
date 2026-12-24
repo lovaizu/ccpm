@@ -1,0 +1,8 @@
+{
+  "result": "made",
+  "files": [
+    "plugins/dog/README.md",
+    "plugins/dog/CHANGELOG.md",
+    "plugins/dog/domain/scripts/records/about.py"
+  ]
+}
