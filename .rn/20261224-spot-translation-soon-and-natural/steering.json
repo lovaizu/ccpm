@@ -1,25 +1,91 @@
 {
+  "ost": {
+    "outcome": "A person reads a translated file from top to bottom on spot, with no wait that they mind, and understands it at the first read, as if it had been written in their language for them, so that they review by it.",
+    "opportunities": [
+      {
+        "opportunity": "On spot's page in Japanese, the user fills in what the text leaves unsaid, meets places that make no sense and commas that aren't needed, and can't follow the text from top to bottom, so they can't review a file by it.",
+        "solutions": [
+          {
+            "solution": "On Translate, the person reads each part of the file as soon as the model has written it, in a translation written for its reader by a model that knows the whole file, in which one thing keeps one name; they pick on the page whether Claude Sonnet or Claude Haiku writes it, Sonnet until they pick.",
+            "target": true,
+            "assumptions": [
+              "The person understands the translation at the first read, with nothing to fill in, as Sonnet writes it, and reviews by Haiku's too where they pick it for its cost.",
+              "The translation says all that the original says and nothing more, each part in its own place, in every view that translates.",
+              "The wait is one that the person doesn't mind: the first part within a few seconds by either model, and the whole of a slide deck within ten, as measured on the page on 2026-12-24."
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "purpose": {
     "what": "spot で訳したファイルを、待たされずに、上から下へ一度読めば分かる訳文で読めるようにする。",
     "why": "以前の訳は言葉を補わないと読めず、読みやすくした訳は遅すぎて、どちらもレビューに使えなかったから。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the translation of a rendered HTML file by Claude Haiku, so that its headings show in the page's language.",
+      "kind": "code",
+      "rests_on": [
+        "ファイル自身の要素は置き換えない。訳で要素が欠けたり増えたり別の物になったりした段落は、原文のまま残す。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "002",
+      "task": "Refactor the code of the translation that this pull request changes under dev/spot and plugins/spot.",
+      "kind": "code",
+      "rests_on": [
+        "構造がはっきりし、疎結合で、凝集度が高く、変更が一か所で済み、同じ規則や決定を二度書かない形にする。確かめ方: 訳のモデル、頼み方、返事の形、表示の種類のどれか一つを変えるとき、直すモジュールがその決定を持つ一つで済み、ほかのモジュールはその中身を知らない。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。",
+        "形を整えるためだけの層や抽象を足さない。",
+        "モデルへの頼みの言葉と、ブラウザーが訳を残す鍵は変えない。実際の訳を読んで確かめたものだから。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "003",
+      "task": "Mend what plugins/spot/README.md and CHANGELOG.md say of the wait, the cost, and the way of translating to what the page does and was measured to take.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
     "英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを日本語で伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。テストで分かる不具合はユーザーに確かめさせない。PR を ready にするのもマージするのもユーザーだけ。",
     "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up コマンド」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 314-spot-translation-reads-naturally.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
     "同じブランチの .rn/20261223-spot-translation-natural の作業を、ユーザーの言葉で最初の手順からやり直している(2026-12-24)。そこで作ったものはすべて残し、それまでの合意は前提にせず、このヒアリングで確かめ直す。測定と理由は、その steering の decisions にある。",
-    "待ち時間と読みやすさは、どちらも欠けたらレビューに使えない。前の作業は読みやすさだけを目的にし、スライドの最初の訳まで 17〜45 秒かかる作りになった。"
+    "待ち時間と読みやすさは、どちらも欠けたらレビューに使えない。前の作業は読みやすさだけを目的にし、スライドの最初の訳まで 17〜45 秒かかる作りになった。",
+    "段階は、リファクタリングと検査だけにする(2026-12-24 にユーザーが合意)。訳の作りはできていて、最新の版をページで測った時間は、スライドの最初の訳が Sonnet 1〜3 秒、Haiku 1〜2 秒、全文が 6〜9 秒、アーキテクチャ文書の全文が Sonnet 約 26 秒、Haiku 約 19 秒。リファクタリングが済んだら、検査の前に、ユーザーがページで速さと読みやすさを試す。"
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "refactoring",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
