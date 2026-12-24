@@ -40,8 +40,9 @@
         "Opening every folder of a repository of over a thousand files, such as this one, must not make the page stand still; measure it in a real browser."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1
     }
   ],
   "decisions": [

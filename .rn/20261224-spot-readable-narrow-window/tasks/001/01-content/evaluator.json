@@ -1,0 +1,119 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "code N1",
+   "lines": [
+    "// How panes side by side look and share the width.",
+    "// How a tree of paths looks, the pink dot of a new answer marking only what the user acts on.",
+    "// Where each part of the page sits.",
+    "// What the user prefers of the page and its workers, as spot's server keeps it in spot's data",
+    "// The form of what the user prefers of the page and its workers, and its check. The page, which"
+   ]
+  },
+  {
+   "condition": "code N2",
+   "lines": [
+    "export function useFilesHidden(): [isHidden: () => boolean, turn: () => void] {",
+    "hidden?: Record<string, boolean>;",
+    "export function PaneBorder(props: { label: string; hidden?: boolean }) {",
+    "openAllLabel: string;",
+    "foldAllLabel: string;",
+    "folders: ReadonlySet<string>;"
+   ]
+  },
+  {
+   "condition": "code N4",
+   "lines": [
+    "// By resize(), as collapse() doesn't see yet that the pane has just become collapsible.",
+    "// expand() gives back a share of the row, which is another width once the window changed.",
+    "// Only a width that the user gives is theirs to keep, never the 0 of a pane that the page hides.",
+    "// Not by expandAll(), which from then on opens again each folder that the user folds, once the",
+    "{/* The tree scrolls under the buttons, not behind them, so that they cover no focused row. */}"
+   ]
+  },
+  {
+   "condition": "code N5",
+   "lines": [
+    "test(\"Given a pane of a kept width, when the page starts with it hidden, then it's hidden\", async () => {",
+    "test(\"Given a pane hidden while the window widened, when it shows, then it has the width it had before\", async () => {",
+    "\"Given %s in closed folders, when the user expands all folders, then the row of each file and folder shows\",",
+    "\"Given %s in open folders, when the user collapses all folders, then only the rows at the top show\",",
+    "test(\"Given yes for whether the files are hidden, when preferencesOf reads it, then it refuses, naming true and false\", () => {"
+   ]
+  },
+  {
+   "condition": "code N6",
+   "lines": [
+    "import { Pane, PaneBorder, Panes } from \"../../../../src/elements/Panes\";",
+    "await press(tree, \"Expand all folders\");",
+    "const [isHidden, turn] = useFilesHidden();"
+   ]
+  },
+  {
+   "condition": "code N7",
+   "lines": [
+    "const HIDDEN = { list: 0, file: ROW_PX, reachable: false, border: false };",
+    "expect(panes.shown()).toEqual({ list: 320, file: 1280, reachable: true, border: true });",
+    "expect(rows(tree)).toEqual(ALL_NESTED);",
+    "expect([isHidden(), asked.map((each) => [each.path, each.body])]).toEqual(["
+   ]
+  },
+  {
+   "condition": "code N8",
+   "lines": [
+    "(cd ../checks/typescript && bun install --frozen-lockfile)",
+    "\"test\": \"bun test --parallel --conditions=browser\"",
+    "afterEach(() => laidOut.mockRestore());"
+   ]
+  },
+  {
+   "condition": "code N9",
+   "lines": [
+    "v.boolean('the preference \"filesHidden\" must be true or false, or left out'),",
+    "message: 'the preference \"filesHidden\" must be true or false, or left out, not \"yes\"',"
+   ]
+  },
+  {
+   "condition": "test-implementation N1",
+   "lines": [
+    "The report serves one decision: whether every behavior of spot's code still holds, so that a",
+    "- `coverage-final.json`: the merge that the report counts each share from."
+   ]
+  },
+  {
+   "condition": "test-implementation N2",
+   "lines": [
+    "Each run keeps its records in the folder that `SPOT_COVERAGE` names:",
+    "- `<process>-<id>.json`: what one process counted, which the report merges."
+   ]
+  },
+  {
+   "condition": "test-implementation N3",
+   "lines": [
+    "Each case is a test in [unit/](unit/), in the folder of the part it checks and the file of the",
+    "`${path} must hold a process's counts as instrument.ts writes them`,"
+   ]
+  },
+  {
+   "condition": "test-implementation N4",
+   "lines": [
+    "// happy-dom's observer never tells of a size, as nothing is laid out, while the standard's tells of",
+    "// for: https://www.w3.org/TR/css-flexbox-1/#flex-basis-property."
+   ]
+  },
+  {
+   "condition": "test-implementation N6",
+   "lines": [
+    "// The page shows its panes before the server's word of what it kept comes.",
+    "// happy-dom lays nothing out, so a pane takes here the share of the row that its flex-basis asks"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "code N3",
+   "good_when": "Pressing the header's button to hide the file tree gives the open file all the room the tree had, at once, while the lane of threads keeps the width it had, as dev/spot/DESIGN.md says of both (\"so the open file takes the tree's room while the developer reads\"; the lane \"keeps its width\"). Today almost half of that room goes to the lane, which is often empty: in a 900px window the lane grows from 288px to 403px and the file only from 354px to 496px, and in a 1000px window a lane that the user dragged to 309px swells to 415px, leaving the file 584px. A reload with the tree still hidden shows the same 1000px window with the lane at 309px and the file at 690px, so the reader gets the promised width only after reloading."
+  }
+ ]
+}
