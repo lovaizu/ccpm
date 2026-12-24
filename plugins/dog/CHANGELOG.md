@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- dog asks once which model each part of every piece runs on, so to run pieces on another, tell dog instead of starting it with `--model`.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
