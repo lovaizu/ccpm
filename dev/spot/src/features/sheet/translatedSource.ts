@@ -10,12 +10,10 @@ import {
   translationOfSides,
 } from "../../state/translations";
 import { sourceProse } from "./fileProse";
-import type { Kind, Parts } from "./kind";
+import type { FileHanded, Kind, Parts } from "./kind";
 import { sidesOfDiff } from "./patch";
 import { type TranslatedRun, withRuns } from "./runs";
 import { diffDrawnFrom } from "./translatedDiff";
-
-export type FileHanded = Parameters<NonNullable<Kind["file"]>>[0];
 
 type IsTranslating = NonNullable<Parts["isTranslating"]>;
 

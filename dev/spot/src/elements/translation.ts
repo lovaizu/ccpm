@@ -125,8 +125,6 @@ export type ProseBlock = {
 };
 
 function proseLinesIn(tree: Root): [Block, string[]][] {
-  // So that the line that names an alert's kind goes to no model.
-  takeAlertsIn(tree);
   return blocksIn(tree).flatMap((block): [Block, string[]][] => {
     const lines = proseLinesOf(block);
     return lines === undefined ? [] : [[block, lines]];
@@ -140,7 +138,10 @@ export function proseIn(tree: Root): Map<Block, string> {
 
 /** In their order down the page. */
 export function proseBlocksOf(markdown: string): ProseBlock[] {
-  return proseLinesIn(treeOf(markdown)).map(([block, lines]) => ({
+  const tree = treeOf(markdown);
+  // So that the line that names an alert's kind goes to no model.
+  takeAlertsIn(tree);
+  return proseLinesIn(tree).map(([block, lines]) => ({
     text: lines.join(HARD_LINE_BREAK),
     ...(lines.length > 1 && { lines }),
     words: toString(block),

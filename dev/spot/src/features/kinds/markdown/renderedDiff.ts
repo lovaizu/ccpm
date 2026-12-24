@@ -206,6 +206,9 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
   };
 }
 
+// Not Infinity, as the sort takes one line's number from another's.
+const AFTER_LAST_LINE = Number.MAX_VALUE;
+
 /**
  * What a rendered diff shows while the page translates, down the page, each removed block before
  * the new block that takes its place, so that both go to the model side by side.
@@ -214,7 +217,7 @@ export function proseOnDiff(diff: string, sides: Sides): ProseBlock[] {
   const removed = removedRunsOf(hunksOf(diff), sides, leavesShownIn(sides.new)).flatMap((run) =>
     proseBlocksOf(removedTextOf(run, sides)).map((block) => ({
       block,
-      beforeLineFrom1: run.before ?? Number.MAX_VALUE,
+      beforeLineFrom1: run.before ?? AFTER_LAST_LINE,
     })),
   );
   const now = proseBlocksOf(sides.new).map((block) => ({

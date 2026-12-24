@@ -11,6 +11,7 @@ import {
   untrack,
   type Accessor,
 } from "solid-js";
+import type { TranslationModel } from "../../../../../plugins/spot/server/passage";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
@@ -24,11 +25,15 @@ import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { keepWidthPx, useTranslationModel, widthPxOf } from "../../state/preferences";
+import {
+  keepWidthPx,
+  nextTranslationModel,
+  useTranslationModel,
+  widthPxOf,
+} from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
-import type { TranslationModel } from "../../../../../plugins/spot/server/passage";
 import type { Body, Parts } from "./kind";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
@@ -47,7 +52,7 @@ function TranslateToggle(props: {
   pressed: boolean;
   onPressed: (on: boolean) => void;
 }) {
-  const model = useTranslationModel();
+  const [model, turnModel] = useTranslationModel();
   const nameOf = (name: TranslationModel) => t(`header.${name}`);
   return (
     <Show when={props.when}>
@@ -58,9 +63,9 @@ function TranslateToggle(props: {
           </Show>
         </Toggle>
         <IconButton
-          label={t("file.translationModel", nameOf(model.inUse()), nameOf(model.next()))}
-          code={nameOf(model.inUse())}
-          onClick={model.turn}
+          label={t("file.translationModel", nameOf(model()), nameOf(nextTranslationModel(model())))}
+          code={nameOf(model())}
+          onClick={turnModel}
         >
           <Bot />
         </IconButton>

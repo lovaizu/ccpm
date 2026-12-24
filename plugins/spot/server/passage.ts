@@ -25,10 +25,10 @@ const Block = JsonObject(
   BLOCK,
 );
 
+export type Block = v.InferOutput<typeof Block>;
+
 /** Of the block that holds a source's path, before the first of its lines. */
 export const SOURCE_TITLE_ID = 0;
-
-export type Block = v.InferOutput<typeof Block>;
 
 const NAME = 'a name must be an object of the texts "written" and "name"';
 

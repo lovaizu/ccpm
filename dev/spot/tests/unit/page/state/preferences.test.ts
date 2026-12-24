@@ -6,6 +6,7 @@ import {
   keepWidthPx,
   nextModel,
   nextScheme,
+  nextTranslationModel,
   preferencesOf,
   restorePreferences,
   scheme,
@@ -169,12 +170,12 @@ test("Given Haiku kept for the workers and no model for the translation, when th
   flush();
   asked.length = 0;
   reply("PUT /api/preferences", "PUT /api/preferences");
-  const { inUse, next, turn } = useTranslationModel();
-  const shown = [[inUse(), next()]];
+  const [inUse, turn] = useTranslationModel();
+  const shown = [[inUse(), nextTranslationModel(inUse())]];
   for (let time = 0; time < 2; time += 1) {
     turn();
     flush();
-    shown.push([inUse(), next()]);
+    shown.push([inUse(), nextTranslationModel(inUse())]);
   }
   await settle();
   expect([shown, asked.map((each) => each.body)]).toEqual([

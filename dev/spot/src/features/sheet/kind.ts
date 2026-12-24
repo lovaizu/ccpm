@@ -13,7 +13,7 @@ type Handed = {
   translated: Accessor<boolean>;
 };
 
-type FileHanded = Handed & { lines: Accessor<string[]> };
+export type FileHanded = Handed & { lines: Accessor<string[]> };
 
 type DiffHanded = Handed & { diff: Accessor<Diff> };
 

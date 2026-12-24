@@ -3,8 +3,8 @@
 import { type Accessor, createMemo } from "solid-js";
 import type { FileProse } from "../../state/passages";
 import { type FileTranslation, translationOfFile } from "../../state/translations";
-import type { FileParts } from "./kind";
-import { type FileHanded, translatesFile } from "./translatedSource";
+import type { FileHanded, FileParts } from "./kind";
+import { translatesFile } from "./translatedSource";
 
 /**
  * For a kind's `file`. `translation` is the Rendered view's, and `parts` are those that every kind

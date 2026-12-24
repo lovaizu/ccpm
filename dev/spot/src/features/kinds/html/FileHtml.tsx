@@ -55,7 +55,7 @@ export default function FileHtml(props: {
     props.onTranslateAnew();
     send(translateMessage(on));
   };
-  const { inUse: translationModel } = useTranslationModel();
+  const [translationModel] = useTranslationModel();
   // The picker translates only what it shows as written, so another language or model starts anew.
   createEffect(
     () => ({ on: props.translated, to: language(), by: translationModel() }),
