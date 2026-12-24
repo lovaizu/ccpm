@@ -20,25 +20,7 @@
     "what": "When the user sends one comment after another on the same file in spot, have each later comment's work land on the part they pointed at, even after an earlier comment's fix has moved its lines.",
     "why": "So that they review on without waiting for an earlier fix to end, or checking again that no other part was changed."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Have each comment on lines of a file carry the few numbered lines around its pick, as the page showed them when the user picked, from every view of the page to the worker's prompt: dev/spot/src, plugins/spot/server/thread.ts, plugins/spot/hooks/commands.ts, their unit tests in dev/spot/tests/unit, the page built again in plugins/spot/dist, and one line for the user in plugins/spot/CHANGELOG.md under Unreleased.",
-      "kind": "code",
-      "rests_on": [
-        "The lines are caught where the comment form opens (openForm in dev/spot/src/features/sheet/Sheet.tsx), in one place for all views, as the form stays open while an earlier fix changes the file. They go as one more optional field of Lines in plugins/spot/server/thread.ts, so that the form kept open, the thread kept, and a comment sent again hold them with no code of their own.",
-        "They run from 3 lines before the pick's first line to 3 after its last, each after its number. A long pick, such as a whole JSON file's root, shows only the few lines around its first and its last line, so that the prompt stays small.",
-        "They're the file's source lines, not the translated or rendered words. On the pull request's diff, the new side alone has them, as no fix moves the old side's lines, which count in the version where the branch left its base.",
-        "The prompt gives them after the comment's place, in the form that the trial runs used: `The file around there as the user saw it, each line after its number:`, then `<seen>`, the lines, and `</seen>`. plugins/spot/agents/worker.md, which another task changes, names that `<seen>`.",
-        "The page looks and works as before.",
-        "Open pull requests #319 and #329 change Sheet.tsx and commands.ts too, and #325 redesigns the hooks and the server, so the change touches as few lines of them as it can.",
-        "The tests are the fewest that show the lines reaching the prompt from the file and from the diff, unchanged when the file changes under the open form, and bounded for a long pick."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "Talk in Japanese; deliverables in English, the repository's language.",
     "The way that the user agreed to: a comment carries the few lines around the pick, each with its number, as the page showed them when the user picked, and the worker finds the part by what they say, not by the number alone, and asks in the thread where it can't tell. Over: new line numbers worked out by a diff, alone or beside it, as that needs the whole file kept as the user saw it, and settles nothing where the picked line was rewritten or deleted.",
@@ -57,14 +39,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
