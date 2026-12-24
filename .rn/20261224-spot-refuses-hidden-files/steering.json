@@ -25,7 +25,7 @@
   "decisions": [
     "The user has the work done again from its hearing: what the branch holds may stay, and the purpose, the stages, the deliverables, and which files spot refuses are settled with them again, one question at a time. What dog had added to the request on its own holds no more.",
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
-    "spot refuses files to a shown HTML file, in any folder, by the same thinking as Vite's server.fs.deny.",
+    "spot refuses to a shown HTML file, in any folder, each file and folder whose name starts with a dot, and the files on the default list of Vite's server.fs.deny. The user chose this over Vite's list alone, as Express, Jupyter Server, and h5bp's nginx settings leave out hidden files as a whole. An HTML file that itself lies in a hidden folder, such as .vitepress/dist/, still opens and loads the files of its own folder, but none on Vite's list.",
     "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
     "The branch's commits, the pull request, and these records say what the work does, as the repository is public.",
     "The user wants dog's review of every pull request before its merge.",
