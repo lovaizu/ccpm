@@ -1,11 +1,13 @@
 {
   "purpose": {
-    "what": "Keep the lane of threads on spot's page still while a worker handles a comment, and change nothing else.",
-    "why": "The scrollbar that comes and goes shifts the threads sideways over and over, just as the user reads them."
+    "what": "Keep the lane of threads on spot's page from moving while a worker handles a comment, from the work's start to its end.",
+    "why": "Words that shift while the user reads a thread disturb their reading."
   },
   "tasks": [],
   "decisions": [
-    "The user had the work done again from rn's first step, the hearing, and lets the fix already on the branch stay. The purpose held here was never agreed with them, so it waits for their word in this hearing.",
+    "The user had the work done again from rn's first step, the hearing, and lets the fix already on the branch stay.",
+    "The work mends each shift that the purpose reaches, as the user chose it over the sideways shift alone: the scrollbar that comes and goes, which the branch's fix ends; the 1.5 pixels that the reply field moves at the work's start and end, as the label of the spinner is 13 pixels and the other states' 14; and the card's 20 pixels or so, as Stop, which shows only during the work, narrows the hint of the keys to two lines.",
+    "Proposed for the last, not yet agreed: Stop keeps its place in the row, unseen and out of reach, while no work is under way, so that the row holds one shape.",
     "The talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user doesn't read English, so rn reads each deliverable itself and brings them only what needs them, with a spot URL on the files to review; what a test can show is never put to them to check.",
     "Only the user marks the pull request ready and merges it. When they ask for it to be met before its merge, rn sends \"Review lovaizu/ccpm 257-threads-hold-still.\" to the session \"/dog:up コマンド\" and weighs the review with them.",
