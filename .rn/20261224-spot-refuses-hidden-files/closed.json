@@ -41,6 +41,18 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Take the section \"Can someone else read your code through the page?\" out of plugins/spot/README.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The README only loses text: nothing takes the section's place, here or elsewhere in it."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

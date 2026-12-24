@@ -322,17 +322,6 @@ you resume the session by `claude --resume`, the server starts again on the same
 page that you left open links to it again. A thread from before the resume takes no reply, so write
 what you'd reply as a new comment.
 
-### "Can someone else read your code through the page?"
-
-No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It answers only
-a request from the page at the address that `/spot:up` gave, carrying the random token after its
-`#`. The token stays in your browser, never in a request's address.
-
-Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
-shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
-script, or a web font. Neither request carries the token to those sites.
-
 ## Documentation
 
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.

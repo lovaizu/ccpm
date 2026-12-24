@@ -21,19 +21,7 @@
     "what": "Have spot refuse hidden and secret files to an HTML file that it shows, as Vite's server.fs.deny does, and take the promise that spot can't keep out of its README.",
     "why": "So that fewer of the user's secrets reach the scripts of an HTML file that they open, and the README tells them nothing about safety that hasn't been shown to hold."
   },
-  "tasks": [
-    {
-      "id": "004",
-      "task": "Take the section \"Can someone else read your code through the page?\" out of plugins/spot/README.md.",
-      "kind": "readme",
-      "rests_on": [
-        "The README only loses text: nothing takes the section's place, here or elsewhere in it."
-      ],
-      "stage": "inspection",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
     "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, at any depth and in any letter case, as Vite matches them, and no others.",
