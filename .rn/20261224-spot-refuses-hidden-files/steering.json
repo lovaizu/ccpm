@@ -1,21 +1,91 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "A user who opens an HTML file on spot's page keeps their hidden and secret files from that file's scripts, and reads in spot's README no promise that spot can't keep.",
+    "opportunities": [
+      {
+        "opportunity": "An HTML file that I open on spot's page can load my hidden and secret files, such as .env or what lies under .git, where they lie in its folder or under it, while the README tells me that it can't reach the rest of my repository.",
+        "solutions": [
+          {
+            "solution": "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, and the README no longer makes the promise.",
+            "target": true,
+            "assumptions": [
+              "An HTML file in any folder gets none of the files on Vite's default list, by their own name or through a link, and still gets the files that it draws with, which unit tests show.",
+              "The README makes the promise nowhere, which a reading of it shows."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have spot refuse hidden and secret files to an HTML file that it shows, as Vite's server.fs.deny does, and take the promise that spot can't keep out of its README.",
+    "why": "So that fewer of the user's secrets reach the scripts of an HTML file that they open, and the README tells them nothing about safety that hasn't been shown to hold."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file the files on Vite's default deny list, with the fewest unit tests in dev/spot/tests/unit/server/html.test.ts that show it.",
+      "kind": "code",
+      "rests_on": [
+        "Vite's default list is ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**'] (https://vite.dev/config/server-options.html). Vite matches a pattern without a slash against the name at any depth, in any letter case, names that start with a dot included.",
+        "A refusal is 403 in the form of the other refusals of html.ts, and says why the file is refused.",
+        "The list is judged on the path from the repository's top, never on the folders above it, so that a repository that itself lies under such a name still shows its files. A link in the folder to a file on the list is refused too, by the path that it leads to, as spot already resolves links.",
+        "The change is small, adds no package, and leaves the rest of html.ts as it is, as #319 and #329 also change spot. The header comment of html.ts still says what holds.",
+        "The fewest tests: the refusal of each kind on the list, in one table of cases or the like, its reach by a link, and that a file whose name only resembles one on the list still loads."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "Take the promise about an HTML file's scripts out of plugins/spot/README.md, and give the refusal a line in plugins/spot/CHANGELOG.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The README only loses text: it gains no promise, no word on which files spot refuses, and no other statement of safety, as the user wants none written of what isn't properly tested.",
+        "The CHANGELOG's line goes under ## [Unreleased] in the form of the file's earlier entries, says only what changed for the user, and raises no version."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "003",
+      "task": "Have dev/spot/architecture.md say that the server refuses hidden and secret files to a shown HTML file.",
+      "kind": "architecture",
+      "rests_on": [
+        "The document makes no promise like the README's, so nothing leaves it but what the refusal makes untrue. The change is the least that keeps S3's sequence and strategy in step with the code, with the reason for following Vite's default list."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
-    "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default: .env, .env.*, *.{crt,pem,key,p12,pfx,cer,der}, .npmrc, .yarnrc.yml, and all under .git, at any depth and in any letter case, as Vite matches them.",
-    "The sentence in plugins/spot/README.md that says the HTML file's scripts can't reach spot's server or the rest of the repository goes, both halves, with no promise in its place, as spot can't promise to prevent this.",
+    "spot refuses to a shown HTML file, in any folder, the files that Vite's server.fs.deny refuses by default, at any depth and in any letter case, as Vite matches them, and no others.",
+    "The README's promise goes, in each place that makes it, and nothing about what spot protects takes its place.",
     "No limit on requests to other sites, and no refusal of files that Git doesn't track.",
     "The branch's commits, the pull request, and these records say what the work does, that spot refuses hidden and secret files to a shown HTML file as Vite does, as the repository is public.",
+    "The refusal is checked by unit tests, never by the user. The user reviews the changed files through a spot URL.",
     "The work stays small, to be merged and released soon. #319 and #329 also change spot, and whichever merges later takes in the other."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
