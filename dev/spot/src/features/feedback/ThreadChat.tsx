@@ -182,11 +182,13 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
           onSend={send}
           actions={
             <>
-              <Show when={props.thread.exchanges.some(isWorking)}>
+              {/* Hidden, not taken out, so that the row under the reply field wraps the same as the
+                  work starts and ends. */}
+              <div class={props.thread.exchanges.some(isWorking) ? undefined : "invisible"}>
                 <Button onClick={stopThread} pendingAnnouncement={t("thread.stopping")}>
                   {t("thread.stop")}
                 </Button>
-              </Show>
+              </div>
               <Button onClick={resolveThread} pendingAnnouncement={t("thread.resolving")}>
                 {t("thread.resolve")}
               </Button>
