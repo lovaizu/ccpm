@@ -698,6 +698,17 @@ test.each([
   },
 );
 
+test("Given a line whose translation didn't fit it, when its run is asked for again, and that reply gives nothing for it, then the line shows as written, the user is told, and a page opened anew asks for its run", async () => {
+  const { told, translation } = await firstPassageSent(WRAPPED_FILE);
+  await part(0, TOP, { ...MIDDLE, prose: "user wrote so that they" }, LAST);
+  await end(0);
+  await sent();
+  await end(1);
+  const read = [translation?.of(WRAPPED), await toldSince(told)];
+  (await openPage()).translationOfFile(WRAPPED_FILE);
+  expect([read, await sent()]).toEqual([[MIDDLE_AS_WRITTEN, [UNPLACED]], [["sonnet", [3], []]]]);
+});
+
 test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);

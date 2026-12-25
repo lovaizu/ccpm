@@ -196,7 +196,7 @@ function translatePassage(
     );
     if (again !== undefined) await send(again.blocks, again.reply, true);
   };
-  void send(passage.blocks, replyTo(by, passage.blocks), false);
+  void send(passage.blocks, replyTo(passage.side, by.language, passage.blocks), false);
   return { firstCameOrEnded: firstCameOrEnded.promise };
 }
 

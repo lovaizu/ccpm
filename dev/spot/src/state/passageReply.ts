@@ -8,8 +8,8 @@ import {
 } from "../../../../plugins/spot/server/translationReply";
 import { readByServer } from "../api/server";
 import { t } from "../i18n/language";
-import { type FileBlock, sentOf, translationIn } from "./passages";
-import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
+import { type FileBlock, type FileProse, sentOf, translationIn } from "./passages";
+import { type FitsLine, type ProseTranslation, withProseTranslated } from "./proseInPlace";
 import { isGivenBackUntranslated, readsAsForeignProse } from "./untranslatedProse";
 
 /** `unreadable` where a part of the reply broke its shape, and `cut` where it broke off. */
@@ -134,6 +134,7 @@ function placedIn(
   { id, text }: FileBlock,
   pieces: readonly ProseTranslation[],
   before: readonly ProseTranslation[],
+  fits: FitsLine | undefined,
 ): Placed {
   const endId = id + text.split("\n").length;
   const inRun = (each: readonly ProseTranslation[]) =>
@@ -146,7 +147,7 @@ function placedIn(
     endId,
     pieces: own.length,
     hasTranslation: own.length + ownBefore.length > 0,
-    ...withProseTranslated(text, own, ownBefore),
+    ...withProseTranslated(text, own, { earlier: ownBefore, fits }),
   };
 }
 
@@ -154,11 +155,12 @@ function placedIn(
 function replyOfPieces(
   passage: readonly FileBlock[],
   language: PassageAsked["language"],
+  fits: FitsLine | undefined,
   cameBefore?: readonly ProseTranslation[],
 ): Reply {
   const came: ProseTranslation[] = [];
   const placedByProse = inLineOfProse(passage);
-  const placed = () => passage.map((run) => placedIn(run, came, cameBefore ?? []));
+  const placed = () => passage.map((run) => placedIn(run, came, cameBefore ?? [], fits));
   const idsPlaced = (ended: HowEnded) => {
     const runs = placed();
     // A piece whose line lies in no run of the passage tells that the reply counts its lines
@@ -204,7 +206,7 @@ function replyOfPieces(
       if (ended !== "whole") return { idsToKeep };
       const replyAgain =
         cameBefore === undefined
-          ? (left: readonly FileBlock[]) => replyOfPieces(left, language, came)
+          ? (left: readonly FileBlock[]) => replyOfPieces(left, language, fits, came)
           : undefined;
       return endingOf(passage, idsToKeep, replyAgain, "notice.unplacedTranslation");
     },
@@ -212,8 +214,11 @@ function replyOfPieces(
 }
 
 export function replyTo(
-  { form, language }: Pick<PassageAsked, "form" | "language">,
+  { form, fits }: Pick<FileProse, "form" | "fits">,
+  language: PassageAsked["language"],
   passage: readonly FileBlock[],
 ): Reply {
-  return form === "source" ? replyOfPieces(passage, language) : replyOfBlocks(passage, language);
+  return form === "source"
+    ? replyOfPieces(passage, language, fits)
+    : replyOfBlocks(passage, language);
 }

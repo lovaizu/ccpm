@@ -9,6 +9,8 @@ export type ProseTranslation = {
   isMisnumbered?: boolean;
 };
 
+export type FitsLine = (written: string, shown: string) => boolean;
+
 const STRING_WITH_ITS_KEY_AND_COMMA = /^((?:"(?:[^"\\]|\\.)*"\s*:\s*)?")(?:[^"\\]|\\.)*(",?)$/;
 const QUOTED_AT_AN_END = /^\p{Quotation_Mark}|\p{Quotation_Mark}$/u;
 
@@ -31,7 +33,11 @@ function canStandInLine({ translation }: ProseTranslation): boolean {
   return translation.trim() !== "" && !translation.includes("\n");
 }
 
-function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
+function placedIn(
+  line: string,
+  translations: readonly ProseTranslation[],
+  fits: FitsLine | undefined,
+): string | undefined {
   if (translations.length === 0) return line;
   if (!translations.every(canStandInLine)) return undefined;
   // The longest first, as one piece of prose may start another.
@@ -50,7 +56,7 @@ function placedIn(line: string, translations: readonly ProseTranslation[]): stri
     left.delete(next);
     return next.translation;
   });
-  return isInDoubt || left.size > 0 ? undefined : shown;
+  return isInDoubt || left.size > 0 || fits?.(line, shown) === false ? undefined : shown;
 }
 
 type LineShown = { shown: string; translated: number; isWhole: boolean };
@@ -59,14 +65,18 @@ type LineShown = { shown: string; translated: number; isWhole: boolean };
 const translatedAmong = (translations: readonly ProseTranslation[]) =>
   translations.filter(({ prose, translation }) => translation.trim() !== prose.trim()).length;
 
-function lineShown(written: string, translations: readonly ProseTranslation[]): LineShown {
-  const shown = placedIn(written, translations);
+function lineShown(
+  written: string,
+  translations: readonly ProseTranslation[],
+  fits: FitsLine | undefined,
+): LineShown {
+  const shown = placedIn(written, translations, fits);
   if (shown !== undefined) {
     return { shown, translated: translatedAmong(translations), isWhole: true };
   }
   // So that a misnumbered piece never takes from a line what its own pieces show.
   const rightlyNumbered = translations.filter(({ isMisnumbered }) => !isMisnumbered);
-  const byOwn = placedIn(written, rightlyNumbered);
+  const byOwn = placedIn(written, rightlyNumbered, fits);
   return byOwn === undefined
     ? { shown: written, translated: 0, isWhole: false }
     : { shown: byOwn, translated: translatedAmong(rightlyNumbered), isWhole: false };
@@ -80,14 +90,19 @@ function lineShown(written: string, translations: readonly ProseTranslation[]): 
 export function withProseTranslated(
   source: string,
   translations: readonly ProseTranslation[],
-  earlier: readonly ProseTranslation[] = [],
+  {
+    earlier = [],
+    fits,
+  }: { earlier?: readonly ProseTranslation[]; fits?: FitsLine | undefined } = {},
 ): { shown: string; isWhole: boolean } {
   const now = byLine(translations);
   const before = byLine(earlier);
   const lines = source.split("\n").map((written, at) => {
-    const later = lineShown(written, now.get(at + 1) ?? []);
-    const former = lineShown(written, before.get(at + 1) ?? []);
-    return later.translated >= former.translated ? later : former;
+    const later = lineShown(written, now.get(at + 1) ?? [], fits);
+    const former = lineShown(written, before.get(at + 1) ?? [], fits);
+    const best = later.translated >= former.translated ? later : former;
+    // A translation that didn't fit tells that the line holds prose, whatever the other reply gave.
+    return best.translated > 0 ? best : { ...best, isWhole: later.isWhole && former.isWhole };
   });
   const isEachInSource = translations.every(
     ({ lineNumber }) => lineNumber >= 1 && lineNumber <= lines.length,

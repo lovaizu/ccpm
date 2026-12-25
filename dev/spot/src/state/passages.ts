@@ -11,6 +11,7 @@ import {
   MODEL_TRAITS,
   type TranslationModel,
 } from "../../../../plugins/spot/server/translationModel";
+import type { FitsLine } from "./proseInPlace";
 
 export const HARD_LINE_BREAK = "<br>";
 
@@ -23,12 +24,14 @@ export type FileBlock = Block & { lines?: readonly string[] };
 /**
  * `blocks` go in their order down the page. `words` are a rendered file's without its marks, where
  * most letters are prose, and left out for a source, whose code and keys would outnumber its prose.
+ * `fits` is the kind's own rule of what may show for a line of a source.
  */
 export type FileProse = {
   path: string;
   form: PassageAsked["form"];
   blocks: readonly FileBlock[];
   words?: readonly string[];
+  fits?: FitsLine | undefined;
 };
 
 // As in the trials of 2026-12-24.

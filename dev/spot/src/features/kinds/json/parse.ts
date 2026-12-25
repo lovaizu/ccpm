@@ -24,7 +24,7 @@ export type Value =
 
 type Yaml = typeof import("yaml");
 
-function isStrictJson(text: string): boolean {
+export function isStrictJson(text: string): boolean {
   try {
     JSON.parse(text);
     return true;

@@ -587,11 +587,8 @@ sequenceDiagram
         opt a piece whose prose isn't in the line that it numbers, but in one other line alone of the passage [S4]
           Note over P: puts its translation in that other line [S4]
         end
-        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank or holds a line break [P1.2]
+        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank, holds a line break, or changes more of a strict JSON file's line than the text of its string values [P1.2]
           Note over P: leaves that line as written [P1.2]
-        end
-        opt a JSON file, each run whose translated lines read with other paths than the file as written [P1.2]
-          Note over P: leaves the run as written, and says why [P1.2]
         end
         Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
       end
@@ -795,12 +792,14 @@ Strategies:
   each line from its side's translation at the same line number. [P1.1, S4]\
   Intent: the lines of each side line up with their translation, so a removed line and an added
   line each name their own line in their own side's file, as on the diff as written.
-- A JSON file leaves as written only each run whose translated lines read with other paths than
-  the file as written, and says why, while each other run of the file shows its translation.
-  [P1.2]\
+- In a file that parses as strict JSON, a translation that changes more of its line than the text of
+  the line's string values, such as its key, a quote, or its comma, doesn't fit the line either.
+  [P1.2, S4]\
   Intent: a comment on a translated part names the part that the user meant, which a translated
-  key would move to another path, and one such run doesn't take the translation of the rest of the
-  file with it.
+  key would move to another path, and one rule finds each slip that would break the JSON, as Haiku
+  slips in a new form each time.\
+  Over: a check of each run once its reply ended, as it left up to 11 lines as written for one,
+  and the page never asked for them again.
 - The browser keeps the translation of each block that its reply didn't leave short, and each file's
   names, and the page clears them when its storage is full. Of a reply that breaks off, it keeps
   each block that came, and each run before the one that the last piece lies in. Of one that ended
@@ -810,8 +809,8 @@ Strategies:
   of the server, and nothing tells whether the run where a reply broke off had more prose to come,
   or which run an item out of shape belongs to. What the browser doesn't keep, such as a block that
   the second reply left out too, goes to the model again once the user opens the page anew. A text
-  of an HTML file, or a run of a JSON file, whose translation came but doesn't fit the file's
-  elements or paths stays as written then too, as the browser keeps that translation.
+  of an HTML file whose translation came but doesn't fit the file's elements stays as written then
+  too, as the browser keeps that translation.
 
 #### S5: the review stopped and picked up later
 

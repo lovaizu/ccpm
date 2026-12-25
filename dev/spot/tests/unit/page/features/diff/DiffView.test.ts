@@ -192,6 +192,21 @@ test.each(PATHS)(
   },
 );
 
+test("Given a JSON file's diff, when a translation of its new side translates a key, then that line shows as written, and its run is asked for again", async () => {
+  const path = "config/key.json";
+  await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 3);
+  await after(() => toggle()?.click());
+  await answerPieces(0, [2, "note", "メモ"]);
+  const read = [rows(), translations().filter((text) => text === newNote(path)).length];
+  // So that the file waits into no other case.
+  await answerPassage(1, []);
+  await answerPassage(2, []);
+  expect(read).toEqual([
+    ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
+    2,
+  ]);
+});
+
 test("Given a code file's diff whose translation is on its way, when the model has written one line's, then that line shows from it, and the others as written", async () => {
   const place = "midway";
   await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
