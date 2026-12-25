@@ -61,15 +61,14 @@ function replyOfBlocks(
 ): Reply {
   const came = new Map(before?.came);
   const givenBack = new Map(before?.givenBack);
-  const askedById = new Map(sentOf(passage).map((block) => [block.id, block]));
-  const isGivenBack = (id: number, text: string) => {
-    const block = askedById.get(id);
-    if (block === undefined) return false;
-    // Haiku may give a heading of an HTML file back in its tag. The mod takes Markdown's marks off.
-    const tag = `h${block.headingLevel}`;
-    const given = text.trim() === `<${tag}>${block.text}</${tag}>` ? block.text : text;
-    return isGivenBackUntranslated(block.text, given, language);
-  };
+  const asked = sentOf(passage);
+  const isGivenBack = (id: number, text: string) =>
+    asked.some((block) => {
+      // Haiku may give a heading of an HTML file back in its tag. The mod takes Markdown's marks off.
+      const tag = `h${block.headingLevel}`;
+      const given = text.trim() === `<${tag}>${block.text}</${tag}>` ? block.text : text;
+      return block.id === id && isGivenBackUntranslated(block.text, given, language);
+    });
   let lastId: number | undefined;
   const placed = (textById: ReadonlyMap<number, string>) =>
     passage.flatMap((block) => {

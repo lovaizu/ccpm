@@ -165,6 +165,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Mend the check of a reply's blocks so that every branch of it is one that a case calls for.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
