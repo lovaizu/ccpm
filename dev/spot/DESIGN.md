@@ -149,9 +149,9 @@ card stays beside its element.
 
 ```text
 +---------------------------------------------------------------------------------+
-| [f]  spot  main  PR #12                [=====-----  420K / 1M]  [m]  [g]  [s]  |
+| spot  main  PR #12                     [=====-----  420K / 1M]  [m]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
-| [o] [c]       | plugins/spot/README.md          [x] | [+]      [Clear comments] |
+| [f]       [o] | plugins/spot/README.md          [x] | [+]      [Clear comments] |
 |---------------|-------------------------------------|---------------------------|
 | > dev         |  1  # spot                          |                           |
 | v plugins     |  2                                  |                           |
@@ -165,21 +165,22 @@ card stays beside its element.
 +---------------+-------------------------------------+---------------------------+
 ```
 
-`[f]` hides and shows the file tree, `[o]` opens every folder of it, and `[c]` folds every one.
-`[m]` is the workers' model, `[g]` the language with its code, `[s]` the scheme in use, `[x]`
-closes the file, and `^` folds the open card.
+`[f]` hides and shows the file tree, `[o]` opens or folds all its folders, `[m]` is the workers'
+model, `[g]` the language with its code, `[s]` the scheme in use, `[x]` closes the file, and `^`
+folds the open card.
 
-- **The file tree hides behind one button at the left end of the header,** as VS Code's title bar
-  has it, so the open file takes the tree's room while the developer reads. The button stays in its
-  place without the tree, so the way back is where the developer left it. The tree stays hidden
-  over a reload and in every repository, and comes back at the width it had.
+- **The button that hides the file tree lies on top of it, at its left end,** as GitHub has it, so
+  the developer finds it at what it hides. With the tree hidden, it stays at the same spot, before
+  the file's path, so a second press there brings the tree back. The file's pane keeps an empty
+  header where it has no path to show, so the button covers no text. The tree stays hidden over a
+  reload and in every repository, and comes back at the width it had.
 - **Only that button hides the file tree, not a drag or a double-click of its border,** as a tree
   that a slip of the mouse hides reads as lost.
-- **Two buttons in a row on top of the file tree open and fold all its folders,** as JetBrains' and
-  VS Code's trees have them, so the developer finds a file at a glance and gets the short tree back.
-  They're two, not one that turns, so what a press does is clear with only some folders open. Their
-  row is as tall as the file's and the lane's headers, so the three read as one strip, and it stays
-  in place as the tree scrolls.
+- **One button at the right end of the same row opens and folds all the folders,** so the developer
+  finds a file at a glance and gets the short tree back. It folds them only once every one is open,
+  as a developer with some folders open more likely looks for a file in the others. The row is as
+  tall as the file's and the lane's headers, so the three read as one strip, and it stays in place
+  as the tree scrolls.
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.
 - **A new answer shows in the file tree too,** as the lane's pink dot, after its file's count and
@@ -249,4 +250,7 @@ every part that shows it.
   answer behind a press while the developer comments on one place after another.
 - **Icons for Compact and Clear,** which the developer pressed by mistake.
 - **A scheme icon showing the scheme that a press turns to,** which read as the state in use.
+- **A button in the page's header that hides the file tree,** which lies away from what it hides.
+- **Two buttons to open and to fold all the folders,** one of which does nothing while all of them
+  are open or folded.
 - **A counter such as < 2/3 > on the open card,** which shows only once a thread is open.

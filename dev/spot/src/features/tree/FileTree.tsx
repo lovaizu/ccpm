@@ -2,6 +2,7 @@
 // as a tree that marks where the threads not yet resolved lie, and where an answer waits that the
 // user hasn't seen, so that the user notices it with its folder folded and follows it to the file.
 import { createMemo, Show } from "solid-js";
+import BelowHeader from "../../elements/BelowHeader";
 import Hint from "../../elements/Hint";
 import Tree from "../../elements/Tree";
 import { t } from "../../i18n/language";
@@ -24,7 +25,11 @@ export default function FileTree(props: {
   return (
     <Show
       when={!props.onDiff || props.paths.length > 0}
-      fallback={<Hint>{t("files.noChanges")}</Hint>}
+      fallback={
+        <BelowHeader>
+          <Hint>{t("files.noChanges")}</Hint>
+        </BelowHeader>
+      }
     >
       <Tree
         label={t("files.label")}

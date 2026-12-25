@@ -4,8 +4,8 @@
 
 ### Added
 
-- The button at the left end of the header hides and shows the file list, so the open file gets its room, and the page keeps your choice.
-- Two buttons at the top of the file list expand and collapse all its folders at once.
+- The button at the top left of the file list hides it and shows it again, so the open file gets its room, and the page keeps your choice.
+- The button at the top right of the file list expands all its folders at once, then collapses them.
 
 ### Changed
 

@@ -161,3 +161,36 @@ test("Given all folders expanded, when the user closes a folder, then closes and
   await toggle(tree, "src");
   expect(rows(tree)).toEqual(["docs", "guide.md", "src", "page", "main.ts", "README.md"]);
 });
+
+function buttons(tree: HTMLElement): (string | null)[] {
+  return [...tree.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
+}
+
+test("Given all folders closed, when the tree shows, then its one button expands all folders", async () => {
+  const tree = await show([], { paths: NESTED });
+  expect(buttons(tree)).toEqual(["Expand all folders"]);
+});
+
+test("Given all folders but one opened one by one, when the tree shows, then its one button still expands all folders", async () => {
+  const tree = await show([], { paths: NESTED });
+  for (const folder of ["src", "page", "tree"]) await toggle(tree, folder);
+  expect(buttons(tree)).toEqual(["Expand all folders"]);
+});
+
+test("Given all folders but one open, when the user opens the last one, then the button collapses all folders", async () => {
+  const tree = await show([], { paths: NESTED });
+  for (const folder of ["src", "page", "tree", "docs"]) await toggle(tree, folder);
+  expect(buttons(tree)).toEqual(["Collapse all folders"]);
+});
+
+test("Given all folders expanded, when the user closes one, then the button expands all folders again", async () => {
+  const tree = await show([], { paths: NESTED });
+  await press(tree, "Expand all folders");
+  await toggle(tree, "page");
+  expect(buttons(tree)).toEqual(["Expand all folders"]);
+});
+
+test("Given files in no folder, when the tree shows, then it has no button", async () => {
+  const tree = await show([], { paths: ["README.md"] });
+  expect(buttons(tree)).toEqual([]);
+});

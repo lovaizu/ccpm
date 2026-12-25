@@ -10,7 +10,7 @@ import {
   type TreeItemData,
   type TreeItemState,
 } from "@ui-sdk/solid/tree";
-import { For, Match, type ParentProps, Show, Switch } from "solid-js";
+import { createSignal, For, Match, type ParentProps, Show, Switch } from "solid-js";
 import Dot from "./Dot";
 import IconButton from "./IconButton";
 import { ChevronsApart, ChevronsTogether } from "./Icons";
@@ -124,21 +124,27 @@ export default function Tree(props: {
   holdsFreshLabel: string;
 }) {
   const controller = createTreeController();
+  const [open, setOpen] = createSignal<string[]>([]);
+  const isAllOpen = () => props.folders.isSubsetOf(new Set(open()));
   // Not by expandAll(), which from then on opens again each folder that the user folds, once the
   // folder around it opens.
-  const openAll = () =>
-    void controller.setExpanded([...controller.getExpanded(), ...props.folders]);
+  const openAll = () => controller.setExpanded([...controller.getExpanded(), ...props.folders]);
+  const turnAll = () => void (isAllOpen() ? controller.collapseAll() : openAll());
   return (
     <div class="flex h-full flex-col">
-      <PaneHeader class="shrink-0 bg-canvas px-1">
-        <IconButton label={props.openAllLabel} onClick={openAll}>
-          <ChevronsApart />
-        </IconButton>
-        <IconButton label={props.foldAllLabel} onClick={() => void controller.collapseAll()}>
-          <ChevronsTogether />
-        </IconButton>
+      <PaneHeader class="shrink-0 justify-end bg-canvas px-1">
+        <Show when={props.folders.size > 0}>
+          <IconButton
+            label={isAllOpen() ? props.foldAllLabel : props.openAllLabel}
+            onClick={turnAll}
+          >
+            <Show when={isAllOpen()} fallback={<ChevronsApart />}>
+              <ChevronsTogether />
+            </Show>
+          </IconButton>
+        </Show>
       </PaneHeader>
-      {/* The tree scrolls under the buttons, not behind them, so that they cover no focused row. */}
+      {/* The tree scrolls under its header, not behind it, so that no button covers a focused row. */}
       <div class="min-h-0 flex-1 overflow-auto">
         <UiTree
           controller={controller}
@@ -147,6 +153,7 @@ export default function Tree(props: {
           paths={props.paths}
           mode="none"
           current={props.current ?? null}
+          onExpandedChange={(expanded) => setOpen(expanded)}
           onAction={(value) => props.onChoose(value)}
         >
           <Rows items={treeFromPaths(props.paths)} ends={props} />
