@@ -5,20 +5,19 @@ rn is a Claude Code plugin that makes what you ask for, ready for the people you
 ![With Claude Code alone, you step in at every step: you prompt, review what it made, and have it redone, again and again. With rn, you give the purpose once, rn makes, tries, and mends by itself, and only the questions that are yours come to you.](images/overview.svg)
 
 rn is for you when you have Claude Code make something in a GitHub repository for other people to
-use. With it, you see what you asked for work early, and you decide only what's yours: you
-answer its questions, and say how it works for you once you try it.
+use. With it, you try an early version of what you asked for, and decide only what's yours: you
+answer rn's questions, and say how that version works for you.
 
 rn is below version 1.0, so what it does may still change from one version to the next.
 
 ## Non-goals
 
-- rn doesn't put the deliverable in front of real people: you try it as they would, and its AI
-  evaluators try what it builds before you do.
-- rn doesn't make all of your request at once: it makes the least that runs for the need you pick,
-  then asks whether to make each need left now or keep it in an issue.
+- rn doesn't put what it makes in front of real people: its AI evaluators try what it builds, and
+  then you try it as those people would.
+- rn doesn't make all of your request at once: it makes the smallest version that runs for the one
+  need you pick, then asks whether to make each remaining need now or keep it in an issue.
 - rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.
-- rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to
-  you.
+- rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to you.
 
 ## Requirements
 
@@ -37,16 +36,17 @@ claude plugin marketplace add lovaizu/ccpm
 claude plugin install rn@ccpm
 ```
 
-On the branch you want the work on, in Claude Code, `/rn:up` asks what it can help with.
+In Claude Code, on the branch you want the work on, type `/rn:up`. rn asks what it can help with.
 
 ## Walkthrough
 
-At the end, you hold a command that prints an invoice from your accounting team's statement, made
-before anything else of the request.
+At the end, you have a command that prints an invoice from your accounting team's statement, made
+before the rest of the request.
 
-No end-to-end run of this version records this work yet. Your accounting team asks a developer
-for each invoice, and you want them to print it themselves. On a branch for this work, in Claude
-Code, you type `/rn:up`, and tell rn what you want:
+No end-to-end run of this version has recorded this walkthrough yet.
+
+Your accounting team asks a developer for each invoice, and you want the team to print its own. In
+Claude Code, on a branch for this work, you type `/rn:up` and tell rn what you want:
 
 ```text
 A command that lets our accounting team print an invoice from a statement, without writing Python
@@ -54,8 +54,8 @@ A command that lets our accounting team print an invoice from a statement, witho
 
 rn reads your repository and looks up facts itself, such as the items that the law requires of an
 invoice. It asks you only what's yours to decide, one question at a time: the languages, the models,
-what you've already settled, the stages that the work goes through, and which parts you want to see
-once made. Each question recommends an answer:
+what you've already settled, the stages of the work, and which parts you want to see once made. Each
+question recommends an answer:
 
 ```text
 [Hearing]
@@ -69,9 +69,9 @@ What should the first thing you try do?
    It takes longer before you hold anything that runs
 ```
 
-You type `1`. rn opens a draft pull request and designs the command. It makes the invoice's
-template before the command, as you chose to see it first. Each message opens with the stages of
-your work, the one it stands in now in square brackets:
+You type `1`. rn opens a draft pull request and designs the command. As you chose to see the
+invoice's template first, rn makes it before the command. Each message opens with the stages of your
+work, with the current one in square brackets:
 
 ```text
 Hearing › Design › [Development and tests] › Refactoring › Inspection
@@ -85,8 +85,8 @@ Check its look on a sample invoice:
 Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
-You type `/rn:ty`. rn makes the command and the guide to its use, and AI evaluators try them as your
-accounting team would. Then rn hands the work to you:
+You type `/rn:ty`. rn makes the command and its guide, and AI evaluators try them as your accounting
+team would. Then rn hands the work to you:
 
 ```text
 Hearing › Design › [Development and tests] › Refactoring › Inspection
@@ -103,9 +103,9 @@ What you check: you print an invoice from a statement
 Type /rn:ty if it's enough, or /rn:gm followed by what to change.
 ```
 
-You run it, and the printer gives one invoice with the customer, the lines, and the total. You
-type `/rn:ty`. rn refactors the pull request whole, so that people read it easily, then reviews
-it, and asks what happens to the needs not made yet:
+You run the command, and it prints one invoice with the customer, the lines, and the total. You type
+`/rn:ty`. rn refactors the whole pull request so that people read it easily, and reviews it. Then rn
+asks what to do with the remaining needs:
 
 ```text
 Hearing › Design › Development and tests › Refactoring › Inspection
@@ -120,24 +120,23 @@ the guide alone?
 2. Keep all three in issues
 ```
 
-You type `1`. rn adds the law's items the same way, and you try the command again. In the end, your
-accounting team's command prints an invoice with every item the law requires, two issues hold
-the other needs, and you mark the pull request ready for review and merge it.
+You type `1`. rn adds the law's items the same way, and you try the command again. It now prints an
+invoice with every item the law requires, and two issues hold the other needs. You mark the pull
+request ready for review and merge it.
 
 ## How it works
 
-rn puts in your hands, early, the least that runs for the one need you pick.
+rn gives you, early, the smallest version that runs for the one need you pick.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
-You don't spell it out. rn settles with you what your request leaves open, recommending an answer to
-each question. Then you try what runs, and say what's off there, before rn builds more on it.
+You don't have to. rn asks you about what your request leaves open, and recommends an answer to each
+question. Then you try what runs, and say what's wrong with it before rn builds more on it.
 
 ### "Does it ask a lot of questions before anything starts?"
 
-rn asks nothing that your request, your issue, or your repository already says, and looks up each
-fact itself. A request that settles what you want takes few questions, and one that leaves more open
-takes more.
+The more your request settles, the fewer questions rn asks. It asks nothing that your request, your
+issue, or your repository already says, and looks up each fact itself.
 
 ### "Does it work in a language other than English?"
 
@@ -145,34 +144,35 @@ Yes. You choose the language that rn talks in and the one it writes the work in.
 
 ### "Can you choose which model does what?"
 
-Yes. As a work starts, rn asks which model each part runs on, and you can tell rn another for that
-work at any time. It recommends Opus for the orchestrator, which you talk with and which judges, and
-Sonnet for the generator, evaluator, fixer, refactorer, and inspector, to spend less of your usage.
-Where you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs all of them but the orchestrator
-on one model instead.
+Yes. When the work starts, rn asks which model each part of rn runs on, and you can change any of
+them for that work at any time by telling rn. rn recommends Opus for the orchestrator, which talks
+with you and judges. For the generator, evaluator, fixer, refactorer, and inspector, it recommends
+Sonnet, to spend less of your usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs
+these five on one model instead.
 
 ### "Its output misses what this kind of work needs."
 
-rn makes each deliverable by the best practice of its kind, such as one for a README. The
-deliverable stays the least that runs, yet meets each condition that its kind needs.
+rn makes each deliverable, such as a README, by the best practice of its kind. The deliverable stays
+the smallest version that runs, yet meets each condition that its kind needs.
 
 ### "It looks done, but the people it's for can't use it."
 
-Before you try what development and tests build, AI evaluators try each deliverable with only what
-its people have, never what rn meant, and rn mends what matters of what they find. Then you try it
-yourself, while it's still small enough to change easily.
+Before you try what the development and tests stage builds, AI evaluators try each deliverable. They
+have only what the people it's for have, and aren't told what rn meant. rn mends the faults they
+find that matter. Then you try the deliverable yourself, while it's still small enough to change
+easily.
 
 ### "Can rn's work stop and go on later?"
 
 Yes. rn pushes its work to GitHub as it goes. `/rn:dn` stops the work, and `/rn:up` picks it up
-where it stopped, in any conversation. To drop the work for good, tell rn to call it off: it asks
-what goes, such as its branch, and removes only what you confirm.
+where it stopped, in any conversation. To drop the work for good, tell rn to call it off. rn asks
+what to remove, such as the work's branch, and removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
 
-It changes files only on the branch you start it on, where it commits and pushes as it goes. It
-makes a branch or a worktree only when you ask for one, and never merges. A question that you ask
-changes nothing: rn answers it, and waits for you to ask for a change.
+rn changes files only on the branch you start it on, where it commits and pushes as it goes. It
+makes a branch or a worktree only when you ask for one, and never merges. When you ask a question,
+rn answers it, and changes nothing until you ask for a change.
 
 ## Documentation
 

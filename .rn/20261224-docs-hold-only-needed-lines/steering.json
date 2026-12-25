@@ -54,15 +54,6 @@
       "next": "generator"
     },
     {
-      "id": "017",
-      "task": "Refactor the READMEs plugins/rn/README.md, plugins/dog/README.md, plugins/overnight/README.md, and dev/README.md, clearing the wordiness that an AI writes.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "019",
       "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
       "kind": "architecture",

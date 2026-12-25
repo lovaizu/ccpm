@@ -1,8 +1,8 @@
 # overnight
 
-overnight is a Claude Code plugin with a command that takes the pieces of work, or works, that you
-give it in Claude Code, runs them while you're away, up to three at once, and resumes each by
-itself after the usage limit or an error stops it.
+overnight is a Claude Code plugin with a command that runs your work while you're away. In Claude
+Code, you give the command each piece of work, called a work here. overnight runs up to three works
+at once, and resumes each by itself after the usage limit or an error stops it.
 
 ![Two rows over one night. Without overnight, a work runs until the usage limit stops it, and once the limit lifts it still waits for you, stopped, till you type "continue" in the morning. With overnight, the work stops at the usage limit the same way, resumes by itself once the limit lifts, and finishes by morning.](images/overview.svg)
 
@@ -10,14 +10,14 @@ overnight is in development: what it does may still change, and no work has yet 
 night on this version.
 
 overnight is for you when you hand Claude Code work that runs for hours and leave it running at
-night. With it, you find each work that you gave it done by morning, or recorded as failed with
-its log, without getting up to type "continue" once the limit lifts or to start the next work.
+night. With it, you find each work done by morning, or recorded as failed with its log. You don't
+get up to type "continue" once the limit lifts, or to start the next work.
 
 ## Non-goals
 
 - overnight doesn't resume a conversation that you have open in Claude Code: it runs work that it
-  starts itself. Afterward, `claude --resume <session_id>` opens the work's conversation, with the
-  `session_id` from `state.json` in the folder that overnight prints when you give it the work.
+  starts itself. Afterward, `claude --resume <session_id>` opens the work's conversation. The
+  `session_id` is in `state.json`, in the folder that overnight prints when you give it the work.
 - overnight doesn't run from a terminal outside Claude Code: start it from Claude Code's bash mode,
   as `! overnight ...`.
 - overnight doesn't keep your computer awake: before you leave, set it not to sleep while it's
@@ -42,11 +42,11 @@ In Claude Code, `! overnight --version` shows overnight's version.
 
 ## Walkthrough
 
-At the end, you have two works done and committed by morning, though the usage limit stopped one of
-them in the night: your tests moved to pytest, and type hints added to your API's code. You typed
-one command for each before you left.
+At the end, you have two works done and committed: your tests moved to pytest, and type hints added
+to your API's code. You typed one command for each before you left. By morning, both have finished,
+though the usage limit stopped one of them in the night.
 
-This run shows what overnight aims to do, not a night that someone recorded.
+No one has recorded this run: it shows what overnight aims to do.
 
 At 23:00, you give overnight a work in each of two folders, with the tools that Claude may use for
 it. Both start right away:
@@ -101,8 +101,8 @@ and asks Claude to go on in the same conversation, and once a work ends, overnig
 ### "At the limit, the work waits until you're back to type 'continue'."
 
 overnight types it for you. It waits minutes after each of the first two stops and an hour after
-each later one, so the work goes on within an hour after the limit lifts. Claude keeps what it has done and
-read, as each retry goes on in the same conversation.
+each later one, so the work goes on within an hour after the limit lifts. Each retry goes on in the
+same conversation, so Claude keeps what it has done and read.
 
 ### "Does asking again and again while the limit holds do harm?"
 
@@ -111,14 +111,14 @@ few.
 
 ### "What if the limit lifts late, or an error keeps coming?"
 
-By default, the retries go on for about 12 hours, past the 5-hour limit and a weekly limit that
-lifts within them. Once they run out, overnight records the work as failed, and its log shows where
-each run stopped.
+By default, overnight retries for about 12 hours. That outlasts the 5-hour limit, and a weekly limit
+that lifts within those hours. Once the retries run out, overnight records the work as failed, and
+the work's log shows where each run stopped.
 
 ### "Does it stop at night to ask your permission?"
 
 No. The tools that you name for the work run without asking you, as do those that need no
-permission, such as reading a file in the work's folder. Claude Code refuses any other, so no
+permission, such as reading a file in the work's folder. Claude Code refuses any other tool, so no
 question waits for you.
 
 ### "When one work ends, does the next start without you?"
@@ -133,8 +133,8 @@ and undo each other's changes.
 
 ### "Do several works at once use up the limit sooner?"
 
-Yes, as they share your usage limit. You find more works done by morning only when the night's
-hours, not the limit, hold them back.
+Yes, as they share your usage limit. Running several at once gets more works done by morning only if
+the night is too short for them, not if the limit holds them back.
 
 ### "What if the computer restarts in the night?"
 
@@ -144,7 +144,7 @@ where it stood.
 ## Documentation
 
 - `! overnight --help`, in Claude Code: for you when you give it a work, every option of the
-  command, such as a time for the work to start at.
+  command, such as the time to start the work.
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
 

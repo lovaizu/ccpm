@@ -30,8 +30,8 @@ checks run before each commit and each push.
 
 At the end, you know whether your working tree passes the checks that run before a push.
 
-From the top of the repository, run the hook before each push without pushing, even where the
-branch has nothing new to push:
+From the top of the repository, run the pre-push hook by itself, without pushing. With `--force`, it
+runs even if the branch has nothing new to push:
 
 ```console
 mise exec lefthook -- lefthook run pre-push --force
@@ -57,15 +57,16 @@ mise exec uv -- uv run --project dev/checks/python --locked sh dev/checks/tests.
 
 ## How it works
 
-The checks split by how long they take, so that a push waits only for the quick checks and a few
-tests, while main still takes only what passed every test that the change reaches.
+The checks split by how long they take. A push waits only for the quick checks and a few tests, and
+main still takes only what passed every test that the change reaches.
 
 - Before each commit, the hooks of [lovaizu/repofiles](https://github.com/lovaizu/repofiles) check
   the English and the links of the Markdown files you stage.
 - Before each push, the hook of [lefthook-repo.yml](../lefthook-repo.yml) runs
-  [check.sh](checks/check.sh), which holds the checks that take seconds, such as lint and types, and
-  a few unit tests: the Python test files that your branch itself changed, and spot's tests of the
-  code that it changed. A change to Python code alone runs no test of it here, and CI runs the rest.
+  [check.sh](checks/check.sh), which holds the checks that take seconds, such as those of lint and
+  types. The hook also runs a few unit tests: the Python test files that your branch itself changed,
+  and spot's tests of the code that it changed. If you change Python code without its test file, no
+  test of that code runs here. CI runs the rest.
 - On each push, CI runs `check.sh` and, by [tests.sh](checks/tests.sh), every test of the plugins
   that the push reaches, as [tests.yml](../.github/workflows/tests.yml) lists. main takes a pull
   request only once CI passes.
