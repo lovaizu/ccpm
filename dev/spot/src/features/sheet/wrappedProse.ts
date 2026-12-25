@@ -144,12 +144,13 @@ function passagesIn(path: string, lines: readonly string[]): Passage[] {
 
 const JAPANESE = String.raw`[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\u3000-\u303f\uff00-\uffef]`;
 const NEVER_FIRST = String.raw`[、。，．・：；？！）」』】〉》〕｝…ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ,.;:?!)\]}]`;
-const NEVER_LAST = String.raw`[（「『【〈《〔｛]`;
 const ENDS_IN_JAPANESE = new RegExp(`${JAPANESE}$`, "u");
 const STARTS_IN_JAPANESE = new RegExp(`^${JAPANESE}`, "u");
 const WIDE = new RegExp(JAPANESE, "gu");
+// Japanese puts no space between its words, and a phrase mostly opens with one of these.
+const OPENS_PHRASE = String.raw`[\p{sc=Han}\p{sc=Katakana}（「『【〈《〔｛]`;
 const PLACE_TO_CUT = new RegExp(
-  String.raw`(?<=\S)\s+(?!\s|${NEVER_FIRST})|(?<=[。、]|${JAPANESE}(?<!${NEVER_LAST})(?=${JAPANESE}))(?!\s|$|${NEVER_FIRST})`,
+  String.raw`(?<=\S)\s+(?!\s|${NEVER_FIRST})|(?<=[。、]|\p{sc=Hiragana}(?=${OPENS_PHRASE}))(?!\s|$|${NEVER_FIRST})`,
   "gu",
 );
 // A code span, a link, a tag, a value that the code fills in, or a URL.

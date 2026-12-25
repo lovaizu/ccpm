@@ -768,9 +768,10 @@ Strategies:
   text those of a paragraph or a list item, in code the comment lines in a row with one indent and
   one mark, and in Python also those of a paragraph in a string of three quotes. A line that may not
   go on with the one before, such as a tag, a directive, or what reads as code, stays apart, and so
-  does each line of a JSON file. The page lays the translation over the same
-  lines, each with its own indent and mark and about as wide a share as it had, and cuts it where a
-  line may end. Where the translation has too few such places, the last lines hold their mark alone.
+  does each line of a JSON file. The page lays the translation over the same lines, each with its own
+  indent and mark and about as wide a share as it had, and cuts it only at a space, after 。 or 、, or
+  where kanji, katakana, or an opening bracket follows hiragana, as a Japanese phrase mostly opens
+  there. Where the translation has too few such places, the last lines hold their mark alone.
   [P1.2, S4]\
   Intent: a sentence takes another order in the other language, and each line of the file keeps its
   number, so a comment on a translated line still names the file's lines.\

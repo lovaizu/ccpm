@@ -272,6 +272,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Mend where a translation laid over several lines is cut, so that no Japanese word parts over two lines.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

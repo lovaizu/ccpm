@@ -124,6 +124,14 @@ test("Given a joined comment, when its translation comes, then it lies over the 
   ]);
 });
 
+test("Given a joined comment, when its translation comes in Japanese, then no word of it parts over two lines", () => {
+  const { laidOverLines } = joinedSource("a.sh", ["# The plugin can no", "# longer read files."]);
+  expect(laidOverLines(["# このプラグインはファイルを読めません。"])).toEqual([
+    "# このプラグインは",
+    "# ファイルを読めません。",
+  ]);
+});
+
 test("Given a joined docstring, when its translation comes, then its quotes stay on their own lines", () => {
   const { laidOverLines } = joinedSource("run.py", ['"""一行目の説明と', '二行目の説明です。"""']);
   expect(laidOverLines(['"""It tells the first and the second."""'])).toEqual([
