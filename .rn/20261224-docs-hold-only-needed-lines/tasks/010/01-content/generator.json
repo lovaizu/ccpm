@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/overnight/README.md",
-  "dev/README.md",
-  "dev/checks/check.sh"
- ]
-}

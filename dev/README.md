@@ -47,16 +47,25 @@ summary: (done in 49.74 seconds)
 
 Where a check fails, it prints what it found, and the same failure stops a push.
 
+To run all the tests of overnight, rn, or dog, name the plugin, such as overnight:
+
+```console
+mise exec uv -- uv run --project dev/checks/python --locked sh dev/checks/tests.sh overnight
+```
+
+[spot's tests](spot/tests/README.md) have commands of their own.
+
 ## How it works
 
-The checks split by how long they take, so that a push waits only for the quick checks and the tests
-of what it changed, while main still takes only what passed every test that the change reaches.
+The checks split by how long they take, so that a push waits only for the quick checks and a few
+tests, while main still takes only what passed every test that the change reaches.
 
 - Before each commit, the hooks of [lovaizu/repofiles](https://github.com/lovaizu/repofiles) check
   the English and the links of the Markdown files you stage.
 - Before each push, the hook of [lefthook-repo.yml](../lefthook-repo.yml) runs
   [check.sh](checks/check.sh), which holds the checks that take seconds, such as lint and types, and
-  the unit tests of what your branch changed.
+  a few unit tests: the Python test files that your branch itself changed, and spot's tests of the
+  code that it changed. A change to Python code alone runs no test of it here, and CI runs the rest.
 - On each push, CI runs `check.sh` and, by [tests.sh](checks/tests.sh), every test of the plugins
   that the push reaches, as [tests.yml](../.github/workflows/tests.yml) lists. main takes a pull
   request only once CI passes.

@@ -123,6 +123,20 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Bring overnight's README, plugins/overnight/README.md, and the developers' README, dev/README.md, to their purpose by the readme best practice of task 003.",
+      "kind": "readme",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail.",
+        "dev/README.md loses how the CI runs inside where the workflows and the scripts already show it."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

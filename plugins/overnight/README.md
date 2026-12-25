@@ -117,8 +117,9 @@ each run stopped.
 
 ### "Does it stop at night to ask your permission?"
 
-No. Claude uses only the tools that you name for the work. Claude Code refuses any other tool
-without asking, so no question waits for you.
+No. The tools that you name for the work run without asking you, as do those that need no
+permission, such as reading a file in the work's folder. Claude Code refuses any other, so no
+question waits for you.
 
 ### "When one work ends, does the next start without you?"
 
