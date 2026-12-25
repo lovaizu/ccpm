@@ -641,8 +641,10 @@ dev/spot/                    what only spot's developers use
 ├── packages/                the build of plugins/spot/packages/
 ├── src/                     the page's source
 │   ├── App.tsx              App
+│   ├── app/                 what App holds or runs for the whole page
 │   ├── layouts/             Page, around what it shows
 │   ├── routes/              Page, by what the address names
+│   ├── page/                what Page holds
 │   ├── features/            Feature
 │   │   ├── sheet/           what the views and the kinds share
 │   │   ├── file/
@@ -654,7 +656,7 @@ dev/spot/                    what only spot's developers use
 │   │   ├── session/
 │   │   └── about/
 │   ├── elements/            UI component
-│   ├── state/               what App and Page make their state by
+│   ├── translation/         what Page gets translations by
 │   ├── api/                 what App makes the API client by
 │   └── i18n/                the page's words
 ├── tests/                   the unit and E2E tests
@@ -667,7 +669,9 @@ Each change goes in the one place that this table names:
 |---|---|
 | How wide each pane is, such as in a narrow window | `src/layouts/` |
 | What the page asks for as a file or a diff opens, and what a comment carries of its place, such as the words that its lines held as the user saw them | `src/routes/` |
-| What the page holds and for how long, and how it asks for and keeps translations | `src/state/` |
+| How the page links to the server and sends a command, and what it holds of the threads and Preferences | `src/app/` |
+| What the page holds of where the user stands and what they're writing, and for how long, and when it reads the repository again | `src/page/` |
+| How the page asks for and keeps translations | `src/translation/` |
 | How the threads look, and hold still while a work goes on | `src/features/feedback/` |
 | How one kind of file shows | `src/features/kinds/<kind>/` |
 | How a part shows that looks alike everywhere | `src/elements/` |
@@ -686,9 +690,16 @@ Each change goes in the one place that this table names:
 Strategies:
 
 - The folders carry the layers' order: `src/App.tsx`, `src/layouts/` and `src/routes/`,
-  `src/features/`, `src/elements/`. Only App and Page import `src/state/` and `src/api/`, which
-  export functions that make a state or a client, never one already made. [P8.2, P8.6]\
+  `src/features/`, `src/elements/`. Only App imports `src/app/`, only Page imports `src/page/` and
+  `src/translation/`, and only App and Page import `src/api/`. These folders export functions that
+  make a state or a client, never one already made. [P8.2, P8.6]\
   Intent: the linter holds each layer to its bounds by its folder.
+- The code of each state lies beside the layer that holds it, and that of a state of one part alone
+  in the part's own file, by [state
+  colocation](https://kentcdodds.com/blog/state-colocation-will-make-your-react-app-faster). [P8.2]\
+  Intent: a developer sees by the folder whose state it is.\
+  Over: one folder for every state, as it didn't tell App's state from Page's, and 7 of its 21 files
+  held the translation's logic and no state of the page.
 - `features/file/` and `features/diff/` import neither the other. Each file kind's code lies in
   `features/kinds/<kind>/`, which imports no other kind and no view, and the views reach a kind
   only through `features/kinds/registry.ts`. What the views and the kinds share lies in

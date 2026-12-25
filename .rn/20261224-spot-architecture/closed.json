@@ -21,6 +21,19 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend dev/spot/architecture.md so that the code of each state lies beside the layer that holds it, with no src/state/.",
+      "kind": "architecture",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "ユーザーが合意した文書なので、この置き場所に関わる所だけを直し、ほかの節の決定、名前、並びは変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
