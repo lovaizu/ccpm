@@ -1,5 +1,4 @@
-// How a passage and a file's names are asked of the session, and how each answer ends, whole or
-// short of what was asked.
+// How a passage and a file's names are asked of the session, and how each answer ends.
 import {
   type NamesAsked,
   type PassageAsked,
@@ -15,8 +14,8 @@ export async function askForNames(asked: NamesAsked): Promise<Name[]> {
   return namesCameOf(await ask("names", asked));
 }
 
-/** `toTell` is what the user should know of an answer that falls short. */
-type PassageAnswer = { ended: HowEnded; toTell: Error | undefined };
+/** `toTell` is what the user should know of an answer that didn't end whole. */
+type PassageAnswer = { ended: HowEnded; toTell?: Error | undefined };
 
 /** `reply` takes each part before `onPart` hears of it. */
 export async function askForPassage(
@@ -34,7 +33,7 @@ export async function askForPassage(
     const badly = (why: string) => t("notice.badTranslation", why);
     const { unreadable } = readByServer(passageEndedOf, result, badly);
     return unreadable === undefined
-      ? { ended: "whole", toTell: reply.lack() }
+      ? { ended: "whole" }
       : { ended: "unreadable", toTell: new Error(badly(unreadable)) };
   } catch (error) {
     /* istanbul ignore if -- ask() and each check of its result throw Error alone */

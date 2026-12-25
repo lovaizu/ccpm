@@ -68,9 +68,9 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
     repository.
   - P5.3: the repository's text leaves the machine only to Claude Code.
 - P6: spending only on the user's word
-  - P6.1: a file's prose is translated only once the user asks, and each block of it once for each
-    way that the file shows, each language, and each model that the user picks for it, so that a
-    change of the file has only what changed translated again.
+  - P6.1: a file's prose is translated only once the user asks, and each block of it only until its
+    whole translation came, for each way that the file shows, each language, and each model that the
+    user picks for it, so that a change of the file has only what changed translated again.
 - P7: the way the user already works
   - P7.1: a comment or a reply goes by the keys that send in the user's Claude Code prompt.
   - P7.2: the works run on the session's model until the user picks another on the page.
@@ -560,9 +560,13 @@ sequenceDiagram
       K-->>M: the reply's end, or why it broke off [S4]
       M->>B: answers with it, or with what in an ended reply is out of the set shape [S4]
       B-->>P: streams the answer (Event) [S4]
-      P->>T: keeps each block's translation that came whole, a run's only where every piece goes into its line and nothing in the reply was out of the set shape, as the model's that wrote it (Translation) [P6.1]
-      opt a block that didn't come, or whose translation is blank [S4]
-        Note over P: leaves the block as written, and says why [S4]
+      P->>T: keeps the translation of each block that the reply didn't leave short, a run's only where nothing in the reply was out of the set shape, as the model's that wrote it (Translation) [P6.1]
+      opt a reply that ended in its set shape, but left out a part of what it was asked for [S4]
+        P->>B: sends the blocks left short alone, with what went with the passage, and asks that the model plan first (Command, File, Names) [P6.1, S4]
+        Note over P, K: go on with them as with a passage, but ask for nothing a third time [P6.1, S4]
+      end
+      opt a block that still lacks a part of its translation [S4]
+        Note over P: leaves that part as written, and says why [S4]
       end
     and each translation, a kept one at once, and a new one as it comes [S4]
       alt a rendered HTML file [S4]
@@ -632,13 +636,30 @@ Strategies:
   19, and left out a block.\
   Over: a second pass by Haiku over its own draft, as the user would wait longer for a text that
   read hardly better in the trial.
-- The mod asks the model to write a passage's reply straight away, with no planning first, and
-  doesn't ask so for the names. [S4]\
-  Intent: the user starts to read sooner, and the names stay ones that a reader knows.\
-  Over: a model that plans first, as in the trials of 2026-12-24 Haiku's first translation of a
-  slide deck then came after 6 to 9 seconds in place of about 1, and read no better.\
-  Over: the names asked for so too, as they then came out worse, with a loanword for "work" among
-  them.
+- The mod asks the model to write a passage's reply straight away, with no planning first. It lets
+  the model plan where the page asks once more for what a reply left out, and for the names. [S4]\
+  Intent: the user starts to read sooner, what the first reply left out comes while they read the
+  rest, and the names stay ones that a reader knows.\
+  Over: a model that plans each passage first, as Haiku's first translation of spot's README then
+  came after about 12 seconds in place of about 2 on 2026-12-25. It left 12 of the 227 lines of
+  prose in English in place of 22, but asking once more reaches such lines without that wait.\
+  Over: no planning where the page asks once more, as Haiku then left 27 of 145 lines of prose in
+  English in place of 9 that day.\
+  Over: the names asked for with no planning too, as they then came out worse, with a loanword for
+  "work" among them.
+- Where a reply ended in its set shape but left some blocks short, the page by itself sends those
+  blocks alone once more, with the names that went with them before. Where a reply gave no
+  translation of some blocks, it left those short, and the last one that it gave too. It left a run
+  short where a piece fits no line, or where a line that reads as prose of the other language has no
+  piece. The page shows and keeps at once all that came whole. What the second reply leaves out too
+  stays as written, and the page says why, but a run stands as it came where that reply gives
+  nothing for a line that only read like prose. [P6.1, S4]\
+  Intent: the user reads down the file without meeting parts left in the other language, waits for
+  nothing that already came, and pays again only for what may be missing. Haiku at times ends its
+  reply inside a block, so the last one may be a part that reads as the whole.\
+  Over: the parts left as written until the user opens the page anew, as the user then met lines of
+  English in the middle of Haiku's translation.\
+  Over: a third time, as the page would ask without end for a line that only reads like prose.
 - While a translation that the page asked for is on its way, Translate shows it. [S4]\
   Intent: the user knows that more is to come while they read the top, as in the trials of
   2026-12-24 the last block of this document came about half a minute after the first.
@@ -771,16 +792,17 @@ Strategies:
   Intent: a comment on a translated part names the part that the user meant, which a translated
   key would move to another path, and one such run doesn't take the translation of the rest of the
   file with it.
-- The browser keeps each translation, a run's only where every piece goes into its line, and each
-  file's names, and the page clears them when its storage is full. Of a reply that breaks off, it
-  keeps each block that came, and each run before the one that the last piece lies in. Of one that
-  ended with an item out of the set shape, it keeps each block that came, and no run. [P6.1]\
+- The browser keeps the translation of each block that its reply didn't leave short, and each file's
+  names, and the page clears them when its storage is full. Of a reply that breaks off, it keeps
+  each block that came, and each run before the one that the last piece lies in. Of one that ended
+  with an item out of the set shape, it keeps each block that came, and no run. After neither does
+  the page ask once more by itself. [P6.1]\
   Intent: a translation rests on the file and the language, not on the review, so it needs no route
   of the server, and nothing tells whether the run where a reply broke off had more prose to come,
   or which run an item out of shape belongs to. What the browser doesn't keep, such as a block that
-  a reply left out, goes to the model again once the user opens the page anew. A text of an HTML
-  file, or a run of a JSON file, whose translation came but doesn't fit the file's elements or paths
-  stays as written then too, as the browser keeps that translation.
+  the second reply left out too, goes to the model again once the user opens the page anew. A text
+  of an HTML file, or a run of a JSON file, whose translation came but doesn't fit the file's
+  elements or paths stays as written then too, as the browser keeps that translation.
 
 #### S5: the review stopped and picked up later
 

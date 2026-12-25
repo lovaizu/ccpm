@@ -14,7 +14,7 @@ import {
   type Written,
 } from "./keptTranslations";
 import { showError } from "./notices";
-import { replyTo } from "./passageReply";
+import { type Ending, type Reply, replyTo } from "./passageReply";
 import {
   askedOf,
   type FileBlock,
@@ -139,24 +139,34 @@ function tellOnce(error: Error): void {
   showError(error);
 }
 
+type Show = (
+  blocks: readonly FileBlock[],
+  shownById: ReadonlyMap<number, string>,
+  isComing: boolean,
+) => void;
+
 async function showPassage(
   by: Written,
   { side, blocks }: Passage,
-  names: Name[] | undefined,
-  show: (shownById: ReadonlyMap<number, string>, isComing: boolean) => void,
-): Promise<void> {
-  const { language, model, form } = by;
-  const reply = replyTo(form, blocks);
-  const asked = askedOf(side, blocks, { language, model, names });
-  const { ended, toTell } = await askForPassage(asked, reply, () => show(reply.shownById(), true));
-  if (toTell !== undefined) tellOnce(toTell);
+  { reply, ...how }: { reply: Reply; names: Name[] | undefined; isAskedAgain: boolean },
+  show: Show,
+): Promise<Ending["again"]> {
+  const { language, model } = by;
+  const asked = askedOf(side, blocks, { language, model, ...how });
+  const { ended, toTell } = await askForPassage(asked, reply, () =>
+    show(blocks, reply.shownById(), true),
+  );
+  const { idsToKeep, again, toTell: toTellOfReply } = reply.end(ended);
+  const why = toTell ?? toTellOfReply;
+  if (why !== undefined) tellOnce(why);
   const shownById = reply.shownById();
-  show(shownById, false);
-  const toKeep = reply.idsToKeep(ended);
+  show(blocks, shownById, false);
+  if (again !== undefined) show(again.blocks, again.reply.shownById(), true);
   for (const { id, text } of blocks) {
     // A run with nothing to translate is kept as it's written, so that it doesn't go again.
-    if (toKeep.has(id)) keepTranslation(by, text, shownById.get(id) ?? text);
+    if (idsToKeep.has(id)) keepTranslation(by, text, shownById.get(id) ?? text);
   }
+  return again;
 }
 
 function translatePassage(
@@ -165,19 +175,28 @@ function translatePassage(
   names: Name[] | undefined,
   ahead?: "ahead",
 ): { firstCameOrEnded: Promise<void> } {
-  const showing = passage.blocks.map(({ id, text }) => {
-    const setShown = unsentByText.get(text);
-    unsentByText.delete(text);
-    return { id, setShown };
-  });
+  const setShownById = new Map(
+    passage.blocks.map(({ id, text }) => {
+      const setShown = unsentByText.get(text);
+      unsentByText.delete(text);
+      return [id, setShown];
+    }),
+  );
   const firstCameOrEnded = Promise.withResolvers<void>();
-  const show = (shownById: ReadonlyMap<number, string>, isComing: boolean) => {
-    for (const { id, setShown } of showing) {
-      setShown?.({ translation: shownById.get(id), isComing });
-    }
+  const show: Show = (blocks, shownById, isComing) => {
+    for (const { id } of blocks)
+      setShownById.get(id)?.({ translation: shownById.get(id), isComing });
     firstCameOrEnded.resolve();
   };
-  void inTurn(() => showPassage(by, passage, names, show), ahead);
+  const send = async (blocks: readonly FileBlock[], reply: Reply, isAskedAgain: boolean) => {
+    const how = { reply, names, isAskedAgain };
+    const again = await inTurn(
+      () => showPassage(by, { side: passage.side, blocks }, how, show),
+      ahead,
+    );
+    if (again !== undefined) await send(again.blocks, again.reply, true);
+  };
+  void send(passage.blocks, replyTo(by, passage.blocks), false);
   return { firstCameOrEnded: firstCameOrEnded.promise };
 }
 

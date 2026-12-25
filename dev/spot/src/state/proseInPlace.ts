@@ -16,6 +16,7 @@ function canStandInLine({ translation }: ProseTranslation): boolean {
 }
 
 function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
+  if (translations.length === 0) return line;
   if (!translations.every(canStandInLine)) return undefined;
   // The longest first, as one piece of prose may start another.
   const longestFirst = translations
@@ -36,25 +37,41 @@ function placedIn(line: string, translations: readonly ProseTranslation[]): stri
   return isInDoubt || left.size > 0 ? undefined : shown;
 }
 
-// A line whose translations leave in doubt what they replace stays as written, as a guess could
-// change its code or its key unseen.
+type LineShown = { shown: string; placed: number; isWhole: boolean };
+
+function lineShown(written: string, translations: readonly ProseTranslation[]): LineShown {
+  const shown = placedIn(written, translations);
+  if (shown !== undefined) return { shown, placed: translations.length, isWhole: true };
+  // So that a misnumbered piece never takes from a line what its own pieces show.
+  const rightlyNumbered = translations.filter(({ isMisnumbered }) => !isMisnumbered);
+  const byOwn = placedIn(written, rightlyNumbered);
+  return byOwn === undefined
+    ? { shown: written, placed: 0, isWhole: false }
+    : { shown: byOwn, placed: rightlyNumbered.length, isWhole: false };
+}
+
+/**
+ * A line whose translations leave in doubt what they replace stays as written, as a guess could
+ * change its code or its key unseen. `earlier` are those of a reply before, so that no line that it
+ * translated goes back to the original where a later one gives less.
+ */
 export function withProseTranslated(
   source: string,
   translations: readonly ProseTranslation[],
+  earlier: readonly ProseTranslation[] = [],
 ): { shown: string; isWhole: boolean } {
-  const lines = source.split("\n");
-  let isWhole = true;
-  for (const [lineNumber, ofLine] of Map.groupBy(translations, (each) => each.lineNumber)) {
-    const written = lines[lineNumber - 1];
-    if (written === undefined) {
-      isWhole = false;
-      continue;
-    }
-    const placed = placedIn(written, ofLine);
-    if (placed === undefined) isWhole = false;
-    // So that a misnumbered piece never takes from a line what its own pieces show.
-    const rightlyNumbered = ofLine.filter(({ isMisnumbered }) => !isMisnumbered);
-    lines[lineNumber - 1] = placed ?? placedIn(written, rightlyNumbered) ?? written;
-  }
-  return { shown: lines.join("\n"), isWhole };
+  const now = Map.groupBy(translations, ({ lineNumber }) => lineNumber);
+  const before = Map.groupBy(earlier, ({ lineNumber }) => lineNumber);
+  const lines = source.split("\n").map((written, at) => {
+    const later = lineShown(written, now.get(at + 1) ?? []);
+    const former = lineShown(written, before.get(at + 1) ?? []);
+    return later.placed >= former.placed ? later : former;
+  });
+  const isEachInSource = translations.every(
+    ({ lineNumber }) => lineNumber >= 1 && lineNumber <= lines.length,
+  );
+  return {
+    shown: lines.map(({ shown }) => shown).join("\n"),
+    isWhole: isEachInSource && lines.every(({ isWhole }) => isWhole),
+  };
 }

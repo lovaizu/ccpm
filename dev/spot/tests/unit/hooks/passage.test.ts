@@ -62,7 +62,7 @@ test.each([
 <block id="1">It keeps each note.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
   ],
   [
     "with names, for Haiku",
@@ -74,7 +74,7 @@ note = メモ
 <block id="2">A pick names its lines.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>, calling each thing and wording each label as <names> gives it. Reply with each of them, by its id, and no other.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>, calling each thing and wording each label as <names> gives it. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
   ],
 ])(
   "Given a passage of a Markdown file %s, when the model is asked, then the whole file goes first, for the cache, and then the passage",
@@ -117,11 +117,19 @@ test("Given a passage of an HTML file, when the model is asked, then it's told t
 <block id="1">It keeps <b>each</b> note.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
       },
     ],
     maxTokens: 64000,
     schema: BLOCKS_REPLY,
+  });
+});
+
+test("Given a passage that's asked for again, when the model is asked, then it may plan its reply first, and all else goes as the first time", () => {
+  const asked = { ...MARKDOWN, model: "haiku", blocks: [PICK], names: NAMES };
+  expect(passageRequest({ ...asked, isAskedAgain: true })).toEqual({
+    ...passageRequest(asked),
+    system: systemOf("markdown", BLOCKS_SHAPE),
   });
 });
 
@@ -158,7 +166,7 @@ test("Given a passage of a code file, when the model is asked, then each line go
 </block>
 </blocks_to_translate>
 
-Translate the prose in each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each piece of their prose, by its line's number, and none of any other block.`,
+Translate the prose in each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each piece of their prose, by its line's number, and none of any other block. Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.`,
       },
     ],
     maxTokens: 64000,

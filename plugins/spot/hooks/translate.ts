@@ -29,7 +29,7 @@ import { itemReader, jsonOrText } from "./items";
 
 // Raise it with each change of what this module asks for a passage, or of what the page's
 // state/passages.ts sends, after which the translations that a browser kept before should go again.
-export const WAY_OF_PASSAGES = 4;
+export const WAY_OF_PASSAGES = 5;
 
 // Raise it as that, for the names.
 export const WAY_OF_NAMES = 3;
@@ -98,7 +98,8 @@ Your translation of a piece of prose takes its place in its line, and the rest o
 
 // A model plans its reply before it writes, which keeps the user waiting for the first block. The
 // request for the names leaves this out, as the names came out worse with it in the trials of
-// 2026-12-24.
+// 2026-12-24. A passage asked for again leaves it out too, as most of what a reply leaves out is left
+// out for want of a plan, and the user reads the rest meanwhile.
 const NO_PLANNING = "Write the reply straight away, with no planning first.";
 
 // The most that a reply can hold, as a block goes whole however long it is.
@@ -142,7 +143,8 @@ function translatedBlockReader(blocks: readonly Block[]): (item: unknown) => unk
 
 const WHOLE_BLOCKS = {
   part: "",
-  replyWith: "Reply with each of them, by its id, and no other.",
+  replyWith:
+    "Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.",
   reply: BLOCKS_REPLY,
   itemReaderFor: translatedBlockReader,
   written: "a thing's name in the document",
@@ -170,7 +172,7 @@ const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
         : `<block id="${block.id}">\n${numbered(block)}\n</block>`,
     part: "the prose in ",
     replyWith:
-      "Reply with each piece of their prose, by its line's number, and none of any other block.",
+      "Reply with each piece of their prose, by its line's number, and none of any other block. Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.",
     reply: PIECES_REPLY,
     itemReaderFor: () => (item) => (v.is(PieceTranslated, item) ? [item] : []),
     written: "a thing's name in the file's prose, never an identifier or a key of its code",
@@ -199,7 +201,7 @@ function namesSection(names: readonly Name[]): string {
 
 export function passageRequest(params: Record<string, unknown>): Completion {
   const asked = passageAskedOf(params);
-  const { model, blocks, names = [] } = asked;
+  const { model, blocks, names = [], isAskedAgain = false } = asked;
   const { tagged, part, replyWith, reply } = FORMS[asked.form];
   const isNamed = names.length > 0;
   const byNames = isNamed ? ", calling each thing and wording each label as <names> gives it" : "";
@@ -207,7 +209,7 @@ export function passageRequest(params: Record<string, unknown>): Completion {
   return {
     model,
     effort: "low",
-    system: `${guideOf(asked)}\n\n${reply.inWords}\n\n${NO_PLANNING}`,
+    system: `${guideOf(asked)}\n\n${reply.inWords}${isAskedAgain ? "" : `\n\n${NO_PLANNING}`}`,
     prompt: [
       { text: documentOf(asked), cache: true },
       {

@@ -101,7 +101,12 @@ function wholeOf({ form, path, blocks }: FileProse): Block[] {
 export function askedOf(
   file: FileProse,
   passage: readonly FileBlock[],
-  { language, model, names }: Pick<PassageAsked, "language" | "model" | "names">,
+  {
+    language,
+    model,
+    names,
+    isAskedAgain,
+  }: Pick<PassageAsked, "language" | "model" | "names" | "isAskedAgain">,
 ): PassageAsked {
   return {
     language,
@@ -109,6 +114,7 @@ export function askedOf(
     form: file.form,
     blocks: sentOf(passage),
     ...(names && { names }),
+    ...(isAskedAgain && { isAskedAgain }),
     whole: wholeOf(file),
   };
 }

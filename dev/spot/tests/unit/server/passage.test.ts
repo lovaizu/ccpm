@@ -18,6 +18,7 @@ const PASSAGE = { ...FILE, model: "haiku", blocks: [TITLE] };
 test.each([
   ["a passage with the file's names", passageAskedOf, { ...PASSAGE, names: NAMES }],
   ["a passage of HTML with no names", passageAskedOf, { ...PASSAGE, form: "html" }],
+  ["what a reply left out", passageAskedOf, { ...PASSAGE, isAskedAgain: true }],
   ["a request for a file's names", namesAskedOf, FILE],
   ["a part of blocks", blocksPartOf, [{ id: 0, text: "メモ" }]],
   ["a part of pieces", piecesPartOf, [{ lineNumber: 1, prose: "Notes", translation: "メモ" }]],

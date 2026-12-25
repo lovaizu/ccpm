@@ -24,28 +24,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "Mend the translation so that what a model's reply leaves out of a passage is asked for once more by itself, and a block that the reply broke off in never stands for the whole.",
-      "kind": "code",
-      "rests_on": [
-        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
-        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
-        "テストは価値を届ける最小限にし、実際の秒数を待たない。"
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
-      "id": "008",
-      "task": "Mend dev/spot/architecture.md where it says what becomes of a part that a model's reply leaves out.",
-      "kind": "architecture",
-      "rests_on": [
-        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "009",
       "task": "Mend plugins/spot/README.md and CHANGELOG.md where they say what becomes of a part that a model leaves out, and what a translation costs and takes.",
       "kind": "readme",

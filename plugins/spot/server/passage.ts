@@ -37,12 +37,16 @@ const fileFields = (what: string) => ({
   whole: v.array(Block, `${what}'s "whole" must hold the blocks of the whole file`),
 });
 
+/** `isAskedAgain` for what the reply to a passage left out of it. */
 const Asked = JsonObject(
   {
     ...fileFields("a passage"),
     model: PickedModel('a passage\'s "model"'),
     blocks: v.pipe(v.array(Block, BLOCK), v.nonEmpty("a passage must hold a block to translate")),
     names: v.optional(NameList),
+    isAskedAgain: v.optional(
+      v.boolean('a passage\'s "isAskedAgain" must be true or false, or left out'),
+    ),
   },
   "a passage must be a JSON object",
 );
