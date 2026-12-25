@@ -30,10 +30,10 @@ import { itemReader, jsonOrText } from "./items";
 // Raise it with each change of what this module asks for a passage, of what the page's
 // state/passages.ts sends, or of what a reply must hold to be kept, after which the translations that
 // a browser kept before should go again.
-export const WAY_OF_PASSAGES = 8;
+export const WAY_OF_PASSAGES = 9;
 
 // Raise it as that, for the names.
-export const WAY_OF_NAMES = 3;
+export const WAY_OF_NAMES = 4;
 
 export type Completion = {
   model: string;
@@ -88,7 +88,7 @@ const HTML_RULES = `Each block is a piece of an HTML file, with its heading leve
 // breaks a quote.
 const sourceRulesIn = (
   language: string,
-) => `Each block is a run of lines of a file, each line after its number in the file and an arrow →. Translate only the prose in them, which a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something. Leave out all else, such as code, keys, identifiers, tags, and each value that a program reads, and the prose that is in ${language} already.
+) => `Each block is a run of lines of a file, each line after its number and an arrow →. Translate only the prose in them, which a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something. Leave out all else, such as code, keys, identifiers, tags, and each value that a program reads, and the prose that is in ${language} already.
 
 Your translation of a piece of prose takes its place in its line, and the rest of the line stays as the file holds it, so give each piece so:
 - Copy the prose alone, character for character, with each escape that the line holds and no other: never the quotes around it, the mark of a comment, or a key, a comma, or code beside it.

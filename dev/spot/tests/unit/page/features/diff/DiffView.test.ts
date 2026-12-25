@@ -217,7 +217,13 @@ test("Given a code file's diff whose translation is on its way, when the model h
   await answerPassage(0, []);
   await answerPassage(1, []);
   expect(read).toEqual([
-    [`// 一行目 ${place}`, "// 古い二行目", "// 古い三行目", "// A new line two", "run();"],
+    [
+      `one(); // 一行目 ${place}`,
+      "two(); // 古い二行目",
+      "three(); // 古い三行目",
+      "two(); // A new line two",
+      "run();",
+    ],
     true,
   ]);
 });
@@ -265,17 +271,17 @@ const commentForm = () =>
 function diffOfLines(tag: string): { diff: string; sides: { old: string; new: string } } {
   const path = "src/a.ts";
   return {
-    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n // 一行目 ${tag}\n-// 古い二行目\n-// 古い三行目\n+// 新しい二行目\n run();\n`,
+    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n one(); // 一行目 ${tag}\n-two(); // 古い二行目\n-three(); // 古い三行目\n+two(); // 新しい二行目\n run();\n`,
     sides: {
-      old: `// 一行目 ${tag}\n// 古い二行目\n// 古い三行目\nrun();\n`,
-      new: `// 一行目 ${tag}\n// 新しい二行目\nrun();\n`,
+      old: `one(); // 一行目 ${tag}\ntwo(); // 古い二行目\nthree(); // 古い三行目\nrun();\n`,
+      new: `one(); // 一行目 ${tag}\ntwo(); // 新しい二行目\nrun();\n`,
     },
   };
 }
 
 test.each([
-  ["a removed line", "// An old line three", "Comment on line 3 of the old side"],
-  ["an added line", "// A new line two", "Comment on line 2 of the new side"],
+  ["a removed line", "three(); // An old line three", "Comment on line 3 of the old side"],
+  ["an added line", "two(); // A new line two", "Comment on line 2 of the new side"],
 ])(
   "Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
   async (_, line, place) => {

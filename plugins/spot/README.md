@@ -296,9 +296,9 @@ rest reads as before.
 At times the model leaves out some parts. The page asks for them once more by itself, so they come a
 little later than the rest, and add to the cost. A part that the model leaves out again stays as
 written, and so does one whose translation fails, or doesn't fit its place in the file. In a view by
-source lines, a translation that doesn't fit leaves only its own line as written, and the page shows
-a notice of it. A part that stays as written may go again, at its cost, when you press **Translate**
-after a reload.
+source lines, a translation that doesn't fit leaves as written only its own line, or the lines that
+its sentences wrap over, and the page shows a notice of it. A part that stays as written may go
+again, at its cost, when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 

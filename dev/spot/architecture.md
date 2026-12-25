@@ -538,7 +538,7 @@ sequenceDiagram
   else a rendered Markdown file or diff [S4]
     Note over P: takes each paragraph, each heading, and each table cell that holds prose as a block [S4]
   else any other view of a file or a diff [S4]
-    Note over P: cuts the source, in a diff each side's file, into runs of whole lines, and takes each run that holds a letter as a block [S4]
+    Note over P: joins the lines of each wrapped passage of prose in the source, in a diff each side's file, into one, cuts the source into runs of whole lines, and takes each run that holds a letter as a block [S4]
   end
   alt a rendered file whose prose is mostly in the page's language already [P6.1]
     Note over P: shows the file as written [P6.1]
@@ -590,6 +590,7 @@ sequenceDiagram
         opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank for a sentence, holds a line break, lacks a value that the code fills in, or changes more of a strict JSON file's line than the text of its string values [P1.2]
           Note over P: leaves that line as written [P1.2]
         end
+        Note over P: lays each joined line's translation over the lines that it was joined from [P1.2]
         Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
       end
     end
@@ -763,6 +764,20 @@ Strategies:
   Over: the file shown as written where its letters are mostly in the page's language, as in source
   the words of code and keys outnumber the prose, so an English code file with Japanese comments
   counted as English, and on an English page its comments never translated.
+- The lines that hold one wrapped passage of prose go to the model as one line: in Markdown and plain
+  text those of a paragraph or a list item, in code the comment lines in a row with one indent and
+  one mark, and in Python also those of a paragraph in a string of three quotes. A line that may not
+  go on with the one before, such as a tag, a directive, or what reads as code, stays apart, and so
+  does each line of a JSON file. The page lays the translation over the same
+  lines, each with its own indent and mark and about as wide a share as it had, and cuts it where a
+  line may end. Where the translation has too few such places, the last lines hold their mark alone.
+  [P1.2, S4]\
+  Intent: a sentence takes another order in the other language, and each line of the file keeps its
+  number, so a comment on a translated line still names the file's lines.\
+  Over: the sentence asked for line by line, as Haiku then said the same on two or more lines in
+  about ten places of spot's README in each run on 2026-12-25, and left up to 5 lines in English. With
+  each paragraph as one line, three runs repeated nothing, left none, and showed the whole file after
+  15 to 19 seconds in place of 27 to 35.
 - A run of lines ends at a blank line, and the page cuts a long run before its least indented line.
   [P6.1]\
   Intent: where a run ends rests on its own lines, not on where it lies in the file, so an edit
@@ -775,7 +790,7 @@ Strategies:
   the line of that number doesn't hold the prose, and one line alone of the passage does, the
   translation goes in that one. A piece whose prose is in neither, or stands in its line more often
   than the model translated it, or whose translation is blank, holds a line break, or lacks a value
-  that the code fills in, such as `${count}`, leaves only that line as written. A blank for what
+  that the code fills in, such as `${count}`, leaves only that line, joined or not, as written. A blank for what
   doesn't read as prose of the other language, or a part of the prose given back that doesn't, leaves
   the line as written too, but nothing out. A reply that breaks the shape leaves as written only what
   it gave no translation of. [P1.2, S4]\
@@ -794,8 +809,8 @@ Strategies:
 - A unified diff translates the file on each of its sides in runs, the file where the branch left
   its base branch and the working tree's, takes its changes from the files as written, and draws
   each line from its side's translation at the same line number. [P1.1, S4]\
-  Intent: the lines of each side line up with their translation, so a removed line and an added
-  line each name their own line in their own side's file, as on the diff as written.
+  Intent: a removed line and an added line each name their own line in their own side's file, as on
+  the diff as written.
 - In a file that parses as strict JSON, a translation that changes more of its line than the text of
   the line's string values, such as its key, a quote, or its comma, doesn't fit the line either.
   [P1.2, S4]\

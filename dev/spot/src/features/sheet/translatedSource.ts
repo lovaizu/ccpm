@@ -1,6 +1,6 @@
 // How a file's source and its diff read in the page's language: each run that sourceProse() takes
 // shows from its translation once it has come, and as written until then, and so does each line that
-// its translation doesn't fit into.
+// its translation doesn't fit into, or each line of the passage that wraps over it.
 import { createMemo } from "solid-js";
 import type { FileProse } from "../../state/passages";
 import type { FitsLine } from "../../state/proseInPlace";
@@ -15,6 +15,7 @@ import type { Kind } from "./kind";
 import { linesIn, sidesOfDiff } from "./patch";
 import { type TranslatedRun, withRuns } from "./runs";
 import { diffDrawnFrom } from "./translatedDiff";
+import { joinedSource, type JoinedSource } from "./wrappedProse";
 
 function translatedRunsOf({ blocks }: FileProse, translation: FileTranslation): TranslatedRun[] {
   return blocks.flatMap(({ id, text }) => {
@@ -25,6 +26,14 @@ function translatedRunsOf({ blocks }: FileProse, translation: FileTranslation): 
   });
 }
 
+function translatedLinesOf(
+  { texts, laidOverLines }: JoinedSource,
+  prose: FileProse,
+  translation: FileTranslation,
+): string[] {
+  return laidOverLines(withRuns(texts, translatedRunsOf(prose, translation)));
+}
+
 /** What a kind holds each line of a file to, by the file's lines. */
 type LineRuleOf = (lines: readonly string[]) => FitsLine | undefined;
 
@@ -32,13 +41,14 @@ type LineRuleOf = (lines: readonly string[]) => FitsLine | undefined;
 export const translatesFile = (({ path, lines, translated }, lineRuleOf?: LineRuleOf) => {
   const asked = createMemo(() => {
     if (!translated()) return undefined;
-    const prose = sourceProse(path, lines(), lineRuleOf?.(lines()));
+    const joined = joinedSource(path, lines());
+    const prose = sourceProse(path, joined.texts, lineRuleOf?.(lines()));
     const translation = translationOfFile(prose);
-    return translation && { prose, translation };
+    return translation && { joined, prose, translation };
   });
   const shown = createMemo(() => {
     const now = asked();
-    return now && withRuns(lines(), translatedRunsOf(now.prose, now.translation));
+    return now && translatedLinesOf(now.joined, now.prose, now.translation);
   });
   return {
     translates: () => true,
@@ -61,9 +71,10 @@ function translationOfDiff(
   const sides = sidesOfDiff(diff);
   if (sides === undefined) return undefined;
   const [old, next] = [linesIn(sides.old), linesIn(sides.new)];
+  const [oldJoined, newJoined] = [joinedSource(path, old), joinedSource(path, next)];
   const [oldProse, newProse] = [
-    sourceProse(path, old, lineRuleOf?.(old)),
-    sourceProse(path, next, lineRuleOf?.(next)),
+    sourceProse(path, oldJoined.texts, lineRuleOf?.(old)),
+    sourceProse(path, newJoined.texts, lineRuleOf?.(next)),
   ];
   // The new side first, as the file's names come from the side that goes first, and the user reviews
   // what the change brings.
@@ -71,8 +82,8 @@ function translationOfDiff(
   return {
     shown: () =>
       diffDrawnFrom(diff, {
-        old: withRuns(old, translatedRunsOf(oldProse, translation)),
-        new: withRuns(next, translatedRunsOf(newProse, translation)),
+        old: translatedLinesOf(oldJoined, oldProse, translation),
+        new: translatedLinesOf(newJoined, newProse, translation),
       }),
     isComing: translation.isComing,
   };
