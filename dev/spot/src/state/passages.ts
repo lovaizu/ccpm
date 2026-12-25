@@ -60,7 +60,7 @@ export function passagesOf(blocks: readonly FileBlock[], mostChars: number): Fil
 const linesOf = ({ text, lines }: FileBlock): readonly string[] => lines ?? [text];
 
 // Each line goes as a block of its own, so that no break rests on the model's copying it.
-function sentOf(blocks: readonly FileBlock[]): Block[] {
+export function sentOf(blocks: readonly FileBlock[]): Block[] {
   return blocks.flatMap((block) =>
     linesOf(block).flatMap((text, at) =>
       text === ""

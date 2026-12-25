@@ -12,6 +12,7 @@ test.each([
     "export default async function passageOf(): Promise<void> {",
     false,
   ],
+  ["a name that ends in capitals", "ja" as const, "in ARIA Authoring Practices Guide", false],
   ["a line of marks", "ja" as const, "| --- | --- |", false],
   ["prose in the page's language", "ja" as const, "// 上限まで一度だけ回します。", false],
   ["a comment in Japanese", "en" as const, "run(limit); // 上限まで一度だけ回します。", true],

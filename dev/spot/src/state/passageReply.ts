@@ -8,9 +8,9 @@ import {
 } from "../../../../plugins/spot/server/translationReply";
 import { readByServer } from "../api/server";
 import { t } from "../i18n/language";
-import { type FileBlock, translationIn } from "./passages";
+import { type FileBlock, sentOf, translationIn } from "./passages";
 import { type ProseTranslation, withProseTranslated } from "./proseInPlace";
-import { readsAsForeignProse } from "./untranslatedProse";
+import { isGivenBackUntranslated, readsAsForeignProse } from "./untranslatedProse";
 
 /** `unreadable` where a part of the reply broke its shape, and `cut` where it broke off. */
 export type HowEnded = "whole" | "unreadable" | "cut";
@@ -48,44 +48,59 @@ function endingOf(
     : { idsToKeep, again: { blocks: left, reply: replyAgain(left) } };
 }
 
-/** `cameBefore` is what may stand of the reply before, where this one is to what it left out. */
+type BlocksCame = {
+  came: ReadonlyMap<number, string>;
+  givenBack: ReadonlyMap<number, string>;
+};
+
+/** `before` is what may stand of the reply before, where this one is to what it left out. */
 function replyOfBlocks(
   passage: readonly FileBlock[],
   language: PassageAsked["language"],
-  cameBefore?: ReadonlyMap<number, string>,
+  before?: BlocksCame,
 ): Reply {
-  const came = new Map(cameBefore);
-  const untranslated = new Map<number, string>();
+  const came = new Map(before?.came);
+  const givenBack = new Map(before?.givenBack);
+  const askedById = new Map(sentOf(passage).map((block) => [block.id, block]));
+  const isGivenBack = (id: number, text: string) => {
+    const block = askedById.get(id);
+    if (block === undefined) return false;
+    // Haiku may give a heading of an HTML file back in its tag. The mod takes Markdown's marks off.
+    const tag = `h${block.headingLevel}`;
+    const given = text.trim() === `<${tag}>${block.text}</${tag}>` ? block.text : text;
+    return isGivenBackUntranslated(block.text, given, language);
+  };
   let lastId: number | undefined;
-  const placed = (textById: ReadonlyMap<number, string> = came) =>
+  const placed = (textById: ReadonlyMap<number, string>) =>
     passage.flatMap((block) => {
       const translation = translationIn(textById, block);
       return translation === undefined ? [] : [{ id: block.id, ...translation }];
     });
-  const idsWhole = (textById?: ReadonlyMap<number, string>) =>
+  const idsWhole = (textById: ReadonlyMap<number, string>) =>
     new Set(placed(textById).flatMap(({ id, isWhole }) => (isWhole ? [id] : [])));
-  const stopsBeforeEnd = () => idsWhole(new Map([...came, ...untranslated])).size < passage.length;
+  const idsAnswered = () => idsWhole(new Map([...givenBack, ...came]));
   return {
     take: (part) => {
       for (const { id, text } of readByServer(blocksPartOf, part, unreadable)) {
-        const isUntranslated = readsAsForeignProse(text, language);
+        const isUntranslated = isGivenBack(id, text);
         // So that a translation of it that the reply before gave stays.
         lastId = isUntranslated ? undefined : id;
-        if (isUntranslated) untranslated.set(id, text);
+        if (isUntranslated) givenBack.set(id, text);
         else if (text.trim() !== "") came.set(id, text);
       }
     },
-    shownById: () => new Map(placed().map(({ id, shown }) => [id, shown])),
+    shownById: () => new Map(placed(came).map(({ id, shown }) => [id, shown])),
     end: (ended) => {
-      if (ended !== "whole") return { idsToKeep: idsWhole() };
+      if (ended !== "whole") return { idsToKeep: idsWhole(came) };
       // A model that stops before the passage's end at times closes the reply's shape in the middle
       // of a block, which then reads as whole.
-      if (lastId !== undefined && stopsBeforeEnd()) came.delete(lastId);
-      const replyAgain =
-        cameBefore === undefined
-          ? (left: readonly FileBlock[]) => replyOfBlocks(left, language, came)
-          : undefined;
-      return endingOf(passage, idsWhole(), replyAgain, "notice.leftOutTranslation");
+      if (lastId !== undefined && idsAnswered().size < passage.length) came.delete(lastId);
+      const replyAgain = (left: readonly FileBlock[]) =>
+        replyOfBlocks(left, language, { came, givenBack });
+      // What the model gives back even when asked again, such as a title, rightly stays as written.
+      return before === undefined
+        ? endingOf(passage, idsWhole(came), replyAgain, "notice.leftOutTranslation")
+        : endingOf(passage, idsAnswered(), undefined, "notice.leftOutTranslation");
     },
   };
 }
@@ -136,7 +151,7 @@ function placedIn(
   };
 }
 
-/** `cameBefore` as replyOfBlocks() takes it. */
+/** `cameBefore` as `before` of replyOfBlocks(). */
 function replyOfPieces(
   passage: readonly FileBlock[],
   language: PassageAsked["language"],
@@ -158,38 +173,35 @@ function replyOfPieces(
       runs.flatMap(({ id, endId, isWhole }) => (isWhole && endId <= doneBefore ? [id] : [])),
     );
   };
-  const linesUntranslatedBefore = new Set(
-    cameBefore?.flatMap(({ lineNumber, isUntranslated }) => (isUntranslated ? [lineNumber] : [])),
-  );
-  // A line that two replies give nothing for is taken as code, so that it never goes again, but one
-  // that the model gave back untranslated is prose by the model's own word.
-  const isProse = (line: string, lineNumber: number) =>
-    cameBefore === undefined
+  const lacksProse = (line: string, lineNumber: number) => {
+    const pieces = came.filter((piece) => piece.lineNumber === lineNumber);
+    return pieces.length === 0
       ? readsAsForeignProse(line, language)
-      : linesUntranslatedBefore.has(lineNumber);
-  const idsLackingProse = () => {
-    const linesCame = new Set(came.map(({ lineNumber }) => lineNumber));
-    return new Set(
+      : pieces.some(({ prose, translation }) =>
+          isGivenBackUntranslated(prose, translation, language),
+        );
+  };
+  const idsLackingProse = () =>
+    new Set(
       passage.flatMap(({ id, text }) =>
-        text.split("\n").some((line, at) => !linesCame.has(id + at) && isProse(line, id + at))
-          ? [id]
-          : [],
+        text.split("\n").some((line, at) => lacksProse(line, id + at)) ? [id] : [],
       ),
     );
-  };
   return {
     take: (part) => {
-      for (const piece of readByServer(piecesPartOf, part, unreadable)) {
-        const isUntranslated = readsAsForeignProse(piece.translation, language);
-        came.push({ ...placedByProse(piece), isUntranslated });
-      }
+      came.push(...readByServer(piecesPartOf, part, unreadable).map(placedByProse));
     },
     shownById: () =>
       new Map(
         placed().flatMap(({ id, hasTranslation, shown }) => (hasTranslation ? [[id, shown]] : [])),
       ),
     end: (ended) => {
-      const idsToKeep = idsPlaced(ended).difference(idsLackingProse());
+      // A line that two replies give nothing for, or give back, is taken as one that stays as
+      // written, so that it never goes again.
+      const idsToKeep =
+        cameBefore === undefined
+          ? idsPlaced(ended).difference(idsLackingProse())
+          : idsPlaced(ended);
       if (ended !== "whole") return { idsToKeep };
       const replyAgain =
         cameBefore === undefined

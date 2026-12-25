@@ -1,11 +1,12 @@
-// Which lines of a source, and which translations that a model gave, read as a sentence that the
-// page's reader still needs translated. Nothing tells prose from code for sure, so
-// the rule takes a line only by what code seldom holds, as a line of code taken for prose costs a
-// request, and prose taken for code stays as written unseen.
+// Which lines of a source, and which texts that a model gave back as they were, read as a sentence
+// that the page's reader still needs translated. Nothing tells prose from code for sure, so the rule
+// takes a line only by what code seldom holds, as a line of code taken for prose costs a request, and
+// prose taken for code stays as written unseen.
 import type { LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 
-const WORD = "[A-Za-z][a-z'’-]*[,;:.]?";
+// Whole words alone, so that the last letter of a name in capitals is no "a".
+const WORD = "(?<![A-Za-z0-9]['’-]?)[A-Za-z][a-z'’-]*(?!['’-]?[A-Za-z0-9])[,;:.]?";
 const FOUR_WORDS = new RegExp(`${WORD}(?: ${WORD}){3,}`, "g");
 // Those left out, such as "of", "in", "for", and "each", stand between the names of a loop too.
 const WORDS_OF_SENTENCES =
@@ -22,4 +23,12 @@ const HOLDS_SENTENCE: Readonly<Record<LanguageName, (line: string) => boolean>> 
 export function readsAsForeignProse(text: string, language: LanguageName): boolean {
   const written = writtenIn([text]);
   return written !== undefined && written !== language && HOLDS_SENTENCE[written](text);
+}
+
+export function isGivenBackUntranslated(
+  asked: string,
+  translation: string,
+  language: LanguageName,
+): boolean {
+  return translation.trim() === asked.trim() && readsAsForeignProse(asked, language);
 }

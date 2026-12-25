@@ -7,13 +7,12 @@ export type ProseTranslation = {
   prose: string;
   translation: string;
   isMisnumbered?: boolean;
-  isUntranslated?: boolean;
 };
 
-function canStandInLine({ translation, isUntranslated }: ProseTranslation): boolean {
+function canStandInLine({ translation }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it
   // beside another number.
-  return !isUntranslated && translation.trim() !== "" && !translation.includes("\n");
+  return translation.trim() !== "" && !translation.includes("\n");
 }
 
 function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {
@@ -38,17 +37,23 @@ function placedIn(line: string, translations: readonly ProseTranslation[]): stri
   return isInDoubt || left.size > 0 ? undefined : shown;
 }
 
-type LineShown = { shown: string; placed: number; isWhole: boolean };
+type LineShown = { shown: string; translated: number; isWhole: boolean };
+
+// Prose given back as written counts for nothing, so that it never takes a translation's place.
+const translatedAmong = (translations: readonly ProseTranslation[]) =>
+  translations.filter(({ prose, translation }) => translation.trim() !== prose.trim()).length;
 
 function lineShown(written: string, translations: readonly ProseTranslation[]): LineShown {
   const shown = placedIn(written, translations);
-  if (shown !== undefined) return { shown, placed: translations.length, isWhole: true };
+  if (shown !== undefined) {
+    return { shown, translated: translatedAmong(translations), isWhole: true };
+  }
   // So that a misnumbered piece never takes from a line what its own pieces show.
   const rightlyNumbered = translations.filter(({ isMisnumbered }) => !isMisnumbered);
   const byOwn = placedIn(written, rightlyNumbered);
   return byOwn === undefined
-    ? { shown: written, placed: 0, isWhole: false }
-    : { shown: byOwn, placed: rightlyNumbered.length, isWhole: false };
+    ? { shown: written, translated: 0, isWhole: false }
+    : { shown: byOwn, translated: translatedAmong(rightlyNumbered), isWhole: false };
 }
 
 /**
@@ -66,7 +71,7 @@ export function withProseTranslated(
   const lines = source.split("\n").map((written, at) => {
     const later = lineShown(written, now.get(at + 1) ?? []);
     const former = lineShown(written, before.get(at + 1) ?? []);
-    return later.placed >= former.placed ? later : former;
+    return later.translated >= former.translated ? later : former;
   });
   const isEachInSource = translations.every(
     ({ lineNumber }) => lineNumber >= 1 && lineNumber <= lines.length,
