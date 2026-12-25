@@ -5,6 +5,10 @@ import type { LineRange } from "../../state/feedback";
 const LINES_AROUND = 3;
 // A minified file may hold a megabyte on one line, which would go into the prompt whole.
 const CHARS_OF_LINE = 500;
+// More than the lines on one side of the pick, so that the mark follows a pick with a line added right
+// above it, and fewer than those on both sides, so that it stays where the comment's own work rewrote
+// the pick and its old words lie elsewhere too.
+const WEIGHT_OF_PICKED_LINE = LINES_AROUND + 1;
 
 function cut(line: string): string {
   return line.length > CHARS_OF_LINE ? `${line.slice(0, CHARS_OF_LINE)}…` : line;
@@ -21,22 +25,25 @@ export function withSeen(range: LineRange, sourceLines: string[]): LineRange {
   return { ...range, seen: seen.join("\n") };
 }
 
-function shiftNow(seen: string, sourceLines: string[]): number {
-  const linesByShift = new Map<number, number>();
+function shiftNow(range: LineRange, seen: string, sourceLines: string[]): number {
+  const weightByShift = new Map<number, number>();
   for (const numbered of seen.split("\n")) {
     const tab = numbered.indexOf("\t");
     const text = numbered.slice(tab + 1);
     // A blank line lies anywhere, so it tells nothing of where the part went.
     if (text.trim() === "") continue;
     const lineFrom1 = Number(numbered.slice(0, tab));
+    const isPicked = lineFrom1 >= range.start && lineFrom1 <= range.end;
+    const weight = isPicked ? WEIGHT_OF_PICKED_LINE : 1;
     sourceLines.forEach((line, index) => {
       if (cut(line) !== text) return;
       const shift = index + 1 - lineFrom1;
-      linesByShift.set(shift, (linesByShift.get(shift) ?? 0) + 1);
+      weightByShift.set(shift, (weightByShift.get(shift) ?? 0) + weight);
     });
   }
-  const [likeliest] = [...linesByShift].sort(
-    ([one, lines], [other, otherLines]) => otherLines - lines || Math.abs(one) - Math.abs(other),
+  const [likeliest] = [...weightByShift].sort(
+    ([one, weight], [other, otherWeight]) =>
+      otherWeight - weight || Math.abs(one) - Math.abs(other),
   );
   return likeliest?.[0] ?? 0;
 }
@@ -50,7 +57,7 @@ export function rangeNow(
   sourceLines: string[],
 ): LineRange | undefined {
   if (range?.seen === undefined) return range;
-  const shift = shiftNow(range.seen, sourceLines);
+  const shift = shiftNow(range, range.seen, sourceLines);
   // A fix may leave fewer lines before the part than the shift takes away.
   const moved = (lineFrom1: number) => Math.max(1, lineFrom1 + shift);
   return { ...range, start: moved(range.start), end: moved(range.end) };

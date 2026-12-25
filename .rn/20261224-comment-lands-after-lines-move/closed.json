@@ -46,6 +46,24 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have the page show the mark of a comment's lines, and its form or card, where those lines now lie in the file, found by the lines that the comment carries in `seen`: dev/spot/src/features/sheet, the fewest unit tests in dev/spot/tests/unit/page, the page built again in plugins/spot/dist, and the user's line in plugins/spot/CHANGELOG.md under Unreleased, joined with this work's line there if one sentence holds both.",
+      "kind": "code",
+      "rests_on": [
+        "One pure function beside withSeen in dev/spot/src/features/sheet/linesSeen.ts takes a range and the file's source lines, and gives the range moved to where its lines now lie. Sheet.tsx uses it in one place for all views and for the open form and the threads alike, for elementOn and selectedOf. It keeps no state, so it holds after a reload and after several fixes too.",
+        "How it finds them: each line of `seen` that isn't blank and that the file holds at another number, or the same, speaks for the shift between the two numbers. A line of the pick itself counts as four lines around it, so that it outweighs the three on one side of it, as where a fix adds lines right above it, but not all six around it, as where its own work rewrote it and its old words lie elsewhere too. The shift with the most weight wins, and of equal ones the smallest move. Where none speaks, the range stays as it is. So the mark holds where the comment's own work rewrote the picked line or made it several lines. A line cut at 500 characters compares as cut. The moved start is never below 1.",
+        "A range without `seen`, such as one on the diff's old side or in an older thread, stays as it is. The diff's sourceLines have holes where the page doesn't have a line.",
+        "The comment that goes to the server, and the names of its lines on the page, keep the range as picked. The form stays the same element, with its draft and caret, as the file changes.",
+        "Open pull requests #319 and #329 change Sheet.tsx too, and #325 redesigns this code, so the change touches as few lines as it can. dev/spot/architecture.md stays as it is, on the user's word.",
+        "The tests show by the page: with the form open, lines added above move the mark and the form to the picked line; a sent comment's mark and card do the same; and the choice of the shift where the same words lie in several places and where the picked line was rewritten."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ],
   "opportunities": [

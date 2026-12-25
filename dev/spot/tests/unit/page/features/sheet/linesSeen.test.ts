@@ -24,6 +24,7 @@ test.each([
     then: "it moves the smaller way",
     seen: ["one", "two", "three"],
     now: ["three", "2", "3", "three"],
+    pick: 3,
     movesTo: 4,
   },
   {
@@ -31,6 +32,7 @@ test.each([
     then: "it stays at its number",
     seen: ["one", "", "three"],
     now: ["", "2", "3"],
+    pick: 3,
     movesTo: 3,
   },
   {
@@ -38,6 +40,7 @@ test.each([
     then: "it moves to the first line",
     seen: ["one", "two", "three", "four", "five", "six"],
     now: ["six"],
+    pick: 3,
     movesTo: 1,
   },
   {
@@ -45,9 +48,26 @@ test.each([
     then: "it moves with the line",
     seen: ["one", "two", "a".repeat(501)],
     now: ["1", "2", "3", "a".repeat(501)],
+    pick: 3,
     movesTo: 4,
   },
-])("Given $given, when its place now is taken, then $then", ({ seen, now, movesTo }) => {
-  const picked = withSeen({ start: 3, end: 3 }, [...seen]);
+  {
+    given: "a line with nothing after it, right above which a fix added a line",
+    then: "it moves with the line",
+    seen: ["one", "two", "three", "four"],
+    now: ["one", "two", "three", "new", "four"],
+    pick: 4,
+    movesTo: 5,
+  },
+  {
+    given: "a line that its own work rewrote, and whose old words lie further down too",
+    then: "it stays between the lines around it",
+    seen: ["one", "two", "three", "four", "five", "six", "seven"],
+    now: ["one", "two", "three", "4", "five", "six", "seven", "four"],
+    pick: 4,
+    movesTo: 4,
+  },
+])("Given $given, when its place now is taken, then $then", ({ seen, now, pick, movesTo }) => {
+  const picked = withSeen({ start: pick, end: pick }, [...seen]);
   expect(rangeNow(picked, [...now])).toEqual({ ...picked, start: movesTo, end: movesTo });
 });
