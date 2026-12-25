@@ -11,6 +11,7 @@ import {
   untrack,
   type Accessor,
 } from "solid-js";
+import BelowHeader from "../../elements/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
@@ -23,7 +24,7 @@ import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { keepWidthPx, widthPxOf } from "../../state/preferences";
+import { keepWidthPx, useFilesHidden, widthPxOf } from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
@@ -70,9 +71,11 @@ function ViewSwitch(props: { when: boolean; rendered: boolean }) {
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
 // lies on the chrome's gray, as MarkdownSheet sets it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
+  const [isFilesHidden] = useFilesHidden();
   return (
     <Panes
       together
+      hiddenBeside={isFilesHidden()}
       widthsPx={{ lane: widthPxOf("lane") }}
       onWidthPx={(_, widthPx) => keepWidthPx("lane", widthPx)}
     >
@@ -231,8 +234,17 @@ function FileHeader(props: {
   onClose: () => void;
   children?: JSX.Element;
 }) {
+  const [isFilesHidden] = useFilesHidden();
   return (
-    <PaneHeader class={["gap-3 pr-2 pl-4", props.marked ? "bg-mark" : "bg-sheet"]} data-line={0}>
+    <PaneHeader
+      class={[
+        "gap-3 pr-2",
+        // Clear of the button that shows the file tree again, which lies here while it's hidden.
+        isFilesHidden() ? "pl-11" : "pl-4",
+        props.marked ? "bg-mark" : "bg-sheet",
+      ]}
+      data-line={0}
+    >
       <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
       {props.children}
       <IconButton label={t("file.close")} onClick={() => props.onClose()}>
@@ -295,11 +307,23 @@ export default function Sheet(props: {
   };
   return (
     <section class="h-full">
-      <Errored fallback={(error) => <Failure error={error} />}>
+      <Errored
+        fallback={(error) => (
+          <BelowHeader>
+            <Failure error={error} />
+          </BelowHeader>
+        )}
+      >
         <FileAndLane
           rendered={props.rendered}
           file={
-            <Loading fallback={<Hint>{props.loading}</Hint>}>
+            <Loading
+              fallback={
+                <BelowHeader>
+                  <Hint>{props.loading}</Hint>
+                </BelowHeader>
+              }
+            >
               <div
                 ref={(element) => {
                   sheet = element;

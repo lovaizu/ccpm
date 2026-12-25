@@ -7,6 +7,10 @@ const en = {
     label: "Files",
     loading: "Loading files",
     resize: "Resize file list",
+    hide: "Hide file list",
+    show: "Show file list",
+    openAll: "Expand all folders",
+    foldAll: "Collapse all folders",
     threads: (count: number) =>
       count === 1 ? "1 unresolved thread" : `${count} unresolved threads`,
     holdsThreads: "Has unresolved threads",
