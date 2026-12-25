@@ -34,6 +34,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend .rn/20261224-spot-architecture/design.md so that its modules, interfaces, order of steps, and tests follow the places that dev/spot/architecture.md gives each state's code, with no src/state/.",
+      "kind": "software-design",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "直した後の dev/spot/architecture.md に合わせる。モジュールの分け方と interface は、置き場所のために要る所だけを変える。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

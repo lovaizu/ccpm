@@ -35,10 +35,11 @@ Starts once #314 is in main and main is merged here.
 4. **Keep, then tell.** The server refuses a change it can't keep. In the same step the mod gets
    `serverClient`, which reads each answer, as a refusal that the mod passes over would lose a
    message without a word.
-5. **Reads.** Add the server's reads, and the page's callers in `src/state/files.ts`,
-   `pullRequest.ts`, and `keys.ts` ask them. Then remove the mod's script routes,
-   `plugins/spot/scripts/`, and what names it in the settings of Oxlint, knip, TypeScript, and the
-   coverage. The header's Git and `gh` move to the server in this step too.
+5. **Reads.** Add the server's reads, and the page's callers ask them: `files.ts`,
+   `pullRequest.ts`, and `keys.ts`, which stay in `src/state/` until step 4 of task 005. Then remove
+   the mod's script routes, `plugins/spot/scripts/`, and what names it in the settings of Oxlint,
+   knip, TypeScript, and the coverage. The header's Git and `gh` move to the server in this step
+   too.
 6. **The mod's layers.** Move the rest of `hooks/`.
 
 ### Task 005: the page
@@ -47,11 +48,14 @@ A Feature turns to props while its caller still imports the state. The imports t
 and only then do the state modules become factories, so that no step needs both forms of one.
 
 1. UI components: give each what it shows by props, and move `createLasting`, `showError`, and
-   `HARD_LINE_BREAK` to `elements/`.
+   `HARD_LINE_BREAK` to `elements/`. The link in `dev/spot/DESIGN.md` to `src/state/notices.ts`
+   follows to `src/elements/notices.ts`.
 2. The words: a context in place of the global `t`.
 3. Features, one folder at a time: `feedback/`, `kinds/`, `sheet/`, `file/` and `diff/`, then
-   `tree/`, `session/`, and `about/`.
-4. `src/api/` and `src/state/`: factories, made by App and Page. App makes Page once `ready` came.
+   `tree/`, `session/`, and `about/`. The types that a Feature is given move beside it.
+4. `src/state/` goes: each module that's left moves to `src/app/`, `src/page/`, or
+   `src/translation/`, its tests with it, and becomes a factory there, as `src/api/` does. App makes
+   Page once `ready` came.
 5. What the user writes moves to Page, and a file fails apart from its threads. This is what the
    user notices, so `CHANGELOG.md` says it.
 6. What the tests waste goes, as [What the tests waste](#what-the-tests-waste) lists.
@@ -60,10 +64,22 @@ and only then do the state modules become factories, so that no step needs both 
 ### Settings of the checks
 
 - **Oxlint** gets one rule for each row of the architecture's table of layers, in the step that
-  makes the layer clean. For Domain on `server/infra/` or `hooks/infra/`, and for Features on
-  `src/state/`, the rule takes `allowTypeImports`. A type import is gone once the code runs, so the
+  makes the layer clean. For Domain on `server/infra/` or `hooks/infra/`, and for Page on
+  `src/app/`, the rule takes `allowTypeImports`. A type import is gone once the code runs, so the
   lower side still depends on nothing, and the form of what it's handed is written once. In a trial,
   this repository's Oxlint 1.95 refused the value import and let the type import pass.
+- **Oxlint's override for `src/state/` and `src/api/`** refuses every layer today. For `src/state/`
+  it lets `elements/` in with step 1 of task 005, and the types of `features/` with step 3. Step 4
+  takes `src/state/` out of it, and adds what the architecture says of the folders that follow:
+
+  | Folder | Who imports it | What it may import of `src/` |
+  |---|---|---|
+  | `src/app/` | `App.tsx`, and Page its types | `src/api/`, `src/i18n/` |
+  | `src/page/` | `src/layouts/`, `src/routes/` | `src/elements/`, `src/i18n/`, and the types of `src/app/`, `src/api/`, and `src/features/` |
+  | `src/translation/` | `src/layouts/`, `src/routes/` | `src/elements/`, `src/i18n/`, and the types of `src/app/` and `src/features/` |
+  | `src/api/` | `App.tsx`, `src/app/`, and Page its types | `src/i18n/` |
+
+  `src/elements/` is let in for its modules that draw nothing, such as `notices.ts`.
 - `ASSERTING_NOTHING` in `oxlint.config.ts`, `tsconfig.bun.json`, and `COUNTED` and `COUNTED_PATH`
   in `tests/coverage/instrument.ts` take `contract/`. The last two match one level of folders today
   and must match every level, or the new folders go uncounted with no failure.
@@ -144,25 +160,48 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
 | Module | The one decision that it hides | From |
 |---|---|---|
 | `App.tsx` | What is the same whatever the page shows, and when Page may start | `App.tsx`, `state/session.ts` |
-| `layouts/SpotLayout.tsx` | Where each part sits, and how wide each pane is | itself, the widths in `Sheet.tsx` |
-| `layouts/page.ts` | What Page's two folders share: a context, as the router hands a route no props | new |
+| `app/link.ts` | How the page follows the server, and links again | `state/session.ts` |
+| `app/commands.ts` | When a command goes, and when it settles | `state/commands.ts` |
+| `app/threads.ts` | The threads as last given, and what the user does to them | `state/feedback.ts` |
+| `app/preferences.ts` | What the page holds of Preferences, and when it's sent | `state/preferences.ts` |
+| `app/changes.ts` | Who hears that a file changed | `state/files.ts` |
+| `layouts/SpotLayout.tsx` | Where each part sits, and how wide each pane is | itself, the widths in `Sheet.tsx` and `state/preferences.ts` |
 | `routes/index.tsx` | What is asked for as a file or a diff opens, and what a comment carries of its place | itself, `FileView`, `DiffView` |
+| `page/context.ts` | What Page's two folders share: a context, as the router hands a route no props | new |
+| `page/view.ts` | Where the user stands: the address, and what is kept of it | `view.ts`, `mode.ts`, `picked.ts`, and `seen.ts` of `state/` |
+| `page/drafts.ts` | What the user is writing, by its place, and when it goes | the signals in `Sheet`, `ThreadChat`, `ChoiceCard` |
+| `page/reads.ts` | When something read of the repository is read again | `files.ts`, `pullRequest.ts`, and `keys.ts` of `state/` |
+| `page/copied.ts` | How a selection is copied, and how long the notice of it shows | `state/copied.ts` |
+| `translation/translations.ts` | Which block goes to which model when, and what is kept | `state/translations.ts` |
 | `api/client.ts` | How the server is asked, and how its refusal reads | `api/server.ts`, `api/token.ts` |
-| `state/link.ts` | How the page follows the server, and links again | `state/session.ts` |
-| `state/commands.ts` | When a command goes, and when it settles | itself |
-| `state/threads.ts` | The threads as last given, and what the user does to them | `state/feedback.ts` |
-| `state/preferences.ts` | What the page holds of Preferences, and when it's sent | itself |
-| `state/view.ts` | Where the user stands: the address, and what is kept of it | itself, `mode.ts`, `picked.ts`, `seen.ts` |
-| `state/drafts.ts` | What the user is writing, by its place, and when it goes | the signals in `Sheet`, `ThreadChat`, `ChoiceCard` |
-| `state/reads.ts` | When something read of the repository is read again | `files.ts`, `pullRequest.ts`, `keys.ts` |
-| `state/translations.ts` | Which block goes to which model when, and what is kept | itself |
 | `i18n/words.ts` | Which language the page's words are in | `i18n/language.ts` |
 
-- The other modules of `state/` that serve the translation, such as `passages.ts` and `turns.ts`,
-  hold no state of the page and stay as they are, imported by `translations.ts` alone.
-- What a Feature needs of these it gets by props, but `FIRST_PASSAGE_CHARS`, by which
-  `features/sheet/runs.ts` cuts the source too, goes to `contract/translation.ts`.
-- `state/copied.ts` becomes a factory that Page makes.
+- `layouts/` draws, and `page/` draws nothing, so the context that hands Page's state on lies in
+  `page/`.
+- The other modules of `state/` that serve the translation, `keptTranslations.ts`,
+  `passageReply.ts`, `passages.ts`, `proseInPlace.ts`, `translationAnswers.ts`, and `turns.ts`, hold
+  no state of the page. They move to `translation/` under their names, and Page imports
+  `translations.ts` alone.
+- `state/lasting.ts` and `state/notices.ts` move to `elements/` under their names. With the
+  table and the point before, that's all 21 files of `state/`.
+- What a Feature or a UI component needs of these it gets by props. What else it or Page imports of
+  `state/` today, and may not import of the new folders, goes here:
+
+  | What | Of today's | Goes to |
+  |---|---|---|
+  | `HARD_LINE_BREAK` | `passages.ts` | `elements/translation.ts` |
+  | `FIRST_PASSAGE_CHARS`, by which `features/sheet/runs.ts` cuts the source too | `passages.ts` | `contract/translation.ts` |
+  | `FileBlock` and `FileProse`, which the sheet makes and `translation/` takes | `passages.ts` | `features/sheet/fileProse.ts` |
+  | `FileTranslation` | `translations.ts` | `features/sheet/open.ts`, beside `Translate` |
+  | `KeyAction` and `Sent` | `keys.ts`, `feedback.ts` | `features/feedback/feedback.ts`. `app/threads.ts` names no `Sent`, and the type check holds what it gives to it where Page hands that on |
+  | The types of a thread and its parts, such as `LineRange`, of a diff, and of the open card | `feedback.ts`, `pullRequest.ts`, `view.ts` | `contract/thread.ts`, `contract/reads.ts`, `contract/view.ts` |
+  | `nextModel`, `nextTranslationModel`, and `nextScheme`, which name what a press turns to | `preferences.ts` | `contract/models.ts` and `contract/preferences.ts`, beside the lists that they go through |
+  | `Point` | `copied.ts` | `elements/CopiedNotice.tsx` |
+  | `Unshown`, the error whose words follow the language | `files.ts` | `i18n/words.ts`, as `api/client.ts` throws it and `elements/FileImage.tsx` reads it |
+
+- `readByServer` of `api/server.ts` goes to `contract/message.ts`, as `translation/` checks what a
+  model gave by it too, and doesn't import `api/`.
+- `page/copied.ts` is a factory that Page makes.
 - What a Feature works out of a thread, such as its state, is a function beside that Feature.
 - `elements/` and `features/` keep their files.
 
@@ -405,22 +444,29 @@ type Client = {
   image(path: string): Promise<Blob>; htmlAddress(path: string): Promise<string>;
 };
 
-// state/, made by App
+// src/app/, made by App
 function makeCommands(client: Client): Commands;
 function makeThreads(client: Client, ask: Ask): Threads;
 function makePreferences(client: Client, showError: ShowError): Preferences;
 function followServer(client: Client, holders: Holders, t: Words): Link;
 type Holders = { [E in EventName]: (data: ServerEvents[E]) => void };
+function makeChanges(): Changes & { tell(path: string | undefined): void };
+/** A path that changed, or undefined as the link opens again, when any may have. */
+type Changes = { hear(take: (path: string | undefined) => void): () => void };
 
-// state/, made by Page
+// src/page/, made by Page
 function makeView(kept: View, keep: (view: View) => void, isFile: IsFile): ViewState;
 function makeDrafts(): Drafts;
 function makeReads(client: Client, changes: Changes): Reads;
+
+// src/translation/, made by Page
 function makeTranslations(from: {
   ask: Ask; language: Accessor<Language>; model: Accessor<TranslationModel>;
+  /** As a lost link has told the user why already, so no translation tells it again. */
+  link: FromApp["link"];
 }): Translate;
 
-// layouts/page.ts: what App hands SpotLayout as its props. SpotLayout makes Page's state from it,
+// page/context.ts: what App hands SpotLayout as its props. SpotLayout makes Page's state from it,
 // and gives the routes both by the context.
 type FromApp = {
   client: Client; ask: Ask; threads: Threads; preferences: Preferences; changes: Changes;
@@ -429,8 +475,6 @@ type FromApp = {
   /** As the first `ready` gave them, for Page to start from. */
   kept: { view: View; widthsPx: { files?: number; lane?: number } };
 };
-/** A path that changed, or undefined as the link opens again, when any may have. */
-type Changes = { hear(take: (path: string | undefined) => void): () => void };
 
 // i18n/words.ts. App makes the language's signal first, as the client's words follow it.
 function makeWords(language: Accessor<Language>): Words;
@@ -458,13 +502,15 @@ function makeWords(language: Accessor<Language>): Words;
 - **`Translate`** outlives the open file, as a file opened again asks for nothing twice.
 
 ```ts
-// state/drafts.ts
+// features/feedback/feedback.ts
 type DraftPlace =
   | { comment: { path?: string; onDiff: boolean } }
   | { reply: { thread: string } }
   | { card: { message: string } };
 type Draft = { text: Accessor<string>; write(text: string): void;
   picks: Accessor<Picks>; pick(picks: Picks): void; clear(): void };
+
+// page/drafts.ts
 type Drafts = { at(place: DraftPlace): Draft; forget(thread: Thread): void };
 ```
 
@@ -563,8 +609,9 @@ the design does meanwhile.
 - Layers, contract: it gives the form of what the parts send one another, while the ports, the rule
   on an address that means every one, and the proof of the server are rules that two parts share.
   They're `contract/address.ts`.
-- Layers, Domain and Feature: `a layer imports only what this table names` doesn't say whether a
-  type counts. Here a type may be imported of what a layer is handed.
+- Layers, Domain, and Directory structure, `src/app/`: neither `a layer imports only what this table
+  names` nor `Only App imports` says whether a type counts. Here a type may be imported of what a
+  layer is handed.
 - Test strategy, layout testing: `gets too narrow to read` at a 900-pixel window doesn't hold today
   and isn't meant to be mended, as [Layout](#layout) says.
 
@@ -652,8 +699,10 @@ so a case waits for no pull.
 ### Unit cases
 
 What a moved module does stays as its cases of today say, and they move with it, under the path of
-the module. These are new, or take another form. A module of Domain is tried with plain objects for
-Infra, except that Git runs as itself.
+the module. `dev/spot/tests/unit/page/` thus gets `app/`, `page/`, and `translation/` in place of
+`state/`, and where a module splits, each case goes with what it tries. These are new, or take
+another form. A module of Domain is tried with plain objects for Infra, except that Git runs as
+itself.
 
 | Module | Given | When | Then |
 |---|---|---|---|
@@ -676,12 +725,12 @@ Infra, except that Git runs as itself.
 | `hooks/register` | A permission request whose tool call has gone on | The server refuses it | The hook gives what the hooks beneath gave, and the terminal says nothing |
 | `hooks/register` | A translation under way as the server stops | A part, then the result comes | Nothing is sent, and the terminal says nothing |
 | `api/client` | A refused read, and one with a wrong shape | It's asked | The server's words alone, and what came |
-| `state/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
-| `state/preferences` | A model picked | The `PATCH` answers, or is refused | The new one shows after the answer, or the old one stays with why |
-| `state/view` | An address with no file, and a kept one that exists, or is gone | Page is made | The address names it, or the page asks for a file and keeps none |
-| `state/view` | An open card on one file, with Translate on | Another file opens, then the first | No card is open, and Translate is off |
-| `state/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |
-| `state/view` | No file in the address, and a kept file with a card open | Page is made, and the paths then come | No card shows with no file open, and the kept one opens with its file |
+| `app/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
+| `app/preferences` | A model picked | The `PATCH` answers, or is refused | The new one shows after the answer, or the old one stays with why |
+| `page/view` | An address with no file, and a kept one that exists, or is gone | Page is made | The address names it, or the page asks for a file and keeps none |
+| `page/view` | An open card on one file, with Translate on | Another file opens, then the first | No card is open, and Translate is off |
+| `page/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |
+| `page/view` | No file in the address, and a kept file with a card open | Page is made, and the paths then come | No card shows with no file open, and the kept one opens with its file |
 | `feedback/ThreadChat` | A message with an image and a link to a heading of a file, in the lane of a file and in that of no file | It shows, and the link is pressed | The image is read by its path, and the file opens at the heading |
 | `session/ContextUsed` | The header | Compact is chosen, and Clear, which is refused | Each is asked for once, and the page says why Clear was refused |
 | `html/FileHtml` | An HTML file with Translate on | The language changes, then the model | Each time the frame is told to translate, and the texts that it handed before are let go |
