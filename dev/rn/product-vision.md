@@ -31,5 +31,5 @@ everything else thoroughly.
   The user picks the opportunity and gives feedback on what runs, as its people would, and rn
   leads the way to the goal and settles how it's made.
 - Best practices in full, for O1\
-  Each deliverable that rn makes meets every necessary condition of its best practice, while what
-  rn makes stays the least.
+  Each deliverable holds all that the best practices of its kind say its people need, while what rn
+  makes stays the least.

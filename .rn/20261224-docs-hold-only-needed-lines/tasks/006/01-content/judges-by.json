@@ -1,0 +1,61 @@
+{
+ "goals": {
+  "product-vision": {
+   "what": "The developers build a product with which its users achieve their goals, each choice leaning on the few things that the vision names.",
+   "critical_success_factors": [
+    {
+     "what": "The developers know whom the product serves and what each of them is trying to achieve.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "Roles",
+       "what": "Does Roles list each kind of person who comes to the product to get its job done?"
+      },
+      {
+       "id": "N2",
+       "about": "Objectives and key results",
+       "what": "Does each objective state, in one sentence, what one role is trying to achieve in their own work?"
+      },
+      {
+       "id": "N3",
+       "about": "the whole",
+       "what": "Does the vision hold only what the developers decide by, said as what the users do and get, so that it stays true while the product's features and insides change?"
+      }
+     ]
+    },
+    {
+     "what": "The developers can tell whether a change brings the users closer to their goals.",
+     "necessary_conditions": [
+      {
+       "id": "N4",
+       "about": "Objectives and key results",
+       "what": "Are the objectives distinct, so that each piece of work serves one of them?"
+      },
+      {
+       "id": "N5",
+       "about": "Objectives and key results",
+       "what": "Does each objective have a key result that measures how well its role achieves it, and one of how fast only where the time decides the objective, each with the direction that's better?"
+      }
+     ]
+    },
+    {
+     "what": "The developers know the one way by which the product brings its users to their goals, so that every choice leans toward it.",
+     "necessary_conditions": [
+      {
+       "id": "N6",
+       "about": "Concept",
+       "what": "Does the concept state first the one way by which the product brings the users to their objectives, and then only the ideas without which this way fails at a moment of their use?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "Those who read a product vision, an architecture strategy, or a README that rn made find in it only what its purpose asks, and those who go on changing the product keep no detail in it that the code and its tests already show.",
+ "solution": "rn's best practices say what each of the three documents is for and what stays out, the architecture document becomes the architecture strategy, and all of ccpm's own documents take that form.",
+ "assumptions": [
+  "The user, reading rn's architecture strategy, finds each line about the whole product and how it's built, and none that they'd call a design or a specification.",
+  "The user still finds in each document all that its purpose asks, with the product vision's and the README's headings as they were.",
+  "A later improvement by rn that changes neither the scope, the roles, nor the structure leaves the architecture strategy as it is."
+ ]
+}

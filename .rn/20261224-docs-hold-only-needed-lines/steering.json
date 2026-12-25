@@ -31,7 +31,8 @@
         "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "007",
@@ -41,7 +42,8 @@
         "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "008",
@@ -51,7 +53,8 @@
         "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "009",
@@ -61,7 +64,8 @@
         "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "010",
@@ -72,7 +76,8 @@
         "dev/README.md loses how the CI runs inside where the workflows and the scripts already show it."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "011",
@@ -154,7 +159,7 @@
     "The architecture strategy keeps three parts, each only as fine as what it's for. The user stories give the scope of the strategy and the implementation, which neither the product vision nor the README gives: who wants what, a sentence each, with no condition or exception. The flow figures show how the components' roles act on one another: who hands what to whom, with no branch, failure, or step inside a component, and one figure for each interaction, not for each story. The folder list maps the logical parts to the physical places: components to folders, with no single files.",
     "What keeps the three documents as their purposes ask lies in their best practices, which every role that makes, tries, or mends a document already reads. No count of words or lines is a check, as a count made the target stops serving the reader.",
     "The work brings the documents of the three kinds of rn, dog, spot, and overnight, and dev/README.md, to their purposes; the repository's top README.md is already short and stays, and no document is made where a plugin has none. spot's come last, on what #313, #319, and #329 made of them.",
-    "rn's architecture strategy is made first, and the user reads it before any other document is made, as a form that's off then costs one document."
+    "The user read rn's architecture strategy, dev/rn/architecture-strategy.md, and took its form for the other plugins' too."
   ],
   "flow": {
     "stages": [
