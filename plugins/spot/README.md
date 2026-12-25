@@ -38,7 +38,7 @@ included, so you review it without a browser translator.
 ## Requirements
 
 - macOS or Linux: `uname` shows it.
-- Claude Code 2.1.356 or later: `claude --version` shows it.
+- Claude Code 2.1.358 or later: `claude --version` shows it.
 - Mods, the plugin hooks that `/spot:up` runs on, kept on as Claude Code sets them by default: in
   a folder that holds no mod, `claude plugin test` prints `no hooks module to load`.
 - [Bun](https://bun.com/docs/installation) 1.4.5 or later, on the `PATH` of Claude Code:
@@ -271,13 +271,34 @@ language, where it stands:
 A comment on a translated part names the source lines it comes from, so Claude Code reads what you
 read in the words of the file.
 
-Claude Haiku translates the file part by part through your Claude Code, apart from the session's
-conversation, so the translation comes even while Claude Code is busy, and your conversation never
-holds it. Each part that Haiku translates counts toward the session's cost, so Haiku translates
-nothing until you press **Translate**, and your browser keeps each translation, so Haiku translates
-a part only once for each language. A part whose translation fails, or doesn't fit its place in the
-file, stays as written, and Haiku may translate it again, at its cost, when you press **Translate**
-after a reload.
+You pick who translates, Claude Sonnet or Claude Haiku, with the button beside **Translate**, and
+Sonnet does until you pick. Sonnet's translation reads more naturally, and Haiku's costs about a
+sixth as much. By either, the page shows each part the moment it's translated, so you start at the
+top while the rest comes. The table is for an English document of about 12,000 words, put into
+Japanese on the page: each cost comes from one trial, and each wait from three.
+
+| Model | Cost | First part shown | Whole document shown |
+| --- | --- | --- | --- |
+| Claude Sonnet | about $0.49 | after 1.1 to 1.4 seconds | after 22 to 33 seconds |
+| Claude Haiku | about $0.08 | after 1.4 to 2.4 seconds | after 20 to 22 seconds |
+
+The model reads the whole file with each part, so that each sentence says who does what, even where
+the original says only "it" or "this" for them. Whichever model you pick, Sonnet lists the names
+that the file's things take in the translation, so that each keeps one name. That list is about
+$0.05 of Haiku's cost in the table.
+
+The translation runs through your Claude Code, apart from the session's conversation, so it comes
+even while Claude Code is busy, and your conversation never holds it. Its cost counts toward the
+session's, so nothing goes to the model until you press **Translate**. Your browser keeps what each
+model translated, so when the file changes, only the parts whose own text changed go again, and the
+rest reads as before.
+
+At times the model leaves out some parts. The page asks for them once more by itself, so they come a
+little later than the rest, and add to the cost. A part that the model leaves out again stays as
+written, and so does one whose translation fails, or doesn't fit its place in the file. In a view by
+source lines, a translation that doesn't fit leaves as written only its own line, or the lines that
+its sentences wrap over, and the page shows a notice of it. A part that stays as written may go
+again, at its cost, when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 

@@ -8,14 +8,17 @@ import {
   cellWordsOf,
   definitionsOf,
   footnotesKept,
-  proseOf,
+  proseBlocksOf,
+  proseIn as proseByBlockIn,
   wordsOf,
 } from "../../../../src/elements/translation";
 
 const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 function proseIn(text: string): Array<string | undefined> {
-  return blocksIn(treeOf(text)).map(proseOf);
+  const tree = treeOf(text);
+  const prose = proseByBlockIn(tree);
+  return blocksIn(tree).map((block) => prose.get(block));
 }
 
 test("Given a paragraph with inline code, a link, math, and bold words, when its prose is read, then it is its words as Markdown, each mark kept", () => {
@@ -32,15 +35,44 @@ test("Given a paragraph of two lines in a quote, when its prose is read, then it
   expect(proseIn("> First line,\n> second line.")).toEqual(["First line,\nsecond line."]);
 });
 
+test("Given a paragraph with a hard line break by a backslash and one by two spaces, when its prose is read, then each is a tag, and a backslash that breaks no line stays", () => {
+  expect(proseIn("One.\\\nTwo.  \nThree \\\\\nfour.")).toEqual([
+    "One.<br>Two.<br>Three \\\\\nfour.",
+  ]);
+});
+
+test.each([
+  ["bold words over it", "**One.\\\nTwo.** Three.", ["**One.**", "**Two.** Three."]],
+  [
+    "a link and slanted bold words over it",
+    "[a\\\nb](docs/a.md) ***c\\\nd***",
+    ["[a](docs/a.md)", "[b](docs/a.md) ***c***", "***d***"],
+  ],
+  ["bold words that end at it", "**One.<br>** Two.", ["**One.**", "Two."]],
+  ["spaces around its tag", "One. <br> two **b <br/>\nc**", ["One.", "two **b**", "**c**"]],
+  ["another right after it", "One.<br><br>Two.", ["One.", "", "Two."]],
+  ["a link with no text before it", "[](docs/a.md)One.<br>Two.", ["[](docs/a.md)One.", "Two."]],
+  ["code that names its tag before it", "Write `<br>`.\\\nTwo.", ["Write `<br>`.", "Two."]],
+])(
+  "Given a paragraph with a hard line break and %s, when its prose is taken, then each line between the breaks is Markdown of its own",
+  (_, text, lines) => {
+    expect(proseBlocksOf(text).map((block) => block.lines)).toEqual([lines]);
+  },
+);
+
+test("Given a paragraph of line breaks' tags alone, when its prose is read, then it has none", () => {
+  expect(proseIn("<br> <br>")).toEqual([undefined]);
+});
+
 test("Given a paragraph in an item of a list, when its prose is read, then it is its words, without the item's mark", () => {
   expect(proseIn("- An item\n  that goes on.")).toEqual(["An item\nthat goes on."]);
 });
 
 test("Given an alert's first paragraph as the page shows it, when its prose is read, then it is its words, without the line that names the alert", () => {
   const text = "> [!NOTE]\n> Read this first.";
-  expect(renderedOf(treeOf(text), text, NO_LABELS).shown.map(proseOf)).toEqual([
-    "Read this first.",
-  ]);
+  const tree = treeOf(text);
+  renderedOf(tree, text, NO_LABELS);
+  expect([...proseByBlockIn(tree).values()]).toEqual(["Read this first."]);
 });
 
 test("Given a code block, a diagram, a formula, raw HTML, and a break, when their prose is read, then none of them has any", () => {
@@ -232,4 +264,31 @@ test("Given a translation with a superscript of its own, when its footnotes are 
   const written = wordsIn(`一[^a]。${NOTES}`);
   const words = wordsIn(`x<sup>2</sup>${NOTES}`);
   expect(footnotesKept(words, written)).toEqual(words);
+});
+
+test("Given a file with a heading, a paragraph, code, an alert, and a table, when its prose is taken, then each block comes in order with its line, a heading with its level, and the code, the alert's first line, and a cell of a number alone are left out", () => {
+  const markdown = [
+    "## Get **started**",
+    "",
+    "Run `tidy`.",
+    "",
+    "```sh",
+    "tidy",
+    "```",
+    "",
+    "> [!NOTE]",
+    "> Read this first.",
+    "",
+    "| Part | Size |",
+    "| --- | --- |",
+    "| Page | 12 |",
+  ].join("\n");
+  expect(proseBlocksOf(markdown)).toEqual([
+    { text: "Get **started**", words: "Get started", lineFrom1: 1, headingLevel: 2 },
+    { text: "Run `tidy`.", words: "Run tidy.", lineFrom1: 3 },
+    { text: "Read this first.", words: "Read this first.", lineFrom1: 9 },
+    { text: "Part", words: "Part", lineFrom1: 12 },
+    { text: "Size", words: "Size", lineFrom1: 12 },
+    { text: "Page", words: "Page", lineFrom1: 14 },
+  ]);
 });

@@ -11,20 +11,31 @@ import {
   untrack,
   type Accessor,
 } from "solid-js";
+import {
+  MODEL_TRAITS,
+  type TranslationModel,
+} from "../../../../../plugins/spot/server/translationModel";
 import BelowHeader from "../../elements/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
-import { Cross } from "../../elements/Icons";
+import { Bot, Cross } from "../../elements/Icons";
 import { CARD_GAP_PX } from "../../elements/stack";
 import PaneHeader from "../../elements/PaneHeader";
 import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
+import Spinner from "../../elements/Spinner";
 import Toggle from "../../elements/Toggle";
 import { t } from "../../i18n/language";
 import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import { keepWidthPx, useFilesHidden, widthPxOf } from "../../state/preferences";
+import {
+  keepWidthPx,
+  nextTranslationModel,
+  useFilesHidden,
+  useTranslationModel,
+  widthPxOf,
+} from "../../state/preferences";
 import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
@@ -39,18 +50,32 @@ function views() {
   ] as const;
 }
 
-// A file and its diff start as written, so that none of the prose goes to Haiku until the developer
-// asks.
+// A file and its diff start as written, so that none of the prose goes to a model until the
+// developer asks.
 function TranslateToggle(props: {
   when: boolean;
+  isTranslating: boolean;
   pressed: boolean;
   onPressed: (on: boolean) => void;
 }) {
+  const [model, turnModel] = useTranslationModel();
+  const nameOf = (name: TranslationModel) => MODEL_TRAITS[name].name;
   return (
     <Show when={props.when}>
-      <Toggle pressed={props.pressed} onPressed={props.onPressed}>
-        {t("file.translate")}
-      </Toggle>
+      <div class="flex items-center gap-0.5">
+        <Toggle pressed={props.pressed} onPressed={props.onPressed}>
+          <Show when={props.isTranslating} fallback={t("file.translate")}>
+            <Spinner label={t("file.translate")} inheritsColor />
+          </Show>
+        </Toggle>
+        <IconButton
+          label={t("file.translationModel", nameOf(model()), nameOf(nextTranslationModel(model())))}
+          code={nameOf(model())}
+          onClick={turnModel}
+        >
+          <Bot />
+        </IconButton>
+      </div>
     </Show>
   );
 }
@@ -181,6 +206,7 @@ export function useKindSheet<P extends Parts>(
     <>
       <TranslateToggle
         when={parts().translates?.() === true}
+        isTranslating={parts().isTranslating?.() === true}
         pressed={translated()}
         onPressed={setTranslated}
       />

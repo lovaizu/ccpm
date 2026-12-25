@@ -2,15 +2,16 @@
 // run's translated lines go back: it's cut at each blank line, and a long run again before its least
 // indented line, so that where a run ends rests on its own lines, not on where it lies in the file,
 // and an edit sends again only the runs that it touches.
+import { FIRST_PASSAGE_CHARS } from "../../state/passages";
 
 export type Run = { text: string; linesFrom1: { start: number; end: number } };
 
 /** `lines` stand in for the run's, as many as the run holds. */
 export type TranslatedRun = { linesFrom1: Run["linesFrom1"]; lines: string[] };
 
-// A run of more characters than this is long: its prose with its translation, in Japanese too, then
-// fits the 8192 tokens that the mod's hooks/translate.ts lets Haiku answer with.
-export const LONGEST_RUN = 2000;
+// A passage holds whole runs, so a longer one at the top would keep the user waiting past what a
+// file's first passage takes.
+export const LONGEST_RUN = FIRST_PASSAGE_CHARS;
 
 export function runsOf(lines: readonly string[]): Run[] {
   const runs: Run[] = [];

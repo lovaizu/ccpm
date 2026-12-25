@@ -524,7 +524,7 @@ async function toldTranslating(act: () => void): Promise<unknown[]> {
 
 test("Given Translate off, when the page turns it on, then the page is told each text that the frame draws", async () => {
   expect(await toldTranslating(() => fromPage({ spot: "translate", on: true }))).toEqual([
-    { spot: "texts", texts: ["<em>Deck</em>", "plain"] },
+    { spot: "texts", texts: [{ text: "<em>Deck</em>", headingLevel: 1 }, { text: "plain" }] },
   ]);
 });
 
@@ -577,7 +577,7 @@ test("Given Translate on, when the file's script draws a block of words, then th
   await delivered();
   const drawn = Object.assign(document.createElement("p"), { textContent: "drawn later" });
   expect(await toldTranslating(() => document.body.append(drawn))).toEqual([
-    { spot: "texts", texts: ["drawn later"] },
+    { spot: "texts", texts: [{ text: "drawn later" }] },
   ]);
 });
 
@@ -606,7 +606,7 @@ test("Given the frame's texts translated, when the page turns Translate on again
   const shown = document.body.innerHTML;
   fromPage({ spot: "translate", on: false });
   expect([toldNow, shown]).toEqual([
-    [{ spot: "texts", texts: ["<em>Deck</em>", "plain"] }],
+    [{ spot: "texts", texts: [{ text: "<em>Deck</em>", headingLevel: 1 }, { text: "plain" }] }],
     WRITTEN,
   ]);
 });
@@ -642,5 +642,8 @@ test("Given a text translated, when the file's script changes its words in place
   });
   const shownNow = plain().textContent;
   fromPage({ spot: "translate", on: false });
-  expect([toldNow, shownNow]).toEqual([[{ spot: "texts", texts: ["changed"] }], "changed"]);
+  expect([toldNow, shownNow]).toEqual([
+    [{ spot: "texts", texts: [{ text: "changed" }] }],
+    "changed",
+  ]);
 });

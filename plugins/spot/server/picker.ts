@@ -150,10 +150,12 @@ import { MARK } from "./marks";
     putTranslations(document, translations);
     // The picker's own changes are no text that the file's script drew.
     drawn.takeRecords();
-    const texts = new Set(blockTextsIn(document)).difference(told);
-    if (texts.size === 0) return;
-    for (const text of texts) told.add(text);
-    window.parent.postMessage({ spot: "texts", texts: [...texts] }, "*");
+    const texts = blockTextsIn(document).filter(({ text }) => {
+      const isNew = !told.has(text);
+      told.add(text);
+      return isNew;
+    });
+    if (texts.length > 0) window.parent.postMessage({ spot: "texts", texts }, "*");
   };
   const drawn = new MutationObserver(showTranslated);
 

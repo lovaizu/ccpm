@@ -31,6 +31,14 @@ export function translationsMessage(translations: readonly Translated[]): {
 const Strings = v.array(v.string());
 const Coordinate = v.pipe(v.number(), v.finite());
 
+const DrawnText = v.object({
+  text: v.string(),
+  headingLevel: v.optional(v.picklist([1, 2, 3, 4, 5, 6])),
+});
+
+/** `text` is the HTML of one block of the text that the frame draws. */
+export type DrawnText = v.InferOutput<typeof DrawnText>;
+
 const FromPicker = v.union([
   v.pipe(
     v.object({ spot: v.literal("picked"), marks: Strings, shown: v.string() }),
@@ -60,9 +68,8 @@ const FromPicker = v.union([
     v.object({ spot: v.literal("point"), on: v.literal(false) }),
     v.transform(() => ({ kind: "stopped" as const })),
   ),
-  // Each block of the text that the frame draws, as the picker hands it to be translated.
   v.pipe(
-    v.object({ spot: v.literal("texts"), texts: Strings }),
+    v.object({ spot: v.literal("texts"), texts: v.array(DrawnText) }),
     v.transform(({ texts }) => ({ kind: "texts" as const, texts })),
   ),
   v.pipe(

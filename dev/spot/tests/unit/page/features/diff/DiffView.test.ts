@@ -1,18 +1,27 @@
-import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
+import { asked, bodiesAsked, replyTimes } from "../../browser";
 import * as v from "valibot";
 import { afterEach, expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { open } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
 import { keptView } from "../../../../../src/state/view";
 import { after, choose, mount, settleEach } from "../../mount";
+import {
+  answerPassage,
+  answerPieces,
+  partComes,
+  pieceOf,
+  replyToTranslation,
+} from "../../translating";
 
 const Command = v.object({
   command: v.string(),
-  params: v.object({ text: v.optional(v.string()) }),
+  params: v.object({
+    blocks: v.optional(v.array(v.object({ text: v.string() })), []),
+  }),
 });
 
 let page: HTMLElement | undefined;
@@ -21,7 +30,8 @@ let page: HTMLElement | undefined;
 async function show(path: string, results: unknown[], translations = 0): Promise<void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length + translations);
+  replyTimes("POST /api/commands, tree", results.length);
+  replyToTranslation(translations);
   const Router = createRouter({
     routes: [
       { path: "/", component: () => createComponent(DiffView, { path, onClose: () => {} }) },
@@ -42,10 +52,12 @@ const showMarkdown = () =>
         sides: { old: "", new: "# 変えた見出し\n\n足した段落です。\n" },
       },
     ],
-    2,
+    1,
   );
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
+
+const isUnderWay = () => page?.querySelector('[data-slot="toggle"] [role="progressbar"]') !== null;
 
 function commands(): v.InferOutput<typeof Command>[] {
   return v.parse(v.array(Command), bodiesAsked());
@@ -53,15 +65,8 @@ function commands(): v.InferOutput<typeof Command>[] {
 
 function translations(): unknown[] {
   return commands()
-    .filter((body) => body.command === "translate")
-    .map((body) => body.params.text);
-}
-
-// The page asks for the translations of the heading and the paragraph last, in turn, and so that
-// none waits into the next case, each is answered.
-function answer(): void {
-  settleResult(commandIdAt(-2), { text: "Heading" });
-  settleResult(commandIdAt(-1), { text: "A paragraph." });
+    .filter((body) => body.command === "passage")
+    .flatMap(({ params }) => params.blocks.map(({ text }) => text));
 }
 
 async function changed(path: string, results: unknown[]): Promise<string[]> {
@@ -77,7 +82,8 @@ test("Given the diff of a Markdown file in Japanese shown rendered, when the use
   const before = translations();
   await after(() => toggle()?.click());
   const now = translations();
-  answer();
+  // So that the passage waits into no other case.
+  await answerPassage(0, []);
   expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
 });
 
@@ -148,15 +154,10 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
   };
 }
 
-// The page asks for the old side's run, then the new side's, after the pull request and the diff.
-function answerSides(path: string): Promise<void> {
-  settleResult(commandIdAt(2), {
-    translations: [{ lineNumber: 2, prose: `古い行 ${path}`, translation: `An old line ${path}` }],
-  });
-  settleResult(commandIdAt(3), {
-    translations: [{ lineNumber: 2, prose: `新しい行 ${path}`, translation: `A new line ${path}` }],
-  });
-  return after(() => {});
+// The page asks for the new side's run, then the old side's.
+async function answerSides(path: string): Promise<void> {
+  await answerPieces(0, [2, `新しい行 ${path}`, `A new line ${path}`]);
+  await answerPieces(1, [2, `古い行 ${path}`, `An old line ${path}`]);
 }
 
 const translatedRows = (path: string) => [
@@ -185,26 +186,56 @@ test.each(PATHS)(
   async (path) => {
     await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
     await after(() => toggle()?.click());
-    // After the pull request and the diff.
-    const sent = bodiesAsked().slice(2);
     await answerSides(path);
-    expect([sent, rows()]).toEqual([
-      [oldNote(path), newNote(path)].map((text) => ({
-        command: "translate",
-        params: { text, language: "en", form: "source" },
-      })),
-      translatedRows(path),
-    ]);
+    const sent = translations();
+    expect([sent, rows()]).toEqual([[newNote(path), oldNote(path)], translatedRows(path)]);
   },
 );
 
-test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then each line of the diff shows from its side's translation", async () => {
+test("Given a JSON file's diff, when a translation of its new side translates a key, then that line shows as written, and its run is asked for again", async () => {
+  const path = "config/key.json";
+  await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 3);
+  await after(() => toggle()?.click());
+  await answerPieces(0, [2, "note", "メモ"]);
+  const read = [rows(), translations().filter((text) => text === newNote(path)).length];
+  // So that the file waits into no other case.
+  await answerPassage(1, []);
+  await answerPassage(2, []);
+  expect(read).toEqual([
+    ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
+    2,
+  ]);
+});
+
+test("Given a code file's diff whose translation is on its way, when the model has written one line's, then that line shows from it, and the others as written", async () => {
+  const place = "midway";
+  await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
+  await after(() => toggle()?.click());
+  await partComes(0, pieceOf([2, "新しい二行目", "A new line two"]));
+  const read = [rows(), isUnderWay()];
+  // So that the file waits into no other case.
+  await answerPassage(0, []);
+  await answerPassage(1, []);
+  expect(read).toEqual([
+    [
+      `one(); // 一行目 ${place}`,
+      "two(); // 古い二行目",
+      "three(); // 古い三行目",
+      "two(); // A new line two",
+      "run();",
+    ],
+    true,
+  ]);
+});
+
+test("Given the diff of a Markdown file in its Source view, when the user turns translation on, then Translate shows that it's under way until the translation comes, and each line of the diff shows from its side's translation", async () => {
   const path = "docs/a.md";
   await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 2);
   await after(() => choose(page, "Source"));
   await after(() => toggle()?.click());
+  const before = isUnderWay();
   await answerSides(path);
-  expect(rows()).toEqual(translatedRows(path));
+  expect([before, isUnderWay(), rows()]).toEqual([true, false, translatedRows(path)]);
 });
 
 test("Given the diff of a code file that gives no sides and holds neither whole, as one too large, when the page shows it, then it offers no Translate, as no run of a side's file holds its lines", async () => {
@@ -240,41 +271,33 @@ const commentForm = () =>
 function diffOfLines(tag: string): { diff: string; sides: { old: string; new: string } } {
   const path = "src/a.ts";
   return {
-    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n // 一行目 ${tag}\n-// 古い二行目\n-// 古い三行目\n+// 新しい二行目\n run();\n`,
+    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n one(); // 一行目 ${tag}\n-two(); // 古い二行目\n-three(); // 古い三行目\n+two(); // 新しい二行目\n run();\n`,
     sides: {
-      old: `// 一行目 ${tag}\n// 古い二行目\n// 古い三行目\nrun();\n`,
-      new: `// 一行目 ${tag}\n// 新しい二行目\nrun();\n`,
+      old: `one(); // 一行目 ${tag}\ntwo(); // 古い二行目\nthree(); // 古い三行目\nrun();\n`,
+      new: `one(); // 一行目 ${tag}\ntwo(); // 新しい二行目\nrun();\n`,
     },
   };
 }
 
 test.each([
-  ["a removed line", "// An old line three", "Comment on line 3 of the old side"],
-  ["an added line", "// A new line two", "Comment on line 2 of the new side"],
+  ["a removed line", "three(); // An old line three", "Comment on line 3 of the old side"],
+  ["an added line", "two(); // A new line two", "Comment on line 2 of the new side"],
 ])(
   "Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
   async (_, line, place) => {
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
-    const first = {
-      lineNumber: 1,
-      prose: `一行目 ${place}`,
-      translation: `Line one ${place}`,
-    };
-    settleResult(commandIdAt(2), {
-      translations: [
-        first,
-        { lineNumber: 2, prose: "古い二行目", translation: "An old line two" },
-        { lineNumber: 3, prose: "古い三行目", translation: "An old line three" },
-      ],
-    });
-    settleResult(commandIdAt(3), {
-      translations: [
-        first,
-        { lineNumber: 2, prose: "新しい二行目", translation: "A new line two" },
-      ],
-    });
-    await after(() => {});
+    await answerPieces(
+      0,
+      [1, `一行目 ${place}`, "Line one"],
+      [2, "新しい二行目", "A new line two"],
+    );
+    await answerPieces(
+      1,
+      [1, `一行目 ${place}`, "Line one"],
+      [2, "古い二行目", "An old line two"],
+      [3, "古い三行目", "An old line three"],
+    );
     await after(() => clickRow(line));
     expect(commentForm()).toBe(place);
   },
