@@ -39,6 +39,7 @@ export default function FileView(props: { path: string; onClose: () => void }) {
           onPick={onPick}
         />
       ))}
+      sourceLines={lines()}
       elementOn={elementOn}
       topPxOf={(sheet, element) => {
         // Read, so that the lane measures each place again once the file's lines change.
