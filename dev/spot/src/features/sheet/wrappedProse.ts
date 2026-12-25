@@ -6,7 +6,7 @@ import { leavesIn, linesFrom1Of, treeOf } from "../../elements/leaves";
 import { languageIdOf } from "./highlight";
 
 /** `opening` and `closing` stay on the file's own line, such as the mark of a comment. */
-type Line = { written: string; opening: string; words: string; closing: string };
+type Line = { written: string; opening: string; words: string; closing: string; isMarked: boolean };
 
 type Passage = [Line, ...Line[]];
 
@@ -31,7 +31,7 @@ const PROSE_OVER_LINES = /^["']{3}(?!#!)[^]*\n/;
 
 const MARKS_OF_LISTS_AND_QUOTES = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*/;
 const STARTS_ITS_OWN = /^[\s>]*(?:[•・]|@|[\p{L}\p{N}_-]+(?::(?:\s|$)|：))/u;
-const ENDS_ITS_OWN = /(?: {2}|\\|<br\s*\/?>|:)$/i;
+const ENDS_ITS_OWN = /(?: {2}|\\|<br\s*\/?>|:|[.!?。！？]["'”’)\]}」』）】〉》]* ?)$/i;
 const DIRECTIVE =
   /^\s*(?:[a-z]+-(?:disable|enable|ignore|expect)|(?:istanbul|v8|c8) ignore|shellcheck |noqa\b)/;
 const RULE_ALERT_OR_CODE =
@@ -122,15 +122,29 @@ function goingOnIn(texts: readonly string[]): number[] {
   });
 }
 
-function passagesIn(path: string, lines: readonly string[]): Passage[] {
-  const own = lines.map((written): Line => ({ written, opening: "", words: written, closing: "" }));
+// Its translation is cut by width, which would show a change on a line that the diff doesn't mark.
+function isMarkedInPart(passage: Passage): boolean {
+  return passage.some(({ isMarked }) => isMarked) && !passage.every(({ isMarked }) => isMarked);
+}
+
+function passagesIn(
+  path: string,
+  lines: readonly string[],
+  markedFrom1: ReadonlySet<number>,
+): Passage[] {
+  const own = lines.map((written, at): Line => {
+    const isMarked = markedFrom1.has(at + 1);
+    return { written, opening: "", words: written, closing: "", isMarked };
+  });
   const goesOn = new Set<number>();
   for (const row of rowsIn(path, lines)) {
     for (const nth of goingOnIn(row.lines.map(({ text }) => text))) goesOn.add(row.at + nth);
     for (const [nth, { mark, text, closing }] of row.lines.entries()) {
       const words = withoutMarks(text);
       const opening = `${mark}${text.slice(0, text.length - words.length)}`;
-      own[row.at + nth] = { written: `${mark}${text}${closing}`, opening, words, closing };
+      const isMarked = markedFrom1.has(row.at + nth + 1);
+      const written = `${mark}${text}${closing}`;
+      own[row.at + nth] = { written, opening, words, closing, isMarked };
     }
   }
   const passages: Passage[] = [];
@@ -139,7 +153,9 @@ function passagesIn(path: string, lines: readonly string[]): Passage[] {
     if (open !== undefined && goesOn.has(at)) open.push(line);
     else passages.push([line]);
   });
-  return passages;
+  return passages.flatMap((passage) =>
+    isMarkedInPart(passage) ? passage.map((line): Passage => [line]) : [passage],
+  );
 }
 
 const JAPANESE = String.raw`[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\u3000-\u303f\uff00-\uffef]`;
@@ -205,8 +221,13 @@ function laidOver(passage: Passage, shown: string): string[] {
   return passage.map((line, nth) => `${line.opening}${shares[nth]}${line.closing}`.trimEnd());
 }
 
-export function joinedSource(path: string, lines: readonly string[]): JoinedSource {
-  const passages = passagesIn(path, lines);
+/** `markedFrom1` are the lines that a diff marks on the side that `lines` are of. */
+export function joinedSource(
+  path: string,
+  lines: readonly string[],
+  markedFrom1: ReadonlySet<number> = new Set(),
+): JoinedSource {
+  const passages = passagesIn(path, lines, markedFrom1);
   return {
     texts: passages.map(textOf),
     laidOverLines: (shown) =>

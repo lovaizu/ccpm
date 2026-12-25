@@ -767,14 +767,18 @@ Strategies:
 - The lines that hold one wrapped passage of prose go to the model as one line: in Markdown and plain
   text those of a paragraph or a list item, in code the comment lines in a row with one indent and
   one mark, and in Python also those of a paragraph in a string of three quotes. A line that may not
-  go on with the one before, such as a tag, a directive, or what reads as code, stays apart, and so
-  does each line of a JSON file. The page lays the translation over the same lines, each with its own
-  indent and mark and about as wide a share as it had, and cuts it only at a space, after 。 or 、, or
-  where kanji, katakana, or an opening bracket follows hiragana, as a Japanese phrase mostly opens
-  there. Where the translation has too few such places, the last lines hold their mark alone.
+  go on with the one before, such as a tag, a directive, what reads as code, or any line after one
+  that ends a sentence, stays apart, and so does each line of a JSON file. In a diff, so does each
+  line of a passage that the diff marks only in part. The page lays the translation over the same
+  lines, each with its own indent and mark and about as wide a share as it had, and cuts it only at a
+  space, after 。 or 、, or where kanji, katakana, or an opening bracket follows hiragana, as a
+  Japanese phrase mostly opens there. Where the translation has too few such places, the last lines
+  hold their mark alone.
   [P1.2, S4]\
   Intent: a sentence takes another order in the other language, and each line of the file keeps its
-  number, so a comment on a translated line still names the file's lines.\
+  number, so a comment on a translated line still names the file's lines. A text with a sentence on
+  each line keeps it so, and a change in a diff shows on the line that the diff marks, where a cut by
+  width could put it on another.\
   Over: the sentence asked for line by line, as Haiku then said the same on two or more lines in
   about ten places of spot's README in each run on 2026-12-25, and left up to 5 lines in English. With
   each paragraph as one line, three runs repeated nothing, left none, and showed the whole file after

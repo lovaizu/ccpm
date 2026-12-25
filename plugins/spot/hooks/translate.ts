@@ -30,10 +30,10 @@ import { itemReader, jsonOrText } from "./items";
 // Raise it with each change of what this module asks for a passage, of what the page's
 // state/passages.ts sends, or of what a reply must hold to be kept, after which the translations that
 // a browser kept before should go again.
-export const WAY_OF_PASSAGES = 9;
+export const WAY_OF_PASSAGES = 10;
 
 // Raise it as that, for the names.
-export const WAY_OF_NAMES = 4;
+export const WAY_OF_NAMES = 5;
 
 export type Completion = {
   model: string;

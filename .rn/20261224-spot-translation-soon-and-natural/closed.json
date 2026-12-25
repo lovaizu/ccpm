@@ -284,6 +284,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend which lines join, so that a diff's changed line shows its own change and a line that ends a sentence keeps it.",
+      "kind": "code",
+      "rests_on": [
+        "直すのは、Sonnet でも起きるものと、この PR のコードの誤りだけ。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

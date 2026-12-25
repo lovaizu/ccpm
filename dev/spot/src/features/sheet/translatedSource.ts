@@ -12,7 +12,7 @@ import {
 } from "../../state/translations";
 import { sourceProse } from "./fileProse";
 import type { Kind } from "./kind";
-import { linesIn, sidesOfDiff } from "./patch";
+import { linesIn, markedFrom1Of, sidesOfDiff } from "./patch";
 import { type TranslatedRun, withRuns } from "./runs";
 import { diffDrawnFrom } from "./translatedDiff";
 import { joinedSource, type JoinedSource } from "./wrappedProse";
@@ -71,7 +71,11 @@ function translationOfDiff(
   const sides = sidesOfDiff(diff);
   if (sides === undefined) return undefined;
   const [old, next] = [linesIn(sides.old), linesIn(sides.new)];
-  const [oldJoined, newJoined] = [joinedSource(path, old), joinedSource(path, next)];
+  const marked = markedFrom1Of(diff.diff);
+  const [oldJoined, newJoined] = [
+    joinedSource(path, old, marked.old),
+    joinedSource(path, next, marked.new),
+  ];
   const [oldProse, newProse] = [
     sourceProse(path, oldJoined.texts, lineRuleOf?.(old)),
     sourceProse(path, newJoined.texts, lineRuleOf?.(next)),

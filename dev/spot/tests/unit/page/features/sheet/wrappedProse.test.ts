@@ -72,6 +72,11 @@ test("Given a code file, when its source is joined, then only comment lines in a
   ]);
 });
 
+test("Given lines that each end a sentence, some with a quote or a bracket after it, when the source is joined, then they stay apart", () => {
+  const lines = ["Given true.", "Is it (so?)", "It says 「はい。」", "それは！", "Then it holds."];
+  expect(textsOf("NOTES", lines)).toEqual(lines);
+});
+
 test("Given a Python file, when its source is joined, then the lines of a paragraph in a string of three quotes are one, and those of an indented example or a script stay apart", () => {
   const lines = [
     "def run():",
