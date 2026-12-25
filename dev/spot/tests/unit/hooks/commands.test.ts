@@ -133,6 +133,14 @@ test("Given a comment on lines with the text selected on them, when its prompt i
   );
 });
 
+test("Given a comment on a line with the lines that the user saw around it, when its prompt is made, then its first line names the file and the line, then those lines, then the comment", () => {
+  expect(
+    promptOf({ path: "a.md", start: 2, end: 2, seen: "1\tone\n2\ttwo", comment: "Why?" }),
+  ).toBe(
+    "A comment from spot's page on a.md, line 2:\n\nThe file around there as the user saw it, each line after its number:\n\n<seen>\n1\tone\n2\ttwo\n</seen>\n\nWhy?",
+  );
+});
+
 test("Given a comment on no file, when its work is made, then its prompt names no file, and it has no file", () => {
   expect(workOf("comment", { comment: " Where to start? " })).toEqual({
     id: ID,
