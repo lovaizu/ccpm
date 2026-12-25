@@ -453,7 +453,8 @@ Strategies:
   subagent that the orchestrator starts role-plays the prompt's work, and what it wrote down reaches
   the generator as what the task's deliverables alone rest on. The generator designs and makes the
   prompt. The evaluator forms the hypotheses, verifies each at its pinpoint in a new folder of its
-  own, and judges each run's transcript, writing them to `trial.md` in the Round's folder. The
+  own, and judges each run's transcript, writing them to `trial.md` in the Round's folder, in
+  Markdown, as only the orchestrator reads it, as prose, and no script builds on it. The
   orchestrator takes the user's try as the prompt's user acceptance test, judges its transcript, and
   gets the user's agreement to a fix, which goes to the generator. [P2.1, P3.1, P4.1]\
   Intent: what each hands on shows whether its step was taken, and no mend made for one run's case
@@ -979,7 +980,9 @@ Strategies:
   Intent: the pull request and any conversation on any computer hold the whole work.\
   Over: the plugin's own data folder in Claude Code, as it stays on one computer and off the
   branch, so no conversation elsewhere could pick the work up.
-- Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P11.2]\
+- Each trial copy lies in the system's temporary folder, and goes once its Round ends. So does the
+  folder of each run of a prompt, which goes once the evaluator has judged the run, while the run's
+  transcript stays where Claude Code keeps it. [P11.2]\
   Intent: a trial copy leaves nothing behind in the user's repository, even when a stop cuts it short.
 
 ### Directory structure

@@ -8,6 +8,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend what the inspection found out of step: plugins/rn/domain/evaluator.md, plugins/rn/README.md, dev/rn/architecture.md, and dev/spot/architecture.md.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -41,14 +41,17 @@ rn's rules for these steps:
   else of it.
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
-- Write only `<round>/evaluator.json`, the people's folder, and for a prompt `<round>/trial.md` and
-  the new folder of each run. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your agent definition gives it.
+- Write only `<round>/evaluator.json`, the people's folder, and for a prompt `<round>/trial.md` and,
+  in the system's temporary folder, a new folder for each run, gone once you've judged the run, so
+  that no copy of the user's files piles up there. A run's transcript stays where Claude Code keeps
+  it, as rn's orchestrator may read it to weigh your answer. Write `${CLAUDE_PLUGIN_ROOT}` out in
+  full, as your agent definition gives it.
 
 ## Output
 
 Write `<round>/evaluator.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/evaluator-round.schema.json`. Your last message counts the
 conditions good and more, such as `2 good, 1 more`, then names what step 4 leaves to name, each part
-of the people's use you couldn't try, and why. For a prompt, it gives too each
-fault that a run showed with its cause, as the user agrees to a fix by these. End your last message with the result's absolute path alone on its last line, as rn
-finds the work you served by it.
+of the people's use you couldn't try, and why. For a prompt, it gives too each fault that a run
+showed with its cause, as the user agrees to a fix by these. End your last message with the result's
+absolute path alone on its last line, as rn finds the work you served by it.
