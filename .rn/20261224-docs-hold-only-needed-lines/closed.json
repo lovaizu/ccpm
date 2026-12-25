@@ -71,6 +71,19 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring rn's and dog's product visions, dev/rn/product-vision.md and dev/dog/product-vision.md, to their purpose by the product-vision best practice of task 003.",
+      "kind": "product-vision",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
