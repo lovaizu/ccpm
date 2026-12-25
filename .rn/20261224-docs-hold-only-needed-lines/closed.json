@@ -110,6 +110,19 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/dog/architecture-strategy.md, dog's architecture strategy, in place of dev/dog/architecture.md, with its figures and each place that names it.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }

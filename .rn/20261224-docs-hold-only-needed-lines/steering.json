@@ -24,17 +24,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "task": "Make dev/dog/architecture-strategy.md, dog's architecture strategy, in place of dev/dog/architecture.md, with its figures and each place that names it.",
-      "kind": "architecture",
-      "rests_on": [
-        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "010",
       "task": "Bring overnight's README, plugins/overnight/README.md, and the developers' README, dev/README.md, to their purpose by the readme best practice of task 003.",
       "kind": "readme",
@@ -96,6 +85,10 @@
       "id": "016",
       "task": "Refactor the architecture strategies that the pull request changed, clearing the wordiness that an AI writes.",
       "kind": "architecture",
+      "rests_on": [
+        "The Test strategy of rn names its test targets Unit and E2E, where the test strategy guide and dog say Parts, Architecture, and Product: rn takes the guide's.",
+        "In dog's Core strategy, `where the guide's ... has the orchestrator run` means whereas, and reads as in which too: it takes one reading."
+      ],
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
