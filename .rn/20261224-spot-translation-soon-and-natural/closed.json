@@ -116,6 +116,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend plugins/spot/README.md and CHANGELOG.md where they say what becomes of a part that a model leaves out, and what a translation costs and takes.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

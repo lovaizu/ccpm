@@ -278,7 +278,7 @@ Japanese on the page: each cost comes from one trial, and each wait from three.
 | Model | Cost | First part shown | Whole document shown |
 | --- | --- | --- | --- |
 | Claude Sonnet | about $0.49 | after 1.1 to 1.4 seconds | after 22 to 33 seconds |
-| Claude Haiku | about $0.08 | after 1.4 to 1.9 seconds | after 20 to 21 seconds |
+| Claude Haiku | about $0.08 | after 1.4 to 2.4 seconds | after 20 to 22 seconds |
 
 The model reads the whole file with each part, so that each sentence says who does what, even where
 the original says only "it" or "this" for them. Whichever model you pick, Sonnet lists the names
@@ -291,10 +291,12 @@ session's, so nothing goes to the model until you press **Translate**. Your brow
 model translated, so when the file changes, only the parts whose own text changed go again, and the
 rest reads as before.
 
-A part whose translation fails, or doesn't fit its place in the file, stays as written. In a view by
+At times the model leaves out some parts. The page asks for them once more by itself, so they come a
+little later than the rest, and add to the cost. A part that the model leaves out again stays as
+written, and so does one whose translation fails, or doesn't fit its place in the file. In a view by
 source lines, a translation that doesn't fit leaves only its own line as written, or in a JSON file
-at times the lines around it too, and the page shows a notice of it. Such a part may go again, at
-its cost, when you press **Translate** after a reload.
+at times the lines around it too, and the page shows a notice of it. A part that stays as written
+may go again, at its cost, when you press **Translate** after a reload.
 
 ### "Can you review an HTML file as it looks?"
 
