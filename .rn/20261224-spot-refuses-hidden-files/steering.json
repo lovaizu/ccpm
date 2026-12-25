@@ -1,0 +1,58 @@
+{
+  "ost": {
+    "outcome": "A user who opens an HTML file on spot's page keeps their hidden and secret files from that file's scripts, and reads in spot's documents no protection that spot can't keep.",
+    "opportunities": [
+      {
+        "opportunity": "I want an HTML file that I open on spot's page to get no file that I never meant to show, and spot's documents to promise nothing that spot can't keep.",
+        "solutions": [
+          {
+            "solution": "spot refuses to a shown HTML file, in any folder, every hidden file and folder and the files on Vite's default list, and its documents make no promise beyond what spot itself does.",
+            "target": true,
+            "assumptions": [
+              "A shown HTML file gets no hidden file and none on Vite's list, by its own name or through a link, and still gets the files that it draws with, which unit tests show.",
+              "An HTML file that lies in a hidden folder still opens with the files of its own folder, which unit tests show."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have spot give an HTML file that it shows no hidden or secret file, and take out of spot's documents what they can't say for certain that spot protects.",
+    "why": "So that fewer files that the user never meant to show reach the scripts of an HTML file that they open, and no document has them think that they're safer than they are."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
+    "spot refuses to a shown HTML file, in any folder, each file and folder whose name starts with a dot, and the files on the default list of Vite's server.fs.deny. The user chose this over Vite's list alone, as Express, Jupyter Server, and h5bp's nginx settings leave out hidden files as a whole. An HTML file that itself lies in a hidden folder, such as .vitepress/dist/, still opens and loads the files of its own folder, but none on Vite's list.",
+    "The README makes no promise about what an HTML file's scripts reach, and its whole section \"Can someone else read your code through the page?\" goes, with nothing in their place, as the user finds it needlessly complicated. The line under Non-goals on who reaches the page stays, as it says why sharing the page isn't what spot is for.",
+    "The branch's commits, the pull request, and these records say what the work does, as the repository is public.",
+    "The user wants dog's review of every pull request before its merge.",
+    "The user chose the stages of development and tests, then the inspection. The README stays as it is, and unit tests show the refusal."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.18.1"
+}

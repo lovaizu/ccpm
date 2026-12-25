@@ -2,10 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.
+
 ### Fixed
 
 - When an earlier comment's fix moves the file's lines, your next comment still shows and lands on the part you picked.
 - While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
+- The first lines of a code file keep their colors on a busy computer.
 
 ## [0.7.0] - 2026-12-23
 

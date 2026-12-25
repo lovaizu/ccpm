@@ -128,6 +128,10 @@ async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefine
     lang: language.id,
     themes: THEMES,
     tokenizeMaxLineLength: LONGEST_LINE,
+    // Shiki stops a line after half a second by default, and the first line's time holds the making
+    // of the grammar's patterns, so on a busy computer that line would stay in one color.
+    // LONGEST_LINE already bounds a line's time.
+    tokenizeTimeLimit: 0,
   });
   return tokens.map((line) =>
     line.map((token) => ({ text: token.content, style: styleOf(token.variants) })),
