@@ -1,0 +1,13 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring rn into the split of a prompt's making by AI: plugins/rn/domain/best-practices/prompt/best-practice.json, plugins/rn/domain/orchestrator.md, and plugins/rn/domain/evaluator.md, with each document that describes them brought into step.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

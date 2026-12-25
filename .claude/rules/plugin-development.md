@@ -462,12 +462,12 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 
 ## Test
 
-A plugin's code is checked by machines on each push. Its prompts are tried as they're made, by the
-steps in the last condition of
-[the prompt best practice](../../plugins/rn/domain/best-practices/prompt/best-practice.json), which
-end with the user's end-to-end (E2E) run. Its architecture's Test strategy sets the tools and the
-criteria for the code's checks and for that run. This section holds only what every plugin adds to
-them.
+A plugin's code is checked by machines on each push. Its prompts are tried as they're made, at each
+point where a prompt's AI judges, by one who didn't make the prompt, as the last condition of
+[the prompt best practice](../../plugins/rn/domain/best-practices/prompt/best-practice.json) says,
+and last by the user's end-to-end (E2E) run of the whole product. Its architecture's Test strategy
+sets the tools and the criteria for the code's checks and for that run. This section holds only what
+every plugin adds to them.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks

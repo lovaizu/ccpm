@@ -449,6 +449,16 @@ Strategies:
   Intent: the trial meets only what the deliverable's people have.\
   Over: the work's worktree, as a trial there would change the deliverable and meet the work's
   records.
+- Each step of making a prompt goes to an AI that has no other. Before the generator starts, a
+  subagent that the orchestrator starts role-plays the prompt's work, and what it wrote down reaches
+  the generator as what the task's deliverables alone rest on. The generator designs and makes the
+  prompt. The evaluator forms the hypotheses, verifies each at its pinpoint in a new folder of its
+  own, and judges each run's transcript, writing them to `trial.md` in the Round's folder. The
+  orchestrator takes the user's try as the prompt's user acceptance test, judges its transcript, and
+  gets the user's agreement to a fix, which goes to the generator. [P2.1, P3.1, P4.1]\
+  Intent: what each hands on shows whether its step was taken, and no mend made for one run's case
+  lands without the user's agreement.\
+  Over: one AI holding several steps, as it skips some unseen.
 - The inspector gets the worktree alone. [P4.1]\
   Intent: it reads the pull request as a reviewer would, from what reached it.
 - The refactorer gets the refactor best practice of a deliverable's form with each best practice of
@@ -498,10 +508,16 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant S as steering
+  participant P as role-play subagent
   participant G as generator
   participant E as evaluator
   participant H as role-ended hook
   participant GH as GitHub
+  opt the task makes a prompt [P3.1]
+    O->>P: role-plays the prompt's work, before its generator starts (Task) [P3.1]
+    P-->>O: gives the facts and the places to judge that it wrote down (Result) [P3.1]
+    O->>S: gives the aim, with them as what the task's deliverables alone rest on (Task) [P5.8]
+  end
   O->>S: starts the stage's next task (Task) [P8.4]
   S-->>O: names its next role, with what the role is given, the steering's path and what its deliverables alone rest on among it (Round) [P10.1]
   O->>G: makes the Round by the kind's best practice, by the purpose, intent, and decisions read at the steering's path, and by what its deliverables alone rest on (Round) [P5.6]
@@ -522,11 +538,18 @@ sequenceDiagram
     O->>G: gives what the answer means, in clear words (Point) [P2.6]
   else the stage is the design, or development and tests [P4.1]
     O->>E: tries the Round as its people would (Round) [P4.1]
+    opt the deliverable is a prompt [P4.1]
+      E->>E: forms hypotheses, verifies each at its pinpoint, and writes them to the Round's trial.md (Round) [P4.1]
+    end
     E->>H: ends, naming its result (Result) [P7.4]
     H->>S: hands on the result (Result) [P7.4]
-    E-->>O: gives its answer on each condition (Result) [P4.2]
+    E-->>O: gives its answer on each condition, and each fault that a run of a prompt showed with its cause (Result) [P4.2]
     opt the trial finds more to do [P4.2]
       O->>O: weighs the change that each finding asks for (Result) [P5.1]
+      opt a run of a prompt showed a fault [P2.1]
+        O->>U: gives the facts, their cause, and the fix that mends the cause (Problem) [P2.1]
+        U->>O: agrees to a fix (Decision) [P2.1]
+      end
       opt a finding's problem holds, and the purpose needs its change [P5.1]
         O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
       end
@@ -571,7 +594,13 @@ sequenceDiagram
       opt the user's words bear on how the work goes on, beyond the deliverables to mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      opt a change is left to make [P5.1]
+      alt a run of a prompt showed the fault [P2.1]
+        O->>O: judges the run from its transcript (Problem) [P5.1]
+        O->>U: gives the facts, their cause, and the fix that mends the cause (Problem) [P2.1]
+        U->>O: agrees to a fix (Decision) [P2.1]
+        O->>S: gives the aim, with a new task in this stage whose next role is the prompt's generator (Task) [P9.7]
+        Note over O,S: the task goes on as "A task in its stage" shows, its evaluator told the pinpoint to verify again
+      else another change is left to make [P5.1]
         O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
         O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
         S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]

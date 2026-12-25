@@ -22,15 +22,7 @@
     "what": "Have rn, when it makes a prompt, go from role-play, to design and making, to a role-play that forms hypotheses, to a check of each at its one point, to a UAT, so that it makes the prompt while seeing that the AI acts as meant.",
     "why": "End the round of adding steps and instructions, running the whole, and mending by the result alone, which takes long, turns the prompt into a pile of ad hoc instructions, and never shows why a good result came."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Bring rn into the split of a prompt's making by AI: plugins/rn/domain/best-practices/prompt/best-practice.json, plugins/rn/domain/orchestrator.md, and plugins/rn/domain/evaluator.md, with each document that describes them brought into step.",
-      "kind": "prompt",
-      "stage": "development-and-tests",
-      "next": "fixer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "The user has the work done again from its hearing. What the branch changed so far may stay, and is weighed again by what this hearing settles. Only the issue and what the user said to rn themselves hold, not what dog added to the request or in its messages.",
