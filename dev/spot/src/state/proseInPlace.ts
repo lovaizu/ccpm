@@ -9,6 +9,22 @@ export type ProseTranslation = {
   isMisnumbered?: boolean;
 };
 
+const STRING_WITH_ITS_KEY_AND_COMMA = /^((?:"(?:[^"\\]|\\.)*"\s*:\s*)?")(?:[^"\\]|\\.)*(",?)$/;
+const QUOTED_AT_AN_END = /^\p{Quotation_Mark}|\p{Quotation_Mark}$/u;
+
+// Haiku at times copies a string's key, quotes, and comma with the prose, and translates the
+// sentence alone.
+function withinItsQuotes(piece: ProseTranslation): ProseTranslation {
+  const [, opening, closing] = STRING_WITH_ITS_KEY_AND_COMMA.exec(piece.prose) ?? [];
+  const text = piece.translation.trim();
+  if (opening === undefined || text === "" || QUOTED_AT_AN_END.test(text)) return piece;
+  const escaped = text.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found));
+  return { ...piece, translation: `${opening}${escaped}${closing}` };
+}
+
+const byLine = (translations: readonly ProseTranslation[]) =>
+  Map.groupBy(translations.map(withinItsQuotes), ({ lineNumber }) => lineNumber);
+
 function canStandInLine({ translation }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it
   // beside another number.
@@ -66,8 +82,8 @@ export function withProseTranslated(
   translations: readonly ProseTranslation[],
   earlier: readonly ProseTranslation[] = [],
 ): { shown: string; isWhole: boolean } {
-  const now = Map.groupBy(translations, ({ lineNumber }) => lineNumber);
-  const before = Map.groupBy(earlier, ({ lineNumber }) => lineNumber);
+  const now = byLine(translations);
+  const before = byLine(earlier);
   const lines = source.split("\n").map((written, at) => {
     const later = lineShown(written, now.get(at + 1) ?? []);
     const former = lineShown(written, before.get(at + 1) ?? []);

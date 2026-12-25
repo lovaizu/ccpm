@@ -177,6 +177,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend the placing of a translation in its line, so that the key and the quotes that a model copied with the prose stay the file's own.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

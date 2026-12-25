@@ -772,11 +772,12 @@ Strategies:
 - The mod hands the model each line of a run with its number, and the model replies, as structured
   output, with only the prose it translated, each piece as its line's number, the prose as the line
   holds it, and its translation, so a run with nothing to translate has an empty reply. The page
-  puts each translation in its prose's place in the line. Where the line of that number doesn't hold
-  the prose, and one line alone of the passage does, the translation goes in that one. A piece whose
-  prose is in neither, or stands in its line more often than the model translated it, or whose
-  translation is blank or holds a line break leaves only that line as written, and a reply that
-  breaks the shape leaves as written only what it gave no translation of. [P1.2, S4]\
+  puts each translation in its prose's place in the line, or between the quotes of a string that
+  came as prose with its quotes, where the translation lacks them. Where the line of that number
+  doesn't hold the prose, and one line alone of the passage does, the translation goes in that one.
+  A piece whose prose is in neither, or stands in its line more often than the model translated it,
+  or whose translation is blank or holds a line break leaves only that line as written, and a reply
+  that breaks the shape leaves as written only what it gave no translation of. [P1.2, S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
   model's reply, where a slip in copying them could break the line, so they stay the file's own,
   and a pick on a translated line names that line. The model at times copies the prose exactly and

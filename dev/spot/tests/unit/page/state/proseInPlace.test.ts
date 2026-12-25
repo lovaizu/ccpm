@@ -39,6 +39,44 @@ test.each([
     ],
     'say("Done"); // The end',
   ],
+  [
+    "strings that came with their key, quotes, and comma, the translations without them",
+    '"id": "N8",\n"why": "A maintainer finds the place.",\n"Take each case."',
+    [
+      { lineNumber: 1, prose: '"id": "N8",', translation: "N8" },
+      {
+        lineNumber: 2,
+        prose: '"why": "A maintainer finds the place.",',
+        translation: "保守担当者が場所を見つけます。",
+      },
+      { lineNumber: 3, prose: '"Take each case."', translation: "各ケースを取り上げます。" },
+    ],
+    '"id": "N8",\n"why": "保守担当者が場所を見つけます。",\n"各ケースを取り上げます。"',
+  ],
+  [
+    "a string that came with its key, quotes, and comma, the translation with them too",
+    '"why": "It keeps notes.",',
+    [
+      {
+        lineNumber: 1,
+        prose: '"why": "It keeps notes.",',
+        translation: '"why": "メモを残します。",',
+      },
+    ],
+    '"why": "メモを残します。",',
+  ],
+  [
+    "a string that came with its quotes, the translation without them but with quotes of its own inside",
+    String.raw`"Press \"Open\" or \"Close\"."`,
+    [
+      {
+        lineNumber: 1,
+        prose: String.raw`"Press \"Open\" or \"Close\"."`,
+        translation: String.raw`次の"開く"か\"閉じる\"を押します。`,
+      },
+    ],
+    String.raw`"次の\"開く\"か\"閉じる\"を押します。"`,
+  ],
 ])(
   "Given %s, when the translations of its prose are put in, then each reads in the prose's place, the rest as written",
   (_, run, translations, translated) => {
