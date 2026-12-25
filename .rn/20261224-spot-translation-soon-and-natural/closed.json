@@ -104,6 +104,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend the words added to a passage's request, so that Haiku starts to write each part as soon as before.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

@@ -648,8 +648,8 @@ Strategies:
   Intent: the user starts to read sooner, what the first reply left out comes while they read the
   rest, and the names stay ones that a reader knows.\
   Over: a model that plans each passage first, as Haiku's first translation of spot's README then
-  came after about 12 seconds in place of about 2 on 2026-12-25. It left 12 of the 227 lines of
-  prose in English in place of 22, but asking once more reaches such lines without that wait.\
+  came after about 12 seconds in place of about 3 on 2026-12-25. It left 12 of the 227 lines of
+  prose in English in place of 48, but asking once more reaches such lines without that wait.\
   Over: no planning where the page asks once more, as Haiku then left 27 of 145 lines of prose in
   English in place of 9 that day.\
   Over: the names asked for with no planning too, as they then came out worse, with a loanword for

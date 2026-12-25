@@ -143,8 +143,7 @@ function translatedBlockReader(blocks: readonly Block[]): (item: unknown) => unk
 
 const WHOLE_BLOCKS = {
   part: "",
-  replyWith:
-    "Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.",
+  replyWith: "Reply with each of them, by its id, and no other.",
   reply: BLOCKS_REPLY,
   itemReaderFor: translatedBlockReader,
   written: "a thing's name in the document",
@@ -172,7 +171,7 @@ const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
         : `<block id="${block.id}">\n${numbered(block)}\n</block>`,
     part: "the prose in ",
     replyWith:
-      "Reply with each piece of their prose, by its line's number, and none of any other block. Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.",
+      "Reply with each piece of their prose, by its line's number, and none of any other block.",
     reply: PIECES_REPLY,
     itemReaderFor: () => (item) => (v.is(PieceTranslated, item) ? [item] : []),
     written: "a thing's name in the file's prose, never an identifier or a key of its code",

@@ -43,7 +43,7 @@ const passageSystemOf = (form: "markdown" | "html" | "source", shape: string) =>
 const BLOCKS_SHAPE =
   '"blocks", a list of objects of "id", a block\'s id, and "text", its translation.';
 const PIECES_SHAPE =
-  '"translations", a list of objects of "lineNumber", the number of the piece\'s line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations".';
+  '"translations", a list of objects of "lineNumber", the number of the piece\'s line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations". Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.';
 
 const MARKDOWN = { language: "ja", form: "markdown", whole: WHOLE };
 const DOCUMENT = `<document>
@@ -62,7 +62,7 @@ test.each([
 <block id="1">It keeps each note.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
   ],
   [
     "with names, for Haiku",
@@ -74,7 +74,7 @@ note = メモ
 <block id="2">A pick names its lines.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>, calling each thing and wording each label as <names> gives it. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>, calling each thing and wording each label as <names> gives it. Reply with each of them, by its id, and no other.`,
   ],
 ])(
   "Given a passage of a Markdown file %s, when the model is asked, then the whole file goes first, for the cache, and then the passage",
@@ -117,7 +117,7 @@ test("Given a passage of an HTML file, when the model is asked, then it's told t
 <block id="1">It keeps <b>each</b> note.</block>
 </blocks_to_translate>
 
-Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other. Translate each block whole, from its first word to its last.`,
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
       },
     ],
     maxTokens: 64000,
@@ -166,7 +166,7 @@ test("Given a passage of a code file, when the model is asked, then each line go
 </block>
 </blocks_to_translate>
 
-Translate the prose in each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each piece of their prose, by its line's number, and none of any other block. Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.`,
+Translate the prose in each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each piece of their prose, by its line's number, and none of any other block.`,
       },
     ],
     maxTokens: 64000,
