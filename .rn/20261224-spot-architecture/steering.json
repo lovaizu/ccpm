@@ -24,12 +24,23 @@
   },
   "tasks": [
     {
+      "id": "010",
+      "task": "Mend .rn/20261224-spot-architecture/design.md to the code that #314, #256, #297, and #331 brought to main, so that tasks 003 to 005 are built on spot as it now is.",
+      "kind": "software-design",
+      "rests_on": [
+        "レイヤ、状態の持ち主、置き場所の決定は変えない。main で変わったコードのために要る所だけを直す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
       "id": "003",
       "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
       "rests_on": [
         "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "始めるのは #314 が main に入ってから。いまのコードで全部通ることを確かめ、続く変更の守りにする。"
+        "いまのコードで全部通ることを確かめ、続く変更の守りにする。"
       ],
       "stage": "development-and-tests",
       "next": "generator"
@@ -40,7 +51,7 @@
       "kind": "code",
       "rests_on": [
         "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "始めるのは #314 が main に入り、守りのテストが揃ってから。"
+        "始めるのは、守りのテストが揃ってから。"
       ],
       "stage": "development-and-tests",
       "next": "generator"
@@ -51,7 +62,7 @@
       "kind": "code",
       "rests_on": [
         "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "始めるのは #314 が main に入り、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
+        "始めるのは、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
         "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
       ],
       "stage": "development-and-tests",
@@ -92,7 +103,7 @@
     "要件、設計、開発とテスト、リファクタリング、点検の全部を、一つの PR で行う。",
     "機能を足さない作業なので、今までどおり使えることはテストで確かめ、ユーザーに画面の確認を頼まない。開発とテストの段階は、テストが通れば終わりとし、結果だけを伝える。2026-12-24 の時点で、実際の Chromium で動くテスト(dev/spot/tests/e2e)は、コメントの往復、質問、PR の差分2種類、スレッド欄の幅の5件だけで、HTML、JSON、翻訳、再訪時の復元を通すものはなく、mod は代役である。コードを変える前に、足りない主な操作のテストと、本物の mod と本物のサーバーをつなぐテストを置く。変える前と後の主な画面を画像で比べ、違いがないことも確かめる。",
     "主な画面の layout テストを常設し、CI で毎回動かす。重なり、はみ出し、狭すぎる幅を、画像でなく要素の位置と幅で調べる。幅や動きの崩れが #205、#257、#297 と続いたため。画像の比較は、この PR で変える前と後に一度行うだけで、残さない。",
-    "コードを変え始めるのは #314 が main に入ってから。#314 と同じファイル(翻訳の hooks、server、画面)を書き換えるので、先に変えると二重に直すことになるため。設計は先に進める。#257、#297、#256、#312、HTML ファイルの作業は、main に入ったものから取り込む。#256 はコメントの行の持ち方を変えるので、状態の設計はそれを受け入れられる形にする。"
+    "#314、#256、#297、#257、#331 は main に入り、この枝に取り込み済み(2026-12-26)。コードを変え始めてよい。残る #312 は、main に入ったら取り込み、後に入る側が合わせる。"
   ],
   "flow": {
     "stages": [
