@@ -54,17 +54,8 @@
       "next": "generator"
     },
     {
-      "id": "015",
-      "task": "Refactor rn's prompts that the pull request changed, clearing the wordiness that an AI writes.",
-      "kind": "prompt",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "016",
-      "task": "Refactor the architecture strategies that the pull request changed, clearing the wordiness that an AI writes.",
+      "task": "Refactor the architecture strategies of rn and dog, dev/rn/architecture-strategy.md and dev/dog/architecture-strategy.md, clearing the wordiness that an AI writes.",
       "kind": "architecture",
       "rests_on": [
         "The Test strategy of rn names its test targets Unit and E2E, where the test strategy guide and dog say Parts, Architecture, and Product: rn takes the guide's.",
@@ -72,19 +63,46 @@
       ],
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "017",
-      "task": "Refactor the READMEs that the pull request changed, clearing the wordiness that an AI writes.",
+      "task": "Refactor the READMEs plugins/rn/README.md, plugins/dog/README.md, plugins/overnight/README.md, and dev/README.md, clearing the wordiness that an AI writes.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor"
+    },
+    {
+      "id": "018",
+      "task": "Refactor the product visions of rn and dog, dev/rn/product-vision.md and dev/dog/product-vision.md, clearing the wordiness that an AI writes.",
+      "kind": "product-vision",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor"
+    },
+    {
+      "id": "019",
+      "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "020",
+      "task": "Refactor spot's README, plugins/spot/README.md, clearing the wordiness that an AI writes.",
       "kind": "readme",
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
     },
     {
-      "id": "018",
-      "task": "Refactor the product visions that the pull request changed, clearing the wordiness that an AI writes.",
+      "id": "021",
+      "task": "Refactor spot's product vision, dev/spot/product-vision.md, clearing the wordiness that an AI writes.",
       "kind": "product-vision",
       "refactor": "refactor-doc",
       "stage": "refactoring",
