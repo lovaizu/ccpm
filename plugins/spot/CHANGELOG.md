@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- The button at the top left of the file list hides it and shows it again, so the open file gets its room, and the page keeps your choice.
+- The button at the top right of the file list expands all its folders at once, then collapses them.
+
 ### Changed
 
 - An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.

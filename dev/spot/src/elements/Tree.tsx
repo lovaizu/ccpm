@@ -1,5 +1,6 @@
 // How a tree of paths looks, the pink dot of a new answer marking only what the user acts on.
 import {
+  createTreeController,
   Tree as UiTree,
   TreeGroup,
   TreeItem,
@@ -9,8 +10,11 @@ import {
   type TreeItemData,
   type TreeItemState,
 } from "@ui-sdk/solid/tree";
-import { For, Match, type ParentProps, Show, Switch } from "solid-js";
+import { createSignal, For, Match, type ParentProps, Show, Switch } from "solid-js";
 import Dot from "./Dot";
+import IconButton from "./IconButton";
+import { ChevronsApart, ChevronsTogether } from "./Icons";
+import PaneHeader from "./PaneHeader";
 
 type RowEnds = {
   counts: ReadonlyMap<string, number>;
@@ -105,7 +109,10 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
 
 export default function Tree(props: {
   label: string;
+  openAllLabel: string;
+  foldAllLabel: string;
   paths: string[];
+  folders: ReadonlySet<string>;
   current: string | undefined;
   onChoose: (path: string) => void;
   counts: ReadonlyMap<string, number>;
@@ -116,16 +123,42 @@ export default function Tree(props: {
   freshLabel: string;
   holdsFreshLabel: string;
 }) {
+  const controller = createTreeController();
+  const [open, setOpen] = createSignal<string[]>([]);
+  const isAllOpen = () => props.folders.isSubsetOf(new Set(open()));
+  // Not by expandAll(), which from then on opens again each folder that the user folds, once the
+  // folder around it opens.
+  const openAll = () => controller.setExpanded([...controller.getExpanded(), ...props.folders]);
+  const turnAll = () => void (isAllOpen() ? controller.collapseAll() : openAll());
   return (
-    <UiTree
-      aria-label={props.label}
-      class="p-1"
-      paths={props.paths}
-      mode="none"
-      current={props.current ?? null}
-      onAction={(value) => props.onChoose(value)}
-    >
-      <Rows items={treeFromPaths(props.paths)} ends={props} />
-    </UiTree>
+    <div class="flex h-full flex-col">
+      <PaneHeader class="shrink-0 justify-end bg-canvas px-1">
+        <Show when={props.folders.size > 0}>
+          <IconButton
+            label={isAllOpen() ? props.foldAllLabel : props.openAllLabel}
+            onClick={turnAll}
+          >
+            <Show when={isAllOpen()} fallback={<ChevronsApart />}>
+              <ChevronsTogether />
+            </Show>
+          </IconButton>
+        </Show>
+      </PaneHeader>
+      {/* The tree scrolls under its header, not behind it, so that no button covers a focused row. */}
+      <div class="min-h-0 flex-1 overflow-auto">
+        <UiTree
+          controller={controller}
+          aria-label={props.label}
+          class="p-1"
+          paths={props.paths}
+          mode="none"
+          current={props.current ?? null}
+          onExpandedChange={(expanded) => setOpen(expanded)}
+          onAction={(value) => props.onChoose(value)}
+        >
+          <Rows items={treeFromPaths(props.paths)} ends={props} />
+        </UiTree>
+      </div>
+    </div>
   );
 }

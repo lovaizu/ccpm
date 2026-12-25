@@ -21,6 +21,9 @@ const Preferences = JsonObject(
     ),
     /** In CSS pixels. */
     files: v.optional(width),
+    filesHidden: v.optional(
+      v.boolean('the preference "filesHidden" must be true or false, or left out'),
+    ),
     /** In CSS pixels. */
     lane: v.optional(width),
     model: v.optional(
