@@ -106,6 +106,43 @@ test("Given the diff of a file with both sides in Japanese, when it's read in th
   ]);
 });
 
+test("Given a diff that changes one line of a wrapped comment and adds another comment whole, when it's read in the page's language, then the first goes line by line, each change showing on its own line, and the other goes as one", async () => {
+  const diffOfNotes = ([kept, before, after, ...added]: string[]): Diff => ({
+    diff: `@@ -1,2 +1,5 @@\n ${kept}\n-${before}\n+${after}\n+\n+${added.join("\n+")}\n`,
+    sides: { old: `${kept}\n${before}\n`, new: `${kept}\n${after}\n\n${added.join("\n")}\n` },
+  });
+  const { read, asked } = await readTracked(
+    diffOf(
+      "days.ts",
+      diffOfNotes(["// 記録は", "// 30 日残る。", "// 90 日残る。", "// 新しい", "// 行です。"]),
+    ),
+    () =>
+      answerPieces(
+        0,
+        [1, "記録は", "Records stay"],
+        [2, "90 日残る。", "for 90 days."],
+        [4, "新しい行です。", "A new line."],
+      ),
+    () => answerPieces(1, [1, "記録は", "Records stay"], [2, "30 日残る。", "for 30 days."]),
+  );
+  expect([asked[0], read.at(-1)]).toEqual([
+    firstPassage("days.ts", [
+      { id: 1, text: "// 記録は\n// 90 日残る。" },
+      { id: 4, text: "// 新しい行です。" },
+    ]),
+    [
+      diffOfNotes([
+        "// Records stay",
+        "// for 30 days.",
+        "// for 90 days.",
+        "// A new",
+        "// line.",
+      ]),
+      false,
+    ],
+  ]);
+});
+
 test("Given the diff of a file that gives no sides and holds neither whole, as one too large, when it's read in the page's language, then there's no translation of it, and none goes to be translated", async () => {
   const diff: Diff = { diff: "@@ -1 +1 @@\n-// 古い\n+// 新しい\n", sides: null };
   expect(await readTracked(diffOf("large.ts", diff))).toEqual({

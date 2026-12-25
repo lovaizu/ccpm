@@ -1,6 +1,5 @@
 import { asked, bodiesAsked, notices } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
-import { FIRST_PASSAGE_CHARS } from "../../../../../src/state/passages";
 import {
   answerPassage,
   answerPieces,
@@ -314,6 +313,67 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
   ]);
 });
 
+const marked = () =>
+  [...(page?.querySelectorAll(".bg-mark") ?? [])].map((part) => part.textContent);
+
+test.each([
+  [
+    "an item of a list",
+    "ul > li .cursor-pointer",
+    "green",
+    ['{"tags": [', '  "red",', '  "green"', "]}"],
+    ['{"tags": [', '  "zero",', '  "red",', '  "green"', "]}"],
+    ["green"],
+  ],
+  [
+    "a cell of a table",
+    "td [data-start]",
+    "b",
+    ['{"values": [', '  {"t": "a", "n": 1},', '  {"t": "b", "n": 2}', "]}"],
+    [
+      '{"values": [',
+      '  {"t": "z", "n": 0},',
+      '  {"t": "a", "n": 1},',
+      '  {"t": "b", "n": 2}',
+      "]}",
+    ],
+    ["b"],
+  ],
+  [
+    "an item that shares its line with others, whose own path moves off the line",
+    "ul > li .cursor-pointer",
+    "red",
+    ['{"tags": [', '  "red", "green"', "]}"],
+    ['{"tags": [', '  "zero",', '  "one",', '  "red", "green"', "]}"],
+    [],
+  ],
+  [
+    "an item that shares its line with others, whose path stays",
+    "ul > li .cursor-pointer",
+    "green",
+    ['{"tags": [', '  "red", "green"', "]}"],
+    ['{"name": "spot",', '"tags": [', '  "red", "green"', "]}"],
+    ["green"],
+  ],
+  [
+    "the table that is the whole value, which has no path,",
+    "th",
+    "t",
+    ['[{"t": "a"},', ' {"t": "b"}]'],
+    ["", '[{"t": "a"},', ' {"t": "b"}]'],
+    // The number in the margin, then the table's name and values.
+    ["2tab"],
+  ],
+])(
+  "Given the comment form open on %s of a JSON file, when a fix adds to the file before it, then the mark lies on that part alone, or on none where several may be it",
+  async (_given, selector, text, before, after, marks) => {
+    await show(before);
+    await pickText(selector, text);
+    await changeFile(PATH, after);
+    expect(marked()).toEqual(marks);
+  },
+);
+
 const translate = () => toggleNamed(page, "Translate");
 
 // Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
@@ -392,52 +452,73 @@ test("Given a JSON file shown as Source, when the user turns translation on, the
   ]);
 });
 
-// Two runs, as a blank line parts them, each a passage of its own, as the spaces at the end of the
-// first fill the file's first passage: the note's, lines 1 to 2, and the name's, lines 4 to 5.
-function twoRunsOf(tag: string): string[] {
-  const note = `  "note": "開いてすぐ読めます。${tag}",`;
-  const opening = "{".padEnd(FIRST_PASSAGE_CHARS - `\n${note}`.length);
-  return [opening, note, "", `  "name": "名前です。${tag}"`, "}"];
-}
+// One run, whose two sentences a passage's reply gives together.
+const sentencesOf = (tag: string) => [
+  "{",
+  `  "name": "名前です。${tag}",`,
+  `  "note": "開いてすぐ読めます。${tag}",`,
+  '  "port": 8080',
+  "}",
+];
 
 test.each([
-  ["Rendered", "a bare quote", "開いてすぐ読めます。", 'It "reads".'],
-  ["Source", "a key translated", "note", "メモ"],
-] as const)(
-  "Given a JSON file of two runs in its %s view, when the first run's translation comes with %s and then the second's comes, then the first run alone shows as written, the second reads translated, and the user is told once why",
-  async (view, _, prose, translation) => {
-    const before = (await notices()).length;
-    await show(twoRunsOf(view), 2);
-    if (view === "Source") await after(() => choose(page, "Source"));
+  ["no comma at its end", (note) => [`"note": "${note}",`, '"note": "It reads."']],
+  ["stray marks at its end", (note) => [note, 'It reads."}]}']],
+  ["「」 in place of its quotes", (note) => [`"${note}"`, "「It reads.」"]],
+  ["its opening quote taken as prose", (note) => [`"${note}`, "It reads."]],
+  ["a bare quote", (note) => [note, 'It "reads".']],
+  ["an escape that JSON lacks", (note) => [note, String.raw`It\'s read.`]],
+  ["its key translated", () => ["note", "メモ"]],
+] satisfies [string, (note: string) => [prose: string, translation: string]][])(
+  "Given a JSON file, when the translation of one line comes with %s, then that line alone stays as written until its run, asked for again, brings one that fits",
+  async (form, broken) => {
+    const written = sentencesOf(form);
+    const note = `開いてすぐ読めます。${form}`;
+    await show(written, 2);
+    await after(() => choose(page, "Source"));
+    asked.length = 0;
     await after(() => translate()?.click());
-    await answerPieces(0, [2, prose, translation]);
-    await answerPieces(1, [4, `名前です。${view}`, `It's a name. ${view}`]);
-    expect([
-      view === "Source" ? linesShown() : shown().pairs,
-      (await notices()).slice(before),
-    ]).toEqual([
-      view === "Source"
-        ? [
-            ...twoRunsOf(view)
-              .slice(0, 3)
-              .map((line, at) => `${at + 1}${line}`),
-            `4  "name": "It's a name. ${view}"`,
-            "5}",
-          ]
-        : [
-            ["note", `開いてすぐ読めます。${view}`],
-            ["name", `It's a name. ${view}`],
-          ],
-      [
-        {
-          type: "info",
-          title:
-            "spot: the translation of lines 1-2 names this file's parts by other paths, so those lines show as written",
-        },
-      ],
+    await answerPieces(0, [2, `名前です。${form}`, "It's a name."], [3, ...broken(note)]);
+    const first = linesShown();
+    const sent = passagesAsked().length;
+    await answerPieces(1, [3, note, "It reads."]);
+    const numbered = written.map((line, at) => `${at + 1}${line}`);
+    expect([first, sent, linesShown()]).toEqual([
+      numbered.with(1, `2  "name": "It's a name.",`),
+      2,
+      numbered.with(1, `2  "name": "It's a name.",`).with(2, '3  "note": "It reads.",'),
     ]);
   },
 );
+
+test("Given a JSON file drawn as a document, when the translation of one line breaks the JSON in both replies, then that line reads as written and the other translated, the user is told once, and the browser keeps nothing of the run", async () => {
+  const before = (await notices()).length;
+  await show(sentencesOf("twice"), 2);
+  await after(() => translate()?.click());
+  const name: [number, string, string] = [2, "名前です。twice", "It's a name."];
+  const note: [number, string, string] = [3, "開いてすぐ読めます。twice", 'It "reads".'];
+  await answerPieces(0, name, note);
+  await answerPieces(1, name, note);
+  expect([
+    shown().pairs,
+    (await notices()).slice(before),
+    Object.keys(localStorage).filter((key) => key.includes("開いてすぐ読めます。twice")),
+  ]).toEqual([
+    [
+      ["name", "It's a name."],
+      ["note", "開いてすぐ読めます。twice"],
+      ["port", "8080"],
+    ],
+    [
+      {
+        type: "error",
+        title:
+          "spot: the translation of some lines doesn't fit into them, so those lines show as written",
+      },
+    ],
+    [],
+  ]);
+});
 
 test("Given a .json file with a comment, which isn't strict JSON, in Japanese, when the user turns translation on, then its run goes to be translated as source, and its lines show from the translation as a code file's, with no check of its paths", async () => {
   const lines = ["{", "  // 待ち受けるポートです。", '  "port": 8080', "}"];

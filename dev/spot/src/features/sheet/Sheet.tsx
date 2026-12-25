@@ -15,6 +15,7 @@ import {
   MODEL_TRAITS,
   type TranslationModel,
 } from "../../../../../plugins/spot/server/translationModel";
+import BelowHeader from "../../elements/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
@@ -31,6 +32,7 @@ import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import {
   keepWidthPx,
   nextTranslationModel,
+  useFilesHidden,
   useTranslationModel,
   widthPxOf,
 } from "../../state/preferences";
@@ -38,6 +40,7 @@ import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import type { Body, Parts } from "./kind";
+import { rangeNow, withSeen } from "./linesSeen";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
@@ -93,9 +96,11 @@ function ViewSwitch(props: { when: boolean; rendered: boolean }) {
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
 // lies on the chrome's gray, as MarkdownSheet sets it on a sheet of its own.
 function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
+  const [isFilesHidden] = useFilesHidden();
   return (
     <Panes
       together
+      hiddenBeside={isFilesHidden()}
       widthsPx={{ lane: widthPxOf("lane") }}
       onWidthPx={(_, widthPx) => keepWidthPx("lane", widthPx)}
     >
@@ -255,8 +260,17 @@ function FileHeader(props: {
   onClose: () => void;
   children?: JSX.Element;
 }) {
+  const [isFilesHidden] = useFilesHidden();
   return (
-    <PaneHeader class={["gap-3 pr-2 pl-4", props.marked ? "bg-mark" : "bg-sheet"]} data-line={0}>
+    <PaneHeader
+      class={[
+        "gap-3 pr-2",
+        // Clear of the button that shows the file tree again, which lies here while it's hidden.
+        isFilesHidden() ? "pl-11" : "pl-4",
+        props.marked ? "bg-mark" : "bg-sheet",
+      ]}
+      data-line={0}
+    >
       <h2 class="min-w-0 flex-1 truncate font-mono text-code">{props.path}</h2>
       {props.children}
       <IconButton label={t("file.close")} onClick={() => props.onClose()}>
@@ -276,19 +290,33 @@ export default function Sheet(props: {
   fill?: boolean;
   header?: JSX.Element;
   body: Body;
+  /** The file's own, whatever the view shows, a line that the page doesn't have being a hole. */
+  sourceLines: string[];
   elementOn: (range: LineRange | undefined) => number;
   topPxOf: (sheet: HTMLElement, element: number) => number;
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
 }) {
   const threads = () => threadsOn(props.path, props.onDiff);
+  const now = (range: LineRange | undefined) => rangeNow(range, props.sourceLines);
+  const elementOn = (range: LineRange | undefined) => props.elementOn(now(range));
   const { open, openThread, onOpen, openForm, form } = useCards(
     () => props.path,
     () => props.onDiff,
     threads,
     () => keptView().open,
-    (range) => props.elementOn(range),
+    elementOn,
   );
-  const selected = () => props.selectedOf(open(), openThread());
+  // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
+  const pick = (range: LineRange) => openForm(withSeen(range, props.sourceLines));
+  // A memo, as each line of the file reads it, and each search for where the lines now lie reads the
+  // whole file.
+  const selected = createMemo(() => {
+    const [card, thread] = [open(), openThread()];
+    return props.selectedOf(
+      card?.kind === "form" ? { ...card, range: now(card.range) } : card,
+      thread && { ...thread, lines: now(thread.lines) },
+    );
+  });
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
   const topPxOf = (element: number): number => {
@@ -301,15 +329,27 @@ export default function Sheet(props: {
     const range = selected && linesSelected(selected, framesIn(event.currentTarget, props.onDiff));
     if (range === undefined) return;
     void copySelected(range.text, { x: event.clientX, y: event.clientY });
-    openForm(range);
+    pick(range);
   };
   return (
     <section class="h-full">
-      <Errored fallback={(error) => <Failure error={error} />}>
+      <Errored
+        fallback={(error) => (
+          <BelowHeader>
+            <Failure error={error} />
+          </BelowHeader>
+        )}
+      >
         <FileAndLane
           rendered={props.rendered}
           file={
-            <Loading fallback={<Hint>{props.loading}</Hint>}>
+            <Loading
+              fallback={
+                <BelowHeader>
+                  <Hint>{props.loading}</Hint>
+                </BelowHeader>
+              }
+            >
               <div
                 ref={(element) => {
                   sheet = element;
@@ -325,7 +365,7 @@ export default function Sheet(props: {
                 >
                   {props.header}
                 </FileHeader>
-                {props.body(selected, openForm)}
+                {props.body(selected, pick)}
               </div>
             </Loading>
           }
@@ -336,7 +376,7 @@ export default function Sheet(props: {
                 path={props.path}
                 onPick={() => openForm()}
                 threads={threads()}
-                elementOf={(thread) => props.elementOn(thread.lines)}
+                elementOf={(thread) => elementOn(thread.lines)}
                 topPxOf={topPxOf}
                 open={openThread()?.id}
                 onOpen={onOpen}

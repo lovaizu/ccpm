@@ -7,10 +7,6 @@ do on it.
 
 - To ask about a few words, select them with the mouse on any view of a file. The comment form opens
   on them at once, and spot copies them to the clipboard, since the form takes the keys that copy.
-- A comment keeps the line numbers that you saw when you sent it. While Claude Code still works on
-  an earlier comment on the same file, its fix may add or remove lines and so move your place.
-  Select words there rather than press the line, so that Claude Code can find the place by the words
-  too.
 - The comment and reply fields send by the keys of your Claude Code's prompt, including those that
   your `~/.claude/keybindings.json` sets.
 
@@ -55,7 +51,7 @@ Japanese on the page: each cost comes from one trial, and each wait from three.
 | Model | Cost | First part shown | Whole document shown |
 | --- | --- | --- | --- |
 | Claude Sonnet | about $0.49 | after 1.1 to 1.4 seconds | after 22 to 33 seconds |
-| Claude Haiku | about $0.08 | after 1.4 to 1.9 seconds | after 20 to 21 seconds |
+| Claude Haiku | about $0.08 | after 1.4 to 2.4 seconds | after 20 to 22 seconds |
 
 The model reads the whole file with each part, so that each sentence says who does what, even where
 the original says only "it" or "this" for them. Whichever model you pick, Sonnet lists the names
@@ -71,9 +67,13 @@ rest reads as before.
 ### What Translate leaves as written
 
 - Code, keys, diagrams, and math stay as written.
-- A part whose translation fails, or doesn't fit its place in the file, stays as written. In a view
-  by source lines, a translation that doesn't fit leaves only its own line as written, and the page
-  shows a notice of it. Such a part may go again, at its cost, when you press **Translate** after a
+- At times the model leaves out some parts. The page asks for them once more by itself, so they come
+  a little later than the rest, and add to the cost. A part that the model leaves out again stays as
+  written.
+- A part whose translation fails, or doesn't fit its place in the file, stays as written too. In a
+  view by source lines, that's only its own line, or the lines that its sentences wrap over, and the
+  page shows a notice of it.
+- A part that stays as written may go again, at its cost, when you press **Translate** after a
   reload.
 - A diff whose two versions of the file pass 1 MiB together has no translation.
 
@@ -88,7 +88,9 @@ rest reads as before.
   the address after `#`. A deck that keeps its slide only in its own script, such as reveal.js on
   its default settings, starts again at its first slide.
 - From your repository, the file loads only the files of its own folder and the folders under it, so
-  a file that it names through `../` doesn't load, and the part that uses that file is missing.
+  a file that it names through `../` doesn't load, and the part that uses that file is missing. The
+  same goes for a hidden file or folder, such as `.env`, and for a key or certificate, such as a
+  `.pem` file.
 - **Point** stays on until you press it again or press Esc. Selecting words needs no **Point**.
 
 ## Stop and go on later

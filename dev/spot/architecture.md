@@ -93,9 +93,9 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
   - P5.2: a file shown as it looks runs apart from the page.
   - P5.3: what spot itself sends of the repository's text goes only to Claude Code.
 - P6: spending only on the user's word
-  - P6.1: a file's prose is translated only once the user asks, and each block of it once for each
-    way that the file shows, each language, and each model that the user picks for it, so that a
-    change of the file has only what changed translated again.
+  - P6.1: a file's prose is translated only once the user asks, and each block of it only until its
+    whole translation came, for each way that the file shows, each language, and each model that the
+    user picks for it, so that a change of the file has only what changed translated again.
 - P7: the way the user already works
   - P7.1: a comment or a reply goes by the keys that send in the user's Claude Code prompt.
   - P7.2: the works run on the session's model until the user picks another on the page.
@@ -267,7 +267,7 @@ later visit is a record, not a second holder.
 | App | The language and the color scheme | Kept in Preferences. Until the user picks, the browser's. [S4, S5] |
 | Page | Local or PR, and the open file | In the page's address, and in the View for the next visit. [P3.4] |
 | Page | Rendered or source, and the messages that the user has seen | Kept in the View. [P3.4] |
-| Page | The width of each pane | Kept in Preferences. [S5] |
+| Page | The width of each pane, and whether the file list is hidden | Kept in Preferences. [S5] |
 | Page | The open card, with the lines that a new comment is on | Kept in the View, and closed as the user turns to another file. [P3.4] |
 | Page | What the user is writing, by its place: a comment's or a reply's text, and the options picked on a card | Until the server has kept it. It stays as the user turns to another file, and a reload drops it. [P3.2, P3.5] |
 | Page | Whether Translate is on | For the open file alone, as the user asks file by file. [P6.1] |
@@ -322,7 +322,7 @@ the user notices. Losing either cache loses nothing of the user's.
 
 | Cache | What it saves | When an entry goes | How large it grows | After a failure |
 |---|---|---|---|---|
-| Translations and names, in the browser's storage | The model's cost and wait | Never by age, as a changed text, model, language, view, or way of asking is another entry. Names go once they don't fit the file | Until the storage is full, when the page clears them all | What came whole is kept, and the page asks for the rest once the user turns Translate on again |
+| Translations and names, in the browser's storage | The model's cost and wait | Never by age, as a changed text, model, language, view, or way of asking is another entry. Names go once they don't fit the file | Until the storage is full, when the page clears them all | What came whole is kept. The page asks once more by itself for what an ended reply left out, and for the rest once the user turns Translate on again |
 | The branch's pull request, in the server | 0.6 to 0.9 seconds of `gh`, as measured on 2026-12-24, at each change of a file in PR mode | As a turn or a work ends, either of which may open, retarget, or merge a pull request | One entry for each branch, until the server stops | Nothing is kept, and the next ask runs `gh` again |
 
 Strategies:
@@ -343,7 +343,7 @@ Strategies:
 | The page loses the link | The page says so, keeps what it holds, and links again by itself. [P3.2] |
 | A file or a diff can't be read | Its own place says why, and the threads beside it stay, with what the user types. [P3.1] |
 | `gh` has no pull request to give, or fails | PR mode says why, and Local goes on. [S2] |
-| A translation doesn't come, or doesn't fit | The text stays as written, with why. [S4] |
+| A translation doesn't come, or doesn't fit | The page asks once more for what an ended reply left out. What still lacks its translation stays as written, with why. [S4] |
 | A work fails, or the user stops it | Its thread says so, and the next work on the file starts. [P4.3] |
 | The server stops by itself | The terminal says so, and the works go on until `/spot:up`. [P3.4] |
 
@@ -533,12 +533,22 @@ Strategies:
   has read it called. Names that don't fit may be of another repository's file at the same path, as
   the repositories share the browser's storage.\
   Over: the names from Haiku, as they came after 19 seconds, where Sonnet's came after 10.
-- The mod asks for a passage's translation straight away, with no planning first, and doesn't ask so
-  for the names. [S4]\
+- The mod asks for a passage's translation straight away, with no planning first. It lets the model
+  plan for the names, and where the page asks once more for what a reply left out. [S4]\
   Intent: the user starts to read sooner, and the names stay ones that a reader knows.\
-  Over: a model that plans first, as Haiku's first translation of a slide deck then came after 6 to 9
-  seconds in place of about 1, and read no better.\
-  Over: the names asked for so too, as they then came out worse.
+  Over: a model that plans each passage first, as Haiku's first translation of spot's README then
+  came after about 12 seconds in place of about 3 on 2026-12-25.\
+  Over: no planning where the page asks once more, as Haiku then left 27 of 145 lines of prose in
+  English in place of 9 that day.\
+  Over: the names asked for with no planning too, as they then came out worse.
+- Where a reply ended in its set shape but left out a part of what it was asked for, the page by
+  itself sends the blocks left short alone, once more. Prose of the other language given back
+  unchanged counts as left out. What the second reply leaves out too stays as written. [P6.1, S4]\
+  Intent: the user reads down the file without meeting parts left in the other language, and pays
+  again only for what may be missing.\
+  Over: the parts left as written until the user opens the page anew, as the user then met lines of
+  English in the middle of Haiku's translation.\
+  Over: a third time, as the page would ask without end for a line that only reads like prose.
 - Both models answer at low effort. [P7.4, S4]\
   Intent: the user understands either translation at the first read, and waits and pays no more than
   that takes.\
@@ -552,15 +562,26 @@ Strategies:
   rests on its own lines, not on where it lies in the file. [P6.1, P7.4]\
   Intent: a change of the file sends only the blocks whose text changed, a pick changed back sends
   nothing again, and no translation asked for in an earlier way stands among the new ones.
-- The browser keeps a block that came whole, and a run once every piece of it found its place. Of a
-  reply that broke off, it leaves out the run that the last piece lies in. [P6.1]\
+- The browser keeps the translation of each block that its reply didn't leave short. Of a reply that
+  broke off, it leaves out the run that the last piece lies in. [P6.1]\
   Intent: nothing tells whether a run where the reply broke off had more prose to come.
+- Where prose wraps over several lines, as a paragraph or a comment does, those lines go to the model
+  as one, and the page lays the translation over the same lines. A line
+  that may not go on with the one before stays apart, as does each line of a JSON file, and each of a
+  passage that a diff marks only in part. [P1.2, S4]\
+  Intent: a sentence takes another order in the other language, while each line of the file keeps
+  its number, so that a comment on a translated line still names the file's lines, and a change in a
+  diff shows on the line that the diff marks.\
+  Over: the sentence asked for line by line, as Haiku then said the same on two or more lines in
+  about ten places of spot's README in each run on 2026-12-25, and the whole file took 27 to 35
+  seconds in place of 15 to 19.
 - A model gets a run of source with its lines numbered, and gives back only the prose that it
   translated, which the page puts in its place in the line, or in the one other line of the
   passage that holds that prose where the model slipped on the number. What fits neither stays as
-  written. [P1.2, S4]\
-  Intent: the keys, quotes, and code of a line never pass through the model's reply, so a slip
-  can't break them.\
+  written, and so does a line of a strict JSON file where the translation changes more than the text
+  of its string values. [P1.2, S4]\
+  Intent: the keys, quotes, and code of a line stay the file's own, so a slip of the model can't
+  break them.\
   Over: each translated line whole, as 7 of 99 runs of one JSON file then came back broken by Haiku
   on 2026-12-22, and stayed in English.
 - A view that shows a file's source sends each run that holds a letter, whatever its language, and
@@ -568,9 +589,8 @@ Strategies:
   Intent: the prose of a file reads in the page's language wherever it isn't.\
   Over: the file left as written where its letters are mostly in the page's language, as an English
   code file's Japanese comments then never translated on an English page.
-- A comment on a translation names the line, the side, and the JSON path of the file as written: a
-  diff takes its changes from the files as written, and a run of a JSON file whose translation reads
-  with other paths stays as written. [P1.1, P1.2]\
+- A comment on a translation names the line, the side, and the JSON path of the file as written, and a
+  diff takes its changes from the files as written. [P1.1, P1.2]\
   Intent: Claude Code changes the part that the user meant.
 - The picker puts each translation in its text's place in a rendered HTML file, and leaves as
   written a text whose translation doesn't keep its elements. [P1.2, P5.2]\
@@ -698,8 +718,8 @@ Strategies:
   in the part's own file, by [state
   colocation](https://kentcdodds.com/blog/state-colocation-will-make-your-react-app-faster). [P8.2]\
   Intent: a developer sees by the folder whose state it is.\
-  Over: one folder for every state, as it didn't tell App's state from Page's, and 7 of its 21 files
-  held the translation's logic and no state of the page.
+  Over: one folder for every state, as it didn't tell App's state from Page's, and a third of its
+  files held the translation's logic and no state of the page.
 - `features/file/` and `features/diff/` import neither the other. Each file kind's code lies in
   `features/kinds/<kind>/`, which imports no other kind and no view, and the views reach a kind
   only through `features/kinds/registry.ts`. What the views and the kinds share lies in

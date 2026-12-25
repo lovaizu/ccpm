@@ -155,8 +155,9 @@ time it changes.
 ### "Telling Claude Code which part you mean takes long, and it still guesses wrong."
 
 You press the place on the page, or select a few words there, and spot writes the file's path, the
-line numbers, and the words you selected into the prompt. So you write only what's wrong, and Claude
-Code knows where. If your comment leaves a choice open, Claude Code asks on a card in the thread
+line numbers, and the words you selected into the prompt. The prompt also gives the lines around
+them as you saw them, so Claude Code finds your place even after an earlier fix has moved it. So you
+write only what's wrong, and Claude Code knows where. If your comment leaves a choice open, Claude Code asks on a card in the thread
 instead of guessing.
 
 A comment can also be on a file as a whole, by the plus at the top of the lane, the column of
@@ -209,20 +210,6 @@ with the source lines that it comes from.
   language once you press **Translate**, down to the comments of a code file. Your session's
   Claude Code translates it with Claude Sonnet or Claude Haiku, as you pick, so no other service
   gets the text.
-
-### "Can someone else read your code through the page?"
-
-No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It hands out the
-page itself without a secret, but your repository's files only with one. The page sends the random
-token after the `#` of the address that `/spot:up` gave, never in a request's address. An HTML file
-that you open loads by an address with a key that opens only its folder and the folders under it.
-
-Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
-shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
-script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
-run apart from the page, so they can read neither the page nor a file of your repository outside
-that folder and the folders under it.
 
 ## Documentation
 

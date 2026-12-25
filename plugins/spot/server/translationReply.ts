@@ -50,7 +50,7 @@ export function blocksPartOf(value: unknown): v.InferOutput<typeof BlockTranslat
 const PIECES =
   'a passage\'s translation must be a JSON object of "translations", each a "lineNumber", a "prose", and a "translation"';
 
-/** `lineNumber` counts in the file, from 1. */
+/** `lineNumber` counts in the source as the page sends it, from 1. */
 export const PieceTranslated = JsonObject(
   { lineNumber: v.number(PIECES), prose: v.string(PIECES), translation: v.string(PIECES) },
   PIECES,
@@ -60,8 +60,11 @@ export type PieceTranslated = v.InferOutput<typeof PieceTranslated>;
 
 const Pieces = JsonObject({ translations: v.array(PieceTranslated, PIECES) }, PIECES);
 
+// How to split the prose is asked for here, not in the passage's task, as Haiku plans its reply first
+// where the task ends with such words, though it's told not to, and the user waits for the first
+// piece.
 export const PIECES_REPLY: TranslationReply = {
-  inWords: `Reply with a JSON object alone: "translations", a list of objects of "lineNumber", the number of the piece's line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations".`,
+  inWords: `Reply with a JSON object alone: "translations", a list of objects of "lineNumber", the number of the piece's line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations". Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.`,
   schema: objectOf({
     translations: listOf({
       lineNumber: { type: "integer" },

@@ -2,6 +2,7 @@
 import type { ProseBlock } from "../../elements/translation";
 import { writtenIn } from "../../i18n/written";
 import type { FileProse } from "../../state/passages";
+import type { FitsLine } from "../../state/proseInPlace";
 import { runsOf } from "./runs";
 
 export function markdownProse(path: string, prose: readonly ProseBlock[]): FileProse {
@@ -41,12 +42,13 @@ export function htmlProse(
   };
 }
 
-export function sourceProse(path: string, lines: readonly string[]): FileProse {
+export function sourceProse(path: string, lines: readonly string[], fits?: FitsLine): FileProse {
   return {
     path,
     form: "source",
     blocks: runsOf(lines).flatMap(({ text, linesFrom1 }) =>
       writtenIn([text]) === undefined ? [] : [{ id: linesFrom1.start, text }],
     ),
+    fits,
   };
 }

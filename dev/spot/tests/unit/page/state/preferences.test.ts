@@ -10,6 +10,7 @@ import {
   preferencesOf,
   restorePreferences,
   scheme,
+  useFilesHidden,
   useLanguage,
   useModel,
   useScheme,
@@ -149,6 +150,41 @@ test.each([
       [["/api/preferences", body]],
     ]);
     restorePreferences({});
+  },
+);
+
+test("Given no preference kept, when the page takes them, then the file list shows", () => {
+  restorePreferences({});
+  flush();
+  const [isHidden] = useFilesHidden();
+  expect(isHidden()).toBe(false);
+});
+
+test("Given a hidden file list the server kept, when the page takes the preferences, then the file list is hidden", () => {
+  restorePreferences({ filesHidden: true });
+  flush();
+  const [isHidden] = useFilesHidden();
+  expect(isHidden()).toBe(true);
+});
+
+test.each([
+  ["shown", "hides", {}, true, '{"files":240,"filesHidden":true}'],
+  ["hidden", "shows", { filesHidden: true }, false, '{"files":240,"filesHidden":false}'],
+] as const)(
+  "Given a %s file list of a kept width, when the user %s it, then the server keeps that beside the same width",
+  async (_was, _act, kept, hidden, body) => {
+    restorePreferences({ files: 240, ...kept });
+    flush();
+    asked.length = 0;
+    reply("PUT /api/preferences");
+    const [isHidden, turn] = useFilesHidden();
+    turn();
+    flush();
+    await settle();
+    expect([isHidden(), asked.map((each) => [each.path, each.body])]).toEqual([
+      hidden,
+      [["/api/preferences", body]],
+    ]);
   },
 );
 

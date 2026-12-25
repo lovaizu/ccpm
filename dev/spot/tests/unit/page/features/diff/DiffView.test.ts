@@ -7,6 +7,7 @@ import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
+import { keptView } from "../../../../../src/state/view";
 import { after, choose, mount, settleEach } from "../../mount";
 import {
   answerPassage,
@@ -127,12 +128,19 @@ test("Given the diff of an HTML file, whose kind gives a rendered view of the fi
   ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, ["pr", "diff"]]);
 });
 
-const rows = () =>
-  [
-    ...(page
-      ?.querySelector("diffs-container")
-      ?.shadowRoot?.querySelectorAll("[data-content] > [data-line]") ?? []),
-  ].map((each) => each.textContent);
+const shownRows = () => [
+  ...(page
+    ?.querySelector("diffs-container")
+    ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
+];
+
+const rows = () => shownRows().map((each) => each.textContent);
+
+function clickRow(text: string): void {
+  shownRows()
+    .find((each) => each.textContent === text)
+    ?.click();
+}
 
 // A diff that both sides' files give whole, each side one run of its own, named by the path, as
 // the page asks for a run once.
@@ -184,6 +192,21 @@ test.each(PATHS)(
   },
 );
 
+test("Given a JSON file's diff, when a translation of its new side translates a key, then that line shows as written, and its run is asked for again", async () => {
+  const path = "config/key.json";
+  await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)], 3);
+  await after(() => toggle()?.click());
+  await answerPieces(0, [2, "note", "メモ"]);
+  const read = [rows(), translations().filter((text) => text === newNote(path)).length];
+  // So that the file waits into no other case.
+  await answerPassage(1, []);
+  await answerPassage(2, []);
+  expect(read).toEqual([
+    ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
+    2,
+  ]);
+});
+
 test("Given a code file's diff whose translation is on its way, when the model has written one line's, then that line shows from it, and the others as written", async () => {
   const place = "midway";
   await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
@@ -194,7 +217,13 @@ test("Given a code file's diff whose translation is on its way, when the model h
   await answerPassage(0, []);
   await answerPassage(1, []);
   expect(read).toEqual([
-    [`// 一行目 ${place}`, "// 古い二行目", "// 古い三行目", "// A new line two", "run();"],
+    [
+      `one(); // 一行目 ${place}`,
+      "two(); // 古い二行目",
+      "three(); // 古い三行目",
+      "two(); // A new line two",
+      "run();",
+    ],
     true,
   ]);
 });
@@ -242,17 +271,17 @@ const commentForm = () =>
 function diffOfLines(tag: string): { diff: string; sides: { old: string; new: string } } {
   const path = "src/a.ts";
   return {
-    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n // 一行目 ${tag}\n-// 古い二行目\n-// 古い三行目\n+// 新しい二行目\n run();\n`,
+    diff: `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1,4 +1,3 @@\n one(); // 一行目 ${tag}\n-two(); // 古い二行目\n-three(); // 古い三行目\n+two(); // 新しい二行目\n run();\n`,
     sides: {
-      old: `// 一行目 ${tag}\n// 古い二行目\n// 古い三行目\nrun();\n`,
-      new: `// 一行目 ${tag}\n// 新しい二行目\nrun();\n`,
+      old: `one(); // 一行目 ${tag}\ntwo(); // 古い二行目\nthree(); // 古い三行目\nrun();\n`,
+      new: `one(); // 一行目 ${tag}\ntwo(); // 新しい二行目\nrun();\n`,
     },
   };
 }
 
 test.each([
-  ["a removed line", "// An old line three", "Comment on line 3 of the old side"],
-  ["an added line", "// A new line two", "Comment on line 2 of the new side"],
+  ["a removed line", "three(); // An old line three", "Comment on line 3 of the old side"],
+  ["an added line", "two(); // A new line two", "Comment on line 2 of the new side"],
 ])(
   "Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
   async (_, line, place) => {
@@ -269,12 +298,7 @@ test.each([
       [2, "古い二行目", "An old line two"],
       [3, "古い三行目", "An old line three"],
     );
-    const row = [
-      ...(page
-        ?.querySelector("diffs-container")
-        ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
-    ].find((each) => each.textContent === line);
-    await after(() => row?.click());
+    await after(() => clickRow(line));
     expect(commentForm()).toBe(place);
   },
 );
@@ -294,3 +318,40 @@ test("Given the caret in a field beside the diff, when the user presses an added
   await after(() => number?.click());
   expect(commentForm()).toBe("Comment on line 2 of the new side");
 });
+
+const PATCH = "--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2,2 +2,2 @@\n two\n-three\n+3\n";
+const SIDES = { old: "one\ntwo\nthree\nfour\n", new: "one\ntwo\n3\nfour\n" };
+
+test.each([
+  {
+    given: "an added line of a diff that gives its sides",
+    sides: SIDES,
+    line: "3",
+    range: { start: 3, end: 3, side: "new", seen: "1\tone\n2\ttwo\n3\t3\n4\tfour" },
+    then: "the new side's lines around it",
+  },
+  {
+    given: "an added line of a diff that gives no sides",
+    sides: null,
+    line: "3",
+    range: { start: 3, end: 3, side: "new", seen: "2\ttwo\n3\t3" },
+    then: "the new side's lines around it that the diff holds",
+  },
+  {
+    given: "a removed line",
+    sides: SIDES,
+    line: "three",
+    range: { start: 3, end: 3, side: "old" },
+    then: "no lines around it, as no fix moves the old side's",
+  },
+])(
+  "Given $given, when the user picks it, then the comment form opens with $then",
+  async ({ sides, line, range }) => {
+    await show("src/a.ts", [
+      { base: "abc123", paths: ["src/a.ts"] },
+      { diff: PATCH, sides },
+    ]);
+    await after(() => clickRow(line));
+    expect(keptView().open).toEqual({ kind: "form", range });
+  },
+);

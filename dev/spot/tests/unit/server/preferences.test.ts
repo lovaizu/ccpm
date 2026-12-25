@@ -9,6 +9,7 @@ test("Given every preference, when preferencesOf reads them, then it gives each"
       scheme: "dark",
       language: "ja",
       files: 240,
+      filesHidden: true,
       lane: 320.5,
       model: "sonnet",
       translationModel: "haiku",
@@ -18,6 +19,7 @@ test("Given every preference, when preferencesOf reads them, then it gives each"
     scheme: "dark",
     language: "ja",
     files: 240,
+    filesHidden: true,
     lane: 320.5,
     model: "sonnet",
     translationModel: "haiku",
@@ -38,6 +40,13 @@ test("Given the workers' model named by a full id, when preferencesOf reads it, 
 
 test("Given no preference, when preferencesOf reads them, then it gives none", () => {
   expect(preferencesOf({})).toEqual({});
+});
+
+test("Given yes for whether the files are hidden, when preferencesOf reads it, then it refuses, naming true and false", () => {
+  expect(thrown(() => preferencesOf({ filesHidden: "yes" }))).toEqual({
+    type: WrongMessage,
+    message: 'the preference "filesHidden" must be true or false, or left out, not "yes"',
+  });
 });
 
 test("Given a list, when preferencesOf reads it, then it refuses, naming an object", () => {

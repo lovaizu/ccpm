@@ -43,7 +43,7 @@ const passageSystemOf = (form: "markdown" | "html" | "source", shape: string) =>
 const BLOCKS_SHAPE =
   '"blocks", a list of objects of "id", a block\'s id, and "text", its translation.';
 const PIECES_SHAPE =
-  '"translations", a list of objects of "lineNumber", the number of the piece\'s line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations".';
+  '"translations", a list of objects of "lineNumber", the number of the piece\'s line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations". Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.';
 
 const MARKDOWN = { language: "ja", form: "markdown", whole: WHOLE };
 const DOCUMENT = `<document>
@@ -122,6 +122,14 @@ Translate each block of <blocks_to_translate> into Japanese, as a part of the tr
     ],
     maxTokens: 64000,
     schema: BLOCKS_REPLY,
+  });
+});
+
+test("Given a passage that's asked for again, when the model is asked, then it may plan its reply first, and all else goes as the first time", () => {
+  const asked = { ...MARKDOWN, model: "haiku", blocks: [PICK], names: NAMES };
+  expect(passageRequest({ ...asked, isAskedAgain: true })).toEqual({
+    ...passageRequest(asked),
+    system: systemOf("markdown", BLOCKS_SHAPE),
   });
 });
 

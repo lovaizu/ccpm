@@ -164,6 +164,16 @@ export function useTranslationModel(): [inUse: () => TranslationModel, turn: () 
   ];
 }
 
+export function useFilesHidden(): [isHidden: () => boolean, turn: () => void] {
+  const isHidden = () => preferences().filesHidden === true;
+  return [
+    isHidden,
+    () => {
+      prefer((was) => ({ filesHidden: was.filesHidden !== true }));
+    },
+  ];
+}
+
 export function widthPxOf(pane: PaneName): number | undefined {
   return preferences()[pane];
 }

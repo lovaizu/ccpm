@@ -11,6 +11,7 @@ import {
   MODEL_TRAITS,
   type TranslationModel,
 } from "../../../../plugins/spot/server/translationModel";
+import type { FitsLine } from "./proseInPlace";
 
 export const HARD_LINE_BREAK = "<br>";
 
@@ -23,12 +24,14 @@ export type FileBlock = Block & { lines?: readonly string[] };
 /**
  * `blocks` go in their order down the page. `words` are a rendered file's without its marks, where
  * most letters are prose, and left out for a source, whose code and keys would outnumber its prose.
+ * `fits` is the kind's own rule of what may show for a line of a source.
  */
 export type FileProse = {
   path: string;
   form: PassageAsked["form"];
   blocks: readonly FileBlock[];
   words?: readonly string[];
+  fits?: FitsLine | undefined;
 };
 
 // As in the trials of 2026-12-24.
@@ -60,7 +63,7 @@ export function passagesOf(blocks: readonly FileBlock[], mostChars: number): Fil
 const linesOf = ({ text, lines }: FileBlock): readonly string[] => lines ?? [text];
 
 // Each line goes as a block of its own, so that no break rests on the model's copying it.
-function sentOf(blocks: readonly FileBlock[]): Block[] {
+export function sentOf(blocks: readonly FileBlock[]): Block[] {
   return blocks.flatMap((block) =>
     linesOf(block).flatMap((text, at) =>
       text === ""
@@ -101,7 +104,12 @@ function wholeOf({ form, path, blocks }: FileProse): Block[] {
 export function askedOf(
   file: FileProse,
   passage: readonly FileBlock[],
-  { language, model, names }: Pick<PassageAsked, "language" | "model" | "names">,
+  {
+    language,
+    model,
+    names,
+    isAskedAgain,
+  }: Pick<PassageAsked, "language" | "model" | "names" | "isAskedAgain">,
 ): PassageAsked {
   return {
     language,
@@ -109,6 +117,7 @@ export function askedOf(
     form: file.form,
     blocks: sentOf(passage),
     ...(names && { names }),
+    ...(isAskedAgain && { isAskedAgain }),
     whole: wholeOf(file),
   };
 }

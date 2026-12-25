@@ -6,6 +6,7 @@ import { useRefreshOnChange } from "../../state/files";
 import { diffOf, pullRequest } from "../../state/pullRequest";
 import { kindOf } from "../kinds/registry";
 import type { DiffParts, DiffPlaces } from "../sheet/kind";
+import { newLinesOf } from "../sheet/patch";
 import Sheet, { kindBody, useKindSheet, topIn } from "../sheet/Sheet";
 import DiffLines from "./DiffLines";
 import { rowFrom1Of, rowsOf, type Row } from "./rows";
@@ -54,6 +55,7 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
           }}
         />
       ))}
+      sourceLines={newLinesOf(diff())}
       elementOn={(range) => places().elementOn(range)}
       topPxOf={(sheet, element) => {
         const line = places().frameOf(sheet, element);

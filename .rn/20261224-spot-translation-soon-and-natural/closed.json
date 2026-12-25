@@ -78,6 +78,235 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend dev/spot/architecture.md where it says what becomes of a part that a model's reply leaves out.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Mend the translation so that what a model's reply leaves out of a passage is asked for once more by itself, and a block that the reply broke off in never stands for the whole.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にし、実際の秒数を待たない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend the words added to a passage's request, so that Haiku starts to write each part as soon as before.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend plugins/spot/README.md and CHANGELOG.md where they say what becomes of a part that a model leaves out, and what a translation costs and takes.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend what the inspection found: the names of two test files, and three lines of the CHANGELOG.",
+      "kind": "code",
+      "rests_on": [],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Mend the translation so that a line or block which the model gives back untranslated counts as left out.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Mend the page so that it throws away no translation that the model gave in the page's language.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Mend the check of a reply's blocks so that every branch of it is one that a case calls for.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend the placing of a translation in its line, so that the key and the quotes that a model copied with the prose stay the file's own.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Mend the translation of a JSON file so that a line whose translation breaks the JSON, in whatever way, counts as left out.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "崩れ方の形ごとに規則を足さない。どの崩れ方も一つの規則で拾う。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Mend the page so that no translation that didn't fit its line is kept, whether the second reply gives the line or not.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend what counts as given back untranslated, so that a part of the asked text given back as it was counts too.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend the translation of source lines so that what a line holds beside its prose, such as the mark of a comment, stays, and a line with nothing to translate counts as answered.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "崩れ方の形ごとに規則を足さない。どの崩れ方も一つの規則で拾う。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Mend the ends and the code of a translated source line, so that the page doubles nothing and drops no docstring's quotes or code.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "崩れ方の形ごとに規則を足さない。どの崩れ方も一つの規則で拾う。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Make the translation of a source take each sentence that runs over several lines whole, with the page laying its translation out over those lines.",
+      "kind": "code",
+      "rests_on": [
+        "ソースの訳は、数行にまたがる文をまるごと訳させ、行への割り付けはページがする。読みやすい訳は語順が変わるので、1 行ずつ返させると Haiku は同じ文を繰り返すか、行を空で返した(README で十数か所)。つないだ README の試し 3 回では、残る英語は 0、頼み直しは 12 回から 1〜3 回、全文は 27〜35 秒から 15〜19 秒になった(2026-12-25)。ユーザーは dog を通じて「選べるようにしたよね」と言い、Haiku の表示の崩れを別の Issue に回す案を取らなかった。",
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Mend where a translation laid over several lines is cut, so that no Japanese word parts over two lines.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Mend which lines join, so that a diff's changed line shows its own change and a line that ends a sentence keeps it.",
+      "kind": "code",
+      "rests_on": [
+        "直すのは、Sonnet でも起きるものと、この PR のコードの誤りだけ。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Mend the two comments that say a source's numbers count the file's lines.",
+      "kind": "code",
+      "rests_on": [],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

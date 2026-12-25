@@ -1,0 +1,62 @@
+{
+  "ost": {
+    "outcome": "A user who reviews a file on spot's page sends comment after comment, and each one's work lands on the part they pointed at.",
+    "opportunities": [
+      {
+        "opportunity": "When an earlier comment's fix moves the lines of the file I have open, the mark of the part I picked stays at its old line number and shows on another part, so the page looks as if my comment were on the wrong part.",
+        "solutions": [
+          {
+            "solution": "The page finds where the lines that my comment carries now lie in the file, and shows the mark and the card there, while I write the comment and after I send it.",
+            "target": true,
+            "assumptions": [
+              "Compared with the file as it stands, the few lines that a comment carries show the page where the part now lies, after a fix above it, and after its own work rewrote the picked line."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "When the user sends one comment after another on the same file in spot, have each later comment's work land on the part they pointed at, even after an earlier comment's fix has moved its lines.",
+    "why": "So that they review on without waiting for an earlier fix to end, or checking again that no other part was changed."
+  },
+  "tasks": [],
+  "decisions": [
+    "Talk in Japanese; deliverables in English, the repository's language.",
+    "The way that the user agreed to: a comment carries the few lines around the pick, each with its number, as the page showed them when the user picked, and the worker finds the part by what they say, not by the number alone, and asks in the thread where it can't tell. Over: new line numbers worked out by a diff, alone or beside it, as that needs the whole file kept as the user saw it, and settles nothing where the picked line was rewritten or deleted.",
+    "The user chose development and tests, then the inspection, as #325 redesigns this code afterwards. dev/spot/architecture.md stays as it is, on the user's word.",
+    "rn does every check: unit tests show that the lines reach the prompt, and claude -p runs with the prompt that the finished code makes show that the work lands on the part after lines moved, were deleted, grew, or were all rewritten around it. The user is asked for nothing on the way, then reads what changed on spot's page, explained in Japanese.",
+    "Issue #256's trouble is real. On 2026-12-24, with the worker's prompt of c660a6f8d run by claude -p, an earlier fix added 4 lines above the picked line 13, and the worker rewrote the wrong item in 3 of 3 runs.",
+    "The open comment form keeps its line numbers while an earlier fix changes the file (dev/spot/architecture.md, S1's strategies), so the file read as the comment is sent may already differ from what the user saw.",
+    "Once the work is finished and CI is green, and before the user is told that the pull request can be merged, ask the session \"/dog:up コマンド\" for a review by SendMessage: \"Review lovaizu/ccpm 256-comment-lands-after-lines-move.\" Ask again after commits that change the deliverables follow a review.",
+    "Set aside at the inspection: tests of the refusals of a wrong seen, and seen in view.ts's message on a wrong card, as only spot's own page sends them.",
+    "On 2026-12-25 the user chose to have the mark follow the moved lines in this same pull request, over an issue of its own. It goes through the stages that they chose before, development and tests, then the inspection.",
+    "The mark follows once the comment is sent too, as it would otherwise jump back to the old number at the sending. What the comment sends stays as it was at the pick, its numbers and its lines alike, as the worker finds the part by them. The names of the lines in the form and on the card, such as \"Line 13\", stay as picked too, as the terminal and the prompt name them so.",
+    "Set aside on 2026-12-25: lines added inside a pick of several lines leave the mark at the count of lines picked, as it still starts on the part."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.18.1"
+}

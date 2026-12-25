@@ -14,6 +14,7 @@ export const PassageSent = v.object({
     model: v.string(),
     blocks: v.array(v.object({ id: v.number(), text: v.string() })),
     names: v.optional(v.unknown()),
+    isAskedAgain: v.optional(v.boolean()),
   }),
 });
 
