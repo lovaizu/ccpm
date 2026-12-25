@@ -655,8 +655,8 @@ Strategies:
   blocks alone once more, with the names that went with them before. Where a reply gave no
   translation of some blocks, it left those short, and the last one that it gave too. It left a run
   short where a piece fits no line, or where a line that reads as prose of the other language has no
-  piece. Such prose given back unchanged is no translation, and leaves only its own block or run
-  short. The page shows and keeps at once all that came whole. What the second reply leaves out too
+  piece. Such prose given back unchanged, whole or in part, is no translation, and leaves only its
+  own block or run short. The page shows and keeps at once all that came whole. What the second reply leaves out too
   stays as written, and the page says why. Prose that it gives back unchanged too, or gives nothing
   for where the first gave it back or it only read like prose, is kept as written. [P6.1, S4]\
   Intent: the user reads down the file without meeting parts left in the other language, waits for

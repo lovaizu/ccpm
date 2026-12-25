@@ -653,6 +653,10 @@ const TOP = { lineNumber: 3, prose: "It keeps each note that the", translation: 
 const MIDDLE = { lineNumber: 4, prose: "user wrote, so that they", translation: "メモを残し、" };
 const LAST = { lineNumber: 5, prose: "find it on the page.", translation: "ページで探せます。" };
 const givenBack = (piece: typeof TOP) => ({ ...piece, translation: piece.prose });
+const givenBackInPart = (piece: typeof TOP) => ({
+  ...piece,
+  translation: piece.prose.split(" ").slice(0, -1).join(" "),
+});
 const MIDDLE_AS_WRITTEN = "// ユーザーの\n// user wrote, so that they\n// ページで探せます。";
 
 test.each([
@@ -676,6 +680,13 @@ test.each([
     "gives it back too, beside the first line",
     [TOP, givenBack(MIDDLE), LAST],
     [givenBack(TOP), givenBack(MIDDLE)],
+    MIDDLE_AS_WRITTEN,
+  ],
+  [
+    "gives back untranslated in part",
+    "gives it back in part too, beside the first line",
+    [TOP, givenBackInPart(MIDDLE), LAST],
+    [givenBackInPart(TOP), givenBackInPart(MIDDLE)],
     MIDDLE_AS_WRITTEN,
   ],
 ])(

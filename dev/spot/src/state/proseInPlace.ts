@@ -7,6 +7,7 @@ export type ProseTranslation = {
   prose: string;
   translation: string;
   isMisnumbered?: boolean;
+  isGivenBack?: boolean;
 };
 
 export type FitsLine = (written: string, shown: string) => boolean;

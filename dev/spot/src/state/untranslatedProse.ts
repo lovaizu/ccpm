@@ -30,5 +30,6 @@ export function isGivenBackUntranslated(
   translation: string,
   language: LanguageName,
 ): boolean {
-  return translation.trim() === asked.trim() && readsAsForeignProse(asked, language);
+  const given = translation.trim();
+  return asked.includes(given) && readsAsForeignProse(given, language);
 }

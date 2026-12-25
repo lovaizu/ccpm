@@ -217,6 +217,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Mend what counts as given back untranslated, so that a part of the asked text given back as it was counts too.",
+      "kind": "code",
+      "rests_on": [
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

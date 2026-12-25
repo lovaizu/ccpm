@@ -160,6 +160,11 @@ function replyOfPieces(
 ): Reply {
   const came: ProseTranslation[] = [];
   const placedByProse = inLineOfProse(passage);
+  // The whole prose stands for a part given back, so that the line loses none of it.
+  const wholeWhereGivenBack = (piece: ProseTranslation): ProseTranslation =>
+    isGivenBackUntranslated(piece.prose, piece.translation, language)
+      ? { ...piece, translation: piece.prose, isGivenBack: true }
+      : piece;
   const placed = () => passage.map((run) => placedIn(run, came, cameBefore ?? [], fits));
   const idsPlaced = (ended: HowEnded) => {
     const runs = placed();
@@ -178,9 +183,7 @@ function replyOfPieces(
     const pieces = came.filter((piece) => piece.lineNumber === lineNumber);
     return pieces.length === 0
       ? readsAsForeignProse(line, language)
-      : pieces.some(({ prose, translation }) =>
-          isGivenBackUntranslated(prose, translation, language),
-        );
+      : pieces.some(({ isGivenBack }) => isGivenBack);
   };
   const idsLackingProse = () =>
     new Set(
@@ -190,7 +193,8 @@ function replyOfPieces(
     );
   return {
     take: (part) => {
-      came.push(...readByServer(piecesPartOf, part, unreadable).map(placedByProse));
+      const pieces = readByServer(piecesPartOf, part, unreadable);
+      came.push(...pieces.map(placedByProse).map(wholeWhereGivenBack));
     },
     shownById: () =>
       new Map(
