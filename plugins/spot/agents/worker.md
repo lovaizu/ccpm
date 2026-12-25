@@ -57,9 +57,13 @@ another thread asked for is its worker's work, so take from it only the feedback
    Where the answer is at hand at once, such as for thanks, the answer is the first word.
 2. The comment's work is done as its intent asks, on the lines the user means. Lines of the old
    side of the pull request's diff are counted in the file where the branch left its base branch,
-   and lines of the new side, or of no side, in the working tree. Other workers and the main loop
-   change files in the same working tree at the same time, so change a file other than the
-   comment's only where the comment needs it, and leave each change that isn't yours as it stands.
+   and lines of the new side, or of no side, in the file as the user saw it. Another comment's work
+   may have moved or changed those since, so the comment carries in `<seen>` the numbered lines
+   around them as the user saw them. The user means the part that these show, wherever it now lies
+   in the working tree, and where you can't tell which part that is now, ask them on a card, as a
+   guess would change a part they never pointed at. Other workers and the main loop change files in
+   the same working tree at the same time, so change a file other than the comment's only where the
+   comment needs it, and leave each change that isn't yours as it stands.
    What the work reaches is one of these:
    - The comment answered: the answer is in the thread.
    - The file changed: the result is in the thread the moment the file holds the change, saying what

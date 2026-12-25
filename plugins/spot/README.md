@@ -132,8 +132,10 @@ lines, and shows the file again each time it changes.
 ### "Telling Claude Code which lines you mean takes long, and it still guesses wrong."
 
 You select the lines on the page, and spot writes the file's path and the line numbers into the
-prompt. Claude Code reads exactly the lines that you mean, and you write only what's wrong with
-them. To comment on a file as a whole, press the plus at the top of the lane.
+prompt. The prompt also gives the lines around them as you saw them, so Claude Code finds your lines
+even after an earlier fix has moved them. Claude Code reads exactly the lines that you mean, and you
+write only what's wrong with them. To comment on a file as a whole, press the plus at the top of the
+lane.
 
 To ask about a few words, select them with the mouse on any view of a file. The comment form opens
 on them at once, and spot copies them to the clipboard, since the form takes the keys that copy.

@@ -8,7 +8,7 @@ import { writtenIn } from "../../i18n/written";
 import type { Diff } from "../../state/pullRequest";
 import { translationOf } from "../../state/translations";
 import type { Kind } from "./kind";
-import { sidesOfDiff } from "./patch";
+import { linesIn, sidesOfDiff } from "./patch";
 import { runsOf, type TranslatedRun, withRuns } from "./runs";
 import { diffDrawnFrom } from "./translatedDiff";
 
@@ -45,11 +45,6 @@ export const translatesSourceView = ((handed) =>
     ...handed,
     translated: () => handed.translated() && !handed.rendered(),
   })) satisfies Kind["file"];
-
-// The end of a file's last line starts no line of its own.
-function linesIn(text: string): string[] {
-  return text.replace(/\n$/, "").split("\n");
-}
 
 /**
  * Undefined for a diff that holds neither side's file whole, as one too large, whose lines no run
