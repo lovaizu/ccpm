@@ -28,7 +28,7 @@ import { keepView, keptView, type Open } from "../../state/view";
 import CommentForm from "../feedback/CommentForm";
 import ThreadLane from "../feedback/ThreadLane";
 import type { Body, Parts } from "./kind";
-import { withSeen } from "./linesSeen";
+import { rangeNow, withSeen } from "./linesSeen";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views() {
@@ -259,16 +259,24 @@ export default function Sheet(props: {
   selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
 }) {
   const threads = () => threadsOn(props.path, props.onDiff);
+  const now = (range: LineRange | undefined) => rangeNow(range, props.sourceLines);
+  const elementOn = (range: LineRange | undefined) => props.elementOn(now(range));
   const { open, openThread, onOpen, openForm, form } = useCards(
     () => props.path,
     () => props.onDiff,
     threads,
     () => keptView().open,
-    (range) => props.elementOn(range),
+    elementOn,
   );
   // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
   const pick = (range: LineRange) => openForm(withSeen(range, props.sourceLines));
-  const selected = () => props.selectedOf(open(), openThread());
+  const selected = () => {
+    const [card, thread] = [open(), openThread()];
+    return props.selectedOf(
+      card?.kind === "form" ? { ...card, range: now(card.range) } : card,
+      thread && { ...thread, lines: now(thread.lines) },
+    );
+  };
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
   const topPxOf = (element: number): number => {
@@ -316,7 +324,7 @@ export default function Sheet(props: {
                 path={props.path}
                 onPick={() => openForm()}
                 threads={threads()}
-                elementOf={(thread) => props.elementOn(thread.lines)}
+                elementOf={(thread) => elementOn(thread.lines)}
                 topPxOf={topPxOf}
                 open={openThread()?.id}
                 onOpen={onOpen}

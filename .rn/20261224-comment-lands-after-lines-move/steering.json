@@ -34,7 +34,8 @@
         "The tests show by the page: with the form open, lines added above move the mark and the form to the picked line; a sent comment's mark and card do the same; and the choice of the shift where the same words lie in several places and where the picked line was rewritten."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

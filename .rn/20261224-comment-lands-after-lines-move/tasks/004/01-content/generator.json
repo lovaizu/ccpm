@@ -1,0 +1,23 @@
+{
+  "result": "made",
+  "files": [
+    "dev/spot/src/features/sheet/Sheet.tsx",
+    "dev/spot/src/features/sheet/linesSeen.ts",
+    "dev/spot/tests/unit/page/features/file/FileView-form.test.ts",
+    "dev/spot/tests/unit/page/features/sheet/linesSeen.test.ts",
+    "plugins/spot/CHANGELOG.md",
+    "plugins/spot/dist/assets/_.404_-BodA5NrQ.js",
+    "plugins/spot/dist/assets/core-zQGi7Q18.js",
+    "plugins/spot/dist/assets/engine-javascript-B0M0zCsZ.js",
+    "plugins/spot/dist/assets/index-CXGUMqX_.js",
+    "plugins/spot/dist/assets/shiki-C7iBuG2Z.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-CVPhRjQs.js",
+    "plugins/spot/dist/index.html",
+    "plugins/spot/dist/assets/_.404_-DPvCrpT4.js",
+    "plugins/spot/dist/assets/core-D2E2YNoc.js",
+    "plugins/spot/dist/assets/engine-javascript-CFsJ-xqs.js",
+    "plugins/spot/dist/assets/index-Bs2OZ1kP.js",
+    "plugins/spot/dist/assets/shiki-6eylgNMI.js",
+    "plugins/spot/dist/assets/virtual_solid-ssr-entry-client-BVRAIgEQ.js"
+  ]
+}
