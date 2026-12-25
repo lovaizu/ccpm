@@ -24,6 +24,28 @@
   },
   "tasks": [
     {
+      "id": "008",
+      "task": "Mend dev/spot/architecture.md so that the code of each state lies beside the layer that holds it, with no src/state/.",
+      "kind": "architecture",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "ユーザーが合意した文書なので、この置き場所に関わる所だけを直し、ほかの節の決定、名前、並びは変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "009",
+      "task": "Mend .rn/20261224-spot-architecture/design.md so that its modules, interfaces, order of steps, and tests follow the places that dev/spot/architecture.md gives each state's code, with no src/state/.",
+      "kind": "software-design",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "直した後の dev/spot/architecture.md に合わせる。モジュールの分け方と interface は、置き場所のために要る所だけを変える。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "003",
       "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
@@ -88,6 +110,7 @@
     "直すのは、実際に起きると分かっている困りごとだけにする。同じ作業ツリーで二つ目の spot が動くとコメントが消えうることは、試験で起こしただけで使う中で起きた記録がなく、worktree ごとに作業を分けるので、仕組みを足さず今のままにする。取り残されたサーバーの引き継ぎも足さない。",
     "アーキテクチャ文書は、spot を変える人が、変更をどこに置き、何を守るかを決めるのに要ることだけを持つ。コードが既に示すこと、コードを変えると真でなくなる細部、なくても読む人の判断が変わらないことは書かない。残すのは、目的と原則、レイヤ、依存、状態、キャッシュ、失敗、拡張点、何を変えるならどこを直すかの表、コードからは分からない「なぜ」。操作ごとの手順の図は置かない(2026-12-24 にユーザーが選んだ。#328 の下書きの基準)。rn の architecture のベストプラクティスが手順の図を求める所は、この決定が優先する。",
     "状態は、ユーザーが画面で決め、ほかから計算できないものだけとし、寿命は要件から決める。ページは、Local か PR か、開いているファイル、描画かソースか、幅(ここまでは次に開くときのために保存する、P3.4)、開いているカード(保存し、ファイルを切り替えると閉じる)、書きかけの文と選択(ファイルを切り替えても残し、再読み込みでは消える。P3.2 とフィードバックを失わないため)、翻訳のオンオフ(ファイルごとに頼むので、切り替えるとオフ、P6.1)、リンク先の見出し(移動したら消す)を持つ。Feature と UI部品が持つのは、押した直後の待ち表示、測った高さ、HTML の Point のように、消えてもユーザーが何も失わないものだけ。",
+    "状態のコードは、種類で一つのフォルダ(src/state/)に集めず、それを持つ層の隣に置く(2026-12-25 にユーザーが選んだ)。src/app/ は App が持つもの(サーバーとの接続、頼みの送り、スレッド、設定)、src/page/ は Page が持つもの(開いているファイルと表示、書きかけの文、リポジトリの読み込み)、src/translation/ は翻訳の処理、一つの部品だけの状態はその部品のファイル。src/state/ はなくす。App.tsx、layouts/、routes/、features/、elements/、api/、i18n/ の役割は変えない。フォルダを見れば誰の状態か分かるようにするため。",
     "要件、設計、開発とテスト、リファクタリング、点検の全部を、一つの PR で行う。",
     "機能を足さない作業なので、今までどおり使えることはテストで確かめ、ユーザーに画面の確認を頼まない。開発とテストの段階は、テストが通れば終わりとし、結果だけを伝える。2026-12-24 の時点で、実際の Chromium で動くテスト(dev/spot/tests/e2e)は、コメントの往復、質問、PR の差分2種類、スレッド欄の幅の5件だけで、HTML、JSON、翻訳、再訪時の復元を通すものはなく、mod は代役である。コードを変える前に、足りない主な操作のテストと、本物の mod と本物のサーバーをつなぐテストを置く。変える前と後の主な画面を画像で比べ、違いがないことも確かめる。",
     "主な画面の layout テストを常設し、CI で毎回動かす。重なり、はみ出し、狭すぎる幅を、画像でなく要素の位置と幅で調べる。幅や動きの崩れが #205、#257、#297 と続いたため。画像の比較は、この PR で変える前と後に一度行うだけで、残さない。",
