@@ -48,8 +48,9 @@ stood. dog also fixes CI failures on a piece's pull request without you.
   manager that installs its tools. dog runs that setup in each piece's worktree, and installs on
   your computer what the setup lacks, such as a system library, where it can.
 - Optionally, [herdr](https://github.com/herdrdev/herdr), a terminal workspace manager for AI coding
-  agents, to open each piece's session in it: `herdr --version` shows it. Without it, each piece
-  runs as a background session of Claude Code, which `claude agents` shows.
+  agents, to open each piece's session in it: `herdr --version` shows it. dog does so only where you
+  type `/dog:up` in herdr. Elsewhere, each piece runs as a background session of Claude Code, which
+  `claude agents` shows.
 
 ## Installation
 

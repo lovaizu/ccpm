@@ -31,20 +31,8 @@
         "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
-    },
-    {
-      "id": "009",
-      "task": "Bring dog's README, plugins/dog/README.md, to its purpose by the readme best practice of task 003.",
-      "kind": "readme",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "fixer",
-      "entry": "02-fix"
     },
     {
       "id": "010",
