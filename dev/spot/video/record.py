@@ -1,8 +1,8 @@
 """Records spot's concept movie: spot's name, /spot:up in Claude Code's terminal, and spot's page
 on the demo project, driven by headless Chromium.
 
-It stands in for spot's mod and replays the real work of spot's workers and Haiku's real
-translations, which replies.ts got from Claude Code, at the moments the scenes set, so that each
+It stands in for spot's mod and replays the real work of spot's workers and Claude Sonnet's real
+translation, which replies.ts got from Claude Code, at the moments the scenes set, so that each
 scene fits its seconds.
 
     uv run --no-project --python 3.13 --with playwright==1.65.3 --with pillow==12.0.0 \\
@@ -39,9 +39,6 @@ TOKEN = "WalkthroughVideo0spot0"
 ADDRESS = f"http://127.0.0.1:{PORT}/"
 # In seconds, as hooks/register.ts's PULL_MS.
 PULL = 0.25
-# How long Haiku takes at least to answer, in seconds, as the page takes a result only once it has
-# heard that its command went, which a result given at once may beat.
-HAIKU = 0.4
 # replies.ts names the demo project's folder by this stand-in, which the replay gives its own for.
 STAND_IN = "<demo project>"
 # The branch that pull-request.sh checks out. The demo project's pull request lies on no GitHub, so
@@ -141,7 +138,7 @@ class Mod:
         self.project = project
         self.works = {work["name"]: work for work in replies["works"]}
         self.played = dict.fromkeys(self.works, 0)
-        self.translated = replies["translated"]
+        self.answers = replies["translated"]["answers"]
         self.ids = {}
         self.asking = {}
         self.running = True
@@ -167,18 +164,21 @@ class Mod:
         self.ids[name] = command["id"]
         return {"taken": True}
 
-    def translate(self, params):
-        for block in self.translated:
-            if all(block[key] == params[key] for key in ("text", "language", "form")):
-                return block["result"]
-        return {"error": f"replies.json holds no translation of {params['text']!r}"}
+    def translate(self, command):
+        name, asked = command["command"], command["params"]
+        for answer in self.answers:
+            if answer["command"] == name and answer["asked"] == asked:
+                for part in answer["parts"]:
+                    self.call("POST", "/parts", {"id": command["id"], "part": part})
+                return answer["result"]
+        raise RuntimeError(f"replies.json holds no answer to the command {name} on {asked!r}")
 
     def carry(self, command):
         name = command["command"]
         if name in ("comment", "reply"):
             return self.take(command)
-        if name == "translate":
-            return self.translate(command["params"])
+        if name in ("passage", "names"):
+            return self.translate(command)
         ran = subprocess.run(
             ["bun", str(PLUGIN / "scripts" / f"{name}.ts")],
             input=json.dumps(command["params"]),
@@ -196,8 +196,6 @@ class Mod:
                 commands = json.loads(self.call("GET", "/commands"))
             except OSError:
                 commands = []
-            if any(command["command"] == "translate" for command in commands):
-                time.sleep(HAIKU)
             for command in commands:
                 result = self.carry(command)
                 self.call("POST", "/results", {"id": command["id"], "result": result})

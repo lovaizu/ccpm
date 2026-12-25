@@ -1,21 +1,25 @@
-import { asked, bodiesAsked, commandIdAt, replyTimes } from "../../browser";
+import { asked, reply, replyTimes } from "../../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import * as v from "valibot";
 import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
+import { open } from "../../../../../src/state/commands";
 import FilePage from "../../../../../src/routes/index";
+import { restorePreferences } from "../../../../../src/state/preferences";
 import { after, mount, settleEach } from "../../mount";
+import {
+  answerPassage,
+  partComes,
+  passagesAsked,
+  PassageSent,
+  replyToTranslation,
+} from "../../translating";
 
 let page: HTMLElement | undefined;
 
-// The page asks for the translations of the heading and the paragraph last, in turn.
-const FIRST = -2;
-const SECOND = -1;
-
-// The diff's blocks differ from the file's, as the page asks for each block's translation once
-// while the test's file runs.
+// Each case's blocks differ, as the page asks for each block's translation once while the test's file
+// runs.
 const TEXT = "# 見出し\n\n段落です。\n";
 
 const FILE = "/?path=docs%2Fa.md";
@@ -25,11 +29,12 @@ const FILE = "/?path=docs%2Fa.md";
 async function show(
   onDiff: boolean,
   results: unknown[],
-  translations: number,
+  passages: number,
 ): Promise<(onDiff: boolean) => void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length + translations);
+  replyTimes("POST /api/commands, tree", results.length);
+  replyToTranslation(passages);
   const history = memoryHistory(onDiff ? `${FILE}&mode=pr` : FILE);
   const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
   page = await mount(() => createComponent(Router, {}));
@@ -47,25 +52,20 @@ async function switchTo(
   await settleEach(results);
 }
 
-const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 2);
+const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 1);
 
 const toggle = () => page?.querySelector<HTMLElement>('[data-slot="toggle"]') ?? null;
 
-const Translate = v.object({
-  command: v.literal("translate"),
-  params: v.object({ text: v.string() }),
-});
+const passagesSent = () =>
+  v.parse(v.array(PassageSent), passagesAsked()).map(({ params }) => params);
 
-function translations(): string[] {
-  return bodiesAsked()
-    .map((body) => v.safeParse(Translate, body))
-    .flatMap((parsed) => (parsed.success ? [parsed.output.params.text] : []));
-}
+const blocksAsked = () => passagesSent().flatMap(({ blocks }) => blocks);
 
-// So that no translation waits into the next case.
-function answer(): void {
-  settleResult(commandIdAt(FIRST), { text: "Heading" });
-  settleResult(commandIdAt(SECOND), { text: "A paragraph." });
+const translations = () => blocksAsked().map(({ text }) => text);
+
+function answer(english: Readonly<Record<string, string>> = {}): Promise<void> {
+  const blocks = blocksAsked().map(({ id, text }) => ({ id, text: english[text] ?? "English" }));
+  return answerPassage(-1, blocks);
 }
 
 test("Given a Markdown file in Japanese picked, when it shows rendered, then it reads as written with translation off, and none of it goes to be translated", async () => {
@@ -81,14 +81,24 @@ test("Given a Markdown file in Japanese shown rendered, when the user turns tran
   await showFile();
   await after(() => toggle()?.click());
   const now = translations();
-  answer();
+  await answer();
   expect(now).toEqual(["見出し", "段落です。"]);
 });
 
-test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
-  const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 2);
+test("Given a Markdown file whose translation is on its way, when the model has written its heading's, then the heading shows from it, and the paragraph as written", async () => {
+  await show(false, [{ lines: ["# 途中の見出し", "", "途中の段落です。"] }], 1);
   await after(() => toggle()?.click());
-  answer();
+  await partComes(0, { id: 0, text: "A heading midway" });
+  const read = [textsOf("h1"), textsOf("p"), isUnderWay()];
+  // So that the file waits into no other case.
+  await answerPassage(0, []);
+  expect(read).toEqual([["A heading midway"], ["途中の段落です。"], true]);
+});
+
+test("Given a Markdown file translated, when the user switches to its diff, then the diff shows rendered as written with translation off, and none of it goes to be translated", async () => {
+  const toDiff = await show(false, [{ lines: ["# 表題", "", "本文です。"] }], 1);
+  await after(() => toggle()?.click());
+  await answer();
   asked.length = 0;
   await switchTo(toDiff, true, [
     { base: "abc123", paths: ["docs/a.md"] },
@@ -114,10 +124,10 @@ test("Given the diff of a Markdown file translated, when the user switches to th
         sides: { old: "", new: "# 変更の表題\n\n変更の本文です。\n" },
       },
     ],
-    2,
+    1,
   );
   await after(() => toggle()?.click());
-  answer();
+  await answer();
   asked.length = 0;
   await switchTo(toDiff, false, [{ lines: ["# ファイルの表題", "", "ファイルの本文です。"] }]);
   expect([
@@ -137,7 +147,7 @@ const showRewritten = () =>
         sides: { old: "設定ファイルを読み込みます。\n", new: "設定ファイルを書き込みます。\n" },
       },
     ],
-    2,
+    1,
   );
 
 const textsOf = (selector: string) =>
@@ -156,14 +166,10 @@ test("Given the diff of a Markdown file whose paragraph changed a word, when it 
 test("Given the diff of a Markdown file whose paragraph changed a word, when the user turns translation on, then the old paragraph shows before the new one, each whole", async () => {
   await showRewritten();
   await after(() => toggle()?.click());
-  const english: Record<string, string> = {
+  await answer({
     "設定ファイルを読み込みます。": "Reads the settings file.",
     "設定ファイルを書き込みます。": "Writes the settings file.",
-  };
-  const [first, second] = translations();
-  settleResult(commandIdAt(FIRST), { text: english[first ?? ""] });
-  settleResult(commandIdAt(SECOND), { text: english[second ?? ""] });
-  await after(() => {});
+  });
   expect([textsOf('[data-side="old"] p'), textsOf("p ins"), textsOf("p del")]).toEqual([
     ["Reads the settings file."],
     [],
@@ -192,21 +198,92 @@ test("Given the diff of a Markdown file whose table changed a cell, when the use
         },
       },
     ],
-    3,
+    1,
   );
   await after(() => toggle()?.click());
-  const english: Record<string, string> = {
+  await answer({
     機能の説明: "What it does",
     表を読む: "Reads the table",
     表を書く: "Writes the table",
-  };
-  const asked = translations();
-  asked.forEach((text, index) =>
-    settleResult(commandIdAt(index - asked.length), { text: english[text] }),
-  );
-  await after(() => {});
+  });
   expect([textsOf('[data-side="old"] :is(th, td)'), textsOf("th, td")]).toEqual([
     ["What it does", "Reads the table"],
     ["What it does", "Reads the table", "What it does", "Writes the table"],
   ]);
+});
+
+const modelButton = () =>
+  [...(page?.querySelectorAll<HTMLElement>("button[aria-label]") ?? [])].find((button) =>
+    button.getAttribute("aria-label")?.startsWith("Translation's model"),
+  );
+
+test("Given a Markdown file shown rendered with translation off, when it shows, then the button of the model that translates stands right after Translate, naming Sonnet and what a press turns to", async () => {
+  await showFile();
+  expect([
+    modelButton()?.getAttribute("aria-label"),
+    modelButton()?.textContent,
+    toggle()?.nextElementSibling === modelButton(),
+  ]).toEqual(["Translation's model: Sonnet (click for Haiku)", "Sonnet", true]);
+});
+
+const isUnderWay = () => toggle()?.querySelector('[role="progressbar"]') !== null;
+
+test("Given a Markdown file in Japanese, when the user turns translation on, then Translate shows that it's under way until the translation comes", async () => {
+  await show(false, [{ lines: ["# 進み具合"] }], 1);
+  const shown = [isUnderWay()];
+  await after(() => toggle()?.click());
+  shown.push(isUnderWay());
+  await answer({ 進み具合: "Progress" });
+  shown.push(isUnderWay());
+  expect([shown, toggle()?.textContent, page?.querySelector("h1")?.textContent]).toEqual([
+    [false, true, false],
+    "Translate",
+    "Progress",
+  ]);
+});
+
+test("Given a Markdown file translated by Sonnet, when the user presses the button of the model, then the same prose goes to Haiku, and shows Haiku's translation once it comes", async () => {
+  await show(false, [{ lines: ["# 選び直し"] }], 1);
+  await after(() => toggle()?.click());
+  await answer({ 選び直し: "By Sonnet" });
+  const shown = [page?.querySelector("h1")?.textContent];
+  reply("PUT /api/preferences", "POST /api/commands, tree");
+  await after(() => modelButton()?.click());
+  await answer({ 選び直し: "By Haiku" });
+  shown.push(page?.querySelector("h1")?.textContent);
+  const went = passagesSent().map(({ model, blocks }) => [model, blocks.map(({ text }) => text)]);
+  const named = [modelButton()?.textContent, toggle()?.getAttribute("aria-pressed")];
+  restorePreferences({});
+  expect([went, shown, named]).toEqual([
+    [
+      ["sonnet", ["選び直し"]],
+      ["haiku", ["選び直し"]],
+    ],
+    ["By Sonnet", "By Haiku"],
+    ["Haiku", "true"],
+  ]);
+});
+
+test("Given the diff of a Markdown file shown rendered, when the user turns translation on, then the button of the model stands right after Translate, which shows that it's under way until the translation comes", async () => {
+  await show(
+    true,
+    [
+      { base: "abc123", paths: ["docs/a.md"] },
+      {
+        diff: "@@ -0,0 +1 @@\n+# 差分の進み具合\n",
+        sides: { old: "", new: "# 差分の進み具合\n" },
+      },
+    ],
+    1,
+  );
+  const shown = [isUnderWay()];
+  await after(() => toggle()?.click());
+  shown.push(isUnderWay());
+  await answer();
+  shown.push(isUnderWay());
+  expect([
+    shown,
+    modelButton()?.textContent,
+    toggle()?.nextElementSibling === modelButton(),
+  ]).toEqual([[false, true, false], "Sonnet", true]);
 });

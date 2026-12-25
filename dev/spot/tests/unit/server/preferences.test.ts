@@ -12,6 +12,7 @@ test("Given every preference, when preferencesOf reads them, then it gives each"
       filesHidden: true,
       lane: 320.5,
       model: "sonnet",
+      translationModel: "haiku",
       extra: 1,
     }),
   ).toEqual({
@@ -21,6 +22,7 @@ test("Given every preference, when preferencesOf reads them, then it gives each"
     filesHidden: true,
     lane: 320.5,
     model: "sonnet",
+    translationModel: "haiku",
   });
 });
 

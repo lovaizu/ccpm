@@ -65,6 +65,14 @@ export function hunksOf(diff: string): Hunk[] {
   return patchIn(diff).hunks;
 }
 
+export function markedFrom1Of(diff: string): { old: Set<number>; new: Set<number> } {
+  const lines = hunksOf(diff).flatMap((hunk) => hunk.lines);
+  return {
+    old: new Set(lines.filter(({ kind }) => kind === "removed").map((line) => line.old)),
+    new: new Set(lines.filter(({ kind }) => kind === "added").map((line) => line.new)),
+  };
+}
+
 // The end of a file's last line starts no line of its own.
 export function linesIn(text: string): string[] {
   return text.replace(/\n$/, "").split("\n");

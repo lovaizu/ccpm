@@ -45,6 +45,7 @@ export async function started(): Promise<Engine> {
   engine.always("session.usage", "session.usage, after a turn");
   for (const path of [
     "/session",
+    "/parts",
     "/results",
     "/states",
     "/messages",

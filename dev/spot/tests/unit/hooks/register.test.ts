@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/said";
-import { translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import { namesRequest, passageRequest } from "../../../../../plugins/spot/hooks/translate";
 import { engineFor, eventOf, resultOf, settle, type Engine } from "./engine";
 import { postedTo, pull, resumeKept, spawnedEnv, started, up } from "./mod";
 
@@ -319,70 +319,106 @@ test("Given the scripts' commands and one of no route, when the mod pulls, then 
   ]);
 });
 
-test("Given a block to translate, when the mod pulls it, then Haiku translates it, and its translation goes back under the command's id", async () => {
+const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
+const FIRST = { id: 1, text: "It keeps each note." };
+const PASSAGE = {
+  language: "ja",
+  form: "markdown",
+  model: "sonnet",
+  blocks: [TITLE, FIRST],
+  whole: [TITLE, FIRST, { id: 2, text: "A pick names its lines." }],
+};
+
+const PASSAGE_ID = "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21";
+const HEADING_PART = { id: PASSAGE_ID, part: [{ id: 0, text: "メモ" }] };
+
+test("Given a passage to translate, when the picked model writes its reply, then each block reaches the page once the one before it did, before the reply ends, and the answer after them", async () => {
   const engine = await started();
   await up(engine);
-  // Haiku's recorded words, in the shape that the request's schema holds a reply to.
-  const translation = resultOf("model.complete, English into Japanese").text;
-  engine.answerWith("model.complete", "model.complete, English into Japanese", {
-    text: JSON.stringify({ text: translation }),
-    isSchemaApplied: true,
-  });
-  await pull(engine, "http.fetch, the commands, a translation");
-  expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
-    [
-      [
-        translateRequest({
-          text: "Run `tidy --check` to see what [tidy](https://example.com/tidy) would change,\nwithout writing any file.",
-          language: "ja",
-          form: "markdown",
-        }),
-      ],
-    ],
+  const posted = () => [postedTo(engine, "/parts"), postedTo(engine, "/results")];
+  const beforeEnd: unknown[] = [];
+  engine.during("model.stream", () => beforeEnd.push(...posted()));
+  const reached = Promise.withResolvers<void>();
+  engine.during("http.fetch /parts", () => reached.promise);
+  engine.answer("model.stream", "model.stream, a passage of a Markdown file, by Sonnet");
+  await pull(engine, "http.fetch, the commands, a passage");
+  const beforeFirstReached = posted();
+  reached.resolve();
+  await settle();
+  const parts = [
+    HEADING_PART,
+    { id: PASSAGE_ID, part: [{ id: 1, text: "メモは 1 件ずつすべて保持されます。" }] },
+  ];
+  expect([engine.argsOf("model.stream"), beforeFirstReached, beforeEnd, posted()]).toEqual([
+    [[passageRequest(PASSAGE)]],
+    [[HEADING_PART], []],
+    [parts, []],
+    [parts, [{ id: PASSAGE_ID, result: {} }]],
+  ]);
+});
+
+test("Given a passage whose reply is cut short after a block, when the mod reads it, then that block goes to the page, then why the reply broke off", async () => {
+  const engine = await started();
+  await up(engine);
+  engine.answer(
+    "model.stream",
+    "model.stream, a passage of a Markdown file, cut short after its heading",
+  );
+  await pull(engine, "http.fetch, the commands, a passage");
+  expect([postedTo(engine, "/parts"), postedTo(engine, "/results")]).toEqual([
+    [HEADING_PART],
     [
       {
-        id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
-        result: { text: translation },
+        id: PASSAGE_ID,
+        result: { error: "spot: Claude Sonnet didn't translate the passage: aborted" },
       },
     ],
   ]);
 });
 
-test("Given a block whose translation is cut short, when the mod pulls it, then the refusal that names the reason goes back under the command's id", async () => {
+test("Given a file's names to give, when the mod pulls them, then Claude Sonnet is asked, and they go to the page in the answer alone", async () => {
   const engine = await started();
   await up(engine);
-  engine.answer("model.complete", "model.complete, cut short");
-  await pull(engine, "http.fetch, the commands, a translation");
-  expect(postedTo(engine, "/results")).toEqual([
-    {
-      id: "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21",
-      result: { error: "spot: Haiku didn't translate the block: aborted" },
-    },
+  engine.answer("model.stream", "model.stream, the names of a Markdown file");
+  await pull(engine, "http.fetch, the commands, the names of a file");
+  const { language, form, whole } = PASSAGE;
+  expect([
+    engine.argsOf("model.stream"),
+    postedTo(engine, "/parts"),
+    postedTo(engine, "/results"),
+  ]).toEqual([
+    [[namesRequest({ language, form, whole })]],
+    [],
+    [
+      {
+        id: "7c9e2d14-58ab-4e06-b3f7-91d0c4a65e88",
+        result: { names: [{ written: "note", name: "メモ" }] },
+      },
+    ],
   ]);
 });
 
-test("Given translations of no text and of a language that the page doesn't show, when the mod pulls them, then no model is asked, and each refusal goes back under its command's id", async () => {
+test("Given passages of no block and of a language that the page doesn't show, when the mod pulls them, then no model is asked, and each refusal goes back under its command's id", async () => {
   const engine = await started();
   await up(engine);
   await pull(
     engine,
-    "http.fetch, the commands, translations of no text and of no language of the page",
+    "http.fetch, the commands, passages of no block and of no language of the page",
   );
-  expect([engine.argsOf("model.complete"), postedTo(engine, "/results")]).toEqual([
+  expect([engine.argsOf("model.stream"), postedTo(engine, "/results")]).toEqual([
     [],
     [
       {
         id: "0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47",
         result: {
-          error:
-            'spot: translate failed: Error: a translation\'s "text" must be the block to translate, not " "',
+          error: "spot: passage failed: Error: a passage must hold a block to translate, not []",
         },
       },
       {
         id: "e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33",
         result: {
           error:
-            'spot: translate failed: Error: a translation\'s "language" must be "en" or "ja", not "fr"',
+            'spot: passage failed: Error: a passage\'s "language" must be "en" or "ja", not "fr"',
         },
       },
     ],

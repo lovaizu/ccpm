@@ -4,6 +4,7 @@ import {
   commandOf,
   endingOf,
   messageOf,
+  partOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
@@ -59,6 +60,10 @@ test("Given a result of any value under an id, when resultOf reads it, then it g
     id: "c1",
     result: { paths: ["a"] },
   });
+});
+
+test("Given a part of a result under an id, when partOf reads it, then it gives the id and the part", () => {
+  expect(partOf('{"id":"c1","part":[{"id":0}]}')).toEqual({ id: "c1", part: [{ id: 0 }] });
 });
 
 test("Given a result whose id is a number, when resultOf reads it, then it refuses, naming the id", () => {
@@ -304,6 +309,18 @@ test("Given two commands held, when the mod takes them twice, then the first tak
     ],
     [],
   ]);
+});
+
+test("Given commands that together pass 3 MiB, when the mod takes them, then each take gives as many as hold within it, and one longer than it alone", () => {
+  const relay = new Relay();
+  const MIB = 1024 * 1024;
+  const sizes = [MIB, MIB, MIB, 4 * MIB];
+  for (const [at, size] of sizes.entries()) {
+    relay.hold({ id: String(at), command: "passage", params: { text: "x".repeat(size) } });
+  }
+  expect(
+    [relay.take(), relay.take(), relay.take()].map((each) => each.map(({ id }) => id)),
+  ).toEqual([["0", "1"], ["2"], ["3"]]);
 });
 
 const READY = {

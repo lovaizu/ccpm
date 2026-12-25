@@ -18,6 +18,7 @@ export type ServerEvents = {
   session: Session;
   thread: Thread;
   resolved: { id: string };
+  part: { id: string; part?: unknown };
   result: { id: string; result?: unknown };
   changed: { path: string };
 };

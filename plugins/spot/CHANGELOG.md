@@ -4,15 +4,22 @@
 
 ### Added
 
+- The button beside **Translate** picks who translates, Claude Sonnet or Claude Haiku, and Sonnet does until you pick.
 - The button at the top left of the file list hides it and shows it again, so the open file gets its room, and the page keeps your choice.
 - The button at the top right of the file list expands all its folders at once, then collapses them.
 
 ### Changed
 
+- A translation reads more naturally and keeps one name for each thing through the file.
+- **Translate** shows a turning ring while translations are on their way.
+- **Translate** costs more by Sonnet: about $0.49 for a document of about 12,000 words, against about $0.08 by Haiku.
+- A file that you translated before the update goes to the model again when you press **Translate**.
+- spot needs Claude Code 2.1.358 or later, so update Claude Code if yours is older.
 - An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.
 
 ### Fixed
 
+- A rendered Markdown file shows prices such as $5 and $10 as text, no longer as math.
 - When an earlier comment's fix moves the file's lines, your next comment still shows and lands on the part you picked.
 - While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
 - The first lines of a code file keep their colors on a busy computer.

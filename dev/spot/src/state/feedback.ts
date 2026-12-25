@@ -117,7 +117,7 @@ export type Sent = { id: string; taken: Promise<void> };
 
 async function sent(command: string, params: Record<string, unknown>): Promise<Sent> {
   const held = Promise.withResolvers<string>();
-  const taken = ask(command, params, held.resolve).then(() => undefined);
+  const taken = ask(command, params, { onSent: held.resolve }).then(() => undefined);
   // A command that the server never held rejects before it gets an id.
   taken.catch(held.reject);
   return { id: await held.promise, taken };

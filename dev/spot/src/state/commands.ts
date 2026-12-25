@@ -8,7 +8,12 @@ import { t } from "../i18n/language";
 // From spot's server, so that the page reads the mod's refusal as the server does.
 import { whyRefused } from "../../../../plugins/spot/server/relay";
 
-type Waiter = { resolve: (result: unknown) => void; reject: (error: Error) => void };
+type Hearing = { onSent?: (id: string) => void; onPart?: (part: unknown) => void };
+
+type Waiter = Pick<Hearing, "onPart"> & {
+  resolve: (result: unknown) => void;
+  reject: (error: Error) => void;
+};
 
 type Link = "connecting" | "open" | "lost";
 
@@ -40,11 +45,11 @@ function idOf(command: string, params: Record<string, unknown>): string {
 export async function ask(
   command: string,
   params: Record<string, unknown>,
-  onSent?: (id: string) => void,
+  { onSent, onPart }: Hearing = {},
 ): Promise<unknown> {
   await opened.promise;
   const id = idOf(command, params);
-  const result = new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
+  const result = new Promise((resolve, reject) => waiting.set(id, { onPart, resolve, reject }));
   // The link may end while the command goes to the server, before anyone awaits the result.
   result.catch(() => undefined);
   await send(id, command, params);
@@ -58,6 +63,20 @@ export function open(): void {
   opened.resolve();
   opened = untilOpen();
   opened.resolve();
+}
+
+/** Each page that follows the stream is told every part, of ids that it didn't send too. */
+export function takePart(id: string, part: unknown): void {
+  const waiter = waiting.get(id);
+  try {
+    waiter?.onPart?.(part);
+  } catch (error) {
+    /* istanbul ignore if -- each check of a part throws Error alone */
+    if (!(error instanceof Error)) throw error;
+    // A part that the page can't read fails its command alone, not the link.
+    waiting.delete(id);
+    waiter?.reject(error);
+  }
 }
 
 /** Each page that follows the stream is told every result, of ids that it didn't send too. */
