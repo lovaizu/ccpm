@@ -1,0 +1,126 @@
+{
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Have dev/spot/architecture.md say that the server refuses hidden and secret files to a shown HTML file.",
+      "kind": "architecture",
+      "rests_on": [
+        "The document makes no promise like the README's, so nothing leaves it but what the refusal makes untrue. The change is the least that keeps S3's sequence and strategy in step with the code, with the reason for following Vite's default list."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Take the promise about an HTML file's scripts out of plugins/spot/README.md, and give the refusal a line in plugins/spot/CHANGELOG.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The README only loses text: it gains no promise, no word on which files spot refuses, and no other statement of safety, as the user wants none written of what isn't properly tested.",
+        "The CHANGELOG's line goes under ## [Unreleased] in the form of the file's earlier entries, says only what changed for the user, and raises no version."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file the files on Vite's default deny list, with the fewest unit tests in dev/spot/tests/unit/server/html.test.ts that show it.",
+      "kind": "code",
+      "rests_on": [
+        "Vite's default list is ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**'] (https://vite.dev/config/server-options.html). Vite matches a pattern without a slash against the name at any depth, in any letter case, names that start with a dot included.",
+        "A refusal is 403 in the form of the other refusals of html.ts, and says why the file is refused.",
+        "The list is judged on the path from the repository's top, never on the folders above it, so that a repository that itself lies under such a name still shows its files. A link in the folder to a file on the list is refused too, by the path that it leads to, as spot already resolves links.",
+        "The change is small, adds no package, and leaves the rest of html.ts as it is, as #319 and #329 also change spot. The header comment of html.ts still says what holds.",
+        "The fewest tests: the refusal of each kind on the list, in one table of cases or the like, its reach by a link, and that a file whose name only resembles one on the list still loads."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Take the section \"Can someone else read your code through the page?\" out of plugins/spot/README.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The README only loses text: nothing takes the section's place, here or elsewhere in it."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Have the header comment of plugins/spot/server/html.ts say of the refusal no more than the code does.",
+      "kind": "code",
+      "rests_on": [
+        "Only the comment changes, by a few words."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Have P5.2 and P5.3 of dev/spot/architecture.md say no more than spot does.",
+      "kind": "architecture",
+      "rests_on": [
+        "Only these two principles change, with no new promise in their place, and the tags [P5.2] and [P5.3] elsewhere in the document still name what they tag."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Have each line of dev/spot/architecture.md that P5.2 no longer covers carry the tag of what it serves.",
+      "kind": "architecture",
+      "rests_on": [
+        "Only tags change, no other word."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Have dev/spot/architecture.md say what the server refuses to a shown HTML file now, and tag each such line by the story that it serves.",
+      "kind": "architecture",
+      "rests_on": [
+        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
+        "Both hold for the path asked for and for the path that a link leads to, as now.",
+        "The document claims no more than spot does, and promises nothing in place of what was taken out."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Have plugins/spot/server/html.ts refuse to a shown HTML file every hidden file and folder beside the files on Vite's default list, with its unit tests in dev/spot/tests/unit/server/html.test.ts and its line in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "Refused, with 403 in the form that html.ts has: (a) a file on Vite's default list, judged on the path from the repository's top as now; (b) a file whose path from the shown HTML file's own folder, the folder of the address's key, has any part that starts with a dot. Judging (b) from that folder is what lets an HTML file in a hidden folder, such as .vitepress/dist/index.html, open and load the files beside it.",
+        "Both hold for the path asked for and for the path that a link leads to, as now.",
+        "This builds on what the branch has: html.ts already refuses Vite's list, and html.test.ts tests it. The test that .github/logo.svg loads turns into one of its refusal.",
+        "The tests are the fewest that show it: a hidden file, a file in a hidden folder, a link to one, and an HTML file in a hidden folder that gets the file beside it but none on Vite's list.",
+        "The comments say what holds now, and no line is wider than 100. The change adds no package.",
+        "The CHANGELOG's one line under ## [Unreleased] tells the user what an HTML file on the page no longer loads, hidden files among them, and raises no version."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

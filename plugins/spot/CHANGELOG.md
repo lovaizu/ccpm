@@ -12,6 +12,7 @@
 - **Translate** costs more by Sonnet: about $0.49 for a document of about 12,000 words, against about $0.08 by Haiku.
 - A file that you translated before the update goes to the model again when you press **Translate**, and from then on, only its changed parts do.
 - spot needs Claude Code 2.1.358 or later, so update Claude Code if yours is older.
+- An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.
 
 ### Fixed
 

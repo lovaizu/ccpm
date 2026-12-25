@@ -323,9 +323,7 @@ click.
 The file loads what it names from other sites, such as a slide framework, a Mermaid script, or a
 web font, as your browser would. From your repository, it loads only the files of its own folder
 and the folders under it, so a file that it names through `../` doesn't load, and the part that
-uses that file is missing. For what keeps its scripts away from spot's server and the rest of
-your repository, see
-[how spot keeps others from reading your code](#can-someone-else-read-your-code-through-the-page).
+uses that file is missing.
 
 ### "Does the page fit how you work?"
 
@@ -342,18 +340,6 @@ folder keeps itself out of git. What you set on the page stays the same in every
 you resume the session by `claude --resume`, the server starts again on the same address, and the
 page that you left open links to it again. A thread from before the resume takes no reply, so write
 what you'd reply as a new comment.
-
-### "Can someone else read your code through the page?"
-
-No one on another machine can. spot's server listens on `127.0.0.1` alone, or, inside a Docker
-Sandbox, behind ports that the command publishes to the host's `127.0.0.1` alone. It answers only
-a request from the page at the address that `/spot:up` gave, carrying the random token after its
-`#`. The token stays in your browser, never in a request's address.
-
-Two things load from other sites: an image that a Markdown file shows from another site, as GitHub
-shows it, and what an HTML file that you open names there, such as a slide framework, a Mermaid
-script, or a web font. Neither request carries the token to those sites. The HTML file's scripts
-run apart from the page, so they can't reach spot's server or the rest of your repository.
 
 ## Documentation
 
