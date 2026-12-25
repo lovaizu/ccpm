@@ -7,12 +7,13 @@ export type ProseTranslation = {
   prose: string;
   translation: string;
   isMisnumbered?: boolean;
+  isUntranslated?: boolean;
 };
 
-function canStandInLine({ translation }: ProseTranslation): boolean {
+function canStandInLine({ translation, isUntranslated }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it
   // beside another number.
-  return translation.trim() !== "" && !translation.includes("\n");
+  return !isUntranslated && translation.trim() !== "" && !translation.includes("\n");
 }
 
 function placedIn(line: string, translations: readonly ProseTranslation[]): string | undefined {

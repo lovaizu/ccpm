@@ -1,6 +1,7 @@
-// Which lines of a source read as a sentence that the page's reader still needs translated. Nothing
-// tells prose from code for sure, so the rule takes a line only by what code seldom holds, as a line
-// of code taken for prose costs a request, and prose taken for code stays as written unseen.
+// Which lines of a source, and which translations that a model gave, read as a sentence that the
+// page's reader still needs translated. Nothing tells prose from code for sure, so
+// the rule takes a line only by what code seldom holds, as a line of code taken for prose costs a
+// request, and prose taken for code stays as written unseen.
 import type { LanguageName } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 
@@ -18,7 +19,7 @@ const HOLDS_SENTENCE: Readonly<Record<LanguageName, (line: string) => boolean>> 
   ja: (line) => SIX_LETTERS.test(line),
 };
 
-export function readsAsForeignProse(line: string, language: LanguageName): boolean {
-  const written = writtenIn([line]);
-  return written !== undefined && written !== language && HOLDS_SENTENCE[written](line);
+export function readsAsForeignProse(text: string, language: LanguageName): boolean {
+  const written = writtenIn([text]);
+  return written !== undefined && written !== language && HOLDS_SENTENCE[written](text);
 }

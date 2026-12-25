@@ -658,9 +658,11 @@ Strategies:
   blocks alone once more, with the names that went with them before. Where a reply gave no
   translation of some blocks, it left those short, and the last one that it gave too. It left a run
   short where a piece fits no line, or where a line that reads as prose of the other language has no
-  piece. The page shows and keeps at once all that came whole. What the second reply leaves out too
+  piece. A translation that itself reads as such prose is none, and leaves only its own block or
+  run short. The page shows and keeps at once all that came whole. What the second reply leaves out too
   stays as written, and the page says why, but a run stands as it came where that reply gives
-  nothing for a line that only read like prose. [P6.1, S4]\
+  nothing for a line that only read like prose, unless the first gave that line back untranslated.
+  [P6.1, S4]\
   Intent: the user reads down the file without meeting parts left in the other language, waits for
   nothing that already came, and pays again only for what may be missing. Haiku at times ends its
   reply inside a block, so the last one may be a part that reads as the whole.\

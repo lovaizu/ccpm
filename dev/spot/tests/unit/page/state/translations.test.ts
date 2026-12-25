@@ -490,6 +490,52 @@ async function firstPassageSent(file: FileProse) {
   return { told, translation };
 }
 
+test("Given a passage whose reply gives a heading and a line of a paragraph back untranslated, when they're asked for again, and that reply gives the heading back too, beside the paragraph's other line, then each translation that came stays, the heading shows as written, the user is told so, and it alone goes again on a page opened anew", async () => {
+  const [heading, lines, last] = [
+    "Do you read long reports in the thread?",
+    ["The page shows both.", "It waits for the user."] as const,
+    "It keeps each note.",
+  ];
+  const texts = [heading, lines.join("<br>"), last];
+  const file: FileProse = {
+    path: "README.md",
+    form: "markdown",
+    blocks: [
+      { id: 0, text: heading, headingLevel: 2 },
+      { id: 1, text: lines.join("<br>"), lines },
+      { id: 3, text: last },
+    ],
+  };
+  const { told, translation } = await firstPassageSent(file);
+  await part(
+    0,
+    { id: 0, text: heading },
+    { id: 1, text: "両方を表示します。" },
+    { id: 2, text: lines[1] },
+    { id: 3, text: "各メモを残します。" },
+  );
+  await end(0);
+  const again = await sent();
+  await part(
+    1,
+    { id: 0, text: heading },
+    { id: 2, text: "ユーザーを待ちます。" },
+    { id: 1, text: lines[0] },
+  );
+  await end(1);
+  const read = [readIn(translation, texts), await toldSince(told), await sent()];
+  (await openPage()).translationOfFile(file);
+  expect([again, read, await sent()]).toEqual([
+    [["sonnet", [0, 1, 2], "again"]],
+    [
+      [undefined, "両方を表示します。<br>ユーザーを待ちます。", "各メモを残します。"],
+      [LEFT_OUT],
+      [],
+    ],
+    [["sonnet", [0], []]],
+  ]);
+});
+
 const RUNS = ["// It keeps notes.\nrun();", "// It stops.\n// It ends."];
 const CODE: FileProse = {
   path: "src/a.ts",
@@ -620,6 +666,30 @@ test.each([
       await toldSince(told),
       await sent(),
     ]).toEqual([[["sonnet", [3], "again"]], read, read, [], []]);
+  },
+);
+
+const givenBack = (piece: typeof TOP) => ({ ...piece, translation: piece.prose });
+
+test.each([
+  ["gives nothing for it", []],
+  ["gives it back too, beside the first line", [givenBack(TOP), givenBack(MIDDLE)]],
+])(
+  "Given a sentence over three lines whose middle one a reply gives back untranslated, when its run is asked for again, and that reply %s, then the other lines stay translated, the user is told, and the run goes again on a page opened anew",
+  async (_, second) => {
+    const { told, translation } = await firstPassageSent(WRAPPED_FILE);
+    await part(0, TOP, givenBack(MIDDLE), LAST);
+    await end(0);
+    const again = await sent();
+    await part(1, ...second);
+    await end(1);
+    const read = [translation?.of(WRAPPED), await toldSince(told), await sent()];
+    (await openPage()).translationOfFile(WRAPPED_FILE);
+    expect([again, read, await sent()]).toEqual([
+      [["sonnet", [3], "again"]],
+      ["// ユーザーの\n// user wrote, so that they\n// ページで探せます。", [UNPLACED], []],
+      [["sonnet", [3], []]],
+    ]);
   },
 );
 

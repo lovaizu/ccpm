@@ -51,21 +51,28 @@ function endingOf(
 /** `cameBefore` is what may stand of the reply before, where this one is to what it left out. */
 function replyOfBlocks(
   passage: readonly FileBlock[],
+  language: PassageAsked["language"],
   cameBefore?: ReadonlyMap<number, string>,
 ): Reply {
   const came = new Map(cameBefore);
+  const untranslated = new Map<number, string>();
   let lastId: number | undefined;
-  const placed = () =>
+  const placed = (textById: ReadonlyMap<number, string> = came) =>
     passage.flatMap((block) => {
-      const translation = translationIn(came, block);
+      const translation = translationIn(textById, block);
       return translation === undefined ? [] : [{ id: block.id, ...translation }];
     });
-  const idsWhole = () => new Set(placed().flatMap(({ id, isWhole }) => (isWhole ? [id] : [])));
+  const idsWhole = (textById?: ReadonlyMap<number, string>) =>
+    new Set(placed(textById).flatMap(({ id, isWhole }) => (isWhole ? [id] : [])));
+  const stopsBeforeEnd = () => idsWhole(new Map([...came, ...untranslated])).size < passage.length;
   return {
     take: (part) => {
       for (const { id, text } of readByServer(blocksPartOf, part, unreadable)) {
-        lastId = id;
-        if (text.trim() !== "") came.set(id, text);
+        const isUntranslated = readsAsForeignProse(text, language);
+        // So that a translation of it that the reply before gave stays.
+        lastId = isUntranslated ? undefined : id;
+        if (isUntranslated) untranslated.set(id, text);
+        else if (text.trim() !== "") came.set(id, text);
       }
     },
     shownById: () => new Map(placed().map(({ id, shown }) => [id, shown])),
@@ -73,10 +80,10 @@ function replyOfBlocks(
       if (ended !== "whole") return { idsToKeep: idsWhole() };
       // A model that stops before the passage's end at times closes the reply's shape in the middle
       // of a block, which then reads as whole.
-      if (lastId !== undefined && idsWhole().size < passage.length) came.delete(lastId);
+      if (lastId !== undefined && stopsBeforeEnd()) came.delete(lastId);
       const replyAgain =
         cameBefore === undefined
-          ? (left: readonly FileBlock[]) => replyOfBlocks(left, came)
+          ? (left: readonly FileBlock[]) => replyOfBlocks(left, language, came)
           : undefined;
       return endingOf(passage, idsWhole(), replyAgain, "notice.leftOutTranslation");
     },
@@ -151,13 +158,20 @@ function replyOfPieces(
       runs.flatMap(({ id, endId, isWhole }) => (isWhole && endId <= doneBefore ? [id] : [])),
     );
   };
+  const linesUntranslatedBefore = new Set(
+    cameBefore?.flatMap(({ lineNumber, isUntranslated }) => (isUntranslated ? [lineNumber] : [])),
+  );
+  // A line that two replies give nothing for is taken as code, so that it never goes again, but one
+  // that the model gave back untranslated is prose by the model's own word.
+  const isProse = (line: string, lineNumber: number) =>
+    cameBefore === undefined
+      ? readsAsForeignProse(line, language)
+      : linesUntranslatedBefore.has(lineNumber);
   const idsLackingProse = () => {
     const linesCame = new Set(came.map(({ lineNumber }) => lineNumber));
     return new Set(
       passage.flatMap(({ id, text }) =>
-        text
-          .split("\n")
-          .some((line, at) => !linesCame.has(id + at) && readsAsForeignProse(line, language))
+        text.split("\n").some((line, at) => !linesCame.has(id + at) && isProse(line, id + at))
           ? [id]
           : [],
       ),
@@ -165,18 +179,17 @@ function replyOfPieces(
   };
   return {
     take: (part) => {
-      came.push(...readByServer(piecesPartOf, part, unreadable).map(placedByProse));
+      for (const piece of readByServer(piecesPartOf, part, unreadable)) {
+        const isUntranslated = readsAsForeignProse(piece.translation, language);
+        came.push({ ...placedByProse(piece), isUntranslated });
+      }
     },
     shownById: () =>
       new Map(
         placed().flatMap(({ id, hasTranslation, shown }) => (hasTranslation ? [[id, shown]] : [])),
       ),
     end: (ended) => {
-      // A line that two replies give nothing for is taken as code, so that it never goes again.
-      const idsToKeep =
-        cameBefore === undefined
-          ? idsPlaced(ended).difference(idsLackingProse())
-          : idsPlaced(ended);
+      const idsToKeep = idsPlaced(ended).difference(idsLackingProse());
       if (ended !== "whole") return { idsToKeep };
       const replyAgain =
         cameBefore === undefined
@@ -191,5 +204,5 @@ export function replyTo(
   { form, language }: Pick<PassageAsked, "form" | "language">,
   passage: readonly FileBlock[],
 ): Reply {
-  return form === "source" ? replyOfPieces(passage, language) : replyOfBlocks(passage);
+  return form === "source" ? replyOfPieces(passage, language) : replyOfBlocks(passage, language);
 }
