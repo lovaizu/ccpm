@@ -13,8 +13,6 @@ builds and commits `plugins/spot/dist/` too, as CI compares it.
 
 ### Task 003: the guards, on today's code
 
-Starts once #314 is in main and main is merged here.
-
 1. Have the double of the mod stop a work, take the answer of a permission request, and replay a
    translation, and have the harness start the server again, naming in `SPOT_WORKING` the works that
    still run, as the mod does.
@@ -56,8 +54,9 @@ and only then do the state modules become factories, so that no step needs both 
 4. `src/state/` goes: each module that's left moves to `src/app/`, `src/page/`, or
    `src/translation/`, its tests with it, and becomes a factory there, as `src/api/` does. App makes
    Page once `ready` came.
-5. What the user writes moves to Page, and a file fails apart from its threads. This is what the
-   user notices, so `CHANGELOG.md` says it.
+5. What the user writes moves to Page, a file fails apart from its threads, and turning Translate
+   on again asks again for what still lacks its translation. This is what the user notices, so
+   `CHANGELOG.md` says it.
 6. What the tests waste goes, as [What the tests waste](#what-the-tests-waste) lists.
 7. Compare the main screens with the pictures of task 003, and the tests' time with that of before.
 
@@ -83,15 +82,6 @@ and only then do the state modules become factories, so that no step needs both 
 - `ASSERTING_NOTHING` in `oxlint.config.ts`, `tsconfig.bun.json`, and `COUNTED` and `COUNTED_PATH`
   in `tests/coverage/instrument.ts` take `contract/`. The last two match one level of folders today
   and must match every level, or the new folders go uncounted with no failure.
-
-### What other work brings
-
-| Work | What it brings | Where it goes |
-|---|---|---|
-| #257, in main | A ring that brings no scrollbar, and Stop's kept place | `elements/Spinner.tsx` and `features/feedback/ThreadChat.tsx` stay where they are. Merging meets #314's `inherits` in `Spinner.tsx`: keep both. |
-| #256 | `seen`, the numbered lines around a pick as the user saw them | `Lines` in `contract/thread.ts`. `withSeen` moves from `features/sheet/linesSeen.ts` to `src/routes/`, where a comment gets its place. `seenOf` goes to `hooks/domain/prompts.ts`. |
-| #297 | One press that opens or folds every folder, and one that hides the file list | `features/tree/`, and `src/layouts/` for the pane. Whether the list is hidden is Page's, beside the widths. |
-| #331, `html-files-read-no-hidden-file` | The refusal of hidden files and of those that commonly hold a secret | `server/domain/files.ts`, for a shown HTML file alone, as the user may open any file of theirs on the page. |
 
 ## Skeleton
 
@@ -138,7 +128,8 @@ The commands become a closed list, so the server refuses an unknown one, where t
 | `infra/storage.ts` | How a record is written whole and read back | `kept.ts`, `work.ts`, `data.ts` |
 
 `picker.ts` and `frameText.ts` stay side by side, as the picker's bundle is all that uses the
-second.
+second. `domain/files.ts` refuses hidden files and those of Vite's list, as `html.ts` does today, for
+a shown HTML file alone, as the user may open any file of theirs on the page.
 
 #### Mod, `plugins/spot/hooks/`
 
@@ -165,8 +156,9 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
 | `app/threads.ts` | The threads as last given, and what the user does to them | `state/feedback.ts` |
 | `app/preferences.ts` | What the page holds of Preferences, and when it's sent | `state/preferences.ts` |
 | `app/changes.ts` | Who hears that a file changed | `state/files.ts` |
-| `layouts/SpotLayout.tsx` | Where each part sits, and how wide each pane is | itself, the widths in `Sheet.tsx` and `state/preferences.ts` |
-| `routes/index.tsx` | What is asked for as a file or a diff opens, and what a comment carries of its place | itself, `FileView`, `DiffView` |
+| `layouts/SpotLayout.tsx` | Where each part sits, how wide each pane is, and whether the file list is hidden | itself, what `FilesBeside.tsx`, `Sheet.tsx`, and `state/preferences.ts` hold of the panes |
+| `layouts/FilesBeside.tsx` | How the file list and its button lie beside the open file | itself, with the width and whether it's hidden handed by `SpotLayout.tsx` |
+| `routes/index.tsx` | What is asked for as a file or a diff opens, and what a comment carries of its place | itself, `FileView`, `DiffView`, and `withSeen` of `features/sheet/linesSeen.ts` |
 | `page/context.ts` | What Page's two folders share: a context, as the router hands a route no props | new |
 | `page/view.ts` | Where the user stands: the address, and what is kept of it | `view.ts`, `mode.ts`, `picked.ts`, and `seen.ts` of `state/` |
 | `page/drafts.ts` | What the user is writing, by its place, and when it goes | the signals in `Sheet`, `ThreadChat`, `ChoiceCard` |
@@ -179,11 +171,11 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
 - `layouts/` draws, and `page/` draws nothing, so the context that hands Page's state on lies in
   `page/`.
 - The other modules of `state/` that serve the translation, `keptTranslations.ts`,
-  `passageReply.ts`, `passages.ts`, `proseInPlace.ts`, `translationAnswers.ts`, and `turns.ts`, hold
-  no state of the page. They move to `translation/` under their names, and Page imports
-  `translations.ts` alone.
+  `passageReply.ts`, `passages.ts`, `proseInPlace.ts`, `translationAnswers.ts`, `turns.ts`, and
+  `untranslatedProse.ts`, hold no state of the page. They move to `translation/` under their names,
+  and Page imports `translations.ts` alone.
 - `state/lasting.ts` and `state/notices.ts` move to `elements/` under their names. With the
-  table and the point before, that's all 21 files of `state/`.
+  table and the point before, that's all 22 files of `state/`.
 - What a Feature or a UI component needs of these it gets by props. What else it or Page imports of
   `state/` today, and may not import of the new folders, goes here:
 
@@ -192,6 +184,7 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
   | `HARD_LINE_BREAK` | `passages.ts` | `elements/translation.ts` |
   | `FIRST_PASSAGE_CHARS`, by which `features/sheet/runs.ts` cuts the source too | `passages.ts` | `contract/translation.ts` |
   | `FileBlock` and `FileProse`, which the sheet makes and `translation/` takes | `passages.ts` | `features/sheet/fileProse.ts` |
+  | `FitsLine`, the rule by which a kind says what may show for a line, as `kinds/json/lineRule.ts` does | `proseInPlace.ts` | `features/sheet/fileProse.ts`, as `FileProse` carries it |
   | `FileTranslation` | `translations.ts` | `features/sheet/open.ts`, beside `Translate` |
   | `KeyAction` and `Sent` | `keys.ts`, `feedback.ts` | `features/feedback/feedback.ts`. `app/threads.ts` names no `Sent`, and the type check holds what it gives to it where Page hands that on |
   | The types of a thread and its parts, such as `LineRange`, of a diff, and of the open card | `feedback.ts`, `pullRequest.ts`, `view.ts` | `contract/thread.ts`, `contract/reads.ts`, `contract/view.ts` |
@@ -203,7 +196,10 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
   model gave by it too, and doesn't import `api/`.
 - `page/copied.ts` is a factory that Page makes.
 - What a Feature works out of a thread, such as its state, is a function beside that Feature.
-- `elements/` and `features/` keep their files.
+- `elements/` and `features/` keep their files. Of `features/sheet/linesSeen.ts`, `withSeen` alone
+  moves, into `routes/index.tsx` itself, as each file of `routes/` is a route. `rangeNow` stays with
+  what both use, such as `cut`, and `withSeen` takes that from there, so that the form of `seen` is
+  written once.
 
 ### Interface
 
@@ -360,8 +356,9 @@ The page's reads are answered at once, no longer over the stream:
 - `base` stays with the diff, so that the list and each diff that the page shows start at one
   commit.
 - A `PATCH` carries only what changed, and `null` takes a preference away, such as the workers'
-  model going back to the session's. App holds the language and the scheme, Page the widths, and the
-  server the models, so each sends its own and none writes over another's.
+  model going back to the session's. App holds the language and the scheme, Page the widths and
+  whether the file list is hidden, and the server the models, so each sends its own and none writes
+  over another's.
 - The other routes keep their paths.
 
 The limits stay: 1 MiB for a file and for a diff, as a longer one is slow to draw, and 3 MiB for one
@@ -464,7 +461,11 @@ function makeTranslations(from: {
   ask: Ask; language: Accessor<Language>; model: Accessor<TranslationModel>;
   /** As a lost link has told the user why already, so no translation tells it again. */
   link: FromApp["link"];
-}): Translate;
+  t: Words;
+}): Translate & {
+  /** For Page alone, which calls it right before it turns `translated` on. */
+  askAgain(path: string): void;
+};
 
 // page/context.ts: what App hands SpotLayout as its props. SpotLayout makes Page's state from it,
 // and gives the routes both by the context.
@@ -473,7 +474,7 @@ type FromApp = {
   link: Accessor<"connecting" | "open" | "lost">;
   session: Accessor<Session>; version: Accessor<string>;
   /** As the first `ready` gave them, for Page to start from. */
-  kept: { view: View; widthsPx: { files?: number; lane?: number } };
+  kept: { view: View; widthsPx: { files?: number; lane?: number }; filesHidden: boolean };
 };
 
 // i18n/words.ts. App makes the language's signal first, as the client's words follow it.
@@ -484,10 +485,10 @@ function makeWords(language: Accessor<Language>): Words;
   from the first `ready` on. Until then it shows the link's state, and why it failed. The page's
   notifications sit in App, so that such an error shows.
 - **At each later `ready`** App takes the threads, the session, the version, and the models. It does
-  not take the view, the language, the scheme, or the widths, and Page and App send what they hold
-  of these instead. `Changes` then tells every reader to read again.
-  Page sends the view and the widths as `link` opens again. Before that, and as Page is made, it
-  cuts the messages seen to those that `threads` still holds, as today.
+  not take the view, the language, the scheme, the widths, or whether the file list is hidden, and
+  Page and App send what they hold of these instead. `Changes` then tells every reader to read again.
+  Page sends the view, the widths, and whether the list is hidden as `link` opens again. Before
+  that, and as Page is made, it cuts the messages seen to those that `threads` still holds, as today.
 - **Preferences.** The language and the scheme show at once, and the server keeps them after. A
   model shows only once the `PATCH` has answered, and its button waits until then, so that two quick
   presses turn it twice.
@@ -499,7 +500,12 @@ function makeWords(language: Accessor<Language>): Words;
 - **`Reads`** gives memos: `lines(path)`, `diff(path)`, `image(path)`, `htmlAddress(path)`, and one
   `pullRequest` for the page. Whoever calls one owns it, and it reads again as its file changes
   while it's shown. A change of any file has `pullRequest` read again, where the page shows it.
-- **`Translate`** outlives the open file, as a file opened again asks for nothing twice.
+- **`Translate`** outlives the open file, as a file opened again asks for nothing twice. It asks
+  once more by itself for what an ended reply left out, so no Feature takes part in that, and
+  `isComing` stays true meanwhile. `askAgain` lets go of each block of the file whose asking has
+  ended with no whole translation, and of the reasons already told, so that the view's next call
+  asks for those blocks alone, as a page opened anew does today, and the user hears why where they
+  fail again.
 
 ```ts
 // features/feedback/feedback.ts
@@ -547,6 +553,8 @@ type OpenFile = {
   translate: Translate;
   card: Accessor<Open | undefined>; onCard(card: Open | undefined): void;
   lane: { widthPx: Accessor<number | undefined>; onWidthPx(px: number): void };
+  /** The button that shows the list again then lies over the file's header, which makes room. */
+  filesHidden: Accessor<boolean>;
   links: FileLinks; image: ReadImage;
   heading: Accessor<string | undefined>; onLanded(): void;
   language: Accessor<Language>; scheme: Accessor<Scheme>;
@@ -554,7 +562,8 @@ type OpenFile = {
 };
 
 // features/sheet/Sheet.tsx: the view with no file open
-type NoFileProps = { feedback: Feedback } & Pick<OpenFile, "card" | "onCard" | "lane">;
+type NoFileProps = { feedback: Feedback } &
+  Pick<OpenFile, "card" | "onCard" | "lane" | "filesHidden">;
 
 // features/session/ContextUsed.tsx: settles once Claude Code has run the command, or refused it
 type ContextUsedProps = {
@@ -585,8 +594,8 @@ counts, and the unread marks, the header's parts the session and the link, and `
 - **Words.** `useWords()` gives `t` where a component runs, and a function outside one takes `t` as
   an argument, such as `nameOf` of `features/feedback/place.ts`. `useWordsOf(words)` does so for a
   kind's own.
-- **#256.** `routes/index.tsx` puts the lines seen on a place as the form opens, from the `lines` or
-  the `diff` that it handed the view.
+- **The lines seen.** `routes/index.tsx` puts them on a place as the form opens, in `onCard`, from
+  the `lines` or the `diff` that it handed the view. `Sheet` finds by them where the place lies now.
 
 ### Prompt
 
@@ -644,10 +653,12 @@ the recorded works rest on it.
 | `draft`, with task 005 | A comment half written on `README.md` | The user opens `src/tidy/cli.py`, comes back, and opens the form again; then sends it while `.spot/` can't be written, and again once it can | The text is there; then the form keeps it and says why, and no thread shows; then its thread shows |
 
 - `translation` replays `translated` of `dev/spot/video/replies.json`, the recorded answer for this
-  very file, found by what the page asks.
+  very file, found by what the page asks, the names among it. It leaves nothing out, so the page asks
+  nothing once more. That stays with the unit tests.
 - `cards` replays the works `python`, `pick`, and `slides` of the same file, whose post to
   `/permissions` is answered with 200, so `checks.ts` must take that status there. The double puts
-  the project's folder in place of `<demo project>` in them.
+  the project's folder in place of `<demo project>` in them, and looks for each work without the
+  comment's `seen`, as it does today, since they were recorded before a comment carried it.
 - `draft` makes `.spot/` unwritable by putting a file in its place, as a folder's mode doesn't stop
   a test that runs as root.
 - With step 5 of task 004 the double runs no script. The line `ran` goes from `records.ts`, and from
@@ -670,11 +681,11 @@ settled none, as no source gives a lower bound. It recorded that studies of Japa
 characters as where reading stops getting faster, and this takes that figure. It's a floor against a
 fault, not a width to aim at.
 
-At 900 pixels, `README.md`'s text has 192 pixels today, as #297 measured. #297 answers this with a
-button that hides the file list, not with a narrower layout, so the case doesn't hold the text to
-320 pixels at 900 with the list shown. With the list hidden, it should reach about 420. That check
-needs the button, so where #297 isn't in main as task 003 is done, task 003 leaves it out, and
-whichever of the two merges second adds it. No failing or skipped case waits in between.
+At 900 pixels, `README.md`'s text has 192 pixels with the file list shown, and 449 with it hidden, as
+measured on 2026-12-26. #297 answered the narrow window with the button that hides the list, not with
+a narrower layout. So at 900 the case presses **Hide file list** and holds the text to 320 pixels
+then, and doesn't with the list shown. The button lies over the panes, in neither of them, so the
+case takes it as one of the buttons of the header that it lies over.
 
 ### Integration cases
 
@@ -725,10 +736,12 @@ itself.
 | `hooks/register` | A permission request whose tool call has gone on | The server refuses it | The hook gives what the hooks beneath gave, and the terminal says nothing |
 | `hooks/register` | A translation under way as the server stops | A part, then the result comes | Nothing is sent, and the terminal says nothing |
 | `api/client` | A refused read, and one with a wrong shape | It's asked | The server's words alone, and what came |
-| `app/link` | A page that lost the link and changed the file, a width, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
+| `app/link` | A page that lost the link and changed the file, a width, whether the file list is hidden, and the language | `ready` comes with the old ones | The page keeps its own, sends them, and reads again what it shows |
 | `app/preferences` | A model picked | The `PATCH` answers, or is refused | The new one shows after the answer, or the old one stays with why |
 | `page/view` | An address with no file, and a kept one that exists, or is gone | Page is made | The address names it, or the page asks for a file and keeps none |
 | `page/view` | An open card on one file, with Translate on | Another file opens, then the first | No card is open, and Translate is off |
+| `translation/translations` | A file with one block translated, one whose request failed, and one that the second reply left out too | The view asks for it again, before `askAgain` and after | Nothing goes before, then the last two alone, and where they fail again, the user is told why again |
+| `routes/index` | A file whose translation failed | Translate is turned off, then on | What failed goes again |
 | `page/drafts` | Text at each kind of place | Another place is written, or the draft is sent, cancelled, or its thread resolved | Each keeps its own, and only that one goes |
 | `page/view` | No file in the address, and a kept file with a card open | Page is made, and the paths then come | No card shows with no file open, and the kept one opens with its file |
 | `feedback/ThreadChat` | A message with an image and a link to a heading of a file, in the lane of a file and in that of no file | It shows, and the link is pressed | The image is read by its path, and the file opens at the heading |
@@ -743,11 +756,12 @@ cases of `guard.test.ts` and `html.test.ts`, those of #331 among them, to the ha
 
 #### What the tests waste
 
-Read again on this branch, which holds #314, on 2026-12-24.
+Read again on 2026-12-26, on this branch with #314, #256, #297, and #331. The times are of
+2026-12-24, when the cases were 1,937. They're 2,054 now, and the copy wasn't tried on those since.
 
 | Waste | As it is now | What to do |
 |---|---|---|
-| `settle()` of `unit/page/browser.ts` waits 50 rounds, however soon the page is still | Holds. The 1,937 cases took 11.7 to 11.9 seconds, and 4.4 to 4.5 in a copy that ends after 8 rounds with no change, all passing in each of 3 runs | End after 8 rounds with the document unchanged, and at 50 at most. The copy compared `outerHTML`, which leaves out shadow trees, so watch those too |
+| `settle()` of `unit/page/browser.ts` waits 50 rounds, however soon the page is still | Holds. The cases took 11.7 to 11.9 seconds, and 4.4 to 4.5 in a copy that ends after 8 rounds with no change, all passing in each of 3 runs | End after 8 rounds with the document unchanged, and at 50 at most. The copy compared `outerHTML`, which leaves out shadow trees, so watch those too |
 | Cases that `unit/server/index.test.ts` repeats of a form's own | 8 now, not 7: a view, a part and a result without an id, a state, a card, an ending, a permission request, and a session | Remove them. First give the part without an id a case beside the form, as it has none. The case of a body that isn't JSON stays |
 | `DiffView.test.ts` tries Translate off on 5 kinds, and YAML beside TypeScript | Holds, as do the 2 on YAML in `FileView-translated.test.ts`: 7 cases | Keep one kind with Translate off, and drop YAML, which is the same kind as TypeScript |
 | A process for each case of the server and the scripts | Holds. The numbers of processes weren't counted again | The rules of the scripts go to `domain/`, tried in the test's own process. Only what `main.ts` and the socket do, and the start and the stop, start a server |

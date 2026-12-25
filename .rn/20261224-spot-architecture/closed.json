@@ -47,6 +47,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend .rn/20261224-spot-architecture/design.md to the code that #314, #256, #297, and #331 brought to main, so that tasks 003 to 005 are built on spot as it now is.",
+      "kind": "software-design",
+      "rests_on": [
+        "レイヤ、状態の持ち主、置き場所の決定は変えない。main で変わったコードのために要る所だけを直す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
