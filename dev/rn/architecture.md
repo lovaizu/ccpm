@@ -75,7 +75,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     people would gain next to nothing, isn't made or proposed, and where the user asked for it, they
     hear so with what shows it, and decide.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
-    change, at once.
+    change, at once, while a fault that a run of a prompt showed has the prompt designed again, once
+    the user agrees to the fix.
   - P5.3: the user agrees at the hearing to the work's purpose, what they want to do by it, and to
     its intent, why they want it, and only their word changes either.
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
@@ -449,17 +450,18 @@ Strategies:
   Intent: the trial meets only what the deliverable's people have.\
   Over: the work's worktree, as a trial there would change the deliverable and meet the work's
   records.
-- Each step of making a prompt goes to an AI that has no other. Before the generator starts, a
-  subagent that the orchestrator starts role-plays the prompt's work, and what it wrote down reaches
-  the generator as what the task's deliverables alone rest on. The generator designs and makes the
-  prompt. The evaluator forms the hypotheses, verifies each at its pinpoint in a new folder of its
-  own, and judges each run's transcript, writing them to `trial.md` in the Round's folder, in
-  Markdown, as only the orchestrator reads it, as prose, and no script builds on it. The
-  orchestrator takes the user's try as the prompt's user acceptance test, judges its transcript, and
-  gets the user's agreement to a fix, which goes to the generator. [P2.1, P3.1, P4.1]\
-  Intent: what each hands on shows whether its step was taken, and no mend made for one run's case
-  lands without the user's agreement.\
-  Over: one AI holding several steps, as it skips some unseen.
+- A prompt's role-play, its making, and its trial each go to an AI that has neither of the others.
+  Before the generator starts, a subagent that the orchestrator starts role-plays the prompt's work,
+  and what it wrote down reaches the generator as what the task's deliverables alone rest on. The
+  generator designs and makes the prompt. The evaluator forms the hypotheses, verifies each at its
+  pinpoint in a new folder of its own, and judges each run's transcript, writing them to `trial.md`
+  in the Round's folder, in Markdown, as only the orchestrator reads it, as prose, and no script
+  builds on it. The orchestrator takes the user's try as the prompt's user acceptance test, judges
+  its transcript, and gets the user's agreement to a fix, which goes to the generator.
+  [P2.1, P3.1, P4.1]\
+  Intent: what each hands on shows whether its steps were taken, and no mend made for one run's
+  case lands without the user's agreement.\
+  Over: one AI holding them all, as it skips steps unseen.
 - The inspector gets the worktree alone. [P4.1]\
   Intent: it reads the pull request as a reviewer would, from what reached it.
 - The refactorer gets the refactor best practice of a deliverable's form with each best practice of

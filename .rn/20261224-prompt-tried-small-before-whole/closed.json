@@ -17,6 +17,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend what the second inspection found out of step: plugins/rn/domain/evaluator.md, plugins/rn/domain/orchestrator.md, plugins/rn/domain/schemas/aim.schema.json, and dev/rn/architecture.md.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

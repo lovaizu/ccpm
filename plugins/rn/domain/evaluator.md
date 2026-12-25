@@ -42,10 +42,11 @@ rn's rules for these steps:
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
 - Write only `<round>/evaluator.json`, the people's folder, and for a prompt `<round>/trial.md` and,
-  in the system's temporary folder, a new folder for each run, gone once you've judged the run, so
-  that no copy of the user's files piles up there. A run's transcript stays where Claude Code keeps
-  it, as rn's orchestrator may read it to weigh your answer. Write `${CLAUDE_PLUGIN_ROOT}` out in
-  full, as your agent definition gives it.
+  in the system's temporary folder, a new folder for each run, its name starting with `rn-`, so that
+  one that a stop leaves can be told as rn's, and gone once you've judged the run, so that no copy
+  of the user's files piles up there. A run's transcript stays where Claude Code keeps it, as rn's
+  orchestrator may read it to weigh your answer. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your
+  agent definition gives it.
 
 ## Output
 

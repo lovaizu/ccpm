@@ -303,8 +303,9 @@ rn's rules for these steps:
     a passing word as an order. Where an answer to a point settles what the plan from here or the
     role's deliverable turns on, `steering aim` takes it, as a decision or in the task's `rests_on`,
     before the role gets it, as a stop ends the role's conversation and the answer with it.
-- Have each step of making a prompt taken by one that has no other, as one that holds several skips
-  some unseen, while what each hands you shows whether its step was taken.
+- Have a prompt's role-play, its making, and its trial each taken by one that has neither of the
+  others, as one that holds them all skips steps unseen, while what each hands you shows whether its
+  steps were taken.
   - Before a prompt's generator starts, a subagent role-plays the prompt's work, so that the prompt
     gives what the work asks of an AI. Its one job is the role-play that the items of the `prompt`
     best practice's N4 open with, given in their words with the prompt's task and the worktree. The
