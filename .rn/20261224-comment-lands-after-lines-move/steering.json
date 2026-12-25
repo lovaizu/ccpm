@@ -3,13 +3,13 @@
     "outcome": "A user who reviews a file on spot's page sends comment after comment, and each one's work lands on the part they pointed at.",
     "opportunities": [
       {
-        "opportunity": "When an earlier comment's fix moves the lines of the file, my next comment on it changes another part than the one I pointed at, so I have to wait for each fix or check every one.",
+        "opportunity": "When an earlier comment's fix moves the lines of the file I have open, the mark of the part I picked stays at its old line number and shows on another part, so the page looks as if my comment were on the wrong part.",
         "solutions": [
           {
-            "solution": "My comment carries the few lines that I saw around the part I picked, so its work finds that part by what it says, wherever it now lies, and asks me in the thread where it can't tell.",
+            "solution": "The page finds where the lines that my comment carries now lie in the file, and shows the mark and the card there, while I write the comment and after I send it.",
             "target": true,
             "assumptions": [
-              "Given the lines around the pick as the user saw them, the worker lands on that part after an earlier fix moved, grew, or rewrote the lines, and asks where the part is gone."
+              "Compared with the file as it stands, the few lines that a comment carries show the page where the part now lies, after a fix above it, and after its own work rewrote the picked line."
             ]
           }
         ]
@@ -20,7 +20,23 @@
     "what": "When the user sends one comment after another on the same file in spot, have each later comment's work land on the part they pointed at, even after an earlier comment's fix has moved its lines.",
     "why": "So that they review on without waiting for an earlier fix to end, or checking again that no other part was changed."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "004",
+      "task": "Have the page show the mark of a comment's lines, and its form or card, where those lines now lie in the file, found by the lines that the comment carries in `seen`: dev/spot/src/features/sheet, the fewest unit tests in dev/spot/tests/unit/page, the page built again in plugins/spot/dist, and the user's line in plugins/spot/CHANGELOG.md under Unreleased, joined with this work's line there if one sentence holds both.",
+      "kind": "code",
+      "rests_on": [
+        "One pure function beside withSeen in dev/spot/src/features/sheet/linesSeen.ts takes a range and the file's source lines, and gives the range moved to where its lines now lie. Sheet.tsx uses it in one place for all views and for the open form and the threads alike, for elementOn and selectedOf. It keeps no state, so it holds after a reload and after several fixes too.",
+        "How it finds them: each line of `seen` that isn't blank and that the file holds at another number, or the same, speaks for the shift between the two numbers. The shift that the most lines speak for wins, and of equal ones the smallest move. Where none speaks, the range stays as it is. So the mark holds where the comment's own work rewrote the picked line or made it several lines. A line cut at 500 characters compares as cut. The moved start is never below 1.",
+        "A range without `seen`, such as one on the diff's old side or in an older thread, stays as it is. The diff's sourceLines have holes where the page doesn't have a line.",
+        "The comment that goes to the server, and the names of its lines on the page, keep the range as picked. The form stays the same element, with its draft and caret, as the file changes.",
+        "Open pull requests #319 and #329 change Sheet.tsx too, and #325 redesigns this code, so the change touches as few lines as it can. dev/spot/architecture.md stays as it is, on the user's word.",
+        "The tests show by the page: with the form open, lines added above move the mark and the form to the picked line; a sent comment's mark and card do the same; and the choice of the shift where the same words lie in several places and where the picked line was rewritten."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "Talk in Japanese; deliverables in English, the repository's language.",
     "The way that the user agreed to: a comment carries the few lines around the pick, each with its number, as the page showed them when the user picked, and the worker finds the part by what they say, not by the number alone, and asks in the thread where it can't tell. Over: new line numbers worked out by a diff, alone or beside it, as that needs the whole file kept as the user saw it, and settles nothing where the picked line was rewritten or deleted.",
@@ -29,8 +45,9 @@
     "Issue #256's trouble is real. On 2026-12-24, with the worker's prompt of c660a6f8d run by claude -p, an earlier fix added 4 lines above the picked line 13, and the worker rewrote the wrong item in 3 of 3 runs.",
     "The open comment form keeps its line numbers while an earlier fix changes the file (dev/spot/architecture.md, S1's strategies), so the file read as the comment is sent may already differ from what the user saw.",
     "Once the work is finished and CI is green, and before the user is told that the pull request can be merged, ask the session \"/dog:up コマンド\" for a review by SendMessage: \"Review lovaizu/ccpm 256-comment-lands-after-lines-move.\" Ask again after commits that change the deliverables follow a review.",
-    "The checks held on 2026-12-24: in 11 claude -p runs with the finished worker.md, 5 of them with the prompt that the finished code made, the work landed on the part after its lines moved, with the same words in several places too, after one line became five, and after all the lines around it were rewritten; where the part was deleted, the worker asked on a card and changed nothing.",
-    "Set aside at the inspection: tests of the refusals of a wrong seen, and seen in view.ts's message on a wrong card, as only spot's own page sends them."
+    "Set aside at the inspection: tests of the refusals of a wrong seen, and seen in view.ts's message on a wrong card, as only spot's own page sends them.",
+    "On 2026-12-25 the user chose to have the mark follow the moved lines in this same pull request, over an issue of its own. It goes through the stages that they chose before, development and tests, then the inspection.",
+    "The mark follows once the comment is sent too, as it would otherwise jump back to the old number at the sending. What the comment sends stays as it was at the pick, its numbers and its lines alike, as the worker finds the part by them. The names of the lines in the form and on the card, such as \"Line 13\", stay as picked too, as the terminal and the prompt name them so."
   ],
   "flow": {
     "stages": [
@@ -40,13 +57,14 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "given"
+        "word": "awaited"
       },
       {
         "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

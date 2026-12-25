@@ -47,5 +47,19 @@
       "entry": "01-fix",
       "closed": "completed"
     }
+  ],
+  "opportunities": [
+    {
+      "opportunity": "When an earlier comment's fix moves the lines of the file, my next comment on it changes another part than the one I pointed at, so I have to wait for each fix or check every one.",
+      "solutions": [
+        {
+          "solution": "My comment carries the few lines that I saw around the part I picked, so its work finds that part by what it says, wherever it now lies, and asks me in the thread where it can't tell.",
+          "target": true,
+          "assumptions": [
+            "Given the lines around the pick as the user saw them, the worker lands on that part after an earlier fix moved, grew, or rewrote the lines, and asks where the part is gone."
+          ]
+        }
+      ]
+    }
   ]
 }
