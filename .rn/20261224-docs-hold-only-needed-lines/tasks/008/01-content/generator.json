@@ -1,0 +1,14 @@
+{
+ "result": "made",
+ "files": [
+  "dev/dog/architecture-strategy.md",
+  "dev/dog/architecture.md",
+  "dev/dog/images/concepts-piece.svg",
+  "dev/dog/images/concepts-pull-request.svg",
+  "dev/dog/images/components.svg",
+  "dev/dog/images/deployment.svg",
+  "dev/dog/images/concept-model.svg",
+  "dev/dog/images/components-places.svg",
+  "dev/dog/images/components-reviews.svg"
+ ]
+}
