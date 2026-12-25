@@ -128,6 +128,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend what the inspection found: the names of two test files, and three lines of the CHANGELOG.",
+      "kind": "code",
+      "rests_on": [],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
