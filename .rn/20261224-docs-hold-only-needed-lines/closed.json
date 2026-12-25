@@ -157,6 +157,16 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Refactor the product visions of rn and dog, dev/rn/product-vision.md and dev/dog/product-vision.md, clearing the wordiness that an AI writes.",
+      "kind": "product-vision",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

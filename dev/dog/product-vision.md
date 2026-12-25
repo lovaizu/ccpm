@@ -28,8 +28,8 @@ and rn already goes by all that they said once.
 - The user's own talk with each piece, for O1\
   The user settles each point of a piece themselves, so that the piece ends up as they mean it.
 - Said once, held everywhere, for O1\
-  The user says what they value, what they check, and how their work goes one time, and each piece
-  and each review goes by it.
+  The user says once what they value, what they check, and how their work goes, and each piece and
+  each review follows it.
 - Picked up where it stood, for O1\
   The user stops at any time and goes on with their pieces in any conversation on any of their
   computers.
