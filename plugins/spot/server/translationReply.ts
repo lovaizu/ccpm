@@ -50,7 +50,7 @@ export function blocksPartOf(value: unknown): v.InferOutput<typeof BlockTranslat
 const PIECES =
   'a passage\'s translation must be a JSON object of "translations", each a "lineNumber", a "prose", and a "translation"';
 
-/** `lineNumber` counts in the file, from 1. */
+/** `lineNumber` counts in the source as the page sends it, from 1. */
 export const PieceTranslated = JsonObject(
   { lineNumber: v.number(PIECES), prose: v.string(PIECES), translation: v.string(PIECES) },
   PIECES,

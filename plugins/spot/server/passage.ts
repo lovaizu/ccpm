@@ -11,8 +11,9 @@ const BLOCK =
 
 /**
  * `id` rises down the file. A block of a rendered file is one line that hard line breaks part, and
- * its id is its place among them, from 0. A run's is the number of its first line in the file, from
- * 1, so that no two runs hold a line of one number.
+ * its id is its place among them, from 0. A run's is the number of its first line in the source as
+ * the page sends it, where wrapped prose is joined, from 1, so that no two runs hold a line of
+ * one number.
  */
 const Block = JsonObject(
   {

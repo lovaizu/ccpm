@@ -297,6 +297,16 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Mend the two comments that say a source's numbers count the file's lines.",
+      "kind": "code",
+      "rests_on": [],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
