@@ -7,9 +7,14 @@
 - The button at the left end of the header hides and shows the file list, so the open file gets its room, and the page keeps your choice.
 - Two buttons at the top of the file list expand and collapse all its folders at once.
 
+### Changed
+
+- An HTML file on the page no longer loads the hidden files and folders in its folder, such as `.env` and `.git`, or keys and certificates, such as `.pem` files.
+
 ### Fixed
 
 - While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
+- The first lines of a code file keep their colors on a busy computer.
 
 ## [0.7.0] - 2026-12-23
 
