@@ -50,6 +50,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Give in dev/spot/DESIGN.md why the icon of the button that opens and folds all the folders shows what a press does.",
+      "kind": "code",
+      "rests_on": [
+        "The user tried the button with its icons as they are and took it, so the icons stay.",
+        "The folders have no one state to show while only some are open, unlike the scheme, the language, or a hidden tree."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

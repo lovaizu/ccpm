@@ -60,10 +60,11 @@ its layer that [README.md](README.md) names.
   reads at once and keeps its layout. Claude Code's answers stay in the language of the developer's
   conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
-  as the scheme's icon and the language's EN or JP do. An icon button takes GitHub's size, so it
-  lines up with a button with words. The icons are Lucide's, a common open set drawn in the same
-  24-grid lines at a 2px stroke, so each new icon matches the others without a hand drawing of its
-  own.
+  as the scheme's icon and the language's EN or JP do. The button that opens and folds all the
+  folders shows in its icon what a press does instead, as the folders have no one state to show
+  while only some are open. An icon button takes GitHub's size, so it lines up with a button with
+  words. The icons are Lucide's, a common open set drawn in the same 24-grid lines at a 2px stroke,
+  so each new icon matches the others without a hand drawing of its own.
 - **The page carries no text that says what its UI already shows,** such as a tooltip on a button
   whose word names it, a line on what an item of a menu or a confirmation does, or guidance in an
   empty pane, as the UI already shows the developer what such text would say, and the text only
