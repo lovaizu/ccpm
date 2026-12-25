@@ -64,6 +64,21 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Have the mark that follows a comment's moved lines cost no wait on a long file, and show on the picked part of a rendered JSON file after a fix adds an item before it: dev/spot/src/features/sheet/Sheet.tsx, dev/spot/src/features/kinds/json, the fewest unit tests in dev/spot/tests/unit/page, and the page built again in plugins/spot/dist.",
+      "kind": "code",
+      "rests_on": [
+        "rangeNow of dev/spot/src/features/sheet/linesSeen.ts finds where a comment's lines now lie, and Sheet.tsx uses it for all views, for the open form and the threads alike. Which place it finds stays as it is.",
+        "The comment that goes to the server, and the names of its lines and its JSON path on the page, stay as picked.",
+        "Several parts of a JSON file may lie on the same lines, such as the items of an array written on one line, so the lines alone don't tell the part. The part whose path is the picked one, on the lines where the pick now lies, is the one; where none is, it's the part on those lines whose path differs from the picked one only in the numbers of array items, and where several fit, none is marked, as a wrong mark misleads more than none.",
+        "Other pull requests change Sheet.tsx too, and #325 redesigns this code, so the change touches as few lines as it can. dev/spot/architecture.md stays as it is, on the user's word."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ],
   "opportunities": [

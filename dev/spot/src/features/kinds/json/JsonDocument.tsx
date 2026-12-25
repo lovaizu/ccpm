@@ -1,12 +1,12 @@
 // How the parts of a JSON file look on the page as a document, and how the user picks each part for
 // a comment on its path and lines.
 import { dynamic, type JSX } from "@solidjs/web";
-import { For, type ParentProps, Show } from "solid-js";
+import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Pickable, { PickableGroup } from "../../../elements/Pickable";
 import { classOf } from "../../../elements/prose";
 import type { LineRange } from "../../../state/feedback";
 import { MarkdownSheet } from "../../sheet/PickedMarkdown";
-import type { Leaf, Part, Placed } from "./document";
+import { type Leaf, type Part, type Placed, withPathNow } from "./document";
 
 type Pair = Extract<Part, { type: "pair" }>;
 
@@ -258,9 +258,10 @@ export default function JsonDocument(props: {
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
 }): JSX.Element {
+  const selected = createMemo(() => props.selected && withPathNow(props.selected, props.parts));
   const picking: Picking = {
     get selected() {
-      return props.selected;
+      return selected();
     },
     onPick: (range) => props.onPick(range),
   };

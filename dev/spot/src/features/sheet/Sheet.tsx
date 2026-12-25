@@ -270,13 +270,15 @@ export default function Sheet(props: {
   );
   // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
   const pick = (range: LineRange) => openForm(withSeen(range, props.sourceLines));
-  const selected = () => {
+  // A memo, as each line of the file reads it, and each search for where the lines now lie reads the
+  // whole file.
+  const selected = createMemo(() => {
     const [card, thread] = [open(), openThread()];
     return props.selectedOf(
       card?.kind === "form" ? { ...card, range: now(card.range) } : card,
       thread && { ...thread, lines: now(thread.lines) },
     );
-  };
+  });
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
   const topPxOf = (element: number): number => {
