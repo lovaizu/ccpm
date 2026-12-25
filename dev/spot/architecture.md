@@ -63,9 +63,8 @@ that the user reviews on without waiting, leaving the page, or saying a thing tw
     again as it is.
 - P5: the code stays the user's
   - P5.1: only the page that the user opened, on their machine, reaches spot.
-  - P5.2: a file shown as it looks runs apart from the page, and reaches only its own folder of the
-    repository.
-  - P5.3: the repository's text leaves the machine only to Claude Code.
+  - P5.2: a file shown as it looks runs apart from the page.
+  - P5.3: what spot itself sends of the repository's text goes only to Claude Code.
 - P6: spending only on the user's word
   - P6.1: a file's prose is translated only once the user asks, and each block once for each
     language.
@@ -436,12 +435,12 @@ sequenceDiagram
   participant O as other sites
   U->>P: opens an HTML file [S3]
   P->>B: asks for the file's address [P5.2]
-  B-->>P: an address that holds a key of the file's folder [P5.2]
+  B-->>P: an address that holds a key of the file's folder [S6]
   P->>H: opens a sandboxed frame at it [P5.2]
   H->>B: loads the file, each start tag marked with its line, the picker first (File) [P1.2]
   H->>B: loads each file of the repository that it names (File) [S3]
-  alt the file lies outside the HTML file's folder [P5.2]
-    B-->>H: refuses [P5.2]
+  alt the file lies outside the HTML file's folder, or is hidden in it or on Vite's list [S6]
+    B-->>H: refuses [S6]
   else
     B-->>H: the file, sandboxed too (File) [P5.2]
   end
@@ -470,11 +469,19 @@ Strategies:
   Over: the frame's own sandbox alone, as the file opened in a tab of its own would then run with
   the page's origin.
 - An HTML file reads the repository only in its own folder and the folders under it, at an address
-  that holds a key of that folder made from the token. [P5.2]\
+  that holds a key of that folder made from the token. [S6]\
   Intent: a script that the file loads from another site reaches only that folder, as a browser
   long kept a local HTML file to its folder.\
   Over: the whole repository, as such a script could then read any of its code.\
   Over: the token in the address, as the file's scripts read their address and could hand it on.
+- Within that folder, the server refuses each file whose path from there holds a name that starts
+  with a dot, and each that Vite's development server refuses by default, such as a `.pem` key,
+  whether the HTML file asks for it by its own name or through a link. [S6]\
+  Intent: fewer files that the user never meant to show reach the file's scripts, and an HTML file
+  in a hidden folder, such as `.vitepress/dist/`, still opens with the files beside it. Express,
+  Jupyter Server, and h5bp's nginx settings leave out hidden files as a whole too.\
+  Over: only the files that Vite refuses, as a list of names misses hidden files that hold what the
+  user never meant to show.
 - The server marks each start tag with its line in the source, and puts the picker first, so a pick
   on an element that a script drew names the nearest element that the source holds. [P1.2]\
   Intent: a pick names its place in the source, and the picker hears each event before the file's
