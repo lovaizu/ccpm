@@ -24,17 +24,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "task": "Bring rn's README, plugins/rn/README.md, to its purpose by the readme best practice of task 003.",
-      "kind": "readme",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "008",
       "task": "Make dev/dog/architecture-strategy.md, dog's architecture strategy, in place of dev/dog/architecture.md, with its figures and each place that names it.",
       "kind": "architecture",
@@ -53,8 +42,9 @@
         "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "010",
@@ -65,7 +55,7 @@
         "dev/README.md loses how the CI runs inside where the workflows and the scripts already show it."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
