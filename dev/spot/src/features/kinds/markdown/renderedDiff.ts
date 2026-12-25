@@ -3,6 +3,7 @@
 // lies beside.
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
+import { type ProseBlock, proseBlocksOf } from "../../../elements/translation";
 import type { LineRange } from "../../../state/feedback";
 import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
 import { countOn, type Hunk, hunksOf, isOn } from "../../sheet/patch";
@@ -77,13 +78,13 @@ function lineAcrossOf(hunks: Hunk[], from: Side, line: number): number {
   return line + shift;
 }
 
-function runTextOf(text: string, start: number, end: number): string {
-  const lines = text.split("\n").slice(start - 1, end);
+type RemovedRun = { before: number | undefined; start: number; end: number; leaves: Leaf[] };
+
+function removedTextOf({ start, end }: RemovedRun, sides: Sides): string {
+  const lines = sides.old.split("\n").slice(start - 1, end);
   const indent = Math.min(...lines.map((line) => line.search(/\S/)).filter((at) => at !== -1));
   return "\n".repeat(start - 1) + lines.map((line) => line.slice(indent)).join("\n");
 }
-
-type RemovedRun = { before: number | undefined; start: number; end: number; leaves: Leaf[] };
 
 function removedRunsOf(hunks: Hunk[], sides: Sides, newLeaves: Leaf[]): RemovedRun[] {
   const removed = changedOn(hunks, "old");
@@ -178,9 +179,7 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
   const runs = all.filter((run) => run.before === undefined || !rewrites.has(run.before));
   const itemColumns = itemColumnsIn(treeOf(sides.new));
   const removedBefore = (line: number | undefined) =>
-    runs
-      .filter((run) => run.before === line)
-      .map((run) => runTextOf(sides.old, run.start, run.end));
+    runs.filter((run) => run.before === line).map((run) => removedTextOf(run, sides));
   const oldElementsOf = (texts: string[]): DiffElement[] =>
     texts.flatMap((text) =>
       elementsOf(text).map((element) => ({ side: "old" as const, ...element })),
@@ -205,6 +204,29 @@ export function renderedDiffOf(diff: string, sides: Sides, marksWords: boolean):
     },
     elements: [...elements, ...oldElementsOf(removedBefore(undefined))],
   };
+}
+
+// Not Infinity, as the sort takes one line's number from another's.
+const AFTER_LAST_LINE = Number.MAX_VALUE;
+
+/**
+ * What a rendered diff shows while the page translates, down the page, each removed block before
+ * the new block that takes its place, so that both go to the model side by side.
+ */
+export function proseOnDiff(diff: string, sides: Sides): ProseBlock[] {
+  const removed = removedRunsOf(hunksOf(diff), sides, leavesShownIn(sides.new)).flatMap((run) =>
+    proseBlocksOf(removedTextOf(run, sides)).map((block) => ({
+      block,
+      beforeLineFrom1: run.before ?? AFTER_LAST_LINE,
+    })),
+  );
+  const now = proseBlocksOf(sides.new).map((block) => ({
+    block,
+    beforeLineFrom1: block.lineFrom1,
+  }));
+  return [...removed, ...now]
+    .toSorted((one, other) => one.beforeLineFrom1 - other.beforeLineFrom1)
+    .map(({ block }) => block);
 }
 
 /**

@@ -8,7 +8,7 @@ import type { LanguageName } from "./language";
 const JAPANESE = /[぀-ヿ一-鿿]/gu;
 const ENGLISH = /[A-Za-z]+/g;
 
-export function writtenIn(texts: string[]): LanguageName | undefined {
+export function writtenIn(texts: readonly string[]): LanguageName | undefined {
   const text = texts.join("\n");
   const japanese = text.match(JAPANESE)?.length ?? 0;
   const english = text.match(ENGLISH)?.length ?? 0;

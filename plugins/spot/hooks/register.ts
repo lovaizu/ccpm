@@ -6,7 +6,7 @@ import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../server/
 import { Decision, type PermissionRequest } from "../server/permission";
 import type { Session } from "../server/session";
 import type { Ending, Said, State as Stand } from "../server/thread";
-import { routeOf, type Asked } from "./commands";
+import { routeOf, type Asked, type ModelRoute } from "./commands";
 import { headerOf } from "./header";
 import { Heard } from "./heard";
 import { isPublished } from "./published";
@@ -323,7 +323,43 @@ async function takeWork($: EngineInterface, state: State, work: Asked): Promise<
   return { taken: true };
 }
 
-async function dispatch($: EngineInterface, state: State, command: Command): Promise<unknown> {
+function tellServer(
+  $: EngineInterface,
+  socket: string,
+  path: "/parts" | "/results",
+  message: Record<string, unknown>,
+): Promise<HttpResponse> {
+  return $.http.fetch(`${SOCKET_URL}${path}`, {
+    method: "POST",
+    body: JSON.stringify(message),
+    socketPath: socket,
+  });
+}
+
+// Each part reaches the server before the next is read, so that the page gets them in the model's
+// order, and the answer after them.
+async function askModel(
+  $: EngineInterface,
+  socket: string,
+  route: ModelRoute,
+  { id, params }: Command,
+): Promise<unknown> {
+  const request = route.request(params);
+  const partsEndedBy = route.partsOf?.(params);
+  const reply = $.model.stream(request);
+  for await (const { text } of reply) {
+    const part = partsEndedBy?.(text) ?? [];
+    if (part.length > 0) await tellServer($, socket, "/parts", { id, part });
+  }
+  return route.result(await reply.result, params);
+}
+
+async function dispatch(
+  $: EngineInterface,
+  state: State,
+  socket: string,
+  command: Command,
+): Promise<unknown> {
   const route = routeOf(command.command);
   if (route === undefined) return { error: `spot: no command "${command.command}"` };
   if (route.to === "worker") return takeWork($, state, route.work(command.params, command.id));
@@ -332,9 +368,7 @@ async function dispatch($: EngineInterface, state: State, command: Command): Pro
     const ran = await $.command.run({ command: route.name });
     return { text: ran.text ?? "" };
   }
-  if (route.to === "model") {
-    return route.result(await $.model.complete(route.request(command.params)), command.params);
-  }
+  if (route.to === "model") return askModel($, socket, route, command);
   const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
     stdin: JSON.stringify(command.params),
   });
@@ -372,16 +406,12 @@ async function runCommand(
 ): Promise<void> {
   let result: unknown;
   try {
-    result = await dispatch($, state, command);
+    result = await dispatch($, state, socket, command);
   } catch (error) {
     // The page that sent the command is the one to hear why it failed.
     result = { error: `spot: ${command.command} failed: ${String(error)}` };
   }
-  await $.http.fetch(`${SOCKET_URL}/results`, {
-    method: "POST",
-    body: JSON.stringify({ id: command.id, result }),
-    socketPath: socket,
-  });
+  await tellServer($, socket, "/results", { id: command.id, result });
 }
 
 function stopWork($: EngineInterface, state: State, ids: string[]): void {

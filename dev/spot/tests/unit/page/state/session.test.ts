@@ -51,6 +51,24 @@ test("Given a command waiting for its result while the stream pauses before it, 
   expect(got).toEqual(told.result);
 });
 
+test("Given a command waiting for its result, when a part of it comes on the stream and then the result, then the command takes the part before it gets the result", async () => {
+  const resume = replyHeldBefore("GET /api/events, a passage in parts", "part");
+  const [, told] = v.parse(
+    v.tuple([v.unknown(), v.object({ id: v.string(), part: v.unknown() }), v.unknown()]),
+    dataOf("GET /api/events, a passage in parts"),
+  );
+  const stop = connect();
+  await settle();
+  reply("POST /api/commands, tree");
+  const came: unknown[] = [];
+  const result = ask("again", { exchange: told.id }, { onPart: (part) => came.push(part) });
+  await settle();
+  resume();
+  came.push(await result);
+  stop();
+  expect(came).toEqual([told.part, {}]);
+});
+
 test("Given the link standing, when the page has Claude Code compact the conversation, then it sends compact and resolves once its result comes", async () => {
   reply("GET /api/events");
   const stop = connect();

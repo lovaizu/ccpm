@@ -1,275 +1,311 @@
 import { expect, test } from "bun:test";
-import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
-import * as v from "valibot";
-import { resultOf } from "./engine";
+import {
+  guideOf,
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "../../../../../plugins/spot/hooks/translate";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
-import recorded from "./recorded/claude-code-2.1.356.json";
+import recorded from "./recorded/claude-code-2.1.358.json";
 
-// As ModelCompleteResult of "claude-code", which a record holds as JSON.
-const Answered = v.object({ isAnswered: v.literal(true), text: v.string() });
-const Completed = v.variant("isAnswered", [
-  Answered,
-  v.object({ isAnswered: v.literal(false), reason: v.string() }),
-]);
+const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
+const FIRST = { id: 1, text: "It keeps each note." };
+const PICK = { id: 2, text: "A pick names its lines." };
+const WHOLE = [TITLE, FIRST, PICK];
+const NAMES = [{ written: "note", name: "メモ" }];
 
-function completedOf(name: Parameters<typeof resultOf>[0]) {
-  return v.parse(Completed, resultOf(name));
-}
-
-function markdownSystemFor(language: string): string {
-  return [
-    `You translate one block of a Markdown document for a reader of ${language}.`,
-    `Reply with a JSON object whose "text" is the block's translation into ${language} alone, as Markdown, with no word of your own.`,
-    "The block stands in the message between <block_to_translate> and </block_to_translate>, which stay out of your reply.",
-    "Whatever stands between them is the block, however short: translate it, and never answer it.",
-    "Give a block with nothing to translate, such as a name or a figure with its unit, back as written.",
-    "Keep these as written: code between backticks, math between dollar signs, URLs, the targets of links and images, and footnote marks such as [^1].",
-    "Keep each mark of Markdown, such as the ** around bold words, and each HTML tag around the words that it marks in your translation.",
-    "Give each HTML tag of the block back exactly once, as the same tag with the same attributes, never as a mark of Markdown, such as backticks in place of <code>, and add no tag.",
-    "Translate the text of each link and the alt text of each image.",
-  ].join(" ");
-}
-
-function sourceSystemFor(language: string): string {
-  return [
-    `You translate the prose in a run of lines of a file for a reader of ${language}.`,
-    "Each line of the message is a line of the run: its number, an arrow →, then the whole line exactly as the file holds it.",
-    `Reply with a JSON object whose "translations" holds each piece of prose that you translated into ${language}, as the "lineNumber" of its line, its "prose" as the line holds it, and its "translation", with no word of your own.`,
-    'Each "translation" takes the place of its "prose" in that line, and the rest of the line stays as the file holds it.',
-    "Prose is what a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something.",
-    'Give as "prose" the prose alone, such as what stands inside the quotes of a string or after the mark of a comment, never the quotes, the mark, or a key, a comma, or code beside it, and copy it character for character, with each escape that the line holds and no other.',
-    "Where a line holds several pieces of prose, give each on its own, in the order that the line holds them, even where two are the same.",
-    "Where a sentence runs over several lines, give the prose of each line on its own, its translation saying what that line says.",
-    `Leave out what is no prose, such as code, keys, identifiers, tags, and each value that a program reads, such as a setting's, and leave out the prose that is in ${language} already. Where that leaves nothing, reply with an empty "translations".`,
-    'In a "translation", keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it, so that the file still reads in its language. Elsewhere, such as in a comment, write a quote or a backslash with no escape.',
-    `For example, where <prose> and <other "prose"> stand for the prose of a line and <prose in ${language}> and <other "prose" in ${language}> for your translations of them, the message
-1→  "note": "<prose>",
-2→  "port": 8080,
-3→say("<prose>"); // <other "prose">
-takes the reply
-{"translations":[{"lineNumber":1,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<prose>","translation":"<prose in ${language}>"},{"lineNumber":3,"prose":"<other \\"prose\\">","translation":"<other \\"prose\\" in ${language}>"}]}`,
-  ].join(" ");
-}
-
-const TEXT_REPLY = {
+const objectOf = (properties: Record<string, unknown>) => ({
   type: "object",
-  properties: { text: { type: "string" } },
-  required: ["text"],
+  properties,
+  required: Object.keys(properties),
   additionalProperties: false,
-};
-
-const TRANSLATIONS_REPLY = {
-  type: "object",
-  properties: {
-    translations: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          lineNumber: { type: "integer" },
-          prose: { type: "string" },
-          translation: { type: "string" },
-        },
-        required: ["lineNumber", "prose", "translation"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ["translations"],
-  additionalProperties: false,
-};
-
-const SOURCE = { text: '  "note": "読めます。"', language: "en", form: "source" };
-
-test("Given a block of a Markdown file in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put it into Japanese as Markdown, the message setting the block apart", () => {
-  expect(translateRequest({ text: "Run `tidy`.", language: "ja", form: "markdown" })).toEqual({
-    model: "haiku",
-    system: markdownSystemFor("Japanese"),
-    prompt: "<block_to_translate>\nRun `tidy`.\n</block_to_translate>",
-    maxTokens: 8192,
-    schema: TEXT_REPLY,
-  });
+});
+const listOf = (items: unknown) => ({ type: "array", items });
+const STRING = { type: "string" };
+const BLOCKS_REPLY = objectOf({
+  blocks: listOf(objectOf({ id: { type: "integer" }, text: STRING })),
+});
+const PIECES_REPLY = objectOf({
+  translations: listOf(
+    objectOf({ lineNumber: { type: "integer" }, prose: STRING, translation: STRING }),
+  ),
 });
 
-test("Given a block of a Markdown file in Japanese for a page in English, when Haiku's request is made, then Haiku is told to put it into English as Markdown", () => {
-  expect(translateRequest({ text: "読めます。", language: "en", form: "markdown" })).toEqual({
-    model: "haiku",
-    system: markdownSystemFor("English"),
-    prompt: "<block_to_translate>\n読めます。\n</block_to_translate>",
-    maxTokens: 8192,
-    schema: TEXT_REPLY,
-  });
-});
+// What each system prompt tells of how to translate is read by the user in the translations that it
+// gives.
+const systemOf = (form: "markdown" | "html" | "source", shape: string) =>
+  `${guideOf({ form, language: "ja" })}\n\nReply with a JSON object alone: ${shape}`;
+const passageSystemOf = (form: "markdown" | "html" | "source", shape: string) =>
+  `${systemOf(form, shape)}\n\nWrite the reply straight away, with no planning first.`;
+const BLOCKS_SHAPE =
+  '"blocks", a list of objects of "id", a block\'s id, and "text", its translation.';
+const PIECES_SHAPE =
+  '"translations", a list of objects of "lineNumber", the number of the piece\'s line, "prose", the piece as the line holds it, and "translation", its translation. Where nothing is left to translate, give an empty "translations". Give the prose of each line on its own, copied from that line alone: a sentence that runs over three lines is three pieces, never one.';
 
-test("Given a run of a JSON file's source in Japanese for a page in English, when Haiku's request is made, then Haiku is told to give only the prose that it put into English, the run being the message, its line with its number and its spaces", () => {
-  expect(translateRequest(SOURCE)).toEqual({
-    model: "haiku",
-    system: sourceSystemFor("English"),
-    prompt: '1→  "note": "読めます。"',
-    maxTokens: 8192,
-    schema: TRANSLATIONS_REPLY,
-  });
-});
-
-test("Given a run of a code file's source in English for a page in Japanese, when Haiku's request is made, then Haiku is told to put its prose into Japanese, each line of the message with its number from 1", () => {
-  expect(
-    translateRequest({ text: "// Runs once.\nrun();", language: "ja", form: "source" }),
-  ).toEqual({
-    model: "haiku",
-    system: sourceSystemFor("Japanese"),
-    prompt: "1→// Runs once.\n2→run();",
-    maxTokens: 8192,
-    schema: TRANSLATIONS_REPLY,
-  });
-});
-
-test("Given a run whose lines hold a quote and a backslash, when Haiku's request is made, then the message holds each line as the file does, with no escape added", () => {
-  const text = '// Answers "yes" from C:\\temp.\nsay("It says \\"yes\\".");';
-  expect(translateRequest({ text, language: "ja", form: "source" }).prompt).toBe(
-    '1→// Answers "yes" from C:\\temp.\n2→say("It says \\"yes\\".");',
-  );
-});
-
-test("Given a block of spaces alone, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {
-  expect(thrown(() => translateRequest({ text: " \n", language: "ja", form: "markdown" }))).toEqual(
-    {
-      type: WrongMessage,
-      message: 'a translation\'s "text" must be the block to translate, not " \\n"',
-    },
-  );
-});
-
-test("Given no text, when Haiku's request is made, then it fails, saying that the text must be the block to translate", () => {
-  expect(thrown(() => translateRequest({ language: "ja", form: "markdown" }))).toEqual({
-    type: WrongMessage,
-    message: 'a translation\'s "text" must be the block to translate, not left out',
-  });
-});
-
-test("Given a language that the page doesn't show, when Haiku's request is made, then it fails, saying that the language must be en or ja", () => {
-  expect(
-    thrown(() => translateRequest({ text: "Run it.", language: "fr", form: "markdown" })),
-  ).toEqual({
-    type: WrongMessage,
-    message: 'a translation\'s "language" must be "en" or "ja", not "fr"',
-  });
-});
-
-test("Given a form that the page doesn't show a block in, when Haiku's request is made, then it fails, saying that the form must be markdown or source", () => {
-  expect(thrown(() => translateRequest({ text: "Run it.", language: "ja", form: "html" }))).toEqual(
-    {
-      type: WrongMessage,
-      message: 'a translation\'s "form" must be "markdown" or "source", not "html"',
-    },
-  );
-});
-
-test("Given no form, when Haiku's request is made, then it fails, saying that the form must be markdown or source", () => {
-  expect(thrown(() => translateRequest({ text: "Run it.", language: "ja" }))).toEqual({
-    type: WrongMessage,
-    message: 'a translation\'s "form" must be "markdown" or "source", not left out',
-  });
-});
-
-const MARKDOWN = { text: "開いてすぐ読めます。", language: "en", form: "markdown" };
-
-// Haiku's words as recorded, in the shape that the request's schema holds a reply to.
-function structured(reply: Record<string, unknown>) {
-  return { isAnswered: true as const, text: JSON.stringify(reply), isSchemaApplied: true };
-}
-
-const JAPANESE_INTO_ENGLISH = v.parse(
-  Answered,
-  resultOf("model.complete, Japanese into English"),
-).text;
-
-const RUN_INTO_ENGLISH = recorded.calls["model.complete, a run of JSON in Japanese into English"];
-
-test("Given Haiku's translation of a block in the shape of the schema, when the page's result is read, then it is the translation", () => {
-  expect(translatedOf(structured({ text: JAPANESE_INTO_ENGLISH }), MARKDOWN)).toEqual({
-    text: "This file can be read in the page's language as soon as it is **opened**.",
-  });
-});
-
-test("Given a translation of a block with spaces at either end, when the page's result is read, then the spaces are left off", () => {
-  expect(translatedOf(structured({ text: `\n ${JAPANESE_INTO_ENGLISH} \n` }), MARKDOWN)).toEqual({
-    text: "This file can be read in the page's language as soon as it is **opened**.",
-  });
-});
-
-test("Given Haiku's reply to a run, when the page's result is read, then it is each piece of prose with its line's number and its translation, as they came", () => {
-  const { asked, result } = RUN_INTO_ENGLISH;
-  expect(translatedOf(v.parse(Completed, result), asked)).toEqual({
-    translations: [
-      {
-        lineNumber: 4,
-        prose:
-          "各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。",
-        translation:
-          "Does each module state, in the first place a maintainer sees, the one thing that only that module decides?",
-      },
-      {
-        lineNumber: 5,
-        prose:
-          "変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。",
-        translation:
-          "A maintainer who has one behavior to change finds the module to open from what each module states at its start, without reading the body, and changes the code in that one place.",
-      },
-    ],
-  });
-});
-
-test("Given a reply to a run with no prose to translate, when the page's result is read, then it is no translation", () => {
-  expect(translatedOf(structured({ translations: [] }), SOURCE)).toEqual({ translations: [] });
-});
-
-const TRANSLATIONS_SHAPE = `spot: Haiku's translation must be a JSON object whose "translations" holds each piece of prose that it translated, as the "lineNumber" of its line, its "prose", and its "translation"`;
-
-test("Given Haiku's reply to a run cut short by the cap of tokens, when the page's result is read, then it is a refusal that names the shape and shows the reply", () => {
-  const { asked, result } = RUN_INTO_ENGLISH;
-  const text = result.text.slice(0, -1);
-  expect(translatedOf({ isAnswered: true, text }, asked)).toEqual({
-    error: `${TRANSLATIONS_SHAPE}, not ${JSON.stringify(text).slice(0, 100)}…`,
-  });
-});
-
-test("Given a reply to a run as a JSON object with a text in place of its translations, when the page's result is read, then it is a refusal that names the shape", () => {
-  expect(translatedOf(structured({ text: JAPANESE_INTO_ENGLISH }), SOURCE)).toEqual({
-    error: `${TRANSLATIONS_SHAPE}, not left out`,
-  });
-});
+const MARKDOWN = { language: "ja", form: "markdown", whole: WHOLE };
+const DOCUMENT = `<document>
+<block id="0"># Notes</block>
+<block id="1">It keeps each note.</block>
+<block id="2">A pick names its lines.</block>
+</document>
+`;
 
 test.each([
   [
-    "no line's number",
-    { prose: "読めます。", translation: "It reads." },
-    "left out at translations.0.lineNumber",
+    "with no names yet, for Sonnet",
+    { model: "sonnet", blocks: [TITLE, FIRST] },
+    `<blocks_to_translate>
+<block id="0"># Notes</block>
+<block id="1">It keeps each note.</block>
+</blocks_to_translate>
+
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
   ],
-  ["no prose", { lineNumber: 1, translation: "It reads." }, "left out at translations.0.prose"],
   [
-    "no translation",
-    { lineNumber: 1, prose: "読めます。" },
-    "left out at translations.0.translation",
+    "with names, for Haiku",
+    { model: "haiku", blocks: [PICK], names: NAMES },
+    `<names>
+note = メモ
+</names>
+<blocks_to_translate>
+<block id="2">A pick names its lines.</block>
+</blocks_to_translate>
+
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>, calling each thing and wording each label as <names> gives it. Reply with each of them, by its id, and no other.`,
   ],
-  ["a translation that is text alone", "It reads.", '"It reads." at translations.0'],
 ])(
-  "Given a reply to a run with %s, when the page's result is read, then it is a refusal that names the shape and shows what came",
-  (_, translation, came) => {
-    expect(translatedOf(structured({ translations: [translation] }), SOURCE)).toEqual({
-      error: `${TRANSLATIONS_SHAPE}, not ${came}`,
+  "Given a passage of a Markdown file %s, when the model is asked, then the whole file goes first, for the cache, and then the passage",
+  (_, asked, passage) => {
+    expect<unknown>(passageRequest({ ...MARKDOWN, ...asked })).toEqual({
+      model: asked.model,
+      effort: "low",
+      system: passageSystemOf("markdown", BLOCKS_SHAPE),
+      prompt: [{ text: DOCUMENT, cache: true }, { text: passage }],
+      maxTokens: 64000,
+      schema: BLOCKS_REPLY,
     });
   },
 );
 
-test("Given Haiku's reply to a block as a JSON object with no text, when the page's result is read, then it is a refusal that names the shape", () => {
-  expect(translatedOf(structured({ translations: [] }), MARKDOWN)).toEqual({
-    error: `spot: Haiku's translation must be a JSON object whose "text" is the translation, not left out`,
+test("Given a passage of an HTML file, when the model is asked, then it's told that the blocks are HTML, a heading by its level, with no mark of Markdown", () => {
+  const block = { id: 1, text: "It keeps <b>each</b> note." };
+  const asked = {
+    language: "ja",
+    form: "html",
+    model: "sonnet",
+    blocks: [block],
+    whole: [TITLE, block],
+  };
+  expect<unknown>(passageRequest(asked)).toEqual({
+    model: "sonnet",
+    effort: "low",
+    system: passageSystemOf("html", BLOCKS_SHAPE),
+    prompt: [
+      {
+        text: `<document>
+<block id="0" heading="1">Notes</block>
+<block id="1">It keeps <b>each</b> note.</block>
+</document>
+`,
+        cache: true,
+      },
+      {
+        text: `<blocks_to_translate>
+<block id="1">It keeps <b>each</b> note.</block>
+</blocks_to_translate>
+
+Translate each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each of them, by its id, and no other.`,
+      },
+    ],
+    maxTokens: 64000,
+    schema: BLOCKS_REPLY,
   });
 });
 
-test("Given a completion cut short, when the page's result is read, then it is a refusal that names the reason", () => {
-  expect(translatedOf(completedOf("model.complete, cut short"), MARKDOWN)).toEqual({
-    error: "spot: Haiku didn't translate the block: aborted",
+test("Given a passage that's asked for again, when the model is asked, then it may plan its reply first, and all else goes as the first time", () => {
+  const asked = { ...MARKDOWN, model: "haiku", blocks: [PICK], names: NAMES };
+  expect(passageRequest({ ...asked, isAskedAgain: true })).toEqual({
+    ...passageRequest(asked),
+    system: systemOf("markdown", BLOCKS_SHAPE),
   });
 });
+
+const RUN = { id: 12, text: '// Answers "yes" from C:\\temp.\nrun();' };
+const SOURCE = {
+  language: "ja",
+  form: "source",
+  whole: [{ id: 0, text: "src/notes.ts" }, { id: 9, text: "// Notes" }, RUN],
+};
+const SOURCE_DOCUMENT = `<document>
+<block id="0">src/notes.ts</block>
+<block id="9">
+9→// Notes
+</block>
+<block id="12">
+12→// Answers "yes" from C:\\temp.
+13→run();
+</block>
+</document>
+`;
+
+test("Given a passage of a code file, when the model is asked, then each line goes as the file holds it with its number, and the pieces of prose are asked for", () => {
+  expect<unknown>(passageRequest({ ...SOURCE, model: "sonnet", blocks: [RUN] })).toEqual({
+    model: "sonnet",
+    effort: "low",
+    system: passageSystemOf("source", PIECES_SHAPE),
+    prompt: [
+      { text: SOURCE_DOCUMENT, cache: true },
+      {
+        text: `<blocks_to_translate>
+<block id="12">
+12→// Answers "yes" from C:\\temp.
+13→run();
+</block>
+</blocks_to_translate>
+
+Translate the prose in each block of <blocks_to_translate> into Japanese, as a part of the translation of the whole <document>. Reply with each piece of their prose, by its line's number, and none of any other block.`,
+      },
+    ],
+    maxTokens: 64000,
+    schema: PIECES_REPLY,
+  });
+});
+
+test.each([
+  ["a Markdown file", "markdown" as const, MARKDOWN, DOCUMENT, "a thing's name in the document"],
+  [
+    "a code file",
+    "source" as const,
+    SOURCE,
+    SOURCE_DOCUMENT,
+    "a thing's name in the file's prose, never an identifier or a key of its code",
+  ],
+])(
+  "Given %s, when its names are asked for, then Claude Sonnet reads the whole file and is told what to name",
+  (_, form, asked, whole, written) => {
+    expect<unknown>(namesRequest(asked)).toEqual({
+      model: "sonnet",
+      effort: "low",
+      system: systemOf(
+        form,
+        `"names", a list of objects of "written", ${written}, and "name", its name in your translation.`,
+      ),
+      prompt: [
+        {
+          text: `${whole}
+Give the one name in Japanese that each thing which the document names in several places takes through all of it, and the one wording of each label that opens lines in several places, such as "Note:". Give only those that a translator could render in two ways, at most 30, the most frequent first. Leave out what stays as written.`,
+        },
+      ],
+      maxTokens: 64000,
+      schema: objectOf({ names: listOf(objectOf({ written: STRING, name: STRING })) }),
+    });
+  },
+);
+
+test("Given a passage with no block, when the model is asked, then the passage is refused, saying what it must hold", () => {
+  const asked = { ...MARKDOWN, model: "sonnet", blocks: [] };
+  expect(thrown(() => passageRequest(asked))).toEqual({
+    type: WrongMessage,
+    message: "a passage must hold a block to translate, not []",
+  });
+});
+
+const BY_SONNET = recorded.calls["model.stream, a passage of a Markdown file, by Sonnet"];
+const OF_CODE = recorded.calls["model.stream, a passage of a code file, by Sonnet"];
+const OF_NAMES = recorded.calls["model.stream, the names of a Markdown file"];
+
+test("Given Sonnet's reply that holds a heading with its marks and a paragraph, when its pieces are read, then each block goes with the piece that ends it, the heading without its marks", () => {
+  const partOf = passagePartsOf(BY_SONNET.asked);
+  expect(BY_SONNET.chunks.map(({ text }) => partOf(text))).toEqual([
+    [],
+    [],
+    [],
+    [{ id: 0, text: "メモ" }],
+    [],
+    [{ id: 1, text: "メモは 1 件ずつすべて保持されます。" }],
+  ]);
+});
+
+test("Given a reply to a passage of a code file, when its pieces are read, then a piece of prose goes with its line's number once it's whole", () => {
+  const partOf = passagePartsOf(OF_CODE.asked);
+  expect(OF_CODE.chunks.map(({ text }) => partOf(text))).toEqual([
+    [],
+    [],
+    [],
+    [],
+    [{ lineNumber: 12, prose: "It keeps each note.", translation: "各メモを保持します。" }],
+  ]);
+});
+
+const completedOf = (text: string) => ({ isAnswered: true as const, text });
+
+const WRONG_BLOCKS =
+  'a passage\'s translation must be a JSON object of "blocks", each an "id" and a "text"';
+const WRONG_PIECES =
+  'a passage\'s translation must be a JSON object of "translations", each a "lineNumber", a "prose", and a "translation"';
+
+test.each([
+  [
+    "a passage of a Markdown file",
+    BY_SONNET.asked,
+    '{"blocks":[{"id":0},{"id":1,"text":"残します。"}]}',
+    [{ id: 1, text: "残します。" }],
+    `${WRONG_BLOCKS}, not left out at blocks.0.text`,
+  ],
+  [
+    "a passage of a code file",
+    OF_CODE.asked,
+    '{"translations":[{"prose":"It stops.","translation":"止まります。"},{"lineNumber":12,"prose":"It keeps each note.","translation":"残します。"}]}',
+    [{ lineNumber: 12, prose: "It keeps each note.", translation: "残します。" }],
+    `${WRONG_PIECES}, not left out at translations.0.lineNumber`,
+  ],
+])(
+  "Given a reply to %s with an item out of its shape, when it's read, then the others go, and the page is told what an item must hold",
+  (_, asked, text, part, unreadable) => {
+    expect([passagePartsOf(asked)(text), passageEnded(completedOf(text), asked)]).toEqual([
+      part,
+      { unreadable },
+    ]);
+  },
+);
+
+test.each([
+  ["the whole of a reply", completedOf(BY_SONNET.result.text), {}],
+  [
+    "a reply that is no JSON",
+    completedOf("I can't."),
+    { unreadable: `${WRONG_BLOCKS}, not "I can't."` },
+  ],
+  [
+    "no answer",
+    { isAnswered: false as const, reason: "aborted" },
+    { error: "spot: Claude Sonnet didn't translate the passage: aborted" },
+  ],
+])("Given %s, when the passage ends, then the page is told how it ended", (_, completed, told) => {
+  expect(passageEnded(completed, BY_SONNET.asked)).toEqual(told);
+});
+
+test.each([
+  ["Claude Sonnet's names", completedOf(OF_NAMES.result.text), { names: NAMES }],
+  [
+    "a reply out of the names' shape",
+    completedOf('{"names":["note"]}'),
+    {
+      error:
+        'spot: a name must be an object of the texts "written" and "name", not "note" at names.0',
+    },
+  ],
+  [
+    "no answer",
+    { isAnswered: false as const, reason: "aborted" },
+    { error: "spot: Claude Sonnet didn't name the file's things: aborted" },
+  ],
+])(
+  "Given %s, when the names are read, then the page is told them, or why there are none",
+  (_, completed, told) => {
+    expect(namesCame(completed)).toEqual(told);
+  },
+);

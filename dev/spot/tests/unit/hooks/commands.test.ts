@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 import { routeOf, type Asked } from "../../../../../plugins/spot/hooks/commands";
-import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import {
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "../../../../../plugins/spot/hooks/translate";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
@@ -28,12 +34,17 @@ test("Given the scripts' commands, when their routes are read, then each runs it
   ]);
 });
 
-test("Given translate, when its route is read, then it asks a model for Haiku's translation of the block", () => {
-  expect(routeOf("translate")).toEqual({
+test("Given a passage, when its route is read, then it asks a model for the passage's translation, whose parts go as they come", () => {
+  expect(routeOf("passage")).toEqual({
     to: "model",
-    request: translateRequest,
-    result: translatedOf,
+    request: passageRequest,
+    partsOf: passagePartsOf,
+    result: passageEnded,
   });
+});
+
+test("Given a file's names, when their route is read, then it asks a model for them, which come whole", () => {
+  expect(routeOf("names")).toEqual({ to: "model", request: namesRequest, result: namesCame });
 });
 
 test("Given compact and clear, when their routes are read, then each runs Claude Code's slash command of its name", () => {

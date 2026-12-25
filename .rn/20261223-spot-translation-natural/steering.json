@@ -1,0 +1,70 @@
+{
+  "ost": {
+    "outcome": "A person reads a translated file from top to bottom on spot and understands it at the first read, as if it had been written in their language for them, so that they review by it.",
+    "opportunities": [
+      {
+        "opportunity": "On spot's page in Japanese, the user fills in what the text leaves unsaid, meets places that make no sense and commas that aren't needed, and can't follow the text from top to bottom, so they can't review a file by it.",
+        "solutions": [
+          {
+            "solution": "On Translate, the person reads the file in a translation written for its reader, by a model that knows the document around each part, in which each sentence says who does what and one thing keeps one name through the file; they pick on the page whether Claude Sonnet or Claude Haiku writes it, Sonnet until they pick.",
+            "target": true,
+            "assumptions": [
+              "The person understands spot's README and architecture document in Japanese at the first read, on spot's page, with nothing to fill in, as Sonnet translates them, and reviews by Haiku's translation too where they pick it for its cost.",
+              "The translation says all that the original says and nothing more, each part in its own place, in every view that translates.",
+              "The cost and the wait of each model, as measured on the page, are ones that the person takes for what they read: the first part shows within a few seconds by either model, and the whole of the architecture document in about 40 seconds by Sonnet for about $0.50, and about 30 seconds by Haiku for about $0.04."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spot で訳したファイルを、上から下へ一度読めば分かる訳文にする。",
+    "why": "今の訳は、読む側が言葉を補い、意味を推し量らないと読めず、ファイルをレビューできないから。"
+  },
+  "tasks": [],
+  "decisions": [
+    "会話は日本語、成果物はリポジトリの英語。",
+    "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
+    "英語の成果物は進行役が自分で読んで判断し、ユーザーに要ることだけを日本語で伝える。成果物は spot の URL で見てもらい、実際に試してもらうときは手順を正確に伝える。テストで分かる不具合はユーザーに確かめさせない。PR を ready にするのもマージするのもユーザーだけ。",
+    "spot の Issue は #314, #325, #257, #256, #297 の順に一つずつ進める。#288 は #325 に含まれる。",
+    "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up コマンド」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 314-spot-translation-reads-naturally.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
+    "対象は spot が訳すすべての表示(描画した Markdown と HTML、JSON、コード、テキスト、それぞれの差分)で、英語から日本語と日本語から英語の両方。Markdown の訳は、ユーザーが README とアーキテクチャ文書をページで読んでよいとした(2026-12-24)。残りの表示にも同じ訳し方を広げる。",
+    "読みやすさはユーザーがページで読んで判断し、訳の抜け、行のずれ、段落が別の形に変わることは単体テストで示す。E2E は足さない。ユーザーに読んでもらう前に、進行役が同じファイルを本物の Sonnet と Haiku で訳して全部読む。",
+    "spot の README とアーキテクチャ文書は #313 が書き直しているので、この作業では訳について書いた所だけを変え、文書のリファクタリングはしない。",
+    "訳すモデルは、ユーザーがページで Sonnet と Haiku から選ぶ(2026-12-23)。選ぶまでは Sonnet。Sonnet は訳がいちばん自然で、Haiku は費用が約 10 分の 1 で済み、意味は通るが文が硬い。",
+    "訳を速くする(2026-12-24 にユーザーが合意)。前の作りは、スライド 1 つでも最初の訳まで Sonnet 17 秒、Haiku 45 秒かかり、以前の Haiku(1.5 秒、全文 6 秒)より遅く、ユーザーがレビューに使えないと感じた。形: (1) 返事をストリームで受け、訳せた段落から順に出す。(2) どの頼みにもファイルの全文を渡し、全文をプロンプトキャッシュに載せる。(3) 最初の小さなまとまりは名前の一覧を待たずに頼み、同時に Sonnet が名前の一覧を作り、残りはその一覧を付けて並べて頼む。名前の一覧は、訳すモデルが Haiku でも Sonnet が作る。(4) Haiku は effort low。試作の測定(アーキテクチャ文書、419 ブロック): Sonnet は最初 3〜7 秒、全部 35〜42 秒、$0.49(5000 字ずつ)〜0.75(900 字ずつ)。Haiku は 900 字ずつで最初 6 秒、全部 29 秒、$0.04。Haiku に名前の一覧を作らせると 19 秒かかり、一覧がないと繰り返す見出し語が「不採用」「不採用案」に割れた。Haiku の effort medium は遅く、段落が一つ抜けた。"
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}

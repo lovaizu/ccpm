@@ -81,8 +81,8 @@ its layer that [README.md](README.md) names.
   wrote each, so neither carries a name. Only the thread the developer reads is open, the others
   folded to a row each.
 - **Motion answers the developer, with two exceptions:** the dot of a new answer and the ring of an
-  answer on its way, as both tell of the answer they wait for. None of it moves where the system
-  asks for reduced motion.
+  answer or a translation on its way, as each tells of what the developer waits for. None of it
+  moves where the system asks for reduced motion.
 
 ## Color
 

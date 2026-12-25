@@ -17,6 +17,8 @@ const DECK =
   '<section data-spot-at="1:1"><h1 data-spot-at="2:3">資料です</h1>' +
   '<p data-spot-at="3:3"><a href="#next" data-spot-at="3:6">次へ</a><strong>今すぐ</strong>進みます。</p></section>';
 
+const textsIn = () => blockTextsIn(document.body).map(({ text }) => text);
+
 const TEXTS = ["資料です", '<a href="#next">次へ</a><strong>今すぐ</strong>進みます。'];
 
 beforeEach(() => {
@@ -25,23 +27,48 @@ beforeEach(() => {
 });
 
 test("Given blocks of words, one holding a link and bold words, within a section, when the frame's texts are read, then each block's words are one text, its inline elements kept and spot's marks left out, in the document's order, and the section that holds them gives none", () => {
-  expect(blockTextsIn(document.body)).toEqual(TEXTS);
+  expect(textsIn()).toEqual(TEXTS);
+});
+
+test("Given a heading that holds bold words, and a paragraph, when the frame's texts are read, then the heading goes with its level, and the paragraph with none", () => {
+  document.body.innerHTML = "<h2>章の<b>題</b></h2><p>本文です。</p>";
+  expect(blockTextsIn(document.body)).toEqual([
+    { text: "章の<b>題</b>", headingLevel: 2 },
+    { text: "本文です。" },
+  ]);
+});
+
+test("Given a heading that a line break parts within bold words, when the frame's texts are read, then each line is a text of its own, with the heading's level", () => {
+  document.body.innerHTML = "<h1><b>一行目<br>二行目</b></h1>";
+  expect(blockTextsIn(document.body)).toEqual([
+    { text: "一行目", headingLevel: 1 },
+    { text: "二行目", headingLevel: 1 },
+  ]);
+});
+
+test("Given a paragraph that line breaks part, when its lines are translated, then each break stands where it stood", () => {
+  document.body.innerHTML = "<p>一行目<br><br>三行目</p>";
+  putTranslations(document.body, [
+    { text: "一行目", translation: "One" },
+    { text: "三行目", translation: "Three" },
+  ]);
+  expect(document.body.innerHTML).toBe("<p>One<br><br>Three</p>");
 });
 
 test("Given a list, when the frame's texts are read, then each item is a text of its own", () => {
   document.body.innerHTML = "<ul><li>一つ目</li><li>二つ目</li></ul>";
-  expect(blockTextsIn(document.body)).toEqual(["一つ目", "二つ目"]);
+  expect(textsIn()).toEqual(["一つ目", "二つ目"]);
 });
 
 test("Given a block of spaces alone, a script, and a style, when the frame's texts are read, then there are none, as none of them is words that a reader reads", () => {
   document.body.innerHTML =
     '<p>  </p><script>const label = "文字";</script><style>p { color: red }</style>';
-  expect(blockTextsIn(document.body)).toEqual([]);
+  expect(textsIn()).toEqual([]);
 });
 
 test("Given a frame with no element, when its texts are read, then there are none", () => {
   document.body.innerHTML = "";
-  expect(blockTextsIn(document.body)).toEqual([]);
+  expect(textsIn()).toEqual([]);
 });
 
 test("Given the frame's texts, when a translation of one of them comes, then that block shows it, each element keeping its own mark, and the block that no translation names stays as written", () => {
@@ -70,18 +97,18 @@ test("Given the frame's texts that no translation has reached yet, when they're 
 
 test("Given a list item whose words come before a list within it, when the frame's texts are read, then the item's own words are a text beside each item within", () => {
   document.body.innerHTML = "<ul><li>章\n<ul><li>節</li></ul></li></ul>";
-  expect(blockTextsIn(document.body)).toEqual(["章", "節"]);
+  expect(textsIn()).toEqual(["章", "節"]);
 });
 
 test("Given links that the file's styles lay out as cards, when the frame's texts are read, then each card is a text of its own", () => {
   document.body.innerHTML =
     '<div><a style="display: block">一枚目</a><a style="display: block">二枚目</a></div>';
-  expect(blockTextsIn(document.body)).toEqual(["一枚目", "二枚目"]);
+  expect(textsIn()).toEqual(["一枚目", "二枚目"]);
 });
 
 test("Given a block of figures alone, when the frame's texts are read, then there are none, as it holds no word to translate", () => {
   document.body.innerHTML = "<p>2026 / 12</p>";
-  expect(blockTextsIn(document.body)).toEqual([]);
+  expect(textsIn()).toEqual([]);
 });
 
 test("Given a link that holds an image and words, when the words are translated, then the image stays the same element, so that the browser loads nothing again", () => {
@@ -110,7 +137,7 @@ test("Given words beside a button, when both are translated, then the button sta
 
 test("Given code in a block of its own, when the frame's texts are read, then there are none, as code stays as written", () => {
   document.body.innerHTML = "<pre><code>const label = 1;</code></pre>";
-  expect(blockTextsIn(document.body)).toEqual([]);
+  expect(textsIn()).toEqual([]);
 });
 
 test("Given a translation with no words, when it comes, then the block stays as written", () => {
@@ -180,6 +207,7 @@ test.each([
   { how: "leaves out its link", translation: "Go on" },
   { how: "names bold words that it doesn't hold", translation: "<a>Next</a> to <b>go on</b>" },
   { how: "puts bold words in its link", translation: "<a><b>Next</b></a> to go on" },
+  { how: "gives Markdown's code in its link's place", translation: "`Next` to go on" },
 ])(
   "Given a sentence with a link, when a translation of it $how, then the sentence stays as written",
   ({ translation }) => {
@@ -187,6 +215,55 @@ test.each([
     expect(shown()).toBe("<a>次へ</a>進む");
   },
 );
+
+test.each([
+  {
+    element: "code",
+    written: "<code>uname</code>で分かる",
+    translation: "`uname` shows it",
+    then: "<code>uname</code> shows it",
+  },
+  {
+    element: "code that holds angle brackets",
+    written: "<code>add &lt;folder&gt;</code>を使う",
+    translation: "Use `add <folder>`",
+    then: "Use <code>add &lt;folder&gt;</code>",
+  },
+  {
+    element: "bold words",
+    written: "行を<strong>指す</strong>",
+    translation: "**Point** at the lines",
+    then: "<strong>Point</strong> at the lines",
+  },
+  {
+    element: "a link that holds code",
+    written: '任意で<a href="https://cli.github.com/"><code>gh</code></a>',
+    translation: "Optionally, [`gh`](https://cli.github.com/)",
+    then: 'Optionally, <a href="https://cli.github.com/"><code>gh</code></a>',
+  },
+])(
+  "Given a sentence with $element, when its translation gives Markdown's marks in place of the tags, then the sentence shows it in the file's own elements",
+  ({ written, translation, then }) => {
+    show(written, translation);
+    expect(shown()).toBe(then);
+  },
+);
+
+test("Given two headings, when the translation of each comes in the tag of the first one's level, then the first shows its translation in the file's own elements, and the second stays as written", () => {
+  document.body.innerHTML = '<h1 data-spot-at="1:1">章の<b>題</b></h1><h2>節の題</h2>';
+  putTranslations(document.body, [
+    { text: "章の<b>題</b>", translation: "<h1><b>Title</b> of the chapter</h1>" },
+    { text: "節の題", translation: "<h1>Title of the section</h1>" },
+  ]);
+  expect(document.body.innerHTML).toBe(
+    '<h1 data-spot-at="1:1"><b>Title</b> of the chapter</h1><h2>節の題</h2>',
+  );
+});
+
+test("Given a sentence that holds backticks of its own beside bold words, when its translation keeps both, then the backticks show as they are", () => {
+  show("<b>今</b>`x`を押す", "Press `x` <b>now</b>");
+  expect(shown()).toBe("Press `x` <b>now</b>");
+});
 
 test("Given a translation with its words in another order and more pieces, when the texts are put back as written, then the sentence is as before, with no more pieces than it had", () => {
   show("<a>次へ</a><b>今</b>進む", "Go <b>now</b> to the <a>next</a> one");
@@ -202,7 +279,7 @@ test("Given a translation with its words in another order and more pieces, when 
 test("Given a figure in a translated sentence, when the file's script counts it up, then the sentence shows the new figure, none of it goes to be translated, and it stays once the texts are put back as written", () => {
   show("<b>0</b>回押した", "Pressed <b>0</b> times");
   document.querySelector("b")?.replaceChildren("2");
-  const counted = [shown(), blockTextsIn(document.body)];
+  const counted = [shown(), textsIn()];
   putWritten();
   expect([counted, shown()]).toEqual([["Pressed <b>2</b> times", []], "<b>2</b>回押した"]);
 });
@@ -210,7 +287,7 @@ test("Given a figure in a translated sentence, when the file's script counts it 
 test("Given bold words in a translated sentence, when the file's script puts other words there, then those alone go to be translated, and their translation shows in the sentence", () => {
   show("状態は<b>待機中</b>", "Status: <b>waiting</b>");
   document.querySelector("b")?.replaceChildren("完了");
-  const texts = blockTextsIn(document.body);
+  const texts = textsIn();
   putTranslations(document.body, [{ text: "完了", translation: "done" }]);
   const translated = shown();
   putWritten();
@@ -229,11 +306,7 @@ test("Given a translated sentence of texts that the file's script holds, when th
   const translated = shown();
   count.data = "4";
   putTranslations(document.body, []);
-  expect([translated, shown(), blockTextsIn(document.body)]).toEqual([
-    "3 left",
-    "残り4件",
-    ["残り4件"],
-  ]);
+  expect([translated, shown(), textsIn()]).toEqual(["3 left", "残り4件", ["残り4件"]]);
 });
 
 test("Given a translated sentence whose link the file's script then took out, when the texts are put back as written, then the link stays out", () => {

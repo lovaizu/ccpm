@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
 import type { Question } from "../../../../plugins/spot/server/choice";
 import { parsed } from "../../../../plugins/spot/server/message";
+import type { NamesAsked, PassageAsked } from "../../../../plugins/spot/server/passage";
 import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/spot/server/thread";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
@@ -33,19 +34,17 @@ const Kept = v.object({
 });
 type Row = v.InferOutput<typeof Kept> & { at: number };
 
+const Part = v.object({ id: v.string(), part: v.optional(v.unknown()) });
 const Result = v.object({ id: v.string(), result: v.optional(v.unknown()) });
 
-/** A block of a file's prose as the page's command `translate` takes it. */
-export type Translation = {
-  text: string;
-  language: "en" | "ja";
-  form: "markdown" | "source";
-};
+export type TranslationAsked =
+  | { command: "passage"; asked: PassageAsked }
+  | { command: "names"; asked: NamesAsked };
 
 /** With `editsAsked`, the run allows each edit's card at once, as the user would. */
-export type Options = { editsAsked?: true; translations?: readonly Translation[] };
+export type Options = { editsAsked?: true; translation?: readonly TranslationAsked[] };
 
-export type Translated = Translation & { result: unknown };
+export type Translated = TranslationAsked & { parts: unknown[]; result: unknown };
 
 /**
  * `sent` in milliseconds from the run's first message to the work's own, and `waited` from its own
@@ -171,6 +170,7 @@ function startSession(
 
 type Page = {
   send: (command: string, params: Record<string, unknown>) => Promise<string>;
+  parts: Map<string, unknown[]>;
   results: Map<string, unknown>;
 };
 
@@ -184,6 +184,7 @@ function pageOf(
   const origin = `http://${url.host}`;
   const token = url.hash.slice("#token=".length);
   const headers = { "X-Spot-Token": token, Origin: origin, "Content-Type": "application/json" };
+  const parts = new Map<string, unknown[]>();
   const results = new Map<string, unknown>();
   const allowed = new Set<string>();
   const allowOpenCards = (thread: Thread) => {
@@ -207,6 +208,10 @@ function pageOf(
         const event = /^event: (.*)$/m.exec(block)?.[1];
         const data = /^data: (.*)$/m.exec(block)?.[1];
         if (data === undefined) continue;
+        if (event === "part") {
+          const { id, part } = v.parse(Part, JSON.parse(data));
+          parts.set(id, [...(parts.get(id) ?? []), part]);
+        }
         if (event === "result") {
           const { id, result } = v.parse(Result, JSON.parse(data));
           results.set(id, result);
@@ -230,7 +235,7 @@ function pageOf(
     if (sent.status !== 202) throw new Error(`the server refused ${command}: ${await sent.text()}`);
     return v.parse(v.object({ id: v.string() }), await sent.json()).id;
   };
-  return { send, results };
+  return { send, parts, results };
 }
 
 type Shown = { at: number; exchange: Exchange; files: Map<string, string> };
@@ -493,10 +498,13 @@ export async function recordRun(
     session = started.session;
     const seen: Seen[] = [];
     let isEnding = false;
-    const { send, results } = pageOf(await started.page, project, seen, () => isEnding, editsAsked);
-    const translations = options.translations ?? [];
+    const page = pageOf(await started.page, project, seen, () => isEnding, editsAsked);
+    const { send, parts, results } = page;
     const translating = await Promise.all(
-      translations.map(async (block) => ({ block, id: await send("translate", block) })),
+      (options.translation ?? []).map(async (each) => ({
+        each,
+        id: await send(each.command, each.asked),
+      })),
     );
     const posted: Posted[] = [];
     const isDone = () =>
@@ -520,12 +528,16 @@ export async function recordRun(
     const kept = rowsIn(rows);
     const version = Bun.spawnSync(["claude", "--version"]).stdout.toString().split(" ")[0] ?? "";
     const works = worksOf(messages, posted, seen, kept, project);
-    const translated = translating.map(({ block, id }) => ({ ...block, result: results.get(id) }));
+    const translated = translating.map(({ each, id }) => ({
+      ...each,
+      parts: parts.get(id) ?? [],
+      result: results.get(id),
+    }));
     return {
       claudeCode: version,
       model: modelOf(kept),
       works,
-      ...(options.translations !== undefined && { translated }),
+      ...(options.translation !== undefined && { translated }),
     };
   } finally {
     // A run that fails leaves no session waiting on the file that would end it.
