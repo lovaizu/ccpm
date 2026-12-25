@@ -77,6 +77,32 @@ test.each([
     "  /** メモを残します。 */\n * **残す**のは各メモです。\n// - / を押すと検索します。\n# 止まります。",
   ],
   [
+    "docstrings that came with their quotes, the translations with none, or all of them",
+    `"""Records spot's concept movie: spot's name\n    """Says "yes" once."""\n"""It stops."""`,
+    [
+      {
+        lineNumber: 1,
+        prose: `"""Records spot's concept movie: spot's name`,
+        translation: "spot のコンセプト動画を録画します: spot の名前",
+      },
+      { lineNumber: 2, prose: `"""Says "yes" once."""`, translation: `一度 "yes" と言います。` },
+      { lineNumber: 3, prose: `"""It stops."""`, translation: `"""「それ」は止まります。"""` },
+    ],
+    `"""spot のコンセプト動画を録画します: spot の名前\n    """一度 "yes" と言います。"""\n"""「それ」は止まります。"""`,
+  ],
+  [
+    "a string that ends in code, the translation with that code before its own last mark",
+    '`Previous thread (${count} above${unseen ? ", new answer" : ""})`,',
+    [
+      {
+        lineNumber: 1,
+        prose: 'Previous thread (${count} above${unseen ? ", new answer" : ""})',
+        translation: '前のスレッド（上に ${count} 件${unseen ? "、新しい回答あり" : ""}）',
+      },
+    ],
+    '`前のスレッド（上に ${count} 件${unseen ? "、新しい回答あり" : ""}）`,',
+  ],
+  [
     "a string that came with its quotes, the translation without them but with quotes of its own inside",
     String.raw`"Press \"Open\" or \"Close\"."`,
     [
@@ -115,6 +141,15 @@ test.each([
     "a line break",
     "// 一行目です。\n// 改行です。",
     { lineNumber: 2, prose: "改行です。", translation: "It\nbreaks." },
+  ],
+  [
+    "no value that the code fills in",
+    '// 一行目です。\ncount === 1 ? "1 unresolved thread" : `${count} unresolved threads`',
+    {
+      lineNumber: 2,
+      prose: 'count === 1 ? "1 unresolved thread" : `${count} unresolved threads`',
+      translation: "未解決のスレッドは1件",
+    },
   ],
   [
     "a line past the run's last",

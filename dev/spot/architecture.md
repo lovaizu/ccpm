@@ -587,7 +587,7 @@ sequenceDiagram
         opt a piece whose prose isn't in the line that it numbers, but in one other line alone of the passage [S4]
           Note over P: puts its translation in that other line [S4]
         end
-        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank for a sentence, holds a line break, or changes more of a strict JSON file's line than the text of its string values [P1.2]
+        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank for a sentence, holds a line break, lacks a value that the code fills in, or changes more of a strict JSON file's line than the text of its string values [P1.2]
           Note over P: leaves that line as written [P1.2]
         end
         Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
@@ -774,10 +774,11 @@ Strategies:
   as a string's key and quotes or the mark of a comment, stays where the translation lacks it. Where
   the line of that number doesn't hold the prose, and one line alone of the passage does, the
   translation goes in that one. A piece whose prose is in neither, or stands in its line more often
-  than the model translated it, or whose translation is blank or holds a line break leaves only that
-  line as written, but a blank for what doesn't read as prose of the other language leaves nothing
-  out. A reply that breaks the shape leaves as written only what it gave no translation of. [P1.2,
-  S4]\
+  than the model translated it, or whose translation is blank, holds a line break, or lacks a value
+  that the code fills in, such as `${count}`, leaves only that line as written. A blank for what
+  doesn't read as prose of the other language, or a part of the prose given back that doesn't, leaves
+  the line as written too, but nothing out. A reply that breaks the shape leaves as written only what
+  it gave no translation of. [P1.2, S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
   model's reply, where a slip in copying them could break the line, so they stay the file's own,
   and a pick on a translated line names that line. The model at times copies the prose exactly and

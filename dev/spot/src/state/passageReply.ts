@@ -161,10 +161,12 @@ function replyOfPieces(
   const came: ProseTranslation[] = [];
   const placedByProse = inLineOfProse(passage);
   // The whole prose stands for a part given back, so that the line loses none of it.
-  const wholeWhereGivenBack = (piece: ProseTranslation): ProseTranslation =>
-    isGivenBackUntranslated(piece.prose, piece.translation, language)
-      ? { ...piece, translation: piece.prose, isGivenBack: true }
-      : piece;
+  const wholeWhereGivenBack = (piece: ProseTranslation): ProseTranslation => {
+    const given = piece.translation.trim();
+    return given === "" || !piece.prose.includes(given)
+      ? piece
+      : { ...piece, translation: piece.prose, isGivenBack: readsAsForeignProse(given, language) };
+  };
   // Haiku at times answers a line of code or a value with a blank.
   const leavesNothingOut = ({ prose, translation }: PieceTranslated) =>
     translation.trim() === "" && !readsAsForeignProse(prose, language);

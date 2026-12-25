@@ -14,17 +14,23 @@ export type FitsLine = (written: string, shown: string) => boolean;
 
 const STRING_AT_ITS_ENDS = /^(\s*(?:"(?:[^"\\]|\\.)*"\s*:\s*)?")(?:[^"\\]|\\.)*(",?\s*)$/;
 const QUOTED_AT_AN_END = /^\p{Quotation_Mark}|\p{Quotation_Mark}$/u;
-const MARK = String.raw`[^\p{L}\p{N}\s]`;
-const MARKS_AT_ITS_ENDS = new RegExp(`^(\\s*(?:${MARK}+\\s+)*).*?((?:\\s+${MARK}+)*\\s*)$`, "su");
+const MARKS = String.raw`[^\p{L}\p{N}\s]+`;
+const THREE_QUOTES = `"""|'''`;
+const MARKS_AT_ITS_ENDS = new RegExp(
+  `^(\\s*(?:(?:${THREE_QUOTES}|${MARKS}\\s)\\s*)*).*?((?:\\s*(?:${THREE_QUOTES})|\\s+${MARKS})*\\s*)$`,
+  "su",
+);
+const CLOSING_MARK = new RegExp(`${THREE_QUOTES}|\\S`, "g");
 
-function withoutMarks(text: string, opening: string, closing: string): string {
-  const marksIn = (end: string) => (end.match(/\S+/g) ?? []).map((mark) => RegExp.escape(mark));
-  // A mark that runs on into another is one of the words' own, such as ** after a list's *.
-  const atStart = marksIn(opening).map((mark) => `(?:${mark}(?!${MARK})\\s*)?`);
-  const atEnd = marksIn(closing).map((mark) => `(?:\\s*${mark})?`);
-  return text
-    .replace(new RegExp(`^${atStart.join("")}`, "u"), "")
-    .replace(new RegExp(`${atEnd.join("")}$`, "u"), "");
+function withinMarks(text: string, opening: string, closing: string): string {
+  // A mark that runs on is one of the words' own, such as ** after a list's *.
+  const atStart = (opening.match(/\S+/g) ?? []).map(
+    (mark) => `(?:${RegExp.escape(mark)}(?!${RegExp.escape(mark.slice(-1))})\\s*)?`,
+  );
+  const words = text.replace(new RegExp(`^${atStart.join("")}`), "");
+  // Japanese may put its verb, or a mark of its own, after the ones that end the prose.
+  const holdsClosing = (closing.match(CLOSING_MARK) ?? []).some((mark) => words.includes(mark));
+  return `${opening}${words}${holdsClosing ? "" : closing}`;
 }
 
 // Haiku at times copies what stands around the words with the prose, such as a string's key and
@@ -35,12 +41,10 @@ function withinItsEnds(piece: ProseTranslation): ProseTranslation {
   const isStringsText = STRING_AT_ITS_ENDS.test(piece.prose) && !QUOTED_AT_AN_END.test(text);
   const translation = piece.prose.replace(
     isStringsText ? STRING_AT_ITS_ENDS : MARKS_AT_ITS_ENDS,
-    (_, opening: string, closing: string) => {
-      const words = isStringsText
-        ? text.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found))
-        : withoutMarks(text, opening, closing);
-      return `${opening}${words}${closing}`;
-    },
+    (_, opening: string, closing: string) =>
+      isStringsText
+        ? `${opening}${text.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found))}${closing}`
+        : withinMarks(text, opening, closing),
   );
   return { ...piece, translation };
 }
@@ -48,10 +52,25 @@ function withinItsEnds(piece: ProseTranslation): ProseTranslation {
 const byLine = (translations: readonly ProseTranslation[]) =>
   Map.groupBy(translations.map(withinItsEnds), ({ lineNumber }) => lineNumber);
 
-function canStandInLine({ translation }: ProseTranslation): boolean {
+const INNERMOST_VALUE = /\$\{[^{}]*\}/g;
+const STRING_IN_CODE = /(["'`])(?:\\.|(?!\1).)*\1/g;
+
+// Without the strings in them, as a translation may word those anew.
+function valuesFilledIn(text: string): string[] {
+  const innermost = text.match(INNERMOST_VALUE);
+  if (innermost === null) return [];
+  return [
+    ...innermost.map((value) => value.replace(STRING_IN_CODE, "")),
+    ...valuesFilledIn(text.replace(INNERMOST_VALUE, "")),
+  ];
+}
+
+function canStandInLine({ prose, translation }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it
   // beside another number.
-  return translation.trim() !== "" && !translation.includes("\n");
+  if (translation.trim() === "" || translation.includes("\n")) return false;
+  const values = valuesFilledIn(translation);
+  return valuesFilledIn(prose).every((value) => values.includes(value));
 }
 
 function placedIn(

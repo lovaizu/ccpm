@@ -722,12 +722,17 @@ test("Given a line whose translation didn't fit it, when its run is asked for ag
   expect([read, await sent()]).toEqual([[MIDDLE_AS_WRITTEN, [UNPLACED]], [["sonnet", [3], []]]]);
 });
 
-test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, and a blank for a line of code, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
+test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, a blank for a line of code, and a part of a short comment as it was, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);
   await sent();
   await name([]);
-  await part(0, { ...KEEPS, lineNumber: 5 }, { lineNumber: 2, prose: "run();", translation: "" });
+  await part(
+    0,
+    { ...KEEPS, lineNumber: 5 },
+    { lineNumber: 2, prose: "run();", translation: "" },
+    { ...STOPS, translation: "stops" },
+  );
   await end(0);
   const anew = await openPage();
   const translation = anew.translationOfFile(CODE);
