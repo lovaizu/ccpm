@@ -314,6 +314,67 @@ test("Given a JSON file shown as a document, when Claude Code's edit leaves it w
   ]);
 });
 
+const marked = () =>
+  [...(page?.querySelectorAll(".bg-mark") ?? [])].map((part) => part.textContent);
+
+test.each([
+  [
+    "an item of a list",
+    "ul > li .cursor-pointer",
+    "green",
+    ['{"tags": [', '  "red",', '  "green"', "]}"],
+    ['{"tags": [', '  "zero",', '  "red",', '  "green"', "]}"],
+    ["green"],
+  ],
+  [
+    "a cell of a table",
+    "td [data-start]",
+    "b",
+    ['{"values": [', '  {"t": "a", "n": 1},', '  {"t": "b", "n": 2}', "]}"],
+    [
+      '{"values": [',
+      '  {"t": "z", "n": 0},',
+      '  {"t": "a", "n": 1},',
+      '  {"t": "b", "n": 2}',
+      "]}",
+    ],
+    ["b"],
+  ],
+  [
+    "an item that shares its line with others, whose own path moves off the line",
+    "ul > li .cursor-pointer",
+    "red",
+    ['{"tags": [', '  "red", "green"', "]}"],
+    ['{"tags": [', '  "zero",', '  "one",', '  "red", "green"', "]}"],
+    [],
+  ],
+  [
+    "an item that shares its line with others, whose path stays",
+    "ul > li .cursor-pointer",
+    "green",
+    ['{"tags": [', '  "red", "green"', "]}"],
+    ['{"name": "spot",', '"tags": [', '  "red", "green"', "]}"],
+    ["green"],
+  ],
+  [
+    "the table that is the whole value, which has no path,",
+    "th",
+    "t",
+    ['[{"t": "a"},', ' {"t": "b"}]'],
+    ["", '[{"t": "a"},', ' {"t": "b"}]'],
+    // The number in the margin, then the table's name and values.
+    ["2tab"],
+  ],
+])(
+  "Given the comment form open on %s of a JSON file, when a fix adds to the file before it, then the mark lies on that part alone, or on none where several may be it",
+  async (_given, selector, text, before, after, marks) => {
+    await show(before);
+    await pickText(selector, text);
+    await changeFile(PATH, after);
+    expect(marked()).toEqual(marks);
+  },
+);
+
 const translate = () => toggleNamed(page, "Translate");
 
 // Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,

@@ -18,6 +18,7 @@
 ### Fixed
 
 - A rendered Markdown file shows prices such as $5 and $10 as text, no longer as math.
+- When an earlier comment's fix moves the file's lines, your next comment still shows and lands on the part you picked.
 - While Claude Code works on your comment, its thread no longer shifts: sideways as a scrollbar comes and goes, or up and down as the work starts and ends.
 - The first lines of a code file keep their colors on a busy computer.
 

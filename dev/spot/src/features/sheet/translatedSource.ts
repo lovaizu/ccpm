@@ -11,7 +11,7 @@ import {
 } from "../../state/translations";
 import { sourceProse } from "./fileProse";
 import type { FileHanded, Kind, Parts } from "./kind";
-import { sidesOfDiff } from "./patch";
+import { linesIn, sidesOfDiff } from "./patch";
 import { type TranslatedRun, withRuns } from "./runs";
 import { diffDrawnFrom } from "./translatedDiff";
 
@@ -53,11 +53,6 @@ export const translatesFile = ((handed) => {
   });
   return { translates: () => true, isTranslating, shown };
 }) satisfies Kind["file"];
-
-// The end of a file's last line starts no line of its own.
-function linesIn(text: string): string[] {
-  return text.replace(/\n$/, "").split("\n");
-}
 
 type DiffTranslation = { shown: () => Diff; isComing: FileTranslation["isComing"] };
 

@@ -7,6 +7,7 @@ import DiffView from "../../../../../src/features/diff/DiffView";
 import { setLanguage } from "../../../../../src/i18n/language";
 import { open } from "../../../../../src/state/commands";
 import { markChanged } from "../../../../../src/state/files";
+import { keptView } from "../../../../../src/state/view";
 import { after, choose, mount, settleEach } from "../../mount";
 import {
   answerPassage,
@@ -127,12 +128,19 @@ test("Given the diff of an HTML file, whose kind gives a rendered view of the fi
   ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, ["pr", "diff"]]);
 });
 
-const rows = () =>
-  [
-    ...(page
-      ?.querySelector("diffs-container")
-      ?.shadowRoot?.querySelectorAll("[data-content] > [data-line]") ?? []),
-  ].map((each) => each.textContent);
+const shownRows = () => [
+  ...(page
+    ?.querySelector("diffs-container")
+    ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
+];
+
+const rows = () => shownRows().map((each) => each.textContent);
+
+function clickRow(text: string): void {
+  shownRows()
+    .find((each) => each.textContent === text)
+    ?.click();
+}
 
 // A diff that both sides' files give whole, each side one run of its own, named by the path, as
 // the page asks for a run once.
@@ -269,12 +277,7 @@ test.each([
       [2, "古い二行目", "An old line two"],
       [3, "古い三行目", "An old line three"],
     );
-    const row = [
-      ...(page
-        ?.querySelector("diffs-container")
-        ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-content] > [data-line]") ?? []),
-    ].find((each) => each.textContent === line);
-    await after(() => row?.click());
+    await after(() => clickRow(line));
     expect(commentForm()).toBe(place);
   },
 );
@@ -294,3 +297,40 @@ test("Given the caret in a field beside the diff, when the user presses an added
   await after(() => number?.click());
   expect(commentForm()).toBe("Comment on line 2 of the new side");
 });
+
+const PATCH = "--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2,2 +2,2 @@\n two\n-three\n+3\n";
+const SIDES = { old: "one\ntwo\nthree\nfour\n", new: "one\ntwo\n3\nfour\n" };
+
+test.each([
+  {
+    given: "an added line of a diff that gives its sides",
+    sides: SIDES,
+    line: "3",
+    range: { start: 3, end: 3, side: "new", seen: "1\tone\n2\ttwo\n3\t3\n4\tfour" },
+    then: "the new side's lines around it",
+  },
+  {
+    given: "an added line of a diff that gives no sides",
+    sides: null,
+    line: "3",
+    range: { start: 3, end: 3, side: "new", seen: "2\ttwo\n3\t3" },
+    then: "the new side's lines around it that the diff holds",
+  },
+  {
+    given: "a removed line",
+    sides: SIDES,
+    line: "three",
+    range: { start: 3, end: 3, side: "old" },
+    then: "no lines around it, as no fix moves the old side's",
+  },
+])(
+  "Given $given, when the user picks it, then the comment form opens with $then",
+  async ({ sides, line, range }) => {
+    await show("src/a.ts", [
+      { base: "abc123", paths: ["src/a.ts"] },
+      { diff: PATCH, sides },
+    ]);
+    await after(() => clickRow(line));
+    expect(keptView().open).toEqual({ kind: "form", range });
+  },
+);
