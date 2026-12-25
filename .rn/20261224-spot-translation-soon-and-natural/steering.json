@@ -22,7 +22,40 @@
     "what": "spot で訳したファイルを、待たされずに、上から下へ一度読めば分かる訳文で読めるようにする。",
     "why": "以前の訳は言葉を補わないと読めず、読みやすくした訳は遅すぎて、どちらもレビューに使えなかったから。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "007",
+      "task": "Mend the translation so that what a model's reply leaves out of a passage is asked for once more by itself, and a block that the reply broke off in never stands for the whole.",
+      "kind": "code",
+      "rests_on": [
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "テストは価値を届ける最小限にし、実際の秒数を待たない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "008",
+      "task": "Mend dev/spot/architecture.md where it says what becomes of a part that a model's reply leaves out.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
+      "id": "009",
+      "task": "Mend plugins/spot/README.md and CHANGELOG.md where they say what becomes of a part that a model leaves out, and what a translation costs and takes.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    }
+  ],
   "decisions": [
     "会話は日本語、成果物はリポジトリの英語。",
     "目的とあるべき姿から、推測でなく事実で判断する。大事な少数を作り込み、些細な多数は徹底して省く。成果物もテストも、価値を届ける最小限にする。",
@@ -30,8 +63,9 @@
     "マージ前に PR を見てほしいとユーザーが言ったら、ListAgents で「/dog:up コマンド」という名前のセッションを探し、SendMessage で「Review lovaizu/ccpm 314-spot-translation-reads-naturally.」と送る。返事が名指すファイルを全部読み、一つ一つを事実としてユーザーと重みづける。その名前のセッションがなければ、dog が動いておらず、新しい会話の /dog:up で始まるとユーザーに伝える。",
     "同じブランチの .rn/20261223-spot-translation-natural の作業を、ユーザーの言葉で最初の手順からやり直している(2026-12-24)。そこで作ったものはすべて残し、それまでの合意は前提にせず、このヒアリングで確かめ直す。測定と理由は、その steering の decisions にある。",
     "待ち時間と読みやすさは、どちらも欠けたらレビューに使えない。前の作業は読みやすさだけを目的にし、スライドの最初の訳まで 17〜45 秒かかる作りになった。",
-    "段階は、リファクタリングと検査だけにする(2026-12-24 にユーザーが合意)。訳の作りはできていて、最新の版をページで測った時間は、スライドの最初の訳が Sonnet 1〜3 秒、Haiku 1〜2 秒、全文が 6〜9 秒、アーキテクチャ文書の全文が Sonnet 約 26 秒、Haiku 約 19 秒。リファクタリングが済んだら、検査の前に、ユーザーがページで速さと読みやすさを試す。",
-    "ユーザーがページで速さと訳文を試し、レビューに使えると認めた(2026-12-24)。残りは検査と、マージ前の dog のレビュー。"
+    "ユーザーは 2026-12-24 にページで速さと訳文を試し、レビューに使えると認めた。その後の dog のレビュー(267426a31)で、Haiku の訳だけに 2 つの欠けが見つかった。段落が切れ端に置き換わって続きが原文のまま残ることと、ソース表示で文の途中の行が原文のまま残ること。",
+    "欠けは、速さを保ったまま直す。最初の頼みは計画なしのまま、段落を最後まで、1 行ずつ訳すよう末尾で念を押し、欠けた所だけを、計画を許して一度だけ自動で頼み直す。README で測ると、残る英語の行は 227 行中 48 行から 22 行になり、頼み直しで 1〜2 行になる見込み。Haiku の選択肢は残す。モデルを選べることはユーザーが決めたから。",
+    "段階は、開発とテスト、検査。目的から決まる直しは、ユーザーに確認せず、進めて報告する(2026-12-25 に、この直しの確認を求めたらユーザーがその意図を問うた)。開発とテストの引き渡しは、ページでの測り直しで判断する。"
   ],
   "flow": {
     "stages": [
@@ -40,13 +74,15 @@
         "word": "given"
       },
       {
-        "stage": "refactoring"
+        "stage": "development-and-tests",
+        "word": "awaited"
       },
       {
         "stage": "inspection",
-        "word": "given"
+        "word": "awaited"
       }
     ],
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
