@@ -583,11 +583,6 @@ test.each([
     [4],
   ],
   [
-    "a blank piece, then that run alone goes",
-    { lineNumber: 5, prose: "It ends.", translation: " " },
-    [4],
-  ],
-  [
     "a piece of a line that neither run holds, its prose in several of theirs, then both runs go",
     { lineNumber: 6, prose: "It", translation: "これ" },
     [1, 4],
@@ -661,6 +656,13 @@ const MIDDLE_AS_WRITTEN = "// ユーザーの\n// user wrote, so that they\n// �
 
 test.each([
   [
+    "gives a blank for",
+    "gives that line alone",
+    [TOP, { ...MIDDLE, translation: " " }, LAST],
+    [MIDDLE],
+    "// ユーザーの\n// メモを残し、\n// ページで探せます。",
+  ],
+  [
     "gives nothing for",
     "gives that line and the last anew, but not the first",
     [TOP, LAST],
@@ -720,12 +722,12 @@ test("Given a line whose translation didn't fit it, when its run is asked for ag
   expect([read, await sent()]).toEqual([[MIDDLE_AS_WRITTEN, [UNPLACED]], [["sonnet", [3], []]]]);
 });
 
-test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
+test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, and a blank for a line of code, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);
   await sent();
   await name([]);
-  await part(0, { ...KEEPS, lineNumber: 5 });
+  await part(0, { ...KEEPS, lineNumber: 5 }, { lineNumber: 2, prose: "run();", translation: "" });
   await end(0);
   const anew = await openPage();
   const translation = anew.translationOfFile(CODE);

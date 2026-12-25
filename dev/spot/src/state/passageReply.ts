@@ -165,6 +165,9 @@ function replyOfPieces(
     isGivenBackUntranslated(piece.prose, piece.translation, language)
       ? { ...piece, translation: piece.prose, isGivenBack: true }
       : piece;
+  // Haiku at times answers a line of code or a value with a blank.
+  const leavesNothingOut = ({ prose, translation }: PieceTranslated) =>
+    translation.trim() === "" && !readsAsForeignProse(prose, language);
   const placed = () => passage.map((run) => placedIn(run, came, cameBefore ?? [], fits));
   const idsPlaced = (ended: HowEnded) => {
     const runs = placed();
@@ -193,7 +196,9 @@ function replyOfPieces(
     );
   return {
     take: (part) => {
-      const pieces = readByServer(piecesPartOf, part, unreadable);
+      const pieces = readByServer(piecesPartOf, part, unreadable).filter(
+        (piece) => !leavesNothingOut(piece),
+      );
       came.push(...pieces.map(placedByProse).map(wholeWhereGivenBack));
     },
     shownById: () =>

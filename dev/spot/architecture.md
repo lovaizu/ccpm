@@ -587,7 +587,7 @@ sequenceDiagram
         opt a piece whose prose isn't in the line that it numbers, but in one other line alone of the passage [S4]
           Note over P: puts its translation in that other line [S4]
         end
-        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank, holds a line break, or changes more of a strict JSON file's line than the text of its string values [P1.2]
+        opt a piece whose prose is in neither, or stands in its line more often than the model translated it, or whose translation is blank for a sentence, holds a line break, or changes more of a strict JSON file's line than the text of its string values [P1.2]
           Note over P: leaves that line as written [P1.2]
         end
         Note over P: draws the translation in the kind's own view, each line of a diff from its side's translation [S4]
@@ -656,9 +656,10 @@ Strategies:
   translation of some blocks, it left those short, and the last one that it gave too. It left a run
   short where a piece fits no line, or where a line that reads as prose of the other language has no
   piece. Such prose given back unchanged, whole or in part, is no translation, and leaves only its
-  own block or run short. The page shows and keeps at once all that came whole. What the second reply leaves out too
-  stays as written, and the page says why. Prose that it gives back unchanged too, or gives nothing
-  for where the first gave it back or it only read like prose, is kept as written. [P6.1, S4]\
+  own block or run short. The page shows and keeps at once all that came whole. What the second
+  reply leaves out too stays as written, and the page says why. Prose that it gives back unchanged
+  too, or gives nothing for where the first gave it back or it only read like prose, is kept as
+  written. [P6.1, S4]\
   Intent: the user reads down the file without meeting parts left in the other language, waits for
   nothing that already came, and pays again only for what may be missing. Haiku at times ends its
   reply inside a block, so the last one may be a part that reads as the whole.\
@@ -769,12 +770,14 @@ Strategies:
 - The mod hands the model each line of a run with its number, and the model replies, as structured
   output, with only the prose it translated, each piece as its line's number, the prose as the line
   holds it, and its translation, so a run with nothing to translate has an empty reply. The page
-  puts each translation in its prose's place in the line, or between the quotes of a string that
-  came as prose with its quotes, where the translation lacks them. Where the line of that number
-  doesn't hold the prose, and one line alone of the passage does, the translation goes in that one.
-  A piece whose prose is in neither, or stands in its line more often than the model translated it,
-  or whose translation is blank or holds a line break leaves only that line as written, and a reply
-  that breaks the shape leaves as written only what it gave no translation of. [P1.2, S4]\
+  puts each translation in its prose's place in the line. What came with the prose at its ends, such
+  as a string's key and quotes or the mark of a comment, stays where the translation lacks it. Where
+  the line of that number doesn't hold the prose, and one line alone of the passage does, the
+  translation goes in that one. A piece whose prose is in neither, or stands in its line more often
+  than the model translated it, or whose translation is blank or holds a line break leaves only that
+  line as written, but a blank for what doesn't read as prose of the other language leaves nothing
+  out. A reply that breaks the shape leaves as written only what it gave no translation of. [P1.2,
+  S4]\
   Intent: the keys, quotes, commas, comment marks, and code of a line never pass through the
   model's reply, where a slip in copying them could break the line, so they stay the file's own,
   and a pick on a translated line names that line. The model at times copies the prose exactly and

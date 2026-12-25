@@ -12,21 +12,41 @@ export type ProseTranslation = {
 
 export type FitsLine = (written: string, shown: string) => boolean;
 
-const STRING_WITH_ITS_KEY_AND_COMMA = /^((?:"(?:[^"\\]|\\.)*"\s*:\s*)?")(?:[^"\\]|\\.)*(",?)$/;
+const STRING_AT_ITS_ENDS = /^(\s*(?:"(?:[^"\\]|\\.)*"\s*:\s*)?")(?:[^"\\]|\\.)*(",?\s*)$/;
 const QUOTED_AT_AN_END = /^\p{Quotation_Mark}|\p{Quotation_Mark}$/u;
+const MARK = String.raw`[^\p{L}\p{N}\s]`;
+const MARKS_AT_ITS_ENDS = new RegExp(`^(\\s*(?:${MARK}+\\s+)*).*?((?:\\s+${MARK}+)*\\s*)$`, "su");
 
-// Haiku at times copies a string's key, quotes, and comma with the prose, and translates the
-// sentence alone.
-function withinItsQuotes(piece: ProseTranslation): ProseTranslation {
-  const [, opening, closing] = STRING_WITH_ITS_KEY_AND_COMMA.exec(piece.prose) ?? [];
+function withoutMarks(text: string, opening: string, closing: string): string {
+  const marksIn = (end: string) => (end.match(/\S+/g) ?? []).map((mark) => RegExp.escape(mark));
+  // A mark that runs on into another is one of the words' own, such as ** after a list's *.
+  const atStart = marksIn(opening).map((mark) => `(?:${mark}(?!${MARK})\\s*)?`);
+  const atEnd = marksIn(closing).map((mark) => `(?:\\s*${mark})?`);
+  return text
+    .replace(new RegExp(`^${atStart.join("")}`, "u"), "")
+    .replace(new RegExp(`${atEnd.join("")}$`, "u"), "");
+}
+
+// Haiku at times copies what stands around the words with the prose, such as a string's key and
+// quotes or a comment's mark, and translates the words alone.
+function withinItsEnds(piece: ProseTranslation): ProseTranslation {
   const text = piece.translation.trim();
-  if (opening === undefined || text === "" || QUOTED_AT_AN_END.test(text)) return piece;
-  const escaped = text.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found));
-  return { ...piece, translation: `${opening}${escaped}${closing}` };
+  if (text === "") return piece;
+  const isStringsText = STRING_AT_ITS_ENDS.test(piece.prose) && !QUOTED_AT_AN_END.test(text);
+  const translation = piece.prose.replace(
+    isStringsText ? STRING_AT_ITS_ENDS : MARKS_AT_ITS_ENDS,
+    (_, opening: string, closing: string) => {
+      const words = isStringsText
+        ? text.replace(/\\.|"/g, (found) => (found === '"' ? '\\"' : found))
+        : withoutMarks(text, opening, closing);
+      return `${opening}${words}${closing}`;
+    },
+  );
+  return { ...piece, translation };
 }
 
 const byLine = (translations: readonly ProseTranslation[]) =>
-  Map.groupBy(translations.map(withinItsQuotes), ({ lineNumber }) => lineNumber);
+  Map.groupBy(translations.map(withinItsEnds), ({ lineNumber }) => lineNumber);
 
 function canStandInLine({ translation }: ProseTranslation): boolean {
   // A blank would take the prose off the line, and a break would set each line of the file after it

@@ -30,7 +30,7 @@ import { itemReader, jsonOrText } from "./items";
 // Raise it with each change of what this module asks for a passage, of what the page's
 // state/passages.ts sends, or of what a reply must hold to be kept, after which the translations that
 // a browser kept before should go again.
-export const WAY_OF_PASSAGES = 6;
+export const WAY_OF_PASSAGES = 7;
 
 // Raise it as that, for the names.
 export const WAY_OF_NAMES = 3;
@@ -95,7 +95,29 @@ Your translation of a piece of prose takes its place in its line, and the rest o
 - Where a sentence holds a value that the code fills in, such as \${count}, give the sentence as one piece, the value in it.
 - Where a line holds several pieces of prose, give each on its own, in the order that the line holds them, even where two are the same.
 - Where a sentence runs over several lines, give the prose of each line on its own, its translation saying what that line says.
-- In a translation, keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it. Elsewhere, write a quote or a backslash with no escape.`;
+- In a translation, keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it. Elsewhere, write a quote or a backslash with no escape.
+
+For example, where <prose> and <other "prose"> stand for the prose of a line and <prose in ${language}> and <other "prose" in ${language}> for your translations of them, the block
+${numberedBlock(EXAMPLE_RUN)}
+takes the reply
+${exampleReplyIn(language)}`;
+
+// Slots stand for the prose, as real words could slip into a translation, and would be in one of
+// the languages that the page shows.
+const EXAMPLE_RUN: Block = {
+  id: 1,
+  text: '  "note": "<prose>",\n  "port": 8080,\nsay("<prose>"); // <other "prose">',
+};
+
+function exampleReplyIn(language: string): string {
+  return JSON.stringify({
+    translations: [
+      { lineNumber: 1, prose: "<prose>", translation: `<prose in ${language}>` },
+      { lineNumber: 3, prose: "<prose>", translation: `<prose in ${language}>` },
+      { lineNumber: 3, prose: '<other "prose">', translation: `<other "prose" in ${language}>` },
+    ],
+  });
+}
 
 // A model plans its reply before it writes, which keeps the user waiting for the first block. The
 // request for the names leaves this out, as the names came out worse with it in the trials of
@@ -109,11 +131,9 @@ const MAX_TOKENS = 64000;
 // As the file holds each line, not as JSON, as Haiku takes the escapes of JSON for the file's own
 // and copies them into the prose. The mark is one that files seldom hold, so that the number doesn't
 // slip into the translated text.
-function numbered({ id, text }: Block): string {
-  return text
-    .split("\n")
-    .map((line, at) => `${id + at}→${line}`)
-    .join("\n");
+function numberedBlock({ id, text }: Block): string {
+  const lines = text.split("\n").map((line, at) => `${id + at}→${line}`);
+  return `<block id="${id}">\n${lines.join("\n")}\n</block>`;
 }
 
 type FormAsked = {
@@ -169,7 +189,7 @@ const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
     tagged: (block) =>
       block.id === SOURCE_TITLE_ID
         ? `<block id="${block.id}">${block.text}</block>`
-        : `<block id="${block.id}">\n${numbered(block)}\n</block>`,
+        : numberedBlock(block),
     part: "the prose in ",
     replyWith:
       "Reply with each piece of their prose, by its line's number, and none of any other block.",

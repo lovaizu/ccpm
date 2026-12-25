@@ -229,6 +229,21 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend the translation of source lines so that what a line holds beside its prose, such as the mark of a comment, stays, and a line with nothing to translate counts as answered.",
+      "kind": "code",
+      "rests_on": [
+        "どの行の文か確かでない訳は、原文のまま残す。推測で置くと、コードやキーを気付かれずに変えてしまう。",
+        "最初の訳が出るまでの時間を延ばさない。頼み直しは、欠けた所だけを、一度だけ送る。",
+        "崩れ方の形ごとに規則を足さない。どの崩れ方も一つの規則で拾う。",
+        "テストは価値を届ける最小限にする。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

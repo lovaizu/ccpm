@@ -466,7 +466,6 @@ test.each([
   ["stray marks at its end", (note) => [note, 'It reads."}]}']],
   ["「」 in place of its quotes", (note) => [`"${note}"`, "「It reads.」"]],
   ["its opening quote taken as prose", (note) => [`"${note}`, "It reads."]],
-  ["its indent taken as prose", (note) => [`  "note": "${note}"`, '"note": "It reads."']],
   ["a bare quote", (note) => [note, 'It "reads".']],
   ["an escape that JSON lacks", (note) => [note, String.raw`It\'s read.`]],
   ["its key translated", () => ["note", "メモ"]],

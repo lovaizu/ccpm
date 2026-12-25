@@ -54,16 +54,27 @@ test.each([
     '"id": "N8",\n"why": "保守担当者が場所を見つけます。",\n"各ケースを取り上げます。"',
   ],
   [
-    "a string that came with its key, quotes, and comma, the translation with them too",
-    '"why": "It keeps notes.",',
+    "a string that came with its indent, key, quotes, and comma, the translation with all but the indent",
+    '  "why": "It keeps notes.",',
     [
       {
         lineNumber: 1,
-        prose: '"why": "It keeps notes.",',
+        prose: '  "why": "It keeps notes.",',
         translation: '"why": "メモを残します。",',
       },
     ],
-    '"why": "メモを残します。",',
+    '  "why": "メモを残します。",',
+  ],
+  [
+    "comments that came with their marks, the translations with none, some, or all of them",
+    "  /** It keeps notes. */\n * **Keep** each note.\n// - Press / to search.\n# It stops.",
+    [
+      { lineNumber: 1, prose: "  /** It keeps notes. */", translation: "メモを残します。" },
+      { lineNumber: 2, prose: " * **Keep** each note.", translation: "**残す**のは各メモです。" },
+      { lineNumber: 3, prose: "// - Press / to search.", translation: "- / を押すと検索します。" },
+      { lineNumber: 4, prose: "# It stops.", translation: "# 止まります。" },
+    ],
+    "  /** メモを残します。 */\n * **残す**のは各メモです。\n// - / を押すと検索します。\n# 止まります。",
   ],
   [
     "a string that came with its quotes, the translation without them but with quotes of its own inside",
