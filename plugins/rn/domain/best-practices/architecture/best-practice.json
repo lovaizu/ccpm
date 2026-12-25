@@ -8,11 +8,11 @@
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Does each line concern the whole product and say how it's built to bring its user stories about, beside the user stories, which give its scope, and Test strategy, which says how it's tested: either as what a later condition asks for, at the level it asks for it, or as a choice of how the parts divide, depend, and act on one another, what they're built with, or how they're tested?",
+      "what": "Outside User stories, which gives the scope, does each line say how the whole product is built or tested to bring those stories about: either what a later condition asks for, at the level it asks for it, or a choice of how the parts divide, depend, and act on one another, what they're built with, or how they're tested?",
       "why": "The developers open the document to decide where a change belongs and what it must keep. Each other line buries what they decide by, says again what the code and its tests already show, and goes untrue at their next change. Alex Kladov's [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) keeps such a document short by specifying only what's unlikely to change often.",
       "items": [
-       "So that the document stays an architecture strategy each time it's made, judged, or mended, ask of each line, before you write it, ask for it, or keep it, whether it's one of the two that the question names, such as a row that Components asks for, or the choice to run a part in a process of its own. Such a line belongs, even where a test case would show it to hold.",
-       "So that two makers or judges answer alike on each other line, ask whether it says what the product or a part does at a given moment, as one test case, a given, a when, and a then, would show, such as `the work's records lie on the work's branch` or `each file is replaced whole`. Where it does, it's a rule for the code and its tests, whatever reason stands beside it.",
+       "So that the document stays an architecture strategy, ask of each line, before you write it, ask for it, or keep it, whether it's one of the two that the question names: what a later condition asks for, such as a row of the table in Components, or a choice, such as to run a part in a process of its own. Such a line belongs, even where a test case would show it to hold.",
+       "So that two makers or judges answer alike on each other line, ask whether it says what the product or a part does at a given moment, such as `the work's records lie on the work's branch` or `each file is replaced whole`. One test case, with its given, when, and then, would show such a line to hold, so it's a rule for the code and its tests, whatever reason stands beside it.",
        "So that each fact stands in one place, leave what the product does or provides to its tests and its README, and how one part is built inside to its code, and drop a choice that serves no user story.",
        "So that the line stays true, ask whether it would need rewriting while the product's scope, its components' roles, and its structure stay, and take it out where it would.",
        "So that a later change adds no detail, change the document only where the scope, the roles, or the structure change. Where a finding, a gap, or a request asks for anything finer, meet it in the code or its tests."
@@ -37,10 +37,10 @@
      {
       "id": "N3",
       "about": "Core strategy, Concept model, Components, Flows, Deployment, Directory structure",
-      "what": "Does each choice of how the whole product is built, which developers of different parts would otherwise each make in their own way, stand once, as one line with its aim, in the section that it belongs to, or in Core strategy where it belongs to no other?",
+      "what": "Does each choice of how the whole product is built that developers of different parts would otherwise each make in their own way stand once, as one line with its aim, in the section that it belongs to, or in Core strategy where it belongs to no other?",
       "why": "Developers who make the same choice apart build parts that don't fit, and one who can't see a choice's aim undoes it. The aim also carries them to a case that no line names. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up the few choices that shape the whole in this way.",
       "items": [
-       "To find the choices, take each user story and ask which choice of how the parts divide, depend, and act on one another, or of what they're built with, it rests on, now and as the product changes, that developers of two parts would settle differently, from the decisions agreed and what the repository already holds.",
+       "To find the choices, read the decisions agreed and what the repository already holds, and ask of each user story which choices it rests on, now and as the product changes: how the parts divide, depend, and act on one another, and what they're built with. Take each that developers of two parts would settle differently.",
        "To find a choice that the stories don't show, name the product's kind, such as a web API or a command-line tool, and research what products of that kind settle for the whole, in widely accepted guides and real examples, as [decision-examples.md](decision-examples.md) does. Take those that a user story needs.",
        "To settle a choice, compare its options by how far each brings the user stories about. Where the product builds on another's architecture that settles it, such as a guide to building a plugin of its host, point to that and write only what this product adds or changes.",
        "So that a developer reads what holds and why, write the choice as one line with its aim, such as `We take the onion architecture, so that a change of the host leaves the domain as it is`, and leave the options not chosen to the pull request, which keeps how the choice came about."
@@ -162,7 +162,7 @@
      {
       "id": "N13",
       "about": "Test strategy",
-      "what": "Does Test strategy give, in its table alone, the checks that the test strategy guide says to pick always and each other that the user stories need by the guide's condition for it, and no more, each with its test target, its kind, when it runs, and for a quality its criterion or for a benchmark what it measures?",
+      "what": "Does Test strategy give, in its table alone, each check that the test strategy guide says to pick always, each other whose condition in the guide the product meets in bringing its user stories about, and no more, each with its test target, its kind, when it runs, and its criterion for a quality or what it measures for a benchmark?",
       "why": "A failure that no test looks for reaches the users unseen, and a case's pass or fail decides the work only where its criterion is set before anyone writes it. Where a result varies from run to run, as a prompt's does, a benchmark measures it and a person decides. A row for every check of the guide would decide nothing for most of them.",
       "items": [
        "To know what each check is for and when it's worth its cost, read [the test strategy guide](test-strategy-guide.md) to its end.",

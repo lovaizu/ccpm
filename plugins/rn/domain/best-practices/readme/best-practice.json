@@ -11,7 +11,7 @@
       "what": "Does each line serve a newcomer's decision on the product, their start with it, or, as a link, where they go next?",
       "why": "A newcomer comes to the README to decide and to start, and each line that serves neither buries one that does. A README that takes in a line for each change of the product grows with the product, not with what a newcomer asks.",
       "items": [
-       "To hold the README to the reader's decision and start, name for each line, those that it already holds among them, what a newcomer decides by it, does with it to start, or opens by it next, and keep only the lines for which you can name one.",
+       "To hold the README to the reader's decision and start, name for each line, new or already there, what a newcomer decides by it, does with it to start, or opens by it next, and keep only the lines for which you can name one.",
        "Leave what a reader needs only once they use the product, such as how to change a setting or what happens in a rare case, to the product as it's used and to the documents that the README links, and how its inside works, such as which CI job waits for which, to the code that shows it.",
        "Where the product changed, or someone found the README short, find the line by which a newcomer would now decide wrongly or fail to start, and mend that line where it stands. Add a line only where none answers what they need for that, and leave the README as it is where they'd decide and start as well without the change."
       ]
@@ -35,7 +35,7 @@
      {
       "id": "N2",
       "about": "Non-goals",
-      "what": "Does the README list what a reader bringing the role's work would count on the product to do but it doesn't, and only what would turn away a reader who needs it?",
+      "what": "Does the README list each thing that a reader bringing the role's work would count on the product to do but it doesn't, and only those whose lack would turn away a reader who needs them?",
       "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it.",
       "items": [
        "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader bringing the role's work to this product would count on too.",
@@ -43,7 +43,7 @@
        "Where the product has an issue tracker, add each request it closed without doing, such as one labeled `wontfix`.",
        "For each expectation, find whether the product meets it, in its commands and settings in the manifest and code, or by trying it.",
        "For each expectation it doesn't meet, ask whether a reader who needs it would decide against the product, and keep only those.",
-       "For each expectation kept that the agreed decisions neither have the users do or get nor rule out, end with `point`, asking `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
+       "For each expectation kept that the agreed decisions neither give the users nor rule out, end with `point`, asking `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
        "Keep each expectation that the agreed decisions rule out or the user answers no to for Non-goals. Take each that the user answers yes to out of Non-goals, as what doesn't work yet for the opening's status.",
        "List each kept expectation as a thing the product doesn't do.",
        "Where the product meets the need another way, say so in the same item, such as `doesn't undo its changes: commit before you run it, and git brings them back`."

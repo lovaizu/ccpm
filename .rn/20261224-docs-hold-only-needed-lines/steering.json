@@ -54,20 +54,13 @@
       "next": "generator"
     },
     {
-      "id": "014",
-      "task": "Refactor the best practices that the pull request changed, clearing the wordiness that an AI writes.",
-      "kind": "meta",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
       "id": "015",
       "task": "Refactor rn's prompts that the pull request changed, clearing the wordiness that an AI writes.",
       "kind": "prompt",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "016",

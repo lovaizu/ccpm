@@ -1,17 +1,16 @@
 # Test strategy guide
 
 This guide is the base of the Test strategy of [the architecture best practice](best-practice.json).
-It lists the checks that teams run, grouped by the test target they test. An architecture
-strategy picks the checks to pick always, and each other whose condition its product meets in
-bringing its user stories about, as a row for any other check decides nothing.
+It lists the checks that teams run, grouped by the test target they test. Each row says when to pick
+its check: always, or on a condition. An architecture strategy picks each check to pick always, and
+each other whose condition its product meets in bringing its user stories about, as a row for any
+other check decides nothing.
 
 Each check runs as a quality or as a benchmark:
 
 - A quality passes or fails by a criterion set before anyone writes a case. If it fails, the
   change stops.
 - A benchmark measures a value, and a person decides from it. It has no criterion.
-
-Each row says when to pick the check: always, or on a condition that the product meets.
 
 Each row names the sources that list the check. The sources explain each check in full, so this
 guide links them and copies nothing:
@@ -84,7 +83,7 @@ Unit tests test each part against its contract.
 ## Architecture
 
 Integration tests test the joined parts against the user stories. The architecture strategy draws the
-roles and the handoffs that they cross.
+roles and the handoffs that these tests cross.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|

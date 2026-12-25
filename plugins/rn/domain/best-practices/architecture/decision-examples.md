@@ -1,9 +1,9 @@
 # Decision examples
 
-This file holds examples for [the architecture best practice](best-practice.json) of the decisions
-that a product of a kind commonly settles for the whole of it, each a place where developers who
-leave it open each go their own way. No standard lists these decisions for every kind of product,
-so the examples show how far down such a decision goes and where to find it. For a product of any
+This file holds examples, for [the architecture best practice](best-practice.json), of the decisions
+that a kind of product commonly settles for the whole product. Where such a decision stays open, each
+developer goes their own way. No standard lists these decisions for every kind of product, so the
+examples show how far down such a decision goes and where to find it. For a product of any
 kind, such as a batch job, a command-line tool, or a web app, research the decisions that its kind
 settles in widely accepted guides and real examples, as these rows do. The rows aren't a list to
 pick from: an architecture strategy holds only the decisions that its user stories need. Each
