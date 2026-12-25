@@ -5,14 +5,14 @@
 - The user wants several pieces of their work going at once.
 - The user wants to talk each piece through themselves, in a place of its own.
 - The user wants to work in the terminal tools that they already have.
-- The user wants to say what they value, what they check, and how their work goes only once.
+- The user wants to say only once what they value, what they check, and how their work goes.
 - The user wants each piece ready to work in without setting it up themselves.
-- The user wants a piece's change met as they'd meet it before they merge it.
-- The user wants CI failures mended without explaining to anyone how to look into them.
+- The user wants a piece's change tried as they'd use it before they merge it.
+- The user wants CI failures mended without having to explain to anyone how to look into them.
 - The user wants to stop their work and go on with it later on any of their computers.
 - The user wants to set one piece aside while the others go on.
 - The user wants nothing of an ended piece left for them to clear up.
-- The user wants nothing of theirs lost, closed, or merged that they didn't agree to.
+- The user wants nothing of theirs lost, closed, or merged without their agreement.
 - The user wants their secrets to stay out of what's kept of their work.
 
 ## Solution strategy
@@ -22,14 +22,14 @@
 - dog follows [the plugin guide](../../.claude/rules/plugin-development.md), so that its parts take
   the shape that a developer knows from ccpm's other plugins of roles.
 - rn makes each piece, as [its own architecture strategy](../rn/architecture-strategy.md) says, and
-  dog only readies, keeps, and joins what lies around it, so that a piece goes as well with dog as
-  with rn alone.
-- Each piece runs in a session and a worktree of its own, where the guide's
+  dog only readies, keeps, and joins what lies around the piece, so that a piece goes as well with
+  dog as with rn alone.
+- Each piece runs in a session and a worktree of its own, so that pieces go on at once and the user
+  talks with each piece's rn themselves. Here dog departs from the guide, whose
   [A plugin that uses another](../../.claude/rules/plugin-development.md#a-plugin-that-uses-another)
-  has the orchestrator run the other plugin in its own conversation, so that pieces go on at once
-  and the user talks with each piece's rn themselves.
+  has the orchestrator run the other plugin in the orchestrator's own conversation.
 - What the user said once and where each piece stands lie in a private GitHub repository of the
-  user's, so that each of their computers goes on from the same, and no one else reads it.
+  user's, so that each of their computers goes on from the same records and no one else reads them.
 
 ### Concept model
 
@@ -42,40 +42,40 @@
 - Piece of work: one request of the user's that rn carries out, and how far it got.
 - Issue: a request on GitHub that a Piece of work answers.
 - Repository: a GitHub repository that a Piece of work changes.
-- Session: the conversation of Claude Code where the user talks with rn about one Piece of work.
+- Session: the Claude Code conversation where the user talks with rn about one Piece of work.
 - Computer: one of the user's computers.
 
 ![dog's terms: a pull request, its review, and its mends](images/concepts-pull-request.svg)
 
 - Pull request: the change that a Piece of work or a Mend proposes to merge.
-- Review: what someone who didn't make a Pull request met in using it as the user would.
+- Review: what someone who didn't make a Pull request found by using it as the user would.
 - CI failure: a check of CI that failed on a Pull request.
 - Mend: a change, made apart from a Piece of work, that undoes its CI failures.
 
 ### Components
 
-- One script alone meets what runs the sessions, herdr or Claude Code by itself, so that the other
-  parts work the same with either.
-- A script that uses no model looks for what changes on GitHub, so that waiting for a CI failure
-  costs the user none of their usage.
+- Only one script deals with what runs the sessions, either herdr or Claude Code by itself, so that
+  the other parts work the same with either.
+- A script that uses no model looks for changes on GitHub, so that waiting for a CI failure costs
+  the user none of their Claude usage.
 - One role makes a Mend and another judges it, so that no Mend reaches a piece on its maker's word
   alone.
 
 ![dog's components](images/components.svg)
 
-- commands (skills): answers for the user's word starting and stopping dog.
+- commands (skills): answers for letting the user start and stop dog.
 - agent definitions (agents): answers for what Claude Code lets each role use.
 - knowledge hook (hook): answers for a Session never losing what the user said once.
 - orchestrator (prompt, main conversation): answers for each Piece of work having its place and
   getting what's meant for it.
-- evaluator (prompt, subagent): answers for finding where a Pull request fails the user, as they
-  would meet it.
-- CI agent (prompt, subagent): answers for a CI failure's cause and its Mend.
+- evaluator (prompt, subagent): answers for finding where a Pull request fails the user when they
+  use it.
+- CI agent (prompt, subagent): answers for finding a CI failure's cause and making its Mend.
 - watch (script): answers for noticing what happens to the Pull requests.
 - sessions (script): answers for the Sessions and worktrees on this Computer, from their start to
   their end, with no work lost.
-- records (script): answers for each Computer holding the same of the user's words and Pieces of
-  work, with no secret among them.
+- records (script): answers for each Computer holding the same records of the user's words and
+  Pieces of work, with no secret among them.
 
 Pylint fails on an import cycle between the scripts, and no tool checks the direction between the
 layers.
@@ -90,10 +90,11 @@ layers.
 
 - Each point of a piece stays between the user and rn in the piece's session, and each Review, Mend,
   and CI failure that needs the user goes there too, so that the user settles a piece in one place.
-- dog speaks to a piece's session as its user only with rn's start and stop and what the user said
-  once, and otherwise as another session, so that rn takes nothing of dog's for the user's decision.
-- A Mend reaches a piece only by a Pull request into the piece's branch, so that making it doesn't
-  disturb the piece's session, and it waits for no merge into main.
+- dog speaks to a piece's session as its user only to start and stop rn and to pass on what the user
+  said once. Otherwise, it speaks as another session, so that rn takes nothing that dog says for the
+  user's decision.
+- A Mend reaches a piece only by a Pull request into the piece's branch, so that making the Mend
+  doesn't disturb the piece's session and the Mend waits for no merge into main.
 
 #### A piece starts with all that the user said once
 
@@ -202,10 +203,9 @@ sequenceDiagram
 
 ![dog's deployment](images/deployment.svg)
 
-The user sets a computer up as
-[dog's README](../../plugins/dog/README.md#requirements) says, a private repository of their own on
-GitHub included, installs dog from the ccpm marketplace, which brings rn, and starts it by typing
-`/dog:up` in Claude Code.
+The user sets up a computer as [dog's README](../../plugins/dog/README.md#requirements) says, with a
+private GitHub repository of their own. They install dog from the ccpm marketplace, which installs
+rn too, and start dog by typing `/dog:up` in Claude Code.
 
 ### Directory structure
 
@@ -234,7 +234,7 @@ dev/dog/                     what only dog's developers need
 | Unit testing | Parts | Quality | During the work | Every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Data compatibility testing | Parts | Quality | During the work | dog reads, without loss, each kind of record that each earlier version of dog wrote. |
-| Security testing | Architecture | Quality | During the work, by the unit tests of records, which alone checks what's kept | The records script refuses each write that holds a token, a key, or a password. |
+| Security testing | Architecture | Quality | During the work, by the unit tests of records, the only script that checks what's kept | The records script refuses each write that holds a token, a key, or a password. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each program outside dog that its scripts run gives the same result as its double. |
 | Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The documented commands install, update, and uninstall dog, and rn with it, on a fresh system. |

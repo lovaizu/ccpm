@@ -54,19 +54,6 @@
       "next": "generator"
     },
     {
-      "id": "016",
-      "task": "Refactor the architecture strategies of rn and dog, dev/rn/architecture-strategy.md and dev/dog/architecture-strategy.md, clearing the wordiness that an AI writes.",
-      "kind": "architecture",
-      "rests_on": [
-        "The Test strategy of rn names its test targets Unit and E2E, where the test strategy guide and dog say Parts, Architecture, and Product: rn takes the guide's.",
-        "In dog's Core strategy, `where the guide's ... has the orchestrator run` means whereas, and reads as in which too: it takes one reading."
-      ],
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "017",
       "task": "Refactor the READMEs plugins/rn/README.md, plugins/dog/README.md, plugins/overnight/README.md, and dev/README.md, clearing the wordiness that an AI writes.",
       "kind": "readme",
