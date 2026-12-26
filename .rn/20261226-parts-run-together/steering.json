@@ -29,7 +29,7 @@
       "kind": "prompt",
       "rests_on": [
         "The orchestrator's text already leaves which roles run at once to its judgment, yet its runs kept one role running at a time, as it never asks for the work to be divided for it. Say it by purpose and intent, the user's wait, at the places that decide it: the planning of the tasks, the starting of the roles, and the end of a role, where its next one starts without waiting for the others.",
-        "`steering due` names only the stage's first task, while `steering start` takes the id of any task that the steering holds. The orchestrator has to know this from its prompt. Change no script, as whether the scripts change is the user's open choice.",
+        "`steering due` names only the stage's first task, while `steering start` takes the id of any task that the steering holds. The orchestrator has to know this from its prompt. Change no script, as the words alone are tried first.",
         "generator.md, fixer.md, and refactorer.md each have the role pass the checks that the repository runs before a push. Where other roles work in the same worktree at the same time, the role checks its own files alone, and the orchestrator runs the whole repository's checks once for those roles together before it commits. A role that works alone passes them all, as now.",
         "Pull request #334 divides orchestrator.md under headings and rewrites some sentences: `git show origin/328-documents-hold-only-what-readers-need:plugins/rn/domain/orchestrator.md`. Change few, whole passages, so that the two merge easily, and take in nothing of #334.",
         "The CHANGELOG line goes under Unreleased, in the words of rn's user, in the form of the lines there, one for the user of rn and one for the user of a prompt made with it at most."
@@ -42,8 +42,9 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "#328's pull request #334 touches the same files in plugins/rn/domain and replaces dev/rn/architecture.md with a strategy that holds only the whole product's scope, roles, and structure. This work changes none of these, so it changes no architecture document and takes no design stage. Whichever merges later takes in the other.",
-    "The user is choosing whether `steering due` also names each task that can start now, or the prompts' words alone do it. Until their answer, the work touches no script.",
-    "The trial runs each point where the AI judges, and its transcript shows whether the parts ran at the same time. At the hand-over, the user tries this branch's rn once on a small request with two independent deliverables, by exact steps given to them."
+    "The prompts' words alone have the roles run at the same time, and the work changes no script. Only where a trial shows that the roles don't run at the same time by the words, a change to `steering due` goes to dog as a proposal, as no mechanism is added that no fact shows is needed.",
+    "The trial runs each point where the AI judges, and its transcript shows whether the parts ran at the same time. At the hand-over, the user tries this branch's rn once on a small request with two independent deliverables, by exact steps given to them.",
+    "What the purpose, the desired state, and the decisions leave only one answer to, rn settles itself and reports in one line. Only a real choice, by which the result that the user gets differs, goes to dog as a question."
   ],
   "flow": {
     "stages": [
