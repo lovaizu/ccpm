@@ -99,9 +99,15 @@ what it takes.
 - Each later task fills its parts of those deliverables. So the work heads for the target from the
   start, what the user meets first, such as the README, leads what's built under it, and the marks
   left show what's missing.
-- Where the work allows it, divide it into tasks that change none of the same files and use nothing
-  that each other makes, so that their roles run at the same time and the user waits only as long as
-  the slowest of them, as roles that change one file at once break each other's work.
+- Divide the work, one feature or one large mend too, along what it would else finish one at a time,
+  such as a part of the product, a target, or a guess at a cause, so that no part waits for another
+  or shares a file with it, and the user waits only as long as the slowest, as roles that change one
+  file at once break each other's work. The first task settles or mends what the parts share, such
+  as what passes between them, or a cause behind many failing tests, found before they're divided,
+  as else each part waits for it or mends it again. Each part's task then makes and tests it on
+  that alone, and a last task tries the whole as its people use it, as parts that each pass may
+  still not fit. Where bringing the parts together costs more time than dividing saves, the work
+  stays whole.
 - A task is done once what it made passes the repository's checks and is committed and pushed.
 
 ### On `/rn:up`
@@ -366,13 +372,14 @@ worktree.
 The user waits for the work, so have each role that can go on run now, as far as none slows or
 breaks another:
 
-- At the same time run the roles of the stage's tasks that change none of the same files and use
-  nothing that each other makes. As each role ends, start each that its end lets start, without
+- At the same time run the roles of the stage's tasks that change none of the same files and wait
+  on nothing that each other makes. As each role ends, start each that its end lets start, without
   waiting for those still running.
 - `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id
   of any task that the steering holds, so take the others from the steering.
 - Where roles change files at the same time, tell each what the others change, so that it keeps to
-  its own files and checks those alone.
+  its own files and checks those alone, and what was settled between their parts, to hand back as a
+  point where it's wrong, as others rest on it.
 
 These hold for each start:
 

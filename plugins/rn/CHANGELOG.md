@@ -19,7 +19,7 @@
 - rn designs and tests your product by its user stories, and its design says which part holds each piece of state and for how long.
 - Where a tool checks your product's dependency direction, rn's design has it fail on each dependency against that direction.
 - rn tries a prompt it makes at each point where the prompt's AI judges, before you try it whole on a real request, and fixes what a trial shows only once you agree.
-- rn works at the same time on the parts of your work that don't need each other, so you get the result sooner.
+- rn works on the parts of your work at the same time, those of one feature or one large fix too, so you get the result sooner.
 - A prompt that rn makes has its AI do at the same time the parts that don't need each other, so you wait less for its result.
 
 ## [0.18.1] - 2026-12-23

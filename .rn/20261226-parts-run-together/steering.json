@@ -6,10 +6,11 @@
         "opportunity": "I wait on work done one part at a time, though its parts could be made at the same time, those of one feature too.",
         "solutions": [
           {
-            "solution": "rn, and a prompt made or checked by rn's prompt best practice, plan a work, one feature too, so that its parts can be made at the same time: what passes between the parts and which files each holds are settled first, each part is made on that alone, and the whole is joined and checked at the end.",
+            "solution": "rn, and a prompt made or checked by rn's prompt best practice, plan a work, one feature or one large mend too, so that its parts are done at the same time, divided along the way that fits the work's shape, with what the parts share settled or mended first, and the whole joined and checked at the end.",
             "target": true,
             "assumptions": [
               "rn divides one feature whose parts use each other's results into parts made at the same time on what was settled between them, and the joined whole works.",
+              "Given many failing tests, rn finds their causes first, mends each cause once, and has the causes that share no file mended at the same time.",
               "rn leaves undivided a work so small that settling and dividing it costs more than it saves.",
               "An agent on a prompt made by the best practice does the same with its own work, also in a case that its writer didn't foresee.",
               "Parts that run at the same time overwrite nothing of each other's, and the checks of the whole repository run once for them together."
@@ -35,10 +36,11 @@
         "The purpose is to shorten the user's wait, so the orchestrator judges when to divide: a work so small that settling and dividing cost more than they save stays one task.",
         "A role that finds what was settled between the parts wrong can't change it alone, as others rest on it, so it has to reach the orchestrator. See whether a point does that already.",
         "Look whether the same words serve the refactoring, whose tasks are one for each kind of deliverable, and the inspection, and add none for them where they do. A refactorer still takes its deliverable whole.",
-        "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task."
+        "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task.",
+        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -48,10 +50,12 @@
       "rests_on": [
         "N17 today leads the writer to find parts that are independent already and has a part that uses another's result wait for it. That misses a work whose parts use each other, such as one feature that reads, counts, and prints. There the AI settles first what passes between the parts and which files each holds, has each part made on that alone at the same time, and joins and checks the whole at the end. Only what can't be settled beforehand waits.",
         "Whether dividing saves the user time stays the AI's to judge by the purpose, to shorten its user's wait: a small work is quicker undivided.",
-        "Replace words of N17 rather than add, in its question, its why, and its items, and bring N6's item and the note on the steps in template.md into step only where they contradict it. What the trials showed serving stays: looking inside a step, the means that runs parts at once, a file for one part alone, and one heavy check for all."
+        "Replace words of N17 rather than add, in its question, its why, and its items, and bring N6's item and the note on the steps in template.md into step only where they contradict it. What the trials showed serving stays: looking inside a step, the means that runs parts at once, a file for one part alone, and one heavy check for all.",
+        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways.",
+        "Sources to weigh for the why, each to be opened before it's cited: https://www.anthropic.com/engineering/building-c-compiler on many failing tests and on one cause that all agents hit, https://code.claude.com/docs/en/agent-teams on the size of a part and on work that doesn't divide, https://www.anthropic.com/engineering/building-effective-agents on parts that only the input shows, and https://www.anthropic.com/engineering/multi-agent-research-system on giving each part its aim, form, and bounds. Cite only those that the words rest on."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],
@@ -62,8 +66,9 @@
     "Finding parts that are independent already isn't enough: the user wants one feature too to be divided and planned so that its parts can be made at the same time. A part doesn't wait for another it uses, as it's made on what the two settled between them.",
     "The work changes no script, as the prompts' words alone had the roles of independent tasks run at the same time in whole runs on 2026-12-26. Only where a trial shows otherwise does a change to `steering due` go to dog as a proposal.",
     "The new words replace those that stand and stay short.",
-    "The trial is a whole run of one feature whose parts pass data to each other, beside runs of the version on main, each with a temporary folder of its own, so that the times can be compared.",
-    "#334 is on main and merged in. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure."
+    "#334 is on main and merged in. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure.",
+    "The way to divide a work follows its shape, by what it finishes one at a time, such as targets, parts, views, or guesses at a cause, and isn't fixed to settling what passes between parts.",
+    "The trials are whole runs of one feature whose parts pass data to each other, and of many failing tests with several causes, one of which lies behind many, each beside runs of the version on main, each with a temporary folder of its own, so that the times can be compared."
   ],
   "flow": {
     "stages": [
