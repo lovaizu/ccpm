@@ -313,9 +313,10 @@ each of its necessary conditions, while what it makes stays the least.
 
 Before you see what development and tests build, AI evaluators try each deliverable with only what
 its people have, never what rn meant. rn decides on its own whether to mend what they still find,
-and asks you only where the mend would change something you decided. Then you try it yourself.
-Once you say it's enough, rn refactors the pull request whole, so that people read it easily, then
-reviews it as its author would before asking others to.
+and asks you only where the mend would change something you decided, or where a run of a prompt
+showed a fault, which rn mends only once you agree to the fix. Then you try it yourself. Once you
+say it's enough, rn refactors the pull request whole, so that people read it easily, then reviews it
+as its author would before asking others to.
 
 In the requirements, no AI evaluator tries the prototype or reads the architecture before you do,
 as only you know whether they lay out what you ask for.

@@ -9,6 +9,7 @@
 ### Changed
 
 - rn thinks a change through before it proposes it, so it asks you only about ones you need, and tells you briefly what each is for and what it would affect.
+- rn tries a prompt it makes at each point where the prompt's AI judges, before you try it whole on a real request, and fixes what a trial shows only once you agree.
 
 ## [0.18.1] - 2026-12-23
 

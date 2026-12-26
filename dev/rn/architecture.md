@@ -75,7 +75,8 @@ the stages of development that the user chooses for the work, and cuts everythin
     people would gain next to nothing, isn't made or proposed, and where the user asked for it, they
     hear so with what shows it, and decide.
   - P5.2: a problem with a deliverable whose making is over is mended on its own, by the least
-    change, at once.
+    change, at once, while a fault that a run of a prompt showed has the prompt designed again, once
+    the user agrees to the fix.
   - P5.3: the user agrees at the hearing to the work's purpose, what they want to do by it, and to
     its intent, why they want it, and only their word changes either.
   - P5.4: the work goes on from its purpose and from only the choices that bring it closer to that
@@ -449,6 +450,21 @@ Strategies:
   Intent: the trial meets only what the deliverable's people have.\
   Over: the work's worktree, as a trial there would change the deliverable and meet the work's
   records.
+- A prompt's role-play, its making, and its trial each go to an AI that has neither of the others.
+  Before the generator starts, a subagent that the orchestrator starts role-plays the prompt's work,
+  and what it wrote down reaches the generator as what the task's deliverables alone rest on. The
+  generator designs and makes the prompt. The evaluator forms the hypotheses, verifies each at its
+  pinpoint in a new folder of its own, and judges each run's transcript, writing them to `trial.md`
+  in the Round's folder, in Markdown, as only the orchestrator reads it, as prose, and no script
+  builds on it. The evaluator's last message gives each hypothesis with its pinpoint, what its run's
+  transcript showed, and that transcript's path, beside each fault with its cause, as the folder goes
+  once a trial finds nothing short. The orchestrator takes the user's try as the prompt's user
+  acceptance test, judges its transcript, and gets the user's agreement to a fix, which goes to the
+  generator.
+  [P2.1, P3.1, P4.1]\
+  Intent: what each hands on shows whether its steps were taken, and no mend made for one run's
+  case lands without the user's agreement.\
+  Over: one AI holding them all, as it skips steps unseen.
 - The inspector gets the worktree alone. [P4.1]\
   Intent: it reads the pull request as a reviewer would, from what reached it.
 - The refactorer gets the refactor best practice of a deliverable's form with each best practice of
@@ -498,10 +514,16 @@ sequenceDiagram
   actor U as user
   participant O as orchestrator
   participant S as steering
+  participant P as role-play subagent
   participant G as generator
   participant E as evaluator
   participant H as role-ended hook
   participant GH as GitHub
+  opt the task makes a prompt [P3.1]
+    O->>P: role-plays the prompt's work, before its generator starts (Task) [P3.1]
+    P-->>O: gives the facts and the places to judge that it wrote down (Result) [P3.1]
+    O->>S: gives the aim, with them as what the task's deliverables alone rest on (Task) [P5.8]
+  end
   O->>S: starts the stage's next task (Task) [P8.4]
   S-->>O: names its next role, with what the role is given, the steering's path and what its deliverables alone rest on among it (Round) [P10.1]
   O->>G: makes the Round by the kind's best practice, by the purpose, intent, and decisions read at the steering's path, and by what its deliverables alone rest on (Round) [P5.6]
@@ -522,11 +544,18 @@ sequenceDiagram
     O->>G: gives what the answer means, in clear words (Point) [P2.6]
   else the stage is the design, or development and tests [P4.1]
     O->>E: tries the Round as its people would (Round) [P4.1]
+    opt the deliverable is a prompt [P4.1]
+      E->>E: forms hypotheses, verifies each at its pinpoint, and writes them to the Round's trial.md (Round) [P4.1]
+    end
     E->>H: ends, naming its result (Result) [P7.4]
     H->>S: hands on the result (Result) [P7.4]
-    E-->>O: gives its answer on each condition (Result) [P4.2]
+    E-->>O: gives its answer on each condition, and for a prompt, what each hypothesis's run showed and each fault with its cause (Result) [P4.2]
     opt the trial finds more to do [P4.2]
       O->>O: weighs the change that each finding asks for (Result) [P5.1]
+      opt a run of a prompt showed a fault [P2.1]
+        O->>U: gives the facts, their cause, and the fix that mends the cause (Problem) [P2.1]
+        U->>O: agrees to a fix (Decision) [P2.1]
+      end
       opt a finding's problem holds, and the purpose needs its change [P5.1]
         O->>S: gives the aim, the task made again within its limit, or mended (Steering) [P4.3]
       end
@@ -571,7 +600,13 @@ sequenceDiagram
       opt the user's words bear on how the work goes on, beyond the deliverables to mend [P5.5]
         O->>S: gives the aim, with them in clear words, joined with like decisions (Decision) [P5.5]
       end
-      opt a change is left to make [P5.1]
+      alt a run of a prompt showed the fault [P2.1]
+        O->>O: judges the run from its transcript (Problem) [P5.1]
+        O->>U: gives the facts, their cause, and the fix that mends the cause (Problem) [P2.1]
+        U->>O: agrees to a fix (Decision) [P2.1]
+        O->>S: gives the aim, with a new task in this stage whose next role is the prompt's generator (Task) [P9.7]
+        Note over O,S: the task goes on as "A task in its stage" shows, its evaluator told the pinpoint to verify again
+      else another change is left to make [P5.1]
         O->>S: gives the aim, with a task in this stage to mend it, holding what still holds of what its deliverables alone rest on, with what of the user's words bears on them alone beyond the mend (Task) [P5.8, P9.7]
         O->>S: starts the task, with the problem as the user meant it, in clear words (Problem) [P2.6]
         S-->>O: names the fixer, with its Fix holding the problem, the steering's path, and what its deliverables alone rest on (Fix) [P5.6]
@@ -950,7 +985,9 @@ Strategies:
   Intent: the pull request and any conversation on any computer hold the whole work.\
   Over: the plugin's own data folder in Claude Code, as it stays on one computer and off the
   branch, so no conversation elsewhere could pick the work up.
-- Each trial copy lies in the system's temporary folder, and goes once its Round ends. [P11.2]\
+- Each trial copy lies in the system's temporary folder, and goes once its Round ends. So does the
+  folder of each run of a prompt, which goes once the evaluator has judged the run, while the run's
+  transcript stays where Claude Code keeps it. [P11.2]\
   Intent: a trial copy leaves nothing behind in the user's repository, even when a stop cuts it short.
 
 ### Directory structure

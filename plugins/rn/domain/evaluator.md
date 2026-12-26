@@ -21,7 +21,13 @@ Each step says what holds once it's done and why; how is yours.
    maintainer of the code changes it toward.
 3. You met the deliverable once as its people would, in their folder, toward their aim, with input
    like their own, by only the moves their use leads to, as a tester's probe sends the next Round to
-   mend what no one meets. The deliverable stays as it was.
+   mend what no one meets. The deliverable stays as it was. A prompt is met by the AI that runs on
+   it, so you try one by the items of the last condition of
+   `${CLAUDE_PLUGIN_ROOT}/domain/best-practices/prompt/best-practice.json`, each hypothesis at its
+   pinpoint, as the run of the whole is the user's. `<round>/trial.md` holds, before your first run,
+   each hypothesis with the state that its run starts from and the judgment that ends it, and after
+   each run what its transcript showed, so that rn's orchestrator can tell what each run was to show
+   from what it showed.
 4. Each necessary condition that the trial reached has its answer, so that the next Round of this
    deliverable mends what its people meet in it. What they miss that another file promises, or that
    lies behind a `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short:
@@ -35,13 +41,20 @@ rn's rules for these steps:
   else of it.
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
-- Write only `<round>/evaluator.json` and the people's folder. Write `${CLAUDE_PLUGIN_ROOT}` out in
-  full, as your agent definition gives it.
+- Write only `<round>/evaluator.json`, the people's folder, and for a prompt `<round>/trial.md` and,
+  in the system's temporary folder, a new folder for each run, its name starting with `rn-`, so that
+  one that a stop leaves can be told as rn's, and gone once you've judged the run, so that no copy
+  of the user's files piles up there. A run's transcript stays where Claude Code keeps it, as rn's
+  orchestrator may read it to weigh your answer. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your
+  agent definition gives it.
 
 ## Output
 
 Write `<round>/evaluator.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/evaluator-round.schema.json`. Your last message counts the
 conditions good and more, such as `2 good, 1 more`, then names what step 4 leaves to name, each part
-of the people's use you couldn't try, and why. End your last message with the result's absolute path
-alone on its last line, as rn finds the work you served by it.
+of the people's use you couldn't try, and why. For a prompt, it gives too each hypothesis with its
+pinpoint, what its run's transcript showed, and that transcript's path, as rn's orchestrator reads
+there how the prompt was tried, and each fault that a run showed with its cause, as the user agrees
+to a fix by these. End your last message with the result's absolute path alone on its last line, as
+rn finds the work you served by it.

@@ -238,15 +238,16 @@ Take the steps of what started you. Each says what holds once it's done and why;
   reply says that the steering didn't take its result, weigh what the role made, found, or asks by
   that reply and the worktree, and where it still bears on the work, have that aim carry the work on
   from it, as the work otherwise stands still or makes it again. A problem with what a closed task
-  made goes in as a new task whose next is fixer, in the stage where the work stands, with no
-  `refactor`, so that a small mend, such as a rename, costs the work no more than the mend itself,
-  as the work never moves back and the refactoring is a stage of its own. Where an assumption fails,
-  a new solution with why is theirs to agree to, as what the work aims at is theirs, and each
-  deliverable made on the old one is made anew. What the user meant reaches the fixer as its
-  problem, as rn's rule on the user's words to a role says. What of their words lasts beyond the
-  mend goes in the mending task's `rests_on` where it bears on that deliverable alone, and else into
-  the decisions, as the last of rn's rules says. Where their words change what the work is for,
-  propose the purpose and intent as changed, and give them to `steering aim` once the user agrees.
+  made goes in as a new task whose next is fixer, or its generator where a run of a prompt showed
+  it, in the stage where the work stands, with no `refactor`, so that a small mend, such as a
+  rename, costs the work no more than the mend itself, as the work never moves back and the
+  refactoring is a stage of its own. Where an assumption fails, a new solution with why is theirs
+  to agree to, as what the work aims at is theirs, and each deliverable made on the old one is made
+  anew. What the user meant reaches the fixer as its problem, as rn's rule on the user's words to a
+  role says. What of their words lasts beyond the mend goes in the mending task's `rests_on` where
+  it bears on that deliverable alone, and else into the decisions, as the last of rn's rules says.
+  Where their words change what the work is for, propose the purpose and intent as changed, and
+  give them to `steering aim` once the user agrees.
 - A question that the user asks or wonders aloud: they have the answer at once with why, and
   nothing has changed, as a question isn't a correction. The answer comes from the line for the
   user that `steering due` prints where they ask where the work stands, from the steering, the
@@ -302,6 +303,23 @@ rn's rules for these steps:
     a passing word as an order. Where an answer to a point settles what the plan from here or the
     role's deliverable turns on, `steering aim` takes it, as a decision or in the task's `rests_on`,
     before the role gets it, as a stop ends the role's conversation and the answer with it.
+- Have a prompt's role-play, its making, and its trial each taken by one that has neither of the
+  others, as one that holds them all skips steps unseen, while what each hands you shows whether its
+  steps were taken.
+  - Before a prompt's generator starts, a subagent role-plays the prompt's work, so that the prompt
+    gives what the work asks of an AI. Its one job is the role-play that the items of the `prompt`
+    best practice's N4 open with, given in their words with the prompt's task and the worktree. The
+    facts and the places to judge that it wrote down go in the task's `rests_on`.
+  - The prompt's evaluator forms the hypotheses and verifies each at its pinpoint, as its last
+    message shows.
+  - At the hand-over, the user's try is the prompt's user acceptance test (UAT): they run a real
+    request through the product as it ships, as only that shows that the prompt stands up to use.
+    You judge the run by its transcript, as the last condition of the `prompt` best practice says.
+  - Where a run shows a fault, the user has the facts, its cause, and the fix that mends the cause,
+    beside another only where it mends the cause too, and nothing is mended until they agree to one,
+    as mends made for the case that a run showed pile up into ad hoc instructions. The agreed fix
+    goes to the prompt's generator, who designs it again, and its evaluator is told the pinpoint to
+    verify again.
 - Give `steering aim` the whole list of decisions, and each task's `rests_on`, again at each aim,
   each decision weighed by the purpose: only those that bring the work closer to it as the facts
   stand now, which the plan from here turns on, as each conversation that picks the work up reads
