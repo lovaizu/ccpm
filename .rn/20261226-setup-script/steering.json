@@ -37,7 +37,8 @@
         "setup.sh of lovaizu/repofiles puts lefthook.yml and .config/mise/conf.d/repofiles.toml here, and is another script, so change neither file."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "002",
