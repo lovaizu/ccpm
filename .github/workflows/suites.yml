@@ -47,14 +47,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: "1.4.5"
-      # Install scripts stay off but Claude Code's own, which only links its binary.
-      - working-directory: dev/checks
-        run: |
-          for tools in typescript claude-code mermaid; do
-            bun install --cwd "$tools" --frozen-lockfile
-          done
-          node claude-code/node_modules/@anthropic-ai/claude-code/install.cjs
-          echo "$PWD/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: |
+          sh dev/checks/packages.sh
+          echo "$PWD/dev/checks/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
       - parallel:
           - name: Checks
             run: uv run --project dev/checks/python --no-sync sh dev/checks/check.sh

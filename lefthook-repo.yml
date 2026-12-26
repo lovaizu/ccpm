@@ -33,9 +33,7 @@ pre-push:
       run: >-
         unset $(git rev-parse --local-env-vars);
         mise exec uv node bun -- sh -c '
-        for tools in typescript claude-code mermaid; do
-        bun install --cwd dev/checks/$tools --frozen-lockfile --silent || exit; done &&
-        node dev/checks/claude-code/node_modules/@anthropic-ai/claude-code/install.cjs &&
+        sh dev/checks/packages.sh --silent &&
         PATH="$PWD/dev/checks/claude-code/node_modules/.bin:$PATH"
         uv run --project dev/checks/python --locked --group test-quality sh dev/checks/check.sh'
     # The tests of what the branch changed since it left main, which a change most likely breaks,
