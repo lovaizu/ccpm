@@ -1,0 +1,48 @@
+{
+  "purpose": {
+    "what": "Bring spot's documents to the state where, as the best practice of each asks, the people who use the documents reach their aim with them.",
+    "why": "That is how the documents should be."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are in English, as the repository's are.",
+    "Issue #312 and draft pull request #313 hold the request: a reader of spot's documents learns who spot is for, what they reach with it, and how its developers judge whether a change brings them closer.",
+    "spot's product vision, architecture strategy, and README stand as pull request #334 made them on main by the settled form of each. This work adds to them only what the desired state of issue #312 still lacks there, and doesn't refactor them again. rn's reading on 2026-12-26 found nothing lacking: the vision names the user, the objective, and the key results, the README leads from the user's trouble, and each user story gives its goal by its so that.",
+    "Beside those three, this work has the plugin's descriptions, spot's line in the repository's README, and the opening of dev/spot/DESIGN.md say the goal that the vision says. The page of spot's later details, plugins/spot/docs/using-the-page.md, is gone, as main's README leaves those details to the page itself.",
+    "This work is merged together with the article of lovaizu/articles#22 (its pull request #27), which may still change it: before the merge, the documents are checked against the settled article and brought in step with it. The article takes rn, no longer spot, as its example.",
+    "No document of spot promises that a shown HTML file can't reach spot's server or the rest of the repository, as the user settled on 2026-12-24 that spot can't promise it.",
+    "The user doesn't read English: rn reads each English deliverable itself, judges it by the purpose and the values, and brings the user only what needs them, in Japanese. The user reviews each deliverable through a spot URL on its files.",
+    "Only the user marks the pull request ready and merges it. It gets dog's review once before its merge, when the work is finished and CI passes: rn asks dog's session by SendMessage, \"Review lovaizu/ccpm 312-spot-goal-leads-documents.\"",
+    "The pull request changes documents and descriptions alone, no code and no prompt, so a sentence that says otherwise than the code is mended in the document.",
+    "Issue #325 (pull request #329) redesigns spot at the same time. Of the two works, whichever is merged later takes in the other from main, and #325's branch itself is never merged into this one, as its history removes this work's words.",
+    "On 2026-12-26 dog answered on the user's behalf, not as the user's own word, that the development stage ends without a separate look of theirs, as the wording follows the settled vision and their decision of 2026-12-24, and they see the diff at the merge. dog's reading of the diff at 210a6c06b is its review, asked for again only where a later change is more than wording. dog asks the user whether pull request #313 may be merged without waiting for the article."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件定義",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "インスペクション"
+    }
+  },
+  "rn": "0.19.0"
+}
