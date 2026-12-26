@@ -130,7 +130,7 @@ export type Cell = v.InferOutput<typeof Cell>;
  * with `jsonPath`, where it's on one part of a JSON file, which the lines hold; with `seen`, the
  * numbered lines around them as the user saw them, which find the part once a fix has moved it.
  */
-export const Lines = v.pipe(
+export const LineRange = v.pipe(
   JsonObject(
     {
       /** Counted from 1. */
@@ -153,17 +153,14 @@ export const Lines = v.pipe(
   v.check(({ start, end, cell }) => cell === undefined || start === end, CELL),
 );
 
-export type Lines = v.InferOutput<typeof Lines>;
+export type LineRange = v.InferOutput<typeof LineRange>;
 
-/** The lines that a comment is on. */
-export type LineRange = Lines;
-
-export function linesIn(params: Record<string, unknown>): Lines | undefined {
+export function linesIn(params: Record<string, unknown>): LineRange | undefined {
   const { start, end, side, cell, text, jsonPath, seen } = params;
   if ([start, end, side, cell, text, jsonPath, seen].every((param) => param === undefined)) {
     return undefined;
   }
-  return parsed(Lines, params);
+  return parsed(LineRange, params);
 }
 
 const OnDiff = JsonObject({
@@ -175,7 +172,7 @@ const OnDiff = JsonObject({
   ),
 });
 
-export function onDiffIn(params: Record<string, unknown>, lines: Lines | undefined): boolean {
+export function onDiffIn(params: Record<string, unknown>, lines: LineRange | undefined): boolean {
   const onDiff = parsed(OnDiff, params).diff === true;
   if (lines !== undefined && (lines.side !== undefined) !== onDiff) {
     throw new WrongMessage(
@@ -191,7 +188,7 @@ const FILE =
 const NamedFile = JsonObject({ path: v.optional(Text(FILE)) });
 
 /** Where a thread lies: a file, its diff or the file as it stands, and lines of it. */
-export type Place = { path?: string; diff?: true; lines?: Lines };
+export type Place = { path?: string; diff?: true; lines?: LineRange };
 
 export function placeIn(params: Record<string, unknown>): Place {
   const { path } = parsed(NamedFile, params);
@@ -209,7 +206,7 @@ export function placeIn(params: Record<string, unknown>): Place {
 }
 
 /** A place as a command's parameters name it, its lines' fields beside the rest. */
-export type PlaceParams = { path?: string; diff?: true } & Partial<Lines>;
+export type PlaceParams = { path?: string; diff?: true } & Partial<LineRange>;
 
 export function placeParamsOf({ path, diff, lines }: Place): PlaceParams {
   return { ...(path !== undefined && { path }), ...(diff !== undefined && { diff }), ...lines };
@@ -261,7 +258,7 @@ const threadSchemaOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(
       id: Text(),
       path: v.optional(Text()),
       diff: v.optional(v.literal(true)),
-      lines: v.optional(Lines),
+      lines: v.optional(LineRange),
       exchanges: v.array(exchange),
       resolved: v.optional(v.literal(true)),
     }),

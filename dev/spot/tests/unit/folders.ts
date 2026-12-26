@@ -53,8 +53,6 @@ export function newClone(files: Record<string, string>): {
 }
 
 /** So that a case's git reads none of the machine's or the user's settings. */
-export const GIT_ENV = {
-  ...process.env,
-  GIT_CONFIG_GLOBAL: "/dev/null",
-  GIT_CONFIG_NOSYSTEM: "1",
-};
+export const OWN_GIT = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+
+export const GIT_ENV = { ...process.env, ...OWN_GIT };

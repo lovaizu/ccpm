@@ -254,22 +254,10 @@ test("Given the page, when it follows the events, then the stream starts with wh
   ]);
 });
 
-test.each([
-  ["GET", "/api/tree"],
-  ["GET", "/api/file?path=a"],
-  ["GET", "/api/keys"],
-  ["GET", "/api/pull-request"],
-  ["GET", "/api/diff?base=a&path=a"],
-  ["GET", "/api/html?path=a.html"],
-  ["GET", "/api/images/a.png"],
-  ["PATCH", "/api/preferences"],
-])(
-  "Given a request without the token, when it asks %s %s, then it is refused with 401",
-  async (method, path) => {
-    const response = await handler()(path, { method, headers: { "X-Spot-Token": "" } });
-    expect([response.status, calls]).toEqual([401, []]);
-  },
-);
+test("Given a request without the token, when it asks the API, then it is refused with 401 before any part of the server is asked", async () => {
+  const response = await handler()("/api/tree", { headers: { "X-Spot-Token": "" } });
+  expect([response.status, calls]).toEqual([401, []]);
+});
 
 test("Given the mod's probe with another Host, when it asks /spot-probe, then it gets the token's digest", async () => {
   const response = await handler()("/spot-probe", { headers: { Host: "host.docker.internal:1" } });

@@ -22,7 +22,7 @@ import { Stream } from "./handlers/stream";
 import { fileSystemIn } from "./infra/fileSystem";
 import { gitIn } from "./infra/git";
 import { githubIn } from "./infra/github";
-import { storageIn, Unreadable, type Work } from "./infra/storage";
+import { storageIn, Unreadable, type KeptWork } from "./infra/storage";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
 const DIST = join(import.meta.dir, "..", "dist");
@@ -67,7 +67,7 @@ const stream = new Stream();
 const threads = new Threads({
   work: records.work,
   working: settings.working,
-  keep: (work: Work) => storage.keepWork(work),
+  keep: (work: KeptWork) => storage.keepWork(work),
   tell: (event, data) => stream.tell(event, data),
 });
 const diffs = diffsOf(git, githubIn(git.top));

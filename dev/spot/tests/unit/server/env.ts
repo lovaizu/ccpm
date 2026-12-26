@@ -1,6 +1,7 @@
 // The settings of the environment that a case's own process reads, as git and `gh` take them from
 // it, put back once the case ends.
 import { afterEach, beforeEach } from "bun:test";
+import { OWN_GIT } from "../folders";
 
 const before = new Map<string, string | undefined>();
 
@@ -23,5 +24,5 @@ afterEach(() => {
 
 /** So that no case's git reads the machine's or the user's settings. */
 export function useOwnGit(): void {
-  beforeEach(() => useEnv({ GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" }));
+  beforeEach(() => useEnv(OWN_GIT));
 }

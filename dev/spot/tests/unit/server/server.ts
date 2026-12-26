@@ -4,10 +4,11 @@ import { afterEach } from "bun:test";
 import type { Subprocess } from "bun";
 import { join } from "node:path";
 import * as v from "valibot";
-import { newFolder } from "../folders";
+import { newFolder, OWN_GIT } from "../folders";
 import { envOf, PLUGIN } from "../processes";
+import { ghAnswering } from "./gh";
 
-export const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
+const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
 
 export type Ended = { exitCode: number | null; stdout: string; stderr: string };
 
@@ -45,10 +46,13 @@ export function settingsFor(port: number) {
   };
 }
 
+// The server asks `gh` of the header as it starts, and the machine's own writes into the case's
+// folder, at times after the case has removed it, so each case's server takes a double.
 function spawnServer(top: string, settings: Record<string, string>) {
+  const { PATH } = ghAnswering("a branch with no pull request");
   return Bun.spawn(["bun", join(PLUGIN, "server", "main.ts")], {
     cwd: top,
-    env: envOf({ GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...settings }),
+    env: envOf({ ...OWN_GIT, PATH, ...settings }),
     stdout: "pipe",
     stderr: "pipe",
   });

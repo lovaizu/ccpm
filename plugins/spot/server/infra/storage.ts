@@ -11,11 +11,11 @@ import { viewOf, type View } from "../../contract/view";
 
 export const WORK_FOLDER = ".spot";
 
-export type Work = { threads: Thread[]; view: View };
+export type KeptWork = { threads: Thread[]; view: View };
 
 export type Storage = {
-  readWork(): Work;
-  keepWork(work: Work): void;
+  readWork(): KeptWork;
+  keepWork(work: KeptWork): void;
   readPreferences(): Preferences;
   keepPreferences(preferences: Preferences): void;
 };
@@ -25,7 +25,7 @@ export class Unreadable extends Error {}
 
 const THREADS = 'its "threads" must be the list of threads that spot wrote';
 
-function workOf(value: unknown): Work {
+function workOf(value: unknown): KeptWork {
   const kept = parsed(
     JsonObject({ threads: v.unknown(), view: v.optional(v.unknown()) }),
     value,

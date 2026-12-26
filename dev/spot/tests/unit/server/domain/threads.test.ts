@@ -4,7 +4,7 @@ import { WrongMessage } from "../../../../../../plugins/spot/contract/message";
 import type { Thread } from "../../../../../../plugins/spot/contract/thread";
 import { Refusal } from "../../../../../../plugins/spot/server/domain/refusal";
 import { Threads } from "../../../../../../plugins/spot/server/domain/threads";
-import type { Work } from "../../../../../../plugins/spot/server/infra/storage";
+import type { KeptWork } from "../../../../../../plugins/spot/server/infra/storage";
 import { aString } from "../../matchers";
 import { thrown } from "../../thrown";
 
@@ -13,9 +13,9 @@ type Told = [event: string, data: unknown];
 function threadsOf(
   kept: Thread[] = [],
   working: string[] = [],
-): { threads: Threads; told: Told[]; works: Work[] } {
+): { threads: Threads; told: Told[]; works: KeptWork[] } {
   const told: Told[] = [];
-  const works: Work[] = [];
+  const works: KeptWork[] = [];
   const threads = new Threads({
     work: { threads: kept, view: { seen: [] } },
     working,

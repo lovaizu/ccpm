@@ -4,7 +4,7 @@ import type { Command } from "../contract/commands";
 import { WrongMessage } from "../contract/message";
 import type { ToldByMod } from "../contract/mod";
 import type { SessionStatus } from "../contract/session";
-import type { Decision, Ending, Said, State as Stand, Thread } from "../contract/thread";
+import type { Decision, Ending, Said, State, Thread } from "../contract/thread";
 import {
   type Asked,
   messageTold,
@@ -142,7 +142,7 @@ async function tellStands($: EngineInterface, mod: Mod, post: Post): Promise<voi
   if (refused !== undefined) tellLack($, post, refused);
 }
 
-function tellState($: EngineInterface, mod: Mod, work: Asked, state: Stand): Promise<void> {
+function tellState($: EngineInterface, mod: Mod, work: Asked, state: State): Promise<void> {
   if (state === "done") mod.untold.ended(work.id);
   const told = { to: "/states", id: work.id, state } as const;
   return tellStands($, mod, { told, thread: work.thread, where: work.where });

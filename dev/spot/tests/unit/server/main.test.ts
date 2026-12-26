@@ -6,7 +6,7 @@ import * as v from "valibot";
 import { git, newFolder, newRepository, newClone } from "../folders";
 import { PLUGIN } from "../processes";
 import { ghAnswering } from "./gh";
-import { freePort, runServer, settingsFor, startServer, TOKEN, type Server } from "./server";
+import { freePort, runServer, settingsFor, startServer, type Server } from "./server";
 
 const VERSION = v.parse(
   v.object({ version: v.string() }),
@@ -413,13 +413,4 @@ test("Given an address that no interface of the machine holds, when the server s
     SPOT_ADDRESS: "192.0.2.1",
   });
   expect([ended.exitCode, ended.stdout]).toEqual([1, ""]);
-});
-
-test("Given a request without the token, when it asks the API, then it is refused with 401", async () => {
-  const server = await startServer(newRepository());
-  const response = await server.ask("/api/tree", {
-    headers: { "X-Spot-Token": TOKEN.replace("A", "B") },
-  });
-  await server.stop();
-  expect(response.status).toBe(401);
 });

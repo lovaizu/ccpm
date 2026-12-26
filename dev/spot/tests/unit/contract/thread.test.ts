@@ -3,7 +3,7 @@ import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import * as v from "../../../../../plugins/spot/packages/valibot.js";
 import {
   KeptThread,
-  Lines,
+  LineRange,
   linesIn,
   onDiffIn,
   Thread,
@@ -17,15 +17,15 @@ import { thrown } from "../thrown";
 const CELL = { column: 2, header: "Role", text: "Owner" };
 
 test("Given lines 3 to 5, when they are read as lines, then they are lines", () => {
-  expect(v.is(Lines, { start: 3, end: 5 })).toBe(true);
+  expect(v.is(LineRange, { start: 3, end: 5 })).toBe(true);
 });
 
 test("Given one line with a cell on it, when it is read as lines, then it is lines", () => {
-  expect(v.is(Lines, { start: 4, end: 4, cell: CELL })).toBe(true);
+  expect(v.is(LineRange, { start: 4, end: 4, cell: CELL })).toBe(true);
 });
 
 test("Given lines with the path of a part of a JSON file on them, when they are read as lines, then they are lines", () => {
-  expect(v.is(Lines, { start: 5, end: 9, jsonPath: "values[2]" })).toBe(true);
+  expect(v.is(LineRange, { start: 5, end: 9, jsonPath: "values[2]" })).toBe(true);
 });
 
 test.each([
@@ -34,64 +34,64 @@ test.each([
 ])(
   "Given a JSON path that is %s, when its lines are read as lines, then they are no lines",
   (_given, jsonPath) => {
-    expect(v.is(Lines, { start: 5, end: 9, jsonPath })).toBe(false);
+    expect(v.is(LineRange, { start: 5, end: 9, jsonPath })).toBe(false);
   },
 );
 
 test("Given removed lines of the pull request's diff, on its old side, when they are read as lines, then they are lines", () => {
-  expect(v.is(Lines, { start: 3, end: 5, side: "old" })).toBe(true);
+  expect(v.is(LineRange, { start: 3, end: 5, side: "old" })).toBe(true);
 });
 
 test("Given lines on a side of the diff other than old or new, when they are read as lines, then they are no lines", () => {
-  expect(v.is(Lines, { start: 3, end: 5, side: "both" })).toBe(false);
+  expect(v.is(LineRange, { start: 3, end: 5, side: "both" })).toBe(false);
 });
 
 test("Given two lines with a cell, when they are read as lines, then they are no lines, as a cell lies on one line", () => {
-  expect(v.is(Lines, { start: 4, end: 5, cell: CELL })).toBe(false);
+  expect(v.is(LineRange, { start: 4, end: 5, cell: CELL })).toBe(false);
 });
 
 test("Given a cell whose column is 0, when its line is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, column: 0 } })).toBe(false);
+  expect(v.is(LineRange, { start: 4, end: 4, cell: { ...CELL, column: 0 } })).toBe(false);
 });
 
 test("Given a cell whose header is no text, when its line is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, header: 1 } })).toBe(false);
+  expect(v.is(LineRange, { start: 4, end: 4, cell: { ...CELL, header: 1 } })).toBe(false);
 });
 
 test("Given a cell whose text is no text, when its line is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 4, end: 4, cell: { ...CELL, text: null } })).toBe(false);
+  expect(v.is(LineRange, { start: 4, end: 4, cell: { ...CELL, text: null } })).toBe(false);
 });
 
 test("Given a cell that is a list, when its line is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 4, end: 4, cell: [] })).toBe(false);
+  expect(v.is(LineRange, { start: 4, end: 4, cell: [] })).toBe(false);
 });
 
 test("Given lines with the text selected on them, when they are read as lines, then they are lines", () => {
-  expect(v.is(Lines, { start: 3, end: 5, text: "the words\nover lines" })).toBe(true);
+  expect(v.is(LineRange, { start: 3, end: 5, text: "the words\nover lines" })).toBe(true);
 });
 
 test("Given lines with empty selected text, when they are read as lines, then they are no lines", () => {
-  expect(v.is(Lines, { start: 3, end: 5, text: "" })).toBe(false);
+  expect(v.is(LineRange, { start: 3, end: 5, text: "" })).toBe(false);
 });
 
 test("Given an end before the start, when they are read as lines, then they are no lines", () => {
-  expect(v.is(Lines, { start: 5, end: 4 })).toBe(false);
+  expect(v.is(LineRange, { start: 5, end: 4 })).toBe(false);
 });
 
 test("Given a start of 0, when it is read as lines, then it is no lines, as lines count from 1", () => {
-  expect(v.is(Lines, { start: 0, end: 4 })).toBe(false);
+  expect(v.is(LineRange, { start: 0, end: 4 })).toBe(false);
 });
 
 test("Given a start of 1.5, when it is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 1.5, end: 4 })).toBe(false);
+  expect(v.is(LineRange, { start: 1.5, end: 4 })).toBe(false);
 });
 
 test("Given an end that is text, when it is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, { start: 1, end: "4" })).toBe(false);
+  expect(v.is(LineRange, { start: 1, end: "4" })).toBe(false);
 });
 
 test("Given a list, when it is read as lines, then it is no lines", () => {
-  expect(v.is(Lines, [1, 2])).toBe(false);
+  expect(v.is(LineRange, [1, 2])).toBe(false);
 });
 
 test("Given no start, no end and no cell, when linesIn reads them, then they name the whole file", () => {

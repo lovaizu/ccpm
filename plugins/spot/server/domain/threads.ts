@@ -1,5 +1,10 @@
 // What the review holds, and how a comment goes from waiting to done.
-import type { Command, ThreadCommand } from "../../contract/commands";
+import {
+  AGAIN_REFUSED,
+  type Command,
+  REPLY_REFUSED,
+  type ThreadCommand,
+} from "../../contract/commands";
 import type { ServerEvents } from "../../contract/events";
 import { WrongMessage } from "../../contract/message";
 import {
@@ -17,17 +22,12 @@ import {
   type Thread,
 } from "../../contract/thread";
 import type { View } from "../../contract/view";
-import type { Work } from "../infra/storage";
+import type { KeptWork } from "../infra/storage";
 import { keeping, Refusal } from "./refusal";
 
 export type Tell = <E extends "thread" | "resolved">(event: E, data: ServerEvents[E]) => void;
 
 const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
-
-const REPLY = 'a reply\'s "thread" must be the id of a thread on the page';
-
-const AGAIN =
-  'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped';
 
 type Held = { thread: Thread; exchange: Exchange };
 
@@ -81,13 +81,13 @@ export class Threads {
   #threads: Map<string, Thread>;
   #view: View;
   #sentAgain = new Set<string>();
-  #keep: (work: Work) => void;
+  #keep: (work: KeptWork) => void;
   #tell: Tell;
 
   constructor(from: {
-    work: Work;
+    work: KeptWork;
     working: readonly string[];
-    keep: (work: Work) => void;
+    keep: (work: KeptWork) => void;
     tell: Tell;
   }) {
     this.#threads = new Map(
@@ -145,7 +145,7 @@ export class Threads {
       next.set(id, thread);
     } else {
       const named = onPage(next, command.params.thread);
-      if (named === undefined) throw new WrongMessage(REPLY);
+      if (named === undefined) throw new WrongMessage(REPLY_REFUSED);
       named.exchanges.push(exchange);
       thread = named;
     }
@@ -157,7 +157,7 @@ export class Threads {
   #sendAgain(id: string): Command {
     const next = this.#copy();
     const held = exchangeIn(next, id);
-    if (held === undefined || !isUnfinished(held.exchange)) throw new WrongMessage(AGAIN);
+    if (held === undefined || !isUnfinished(held.exchange)) throw new WrongMessage(AGAIN_REFUSED);
     const { thread, exchange } = held;
     const again: Exchange = { id, comment: exchange.comment, state: "waiting" };
     thread.exchanges[thread.exchanges.indexOf(exchange)] = again;

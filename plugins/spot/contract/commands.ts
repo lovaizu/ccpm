@@ -54,13 +54,13 @@ export type Comment = Extract<Command, { command: "comment" }>;
 export type Reply = Extract<Command, { command: "reply" }>;
 
 const COMMENT = 'a comment\'s "comment" must be the text that the user wrote';
-const REPLY = 'a reply\'s "thread" must be the id of a thread on the page';
-const AGAIN =
+export const REPLY_REFUSED = 'a reply\'s "thread" must be the id of a thread on the page';
+export const AGAIN_REFUSED =
   'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped';
 
 const CommentText = JsonObject({ comment: Words(COMMENT) }, COMMENT);
-const ThreadNamed = JsonObject({ thread: v.string(REPLY) }, REPLY);
-const ExchangeNamed = JsonObject({ exchange: v.string(AGAIN) }, AGAIN);
+const ThreadNamed = JsonObject({ thread: v.string(REPLY_REFUSED) }, REPLY_REFUSED);
+const ExchangeNamed = JsonObject({ exchange: v.string(AGAIN_REFUSED) }, AGAIN_REFUSED);
 const STOP = 'a stop\'s "exchanges" must be a list of the ids of comments and replies';
 const StopParams = JsonObject({ exchanges: v.array(v.string(STOP), STOP) }, STOP);
 

@@ -29,6 +29,9 @@ export class Workers<T extends Work> {
     return work.path === undefined ? `thread ${work.thread}` : `file ${work.path}`;
   }
 
+  /**
+   * True where the caller is to start `work` now. Else it waits on its file, until end() gives it.
+   */
   take(work: T): boolean {
     const key = this.#queueOf(work);
     const waiting = this.#queues.get(key);
@@ -63,6 +66,7 @@ export class Workers<T extends Work> {
     return [...this.#working].filter(([, work]) => ids.includes(work.id)).map(([agent]) => agent);
   }
 
+  /** Gives the work that waited next on `work`'s file, which the caller is to start. */
   end(work: T): T | undefined {
     for (const [agent, each] of this.#working) {
       if (each === work) this.#working.delete(agent);
@@ -108,13 +112,20 @@ export class Heard {
     return { talks, taken: () => void this.#keys.set(thread, new Set([...heard, ...keys])) };
   }
 
-  // A worker started again on its thread hears the whole review again, as it starts knowing none of
-  // it.
+  /**
+   * For a new worker: the whole review but its own comment. The caller puts `talks` in its prompt,
+   * and calls `taken` once the worker has started.
+   * A worker started again on its thread hears the whole review again, as it starts knowing none
+   * of it.
+   */
   first(thread: string, review: Talk[], ownCommentId: string): News {
     return this.#cut(thread, new Set([ownCommentId]), review);
   }
 
-  /** Its own thread's talk the worker hears as it goes on. */
+  /**
+   * For a thread's worker that goes on, so without that thread's talk, which it hears as it goes.
+   * The caller sends `talks`, and calls `taken` once the worker has them.
+   */
   since(thread: string, review: Talk[]): News {
     return this.#cut(
       thread,

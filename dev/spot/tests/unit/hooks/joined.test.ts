@@ -5,7 +5,7 @@ import { afterEach, expect, test } from "bun:test";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "valibot";
-import { committedRepository, git, newRepository, newFolder } from "../folders";
+import { committedRepository, git, newRepository, newFolder, OWN_GIT } from "../folders";
 import { aString } from "../matchers";
 import { envOf, PLUGIN } from "../processes";
 import { ghAnswering } from "../server/gh";
@@ -29,7 +29,7 @@ type Spawn = { argv: string[]; env: Record<string, string> };
 async function* serverProcess(top: string, { argv, env }: Spawn) {
   const server = Bun.spawn(argv, {
     cwd: top,
-    env: envOf({ GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...env }),
+    env: envOf({ ...OWN_GIT, ...env }),
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -54,6 +54,8 @@ const Ready = v.object({ threads: v.array(Thread), session: v.unknown() });
 
 async function joined(serverEnv: Record<string, string> = {}, top: string = newRepository()) {
   const data = newFolder();
+  // The machine's own `gh` writes into the case's folder, at times after the case has removed it.
+  const { PATH } = ghAnswering("a branch with no pull request");
   const engine = await started();
   const unanswered = new Set<Promise<unknown>>();
   let page = new URL("http://127.0.0.1");
@@ -61,7 +63,8 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
   Object.assign(engine.$.plugin, { root: PLUGIN });
   Object.assign(engine.$.process, {
     hookEnv: async () => ({ CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ID: "5066d301" }),
-    spawn: ({ argv, env }: Spawn) => serverProcess(top, { argv, env: { ...env, ...serverEnv } }),
+    spawn: ({ argv, env }: Spawn) =>
+      serverProcess(top, { argv, env: { ...env, PATH, ...serverEnv } }),
   });
   Object.assign(engine.$.http, {
     fetch: (url: string, init: { method?: string; body?: string; socketPath?: string } = {}) => {

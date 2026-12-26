@@ -69,8 +69,13 @@ export function makeClient(token: string, t: Words): Client {
     return response;
   }
 
-  async function asked(path: string, init: RequestInit): Promise<Response> {
-    const response = admitted(await fetch(path, { ...init, headers: headers() }));
+  async function asked(
+    path: string,
+    init: Omit<RequestInit, "headers"> & { headers?: Record<string, string> },
+  ): Promise<Response> {
+    const response = admitted(
+      await fetch(path, { ...init, headers: { ...headers(), ...init.headers } }),
+    );
     if (!response.ok) {
       throw new Error(t("notice.answered", response.status, await response.text()));
     }
@@ -78,16 +83,12 @@ export function makeClient(token: string, t: Words): Client {
   }
 
   function sent(path: string, method: string, body: unknown): Promise<Response> {
-    const request = { method, body: JSON.stringify(body) };
-    return fetch(path, {
-      ...request,
-      headers: { ...headers(), "Content-Type": "application/json" },
-    }).then(async (response) => {
-      if (!admitted(response).ok) {
-        throw new Error(t("notice.answered", response.status, await response.text()));
-      }
-      return response;
-    });
+    const request = {
+      method,
+      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" },
+    };
+    return asked(path, request);
   }
 
   // A read that the server refuses says why in the server's own words.

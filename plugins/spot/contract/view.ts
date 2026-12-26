@@ -1,14 +1,14 @@
 // What is kept of where the user stands in the work.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text } from "./message";
-import { Lines } from "./thread";
+import { LineRange } from "./thread";
 
 /**
  * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
  * absent, or the thread `id`'s.
  */
 const Open = v.union([
-  JsonObject({ kind: v.literal("form"), range: v.optional(Lines) }),
+  JsonObject({ kind: v.literal("form"), range: v.optional(LineRange) }),
   JsonObject({ kind: v.literal("thread"), id: Text() }),
 ]);
 

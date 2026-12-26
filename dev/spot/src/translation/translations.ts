@@ -6,6 +6,7 @@ import type { Language } from "../../../../plugins/spot/contract/languages";
 import type { TranslationModel } from "../../../../plugins/spot/contract/models";
 import { FIRST_PASSAGE_CHARS, type Name } from "../../../../plugins/spot/contract/translation";
 import type { Ask } from "../app/commands";
+import type { Link } from "../app/link";
 import { showError } from "../elements/notices";
 import type { FileBlock, FileProse } from "../features/sheet/fileProse";
 import type { FileTranslation, Translate } from "../features/sheet/open";
@@ -92,7 +93,7 @@ export function makeTranslations({
   language: Accessor<Language>;
   model: Accessor<TranslationModel>;
   /** As a lost link has told the user why already, so no translation tells it again. */
-  link: Accessor<"connecting" | "open" | "lost">;
+  link: Link["state"];
   t: Words;
 }): Translate & {
   /** For Page alone, which calls it right before it turns `translated` on. */

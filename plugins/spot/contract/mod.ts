@@ -45,39 +45,54 @@ function endingIn(body: unknown): Ending {
 
 type ToldTo = ToldByMod["to"];
 
+/** What a refusal calls the body of each. */
+export const TOLD_NAMES: Readonly<Record<ToldTo, string>> = {
+  "/states": "a state",
+  "/messages": "a message",
+  "/endings": "an ending",
+  "/parts": "a part",
+  "/results": "a result",
+  "/permission-ends": "an ended permission request",
+  "/session": "a session",
+};
+
 const READERS: { [To in ToldTo]: (body: unknown) => Extract<ToldByMod, { to: To }> } = {
   "/states": (body) => ({
     to: "/states",
-    ...fieldsOf(body, "a state", {
-      id: CommandId("a state"),
+    ...fieldsOf(body, TOLD_NAMES["/states"], {
+      id: CommandId(TOLD_NAMES["/states"]),
       state: v.message(State, 'a state\'s "state" must be "waiting", "doing", or "done"'),
     }),
   }),
   "/messages": (body) => ({
     to: "/messages",
-    id: idIn(body, "a message"),
+    id: idIn(body, TOLD_NAMES["/messages"]),
     said: saidIn(
       body,
       'a message must hold one of "text", the words that the worker wrote, or "questions", its card',
     ),
   }),
-  "/endings": (body) => ({ to: "/endings", id: idIn(body, "an ending"), ending: endingIn(body) }),
+  "/endings": (body) => ({
+    to: "/endings",
+    id: idIn(body, TOLD_NAMES["/endings"]),
+    ending: endingIn(body),
+  }),
   "/parts": (body) => {
-    const { id, part } = fieldsOf(body, "a part", {
-      id: CommandId("a part"),
+    const { id, part } = fieldsOf(body, TOLD_NAMES["/parts"], {
+      id: CommandId(TOLD_NAMES["/parts"]),
       part: v.optional(v.unknown()),
     });
     return { to: "/parts", id, part };
   },
   "/results": (body) => {
-    const { id, result } = fieldsOf(body, "a result", {
-      id: CommandId("a result"),
+    const { id, result } = fieldsOf(body, TOLD_NAMES["/results"], {
+      id: CommandId(TOLD_NAMES["/results"]),
       result: v.optional(v.unknown()),
     });
     return { to: "/results", id, result };
   },
   "/permission-ends": (body) => {
-    const what = "an ended permission request";
+    const what = TOLD_NAMES["/permission-ends"];
     return {
       to: "/permission-ends",
       ...fieldsOf(body, what, { id: CommandId(what), request: RequestId(what) }),

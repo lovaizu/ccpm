@@ -62,6 +62,9 @@ export type Preferences = {
   resend(): void;
 };
 
+// The server keeps no scheme where the page follows the system's.
+const schemeKeptAs = (scheme: Scheme) => (scheme === "system" ? null : scheme);
+
 export function makePreferences(
   client: Client,
   showError: ShowError,
@@ -117,7 +120,7 @@ export function makePreferences(
     turnScheme() {
       const next = nextScheme(scheme.get().value);
       scheme.set(next);
-      send({ scheme: next === "system" ? null : next });
+      send({ scheme: schemeKeptAs(next) });
     },
     model,
     turnModel: () =>
@@ -137,9 +140,8 @@ export function makePreferences(
     restoreModels,
     send,
     resend() {
-      const chosen = scheme.get().value;
       send({
-        scheme: chosen === "system" ? null : chosen,
+        scheme: schemeKeptAs(scheme.get().value),
         ...(language !== undefined && { language }),
       });
     },

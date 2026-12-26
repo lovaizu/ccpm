@@ -1,6 +1,12 @@
 // Which request of the mod gets which answer, on its socket.
 import { whyRefused } from "../../contract/commands";
-import { permissionAskedOf, type ToldByMod, toldByModOf, isToldTo } from "../../contract/mod";
+import {
+  isToldTo,
+  permissionAskedOf,
+  TOLD_NAMES,
+  type ToldByMod,
+  toldByModOf,
+} from "../../contract/mod";
 import type { Session } from "../domain/session";
 import type { UserSettings } from "../domain/settings";
 import type { Threads } from "../domain/threads";
@@ -20,16 +26,6 @@ export type ModDomain = {
 export type ModServer = {
   stream: Pick<Stream, "tell">;
   stop: () => void;
-};
-
-const WHAT: Record<ToldByMod["to"], string> = {
-  "/states": "a state",
-  "/messages": "a message",
-  "/endings": "an ending",
-  "/parts": "a part",
-  "/results": "a result",
-  "/permission-ends": "an ended permission request",
-  "/session": "a session",
 };
 
 function give(domain: ModDomain, pathname: string): Response | undefined {
@@ -104,7 +100,7 @@ export function modHandler(domain: ModDomain, mod: ModServer) {
       if (request.method !== "POST") return refused(404, "no such request");
       if (pathname === "/permissions") return waitForDecision(domain, request, timeouts);
       if (isToldTo(pathname)) {
-        take(domain, mod, toldByModOf(pathname, await messageIn(request, WHAT[pathname])));
+        take(domain, mod, toldByModOf(pathname, await messageIn(request, TOLD_NAMES[pathname])));
         return noContent();
       }
       if (pathname === "/stop") {

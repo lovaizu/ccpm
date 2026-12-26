@@ -45,8 +45,16 @@ export function makePage(from: FromApp, t: Words): Page {
     (kept) => void client.keepView(kept).catch(showError),
     async (path) => (await client.tree()).includes(path),
   );
-  const [filesPx, setFilesPx] = createSignal(from.kept.widthsPx.files);
-  const [lanePx, setLanePx] = createSignal(from.kept.widthsPx.lane);
+  const paneOf = (name: "files" | "lane") => {
+    const [widthPx, setWidthPx] = createSignal(from.kept.widthsPx[name]);
+    return {
+      widthPx,
+      onWidthPx(px: number) {
+        setWidthPx(px);
+        preferences.send({ [name]: px });
+      },
+    };
+  };
   const [filesHidden, setFilesHidden] = createSignal(from.kept.filesHidden);
   const drafts = makeDrafts();
   from.threads.hearGone((thread) => drafts.forget(thread));
@@ -63,20 +71,8 @@ export function makePage(from: FromApp, t: Words): Page {
       link: from.link,
       t,
     }),
-    lane: {
-      widthPx: lanePx,
-      onWidthPx(px) {
-        setLanePx(px);
-        preferences.send({ lane: px });
-      },
-    },
-    files: {
-      widthPx: filesPx,
-      onWidthPx(px) {
-        setFilesPx(px);
-        preferences.send({ files: px });
-      },
-    },
+    lane: paneOf("lane"),
+    files: paneOf("files"),
     filesHidden,
     turnFilesHidden() {
       const next = !untrack(filesHidden);
