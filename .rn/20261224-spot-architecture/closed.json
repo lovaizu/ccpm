@@ -248,6 +248,54 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Give each state's reason in the architecture strategy, and tell of the two mends in spot's CHANGELOG.",
+      "kind": "architecture",
+      "rests_on": [
+        "理由は一つ一行。方針に状態の一覧を写さない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Have spot's server hold no copy of the preferences, which every session's server shares in one file.",
+      "kind": "code",
+      "rests_on": [
+        "持つのはファイルだけ。使うたびに読む。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Have the page hold no state twice, by Solid 2's own set((now) => next).",
+      "kind": "code",
+      "rests_on": [
+        "ユーザーから見える動きは変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Have the mod start the server again as claude --resume resumes the session, and hold no state twice.",
+      "kind": "code",
+      "rests_on": [
+        "実物の Claude Code で確かめてから終わりにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
