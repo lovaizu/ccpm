@@ -34,7 +34,7 @@
         "The template, template.md, changes only if a prompt's writer would miss the condition without it."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -49,7 +49,7 @@
         "The CHANGELOG line goes under Unreleased, in the words of rn's user, in the form of the lines there, one for the user of rn and one for the user of a prompt made with it at most."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],

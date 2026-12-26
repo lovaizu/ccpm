@@ -79,10 +79,13 @@ these:
   repository's checks, each part that a later task makes marked `TODO(rn@ccpm):` in the form its
   kind keeps, naming what goes there. Each later task fills its parts of those deliverables, so that
   the work heads for the target from the start, what the user meets first, such as the README, leads
-  what's built under it, and the marks left show what's missing. A task is done once what it made
-  passes the repository's checks and is committed and pushed. The target holds until an assumption
-  fails or the user changes it. The tasks are your means to it, so add and drop them yourself as the
-  work shows what it takes.
+  what's built under it, and the marks left show what's missing. Where the work allows it, divide it
+  into tasks that change none of the same files and use nothing that each other makes, so that their
+  roles run at the same time and the user waits only as long as the slowest of them, as roles that
+  change one file at once break each other's work. A task is done once what it made passes the
+  repository's checks and is committed and pushed. The target holds until an assumption fails or the
+  user changes it. The tasks are your means to it, so add and drop them yourself as the work shows
+  what it takes.
 
 Take the steps of what started you. Each says what holds once it's done and why; how is yours.
 
@@ -278,12 +281,19 @@ rn's rules for these steps:
   the aim the user agreed to or a stop, each commit and the pull request in the shape of the
   repository's recent ones, so that each commit says one thing done, the branch holds the latest
   Round of each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the
-  user's computer.
+  user's computer. What roles changed at the same time waits for the last of them to end. Then run
+  the checks that the repository runs before a push once for them together, as each ran them on its
+  own files alone, and commit it, each failed check a fact to weigh.
 - Start each role with what its task needs from you: what `steering start` prints after the role's
   name, and what the work's state makes the task need beside it, such as the outcome that the task
   serves, or another role working in the same worktree, as a role knows nothing of the work but what
-  you give it. Which roles run at once is yours to judge, by what brings the user to the outcome
-  soonest, so that no role slows or breaks another.
+  you give it. The user waits for the work, so have each role that can go on run now, as far as none
+  slows or breaks another: at the same time, those of the stage's tasks that change none of the same
+  files and use nothing that each other makes, and, as each role ends, each that its end lets start,
+  without waiting for those still running. `steering due` names only the stage's first task, while
+  `steering start <work> <id>` takes the id of any task that the steering holds, so take the others
+  from the steering. Where roles change files at the same time, tell each what the others change, so
+  that it keeps to its own files and checks those alone.
   - Start each on the model set for it, as the Agent tool's `model`, which holds over what the
     role's definition or the user's settings would give it.
   - Start the inspector with the worktree alone, as it reviews the pull request as its author

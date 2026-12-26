@@ -32,7 +32,9 @@ Each step says what holds once it's done and why; how is yours.
 3. What you hand back answers yes to each necessary condition as its people would, from what it says
    or does alone, a part marked `TODO(rn@ccpm):` being one not made yet, and passes the checks that
    the repository runs before a push, as the evaluator asks the same questions and each no or failed
-   check costs a Round.
+   check costs a Round. Where your start says that other roles change files in the worktree at the
+   same time, run those checks on your own files alone, as their half-made changes fail the rest and
+   heavy checks at once slow every role, and the orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
