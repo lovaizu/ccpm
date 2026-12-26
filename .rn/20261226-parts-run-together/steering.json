@@ -1,0 +1,26 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "The orchestrator runs on `opus` and every other role on `sonnet`, as the arrangements given at each start say.",
+    "#264 is on main by #330. #328's pull request #334 touches the same files in plugins/rn/domain, and whichever merges later takes in the other."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
