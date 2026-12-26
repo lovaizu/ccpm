@@ -109,7 +109,8 @@ what it takes.
   whole as its people use it, unless one exists. A last task only runs that trial and mends what
   fails, as parts that each pass may still not fit. Where bringing the parts together costs more
   time than dividing saves, the work stays whole.
-- A task is done once what it made passes the repository's checks and is committed and pushed.
+- A task is done once what it made passes the repository's checks and is committed and pushed,
+  though the trial of the whole may fail until the last task runs it on the joined parts.
 
 ### On `/rn:up`
 
