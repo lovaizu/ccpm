@@ -3,7 +3,7 @@
 // and each file kind's folder importing no other kind and no view, which reach the kinds only
 // through their registry; in spot's page, server, and mod, each layer importing only what the
 // dependency rule of dev/spot/architecture-strategy.md lets it, no part importing another, and the
-// contract importing no part; in spot's server, mod, contract, scripts, and page, and in spot's
+// contract importing no part; in spot's server, mod, contract, and page, and in spot's
 // tests, no type that the type checker takes on someone's word; and, where the type checker reads
 // them, no use of a value typed `any`, such as what JSON.parse gives.
 import { readdirSync } from "node:fs";
@@ -25,7 +25,7 @@ const VIEWS = ["file", "diff"];
 // The parts of spot whose code holds no assertion, as dev/spot/architecture-strategy.md's Core
 // strategy says, and the tests, whose types a developer trusts as they trust the code's.
 const ASSERTING_NOTHING = [
-  ...["contract", "server", "hooks", "scripts"].map((part) => `${PLUGIN}/${part}/**`),
+  ...["contract", "server", "hooks"].map((part) => `${PLUGIN}/${part}/**`),
   `${PAGE}/**`,
   "**/dev/spot/tests/**",
 ];
@@ -77,20 +77,16 @@ function refusing(...refusals: Refusal[]): DummyRuleMap {
 
 // Each part refuses the folders of the others. The contract is all that they share.
 const NOT_IN_PAGE = refusal(
-  ["spot/server", "spot/hooks", "spot/scripts"],
+  ["spot/server", "spot/hooks"],
   "spot's page imports of spot's plugin its contract/ alone",
 );
 const NOT_IN_SERVER = refusal(
   ["hooks", "src"],
   "spot's server imports neither the mod nor the page",
 );
-// `scripts` stays with the mod, which runs them as processes.
-const NOT_IN_MOD = refusal(
-  ["server", "scripts", "src"],
-  "spot's mod imports neither the server nor the page",
-);
+const NOT_IN_MOD = refusal(["server", "src"], "spot's mod imports neither the server nor the page");
 const NOT_IN_CONTRACT = refusal(
-  ["server", "hooks", "scripts", "src"],
+  ["server", "hooks", "src"],
   "spot's contract/ imports no part of spot",
 );
 
@@ -104,30 +100,13 @@ function pageLayer(folder: string, refused: string[], typesOnly: string[] = []):
   ];
 }
 
-// TODO(rn@ccpm): once src/state/ is gone, its entries here and in the refusals go with it.
 const PAGE_LAYERS: Readonly<Record<string, Refusal[]>> = {
   // `translation`, `api`, and `app` are refused but for types, `layouts` refused to all below it.
   layouts: pageLayer("layouts", [], ["app", "api"]),
   routes: pageLayer("routes", ["layouts"], ["app", "api"]),
-  app: pageLayer("app", [
-    "layouts",
-    "routes",
-    "features",
-    "elements",
-    "page",
-    "translation",
-    "state",
-  ]),
-  page: pageLayer(
-    "page",
-    ["layouts", "routes", "translation", "state"],
-    ["app", "api", "features"],
-  ),
-  translation: pageLayer(
-    "translation",
-    ["layouts", "routes", "page", "api", "state"],
-    ["app", "features"],
-  ),
+  app: pageLayer("app", ["layouts", "routes", "features", "elements", "page", "translation"]),
+  page: pageLayer("page", ["layouts", "routes", "translation"], ["app", "api", "features"]),
+  translation: pageLayer("translation", ["layouts", "routes", "page", "api"], ["app", "features"]),
   features: pageLayer("features", ["layouts", "routes", "app", "page", "translation", "api"]),
   elements: pageLayer("elements", [
     "layouts",
@@ -146,9 +125,7 @@ const PAGE_LAYERS: Readonly<Record<string, Refusal[]>> = {
     "app",
     "page",
     "translation",
-    "state",
   ]),
-  state: pageLayer("state", ["layouts", "routes"], ["features"]),
 };
 
 function pageRefusals(folder: string): Refusal[] {

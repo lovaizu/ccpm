@@ -9,11 +9,9 @@ export default {
       entry: [
         // What Claude Code loads, by spot's hooks.json, and what the mod runs.
         "../../../plugins/spot/hooks/register.ts",
-        "../../../plugins/spot/server/index.ts",
         "../../../plugins/spot/server/main.ts",
         // What spot's server sends into the frame of an HTML file, which the browser runs there.
         "../../../plugins/spot/server/picker.ts",
-        "../../../plugins/spot/scripts/*.ts",
       ],
       project: [
         "../../../plugins/**/*.ts",
@@ -32,14 +30,13 @@ export default {
     // tests, with what bun test loads before them, by spot's bunfig.toml, what a case loads before a
     // script it runs, and the report of their coverage, which tests.sh runs; and spot's E2E test,
     // by its Playwright settings, with its report, which tests.sh runs, and the recording of the
-    // replies that it replays, which a developer runs; and the build of what spot's server, mod,
-    // and scripts carry of valibot, with the names it bundles, which a developer runs.
+    // replies that it replays, which a developer runs; and the build of what spot's server and mod
+    // carry of valibot, with the names it bundles, which a developer runs.
     "../../spot": {
       entry: [
         "src/routes/**/*.tsx",
         "tests/unit/**/*.test.ts",
         "tests/coverage/{test,process,report}.ts",
-        "tests/unit/scripts/clock.ts",
         "tests/e2e/{record,report}.ts",
         "packages/*.ts",
       ],
