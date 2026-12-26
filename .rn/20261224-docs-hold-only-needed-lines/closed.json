@@ -191,6 +191,20 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make dev/spot/product-vision.md, spot's product vision, by the product-vision best practice.",
+      "kind": "product-vision",
+      "rests_on": [
+        "The user already settled its content in pull request #313: `git show origin/312-spot-goal-leads-documents:dev/spot/product-vision.md` prints it. Take its roles, objective, key results, and concept as they are, and change only what the best practice asks to be otherwise.",
+        "dev/rn/product-vision.md and dev/dog/product-vision.md show the form that ccpm's product visions take."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
