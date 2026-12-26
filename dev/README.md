@@ -10,21 +10,25 @@ Installing a plugin copies only its own folder, so nothing in `dev/` reaches its
 ## Requirements
 
 - [Git](https://git-scm.com/downloads): `git --version` shows it.
-- [mise](https://mise.jdx.dev/installing-mise.html): `mise --version` shows it.
 - macOS or Linux on an x64 or arm64 machine, for the tools of [the checks before each
   commit](https://github.com/lovaizu/repofiles#requirements): `uname -sm` shows it.
+- Where mise is missing, [curl](https://curl.se/download.html): `curl --version` shows it.
+- On Linux where Chromium's system libraries are missing, apt, and `sudo` or root:
+  `apt-get --version` shows apt, and `sudo true` ends with no error where you may use `sudo`, or
+  `id -u` prints `0` for root.
 
 ## Installation
 
-From the top of a clone of ccpm:
+From the top of a clone or worktree of ccpm:
 
 ```console
-mise install
-mise exec lefthook -- lefthook install
+sh setup.sh
 ```
 
-`lefthook install` prints `sync hooks: ✔️` with `pre-commit` and `pre-push`. From then on, the
-checks run before each commit and each push.
+[setup.sh](../setup.sh) installs what the worktree lacks for every check and test, and turns on the
+git hooks. Once all is ready, it prints `setup.sh: this worktree is ready for every check and test.`
+Where your shell doesn't yet find mise or the worktree's tools, such as `bun`, it then prints the
+line to add to your shell's settings. From then on, the checks run before each commit and each push.
 
 ## Walkthrough
 
