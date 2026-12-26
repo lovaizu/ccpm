@@ -105,12 +105,13 @@ what it takes.
   change one file at once break each other's work. The first task lays those files out, and settles
   or mends what the parts share, such as what passes between them, or a cause behind many failing
   tests, found before they're divided, as else each part waits for it or mends it again. Each part's
-  task then makes and tests it on that alone, while another writes, on that too, the trial of the
-  whole as its people use it, unless one exists. A last task only runs that trial and mends what
-  fails, as parts that each pass may still not fit. Where bringing the parts together costs more
-  time than dividing saves, the work stays whole.
-- A task is done once what it made passes the repository's checks and is committed and pushed,
-  though the trial of the whole may fail until the last task runs it on the joined parts.
+  task then makes and tests it on that alone. A last task, its next generator even in a mend, so
+  another role judges it, tries the joined whole as its people use it and mends what fails, as
+  parts that each pass may still not fit. Where bringing the parts together costs more time than
+  dividing saves, the work stays whole.
+- A task is done once what it made passes its checks and is committed. Its push waits while others'
+  unfinished work fails the checks before it, at latest until the last task, as skipping them ships
+  failures.
 
 ### On `/rn:up`
 
