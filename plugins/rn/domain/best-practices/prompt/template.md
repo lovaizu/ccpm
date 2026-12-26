@@ -30,10 +30,9 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<steps>`: the steps, each after the steps whose results it uses, and where steps use none of
->   each other's results, a means that runs them at the same time. Each step gives its purpose,
->   what holds once it ends and for whom, and its intent, why that's needed, and leaves how to reach
->   it to the AI. Beside them, a step holds only the plugin's own rules, each with its reason, such
+> - `<steps>`: the steps, in the order the AI takes them. Each step gives its purpose, what holds
+>   once it ends and for whom, and its intent, why that's needed, and leaves how to reach it to the
+>   AI. Beside them, a step holds only the plugin's own rules, each with its reason, such
 >   as the script that does a step with one right result, and the facts the AI can't find on its
 >   own, such as where its inputs lie.
 > - Where some runs take steps that others don't, one step names each kind of run by what holds in

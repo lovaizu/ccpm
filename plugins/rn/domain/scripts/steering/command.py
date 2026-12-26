@@ -26,7 +26,8 @@ usage: steering aim <work>   (the aim on stdin)
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
-    """No subcommand commits or pushes, as the orchestrator does so."""
+    """No subcommand commits or pushes, as the orchestrator does so at each role's end and at each
+    other end of a purpose."""
     if not argv or _ARGUMENTS.get(argv[0]) != len(argv):
         return 2, "", USAGE
     if argv[0] == "due":

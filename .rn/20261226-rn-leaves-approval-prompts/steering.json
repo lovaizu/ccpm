@@ -24,7 +24,7 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English; rn reads each English deliverable itself and brings the user only what needs them.",
     "The pull request is lovaizu/ccpm#338, with no issue. It adds nothing new: the change of the code is already in it.",
-    "#334 has merged. #341 merges before this pull request, which already holds #341's branch at 896a2ae01; once #341 merges, main comes in and CI runs a last time.",
+    "The pull request holds main and its own change alone, and merges without waiting for #341, which is being made anew. The branch once held #341's branch, and a commit took its content out again.",
     "The CHANGELOG's entries of released versions stay as they are, as they tell what those versions did.",
     "The user's word on development and tests is given by the desired state: main merges without a conflict, nothing in rn points to the hook, and the checks and tests pass.",
     "Only the user marks the pull request ready and merges it. dog's session answers rn's questions, reviews once CI passes, and hears of each stop."
@@ -33,10 +33,6 @@
     "stages": [
       {
         "stage": "hearing",
-        "word": "given"
-      },
-      {
-        "stage": "development-and-tests",
         "word": "given"
       },
       {

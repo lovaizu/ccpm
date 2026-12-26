@@ -99,9 +99,6 @@ what it takes.
 - Each later task fills its parts of those deliverables. So the work heads for the target from the
   start, what the user meets first, such as the README, leads what's built under it, and the marks
   left show what's missing.
-- Where the work allows it, divide it into tasks that change none of the same files and use nothing
-  that each other makes, so that their roles run at the same time and the user waits only as long as
-  the slowest of them, as roles that change one file at once break each other's work.
 - A task is done once what it made passes the repository's checks and is committed and pushed.
 
 ### On `/rn:up`
@@ -347,34 +344,19 @@ course that the work took, and a search where those don't hold it.
   line there costs the user its upkeep at every later change. Anything finer lies in the code and
   its tests, so a finding that asks for it in the strategy adds nothing there. A finer line already
   there that the work makes untrue comes out.
-- Commit and push the work yourself, each thing done in a commit of its own, each commit and the
-  pull request in the shape of the repository's recent ones. Commit a role's work at the role's end
-  where it ran alone. Where roles changed files at the same time, commit their work once the last of
-  them ends, as a commit before then could take another's half-made change. First run the checks
-  that the repository runs before a push once for them together, as each ran them on its own files
-  alone, each failed check a fact to weigh. Commit at each other end of a purpose too, such as the
-  aim the user agreed to or a stop. So the branch holds the latest Round of each task under way for
-  `/rn:up` to go on from, and nothing rn makes lies only on the user's computer.
+- Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
+  the aim the user agreed to or a stop, each commit and the pull request in the shape of the
+  repository's recent ones. So each commit says one thing done, the branch holds the latest Round of
+  each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the user's
+  computer.
 
 #### Starting a role
 
 Start each role with what its task needs from you, as a role knows nothing of the work but what you
 give it: what `steering start` prints after the role's name, and what the work's state makes the
 task need beside it, such as the outcome that the task serves, or another role working in the same
-worktree.
-
-The user waits for the work, so have each role that can go on run now, as far as none slows or
-breaks another:
-
-- At the same time run the roles of the stage's tasks that change none of the same files and use
-  nothing that each other makes. As each role ends, start each that its end lets start, without
-  waiting for those still running.
-- `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id
-  of any task that the steering holds, so take the others from the steering.
-- Where roles change files at the same time, tell each what the others change, so that it keeps to
-  its own files and checks those alone.
-
-These hold for each start:
+worktree. Which roles run at once is yours to judge, by what brings the user to the outcome soonest,
+so that no role slows or breaks another.
 
 - Start each on the model set for it, as the Agent tool's `model`, which holds over what the role's
   definition or the user's settings would give it.
