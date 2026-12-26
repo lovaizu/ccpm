@@ -3,7 +3,7 @@
 import { bodiesAsked, commandIdsOf, replyTimes } from "./browser";
 import * as v from "valibot";
 import { after } from "./mount";
-import { settle as settleResult, takePart } from "../../../src/state/commands";
+import { settleResult, takePart } from "./rig";
 
 type Block = { id: number; text: string };
 

@@ -3,7 +3,7 @@
 // rest of the page's Markdown.
 import type { Nodes, Root } from "mdast";
 import type { Accessor } from "solid-js";
-import { createLasting } from "../state/lasting";
+import { createLasting } from "./lasting";
 
 const SHORTCODE = /:([a-z0-9_+-]+):/g;
 

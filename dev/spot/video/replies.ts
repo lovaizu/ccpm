@@ -9,12 +9,12 @@
 //   bun dev/spot/video/replies.ts <demo project, as pull-request.sh makes it> <replies.json> [<name>...]
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { passageEndedOf } from "../../../plugins/spot/server/passage";
-import { whyRefused } from "../../../plugins/spot/server/relay";
-import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/server/translationModel";
+import { passageEndedOf } from "../../../plugins/spot/contract/translation";
+import { whyRefused } from "../../../plugins/spot/contract/commands";
+import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/contract/models";
 import { proseBlocksOf } from "../src/elements/translation";
 import { markdownProse } from "../src/features/sheet/fileProse";
-import { askedOf, namesAskedOf } from "../src/state/passages";
+import { askedOf, namesAskedOf } from "../src/translation/passages";
 import { recordRun, type Translated, type TranslationAsked } from "../tests/e2e/record";
 import { SCRIPT } from "./script";
 

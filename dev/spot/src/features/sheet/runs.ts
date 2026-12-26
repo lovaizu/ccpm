@@ -2,7 +2,7 @@
 // run's translated lines go back: it's cut at each blank line, and a long run again before its least
 // indented line, so that where a run ends rests on its own lines, not on where it lies in the file,
 // and an edit sends again only the runs that it touches.
-import { FIRST_PASSAGE_CHARS } from "../../state/passages";
+import { FIRST_PASSAGE_CHARS } from "../../../../../plugins/spot/contract/translation";
 
 export type Run = { text: string; linesFrom1: { start: number; end: number } };
 

@@ -1,8 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
-import { GOLDEN_PATH, LANE_WIDTH, PR_DIFF, QUESTION } from "./case";
+import { parsed } from "../../../../plugins/spot/contract/message";
+import {
+  CARDS,
+  DRAFT,
+  GOLDEN_PATH,
+  HTML_FILE,
+  JSON_FILE,
+  LANE_WIDTH,
+  LAYOUT,
+  PR_DIFF,
+  QUESTION,
+  RETURN,
+  TRANSLATION,
+} from "./case";
 
 export const RECORDS = {
   run: "run.json",
@@ -29,9 +41,19 @@ export function linesOf<const TSchema extends v.GenericSchema>(
     );
 }
 
-const STEP_NAMES = [GOLDEN_PATH, QUESTION, PR_DIFF, LANE_WIDTH].flatMap((played) =>
-  played.steps.map((step) => step.name),
-);
+const STEP_NAMES = [
+  GOLDEN_PATH,
+  QUESTION,
+  PR_DIFF,
+  LANE_WIDTH,
+  HTML_FILE,
+  JSON_FILE,
+  TRANSLATION,
+  CARDS,
+  RETURN,
+  LAYOUT,
+  DRAFT,
+].flatMap((played) => played.steps.map((step) => step.name));
 
 export const PageLine = v.object({
   at: v.number(),
@@ -52,6 +74,8 @@ export const RunRecord = v.object({
   claudeCode: v.string(),
   model: v.string(),
   gh: v.optional(v.string()),
+  // The folder that stands for the stand-in in a recorded work.
+  project: v.optional(v.string()),
   start: v.object({ head: v.string(), isClean: v.boolean(), isWorkKept: v.boolean() }),
   end: v.optional(v.object({ status: v.string(), error: v.optional(v.string()) })),
 });
@@ -85,6 +109,5 @@ export const ModLine = v.variant("kind", [
   }),
   v.object({ at: v.number(), kind: v.literal("wrote"), id: v.string(), path: v.string() }),
   v.object({ at: v.number(), kind: v.literal("handed over"), id: v.string(), note: v.string() }),
-  v.object({ at: v.number(), kind: v.literal("ran"), script: v.string(), exitCode: v.number() }),
 ]);
 export type ModLine = v.InferOutput<typeof ModLine>;

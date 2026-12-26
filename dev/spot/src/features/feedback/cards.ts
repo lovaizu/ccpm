@@ -1,6 +1,6 @@
 // Which cards the lane of a file's threads holds, in the order their elements are drawn down the
 // page, and which of them stays beside its element.
-import type { Thread } from "../../state/feedback";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
 

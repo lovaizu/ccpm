@@ -1,11 +1,11 @@
+import { app, open, setLanguage, t } from "../../rig";
 import { asked, settle } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { type Accessor, createRoot, flush } from "solid-js";
 import { answerPieces, firstPassage, passagesAsked, replyToTranslation } from "../../translating";
+import { makeTranslations } from "../../../../../src/translation/translations";
 import { translatesDiff, translatesFile } from "../../../../../src/features/sheet/translatedSource";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open } from "../../../../../src/state/commands";
-import type { Diff } from "../../../../../src/state/pullRequest";
+import type { Diff } from "../../../../../../../plugins/spot/contract/reads";
 
 afterEach(() => localStorage.clear());
 
@@ -35,11 +35,46 @@ async function readTracked<T>(
   return { read, asked: passagesAsked() };
 }
 
+// What a kind reads of the open file as it translates it.
+function handed(path: string) {
+  const translations = makeTranslations({
+    ask: app.commands.ask,
+    language: app.language,
+    model: app.preferences.translationModel,
+    link: app.link,
+    t,
+  });
+  return {
+    path,
+    onClose: () => {},
+    rendered: () => false,
+    onRendered: () => {},
+    translated: () => true,
+    onTranslated: () => {},
+    model: app.preferences.translationModel,
+    onModel: async () => {},
+    translate: translations,
+    card: () => undefined,
+    onCard: () => {},
+    lane: { widthPx: () => undefined, onWidthPx: () => {} },
+    filesHidden: () => false,
+    links: { href: (to: string) => to, open: () => {} },
+    image: () => () => new Blob(),
+    heading: () => undefined,
+    onLanded: () => {},
+    language: app.language,
+    scheme: app.preferences.schemeInUse,
+    onCopy: () => {},
+    htmlAddress: () => () => "",
+    hearChanges: () => () => {},
+  };
+}
+
 const fileOf = (path: string, lines: string[]) => () =>
-  translatesFile({ path, lines: () => lines, rendered: () => false, translated: () => true });
+  translatesFile({ ...handed(path), lines: () => lines });
 
 const diffOf = (path: string, diff: Diff) => () =>
-  translatesDiff({ path, diff: () => diff, rendered: () => false, translated: () => true });
+  translatesDiff({ ...handed(path), diff: () => diff });
 
 test("Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes with its first line's number, the English one too, and its lines read as written until the translation comes, then from it, each on its number", async () => {
   const lines = ["const limit = 3;", "run(limit);", "", "// 上限まで回します。", "loop(limit);"];

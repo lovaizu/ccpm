@@ -1,12 +1,7 @@
-import { asked, bodiesAsked, commandIdAt, reply } from "../../browser";
+import { open, setLanguage } from "../../rig";
+import { answerRead, asked, bodiesAsked, reply } from "../../browser";
 import { expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
-import { createComponent } from "@solidjs/web";
-import FileView from "../../../../../src/features/file/FileView";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
-import FilePage from "../../../../../src/routes/index";
-import { after, mount } from "../../mount";
+import { after, mountRoute } from "../../mount";
 import { answerPieces, replyToTranslation } from "../../translating";
 
 let page: HTMLElement | undefined;
@@ -15,8 +10,8 @@ async function show(path: string, lines: string[]): Promise<void> {
   setLanguage("en");
   open();
   reply("POST /api/commands, tree");
-  page = await mount(() => createComponent(FileView, { path, onClose: () => {} }));
-  settleResult(commandIdAt(0), { lines });
+  page = (await mountRoute(`/?path=${encodeURIComponent(path)}`)).shown;
+  answerRead({ lines }, "/api/file");
   await after(() => {});
 }
 
@@ -39,7 +34,7 @@ test.each(["docs/notes.txt", "logs/run.log", "NOTES"])(
       lines: ["1一行目と", "2二行目です。"],
       toggle: ["Translate", "false"],
       switch: false,
-      asked: [{ command: "file", params: { path } }],
+      asked: [],
     });
   },
 );
@@ -50,21 +45,20 @@ test("Given a text file translated, when the user picks another text file, then 
   reply("POST /api/commands, tree");
   replyToTranslation(1);
   reply("POST /api/commands, tree");
-  const history = memoryHistory("/?path=NOTES");
-  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
-  page = await mount(() => createComponent(Router, {}));
-  settleResult(commandIdAt(0), { lines: ["最初のファイルです。"] });
+  const { shown: sheet, history } = await mountRoute("/?path=NOTES");
+  page = sheet;
+  answerRead({ lines: ["最初のファイルです。"] });
   await after(() => {});
   await after(() => toggle()?.click());
   await answerPieces(0, [1, "最初のファイルです。", "The first file."]);
   asked.length = 0;
   await after(() => history.set({ value: "/?path=logs%2Frun.log" }));
-  settleResult(commandIdAt(-1), { lines: ["別のファイルです。"] });
+  answerRead({ lines: ["別のファイルです。"] });
   await after(() => {});
   expect(shown()).toEqual({
     lines: ["1別のファイルです。"],
     toggle: ["Translate", "false"],
     switch: false,
-    asked: [{ command: "file", params: { path: "logs/run.log" } }],
+    asked: [],
   });
 });

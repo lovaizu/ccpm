@@ -4,8 +4,8 @@ import { dynamic, type JSX } from "@solidjs/web";
 import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Pickable, { PickableGroup } from "../../../elements/Pickable";
 import { classOf } from "../../../elements/prose";
-import type { LineRange } from "../../../state/feedback";
-import { MarkdownSheet } from "../../sheet/PickedMarkdown";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
+import { MarkdownSheet, type PickedFile } from "../../sheet/PickedMarkdown";
 import { type Leaf, type Part, type Placed, withPathNow } from "./document";
 
 type Pair = Extract<Part, { type: "pair" }>;
@@ -253,7 +253,7 @@ function Parts(props: { parts: Part[]; picking: Picking }) {
 }
 
 export default function JsonDocument(props: {
-  path: string;
+  file: PickedFile;
   parts: Part[];
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
@@ -266,7 +266,7 @@ export default function JsonDocument(props: {
     onPick: (range) => props.onPick(range),
   };
   return (
-    <MarkdownSheet path={props.path}>
+    <MarkdownSheet file={props.file}>
       <div class={classOf("root", "document")}>
         <Parts parts={props.parts} picking={picking} />
       </div>

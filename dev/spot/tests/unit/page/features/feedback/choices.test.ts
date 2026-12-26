@@ -7,7 +7,7 @@ import {
   withUnknown,
   withWritten,
 } from "../../../../../src/features/feedback/choices";
-import type { Question } from "../../../../../src/state/feedback";
+import type { Question } from "../../../../../../../plugins/spot/contract/thread";
 
 const COLOR: Question = {
   question: "Which color do you prefer?",

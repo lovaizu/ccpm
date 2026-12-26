@@ -3,9 +3,9 @@ import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
 import Spinner from "../../elements/Spinner";
-import { t } from "../../i18n/language";
-import { showError } from "../../state/notices";
-import { session, upkeep } from "../../state/session";
+import { showError } from "../../elements/notices";
+import { useWords, type Words } from "../../i18n/words";
+import type { Session } from "../../../../../plugins/spot/contract/session";
 
 // Past this percentage of the context used, the header warns, as Claude Code compacts on its own
 // once the context runs full.
@@ -17,8 +17,9 @@ function short(tokens: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(tokens);
 }
 
-function UsedGauge() {
-  const context = () => session()?.context;
+function UsedGauge(props: { context: Session["context"] }) {
+  const t = useWords();
+  const context = () => props.context;
   return (
     <Show
       when={context()}
@@ -63,7 +64,7 @@ function isCommand(name: string): name is Command {
   return Object.hasOwn(COMMANDS, name);
 }
 
-function actions(): Action<Command>[] {
+function actions(t: Words): Action<Command>[] {
   return Object.keys(COMMANDS)
     .filter(isCommand)
     .map((command) => ({
@@ -72,13 +73,18 @@ function actions(): Action<Command>[] {
     }));
 }
 
-export default function ContextUsed() {
+/** `onUpkeep` settles once Claude Code has run the command, or refused it. */
+export default function ContextUsed(props: {
+  session: Session;
+  onUpkeep(command: "compact" | "clear"): Promise<void>;
+}) {
+  const t = useWords();
   const [asked, setAsked] = createSignal<Command | undefined>(undefined);
   const run = async (command: Command) => {
     if (asked() !== undefined) return;
     setAsked(command);
     try {
-      await upkeep(command);
+      await props.onUpkeep(command);
     } catch (error) {
       showError(error);
     } finally {
@@ -89,15 +95,18 @@ export default function ContextUsed() {
     <span class="flex items-center gap-2">
       <ActionMenu
         label={t("context.menu")}
-        actions={actions()}
+        actions={actions(t)}
         disabled={asked() !== undefined}
         onChoose={(command) => void run(command)}
       >
-        <UsedGauge />
+        <UsedGauge context={props.session.context} />
       </ActionMenu>
       <Show when={asked()}>
         {(command) => (
-          <Show when={session()?.isBusy} fallback={<Spinner label={t(COMMANDS[command()].runs)} />}>
+          <Show
+            when={props.session.isBusy}
+            fallback={<Spinner label={t(COMMANDS[command()].runs)} />}
+          >
             <span class="text-small text-ink-muted" role="status">
               {t(COMMANDS[command()].waits)}
             </span>

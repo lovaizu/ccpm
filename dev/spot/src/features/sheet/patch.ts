@@ -1,5 +1,5 @@
 // How the page reads the unified diff of a file as git writes it.
-import type { Diff } from "../../state/pullRequest";
+import type { Diff } from "../../../../../plugins/spot/contract/reads";
 
 /** `old` and `new` count lines from 1 on each side. */
 type PatchLine = {

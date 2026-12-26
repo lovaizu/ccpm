@@ -1,0 +1,11 @@
+{"at":1798287775489,"kind":"did","name":"open the page","passed":true}
+{"at":1798287775538,"kind":"did","name":"open README.md","passed":true}
+{"at":1798287775604,"kind":"did","name":"show its source","passed":true}
+{"at":1798287775642,"kind":"did","name":"press line 7","passed":true}
+{"at":1798287775673,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1798287777970,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798287778012,"kind":"did","name":"stop the server and start it on the same port","passed":true,"saw":["a5135ed7-349b-47cb-b6b0-771091be4e7c"]}
+{"at":1798287780316,"kind":"then","name":"the first page links again and shows the comment and the worker's message, still Doing","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798287780380,"kind":"did","name":"open the address in a new tab","passed":true}
+{"at":1798287780465,"kind":"then","name":"the new tab shows the same file as source with the comment and the worker's message, still Doing","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798287790342,"kind":"then","name":"the work ends in the new tab, and shows Done","passed":true,"saw":"Done"}

@@ -13,7 +13,8 @@ import { gfmToMarkdown } from "mdast-util-gfm";
 import { mathToMarkdown } from "mdast-util-math";
 import { toMarkdown } from "mdast-util-to-markdown";
 import { toString } from "mdast-util-to-string";
-import { HARD_LINE_BREAK } from "../state/passages";
+
+export const HARD_LINE_BREAK = "<br>";
 import { withoutShortcodes } from "./emoji";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "./leaves";
 import { takeAlertsIn } from "./rendered";

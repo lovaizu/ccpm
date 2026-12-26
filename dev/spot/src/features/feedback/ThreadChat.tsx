@@ -1,27 +1,21 @@
 // How a thread shows in its open card in the lane.
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import type {
+  Exchange,
+  Message,
+  Permission,
+  Thread,
+} from "../../../../../plugins/spot/contract/thread";
+import { isUnfinished, isWorking } from "../../../../../plugins/spot/contract/thread";
 import Bubble from "../../elements/Bubble";
 import Button from "../../elements/Button";
+import FileImage from "../../elements/FileImage";
 import Markdown, { type ShowImage } from "../../elements/Markdown";
 import Quote from "../../elements/Quote";
-import { t } from "../../i18n/language";
-import {
-  isUnfinished,
-  isWorking,
-  reply,
-  resolve,
-  seeMessages,
-  sendAgain,
-  stop,
-  type Exchange,
-  type Message,
-  type Permission,
-  type Thread,
-} from "../../state/feedback";
-import { showError } from "../../state/notices";
-import { useFileLinks } from "../../state/picked";
-import FileImage from "../../elements/FileImage";
+import { showError } from "../../elements/notices";
+import { useWords } from "../../i18n/words";
 import ChoiceCard from "./ChoiceCard";
+import { type Feedback, messagesOf } from "./feedback";
 import MessageForm from "./MessageForm";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
@@ -32,12 +26,13 @@ function Note(props: { text: string }) {
 }
 
 // A path in a worker's words is read from the repository's top, as a worker names a file that way.
-function Said(props: { text: string }) {
-  const image: ShowImage = (shown) => <FileImage {...shown} />;
-  return <Markdown text={props.text} image={image} files={useFileLinks()} />;
+function Said(props: { text: string; feedback: Feedback }) {
+  const image: ShowImage = (shown) => <FileImage {...shown} read={props.feedback.image} />;
+  return <Markdown text={props.text} image={image} files={props.feedback.links} />;
 }
 
 function Ended(props: { exchange: Exchange }) {
+  const t = useWords();
   return (
     <>
       <Show when={props.exchange.stopped}>
@@ -50,7 +45,7 @@ function Ended(props: { exchange: Exchange }) {
   );
 }
 
-function Written(props: { thread: string; message: Message; isOpen: boolean }) {
+function Written(props: { thread: string; message: Message; isOpen: boolean; feedback: Feedback }) {
   return (
     <>
       {"questions" in props.message ? (
@@ -59,9 +54,10 @@ function Written(props: { thread: string; message: Message; isOpen: boolean }) {
           id={props.message.id}
           questions={props.message.questions}
           isOpen={props.isOpen}
+          feedback={props.feedback}
         />
       ) : (
-        <Said text={props.message.text} />
+        <Said text={props.message.text} feedback={props.feedback} />
       )}
     </>
   );
@@ -83,9 +79,10 @@ function shownOf(exchange: Exchange): string {
   return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
 }
 
-function SendAgain(props: { exchange: Exchange }) {
+function SendAgain(props: { exchange: Exchange; onSendAgain: Feedback["sendAgain"] }) {
+  const t = useWords();
   const send = async () => {
-    const { taken } = await sendAgain(props.exchange.id);
+    const { taken } = await props.onSendAgain(props.exchange.id);
     void taken.catch(showError);
   };
   return (
@@ -102,9 +99,10 @@ function SendAgain(props: { exchange: Exchange }) {
   );
 }
 
-export default function ThreadChat(props: { thread: Thread; open: boolean }) {
-  const [draft, setDraft] = createSignal("");
-  const place = () => nameOfThread(props.thread);
+export default function ThreadChat(props: { thread: Thread; open: boolean; feedback: Feedback }) {
+  const t = useWords();
+  const draft = createMemo(() => props.feedback.draft({ reply: { thread: props.thread.id } }));
+  const place = () => nameOfThread(t, props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
   const shown = () => (props.open ? props.thread.exchanges.map(shownOf) : []);
@@ -123,7 +121,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
   });
   const seen = () => (inView() ? shown() : []);
   createEffect(seen, (now) => {
-    if (now.length > 0) seeMessages(props.thread);
+    if (now.length > 0) props.feedback.see(messagesOf(props.thread).map((each) => each.id));
   });
   // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
   // change.
@@ -132,11 +130,12 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
     // Once the card has opened, as the lane lays it out where it's open.
     if (now) onSettled(() => thread?.scrollIntoView({ block: "nearest" }));
   });
-  const resolveThread = () => resolve(props.thread.id).catch(showError);
-  const stopThread = () => stop(props.thread.id).catch(showError);
+  const resolveThread = () => props.feedback.resolve([props.thread.id]).catch(showError);
+  const stopThread = () => props.feedback.stop(props.thread.id).catch(showError);
   const send = async () => {
-    const { taken } = await reply(props.thread.id, draft());
-    setDraft("");
+    const written = draft();
+    const { taken } = await props.feedback.reply(props.thread.id, written.text());
+    written.clear();
     void taken.catch(showError);
   };
   return (
@@ -156,18 +155,23 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
               <For each={inOrder(exchange)}>
                 {(told) =>
                   "request" in told ? (
-                    <PermissionCard id={exchange.id} permission={told} />
+                    <PermissionCard
+                      id={exchange.id}
+                      permission={told}
+                      onPermit={props.feedback.permit}
+                    />
                   ) : (
                     <Written
                       thread={props.thread.id}
                       message={told}
                       isOpen={index() === props.thread.exchanges.length - 1}
+                      feedback={props.feedback}
                     />
                   )
                 }
               </For>
               <Ended exchange={exchange} />
-              <SendAgain exchange={exchange} />
+              <SendAgain exchange={exchange} onSendAgain={props.feedback.sendAgain} />
               <StateLabel state={exchange.state} />
             </li>
           )}
@@ -176,8 +180,9 @@ export default function ThreadChat(props: { thread: Thread; open: boolean }) {
       <div class="mt-4">
         <MessageForm
           label={t("message.replyOn", place())}
-          draft={draft()}
-          onDraft={setDraft}
+          draft={draft().text()}
+          onDraft={(text) => draft().write(text)}
+          keys={props.feedback}
           sendLabel={t("message.reply")}
           onSend={send}
           actions={

@@ -1,7 +1,7 @@
 // How a Mermaid diagram shows, drawn by Mermaid in the page's colors of the scheme in use.
 import type { MermaidConfig } from "mermaid";
 import { createDeferred, createSignal, onSettled, Show } from "solid-js";
-import { t } from "../i18n/language";
+import { useWords } from "../i18n/words";
 import CodeBlock from "./CodeBlock";
 import { whyOf } from "./Failure";
 import { schemeChanges } from "./schemes";
@@ -92,6 +92,7 @@ async function drawnOf(host: HTMLElement, source: string): Promise<Drawn> {
 }
 
 export default function Diagram(props: { source: string; label: string }) {
+  const t = useWords();
   let element: HTMLDivElement | undefined;
   // Once on the page, as the page's colors that Mermaid takes are read from where it lies.
   const [host, setHost] = createSignal<HTMLDivElement>();

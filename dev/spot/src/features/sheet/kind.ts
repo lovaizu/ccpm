@@ -2,20 +2,22 @@
 // kind leaves out falling back to what the views do for every file.
 import type { JSX } from "@solidjs/web";
 import type { Accessor } from "solid-js";
-import type { LineRange } from "../../state/feedback";
-import type { Diff } from "../../state/pullRequest";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
+import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import type { Element as SheetElement } from "./element";
+import type { OpenFile } from "./open";
 
-type Handed = {
-  path: string;
-  /** The view that the user keeps, which a kind that gives no rendered view reads as the source. */
-  rendered: Accessor<boolean>;
-  translated: Accessor<boolean>;
+// The view that `rendered` tells is the user's, which a kind that gives no rendered view reads as the
+// source.
+export type FileHanded = OpenFile & {
+  lines: Accessor<string[]>;
+  /** Called by the kind that shows the file in a frame, which alone needs an address of its own. */
+  htmlAddress: (path: Accessor<string>) => Accessor<string>;
+  /** A path that changed, or undefined when any may have. */
+  hearChanges: (take: (path: string | undefined) => void) => () => void;
 };
 
-export type FileHanded = Handed & { lines: Accessor<string[]> };
-
-type DiffHanded = Handed & { diff: Accessor<Diff> };
+type DiffHanded = OpenFile & { diff: Accessor<Diff> };
 
 /** `filled` is a frame that fills the pane on a rendered file's ground, as an HTML file shows. */
 type SheetLook = "written" | "rendered" | "filled";

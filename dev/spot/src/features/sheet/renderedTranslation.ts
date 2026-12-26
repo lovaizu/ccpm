@@ -1,9 +1,9 @@
 // When a file that its kind renders goes to be translated as rendered, and when as its source: each
 // only while the user reads it so, as the other then shows nowhere.
 import { type Accessor, createMemo } from "solid-js";
-import type { FileProse } from "../../state/passages";
-import { type FileTranslation, translationOfFile } from "../../state/translations";
+import type { FileProse } from "./fileProse";
 import type { FileHanded, FileParts } from "./kind";
+import type { FileTranslation } from "./open";
 import { translatesFile } from "./translatedSource";
 
 /**
@@ -19,7 +19,7 @@ export function createRenderedTranslation(
 } {
   const { rendered, translated } = handed;
   const translation = createMemo(() =>
-    rendered() && translated() ? translationOfFile(prose()) : undefined,
+    rendered() && translated() ? handed.translate.file(prose()) : undefined,
   );
   const source = translatesFile({ ...handed, translated: () => translated() && !rendered() });
   return {

@@ -1,12 +1,11 @@
 # `spot`
 
 The source of spot's page lies here: a Solid 2 project, built with Vite into
-[plugins/spot/dist](../../plugins/spot/dist/), which spot's server hands to the browser. Each part
-of the page is a component of one layer, a folder of `src/`: `layouts/`, `routes/` for the pages,
-`features/`, and `elements/`, each importing only from the layers below it.
+[plugins/spot/dist](../../plugins/spot/dist/), which spot's server hands to the browser.
 
-What spot must give its users is in [its product vision](product-vision.md). How spot gives it, and
-how its tests check it, is in [architecture-strategy.md](architecture-strategy.md).
+What spot must give its users is in [its product vision](product-vision.md). How spot gives it, with
+the page's layers and their folders, and how its tests check it, is in
+[architecture-strategy.md](architecture-strategy.md).
 
 The page's look follows [DESIGN.md](DESIGN.md): a component names a token of it and never a color of
 its own.
@@ -19,7 +18,7 @@ Build the page after each change to it, from this folder, and commit what it wri
 bun run build
 ```
 
-Build what spot's server, mod, and scripts take of valibot after a change to the names they use,
+Build what spot's server and mod take of valibot after a change to the names they use,
 which [packages/valibot.ts](packages/valibot.ts) lists, and commit what it writes in
 `plugins/spot/packages`, as the plugin's users get it only from there:
 

@@ -1,0 +1,253 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Mend the Test strategy of dev/spot/architecture.md so that it holds the smoke and layout tests that the user chose.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書のほかの節の決定、名前、並び、表は変えない。アーキテクチャ文書は変える人が決めるのに要ることだけを持つ、という決定に沿って、行を増やしすぎない。"
+      ],
+      "stage": "requirements",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design each module of the page, the server, and the mod by dev/spot/architecture.md, and the tests that show it, the smoke and layout tests among them.",
+      "kind": "software-design",
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend dev/spot/architecture.md so that the code of each state lies beside the layer that holds it, with no src/state/.",
+      "kind": "architecture",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "ユーザーが合意した文書なので、この置き場所に関わる所だけを直し、ほかの節の決定、名前、並びは変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend .rn/20261224-spot-architecture/design.md so that its modules, interfaces, order of steps, and tests follow the places that dev/spot/architecture.md gives each state's code, with no src/state/.",
+      "kind": "software-design",
+      "rests_on": [
+        "状態のコードの置き場所の決定(src/app/、src/page/、src/translation/、部品のファイル)に沿って直す。誰が何を持ち、いつまで持つか、API を呼ぶのは App と Page だけという決まりは変えない。",
+        "直した後の dev/spot/architecture.md に合わせる。モジュールの分け方と interface は、置き場所のために要る所だけを変える。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend .rn/20261224-spot-architecture/design.md to the code that #314, #256, #297, and #331 brought to main, so that tasks 003 to 005 are built on spot as it now is.",
+      "kind": "software-design",
+      "rests_on": [
+        "レイヤ、状態の持ち主、置き場所の決定は変えない。main で変わったコードのために要る所だけを直す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Build the logic in its layers, the server's handlers, domain, and infra under plugins/spot/server/ and the mod's under plugins/spot/hooks/, with the server reading the repository in its own process in place of plugins/spot/scripts/ (#288), and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
+        "始めるのは、守りのテストが揃ってから。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Build the page in its layers under dev/spot/src/, its state held by the app and the page alone and handed down, and its tests, with what the tests waste gone.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
+        "始めるのは、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
+        "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Bring .rn/20261224-spot-architecture/design.md in step with dev/spot/architecture-strategy.md, so that it holds itself what tasks need of the removed architecture document, and orders the work so that the server, the mod, and the page are built at the same time on a contract made first.",
+      "kind": "software-design",
+      "rests_on": [
+        "前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。設計が参照している決定(レイヤの表、状態、キャッシュ、失敗、変更の置き場所の表)のうち、作る人に要るものだけを設計に移し、消えた文書へのリンクをなくす。",
+        "レイヤ、状態の持ち主、モジュール、interface、テストケースの決定は変えない。",
+        "Order of the change を、contract と共有の形、次にサーバー・mod・画面を同時、最後につなぐ作業、に組み直す。各部分が変えるファイルを重ならないように名指しし、両側にまたがる段(拒否を読む serverClient、サーバーの読み取りと画面の呼び出し、スクリプトの削除、チェックの設定、dist/)をどれが持つかを決める。",
+        "守りのテストの節(Task 003)は別の担当が今それに従って作っているので、中身を変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring dev/spot/architecture-strategy.md in step with the structure that this work builds: the server reads the repository itself with no scripts, each layer's direction is held by Oxlint, each state has its holder, and the tests join the real parts.",
+      "kind": "architecture",
+      "rests_on": [
+        "方針が持つのは rn 0.19.0 の形が持つものだけ。この作業で真でなくなる所と、構造が変わる所だけを直し、行を増やしすぎない。",
+        "決定の元は `git show 4000d4fc5:dev/spot/architecture.md` と steering の決定。図(dev/spot/images/)も合わせる。",
+        "完成後の姿を書く。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Before any other code changes, build dev/spot/tests/unit/hooks/joined.test.ts, the integration cases of the real mod and the real server that pass on today's code.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "いまのコードで全部通ることを確かめ、続く変更の守りにする。",
+        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Build plugins/spot/contract/, the forms that the page, the server, and the mod share, those of the server's new reads among them, with its tests, and have today's code import them.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "続くサーバー、mod、画面の作業が、この形だけを頼りに同時に作れるようにする。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Before any other code changes, build under dev/spot/tests/e2e/ the smoke tests that spot lacks and the layout tests of the main screens, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "いまのコードで全部通ることを確かめ、続く変更の守りにする。",
+        "画像はリポジトリの外、~/.cache/spot-325/before/ に残す。後の作業が比べる。",
+        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。",
+        "layout のケースは幅1280だけを確かめる。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Build the mod in its layers under plugins/spot/hooks/, with serverClient reading each answer of the server, and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Build the server in its layers, handlers, domain, and infra under plugins/spot/server/, reading the repository in its own process (#288), and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Build the page in its layers under dev/spot/src/, its state held by App and Page alone and handed down, and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。",
+        "書きかけの文はファイルを切り替えても残る。",
+        "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Join the server, the mod, and the page as the user uses them: remove plugins/spot/scripts/, bring the checks' settings and dist/ in step, pass every unit, integration, and E2E case, take out what the tests waste, and mend what fails.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "変える前の画像(~/.cache/spot-325/before/)と主な画面を比べ、違いをなくす。",
+        "テストの時間を変える前と後で測り、結果を返す。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Refactor spot's code across the pull request.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Refactor spot's documents across the pull request.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Mend what the inspection found in spot's documents and the checks' comments.",
+      "kind": "architecture",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

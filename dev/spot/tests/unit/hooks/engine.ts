@@ -57,11 +57,6 @@ function errorOf(error: { name: string; message: string }): Error {
 
 function routeOf(call: string, args: unknown[]): string {
   if (call === "env.get") return `env.get ${String(args[0])}`;
-  if (call === "process.run") {
-    const argv = v.parse(v.array(v.string()), args[0]);
-    const script = argv[0] === "bun" ? argv[1]?.match(/scripts\/\w+\.ts$/)?.[0] : undefined;
-    return `process.run ${script ?? argv[0]}`;
-  }
   if (call === "http.fetch") return `http.fetch ${new URL(String(args[0])).pathname}`;
   return call;
 }
@@ -136,12 +131,11 @@ export function engineFor(register: Register) {
     plugin: { root: "/work/plugins/spot" },
     tool: { register: (tool: unknown) => respond("tool.register", tool) },
     process: {
-      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
-      run: (...args: unknown[]) => respond("process.run", ...args),
       spawn,
       hookEnv: () => respond("process.hookEnv"),
     },
     http: {
+      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
       fetch: (...args: unknown[]) => respond("http.fetch", ...args),
     },
     env: { get: (name: unknown) => respond("env.get", name) },
@@ -193,8 +187,8 @@ export function engineFor(register: Register) {
       once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]);
     },
     /**
-     * Only for a case whose Given names what the real thing never gave, such as output of GitHub
-     * CLI that names no pull request.
+     * Only for a case whose Given names what the real thing never gave, such as a review
+     * that is no list.
      */
     answerWith: (route: string, name: CallName, more: Record<string, unknown>): void => {
       once.set(route, [...(once.get(route) ?? []), { name, more }]);

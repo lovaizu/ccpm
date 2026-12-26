@@ -1,18 +1,18 @@
 // What Oxlint holds the repository's TypeScript and JavaScript to, in dev/ and plugins/: no import
 // cycle and no function harder to follow than one reading allows; in spot's page, Solid 2's rules,
-// each layer importing only from the layers below it, and each file kind's folder importing no
-// other kind and no view, which reach the kinds only through their registry; in spot's server, mod,
-// scripts, and page, and in spot's tests, no type that the type checker takes on someone's word;
-// and, where the type checker reads them, no use of a value typed `any`, such as what JSON.parse
-// gives.
+// and each file kind's folder importing no other kind and no view, which reach the kinds only
+// through their registry; in spot's page, server, and mod, each layer importing only what the
+// dependency rule of dev/spot/architecture-strategy.md lets it, no part importing another, and the
+// contract importing no part; in spot's server, mod, contract, and page, and in spot's
+// tests, no type that the type checker takes on someone's word; and, where the type checker reads
+// them, no use of a value typed `any`, such as what JSON.parse gives.
 import { readdirSync } from "node:fs";
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
 // Oxlint matches a path outside the folder of its settings by a pattern that begins with **.
 const PAGE = "**/dev/spot/src";
-// The page's layers of components, from the top.
-const LAYERS = ["layouts", "routes", "features", "elements"];
+const PLUGIN = "**/plugins/spot";
 // The folders of src/features/kinds/, one for each file kind, which a contributor adds or changes
 // with no other kind's code, and the views, which show any kind. The kinds are read from the folder,
 // so that a new kind's pull request holds only its module and its registration.
@@ -25,7 +25,7 @@ const VIEWS = ["file", "diff"];
 // The parts of spot whose code holds no assertion, as dev/spot/architecture-strategy.md's Core
 // strategy says, and the tests, whose types a developer trusts as they trust the code's.
 const ASSERTING_NOTHING = [
-  ...["server", "hooks", "scripts"].map((part) => `**/plugins/spot/${part}/**`),
+  ...["contract", "server", "hooks"].map((part) => `${PLUGIN}/${part}/**`),
   `${PAGE}/**`,
   "**/dev/spot/tests/**",
 ];
@@ -54,10 +54,19 @@ const TYPED_DEFAULTS = [
   "unbound-method",
 ];
 
-type Refusal = { group: string[]; message: string };
+type Refusal = { group: string[]; message: string; allowTypeImports?: boolean };
 
 function refusal(folders: string[], message: string): Refusal {
   return { group: folders.map((folder) => `**/${folder}/**`), message };
+}
+
+/** Of modules that lie in no folder of their own, such as a server's main.ts. */
+function moduleRefusal(modules: string[], message: string): Refusal {
+  return { group: modules.map((module) => `**/${module}`), message };
+}
+
+function valuesOnly(refused: Refusal): Refusal {
+  return { ...refused, allowTypeImports: true };
 }
 
 // A file that two overrides match takes the rule of the later one alone, so an override of a folder
@@ -66,9 +75,100 @@ function refusing(...refusals: Refusal[]): DummyRuleMap {
   return { "no-restricted-imports": ["error", { patterns: refusals }] };
 }
 
-function layerRefusal(layer: string): Refusal {
-  const above = LAYERS.slice(0, LAYERS.indexOf(layer));
-  return refusal(above, `src/${layer}/ imports from no layer above it: ${above.join(", ")}`);
+// Each part refuses the folders of the others. The contract is all that they share.
+const NOT_IN_PAGE = refusal(
+  ["spot/server", "spot/hooks"],
+  "spot's page imports of spot's plugin its contract/ alone",
+);
+const NOT_IN_SERVER = refusal(
+  ["hooks", "src"],
+  "spot's server imports neither the mod nor the page",
+);
+const NOT_IN_MOD = refusal(["server", "src"], "spot's mod imports neither the server nor the page");
+const NOT_IN_CONTRACT = refusal(
+  ["server", "hooks", "src"],
+  "spot's contract/ imports no part of spot",
+);
+
+/** What a folder of src/ may not import, whole or but for its types. */
+function pageLayer(folder: string, refused: string[], typesOnly: string[] = []): Refusal[] {
+  const may = `src/${folder}/ may not import this, by the dependency rule`;
+  return [
+    NOT_IN_PAGE,
+    ...(refused.length > 0 ? [refusal(refused, may)] : []),
+    ...(typesOnly.length > 0 ? [valuesOnly(refusal(typesOnly, `${may}, but for its types`))] : []),
+  ];
+}
+
+const PAGE_LAYERS: Readonly<Record<string, Refusal[]>> = {
+  // `translation`, `api`, and `app` are refused but for types, `layouts` refused to all below it.
+  layouts: pageLayer("layouts", [], ["app", "api"]),
+  routes: pageLayer("routes", ["layouts"], ["app", "api"]),
+  app: pageLayer("app", ["layouts", "routes", "features", "elements", "page", "translation"]),
+  page: pageLayer("page", ["layouts", "routes", "translation"], ["app", "api", "features"]),
+  translation: pageLayer("translation", ["layouts", "routes", "page", "api"], ["app", "features"]),
+  features: pageLayer("features", ["layouts", "routes", "app", "page", "translation", "api"]),
+  elements: pageLayer("elements", [
+    "layouts",
+    "routes",
+    "features",
+    "app",
+    "page",
+    "translation",
+    "api",
+  ]),
+  api: pageLayer("api", [
+    "layouts",
+    "routes",
+    "features",
+    "elements",
+    "app",
+    "page",
+    "translation",
+  ]),
+};
+
+function pageRefusals(folder: string): Refusal[] {
+  return PAGE_LAYERS[folder] ?? [];
+}
+
+const SERVER_LAYERS = {
+  handlers: [
+    NOT_IN_SERVER,
+    refusal(["infra"], "server/handlers/ imports server/domain/ alone of the server"),
+    moduleRefusal(["main", "environment"], "server/handlers/ imports nothing above it"),
+  ],
+  domain: [
+    NOT_IN_SERVER,
+    valuesOnly(refusal(["infra"], "server/domain/ takes of server/infra/ its types alone")),
+    refusal(["handlers"], "server/domain/ imports nothing above it"),
+    moduleRefusal(["main", "environment"], "server/domain/ imports nothing above it"),
+  ],
+  infra: [
+    NOT_IN_SERVER,
+    refusal(["handlers", "domain"], "server/infra/ imports nothing above it"),
+    moduleRefusal(["main", "environment"], "server/infra/ imports nothing above it"),
+  ],
+};
+
+const MOD_LAYERS = {
+  domain: [
+    NOT_IN_MOD,
+    valuesOnly(refusal(["infra"], "hooks/domain/ takes of hooks/infra/ its types alone")),
+    moduleRefusal(["register", "lifecycle"], "hooks/domain/ imports nothing above it"),
+  ],
+  infra: [
+    NOT_IN_MOD,
+    refusal(["domain"], "hooks/infra/ imports nothing above it"),
+    moduleRefusal(["register", "lifecycle"], "hooks/infra/ imports nothing above it"),
+  ],
+};
+
+function layersIn(part: string, layers: Record<string, Refusal[]>) {
+  return Object.entries(layers).map(([layer, refusals]) => ({
+    files: [`${PLUGIN}/${part}/${layer}/**`],
+    rules: refusing(...refusals),
+  }));
 }
 
 export default defineConfig({
@@ -112,33 +212,47 @@ export default defineConfig({
         "solid/reactivity": ["warn", { customReactiveFunctions: ["translator"] }],
       },
     },
-    ...LAYERS.slice(1).map((layer) => ({
-      files: [`${PAGE}/${layer}/**`],
-      rules: refusing(layerRefusal(layer)),
+    ...Object.entries(PAGE_LAYERS).map(([folder, refusals]) => ({
+      files: [`${PAGE}/${folder}/**`],
+      rules: refusing(...refusals),
     })),
     ...KINDS.map((kind) => ({
       files: [`${PAGE}/features/kinds/${kind}/**`],
       rules: refusing(
-        layerRefusal("features"),
+        ...pageRefusals("features"),
         refusal(
           [...KINDS.filter((other) => other !== kind), ...VIEWS],
           `src/features/kinds/${kind}/ imports no other kind and no view: ${VIEWS.join(", ")}`,
         ),
       ),
     })),
-    {
-      files: VIEWS.map((view) => `${PAGE}/features/${view}/**`),
+    ...VIEWS.map((view) => ({
+      files: [`${PAGE}/features/${view}/**`],
       rules: refusing(
-        layerRefusal("features"),
+        ...pageRefusals("features"),
         refusal(
           KINDS.map((kind) => `kinds/${kind}`),
           "src/features/file/ and diff/ reach a kind only through src/features/kinds/registry.ts",
         ),
+        refusal(
+          VIEWS.filter((other) => other !== view),
+          "src/features/file/ and diff/ import neither the other",
+        ),
+      ),
+    })),
+    { files: [`${PLUGIN}/contract/**`], rules: refusing(NOT_IN_CONTRACT) },
+    { files: [`${PLUGIN}/server/**`], rules: refusing(NOT_IN_SERVER) },
+    ...layersIn("server", SERVER_LAYERS),
+    // In no layer, as the frame of an HTML file runs them with the contract alone.
+    {
+      files: [`${PLUGIN}/server/picker.ts`, `${PLUGIN}/server/frameText.ts`],
+      rules: refusing(
+        NOT_IN_SERVER,
+        refusal(["handlers", "domain", "infra"], "server/picker.ts uses contract/ alone"),
+        moduleRefusal(["main", "environment"], "server/picker.ts uses contract/ alone"),
       ),
     },
-    {
-      files: [`${PAGE}/state/**`, `${PAGE}/api/**`],
-      rules: refusing(refusal(LAYERS, "src/state/ and src/api/ hold no component and import none")),
-    },
+    { files: [`${PLUGIN}/hooks/**`], rules: refusing(NOT_IN_MOD) },
+    ...layersIn("hooks", MOD_LAYERS),
   ],
 });

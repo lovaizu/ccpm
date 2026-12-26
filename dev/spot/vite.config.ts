@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig } from "vite";
 
-// Where spot's server/index.ts reads the page from.
+// Where spot's server/main.ts reads the page from.
 const DIST = "../../plugins/spot/dist";
 // The licenses of the bundled packages go in the page's folder, as Claude Code installs it with the
 // page.
@@ -81,9 +81,9 @@ function bundledFolders(moduleIds: string[]): string[] {
   return [...new Set([...js, ...css])];
 }
 
-// The part of valibot that spot's server carries, which the checks of the server that the page
+// The part of valibot that the plugin carries, which the checks of the contract that the page
 // imports take, so that the page carries valibot once, from its own packages, with its license.
-const SERVER_VALIBOT = /\/packages\/valibot\.js$/;
+const PLUGIN_VALIBOT = /\/packages\/valibot\.js$/;
 
 export default defineConfig({
   plugins: [
@@ -117,7 +117,7 @@ export default defineConfig({
       name: "spot:valibot",
       enforce: "pre",
       resolveId(id) {
-        return SERVER_VALIBOT.test(id)
+        return PLUGIN_VALIBOT.test(id)
           ? this.resolve("valibot", join(import.meta.dirname, "vite.config.ts"))
           : undefined;
       },

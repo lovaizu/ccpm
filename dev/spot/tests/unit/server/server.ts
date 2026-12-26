@@ -4,10 +4,11 @@ import { afterEach } from "bun:test";
 import type { Subprocess } from "bun";
 import { join } from "node:path";
 import * as v from "valibot";
-import { newFolder } from "../folders";
+import { newFolder, OWN_GIT } from "../folders";
 import { envOf, PLUGIN } from "../processes";
+import { ghAnswering } from "./gh";
 
-export const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
+const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";
 
 export type Ended = { exitCode: number | null; stdout: string; stderr: string };
 
@@ -18,6 +19,8 @@ export type Server = {
   ask: (path: string, init?: RequestInit) => Promise<Response>;
   tell: (path: string, init?: RequestInit) => Promise<Response>;
   stop: () => Promise<Ended>;
+  /** Ends the server at once, as a crash does, so that it clears nothing away. */
+  crash: () => Promise<void>;
 };
 
 const started: Subprocess[] = [];
@@ -43,10 +46,13 @@ export function settingsFor(port: number) {
   };
 }
 
+// The server asks `gh` of the header as it starts, and the machine's own writes into the case's
+// folder, at times after the case has removed it, so each case's server takes a double.
 function spawnServer(top: string, settings: Record<string, string>) {
-  return Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
+  const { PATH } = ghAnswering("a branch with no pull request");
+  return Bun.spawn(["bun", join(PLUGIN, "server", "main.ts")], {
     cwd: top,
-    env: envOf(settings),
+    env: envOf({ ...OWN_GIT, PATH, ...settings }),
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -73,7 +79,7 @@ export async function runServer(top: string, settings: Record<string, string>): 
 
 export async function startServer(
   top: string,
-  settings = settingsFor(freePort()),
+  settings: ReturnType<typeof settingsFor> & Record<string, string> = settingsFor(freePort()),
 ): Promise<Server> {
   const server = spawnServer(top, settings);
   started.push(server);
@@ -97,6 +103,10 @@ export async function startServer(
         headers: { Origin: page, "X-Spot-Token": TOKEN, ...init.headers },
       }),
     tell: (path, init = {}) => fetch(`http://spot${path}`, { ...init, unix: socket }),
+    crash: async () => {
+      server.kill("SIGKILL");
+      await server.exited;
+    },
     stop: async () => {
       await fetch("http://spot/stop", { method: "POST", unix: socket });
       let stdout = printed;
