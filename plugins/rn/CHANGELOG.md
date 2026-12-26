@@ -14,6 +14,9 @@
 - rn changes the architecture strategy only where your work changes the product's scope, its components' roles, or its structure.
 - The README that rn makes stays short as your product grows, holding only what a newcomer decides and starts by.
 - The product vision that rn makes stays short as your product grows, holding only what its developers decide by.
+- The code that rn makes for your product has tests that fail when a request calls an outside service more often than its result needs.
+- rn designs and tests your product by its user stories, and its design says which part holds each piece of state and for how long.
+- Where a tool checks your product's dependency direction, rn's design has it fail on each dependency against that direction.
 
 ## [0.18.1] - 2026-12-23
 

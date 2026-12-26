@@ -464,8 +464,8 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 
 A plugin's code is checked by machines on each push. Its prompts are checked by an end-to-end
 (E2E) run alone: the user runs a real request through the plugin, and the developer watches the run
-and proposes each fix with its cause. Its architecture's Test strategy sets the tools and the
-criteria. This section holds only what every plugin adds to them.
+and proposes each fix with its cause. Its architecture strategy's Test strategy sets each check and
+its criterion. This section holds only what every plugin adds to them.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks

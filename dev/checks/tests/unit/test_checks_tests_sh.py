@@ -1,5 +1,5 @@
 """Cases of tests.sh that end before any test runs or run one suite that a double stands in for.
-The cases that run the real suites take minutes, so CI checks them (see dev/README.md)."""
+The cases that run the real suites take minutes, so CI checks them."""
 
 from __future__ import annotations
 

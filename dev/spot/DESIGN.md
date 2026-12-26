@@ -56,8 +56,8 @@ its layer that [README.md](README.md) names.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
   in the browser's language. **Translate** in a file's header shows the file's prose in the page's
   language. Each paragraph, heading, and line shows its translation in its own place once it comes,
-  and its words as written until then, so the file reads at once and keeps its layout. Claude Code's answers stay in the language of the developer's
-  conversation, as the page only shows them.
+  and its words as written until then, so the file reads at once and keeps its layout. Claude Code's
+  answers stay in the language of the developer's conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
   as the scheme's icon and the language's EN or JP do. The button that opens and folds all the
   folders shows in its icon what a press does instead, as the folders have no one state to show

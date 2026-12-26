@@ -268,6 +268,15 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Bring the small places that the pull request left behind in step with it: plugins/rn/CHANGELOG.md, .claude/rules/plugin-development.md, dev/checks/tests/unit/test_checks_tests_sh.py, dev/spot/README.md, dev/spot/DESIGN.md, and dev/checks/typescript/oxlint.config.ts.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
