@@ -1,0 +1,60 @@
+{
+  "ost": {
+    "outcome": "Whoever develops ccpm starts work at once in any new sandbox, clone, or worktree, with every check and test of the repository able to run.",
+    "opportunities": [
+      {
+        "opportunity": "Each time a sandbox or a worktree is made anew, I have to look up the steps, and I find midway that something is missing, such as the packages of the checks or the system libraries of Chromium.",
+        "solutions": [
+          {
+            "solution": "From the clone alone, they run setup.sh once, which installs only what's missing, and then every check and test runs; where a step fails, they read what stopped it and how to mend it.",
+            "target": true,
+            "assumptions": [
+              "One run of setup.sh in a sandbox that lacks Chromium and its system libraries leaves every check and test of the repository, spot's E2E tests among them, able to run.",
+              "On a machine without mise, setup.sh gets as far from the clone alone.",
+              "A run where all is already there changes nothing and ends soon enough that they run it in every new worktree without a second thought."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Put a setup.sh at the top of ccpm that, run once, makes the worktree it's run in ready for development.",
+    "why": "Sandboxes and worktrees are made anew again and again, and the user doesn't want to look up the steps, or find midway what's missing, each time."
+  },
+  "tasks": [],
+  "decisions": [
+    "The user talks in Japanese, and the deliverables are in English, the repository's language.",
+    "rn's orchestrator runs on opus, and every other role on sonnet.",
+    "No tool gets installed in this worktree or sandbox by a way other than setup.sh.",
+    "Only the user marks the pull request ready and merges it, after dog's review of the finished work with CI passing.",
+    "setup.sh makes ready all that every check and test of the repository needs, spot's E2E tests among them, so it installs Chromium and the system libraries it needs, with sudo, by Playwright's own command.",
+    "setup.sh installs whatever is missing and leaves what's already there as it is, mise included, so that nothing but the clone has to be there first.",
+    "The user tries setup.sh once it's made, and reviews files through a spot URL."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "点検"
+    }
+  },
+  "rn": "0.18.1"
+}
