@@ -1,4 +1,5 @@
-// Which addresses and ports a page may stand on, and how a server proves that it's the one.
+// Which addresses and ports a page may stand on, which token admits it, and how a server proves that
+// it's the one.
 
 export function isEveryAddress(address: string): boolean {
   return address === "0.0.0.0" || address === "::";
@@ -13,6 +14,40 @@ const ANY_FREE_PORT = 0;
 
 export function portsToTry(fixedPort: number | undefined): readonly number[] {
   return fixedPort === undefined ? [...PUBLISHED_PORTS, ANY_FREE_PORT] : [fixedPort];
+}
+
+// The mod makes the token, hands it to the server as it starts it, and to the page in the fragment of
+// its address, which a browser sends to no server. The page sends it back with each request of the
+// API.
+
+/** The header of a request that carries the token. */
+export const TOKEN_HEADER = "X-Spot-Token";
+
+// 22 characters of URL-safe Base64 without padding, which 16 bytes make.
+const TOKEN = /^[A-Za-z0-9_-]{22}$/;
+
+export function isToken(text: string): boolean {
+  return TOKEN.test(text);
+}
+
+export function newToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/, "");
+}
+
+const TOKEN_FRAGMENT = "#token=";
+
+export function tokenFragmentOf(token: string): string {
+  return `${TOKEN_FRAGMENT}${token}`;
+}
+
+/** Undefined where the fragment of the page's address holds no token. */
+export function tokenIn(fragment: string): string | undefined {
+  const token = fragment.slice(TOKEN_FRAGMENT.length);
+  return fragment.startsWith(TOKEN_FRAGMENT) && isToken(token) ? token : undefined;
 }
 
 // The mod asks the probe from inside a Docker Sandbox (sbx) through the host's published port, and

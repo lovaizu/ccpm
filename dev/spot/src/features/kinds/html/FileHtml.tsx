@@ -17,19 +17,12 @@ import {
   translationsMessage,
   type Translated,
 } from "../../../../../../plugins/spot/contract/picker";
+import { htmlPartsOf } from "../../../../../../plugins/spot/contract/reads";
 
-// The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
-// of the HTML file's folder, then the path from the repository's top, each part URL-encoded.
+// The path from the repository's top of an address under the key of the file that the frame shows.
 function pathAt(address: string, frameAddress: string): string | undefined {
-  const top = `${new URL(frameAddress).pathname.split("/").slice(0, 3).join("/")}/`;
-  if (!address.startsWith(top)) return undefined;
-  try {
-    return decodeURIComponent(address.slice(top.length));
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
-    return undefined;
-  }
+  const used = htmlPartsOf(address);
+  return used.key === htmlPartsOf(new URL(frameAddress).pathname).key ? used.path : undefined;
 }
 
 export default function FileHtml(props: {

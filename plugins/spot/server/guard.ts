@@ -1,12 +1,11 @@
 // Which requests of a browser the page's server lets in: only those to the exact host that /spot:up
 // gave, from a page of that host, or, for a file that an HTML file shown on the page loads, from
 // that HTML file, which its sandbox gives an origin of no site; and, for the API, with the token.
-import { HTML_PATH, sameInConstantTime } from "./html";
+import { TOKEN_HEADER } from "../contract/address";
+import { HTML_PATH } from "../contract/reads";
+import { sameInConstantTime } from "./html";
 
 export type Expected = { host: string; token: string };
-
-// Also in the page's api/server.ts.
-const TOKEN_HEADER = "X-Spot-Token";
 
 export function refusalOf(request: Request, expected: Expected): Response | undefined {
   const host = request.headers.get("Host");

@@ -161,3 +161,25 @@ test("Given a work to stop whose id is no text, when stopParamsOf reads it, then
       'a stop\'s "exchanges" must be a list of the ids of comments and replies, not 1 at exchanges.0',
   });
 });
+
+test.each([
+  [
+    "stop",
+    { exchanges: "c2" },
+    'a stop\'s "exchanges" must be a list of the ids of comments and replies, not "c2"',
+  ],
+  [
+    "reply",
+    { comment: "And now?" },
+    'a reply\'s "thread" must be the id of a thread on the page, not left out',
+  ],
+  ["reply", { thread: "t1", comment: " " }, `${COMMENT}, not " "`],
+])(
+  "Given a pulled %s of %j, when commandsOf reads it, then it refuses, naming what it must carry",
+  (command, params, message) => {
+    expect(thrown(() => commandsOf([{ id: "c1", command, params }]))).toEqual({
+      type: WrongMessage,
+      message,
+    });
+  },
+);

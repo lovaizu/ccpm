@@ -129,6 +129,20 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Build plugins/spot/contract/, the forms that the page, the server, and the mod share, those of the server's new reads among them, with its tests, and have today's code import them.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "続くサーバー、mod、画面の作業が、この形だけを頼りに同時に作れるようにする。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

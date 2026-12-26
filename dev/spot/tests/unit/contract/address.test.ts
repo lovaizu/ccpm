@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { isEveryAddress, portsToTry, proofOf } from "../../../../../plugins/spot/contract/address";
+import {
+  isEveryAddress,
+  isToken,
+  newToken,
+  portsToTry,
+  proofOf,
+  TOKEN_HEADER,
+  tokenFragmentOf,
+  tokenIn,
+} from "../../../../../plugins/spot/contract/address";
 
 test("Given 0.0.0.0, when spot tells whether it is every address, then it is", () => {
   expect(isEveryAddress("0.0.0.0")).toBe(true);
@@ -28,3 +37,34 @@ test("Given a token, when the probe's proof is asked, then it is the token's SHA
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
   );
 });
+
+const TOKEN = "PM0mWATtMWrk8ORqrg_-0A";
+
+test("Given the header that carries the token, when its name is asked, then it is X-Spot-Token", () => {
+  expect(TOKEN_HEADER).toBe("X-Spot-Token");
+});
+
+test("Given two new tokens, when each is checked, then both are tokens, and they differ", () => {
+  const [first, second] = [newToken(), newToken()];
+  expect([isToken(first), isToken(second), first === second]).toEqual([true, true, false]);
+});
+
+test("Given text one character short, one long, padded, or of plain Base64, when each is checked, then none is a token", () => {
+  const wrong = [TOKEN.slice(1), `${TOKEN}a`, `${TOKEN.slice(2)}==`, `+/${TOKEN.slice(2)}`];
+  expect(wrong.map(isToken)).toEqual([false, false, false, false]);
+});
+
+test("Given a token, when its fragment of the page's address is made, then it is #token= and the token", () => {
+  expect(tokenFragmentOf(TOKEN)).toBe(`#token=${TOKEN}`);
+});
+
+test("Given the fragment of a token, when the token in it is asked, then it gives the token", () => {
+  expect(tokenIn(`#token=${TOKEN}`)).toBe(TOKEN);
+});
+
+test.each(["", `#other=${TOKEN}`, `#token=${TOKEN.slice(1)}`])(
+  "Given the fragment %j, when the token in it is asked, then it gives none",
+  (fragment) => {
+    expect(tokenIn(fragment)).toBeUndefined();
+  },
+);

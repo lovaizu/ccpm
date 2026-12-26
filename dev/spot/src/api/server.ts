@@ -1,11 +1,9 @@
 // How the page talks to spot's server.
 import * as v from "valibot";
 import { shown } from "../../../../plugins/spot/contract/message";
+import { TOKEN_HEADER } from "../../../../plugins/spot/contract/address";
 import { t } from "../i18n/language";
 import { tokenOf } from "./token";
-
-// Also in spot's server, as server/guard.ts's TOKEN_HEADER.
-const TOKEN_HEADER = "X-Spot-Token";
 
 export type ServerEvent = { event: string; data: unknown };
 

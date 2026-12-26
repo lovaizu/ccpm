@@ -1,7 +1,7 @@
 // What spot's server is started with, read from the environment that the mod gives it.
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
-import { isEveryAddress, portsToTry } from "../contract/address";
+import { isEveryAddress, isToken, portsToTry } from "../contract/address";
 
 // The longest path a Unix socket takes on macOS, whose limit is the lowest.
 const SOCKET_BYTES = 103;
@@ -13,7 +13,6 @@ const SOCKET_BYTES = 103;
 export const SETTINGS_PLACE = "the env of Claude Code's settings.json";
 
 export type Settings = {
-  /** As hooks/register.ts makes it and the page's api/token.ts reads it. */
   token: string;
   address: string;
   /** In the order that the page's server tries them, 0 asking the system for a free port. */
@@ -40,7 +39,7 @@ function required(env: Record<string, string | undefined>, name: string): string
 
 export function settingsOf(env: Record<string, string | undefined>): Settings {
   const token = required(env, "SPOT_TOKEN");
-  if (!/^[A-Za-z0-9_-]{22}$/.test(token)) {
+  if (!isToken(token)) {
     throw new WrongSetting("SPOT_TOKEN must be 22 characters of URL-safe Base64 without padding");
   }
   const address = env.SPOT_ADDRESS ?? "";

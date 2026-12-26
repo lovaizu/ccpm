@@ -5,11 +5,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { join, posix } from "node:path";
+import { htmlPartsOf, htmlPathOf } from "../contract/reads";
 import { markedHtml, pickerFor } from "./domain/marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
-
-/** Also in the page's features/kinds/html/FileHtml.tsx. */
-export const HTML_PATH = "/html/";
 
 // Every file that the HTML file loads is sent sandboxed, wherever the browser opens it, in the
 // page's frame, a tab of its own or a window that it opens, so that it takes an origin of no site,
@@ -46,8 +44,7 @@ export function sameInConstantTime(guess: string, secret: string): boolean {
 
 export function addressOf(path: string, token: string): string {
   const normal = posix.normalize(path);
-  const encoded = normal.split("/").map(encodeURIComponent).join("/");
-  return `${HTML_PATH}${keyOf(posix.dirname(normal), token)}/${encoded}`;
+  return htmlPathOf(keyOf(posix.dirname(normal), token), normal);
 }
 
 function folderOf(path: string, key: string, token: string): string | undefined {
@@ -78,16 +75,9 @@ function isHidden(path: string): boolean {
 }
 
 export function htmlFileOf(pathname: string, top: string, token: string): Response {
-  const [first, ...parts] = pathname.slice(HTML_PATH.length).split("/");
-  const key = first ?? /* istanbul ignore next -- split gives one part at least */ "";
-  let path: string;
-  try {
-    path = posix.normalize(decodeURIComponent(parts.join("/")));
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
-    return refusal(400, `the address ${pathname} isn't URL-encoded`);
-  }
+  const { key, path: decoded } = htmlPartsOf(pathname);
+  if (decoded === undefined) return refusal(400, `the address ${pathname} isn't URL-encoded`);
+  const path = posix.normalize(decoded);
   const folder = folderOf(path, key, token);
   if (folder === undefined) {
     return refusal(403, `${path} lies outside the folder of the HTML file that asks for it`);

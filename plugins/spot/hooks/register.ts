@@ -1,7 +1,7 @@
 // How spot meets the Claude Code session.
 import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
 import * as v from "../packages/valibot.js";
-import { isEveryAddress } from "../contract/address";
+import { isEveryAddress, newToken, tokenFragmentOf } from "../contract/address";
 import { stopParamsOf } from "../contract/commands";
 import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../contract/message";
 import { modelAnswerOf } from "../contract/models";
@@ -72,15 +72,6 @@ type State = {
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
 };
-
-// In the form that server/settings.ts checks and the page's api/token.ts reads.
-function newToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
 
 function serve(
   $: EngineInterface,
@@ -471,7 +462,7 @@ async function start($: EngineInterface, state: State, served: Served): Promise<
       `spot: the server stopped. Run /spot:up to start it again.${said === "" ? "" : ` It said: ${said}`}`,
     );
   });
-  const url = `${page}#token=${served.token}`;
+  const url = `${page}${tokenFragmentOf(served.token)}`;
   state.running = {
     served: { ...served, port: new URL(page).port },
     url,

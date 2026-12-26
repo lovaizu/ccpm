@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import {
   namesAskedOf,
   passageAskedOf,
@@ -7,6 +8,7 @@ import {
   namesCameOf,
   piecesPartOf,
 } from "../../../../../plugins/spot/contract/translation";
+import { thrown } from "../thrown";
 
 const TITLE = { id: 0, text: "Notes", headingLevel: 1 };
 const NAMES = [{ written: "note", name: "メモ" }];
@@ -30,3 +32,19 @@ test.each([
 test("Given a file's names, when they're read, then the list alone is given", () => {
   expect(namesCameOf({ names: NAMES })).toEqual(NAMES);
 });
+
+const BLOCK =
+  'a block of a passage must be an object of an "id", a whole number from 0, and a "text" that isn\'t blank, with a "headingLevel" from 1 to 6 where it\'s a heading';
+
+test.each([
+  ["a blank text", { id: 1, text: " \n" }, `${BLOCK}, not " \\n" at blocks.0.text`],
+  ["an id below 0", { id: -1, text: "Notes" }, `${BLOCK}, not -1 at blocks.0.id`],
+])(
+  "Given a passage's block with %s, when it's read, then it refuses, naming the block's form",
+  (_, block, message) => {
+    expect(thrown(() => passageAskedOf({ ...PASSAGE, blocks: [block] }))).toEqual({
+      type: WrongMessage,
+      message,
+    });
+  },
+);

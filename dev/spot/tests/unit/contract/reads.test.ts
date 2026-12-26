@@ -4,8 +4,11 @@ import {
   diffOf,
   fileLinesOf,
   htmlAddressOf,
+  htmlPartsOf,
+  htmlPathOf,
   keysOf,
   pullRequestFilesOf,
+  splitLines,
   treeOf,
 } from "../../../../../plugins/spot/contract/reads";
 import { thrown } from "../thrown";
@@ -65,3 +68,32 @@ test.each([
     expect(thrown(() => read(value))).toEqual({ type: WrongMessage, message });
   },
 );
+
+test.each([
+  ["", []],
+  ["a\n", ["a"]],
+  ["a\r\n\nb", ["a", "", "b"]],
+  ["a\n\n", ["a", ""]],
+  ["a\rb", ["a\rb"]],
+])("Given the text %j, when splitLines splits it, then it gives the lines %j", (text, lines) => {
+  expect(splitLines(text)).toEqual(lines);
+});
+
+test("Given a key and a path with a space and a #, when htmlPathOf makes the address, then it URL-encodes each part of the path", () => {
+  expect(htmlPathOf("key", "my docs/a#1.html")).toBe("/html/key/my%20docs/a%231.html");
+});
+
+test("Given an HTML file's address, when htmlPartsOf takes it apart, then it gives the key and the decoded path", () => {
+  expect(htmlPartsOf("/html/key/my%20docs/a%231.html")).toEqual({
+    key: "key",
+    path: "my docs/a#1.html",
+  });
+});
+
+test("Given a path that isn't under the HTML path, when htmlPartsOf takes it apart, then it gives no key", () => {
+  expect(htmlPartsOf("/api/tree")).toEqual({ key: "", path: "" });
+});
+
+test("Given an address that isn't URL-encoded, when htmlPartsOf takes it apart, then it gives the key and no path", () => {
+  expect(htmlPartsOf("/html/key/%zz")).toEqual({ key: "key", path: undefined });
+});

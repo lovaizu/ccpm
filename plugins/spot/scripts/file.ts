@@ -4,7 +4,7 @@ import { readFileSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import * as v from "../packages/valibot.js";
 import { jsonOf, JsonObject, parsed, WrongMessage } from "../contract/message";
-import type { FileLines } from "../contract/reads";
+import { type FileLines, splitLines } from "../contract/reads";
 import { NoSuchFile, Outside, realPathOf, rootOf } from "../server/root";
 
 // A larger file would make the page slow to draw, and the mod reads at most 4 MiB of what a script
@@ -42,12 +42,7 @@ function linesOf(path: string): string[] {
   if (bytes.subarray(0, SNIFF_BYTES).includes(0)) {
     throw new Refusal(`${path} is a binary file; spot shows text files only`);
   }
-  // Also in the page's features/kinds/html/htmlLines.ts, which compares a file's source with these
-  // lines.
-  const lines = new TextDecoder().decode(bytes).split(/\r?\n/);
-  // The line ending of the last line starts no line of its own.
-  if (lines.at(-1) === "") lines.pop();
-  return lines;
+  return splitLines(new TextDecoder().decode(bytes));
 }
 
 try {
