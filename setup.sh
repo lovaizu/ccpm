@@ -24,31 +24,28 @@ fi
 PATH=$(dirname "$mise"):$PATH
 export PATH
 
-# Without the user's own config, whose tools aren't the worktree's to install, and held to the
-# lock, which a plain install rewrites.
-MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-$HOME/.config}/mise" mise install --locked \
+# Without the user's own settings, in mise's own folder or in a folder above the worktree, as their
+# tools aren't the worktree's to install.
+export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
+MISE_CEILING_PATHS=$(dirname "$PWD")
+export MISE_CEILING_PATHS
+
+# Held to the lock, which a plain install rewrites.
+mise install --locked \
   || fail "installing the tools of .config/mise/" \
     "run what mise asks for above, or check that it reaches https://github.com"
 
 mise exec lefthook -- lefthook install \
   || fail "turning on the git hooks" "check that this folder is a git checkout you can write to"
 
-for tools in typescript claude-code mermaid; do
-  mise exec bun -- bun install --cwd "dev/checks/$tools" --frozen-lockfile \
-    || fail "installing the packages of dev/checks/$tools" \
-      "check that bun reaches its registry and that bun.lock there matches package.json"
-done
-
-claude_code=dev/checks/claude-code/node_modules
-# The package holds a placeholder until its install.cjs puts the real binary in.
-if ! "$claude_code/.bin/claude" --version >/dev/null 2>&1; then
-  mise exec node -- node "$claude_code/@anthropic-ai/claude-code/install.cjs" \
-    || fail "installing Claude Code's binary" "remove $claude_code"
-fi
+mise exec node bun -- sh dev/checks/packages.sh \
+  || fail "installing the packages of the checks" \
+    "check that bun reaches its registry and that each bun.lock in dev/checks matches the\
+ package.json beside it"
 
 # Inexact, so that a package someone added to the environment stays. The test-quality group needs
-# Python 3.11, and its complexipy has no built package for 3.15 on arm64, so uv would build it,
-# which takes a C and a Rust toolchain.
+# Python 3.11, and its complexipy has no built package for 3.15 on Linux on arm64, so uv would
+# build it, which takes a C and a Rust toolchain.
 mise exec uv -- uv sync --locked --inexact --python '>=3.11,<3.15' --project dev/checks/python \
   --group test-quality \
   || fail "installing the Python packages of dev/checks/python" \
@@ -84,8 +81,9 @@ playwright "$@" \
 # installed.
 shell_finds_tools() (
   [ -z "${MISE_SHELL:-}" ] || return 0
+  tools=$(mise ls --current --no-header | cut -d " " -f 1)
   PATH=$shell_path
-  for tool in mise lefthook uv node bun; do
+  for tool in mise $tools; do
     command -v "$tool" >/dev/null || return 1
   done
 )
