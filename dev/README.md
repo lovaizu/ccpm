@@ -81,7 +81,7 @@ main still takes only what passed every test that the change reaches.
 
 - [rn](rn/): rn's product vision, architecture strategy, and tests.
 - [overnight](overnight/): overnight's tests.
-- [spot](spot/): spot's page source, architecture, and tests.
+- [spot](spot/): spot's page source, product vision, architecture strategy, and tests.
 - [dog](dog/): dog's product vision, architecture strategy, and tests.
 - [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm
   follows.

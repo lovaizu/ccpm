@@ -34,7 +34,7 @@
         "The places that name the old document are dev/checks/typescript/oxlint.config.ts, dev/spot/DESIGN.md, dev/spot/README.md, and dev/README.md's Documentation list, which also names the product vision; keep in each only a reason that still holds."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

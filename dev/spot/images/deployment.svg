@@ -53,7 +53,7 @@
   <rect class="unit" x="50" y="80" width="560" height="120" rx="6"/>
   <text class="name mid" x="330" y="110" text-anchor="middle">Claude Code session</text>
   <text class="kind mid" x="330" y="130" text-anchor="middle">[Claude Code, the plugin spot]</text>
-  <text class="label mid" x="330" y="152" text-anchor="middle">/spot:up, /spot:dn, mod, worker, main loop, scripts</text>
+  <text class="label mid" x="330" y="152" text-anchor="middle">commands, mod, worker, main loop, scripts</text>
   <rect class="unit" x="50" y="250" width="250" height="90" rx="6"/>
   <text class="name mid" x="175" y="285" text-anchor="middle">server</text>
   <text class="kind mid" x="175" y="305" text-anchor="middle">[Bun process]</text>

@@ -22,8 +22,8 @@ const KINDS = readdirSync(new URL("../../spot/src/features/kinds/", import.meta.
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 const VIEWS = ["file", "diff"];
-// The parts of spot whose code holds no assertion, as dev/spot/architecture.md's Decisions say, and
-// the tests, whose types a developer trusts as they trust the code's.
+// The parts of spot whose code holds no assertion, as dev/spot/architecture-strategy.md's Core strategy says,
+// and the tests, whose types a developer trusts as they trust the code's.
 const ASSERTING_NOTHING = [
   ...["server", "hooks", "scripts"].map((part) => `**/plugins/spot/${part}/**`),
   `${PAGE}/**`,

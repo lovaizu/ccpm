@@ -1,0 +1,260 @@
+# spot architecture strategy
+
+## User stories
+
+- The user wants what catches their eye in Claude Code's work fixed as they meant it, by saying only
+  what to fix.
+- The user wants to give the next piece of feedback without waiting for the answer to the last.
+- The user wants to read each answer beside what it's about, when it suits them, and see which
+  feedback is done.
+- The user wants to judge what Claude Code made as its readers meet it, such as a document as it
+  reads or a slide deck as it works.
+- The user wants to review what their branch's pull request changes, with each fix as it's made.
+- The user wants to read what Claude Code made in English or Japanese, as if it had been written in
+  that language.
+- The user wants to give each piece of feedback once, and have it followed from then on.
+- The user wants to talk in the terminal about their feedback without telling it again.
+- The user wants to stop reviewing and pick it up later where they left off.
+- The user wants to review without leaving the way they already work in Claude Code.
+- The user wants to pay for no more than they ask for.
+- The user wants their code to reach no one else.
+- spot's developer wants to change one part of spot without breaking another.
+
+## Solution strategy
+
+### Core strategy
+
+- spot is a Claude Code plugin with a page in the user's browser, so that the user sees what Claude
+  Code made as it looks while their session goes on.
+- Claude Code itself does all of the model's work, so that the user sets up no account or key, and
+  spot itself sends their code nowhere else.
+- What two parts of spot hand each other takes its form from one valibot schema, which its type
+  comes from, and the linter refuses a type taken on the code's word, so that a form that one side
+  alone changed fails a check, and data in a wrong shape fails where it comes in.
+- The page is built on Solid 2 and takes Solid's own way for each case that it has one for, so that
+  a developer who knows Solid 2 can change the page.
+
+### Concept model
+
+- A pick names lines of the source file, and on a JSON file the part's path too, in the version that
+  the user saw, whatever the page draws, so that Claude Code changes the very thing that they meant.
+- A working tree holds one review, resolved threads among it, so that feedback given once holds for
+  every later comment on that work.
+
+![spot's concepts of a comment and its work](images/concept-model-review.svg)
+
+![spot's concepts that the page and the session hand on](images/concept-model-handoffs.svg)
+
+![spot's concepts of what was said on the page](images/concept-model-said.svg)
+
+- Pick: the place in a file that the user points at or selects.
+- Comment: what the user asks about a Pick, or about no file.
+- Reply: what the user says next in a Thread, an answer on a card among them.
+- Thread: the talk on one Comment.
+- Message: what a Work says in its Thread, a card that asks the user to choose or allow among them.
+- Work: one run of Claude Code on a Comment or a Reply.
+- Handover note: what a Work tells the terminal's session as it ends.
+- Review: all that was said on the page in one working tree.
+- File: a file of the repository as the working tree holds it.
+- Diff: what the branch's pull request changes in one File, the fixes not yet pushed among it.
+- Command: what the page asks of the session.
+- Event: what the server tells the page as it happens.
+- Session status: what the session does beside the page, such as the branch it's on.
+- View: where the user stands on the page.
+- Preferences: what the user sets on the page for every repository.
+- Translation: one block of a File's prose in the page's language.
+- Names: what the things that a File tells of are called in the page's language.
+
+### Components
+
+- The mod alone calls Claude Code's engine, so that a change of the engine reaches one component.
+- Each Comment goes to a worker of its own, a subagent in the background that's given the Comment
+  and the Review alone, so that the user waits on no other work, and each answer costs only what its
+  Comment needs.
+- The mod runs one Work at a time on each File, so that no two Works write over each other.
+- The server keeps the Review, and the mod alone words it for Claude Code, so that the main loop and
+  every worker read the same words.
+- The page keeps each file kind's code apart, reached through a registry, and its folders import
+  only downward, so that a developer adds or changes a kind without breaking another.
+
+![spot's components](images/components.svg)
+
+- page (Solid web app): answers for what the user reads and sends, and for the place that each Pick
+  names.
+- picker (script): answers for picking and translating inside an HTML file's frame, which the page
+  can't reach.
+- server (Bun server): answers for keeping what was said and set on the page, for what reaches the
+  repository from a browser, and for telling the page of each change.
+- commands (skills): answers for letting the user or Claude start and stop spot.
+- mod (mod): answers for what Claude Code is given from the page, such as which Work takes each
+  Comment and when, and how a Translation is asked for.
+- worker (agent): answers for one Comment's answer and fix.
+- main loop (prompt): answers for the terminal's talk going on with the Review in mind, undoing no
+  worker's fix.
+- scripts (script): answers for reading the repository's files and its pull request's changes.
+
+Oxlint fails on an import cycle and on an import against the order of the page's folders, and no
+tool checks the direction between these layers.
+
+| State | Held by | For how long |
+|---|---|---|
+| The Review, with its Threads | server | As long as the working tree |
+| The View | server | As long as the working tree |
+| The Preferences | server | Until the user deletes spot's data |
+| The Session status | server | While the server runs |
+| The Works that wait and run, and each Thread's worker | mod | As long as the session's process |
+| The server's address and token | mod | As long as the session, its resumption included |
+| Translations and Names | page | Until the browser's storage fills |
+
+### Flows
+
+- The page reaches the session only through the server, which holds each Command until the mod pulls
+  it, as the mod can't listen for requests.
+- A worker writes to its Thread only by spot's tool, so that each Message lands beside what it's
+  about.
+
+#### A comment is answered and fixed
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  participant L as main loop
+  U->>P: Pick, Comment
+  P->>B: Command
+  B->>M: Command
+  B->>M: Review
+  M->>W: Comment, Review
+  M->>L: Comment
+  W->>M: Message
+  M->>B: Message
+  M->>L: Message
+  B->>P: Event
+  P->>U: Message, File
+  W->>M: Handover note
+  M->>L: Handover note
+```
+
+#### The page reads what only the session can give
+
+- The Diff comes from git in the working tree, not from GitHub, so that a fix shows before it's
+  pushed.
+- A Translation takes the same way, the mod asking Claude's model in place of a script.
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant S as scripts
+  U->>P: File
+  P->>B: Command
+  B->>M: Command
+  M->>S: Command
+  S->>M: File, Diff
+  M->>B: File, Diff
+  B->>P: Event
+  P->>U: File, Diff
+```
+
+#### A work asks what only the user can settle
+
+- A worker asks the user's choice on a card and ends, and the Reply resumes it, as a subagent can't
+  use Claude Code's own question.
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant B as server
+  participant M as mod
+  participant W as worker
+  W->>M: Message
+  M->>B: Message
+  B->>P: Event
+  P->>U: Message
+  U->>P: Reply
+  P->>B: Command
+  B->>M: Command
+  M->>W: Reply, Review
+```
+
+#### An HTML file is reviewed as it looks
+
+- An HTML file runs in a sandbox with no origin of its own, and reads the repository only in its own
+  folder and below, so that its scripts, and those that it loads from other sites, reach neither the
+  page nor the rest of the code.
+
+```mermaid
+sequenceDiagram
+  actor U as user
+  participant P as page
+  participant H as picker
+  participant B as server
+  P->>B: File
+  B->>P: File
+  P->>H: File
+  B->>H: File
+  U->>H: Pick
+  H->>P: Pick
+```
+
+### Deployment
+
+- The server is a Bun process that the mod starts and pulls from, as the mod can fetch but can't
+  listen.
+- The mod reaches the server over a Unix socket that only the session's user can open, so that what
+  starts workers stays off the network.
+- The server takes the page's requests only with the secret in the address that `/spot:up` gives, so
+  that no one else who reaches the port reaches the code.
+- The server listens on loopback, or on every address inside a Docker Sandbox, on the first free of
+  ten ports, so that the user publishes ports to the sandbox's host only once.
+
+![spot's deployment](images/deployment.svg)
+
+The user installs spot into Claude Code from the ccpm marketplace, runs `/spot:up` in a session in
+their repository, and opens the address that it gives in their browser.
+
+### Directory structure
+
+- The plugin holds the page and the packages as built, so that the user installs Bun and no package.
+
+```text
+plugins/spot/                what Claude Code installs for the user
+├── skills/                  commands
+├── agents/                  worker
+├── domain/                  main loop
+├── hooks/                   mod
+├── server/                  server, picker
+├── scripts/                 scripts
+├── packages/                the packages that the server, the mod, and the scripts use, as built
+└── dist/                    page, as built
+dev/spot/                    what only spot's developers need
+├── src/                     page
+├── packages/                the build of plugins/spot/packages/
+└── tests/                   the unit and E2E tests
+```
+
+## Test strategy
+
+| Check | Test target | Kind | When | Exit criteria or measure |
+|---|---|---|---|---|
+| Lint | Parts | Quality | During the work | 0 findings. |
+| Static analysis | Parts | Quality | During the work | 0 findings. |
+| Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
+| Unit testing | Parts | Quality | During the work | Every case passes. |
+| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |
+| Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in the working tree or in spot's data folder. |
+| Security testing | Architecture | Quality | During the work | Each request for the code from other than the user's page, or from a shown file beyond its folder, is refused. |
+| Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code and of GitHub's command-line tool, the real thing gives the same result as the double. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run reaches its result with no stop that a fault caused. |
+| Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
+| Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
+| Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
+| Performance testing | Product | Benchmark | At stages | The wait and the cost of what the user asks for, such as a Translation. |
+| Long-run testing | Product | Benchmark | At stages | The memory that the server holds over a long review. |
+| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md). |
