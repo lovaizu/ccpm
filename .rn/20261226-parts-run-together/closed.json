@@ -55,6 +55,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend two sentences that the last mends left out of step: the note on the steps in plugins/rn/domain/best-practices/prompt/template.md, and the docstring of main in plugins/rn/domain/scripts/steering/command.py.",
+      "kind": "meta",
+      "rests_on": [
+        "No script changes what it does: in command.py, only the docstring's words."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
