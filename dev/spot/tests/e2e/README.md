@@ -16,8 +16,8 @@ ring that shows Doing, as issue #257 reports a scrollbar that came and went ther
 heights of the state's line and of the row under the reply field in Doing and in Done, as a change
 of either moves the thread when the work ends.
 
-The question follows
-[spot's README](../../../../plugins/spot/README.md#can-you-ask-claude-code-something-before-you-open-a-file),
+The question follows the question on no file in
+[spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
 of its own, as the golden path follows the Walkthrough, which opens a file first.
 

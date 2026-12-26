@@ -9,6 +9,15 @@
 ### Changed
 
 - rn thinks a change through before it proposes it, so it asks you only about ones you need, and tells you briefly what each is for and what it would affect.
+- The architecture document that rn makes is now the architecture strategy, アーキテクチャ方針 in Japanese.
+- Each user story in the architecture strategy that rn makes now says why, as `As a <role>, I want <want>, so that <why>.`, and rn asks you only where what it reads points to different wants.
+- The architecture strategy holds only how your whole product is built and tested to bring its user stories about, leaving out each branch, data field, and single file.
+- rn changes the architecture strategy only where your work changes the product's scope, its components' roles, or its structure.
+- The README that rn makes stays short as your product grows, holding only what a newcomer decides and starts by.
+- The product vision that rn makes stays short as your product grows, holding only what its developers decide by.
+- The code that rn makes for your product has tests that fail when a request calls an outside service more often than its result needs.
+- rn designs and tests your product by its user stories, and its design says which part holds each piece of state and for how long.
+- Where a tool checks your product's dependency direction, rn's design has it fail on each dependency against that direction.
 - rn tries a prompt it makes at each point where the prompt's AI judges, before you try it whole on a real request, and fixes what a trial shows only once you agree.
 
 ## [0.18.1] - 2026-12-23

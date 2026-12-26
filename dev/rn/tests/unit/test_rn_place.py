@@ -30,7 +30,7 @@ def test_a_slug_of_another_form_is_refused(slug: str) -> None:
 def test_each_path_of_the_work_follows_from_its_name() -> None:
     """Given the work in the worktree /home/ada/invoices.
     When its paths are asked.
-    Then each lies where the architecture's Directory structure names it."""
+    Then each lies in the work's own folder of the worktree's .rn/."""
     work = WorkPlace("/home/ada/invoices", NAME)
     folder = f"/home/ada/invoices/.rn/{NAME}"
     assert (work.folder, work.steering, work.closed, work.tasks) == (

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from steering.stages import Flow
 
-# The look of the line, which the user judges when they try the work (the architecture's S3).
+# The look of the line, which the user judges when they try the work.
 _BETWEEN = " › "
 
 
