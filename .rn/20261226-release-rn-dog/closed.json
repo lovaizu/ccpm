@@ -1,0 +1,19 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Raise plugin.json of rn to 0.19.0 and of dog to 0.3.0, and turn each CHANGELOG's Unreleased heading into its version and 2026-12-26, by the section Release of .claude/rules/plugin-development.md.",
+      "kind": "general",
+      "rests_on": [
+        "The files are plugins/{rn,dog}/.claude-plugin/plugin.json and plugins/{rn,dog}/CHANGELOG.md; nothing else changes unless it holds a version that disagrees.",
+        "Both rise in the middle part, as each adds or changes what its users see before 1.0.",
+        "The orchestrator compared each entry under the Unreleased headings with the changes since rn--v0.18.1 and dog--v0.2.0 and found none wrong and none missing, so the entries stay as written."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
