@@ -82,6 +82,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Wrap the lines of dev/spot/DESIGN.md that this branch changed at the width of the prose around them.",
+      "kind": "general",
+      "rests_on": [
+        "The words stay as they are, as dog read them on the user's behalf."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
