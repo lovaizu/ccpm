@@ -32,7 +32,8 @@
         "The orchestrator compared each entry under the Unreleased headings with the changes since rn--v0.18.1 and dog--v0.2.0 and found none wrong and none missing, so the entries stay as written."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
