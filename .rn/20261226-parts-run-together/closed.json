@@ -84,6 +84,29 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Have plugins/rn/domain/orchestrator.md plan one feature too so that its parts are made at the same time, with its line in plugins/rn/CHANGELOG.md, and generator.md only where a part's maker needs it.",
+      "kind": "prompt",
+      "rests_on": [
+        "Today's passages, `Where the work allows it, divide it into tasks that change none of the same files and use nothing that each other makes` under The tasks, and the one on running roles at the same time under Starting a role, make parts that use each other's results wait in turn, so one role makes a whole feature. Replace them, and keep the prompt no longer than it has to be.",
+        "The plan divides the work so that its parts can be made at the same time: what passes between the parts, such as the functions with their inputs and outputs or the form of the data, and which files each part holds are settled first; each part is then made and tested on that alone, not waiting for the parts it uses; and the whole is joined and tried at the end, as its people use it.",
+        "The first task, which puts each deliverable in its place in the shape it ends in with `TODO(rn@ccpm):` marks, is the natural place to settle that, since each part then stands in its own file with its interface, and the parts are joined from the start. Look whether it serves, and prefer it to any new step.",
+        "The purpose is to shorten the user's wait, so the orchestrator judges when to divide: a work so small that settling and dividing cost more than they save stays one task.",
+        "A role that finds what was settled between the parts wrong can't change it alone, as others rest on it, so it has to reach the orchestrator. See whether a point does that already.",
+        "Look whether the same words serve the refactoring, whose tasks are one for each kind of deliverable, and the inspection, and add none for them where they do. A refactorer still takes its deliverable whole.",
+        "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task.",
+        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways.",
+        "What the last Round's runs showed: the orchestrator passed over the bullet on dividing and never weighed it, in five of five plans of a feature. Two things led it away. The hearing's third step says that `one of development and tests makes the code and its tests together`, which it read as one task for all the code. And `or shares a file with it` read as a ground not to divide, where the plan should give each part files of its own.",
+        "A wording that leads it there is tried, in /tmp/claude-1000/s/091599110224/scratchpad/tried.diff: in seven plans it weighed dividing each time, kept a feature of a few hundred lines whole with its reason, divided two larger features and two large mends into parts made at the same time, and had the shared cause mended first. Take what it says into orchestrator.md, in as few words as keep its three points: the parts made at the same time in files of their own that the first task lays out, the hearing's step speaking of a task for each part, and the decisions holding how the tasks divide the work, or why it stays whole.",
+        "The CHANGELOG's line on the prompts that rn makes still speaks only of parts that don't need each other, while N17 now has one piece of work planned so that its parts are made at the same time."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
     }
   ]
 }
