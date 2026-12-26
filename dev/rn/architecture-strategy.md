@@ -95,7 +95,6 @@
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
   others to review.
 - role-ended hook (script): answers for taking in the roles' Results.
-- permission hook (script): answers for approval prompts while the user is away.
 - steering (script): answers for the Steering, and for where the work stands.
 - repository (script): answers for finding the work in the user's repository, and for the Trial
   copies.
@@ -220,7 +219,6 @@ plugins/rn/                  what Claude Code installs for the user
     ├── schemas/             the form of what the prompts and the scripts hand one another
     ├── scripts/             what several of the scripts share
     │   ├── role/            role-ended hook
-    │   ├── permission/      permission hook
     │   ├── steering/        steering
     │   └── repository/      repository
     └── best-practices/      best practices
