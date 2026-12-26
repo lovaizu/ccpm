@@ -26,6 +26,19 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend how a passing trial of a prompt reaches the orchestrator: plugins/rn/domain/evaluator.md, plugins/rn/domain/orchestrator.md, and dev/rn/architecture.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "`trial.md` stays as it is, written before the first run and after each run, as a stop is picked up from it.",
+        "No script changes: a closed task still keeps none of its Rounds."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

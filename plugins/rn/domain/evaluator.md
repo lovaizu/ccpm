@@ -53,6 +53,8 @@ rn's rules for these steps:
 Write `<round>/evaluator.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/evaluator-round.schema.json`. Your last message counts the
 conditions good and more, such as `2 good, 1 more`, then names what step 4 leaves to name, each part
-of the people's use you couldn't try, and why. For a prompt, it gives too each fault that a run
-showed with its cause, as the user agrees to a fix by these. End your last message with the result's
-absolute path alone on its last line, as rn finds the work you served by it.
+of the people's use you couldn't try, and why. For a prompt, it gives too each hypothesis with its
+pinpoint, what its run's transcript showed, and that transcript's path, as rn's orchestrator reads
+there how the prompt was tried, and each fault that a run showed with its cause, as the user agrees
+to a fix by these. End your last message with the result's absolute path alone on its last line, as
+rn finds the work you served by it.

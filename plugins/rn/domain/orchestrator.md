@@ -310,8 +310,8 @@ rn's rules for these steps:
     gives what the work asks of an AI. Its one job is the role-play that the items of the `prompt`
     best practice's N4 open with, given in their words with the prompt's task and the worktree. The
     facts and the places to judge that it wrote down go in the task's `rests_on`.
-  - The prompt's evaluator forms the hypotheses and verifies each at its pinpoint, as `trial.md` in
-    the Round's folder shows.
+  - The prompt's evaluator forms the hypotheses and verifies each at its pinpoint, as its last
+    message shows.
   - At the hand-over, the user's try is the prompt's user acceptance test (UAT): they run a real
     request through the product as it ships, as only that shows that the prompt stands up to use.
     You judge the run by its transcript, as the last condition of the `prompt` best practice says.

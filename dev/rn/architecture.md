@@ -456,8 +456,11 @@ Strategies:
   generator designs and makes the prompt. The evaluator forms the hypotheses, verifies each at its
   pinpoint in a new folder of its own, and judges each run's transcript, writing them to `trial.md`
   in the Round's folder, in Markdown, as only the orchestrator reads it, as prose, and no script
-  builds on it. The orchestrator takes the user's try as the prompt's user acceptance test, judges
-  its transcript, and gets the user's agreement to a fix, which goes to the generator.
+  builds on it. The evaluator's last message gives each hypothesis with its pinpoint, what its run's
+  transcript showed, and that transcript's path, beside each fault with its cause, as the folder goes
+  once a trial finds nothing short. The orchestrator takes the user's try as the prompt's user
+  acceptance test, judges its transcript, and gets the user's agreement to a fix, which goes to the
+  generator.
   [P2.1, P3.1, P4.1]\
   Intent: what each hands on shows whether its steps were taken, and no mend made for one run's
   case lands without the user's agreement.\
@@ -546,7 +549,7 @@ sequenceDiagram
     end
     E->>H: ends, naming its result (Result) [P7.4]
     H->>S: hands on the result (Result) [P7.4]
-    E-->>O: gives its answer on each condition, and each fault that a run of a prompt showed with its cause (Result) [P4.2]
+    E-->>O: gives its answer on each condition, and for a prompt, what each hypothesis's run showed and each fault with its cause (Result) [P4.2]
     opt the trial finds more to do [P4.2]
       O->>O: weighs the change that each finding asks for (Result) [P5.1]
       opt a run of a prompt showed a fault [P2.1]
