@@ -2,10 +2,13 @@
 // shows. The double of Claude Code's engine carries the mod's processes and requests to the real
 // server, and each case stands in for the page over HTTP.
 import { afterEach, expect, test } from "bun:test";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import * as v from "valibot";
-import { newRepository, newFolder } from "../folders";
+import { committedRepository, git, newRepository, newFolder } from "../folders";
 import { aString } from "../matchers";
 import { envOf, PLUGIN } from "../processes";
+import { ghAnswering } from "../server/gh";
 import { eventOf, nextOf, settle, type Engine } from "./engine";
 import { COMMENT, COMMENT_PROMPT, NEXT, started, toldMainLoop, WORKER } from "./mod";
 import translated from "./recorded/claude-code-2.1.358.json";
@@ -47,10 +50,9 @@ const Thread = v.looseObject({
     }),
   ),
 });
-const Ready = v.object({ threads: v.array(Thread) });
+const Ready = v.object({ threads: v.array(Thread), session: v.unknown() });
 
-async function joined() {
-  const top = newRepository();
+async function joined(serverEnv: Record<string, string> = {}, top: string = newRepository()) {
   const data = newFolder();
   const engine = await started();
   const unanswered = new Set<Promise<unknown>>();
@@ -59,7 +61,7 @@ async function joined() {
   Object.assign(engine.$.plugin, { root: PLUGIN });
   Object.assign(engine.$.process, {
     hookEnv: async () => ({ CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ID: "5066d301" }),
-    spawn: (request: Spawn) => serverProcess(top, request),
+    spawn: ({ argv, env }: Spawn) => serverProcess(top, { argv, env: { ...env, ...serverEnv } }),
   });
   Object.assign(engine.$.http, {
     fetch: (url: string, init: { method?: string; body?: string; socketPath?: string } = {}) => {
@@ -110,7 +112,8 @@ async function joined() {
     if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
   }
 
-  async function threads() {
+  // What a page that opens now is given.
+  async function ready() {
     const leave = new AbortController();
     const response = await ask("/api/events", "GET", undefined, leave.signal);
     const decoder = new TextDecoder();
@@ -120,9 +123,11 @@ async function joined() {
       if (text.includes("\n\n")) break;
     }
     leave.abort();
-    const data = /^data: (.*)$/m.exec(text)?.[1] ?? "";
-    return v.parse(Ready, JSON.parse(data)).threads;
+    return v.parse(Ready, JSON.parse(/^data: (.*)$/m.exec(text)?.[1] ?? ""));
   }
+
+  const threads = async () => (await ready()).threads;
+  const session = async () => (await ready()).session;
 
   async function pullNow(): Promise<void> {
     engine.tick();
@@ -135,7 +140,7 @@ async function joined() {
   }
 
   async function pickModel(model: string): Promise<void> {
-    await send("/api/preferences", "PUT", { model });
+    await send("/api/preferences", "PATCH", { model });
   }
 
   // What the page's stream brings of `events` while `act` runs, up to the first result.
@@ -161,8 +166,14 @@ async function joined() {
     return heard;
   }
 
+  // A file where the folder of the work was, as a folder's mode doesn't stop a test run as root.
+  function makeUnkept(): void {
+    rmSync(join(top, ".spot"), { recursive: true });
+    writeFileSync(join(top, ".spot"), "");
+  }
+
   await up();
-  return { engine, up, quiet, send, threads, pullNow, give, pickModel, hears };
+  return { session, makeUnkept, engine, up, quiet, send, threads, pullNow, give, pickModel, hears };
 }
 
 type Joined = Awaited<ReturnType<typeof joined>>;
@@ -451,5 +462,67 @@ test("Given a comment that the mod can't add to the conversation, when the page 
     ],
     [],
     [],
+  ]);
+});
+
+test("Given .spot/ unwritable, when a worker writes a message, then the tool tells the worker that it isn't in the thread, and the page shows none", async () => {
+  const spot = await joined();
+  await commented(spot, COMMENT, ON_README);
+  spot.makeUnkept();
+  const told = await writes(spot, WORKER, "Got it: Say hello.");
+  const [thread] = await spot.threads();
+  expect<unknown>([told, thread?.exchanges[0]?.messages]).toEqual([
+    {
+      deny: expect.stringMatching(
+        /^spot: your message isn't in the thread: the change can't be kept: .*\. Post it again\.$/,
+      ),
+    },
+    undefined,
+  ]);
+});
+
+test("Given .spot/ unwritable, when the worker reports, then the terminal says how the work stands", async () => {
+  const spot = await joined();
+  await commented(spot, COMMENT, ON_README);
+  spot.makeUnkept();
+  await reports(spot);
+  expect(spot.engine.argsOf("ui.toast").map(([text]) => text)).toEqual([
+    expect.stringMatching(
+      /^spot: the work on README\.md, line 3 is done, but the page doesn't show it: the change can't be kept: /,
+    ),
+  ]);
+});
+
+test("Given a branch with a pull request, when a turn ends and then a work, then gh runs once after each, and the page is told the branch and the pull request", async () => {
+  const top = committedRepository({});
+  git(top, "checkout", "-q", "-b", "feature");
+  const gh = ghAnswering("an open pull request");
+  const spot = await joined({ PATH: gh.PATH }, top);
+  const ran = async (count: number) => {
+    while (gh.runs() < count) await Bun.sleep(5);
+    return gh.runs();
+  };
+  const atStart = await ran(1);
+  await spot.engine.raise("turn.start", eventOf("turn.start, the user's prompt"));
+  await spot.engine.raise("turn.complete", eventOf("turn.complete, the user's prompt"));
+  await spot.quiet();
+  const afterTurn = await ran(2);
+  await commented(spot, COMMENT, ON_README);
+  await reports(spot);
+  const afterWork = await ran(3);
+  await Bun.sleep(50);
+  expect<unknown>([atStart, afterTurn, afterWork, gh.runs(), await spot.session()]).toEqual([
+    1,
+    2,
+    3,
+    3,
+    expect.objectContaining({
+      branch: "feature",
+      pullRequest: {
+        number: 329,
+        url: "https://github.com/lovaizu/ccpm/pull/329",
+        state: "open",
+      },
+    }),
   ]);
 });

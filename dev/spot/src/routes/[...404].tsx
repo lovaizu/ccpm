@@ -1,7 +1,8 @@
 import BelowHeader from "../elements/BelowHeader";
-import { t } from "../i18n/language";
+import { useWords } from "../i18n/words";
 
 export default function NotFound() {
+  const t = useWords();
   return (
     <BelowHeader>
       <section class="p-4">

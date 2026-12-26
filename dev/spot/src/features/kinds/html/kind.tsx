@@ -4,8 +4,8 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
-import { wordsOf } from "../../../i18n/language";
-import type { LineRange } from "../../../state/feedback";
+import { useWordsOf } from "../../../i18n/words";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import { htmlProse } from "../../sheet/fileProse";
 import type { Body, Kind } from "../../sheet/kind";
 import { createRenderedTranslation } from "../../sheet/renderedTranslation";
@@ -18,9 +18,14 @@ import { words } from "./words";
 // A browser opens a file of these extensions from the disk as HTML.
 const HTML = /\.html?$/i;
 
-const say = wordsOf(words);
+type Say = ReturnType<typeof useWordsOf<(typeof words)["en"]>>;
 
-function openFormOnPart(onPick: (range: LineRange) => void, part: Part, text?: string): void {
+function openFormOnPart(
+  say: Say,
+  onPick: (range: LineRange) => void,
+  part: Part,
+  text?: string,
+): void {
   if (part.kind === "lines") onPick({ ...part.range, ...(text !== undefined && { text }) });
   else if (part.kind === "changed") toast.info(say("pickedChanged"));
   else toast.info(say("pickedOutside"));
@@ -34,6 +39,7 @@ function withNew(before: DrawnText[], texts: DrawnText[]): DrawnText[] {
 export const html: Kind = {
   takes: (path) => HTML.test(path),
   file: (handed) => {
+    const say = useWordsOf(words);
     // Off again at each switch of the view, so that a file shown again starts with Point off.
     const [pointing, setPointing] = createSignal(() => {
       handed.rendered();
@@ -63,12 +69,20 @@ export const html: Kind = {
         path={handed.path}
         pointing={pointing()}
         translated={handed.translated()}
+        language={handed.language()}
+        model={handed.model()}
+        htmlAddress={handed.htmlAddress}
+        hearChanges={handed.hearChanges}
+        onCopy={handed.onCopy}
         translations={translations()}
         onTranslateAnew={() => setTexts([])}
         onTexts={(drawn) => setTexts((before) => withNew(before, drawn))}
-        onPick={(marks, source) => openFormOnPart(onPick, partOf(handed.lines(), source, marks))}
+        onPick={(marks, source) =>
+          openFormOnPart(say, onPick, partOf(handed.lines(), source, marks))
+        }
         onSelect={(selected) =>
           openFormOnPart(
+            say,
             onPick,
             spanOf(handed.lines(), selected.shown, selected.first, selected.last),
             selected.text,

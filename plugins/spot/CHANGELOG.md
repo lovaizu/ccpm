@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- What you're writing on the page, a comment, a reply, or your picks on a card, stays as you open another file, until you send or cancel it, resolve its thread, or reload the page.
+- Where a file can't be read, its threads and what you're writing in them stay beside it.
+- Turning **Translate** off and on again asks again for the parts that didn't get a whole translation.
+- The file list, files, and diffs open sooner.
+
+### Fixed
+
+- While `gh` is slow to name your pull request, the rest of the page no longer waits for it.
+- Where spot can't write in `.spot/`, the page says why and shows nothing that it didn't save.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

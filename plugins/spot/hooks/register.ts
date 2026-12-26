@@ -1,53 +1,38 @@
-// How spot meets the Claude Code session.
-import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
-import * as v from "../packages/valibot.js";
-import { isEveryAddress, newToken, tokenFragmentOf } from "../contract/address";
-import { stopParamsOf } from "../contract/commands";
-import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../contract/message";
-import { modelAnswerOf } from "../contract/models";
-import type { Session } from "../contract/session";
+// What spot does as Claude Code tells it something, and as the page commands.
+import type { AgentReportInput, EngineInterface, Register } from "claude-code";
+import type { Command } from "../contract/commands";
+import { WrongMessage } from "../contract/message";
+import type { ToldByMod } from "../contract/mod";
+import type { SessionStatus } from "../contract/session";
+import type { Decision, Ending, Said, State as Stand, Thread } from "../contract/thread";
 import {
-  type Decision,
-  type Ending,
-  permissionAnswerOf,
-  type PermissionRequest,
-  type Said,
-  type State as Stand,
-} from "../contract/thread";
-import { routeOf, type Asked, type ModelRoute } from "./commands";
-import { headerOf } from "./header";
-import { Heard } from "./heard";
-import { isPublished } from "./published";
-import { keepServed, takeServed, type Served } from "./resume";
-import { messageTold, reviewOf, reviewTold, withNews, withReview, type Talk } from "./review";
-import { THREAD_DESCRIPTION, THREAD_INPUT, saidOf } from "./said";
-import { addressOf, startResultOf, judgmentOf, type Judgment } from "./sandbox";
-import { Untold, type Post } from "./untold";
-import { Workers } from "./workers";
+  type Asked,
+  messageTold,
+  reviewTold,
+  saidOf,
+  talkOf,
+  THREAD_DESCRIPTION,
+  THREAD_INPUT,
+  withNews,
+  withReview,
+  workOf,
+} from "./domain/prompts";
+import {
+  type Completed,
+  type Completion,
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "./domain/translation";
+import { Heard, type Post, Untold, Workers } from "./domain/workers";
+import { Refused, serverClient, Unreached } from "./infra/serverClient";
+import { type Around, down, keep, resume, type Server, up } from "./lifecycle";
 
-const PULL_MS = 250;
-// The host that the mod's requests name; the Unix socket, not the name, reaches the server.
-const SOCKET_URL = "http://spot";
-const READY = /^ready (\S+)$/m;
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
-// The longest that the engine lets a fetch wait; past it, a permission request goes to the
-// terminal's dialog.
-const PERMISSION_WAIT_MS = 600_000;
 const DENIED = "The user denied this on spot's page.";
 const WORKER = "spot:worker";
-
-type Running = {
-  served: Served;
-  url: string;
-  socket: string;
-  pull: Timer;
-  isStopping: boolean;
-  ended: Promise<void>;
-};
-// Also in the server, as server/relay.ts's Command.
-const Commands = v.array(JsonObject({ id: v.string(), command: v.string(), params: JsonRecord() }));
-
-type Command = v.InferOutput<typeof Commands>[number];
 
 type Call = {
   id: string;
@@ -59,47 +44,21 @@ type Call = {
 
 type PermissionEnded = { id: string; request: string };
 
-type State = {
-  running?: Running;
-  session: Session;
+type Mod = {
+  server: Server;
+  status: SessionStatus;
   isPulling: boolean;
+  // Why the last pull of the page's commands was refused, so that the terminal says it once.
+  pullRefusal?: string;
   workers: Workers<Asked>;
   heard: Heard;
-  review: Talk[];
+  review: Thread[];
   // The main loop is told the review once in each conversation, as the server first runs in it.
   isReviewOwed: boolean;
   untold: Untold;
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
 };
-
-function serve(
-  $: EngineInterface,
-  env: Record<string, string>,
-  stopped: (said: string) => void,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    let isReady = false;
-    let printed = "";
-    let said = "";
-    // The stream rejects its first pull alone, where the server can't start, as the engine's types
-    // say, so a rejection comes only before the server is ready.
-    void (async () => {
-      const server = $.process.spawn({ argv: ["bun", `${$.plugin.root}/server/index.ts`], env });
-      for await (const { stream, text } of server) {
-        if (stream === "stderr") said += text;
-        else printed += text;
-        const page = isReady ? undefined : READY.exec(printed)?.[1];
-        if (page !== undefined) {
-          isReady = true;
-          resolve(page);
-        }
-      }
-      if (isReady) stopped(said.trim());
-      else reject(new Error(said.trim() || "the server stopped before it was ready"));
-    })().catch(reject);
-  });
-}
 
 function inputOf(e: {
   tool: string;
@@ -116,101 +75,96 @@ function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   return sorted(one) === sorted(Object(other));
 }
 
-// The engine counts no time of a hook's call of $ against the hook's budget, as it would a wait of
-// the hook's own.
-async function askPage(
-  $: EngineInterface,
-  socket: string,
-  asked: PermissionRequest & { id: string },
-): Promise<Decision | undefined> {
-  let answered: HttpResponse;
-  try {
-    answered = await $.http.fetch(`${SOCKET_URL}/permissions`, {
-      method: "POST",
-      body: JSON.stringify(asked),
-      socketPath: socket,
-      timeoutMs: PERMISSION_WAIT_MS,
-    });
-  } catch (error) {
-    /* istanbul ignore if -- the engine throws Error alone */
-    if (!(error instanceof Error)) throw error;
-    return undefined;
-  }
-  return permissionAnswerOf(jsonOf(answered.text, "the server's answer to a permission request"))
-    .decision;
+// The server's client says what the server or the engine did; any other error names its kind.
+function whyOf(error: unknown): string {
+  return error instanceof Refused || error instanceof Unreached ? error.message : String(error);
 }
 
-async function postToPage(
+/** Of what the page only shows, which is dropped with no word while no server runs. */
+async function tellPage(
   $: EngineInterface,
-  state: State,
-  path: string,
-  message: Record<string, unknown>,
-  lost: string,
+  mod: Mod,
+  told: ToldByMod,
+  what: string,
 ): Promise<void> {
-  if (state.running === undefined) return;
+  const socket = mod.server.running?.socket;
+  if (socket === undefined) return;
   try {
-    await $.http.fetch(`${SOCKET_URL}${path}`, {
-      method: "POST",
-      body: JSON.stringify(message),
-      socketPath: state.running.socket,
-    });
+    await serverClient($, socket).tell(told);
   } catch (error) {
-    $.ui.toast(`spot: ${lost} didn't reach the page: ${String(error)}`);
+    $.ui.toast(`spot: ${what} didn't reach the page: ${whyOf(error)}`);
   }
 }
 
-async function postToThread($: EngineInterface, state: State, post: Post): Promise<void> {
-  if (state.running === undefined) {
-    state.untold.keep(post);
-    return;
-  }
-  await postToPage($, state, post.path, post.message, post.lost);
+function lackOf({ told, where }: Post): string {
+  const place = where ?? "no file";
+  if (told.to === "/messages") return `the thread on ${place} lacks a worker's message`;
+  let stands: string;
+  if (told.to === "/states") stands = told.state === "done" ? "is done" : "is under way";
+  else stands = "stopped" in told.ending ? "was stopped" : `failed (${told.ending.failed})`;
+  return `the work on ${place} ${stands}, but the page doesn't show it`;
 }
 
-function postState($: EngineInterface, state: State, id: string, stands: Stand): Promise<void> {
-  if (stands === "done") state.untold.ended(id);
-  return postToThread($, state, {
-    path: "/states",
-    message: { id, state: stands },
-    lost: "where a comment stands",
+function tellLack($: EngineInterface, post: Post, refused: Refused): void {
+  $.ui.toast(`spot: ${lackOf(post)}: ${refused.message}`);
+}
+
+/**
+ * Tells the server what's still untold of the threads, and `post` after it. What no server answers
+ * is kept for a later telling. Gives why the server refused `post`, where it did.
+ */
+async function tellThreads(
+  $: EngineInterface,
+  mod: Mod,
+  post?: Post,
+): Promise<Refused | undefined> {
+  let refusal: Refused | undefined;
+  await mod.untold.tell(post, async (each) => {
+    const socket = mod.server.running?.socket;
+    if (socket === undefined) return false;
+    try {
+      await serverClient($, socket).tell(each.told);
+    } catch (error) {
+      if (error instanceof Unreached) return false;
+      /* istanbul ignore if -- the server's client refuses a telling by these two alone */
+      if (!(error instanceof Refused)) throw error;
+      if (each === post) refusal = error;
+      else tellLack($, each, error);
+    }
+    return true;
   });
+  return refusal;
 }
 
-function postEnding($: EngineInterface, state: State, id: string, ending: Ending): Promise<void> {
-  state.untold.ended(id);
-  return postToThread($, state, {
-    path: "/endings",
-    message: { id, ...ending },
-    lost: "how a worker's work ended",
-  });
+// Where no tool call waits to hear of the refusal.
+async function tellStands($: EngineInterface, mod: Mod, post: Post): Promise<void> {
+  const refused = await tellThreads($, mod, post);
+  if (refused !== undefined) tellLack($, post, refused);
 }
 
-async function tellKept($: EngineInterface, state: State): Promise<void> {
-  for (const post of state.untold.takeKept()) {
-    await postToPage($, state, post.path, post.message, post.lost);
-  }
+function tellState($: EngineInterface, mod: Mod, work: Asked, state: Stand): Promise<void> {
+  if (state === "done") mod.untold.ended(work.id);
+  const told = { to: "/states", id: work.id, state } as const;
+  return tellStands($, mod, { told, thread: work.thread, where: work.where });
 }
 
-async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
-  const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
-  const { model } = modelAnswerOf(jsonOf(answered.text, "the server's workers' model"));
-  return model === undefined ? {} : { model };
+function tellEnding($: EngineInterface, mod: Mod, work: Asked, ending: Ending): Promise<void> {
+  mod.untold.ended(work.id);
+  const told = { to: "/endings", id: work.id, ending } as const;
+  return tellStands($, mod, { told, thread: work.thread, where: work.where });
 }
 
 // While no server runs, the page takes nothing new, so the review as the mod last read it stands
 // for work that waited behind another work on its file.
-async function reviewFrom($: EngineInterface, state: State): Promise<Talk[]> {
-  if (state.running === undefined) return state.review;
-  const answered = await $.http.fetch(`${SOCKET_URL}/review`, {
-    socketPath: state.running.socket,
-  });
-  state.review = reviewOf(answered.text);
-  return state.review;
+async function reviewFrom($: EngineInterface, mod: Mod): Promise<Thread[]> {
+  const socket = mod.server.running?.socket;
+  if (socket !== undefined) mod.review = await serverClient($, socket).review();
+  return mod.review;
 }
 
-async function keepReview($: EngineInterface, state: State): Promise<void> {
+async function keepReview($: EngineInterface, mod: Mod): Promise<void> {
   try {
-    await reviewFrom($, state);
+    await reviewFrom($, mod);
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
     if (!(error instanceof Error)) throw error;
@@ -230,11 +184,11 @@ async function tellMainLoop($: EngineInterface, text: string, what: string): Pro
   }
 }
 
-async function tellReview($: EngineInterface, state: State): Promise<void> {
-  state.isReviewOwed = false;
+async function tellReview($: EngineInterface, mod: Mod): Promise<void> {
+  mod.isReviewOwed = false;
   let told: string | undefined;
   try {
-    told = reviewTold(await reviewFrom($, state));
+    told = reviewTold(talkOf(await reviewFrom($, mod)));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
     if (!(error instanceof Error)) throw error;
@@ -251,294 +205,238 @@ function stopWorker($: EngineInterface, agentId: string): void {
 
 async function spawnWorker(
   $: EngineInterface,
-  state: State,
+  mod: Mod,
   work: Asked & { prompt: string },
 ): Promise<Ending | undefined> {
-  const chosen = state.running === undefined ? {} : await modelOf($, state.running.socket);
-  const review = state.heard.first(work.thread, await reviewFrom($, state), work.id);
-  if (state.workers.isStopped(work)) return { stopped: true };
+  const socket = mod.server.running?.socket;
+  const model = socket === undefined ? undefined : await serverClient($, socket).model();
+  const threads = await reviewFrom($, mod);
+  const news = mod.heard.first(work.thread, talkOf(threads), work.id);
+  if (mod.workers.isStopped(work)) return { stopped: true };
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
-    prompt: withReview(work.prompt, review),
+    prompt: withReview(work.prompt, news.talks),
     description: `spot's comment on ${work.path ?? "no file"}`,
-    ...chosen,
+    ...(model !== undefined && { model }),
   });
   if (spawned.agentId === undefined) {
     return { failed: `spot: the worker didn't start: ${spawned.deny}` };
   }
-  if (state.workers.isStopped(work)) stopWorker($, spawned.agentId);
-  state.workers.started(work, spawned.agentId);
+  news.taken();
+  if (mod.workers.isStopped(work)) stopWorker($, spawned.agentId);
+  mod.workers.started(work, spawned.agentId);
   return undefined;
 }
 
 // The worker's turn starts before the send resolves, so it counts as working on the reply first.
 async function sendReply(
   $: EngineInterface,
-  state: State,
+  mod: Mod,
   work: Asked & { reply: string },
 ): Promise<Ending | undefined> {
-  const agentId = state.workers.agentOf(work.thread);
+  const agentId = mod.workers.agentOf(work.thread);
   if (agentId === undefined) {
     return {
       failed:
         "spot: no worker took this thread in this session, so none goes on with what it found. Send the reply as a new comment.",
     };
   }
-  const news = state.heard.since(work.thread, await reviewFrom($, state));
-  state.workers.started(work, agentId);
-  const sent = await $.session.send({ to: { agentId }, text: withNews(work.reply, news) });
-  return sent.isDelivered
-    ? undefined
-    : { failed: `spot: the thread's worker didn't take the reply: ${sent.reason}` };
+  const news = mod.heard.since(work.thread, talkOf(await reviewFrom($, mod)));
+  mod.workers.started(work, agentId);
+  const sent = await $.session.send({ to: { agentId }, text: withNews(work.reply, news.talks) });
+  if (!sent.isDelivered) {
+    return { failed: `spot: the thread's worker didn't take the reply: ${sent.reason}` };
+  }
+  news.taken();
+  return undefined;
 }
 
-async function startWork($: EngineInterface, state: State, work: Asked): Promise<void> {
+async function startWork($: EngineInterface, mod: Mod, work: Asked): Promise<void> {
   let ending: Ending | undefined;
   try {
-    ending = "prompt" in work ? await spawnWorker($, state, work) : await sendReply($, state, work);
+    ending = "prompt" in work ? await spawnWorker($, mod, work) : await sendReply($, mod, work);
   } catch (error) {
-    ending = { failed: `spot: ${String(error)}` };
+    ending = { failed: `spot: ${whyOf(error)}` };
   }
   if (ending === undefined) {
-    await postState($, state, work.id, "doing");
+    await tellState($, mod, work, "doing");
     return;
   }
-  const following = state.workers.end(work);
-  await postEnding($, state, work.id, ending);
-  if (following !== undefined) await startWork($, state, following);
+  const following = mod.workers.end(work);
+  await tellEnding($, mod, work, ending);
+  if (following !== undefined) await startWork($, mod, following);
 }
 
 // Taken before the main loop is told, so that a stop sent meanwhile finds the work.
-async function takeWork($: EngineInterface, state: State, work: Asked): Promise<{ taken: true }> {
-  state.untold.took(work.id);
-  const isFirst = state.workers.take(work);
+async function takeWork($: EngineInterface, mod: Mod, work: Asked): Promise<{ taken: true }> {
+  mod.untold.took(work.id);
+  const isFirst = mod.workers.take(work);
   await tellMainLoop($, work.told, "a comment or reply of the page");
-  if (isFirst) void startWork($, state, work);
+  if (isFirst) void startWork($, mod, work);
   return { taken: true };
-}
-
-function tellServer(
-  $: EngineInterface,
-  socket: string,
-  path: "/parts" | "/results",
-  message: Record<string, unknown>,
-): Promise<HttpResponse> {
-  return $.http.fetch(`${SOCKET_URL}${path}`, {
-    method: "POST",
-    body: JSON.stringify(message),
-    socketPath: socket,
-  });
 }
 
 // Each part reaches the server before the next is read, so that the page gets them in the model's
 // order, and the answer after them.
 async function askModel(
   $: EngineInterface,
-  socket: string,
-  route: ModelRoute,
-  { id, params }: Command,
+  mod: Mod,
+  id: string,
+  asked: {
+    request: Completion;
+    partsOf?: (nextWritten: string) => unknown[];
+    result: (completed: Completed) => unknown;
+  },
 ): Promise<unknown> {
-  const request = route.request(params);
-  const partsEndedBy = route.partsOf?.(params);
-  const reply = $.model.stream(request);
+  const reply = $.model.stream(asked.request);
   for await (const { text } of reply) {
-    const part = partsEndedBy?.(text) ?? [];
-    if (part.length > 0) await tellServer($, socket, "/parts", { id, part });
+    const part = asked.partsOf?.(text) ?? [];
+    if (part.length > 0) {
+      await tellPage($, mod, { to: "/parts", id, part }, "part of a translation");
+    }
   }
-  return route.result(await reply.result, params);
+  return asked.result(await reply.result);
 }
 
+// The `model` calls run through the session's own client, which counts toward its cost.
 async function dispatch(
   $: EngineInterface,
-  state: State,
-  socket: string,
-  command: Command,
+  mod: Mod,
+  command: Exclude<Command, { command: "stop" }>,
 ): Promise<unknown> {
-  const route = routeOf(command.command);
-  if (route === undefined) return { error: `spot: no command "${command.command}"` };
-  if (route.to === "worker") return takeWork($, state, route.work(command.params, command.id));
-  if (route.to === "slash") {
-    // Claude Code holds the command until the session is idle, as the page shows the user.
-    const ran = await $.command.run({ command: route.name });
-    return { text: ran.text ?? "" };
+  switch (command.command) {
+    case "comment":
+    case "reply":
+      return takeWork($, mod, workOf(command));
+    case "passage": {
+      const { params } = command;
+      return askModel($, mod, command.id, {
+        request: passageRequest(params),
+        partsOf: passagePartsOf(params),
+        result: (completed) => passageEnded(completed, params),
+      });
+    }
+    case "names":
+      return askModel($, mod, command.id, {
+        request: namesRequest(command.params),
+        result: namesCame,
+      });
+    case "compact":
+    case "clear": {
+      // Claude Code holds the command until the session is idle, as the page shows the user.
+      const ran = await $.command.run({ command: command.command });
+      return { text: ran.text ?? "" };
+    }
   }
-  if (route.to === "model") return askModel($, socket, route, command);
-  const ran = await $.process.run(["bun", `${$.plugin.root}/scripts/${route.script}.ts`], {
-    stdin: JSON.stringify(command.params),
-  });
-  return ran.exitCode === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
 }
 
-function postSession($: EngineInterface, state: State): void {
-  void postToPage($, state, "/session", state.session, "the state of the session");
+function tellSession($: EngineInterface, mod: Mod): void {
+  void tellPage($, mod, { to: "/session", status: mod.status }, "the state of the session");
 }
 
-function setBusy($: EngineInterface, state: State, isBusy: boolean): void {
-  state.session = { ...state.session, isBusy };
-  postSession($, state);
+function setBusy($: EngineInterface, mod: Mod, isBusy: boolean): void {
+  mod.status = { ...mod.status, isBusy };
+  tellSession($, mod);
 }
 
-async function refresh($: EngineInterface, state: State): Promise<void> {
-  if (state.running === undefined) return;
-  let header: Omit<Session, "isBusy">;
+async function refresh($: EngineInterface, mod: Mod): Promise<void> {
+  if (mod.server.running?.socket === undefined) return;
+  let usage: Awaited<ReturnType<EngineInterface["session"]["usage"]>>;
   try {
-    header = await headerOf($);
+    usage = await $.session.usage();
   } catch (error) {
-    $.ui.toast(`spot: the page's header can't show the session: ${String(error)}`);
+    $.ui.toast(`spot: the page's header can't show the context used: ${String(error)}`);
     return;
   }
+  const { tokens, window, percent } = usage.context;
   // Whether a turn runs as it stands now, as one may have started or ended during the read.
-  state.session = { isBusy: state.session.isBusy, ...header };
-  postSession($, state);
+  mod.status = {
+    isBusy: mod.status.isBusy,
+    ...(tokens !== undefined && percent !== undefined && { context: { tokens, window, percent } }),
+  };
+  tellSession($, mod);
 }
 
 async function runCommand(
   $: EngineInterface,
-  state: State,
-  socket: string,
-  command: Command,
+  mod: Mod,
+  command: Exclude<Command, { command: "stop" }>,
 ): Promise<void> {
   let result: unknown;
   try {
-    result = await dispatch($, state, socket, command);
+    result = await dispatch($, mod, command);
   } catch (error) {
     // The page that sent the command is the one to hear why it failed.
-    result = { error: `spot: ${command.command} failed: ${String(error)}` };
+    result = { error: `spot: ${command.command} failed: ${whyOf(error)}` };
   }
-  await tellServer($, socket, "/results", { id: command.id, result });
+  const told = { to: "/results", id: command.id, result } as const;
+  await tellPage($, mod, told, `the result of ${command.command}`);
 }
 
-function stopWork($: EngineInterface, state: State, ids: string[]): void {
-  for (const agentId of state.workers.agentsOn(ids)) stopWorker($, agentId);
-  for (const { id } of state.workers.drop(ids)) void postEnding($, state, id, { stopped: true });
+function stopWork($: EngineInterface, mod: Mod, ids: string[]): void {
+  for (const agentId of mod.workers.agentsOn(ids)) stopWorker($, agentId);
+  for (const work of mod.workers.drop(ids)) void tellEnding($, mod, work, { stopped: true });
 }
 
 // The cards' ends go to the server from here, not from the call that asked them, as the engine
 // refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
-async function pull($: EngineInterface, state: State, socket: string): Promise<void> {
-  if (state.isPulling) return;
-  state.isPulling = true;
-  for (const ended of state.permissionsEnded.splice(0)) {
-    void postToPage($, state, "/permission-ends", ended, "how a permission request ended");
+async function pull($: EngineInterface, mod: Mod, socket: string): Promise<void> {
+  if (mod.isPulling) return;
+  mod.isPulling = true;
+  for (const ended of mod.permissionsEnded.splice(0)) {
+    const told = { to: "/permission-ends", ...ended } as const;
+    void tellPage($, mod, told, "how a permission request ended");
   }
+  let commands: Command[] = [];
   try {
-    const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
-    for (const command of parsed(Commands, jsonOf(taken.text, "the server's commands"))) {
-      if (command.command === "stop") stopWork($, state, stopParamsOf(command.params).exchanges);
-      else void runCommand($, state, socket, command);
+    commands = await serverClient($, socket).commands();
+    mod.pullRefusal = undefined;
+  } catch (error) {
+    // One that no server answered is left to the next pull.
+    const why = whyOf(error);
+    if (!(error instanceof Unreached) && why !== mod.pullRefusal) {
+      mod.pullRefusal = why;
+      $.ui.toast(`spot: the page's commands didn't reach the session: ${why}`);
     }
-  } finally {
-    state.isPulling = false;
+    mod.isPulling = false;
+    return;
   }
-}
-
-async function start($: EngineInterface, state: State, served: Served): Promise<string> {
-  const hooked = await $.process.hookEnv();
-  // The session's id in full would take the socket's path past the 103 bytes that
-  // server/settings.ts allows.
-  const socket = `${hooked.CLAUDE_PLUGIN_DATA}/${hooked.CLAUDE_CODE_SESSION_ID?.slice(0, 8)}.sock`;
-  const env = {
-    SPOT_TOKEN: served.token,
-    SPOT_ADDRESS: served.address,
-    SPOT_PORT: served.port,
-    SPOT_SOCKET: socket,
-    SPOT_DATA:
-      hooked.CLAUDE_PLUGIN_DATA ??
-      /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
-    SPOT_WORKING: state.untold.working().join(","),
-  };
-  // For /spot:dn to wait on. Promise.withResolvers would say it in one line, but the engine's
-  // library, ES2023, has none.
-  let hasEnded: () => void;
-  const ended = new Promise<void>((resolve) => (hasEnded = resolve));
-  const page = await serve($, env, (said) => {
-    const stopped = state.running;
-    stopped?.pull.cancel();
-    state.running = undefined;
-    hasEnded();
-    // The user who ran /spot:dn hears of the stop from its answer.
-    if (stopped?.isStopping === true) return;
-    $.ui.toast(
-      `spot: the server stopped. Run /spot:up to start it again.${said === "" ? "" : ` It said: ${said}`}`,
-    );
-  });
-  const url = `${page}${tokenFragmentOf(served.token)}`;
-  state.running = {
-    served: { ...served, port: new URL(page).port },
-    url,
-    socket,
-    pull: $.clock.every(PULL_MS, () => void pull($, state, socket)),
-    isStopping: false,
-    ended,
-  };
-  await tellKept($, state);
-  if (state.isReviewOwed) await tellReview($, state);
-  void refresh($, state);
-  return url;
-}
-
-async function startAgain($: EngineInterface, state: State, sessionId: string): Promise<void> {
-  try {
-    const served = await takeServed($, sessionId);
-    if (served !== undefined) await start($, state, served);
-  } catch (error) {
-    /* istanbul ignore if -- the engine and spot's code throw Error alone */
-    if (!(error instanceof Error)) throw error;
-    $.ui.toast(
-      `spot: the server didn't start again as the session resumed: ${error.message}. Run /spot:up to start it.`,
-    );
+  for (const command of commands) {
+    if (command.command === "stop") stopWork($, mod, command.params.exchanges);
+    else void runCommand($, mod, command);
   }
+  // The server answers, so it takes what got no answer before.
+  await tellThreads($, mod);
+  mod.isPulling = false;
 }
 
-// SANDBOX_NAME comes from outside the mod, so a value that names no sandbox is refused before the
-// server starts. SPOT_ADDRESS goes to the server as it stands, which refuses a wrong one.
-async function runStart(
+// The terminal's dialog, where Claude Code shows one, stays open beside the card, and the first
+// answer counts: the page's, returned while the dialog is open, closes it.
+async function decisionOnCard(
   $: EngineInterface,
-  state: State,
-): Promise<{ result: string } | { deny: string }> {
-  const sandboxName = await $.env.get("SANDBOX_NAME");
-  let judgment: Judgment;
+  mod: Mod,
+  socket: string,
+  call: Call,
+): Promise<Decision | undefined> {
+  const request = crypto.randomUUID();
+  const asked = { id: call.id, request, tool: call.tool, input: call.input };
+  let decision: Decision | undefined;
   try {
-    judgment = judgmentOf(sandboxName);
+    decision = await Promise.race([
+      serverClient($, socket).ask(asked),
+      call.settled.then(() => undefined),
+    ]);
   } catch (error) {
-    /* istanbul ignore if -- judgmentOf() throws Error alone */
-    if (!(error instanceof Error)) throw error;
-    return { deny: error.message };
+    // A server that didn't answer has stopped, or the wait is over, and its card may be open.
+    if (!(error instanceof Unreached)) {
+      $.ui.toast(`spot: no card shows the permission request on spot's page: ${whyOf(error)}`);
+      return undefined;
+    }
   }
-  const address =
-    state.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
-  let url: string;
-  try {
-    url = state.running?.url ?? (await start($, state, { token: newToken(), address, port: "" }));
-  } catch (error) {
-    /* istanbul ignore if -- the engine and spot's code throw Error alone */
-    if (!(error instanceof Error)) throw error;
-    return { deny: `spot: the server didn't start: ${error.message}` };
+  if (decision === undefined && mod.server.running?.socket !== undefined) {
+    mod.permissionsEnded.push({ id: call.id, request });
   }
-  // Each /spot:up asks again, as the user publishes the port once an earlier answer said to. A
-  // published port can't open the page of a server on one address, so that asks nothing.
-  const isPortPublished =
-    judgment.isInsideSbx && isEveryAddress(address) && (await isPublished($, url));
-  return { result: startResultOf(judgment, address, url, isPortPublished) };
-}
-
-async function runStop($: EngineInterface, state: State): Promise<{ result: string }> {
-  const running = state.running;
-  if (running === undefined) {
-    return { result: "spot's server doesn't run in this session, so there was nothing to stop." };
-  }
-  running.isStopping = true;
-  await keepReview($, state);
-  try {
-    await $.http.fetch(`${SOCKET_URL}/stop`, { method: "POST", socketPath: running.socket });
-  } catch {
-    // The server may end before its answer reaches the mod; its end below is what counts.
-  }
-  await running.ended;
-  const { port } = new URL(running.url);
-  return {
-    result: `spot's server stopped, and port ${port} is free. The next /spot:up goes on where you left off.`,
-  };
+  return decision;
 }
 
 function endingOf(e: AgentReportInput): Ending | undefined {
@@ -547,9 +445,24 @@ function endingOf(e: AgentReportInput): Ending | undefined {
   return undefined;
 }
 
+function aroundServer($: EngineInterface, mod: Mod): Around {
+  return {
+    working: () => mod.untold.working(),
+    tick: (socket) => void pull($, mod, socket),
+    started: async () => {
+      await tellThreads($, mod);
+      if (mod.isReviewOwed) await tellReview($, mod);
+      void refresh($, mod);
+    },
+    // The next server ends the cards that it finds open.
+    ended: () => void mod.permissionsEnded.splice(0),
+  };
+}
+
 export const register: Register = (on) => {
-  const state: State = {
-    session: { isBusy: false },
+  const mod: Mod = {
+    server: {},
+    status: { isBusy: false },
     isPulling: false,
     workers: new Workers(),
     heard: new Heard(),
@@ -582,13 +495,13 @@ export const register: Register = (on) => {
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($) => runStart($, state));
-  on("tool.run", { tool: "mcp__spot__stop" }, ($) => runStop($, state));
+  on("tool.run", { tool: "mcp__spot__start" }, ($) => up($, mod.server, aroundServer($, mod)));
+  on("tool.run", { tool: "mcp__spot__stop" }, ($) => down($, mod.server, () => keepReview($, mod)));
 
   // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
   // a card that asked for each message would hold the thread silent until the user allowed it.
   on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
-    const work = state.workers.workOf(e.agentId);
+    const work = mod.workers.workOf(e.agentId);
     if (work === undefined) {
       return { deny: "spot: only a worker that spot started on a comment writes to a thread." };
     }
@@ -600,11 +513,16 @@ export const register: Register = (on) => {
       if (!(error instanceof WrongMessage)) throw error;
       return { deny: `spot: ${error.message}` };
     }
-    await postToThread($, state, {
-      path: "/messages",
-      message: { id: work.id, ...said },
-      lost: "a worker's message",
+    const refused = await tellThreads($, mod, {
+      told: { to: "/messages", id: work.id, said },
+      thread: work.thread,
+      where: work.where,
     });
+    if (refused !== undefined) {
+      return {
+        deny: `spot: your message isn't in the thread: ${refused.message}. Post it again.`,
+      };
+    }
     await tellMainLoop($, messageTold(work.where, said), "a worker's message");
     return { result: "It's in the thread." };
   });
@@ -614,50 +532,37 @@ export const register: Register = (on) => {
   // dialog answered first.
   on("tool.call", async ($, e, next) => {
     const { agentId } = e;
-    const work = state.workers.workOf(agentId);
+    const work = mod.workers.workOf(agentId);
     if (agentId === undefined || work === undefined) return next(e);
     let settle = /* istanbul ignore next -- the promise replaces it at once */ () => {};
     const settled = new Promise<void>((resolve) => {
       settle = resolve;
     });
     const call: Call = { id: work.id, agentId, tool: e.tool, input: inputOf(e), settled };
-    state.calls.add(call);
+    mod.calls.add(call);
     try {
       return await next(e);
     } finally {
-      state.calls.delete(call);
+      mod.calls.delete(call);
       settle();
     }
   });
 
-  // The terminal's dialog, where Claude Code shows one, stays open beside the card, and the first
-  // answer counts: the page's, returned while the dialog is open, closes it. A hook beneath that
-  // decides settles the request, with no card.
+  // A hook beneath that decides settles the request, with no card.
   on("classic.PermissionRequest", async ($, e, next) => {
     const beneath = await next(e);
-    const call = [...state.calls].find(
+    const call = [...mod.calls].find(
       (each) =>
         each.agentId === e.agent_id &&
         each.tool === e.tool_name &&
         sameInput(each.input, e.tool_input),
     );
-    if (beneath.decision !== undefined || call === undefined || state.running === undefined) {
+    const socket = mod.server.running?.socket;
+    if (beneath.decision !== undefined || call === undefined || socket === undefined) {
       return beneath;
     }
-    const asked = {
-      id: call.id,
-      request: crypto.randomUUID(),
-      tool: e.tool_name,
-      input: Object(e.tool_input),
-    };
-    const decision = await Promise.race([
-      askPage($, state.running.socket, asked),
-      call.settled.then(() => undefined),
-    ]);
-    if (decision === undefined) {
-      state.permissionsEnded.push({ id: call.id, request: asked.request });
-      return beneath;
-    }
+    const decision = await decisionOnCard($, mod, socket, call);
+    if (decision === undefined) return beneath;
     return {
       decision:
         decision === "allow" ? { behavior: "allow" } : { behavior: "deny", message: DENIED },
@@ -665,15 +570,15 @@ export const register: Register = (on) => {
   });
 
   on("turn.start", ($, e, next) => {
-    if (e.agentId === undefined) setBusy($, state, true);
+    if (e.agentId === undefined) setBusy($, mod, true);
     return next(e);
   });
 
   on("turn.complete", ($, e, next) => {
     if (e.agentId !== undefined) return next(e);
-    setBusy($, state, false);
+    setBusy($, mod, false);
     // The turn may have checked out a branch, opened a pull request, and filled the context.
-    void refresh($, state);
+    void refresh($, mod);
     return next(e);
   });
 
@@ -681,16 +586,16 @@ export const register: Register = (on) => {
   // the main loop's work goes on undisturbed. The next comment or reply on the file starts once the
   // hook has returned, as a worker takes no message sent to it while its report is under way.
   on("agent.report", async ($, e, next) => {
-    const work = state.workers.workOf(e.agentId);
+    const work = mod.workers.workOf(e.agentId);
     if (work === undefined) return next(e);
-    const following = state.workers.end(work);
-    if (following !== undefined) $.clock.after(0, () => void startWork($, state, following));
+    const following = mod.workers.end(work);
+    if (following !== undefined) $.clock.after(0, () => void startWork($, mod, following));
     const ending = endingOf(e);
     if (ending === undefined) {
-      await postState($, state, work.id, "done");
+      await tellState($, mod, work, "done");
       await tellMainLoop($, e.text, "a worker's handover note");
     } else {
-      await postEnding($, state, work.id, ending);
+      await tellEnding($, mod, work, ending);
     }
     return { consumed: "spot took the worker's report for the page and the session" };
   });
@@ -701,26 +606,25 @@ export const register: Register = (on) => {
   // it was told, as the review told again would fill the conversation again at once.
   on("classic.SessionStart", ($, e, next) => {
     if (e.source === "compact") {
-      void refresh($, state);
+      void refresh($, mod);
       return next(e);
     }
-    if (state.running !== undefined) {
-      void tellReview($, state);
-      void refresh($, state);
+    if (mod.server.running?.socket !== undefined) {
+      void tellReview($, mod);
+      void refresh($, mod);
       return next(e);
     }
-    state.isReviewOwed = true;
-    if (e.source === "resume") void startAgain($, state, e.session_id);
+    mod.isReviewOwed = true;
+    if (e.source === "resume") void resume($, mod.server, e.session_id, aroundServer($, mod));
     return next(e);
   });
 
   on("session.end", async ($, e, next) => {
-    const running = state.running;
     // A /clear or a /resume goes on in this process, with the server; else the process ends, and
     // the server with it.
-    if (running !== undefined && e.reason !== "clear" && e.reason !== "resume") {
+    if (e.reason !== "clear" && e.reason !== "resume") {
       // The session ends whatever happens; `claude --resume` then leaves the start to /spot:up.
-      await keepServed($, e.resume.id, running.served).catch(() => undefined);
+      await keep($, mod.server, e.resume.id).catch(() => undefined);
     }
     return next(e);
   });

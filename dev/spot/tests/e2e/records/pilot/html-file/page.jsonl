@@ -1,8 +1,8 @@
-{"at":1798279758270,"kind":"did","name":"open the page","passed":true}
-{"at":1798279758731,"kind":"did","name":"open docs/slides.html","passed":true}
-{"at":1798279758772,"kind":"did","name":"press Point","passed":true}
-{"at":1798279758824,"kind":"did","name":"pick the first slide's paragraph","passed":true}
-{"at":1798279758873,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1798279758961,"kind":"then","name":"the thread names the paragraph's line, and the comment shows Doing","passed":true,"saw":{"stand":"Doing","asked":"A comment from spot's page on docs/slides.html, line 19:\n\nSay what tidy is in this line."}}
-{"at":1798279759006,"kind":"did","name":"press Stop","passed":true}
-{"at":1798279759201,"kind":"then","name":"the thread says that the work was stopped","passed":true,"saw":"stopped"}
+{"at":1798287753917,"kind":"did","name":"open the page","passed":true}
+{"at":1798287754063,"kind":"did","name":"open docs/slides.html","passed":true}
+{"at":1798287754100,"kind":"did","name":"press Point","passed":true}
+{"at":1798287754155,"kind":"did","name":"pick the first slide's paragraph","passed":true}
+{"at":1798287754191,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1798287754385,"kind":"then","name":"the thread names the paragraph's line, and the comment shows Doing","passed":true,"saw":{"stand":"Doing","asked":"A comment from spot's page on docs/slides.html, line 19:\n\nSay what tidy is in this line."}}
+{"at":1798287754419,"kind":"did","name":"press Stop","passed":true}
+{"at":1798287754605,"kind":"then","name":"the thread says that the work was stopped","passed":true,"saw":"stopped"}

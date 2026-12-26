@@ -6,10 +6,10 @@
  "chromium": "160.0.8195.19",
  "claudeCode": "2.1.346",
  "model": "claude-opus-5-5",
- "gh": "2.105.0",
- "project": "/tmp/spot-e2e-IhpBAG/tidy",
+ "gh": "2.108.0",
+ "project": "/tmp/spot-e2e-3ihHbB/tidy",
  "start": {
-  "head": "a29071247102a5d1addc7b269f53937d2c0f70bf",
+  "head": "0cbb9015dee731ad4858b263ec7a8f45d35478ff",
   "isClean": true,
   "isWorkKept": false
  },

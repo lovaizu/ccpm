@@ -1,11 +1,11 @@
-{"at":1798282453131,"kind":"did","name":"open the page","passed":true}
-{"at":1798282483675,"kind":"did","name":"open a thread on each screen","passed":true}
-{"at":1798282484271,"kind":"then","name":"at 1280 pixels, no file open holds its layout","passed":true,"saw":{"cards":1}}
-{"at":1798282484855,"kind":"then","name":"at 1280 pixels, README.md rendered holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
-{"at":1798282485304,"kind":"then","name":"at 1280 pixels, README.md as source holds its layout","passed":true,"saw":{"cards":1}}
-{"at":1798282485780,"kind":"then","name":"at 1280 pixels, README.md as source with the comment form holds its layout","passed":true,"saw":{"cards":2}}
-{"at":1798282486545,"kind":"then","name":"at 1280 pixels, README.md's diff, rendered holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
-{"at":1798282486995,"kind":"then","name":"at 1280 pixels, README.md's diff as source holds its layout","passed":true,"saw":{"cards":1}}
-{"at":1798282487913,"kind":"then","name":"at 1280 pixels, docs/slides.html holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":664.3125}}
-{"at":1798282488576,"kind":"then","name":"at 1280 pixels, docs/options.json holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
-{"at":1798282489564,"kind":"then","name":"at 1280 pixels, docs/design.md translated holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
+{"at":1798287754666,"kind":"did","name":"open the page","passed":true}
+{"at":1798287783751,"kind":"did","name":"open a thread on each screen","passed":true}
+{"at":1798287784238,"kind":"then","name":"at 1280 pixels, no file open holds its layout","passed":true,"saw":{"cards":1}}
+{"at":1798287784759,"kind":"then","name":"at 1280 pixels, README.md rendered holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
+{"at":1798287785216,"kind":"then","name":"at 1280 pixels, README.md as source holds its layout","passed":true,"saw":{"cards":1}}
+{"at":1798287785696,"kind":"then","name":"at 1280 pixels, README.md as source with the comment form holds its layout","passed":true,"saw":{"cards":2}}
+{"at":1798287786252,"kind":"then","name":"at 1280 pixels, README.md's diff, rendered holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
+{"at":1798287786706,"kind":"then","name":"at 1280 pixels, README.md's diff as source holds its layout","passed":true,"saw":{"cards":1}}
+{"at":1798287787320,"kind":"then","name":"at 1280 pixels, docs/slides.html holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":664.3125}}
+{"at":1798287787837,"kind":"then","name":"at 1280 pixels, docs/options.json holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}
+{"at":1798287788588,"kind":"then","name":"at 1280 pixels, docs/design.md translated holds its layout","passed":true,"saw":{"cards":1,"textWidthPx":502.3125}}

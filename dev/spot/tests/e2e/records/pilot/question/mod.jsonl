@@ -1,28 +1,16 @@
-{"at":1798282473579,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1798282473830,"kind":"took","id":"9eec13c2-a2a4-424e-8bbd-7c270b5b8abb","command":"tree","params":{}}
-{"at":1798282473836,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798282473837,"kind":"posted","path":"/results","body":{"id":"9eec13c2-a2a4-424e-8bbd-7c270b5b8abb","result":{"paths":["README.md","docs/design.md","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798282473837,"kind":"took","id":"0e946b37-1611-4e7e-a2d9-db930d34298a","command":"keys","params":{}}
-{"at":1798282473841,"kind":"ran","script":"keys","exitCode":0}
-{"at":1798282473842,"kind":"posted","path":"/results","body":{"id":"0e946b37-1611-4e7e-a2d9-db930d34298a","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1798282474080,"kind":"took","id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","command":"comment","params":{"comment":"Can tidy trim every file in a folder at once?"}}
-{"at":1798282474081,"kind":"posted","path":"/results","body":{"id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","result":{"taken":true}},"status":204}
-{"at":1798282474081,"kind":"started","id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","thread":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","agent":"ab611923546010a3f","asked":"A comment from spot's page:\n\nCan tidy trim every file in a folder at once?","work":"question"}
-{"at":1798282474083,"kind":"posted","path":"/states","body":{"id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","state":"doing"},"status":204}
-{"at":1798282475505,"kind":"posted","path":"/messages","body":{"id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","text":"Checking how tidy handles its inputs now."},"status":204}
-{"at":1798282479534,"kind":"posted","path":"/messages","body":{"id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","text":"No, tidy takes only files: given a folder, it stops with an error rather than trimming what's inside. You can still do a whole folder at once by letting the shell list the files, as in `tidy notes/*` (or `tidy notes/**/*.txt` for subfolders, with globstar on)."},"status":204}
-{"at":1798282480538,"kind":"posted","path":"/states","body":{"id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","state":"done"},"status":204}
-{"at":1798282480538,"kind":"handed over","id":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","note":"Asked: whether tidy can trim every file in a folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"}
-{"at":1798282480845,"kind":"took","id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","command":"reply","params":{"thread":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","comment":"And with --check?"}}
-{"at":1798282480845,"kind":"posted","path":"/results","body":{"id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","result":{"taken":true}},"status":204}
-{"at":1798282480845,"kind":"sent","id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","thread":"8dac91d2-939b-4700-9c48-f0cbc39b7dce","agent":"ab611923546010a3f","asked":"The user's reply in the thread:\n\nAnd with --check?","work":"question's reply"}
-{"at":1798282480847,"kind":"posted","path":"/states","body":{"id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","state":"doing"},"status":204}
-{"at":1798282482713,"kind":"posted","path":"/messages","body":{"id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","text":"Yes, `tidy --check notes/*` works the same way: it lists the files it would change, changes none, and exits with 1 if any would change. Passing the folder itself still stops with an error, with or without `--check`."},"status":204}
-{"at":1798282483655,"kind":"posted","path":"/states","body":{"id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","state":"done"},"status":204}
-{"at":1798282483655,"kind":"handed over","id":"e5a8bcb0-d615-43e7-8991-5cc2804b9c6c","note":"Asked: whether --check also works on a whole folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"}
-{"at":1798282484107,"kind":"took","id":"bc843922-60ce-4bf5-bbc5-ed219f5589aa","command":"tree","params":{}}
-{"at":1798282484114,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798282484114,"kind":"posted","path":"/results","body":{"id":"bc843922-60ce-4bf5-bbc5-ed219f5589aa","result":{"paths":["README.md","docs/design.md","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798282484114,"kind":"took","id":"10bc8dd3-8efe-481f-9513-b51a28a2628b","command":"keys","params":{}}
-{"at":1798282484119,"kind":"ran","script":"keys","exitCode":0}
-{"at":1798282484119,"kind":"posted","path":"/results","body":{"id":"10bc8dd3-8efe-481f-9513-b51a28a2628b","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1798287775137,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798287775388,"kind":"took","id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","command":"comment","params":{"comment":"Can tidy trim every file in a folder at once?"}}
+{"at":1798287775389,"kind":"posted","path":"/results","body":{"id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","result":{"taken":true}},"status":204}
+{"at":1798287775389,"kind":"started","id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","thread":"b553ffbb-4224-46f8-9d66-5eb54f31e223","agent":"ab611923546010a3f","asked":"A comment from spot's page:\n\nCan tidy trim every file in a folder at once?","work":"question"}
+{"at":1798287775391,"kind":"posted","path":"/states","body":{"id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","state":"doing"},"status":204}
+{"at":1798287776814,"kind":"posted","path":"/messages","body":{"id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","text":"Checking how tidy handles its inputs now."},"status":204}
+{"at":1798287780840,"kind":"posted","path":"/messages","body":{"id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","text":"No, tidy takes only files: given a folder, it stops with an error rather than trimming what's inside. You can still do a whole folder at once by letting the shell list the files, as in `tidy notes/*` (or `tidy notes/**/*.txt` for subfolders, with globstar on)."},"status":204}
+{"at":1798287781847,"kind":"posted","path":"/states","body":{"id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","state":"done"},"status":204}
+{"at":1798287781847,"kind":"handed over","id":"b553ffbb-4224-46f8-9d66-5eb54f31e223","note":"Asked: whether tidy can trim every file in a folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"}
+{"at":1798287782147,"kind":"took","id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","command":"reply","params":{"comment":"And with --check?","thread":"b553ffbb-4224-46f8-9d66-5eb54f31e223"}}
+{"at":1798287782148,"kind":"posted","path":"/results","body":{"id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","result":{"taken":true}},"status":204}
+{"at":1798287782148,"kind":"sent","id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","thread":"b553ffbb-4224-46f8-9d66-5eb54f31e223","agent":"ab611923546010a3f","asked":"The user's reply in the thread:\n\nAnd with --check?","work":"question's reply"}
+{"at":1798287782149,"kind":"posted","path":"/states","body":{"id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","state":"doing"},"status":204}
+{"at":1798287784014,"kind":"posted","path":"/messages","body":{"id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","text":"Yes, `tidy --check notes/*` works the same way: it lists the files it would change, changes none, and exits with 1 if any would change. Passing the folder itself still stops with an error, with or without `--check`."},"status":204}
+{"at":1798287784954,"kind":"posted","path":"/states","body":{"id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","state":"done"},"status":204}
+{"at":1798287784955,"kind":"handed over","id":"fae61ed2-b28e-42e5-b65c-8133aefa67a3","note":"Asked: whether --check also works on a whole folder at once on src/tidy/cli.py\nChanged: nothing\nOpen: nothing"}

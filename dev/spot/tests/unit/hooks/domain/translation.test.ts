@@ -309,3 +309,34 @@ test.each([
     expect(namesCame(completed)).toEqual(told);
   },
 );
+
+function partsOfReply(written: string[]): unknown[] {
+  const reader = passagePartsOf({ ...MARKDOWN, model: "sonnet", blocks: [TITLE, FIRST] });
+  return written.flatMap(reader);
+}
+
+test("Given a reply whose texts hold braces, quotes, and backslashes, when it comes a character at a time, then each item is given whole", () => {
+  const blocks = [
+    { id: 0, text: 'It says "}" from C:\\' },
+    { id: 1, text: "{ }" },
+  ];
+  expect(partsOfReply([...JSON.stringify({ blocks })])).toEqual(blocks);
+});
+
+test("Given a reply that comes in one piece, when it's read, then all its items are given at once", () => {
+  const blocks = [
+    { id: 0, text: "a" },
+    { id: 1, text: "b" },
+  ];
+  expect(partsOfReply([JSON.stringify({ blocks })])).toEqual(blocks);
+});
+
+test("Given a reply with an item that holds an object, when it's read, then the item is given whole, with what is beyond its block left out", () => {
+  expect(partsOfReply(['{"blocks":[{"id":0,"text":"a","more":{"at":0}}]}'])).toEqual([
+    { id: 0, text: "a" },
+  ]);
+});
+
+test("Given a reply with an item that is no JSON, when it's read, then no part of it goes", () => {
+  expect(partsOfReply(['{"blocks":[{id}]}'])).toEqual([]);
+});

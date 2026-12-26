@@ -1,4 +1,5 @@
 import { settle } from "../browser";
+import { inEnglish } from "../english";
 import { afterEach, beforeAll, expect, test } from "bun:test";
 import { createComponent, render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
@@ -23,13 +24,14 @@ async function show(tex: () => string, block: boolean): Promise<HTMLElement> {
   const shown = document.createElement("div");
   document.body.append(shown);
   dispose = render(
-    () =>
+    inEnglish(() =>
       createComponent(Formula, {
         get tex() {
           return tex();
         },
         block,
       }),
+    ),
     shown,
   );
   flush();

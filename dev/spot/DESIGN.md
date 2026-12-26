@@ -229,7 +229,7 @@ every part that shows it.
 - **What a component works out without drawing lies in a `.ts` module beside it,** so each reads as
   one rule and a test checks it without a page.
 - **An error that stops what the developer asked for shows through `showError()`** of
-  [src/state/notices.ts](src/state/notices.ts), so each failure reads alike.
+  [src/elements/notices.ts](src/elements/notices.ts), so each failure reads alike.
 - **A name says what the part is,** such as `Card` and `ThreadChat`, never a part of UI SDK or HTML,
   such as Panel, as those stand for other things.
 - **Each kind of callback takes one verb:** `onClick` a press of a button, `onChoose` an option,

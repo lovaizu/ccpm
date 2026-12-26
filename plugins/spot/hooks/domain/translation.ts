@@ -1,8 +1,7 @@
 // How a model is asked to put a passage of a file into the page's language, and to name the file's
-// things in it, and what of its reply goes back to the page. Its types write out the engine's own,
-// ModelCompleteRequest and ModelCompleteResult of "claude-code", as commands.ts, which spot's E2E
-// tests and video read, imports this module, and their type checks have none of Claude Code's
-// declarations.
+// things in it, and how its reply is read. Its types write out the engine's own,
+// ModelCompleteRequest and ModelCompleteResult of "claude-code", as the page's tests import this
+// module, and their type checks have none of Claude Code's declarations.
 import * as v from "../../packages/valibot.js";
 import type { Language } from "../../contract/languages";
 import { WrongMessage } from "../../contract/message";
@@ -24,7 +23,48 @@ import {
   SOURCE_TITLE_ID,
   type TranslationReply,
 } from "../../contract/translation";
-import { itemReader, jsonOrText } from "../items";
+
+/** For a check of the reply's shape, which then names a text that is no JSON as any other fault. */
+function jsonOrText(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    /* istanbul ignore if -- JSON.parse() throws SyntaxError alone */
+    if (!(error instanceof SyntaxError)) throw error;
+    return text;
+  }
+}
+
+// The reply is one object, whose list holds the items.
+const ITEM_DEPTH = 2;
+
+function itemReader(): (nextWritten: string) => unknown[] {
+  let depth = 0;
+  let isInString = false;
+  let isEscaped = false;
+  let item = "";
+  const takeInString = (char: string): void => {
+    if (isEscaped) isEscaped = false;
+    else if (char === "\\") isEscaped = true;
+    else if (char === '"') isInString = false;
+  };
+  const take = (char: string): boolean => {
+    if (depth >= ITEM_DEPTH) item += char;
+    if (isInString) {
+      takeInString(char);
+      return false;
+    }
+    if (char === '"') isInString = true;
+    if (char === "{") {
+      depth += 1;
+      if (depth === ITEM_DEPTH) item = char;
+    }
+    if (char !== "}") return false;
+    depth -= 1;
+    return depth === ITEM_DEPTH - 1;
+  };
+  return (written) => [...written].flatMap((char) => (take(char) ? [jsonOrText(item)] : []));
+}
 
 export type Completion = {
   model: string;

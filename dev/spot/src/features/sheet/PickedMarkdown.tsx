@@ -15,11 +15,13 @@ import Markdown, {
   Unrendered,
 } from "../../elements/Markdown";
 import Pickable from "../../elements/Pickable";
-import type { LineRange } from "../../state/feedback";
-import { headingOn, landed, useFileLinks } from "../../state/picked";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "./ColoredLine";
 import { useRuns } from "./highlight";
 import { linePicker } from "./linePick";
+import type { OpenFile } from "./open";
+
+export type PickedFile = Pick<OpenFile, "links" | "image" | "heading" | "onLanded">;
 
 function CodeLines(props: {
   language: string;
@@ -62,8 +64,8 @@ export function PickedMarkdown(props: {
   around?: (lines: { start: number; end: number }, block: JSX.Element) => JSX.Element;
   item?: ShowItem;
   marking?: (tree: Root) => void;
+  file: PickedFile;
 }) {
-  const files = useFileLinks();
   const pick = (range: LineRange) =>
     props.onPick(props.side === undefined ? range : { ...range, side: props.side });
   const onSide = () => (props.selected?.side === props.side ? props.selected : undefined);
@@ -88,7 +90,7 @@ export function PickedMarkdown(props: {
       />
     </>
   );
-  const image: ShowImage = (shown) => <FileImage {...shown} />;
+  const image: ShowImage = (shown) => <FileImage {...shown} read={props.file.image} />;
   const cell: ShowCell = ({ lineFrom1, columnFrom1, header, text }, rendered) => (
     <Pickable
       kind="cell"
@@ -132,21 +134,23 @@ export function PickedMarkdown(props: {
       marking={props.marking}
       cell={cell}
       image={image}
-      files={files}
+      files={props.file.links}
       translationOf={props.translationOf}
     />
   );
 }
 
-export function MarkdownSheet(props: ParentProps<{ path: string }>) {
+export function MarkdownSheet(
+  props: ParentProps<{ file: Pick<OpenFile, "heading" | "onLanded"> }>,
+) {
   let sheet: HTMLDivElement | undefined;
   createEffect(
-    () => headingOn(props.path),
+    () => props.file.heading(),
     (fragment) => {
       if (fragment === undefined) return;
       onSettled(() => {
         if (sheet !== undefined) namedIn(sheet, fragment)?.scrollIntoView({ block: "start" });
-        landed();
+        props.file.onLanded();
       });
     },
   );

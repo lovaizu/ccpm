@@ -1,6 +1,6 @@
 // The rules that turn any JSON value into what a person reads as a document: headings, name–value
 // pairs, tables, lists, and paragraphs, each part with its path and its lines.
-import type { LineRange } from "../../../state/feedback";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import type { Element } from "../../sheet/element";
 import type { Lines, Scalar, Value } from "./parse";
 import { differOnlyInItemNumbers, pathOf, type Step } from "./path";

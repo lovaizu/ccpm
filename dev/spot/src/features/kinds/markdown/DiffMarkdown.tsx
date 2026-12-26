@@ -3,8 +3,8 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
 import type { TranslationOf } from "../../../elements/Markdown";
-import type { LineRange } from "../../../state/feedback";
-import { MarkdownSheet, PickedMarkdown } from "../../sheet/PickedMarkdown";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
+import { MarkdownSheet, type PickedFile, PickedMarkdown } from "../../sheet/PickedMarkdown";
 import type { RenderedDiff } from "./renderedDiff";
 
 // The look of a block that the diff adds, removes, or rewrites: a bar at its left, in the sheet's
@@ -34,6 +34,7 @@ export default function DiffMarkdown(props: {
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
   translationOf: TranslationOf | undefined;
+  file: PickedFile;
 }) {
   const run = (text: string, look: string): JSX.Element => (
     <del data-side="old" class={[CHANGE, REMOVED, look]}>
@@ -44,6 +45,7 @@ export default function DiffMarkdown(props: {
         selected={props.selected}
         onPick={props.onPick}
         translationOf={props.translationOf}
+        file={props.file}
       />
     </del>
   );
@@ -51,7 +53,7 @@ export default function DiffMarkdown(props: {
     <For each={props.shown.removedAt(line)}>{(text) => run(text, "mb-4")}</For>
   );
   return (
-    <MarkdownSheet path={props.path}>
+    <MarkdownSheet file={props.file}>
       <PickedMarkdown
         path={props.path}
         text={props.text}
@@ -59,6 +61,7 @@ export default function DiffMarkdown(props: {
         selected={props.selected}
         onPick={props.onPick}
         translationOf={props.translationOf}
+        file={props.file}
         marking={(tree) => props.shown.markWordsIn(tree)}
         item={(startFrom1, item) => (
           <>

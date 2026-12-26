@@ -40,8 +40,6 @@ export async function started(): Promise<Engine> {
   const engine = engineFor(register);
   engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
   engine.always("tool.register", "tool.register");
-  engine.always("process.run git", "process.run, git branch on a branch");
-  engine.always("process.run gh", "process.run, gh pr view with no remote");
   engine.always("session.usage", "session.usage, after a turn");
   for (const path of [
     "/session",

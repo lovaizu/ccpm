@@ -42,6 +42,13 @@ test("Given a part of a result under an id, when toldByModOf reads a part, then 
   });
 });
 
+test("Given a part of a result with no id, when toldByModOf reads a part, then it refuses, naming the id", () => {
+  expect(thrown(() => told("/parts", "{}"))).toEqual({
+    type: WrongMessage,
+    message: `a part's "id" must be a command's id, not left out`,
+  });
+});
+
 test("Given a result whose id is a number, when toldByModOf reads a result, then it refuses, naming the id", () => {
   expect(thrown(() => told("/results", '{"id":1,"result":1}'))).toEqual({
     type: WrongMessage,

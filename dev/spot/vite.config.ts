@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig } from "vite";
 
-// Where spot's server/index.ts reads the page from.
+// Where spot's server/main.ts reads the page from.
 const DIST = "../../plugins/spot/dist";
 // The licenses of the bundled packages go in the page's folder, as Claude Code installs it with the
 // page.

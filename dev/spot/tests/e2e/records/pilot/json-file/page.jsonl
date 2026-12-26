@@ -1,6 +1,6 @@
-{"at":1798279758288,"kind":"did","name":"open the page","passed":true}
-{"at":1798279758759,"kind":"did","name":"open docs/options.json","passed":true}
-{"at":1798279758780,"kind":"then","name":"the file shows as headings and lists","passed":true,"saw":{"headings":["trims"],"items":["spaces at the ends of lines","blank lines at the end of a file"]}}
-{"at":1798279758807,"kind":"did","name":"press a value in the list","passed":true}
-{"at":1798279758821,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1798279759173,"kind":"then","name":"the comment sent names the value's line and its JSON path","passed":true,"saw":"A comment from spot's page on docs/options.json, line 4, the value at the JSON path trims[1]:\n\nSay which lines these are."}
+{"at":1798287753923,"kind":"did","name":"open the page","passed":true}
+{"at":1798287754058,"kind":"did","name":"open docs/options.json","passed":true}
+{"at":1798287754087,"kind":"then","name":"the file shows as headings and lists","passed":true,"saw":{"headings":["trims"],"items":["spaces at the ends of lines","blank lines at the end of a file"]}}
+{"at":1798287754122,"kind":"did","name":"press a value in the list","passed":true}
+{"at":1798287754135,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1798287754489,"kind":"then","name":"the comment sent names the value's line and its JSON path","passed":true,"saw":"A comment from spot's page on docs/options.json, line 4, the value at the JSON path trims[1]:\n\nSay which lines these are."}

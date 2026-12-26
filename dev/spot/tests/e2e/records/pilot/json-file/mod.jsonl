@@ -1,14 +1,5 @@
-{"at":1798279758203,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1798279758454,"kind":"took","id":"ca07ec9c-abb7-4e7a-bea6-8961bbe19985","command":"tree","params":{}}
-{"at":1798279758461,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798279758461,"kind":"posted","path":"/results","body":{"id":"ca07ec9c-abb7-4e7a-bea6-8961bbe19985","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798279758461,"kind":"took","id":"5b965f50-1ef3-4e43-9755-f478b2968d26","command":"keys","params":{}}
-{"at":1798279758467,"kind":"ran","script":"keys","exitCode":0}
-{"at":1798279758468,"kind":"posted","path":"/results","body":{"id":"5b965f50-1ef3-4e43-9755-f478b2968d26","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1798279758704,"kind":"took","id":"209940cc-ab1c-4182-934e-9a06483f44c0","command":"file","params":{"path":"docs/options.json"}}
-{"at":1798279758709,"kind":"ran","script":"file","exitCode":0}
-{"at":1798279758709,"kind":"posted","path":"/results","body":{"id":"209940cc-ab1c-4182-934e-9a06483f44c0","result":{"lines":["{","  \"name\": \"tidy\",","  \"tabWidth\": 4,","  \"trims\": [\"spaces at the ends of lines\", \"blank lines at the end of a file\"]","}"]}},"status":204}
-{"at":1798279758956,"kind":"took","id":"23099ee9-0dbc-4782-a0f7-fd8b033559e7","command":"comment","params":{"path":"docs/options.json","start":4,"end":4,"jsonPath":"trims[1]","seen":"1\t{\n2\t  \"name\": \"tidy\",\n3\t  \"tabWidth\": 4,\n4\t  \"trims\": [\"spaces at the ends of lines\", \"blank lines at the end of a file\"]\n5\t}","comment":"Say which lines these are."}}
-{"at":1798279758956,"kind":"posted","path":"/results","body":{"id":"23099ee9-0dbc-4782-a0f7-fd8b033559e7","result":{"taken":true}},"status":204}
-{"at":1798279758956,"kind":"started","id":"23099ee9-0dbc-4782-a0f7-fd8b033559e7","thread":"23099ee9-0dbc-4782-a0f7-fd8b033559e7","agent":"unrecorded 23099ee9-0dbc-4782-a0f7-fd8b033559e7","asked":"A comment from spot's page on docs/options.json, line 4, the value at the JSON path trims[1]:\n\nSay which lines these are.","work":null}
-{"at":1798279758957,"kind":"posted","path":"/states","body":{"id":"23099ee9-0dbc-4782-a0f7-fd8b033559e7","state":"doing"},"status":204}
+{"at":1798287753815,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798287754317,"kind":"took","id":"a87b84ac-26c5-4781-b615-1ed73ffd31d6","command":"comment","params":{"path":"docs/options.json","start":4,"end":4,"jsonPath":"trims[1]","seen":"1\t{\n2\t  \"name\": \"tidy\",\n3\t  \"tabWidth\": 4,\n4\t  \"trims\": [\"spaces at the ends of lines\", \"blank lines at the end of a file\"]\n5\t}","comment":"Say which lines these are."}}
+{"at":1798287754318,"kind":"posted","path":"/results","body":{"id":"a87b84ac-26c5-4781-b615-1ed73ffd31d6","result":{"taken":true}},"status":204}
+{"at":1798287754318,"kind":"started","id":"a87b84ac-26c5-4781-b615-1ed73ffd31d6","thread":"a87b84ac-26c5-4781-b615-1ed73ffd31d6","agent":"unrecorded a87b84ac-26c5-4781-b615-1ed73ffd31d6","asked":"A comment from spot's page on docs/options.json, line 4, the value at the JSON path trims[1]:\n\nSay which lines these are.","work":null}
+{"at":1798287754319,"kind":"posted","path":"/states","body":{"id":"a87b84ac-26c5-4781-b615-1ed73ffd31d6","state":"doing"},"status":204}

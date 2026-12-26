@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "../../../../../src/features/feedback/cards";
-import type { Thread } from "../../../../../src/state/feedback";
+import type { Thread } from "../../../../../../../plugins/spot/contract/thread";
 
 const thread = (id: string, start?: number): Thread => ({
   id,

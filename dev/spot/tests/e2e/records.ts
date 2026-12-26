@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { parsed } from "../../../../plugins/spot/contract/message";
 import {
   CARDS,
+  DRAFT,
   GOLDEN_PATH,
   HTML_FILE,
   JSON_FILE,
@@ -51,6 +52,7 @@ const STEP_NAMES = [
   CARDS,
   RETURN,
   LAYOUT,
+  DRAFT,
 ].flatMap((played) => played.steps.map((step) => step.name));
 
 export const PageLine = v.object({
@@ -107,6 +109,5 @@ export const ModLine = v.variant("kind", [
   }),
   v.object({ at: v.number(), kind: v.literal("wrote"), id: v.string(), path: v.string() }),
   v.object({ at: v.number(), kind: v.literal("handed over"), id: v.string(), note: v.string() }),
-  v.object({ at: v.number(), kind: v.literal("ran"), script: v.string(), exitCode: v.number() }),
 ]);
 export type ModLine = v.InferOutput<typeof ModLine>;

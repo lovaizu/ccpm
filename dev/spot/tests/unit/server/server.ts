@@ -18,6 +18,8 @@ export type Server = {
   ask: (path: string, init?: RequestInit) => Promise<Response>;
   tell: (path: string, init?: RequestInit) => Promise<Response>;
   stop: () => Promise<Ended>;
+  /** Ends the server at once, as a crash does, so that it clears nothing away. */
+  crash: () => Promise<void>;
 };
 
 const started: Subprocess[] = [];
@@ -44,9 +46,9 @@ export function settingsFor(port: number) {
 }
 
 function spawnServer(top: string, settings: Record<string, string>) {
-  return Bun.spawn(["bun", join(PLUGIN, "server", "index.ts")], {
+  return Bun.spawn(["bun", join(PLUGIN, "server", "main.ts")], {
     cwd: top,
-    env: envOf(settings),
+    env: envOf({ GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", ...settings }),
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -73,7 +75,7 @@ export async function runServer(top: string, settings: Record<string, string>): 
 
 export async function startServer(
   top: string,
-  settings = settingsFor(freePort()),
+  settings: ReturnType<typeof settingsFor> & Record<string, string> = settingsFor(freePort()),
 ): Promise<Server> {
   const server = spawnServer(top, settings);
   started.push(server);
@@ -97,6 +99,10 @@ export async function startServer(
         headers: { Origin: page, "X-Spot-Token": TOKEN, ...init.headers },
       }),
     tell: (path, init = {}) => fetch(`http://spot${path}`, { ...init, unix: socket }),
+    crash: async () => {
+      server.kill("SIGKILL");
+      await server.exited;
+    },
     stop: async () => {
       await fetch("http://spot/stop", { method: "POST", unix: socket });
       let stdout = printed;

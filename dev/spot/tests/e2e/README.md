@@ -45,6 +45,8 @@ The other cases stand for what else the user does on the page, one for each.
 - The return's case stops the server and starts it again, as after `claude --resume`, and holds the
   restarted server to the comment's text and the worker's message. It takes a work of
   replies.json that writes and then takes long enough for the server to start again.
+- The draft's case writes half a comment, opens another file, and comes back, and then sends it
+  while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
 - The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 pixels wide, and
   holds their parts, headers, and cards apart, and a rendered file to 320 pixels of text: 20
   full-width characters, about where studies of Japanese find that reading stops getting faster.
@@ -103,7 +105,7 @@ copies of the pilot's records.
 
 The double of the mod, [mod.ts](mod.ts), stands in for `hooks/register.ts`, the Claude Code
 session it runs in, and spot's workers, so that each run gets the same work, which live workers
-would vary. It holds each comment and reply by the mod's own command table and queues, so that the
+would vary. It holds each comment and reply by the mod's own prompts and queues, so that the
 comment or reply that waits is the one that the mod holds back. It replays each work at its
 recorded time from the work's start, so that each state lasts on the page as long as it did for
 the user, and a comment sent while another works on its file waits as it did. It waits for the
@@ -112,7 +114,7 @@ the video's record, by what the page asks.
 
 The double of gh stands in for GitHub's `gh` command in the cases on a pull request, as no pull
 request on GitHub comes from the demo project. It answers by the record that the unit tests' double
-of gh, [gh.ts](../unit/scripts/gh.ts), replays.
+of gh, [gh.ts](../unit/server/gh.ts), replays.
 
 The works of the golden path, the question, and the pull request's diff come from a record of each
 in [recorded/](recorded/), whose `how` says how [record.ts](record.ts) got them. The session that
@@ -158,6 +160,11 @@ in this file's history. Its records and checks gave way to these when spot's wor
 5. Three runs of each of the eleven cases, by `--repeat-each=3` with `--workers=5`: each check
    passed, the report answered yes, and each Then held in all three runs of its case.
    [records/pilot/](records/pilot/) holds a run of each case added since stage 2 in the same way.
+
+6. Once the server, the mod, and the page were joined, three runs of each of the twelve cases, by
+   `--repeat-each=3` with `--workers=5`: each check passed, the report answered yes, and each Then
+   held in all three runs of its case. [records/pilot/](records/pilot/) holds the first run of each
+   case.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
 `mod.jsonl`, as the tests of the checks and of the report read them. The report on

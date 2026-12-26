@@ -12,7 +12,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import * as v from "valibot";
 import { parsed } from "../../../../plugins/spot/contract/message";
-import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
+import gh from "../unit/server/recorded/gh-2.108.0.json" with { type: "json" };
 import {
   caseOf,
   KINDS,
@@ -55,7 +55,7 @@ function serve(
   env: Record<string, string | undefined>,
   log: string,
 ): Promise<ChildProcess> {
-  const server = spawn("bun", [join(PLUGIN, "server", "index.ts")], { cwd: project, env });
+  const server = spawn("bun", [join(PLUGIN, "server", "main.ts")], { cwd: project, env });
   const kept = createWriteStream(log, { flags: "a" });
   server.stdout.pipe(kept);
   server.stderr.pipe(kept);
@@ -104,7 +104,7 @@ function putGh(bin: string): void {
     join(bin, "gh"),
     [
       "#!/bin/sh",
-      '[ "$*" = "pr view --json baseRefName" ] || { echo "gh double: no record of gh $*" >&2; exit 2; }',
+      '[ "$*" = "pr view --json baseRefName,number,url,state" ] || { echo "gh double: no record of gh $*" >&2; exit 2; }',
       `cat '${bin}/stdout'`,
       `cat '${bin}/stderr' >&2`,
       `exit ${exitCode}`,
@@ -319,7 +319,7 @@ export const test = base.extend<{ spot: Spot }>({
           info.outputPath(RECORDS.server),
         );
       server = await serveWith([]);
-      const double = new ModDouble(socket, project, env, recording, info.outputPath(RECORDS.mod));
+      const double = new ModDouble(socket, project, recording, info.outputPath(RECORDS.mod));
       mod = double;
       await double.start();
       await use({

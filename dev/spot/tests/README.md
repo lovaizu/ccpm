@@ -4,7 +4,7 @@
 
 The report serves one decision: whether every behavior of spot's code still holds, so that a
 change can go out. Every case passes, and the cases run every line and branch of spot's server,
-mod, scripts, and the page's `.ts` modules.
+mod, contract, and the page's `.ts` modules.
 
 A branch that no input reaches carries an `istanbul ignore` hint, at that branch alone, that says
 why.
@@ -47,7 +47,7 @@ Where happy-dom, the browser that the page's tests run in, departs from the HTML
 point that a case rests on, the case puts the standard's way back for that point alone, naming its
 section.
 
-The tests run the server, the scripts, git, and the page's packages themselves, with no double. A
+The tests run the server, git, and the page's packages themselves, with no double. A
 case mounts a part of the page as compiled by Solid's own JSX compiler, the one that the page's
 build runs, by [unit/page/jsx.ts](unit/page/jsx.ts).
 

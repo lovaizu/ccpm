@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import * as v from "valibot";
-import { routeOf } from "../../../../plugins/spot/hooks/commands";
+import { workOf } from "../../../../plugins/spot/hooks/domain/prompts";
 import type { Question } from "../../../../plugins/spot/contract/thread";
 import { parsed } from "../../../../plugins/spot/contract/message";
 import type { NamesAsked, PassageAsked } from "../../../../plugins/spot/contract/translation";
@@ -430,12 +430,10 @@ function commentIn(rows: Row[], steps: Step[]): { agent: string; asked: string }
 
 function replyIn(
   rows: Row[],
-  params: Record<string, unknown>,
+  { thread, comment }: { thread: string; comment: string },
   id: string,
 ): { agent: string; asked: string } {
-  const route = routeOf("reply");
-  if (route?.to !== "worker") throw new Error("spot's mod gives a reply to no worker");
-  const given = route.work(params, id);
+  const given = workOf({ id, command: "reply", params: { thread, comment } });
   const asked = "reply" in given ? given.reply : "";
   const agent =
     [...new Set(rows.map((row) => row.agentId))].find(
@@ -460,7 +458,7 @@ function worksOf(
     const { agent, asked } =
       message.command === "comment"
         ? commentIn(rows, steps)
-        : replyIn(rows, { thread: idOf(messages, posted, message.to), comment }, id);
+        : replyIn(rows, { thread: idOf(messages, posted, message.to) ?? "", comment }, id);
     if (!notes.has(agent)) notes.set(agent, notesOf(rows, agent));
     const ended = steps.some((step) => "post" in step && step.post === "/endings");
     const note = ended ? "" : (notes.get(agent)?.shift() ?? "");

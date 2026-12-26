@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { createComponent, render } from "@solidjs/web";
 import { flush } from "solid-js";
 import * as v from "valibot";
+import { LanguageContext } from "../../../../../src/i18n/words";
 import Pickable from "../../../../../src/elements/Pickable";
 import {
   type Frame,
@@ -266,13 +267,18 @@ function pickables(
     shown.push(
       render(
         () =>
-          createComponent(Pickable, {
-            linesFrom1: lines,
-            ...(lines.jsonPath !== undefined && { jsonPath: lines.jsonPath }),
-            selected: false,
-            kind: "block",
-            onPick: () => {},
-            children: `lines ${lines.start}-${lines.end}`,
+          createComponent(LanguageContext, {
+            value: () => "en",
+            get children() {
+              return createComponent(Pickable, {
+                linesFrom1: lines,
+                ...(lines.jsonPath !== undefined && { jsonPath: lines.jsonPath }),
+                selected: false,
+                kind: "block",
+                onPick: () => {},
+                children: `lines ${lines.start}-${lines.end}`,
+              });
+            },
           }),
         holder,
       ),

@@ -1,17 +1,20 @@
-// How the page names the place that a comment or a thread is on, as spot's hooks/commands.ts names it
-// in the prompt to the session, in English whatever the page's language, and a cell by its text as
-// well, which the page marks in place of naming it.
-import { t } from "../../i18n/language";
-import type { LineRange, Thread } from "../../state/feedback";
+// How the page names the place that a comment or a thread is on, as spot's hooks/domain/prompts.ts
+// names it in the prompt to the session, in English whatever the page's language, and a cell by its
+// text as well, which the page marks in place of naming it.
+import type { Words } from "../../i18n/words";
+import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
 
-export function nameOf(range: LineRange | undefined): string {
-  const { head, path } = namePartsOf(range);
+export function nameOf(t: Words, range: LineRange | undefined): string {
+  const { head, path } = namePartsOf(t, range);
   return head + path;
 }
 
 // A JSON part's path apart from the rest of its name, which the lane cuts short from its start where
 // it's long, as its last steps name the part; every language's name puts the path last.
-export function namePartsOf(range: LineRange | undefined): { head: string; path: string } {
+export function namePartsOf(
+  t: Words,
+  range: LineRange | undefined,
+): { head: string; path: string } {
   if (range === undefined) return { head: t("place.file"), path: "" };
   const cell = range.cell;
   if (cell !== undefined) {
@@ -32,6 +35,6 @@ export function namePartsOf(range: LineRange | undefined): { head: string; path:
   return { head, path: "" };
 }
 
-export function nameOfThread(thread: Thread): string {
-  return thread.path === undefined ? t("place.question") : nameOf(thread.lines);
+export function nameOfThread(t: Words, thread: Thread): string {
+  return thread.path === undefined ? t("place.question") : nameOf(t, thread.lines);
 }

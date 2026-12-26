@@ -1,10 +1,14 @@
+import { app, setAll, setLanguage } from "../../rig";
 import { settle } from "../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
+import {
+  countsByPath,
+  pathsWithUnseenMessage,
+} from "../../../../../src/features/feedback/feedback";
 import FileTree from "../../../../../src/features/tree/FileTree";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { setAll, type Thread } from "../../../../../src/state/feedback";
+import type { Thread } from "../../../../../../../plugins/spot/contract/thread";
 import { mount } from "../../mount";
 
 const PATHS = ["docs/guide.md", "README.md"];
@@ -38,6 +42,12 @@ async function show(
     createComponent(FileTree, {
       paths,
       onDiff,
+      get counts() {
+        return countsByPath(app.threads.all(), onDiff);
+      },
+      get unseen() {
+        return pathsWithUnseenMessage(app.threads.all(), onDiff, () => false);
+      },
       picked: undefined,
       onPick: () => {},
     }),

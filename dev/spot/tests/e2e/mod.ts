@@ -1,26 +1,24 @@
-import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import * as v from "valibot";
-import { routeOf, type Asked } from "../../../../plugins/spot/hooks/commands";
-import { Workers } from "../../../../plugins/spot/hooks/workers";
-import { PLUGIN } from "./case";
+import {
+  type Command,
+  type Comment,
+  commandsOf,
+  type Reply,
+} from "../../../../plugins/spot/contract/commands";
+import { type Asked, workOf } from "../../../../plugins/spot/hooks/domain/prompts";
+import { Workers } from "../../../../plugins/spot/hooks/domain/workers";
 import { answerTo, inProject, workerOf, workTo, type Recording, type Work } from "./recorded";
 import type { ModLine } from "./records";
 
-// How often the mod asks the server for the page's commands, as hooks/register.ts's PULL_MS.
+// How often the mod asks the server for the page's commands, as hooks/lifecycle.ts's PULL_MS.
 const PULL_MS = 250;
 
-const Command = v.object({
-  id: v.string(),
-  command: v.string(),
-  params: v.record(v.string(), v.unknown()),
-});
-type Command = v.InferOutput<typeof Command>;
-
-const Stop = v.object({ exchanges: v.array(v.string()) });
+function withoutSeen<T extends Comment | Reply>(command: T): T {
+  return { ...command, params: { ...command.params, seen: undefined } };
+}
 
 type Untimed<Line> = Line extends unknown ? Omit<Line, "at"> : never;
 
@@ -28,7 +26,6 @@ export class ModDouble {
   readonly #socket: string;
   readonly #project: string;
   readonly #record: string;
-  readonly #env: Record<string, string | undefined>;
   readonly #recording: Recording;
   readonly #workers = new Workers<Asked>();
   #pull: ReturnType<typeof setInterval> | undefined;
@@ -37,20 +34,14 @@ export class ModDouble {
   readonly #working = new Set<Promise<void>>();
   readonly works: { agent: string; work: string | null; asked: string }[] = [];
   readonly took: Command[] = [];
-  // Each comment or reply taken and not yet ended, as hooks/untold.ts holds them for SPOT_WORKING.
+  // Each comment or reply taken and not yet ended, as the mod's domain/workers.ts holds them for
+  // SPOT_WORKING.
   readonly #unended = new Set<string>();
   readonly #stops = new Map<string, AbortController>();
 
-  constructor(
-    socket: string,
-    project: string,
-    env: Record<string, string | undefined>,
-    recording: Recording,
-    record: string,
-  ) {
+  constructor(socket: string, project: string, recording: Recording, record: string) {
     this.#socket = socket;
     this.#project = project;
-    this.#env = env;
     this.#recording = recording;
     this.#record = record;
     writeFileSync(record, "");
@@ -110,7 +101,7 @@ export class ModDouble {
     this.#isPulling = true;
     try {
       const taken = await this.#call("GET", "/commands");
-      for (const command of v.parse(v.array(Command), JSON.parse(taken.text))) {
+      for (const command of commandsOf(JSON.parse(taken.text))) {
         this.#keep({ kind: "took", ...command });
         this.took.push(command);
         await this.#carry(command);
@@ -158,28 +149,14 @@ export class ModDouble {
 
   async #carry(command: Command): Promise<void> {
     if (command.command === "stop") {
-      await this.#stopWork(v.parse(Stop, command.params).exchanges);
+      await this.#stopWork(command.params.exchanges);
       return;
     }
-    const route = routeOf(command.command);
-    if (route?.to === "script") {
-      const ran = spawnSync("bun", [join(PLUGIN, "scripts", `${route.script}.ts`)], {
-        cwd: this.#project,
-        env: this.#env,
-        input: JSON.stringify(command.params),
-        encoding: "utf-8",
-      });
-      this.#keep({ kind: "ran", script: route.script, exitCode: ran.status ?? -1 });
-      const result: unknown =
-        ran.status === 0 ? JSON.parse(ran.stdout) : { error: ran.stderr.trim() };
-      await this.#post("/results", { id: command.id, result });
-      return;
-    }
-    if (route?.to === "model") {
+    if (command.command === "passage" || command.command === "names") {
       await this.#translate(command);
       return;
     }
-    if (route?.to !== "worker") {
+    if (command.command !== "comment" && command.command !== "reply") {
       await this.#post("/results", {
         id: command.id,
         result: { error: `spot: the E2E test's mod carries no ${command.command}` },
@@ -188,7 +165,7 @@ export class ModDouble {
     }
     // The works were recorded before a comment carried the lines around its pick, so the prompt that
     // finds a work goes without them.
-    const asked = route.work({ ...command.params, seen: undefined }, command.id);
+    const asked = workOf(withoutSeen(command));
     await this.#post("/results", { id: command.id, result: { taken: true } });
     this.#unended.add(asked.id);
     if (this.#workers.take(asked)) this.#begin(asked);

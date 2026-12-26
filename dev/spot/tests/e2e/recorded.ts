@@ -71,9 +71,10 @@ const RECORDINGS: Readonly<Record<string, Recording>> = {
   "pr-diff": PR_DIFF_RECORD,
   "pr-diff-rendered": PR_DIFF_RECORD,
   "lane-width": GOLDEN_PATH_RECORD,
-  // The comments of these two match no recorded work, so each stays Doing.
+  // The comments of these three match no recorded work, so each stays Doing.
   "html-file": GOLDEN_PATH_RECORD,
   "json-file": GOLDEN_PATH_RECORD,
+  draft: GOLDEN_PATH_RECORD,
   return: REPLIES_RECORD,
   translation: REPLIES_RECORD,
   cards: REPLIES_RECORD,

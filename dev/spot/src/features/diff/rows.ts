@@ -1,6 +1,6 @@
 // Which rows the unified diff of a file shows, in their order down the diff, and which row a comment
 // or a thread on its lines lies beside.
-import type { LineRange } from "../../state/feedback";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import { countOn, hunksOf } from "../sheet/patch";
 
 /**

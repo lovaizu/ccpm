@@ -2,7 +2,7 @@
 // as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { splitLines } from "../../../../../../plugins/spot/contract/reads";
-import type { LineRange } from "../../../state/feedback";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 
 /**
  * `changed` stands for a file that changed after the frame showed it, whose marks may name other

@@ -1,12 +1,11 @@
+import { feedback, put, setAll, setLanguage } from "../../rig";
 import { settle } from "../../browser";
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { flush } from "solid-js";
+import type { Thread } from "../../../../../../../plugins/spot/contract/thread";
 import ThreadLane from "../../../../../src/features/feedback/ThreadLane";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { put, setAll, threadsOn, type Thread } from "../../../../../src/state/feedback";
-import { mount } from "../../mount";
+import { mountRoute } from "../../mount";
 import { answered, askedOn } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");
@@ -29,28 +28,23 @@ async function show(): Promise<HTMLElement> {
   setLanguage("en");
   setAll([ASKED, OTHER]);
   flush();
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () =>
-          createComponent(ThreadLane, {
-            path: "README.md",
-            onPick: () => {},
-            get threads() {
-              return threadsOn("README.md", false);
-            },
-            elementOf: (thread: Thread) => thread.lines?.end ?? 0,
-            topPxOf: (element: number) => element * 20,
-            open: undefined,
-            onOpen: () => {},
-            form: undefined,
-          }),
-      },
-    ],
-    history: memoryHistory("/"),
-  });
-  return mount(() => createComponent(Router, {}));
+  return (
+    await mountRoute("/", () =>
+      createComponent(ThreadLane, {
+        path: "README.md",
+        onPick: () => {},
+        get threads() {
+          return feedback().on("README.md", false);
+        },
+        elementOf: (thread: Thread) => thread.lines?.end ?? 0,
+        topPxOf: (element: number) => element * 20,
+        open: undefined,
+        onOpen: () => {},
+        form: undefined,
+        feedback: feedback(),
+      }),
+    )
+  ).shown;
 }
 
 test("Given every card folded below the view, when the server tells an answer in one of them, then the arrow below says that a new answer lies that way", async () => {

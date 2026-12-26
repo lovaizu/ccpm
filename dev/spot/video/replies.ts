@@ -14,7 +14,7 @@ import { whyRefused } from "../../../plugins/spot/contract/commands";
 import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/contract/models";
 import { proseBlocksOf } from "../src/elements/translation";
 import { markdownProse } from "../src/features/sheet/fileProse";
-import { askedOf, namesAskedOf } from "../src/state/passages";
+import { askedOf, namesAskedOf } from "../src/translation/passages";
 import { recordRun, type Translated, type TranslationAsked } from "../tests/e2e/record";
 import { SCRIPT } from "./script";
 

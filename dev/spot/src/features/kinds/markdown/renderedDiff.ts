@@ -4,7 +4,7 @@
 import type { Heading, Nodes, Paragraph, PhrasingContent, Root } from "mdast";
 import { type Leaf, leavesIn, linesFrom1Of, treeOf } from "../../../elements/leaves";
 import { type ProseBlock, proseBlocksOf } from "../../../elements/translation";
-import type { LineRange } from "../../../state/feedback";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import { elementsOf, leavesShownIn, markedOf } from "../../sheet/element";
 import { countOn, type Hunk, hunksOf, isOn } from "../../sheet/patch";
 import { markedWordsOf } from "./markedWords";

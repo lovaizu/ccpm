@@ -1,13 +1,14 @@
 {
  "case": "Given tidy's README with the file list kept at a width, and the window made wider after, when the user drags the border of the lane of threads, then the lane takes the width that the border shows and keeps it once the drag ends",
- "spot": "0.3.0",
+ "spot": "0.8.0",
  "bun": "1.4.5",
  "playwright": "1.66.0",
  "chromium": "160.0.8195.19",
  "claudeCode": "2.1.345",
  "model": "claude-opus-5-5",
+ "project": "/tmp/spot-e2e-xyuZM7/tidy",
  "start": {
-  "head": "235dfaf34be86f1254a9a55c6591f0dc181cdb86",
+  "head": "aca4b2cd18843242528dc98c6b0142e32a115fe2",
   "isClean": true,
   "isWorkKept": false
  },

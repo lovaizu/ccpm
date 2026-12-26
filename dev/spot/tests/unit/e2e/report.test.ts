@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   CARDS,
   CASES,
+  DRAFT,
   GOLDEN_PATH,
   HTML_FILE,
   JSON_FILE,
@@ -38,6 +39,7 @@ const LATER = [
   ["x-cards", CARDS],
   ["x-return", RETURN],
   ["x-layout", LAYOUT],
+  ["x-draft", DRAFT],
 ] as const;
 
 function run(records: string, name: string, played: Case = GOLDEN_PATH): string {

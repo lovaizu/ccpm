@@ -1,13 +1,8 @@
-import { asked, reply, replyTimes } from "../../browser";
+import { open, restorePreferences, setLanguage } from "../../rig";
+import { asked, reply } from "../../browser";
 import { expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
-import { createComponent } from "@solidjs/web";
 import * as v from "valibot";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open } from "../../../../../src/state/commands";
-import FilePage from "../../../../../src/routes/index";
-import { restorePreferences } from "../../../../../src/state/preferences";
-import { after, mount, settleEach } from "../../mount";
+import { after, answerEach, mountRoute } from "../../mount";
 import {
   answerPassage,
   partComes,
@@ -33,12 +28,10 @@ async function show(
 ): Promise<(onDiff: boolean) => void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length);
   replyToTranslation(passages);
-  const history = memoryHistory(onDiff ? `${FILE}&mode=pr` : FILE);
-  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
-  page = await mount(() => createComponent(Router, {}));
-  await settleEach(results);
+  const { shown, history } = await mountRoute(onDiff ? `${FILE}&mode=pr` : FILE);
+  page = shown;
+  await answerEach(results);
   return (toDiff) => history.set({ value: toDiff ? `${FILE}&mode=pr` : FILE });
 }
 
@@ -47,9 +40,8 @@ async function switchTo(
   onDiff: boolean,
   results: unknown[],
 ): Promise<void> {
-  replyTimes("POST /api/commands, tree", results.length);
   await after(() => toDiff(onDiff));
-  await settleEach(results);
+  await answerEach(results);
 }
 
 const showFile = () => show(false, [{ lines: TEXT.split("\n").slice(0, -1) }], 1);
@@ -247,7 +239,7 @@ test("Given a Markdown file translated by Sonnet, when the user presses the butt
   await after(() => toggle()?.click());
   await answer({ 選び直し: "By Sonnet" });
   const shown = [page?.querySelector("h1")?.textContent];
-  reply("PUT /api/preferences", "POST /api/commands, tree");
+  reply("POST /api/commands, tree");
   await after(() => modelButton()?.click());
   await answer({ 選び直し: "By Haiku" });
   shown.push(page?.querySelector("h1")?.textContent);

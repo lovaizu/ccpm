@@ -269,6 +269,10 @@ test("Given the layout's pilot's records, when the checks read them, then they f
   expect(faultsOf(join(PILOTS, "layout"))).toEqual([]);
 });
 
+test("Given the draft's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "draft"))).toEqual([]);
+});
+
 test("Given a permission request that the server refused, when the checks read the run, then the replay fails at that post", () => {
   let index = -1;
   const folder = broken(

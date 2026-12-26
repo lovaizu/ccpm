@@ -19,7 +19,7 @@ Build the page after each change to it, from this folder, and commit what it wri
 bun run build
 ```
 
-Build what spot's server, mod, and scripts take of valibot after a change to the names they use,
+Build what spot's server and mod take of valibot after a change to the names they use,
 which [packages/valibot.ts](packages/valibot.ts) lists, and commit what it writes in
 `plugins/spot/packages`, as the plugin's users get it only from there:
 

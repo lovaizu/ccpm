@@ -358,6 +358,34 @@ export const RETURN = {
   ],
 } as const satisfies Case;
 
+export const DRAFT = {
+  slug: "draft",
+  title:
+    "Given a comment half written on README.md, when the user opens src/tidy/cli.py, comes back, and opens the form again, then sends it while .spot/ can't be written and again once it can, then the text is there, the form keeps it and says why with no thread, and then its thread shows",
+  project: DEMO,
+  messages: [
+    {
+      name: "draft's comment",
+      command: "comment",
+      params: { path: "README.md", start: 7, end: 7, comment: "Which shell is this for?" },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    ...OPEN_SOURCE_STEPS,
+    { kind: "did", name: "press line 7" },
+    { kind: "did", name: "write half the comment" },
+    { kind: "did", name: "open src/tidy/cli.py" },
+    { kind: "did", name: "open README.md again" },
+    { kind: "did", name: "press line 7 again" },
+    { kind: "then", name: "the form holds the text" },
+    { kind: "did", name: "make .spot/ unwritable and send it" },
+    { kind: "then", name: "the form keeps the text and says why, and no thread shows" },
+    { kind: "did", name: "make .spot/ writable and send it again" },
+    { kind: "then", name: "the comment's thread shows" },
+  ],
+} as const satisfies Case;
+
 // The screens of the layout case, each with a thread or the comment form open.
 export const SCREEN_NAMES = [
   "no file open",
@@ -401,6 +429,7 @@ export const CASES: readonly Case[] = [
   CARDS,
   RETURN,
   LAYOUT,
+  DRAFT,
 ];
 
 export function caseOf(title: string): Case {
@@ -419,4 +448,5 @@ export type StepName =
   | (typeof TRANSLATION.steps)[number]["name"]
   | (typeof CARDS.steps)[number]["name"]
   | (typeof RETURN.steps)[number]["name"]
-  | (typeof LAYOUT.steps)[number]["name"];
+  | (typeof LAYOUT.steps)[number]["name"]
+  | (typeof DRAFT.steps)[number]["name"];
