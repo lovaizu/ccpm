@@ -24,35 +24,97 @@
   },
   "tasks": [
     {
+      "id": "011",
+      "task": "Bring .rn/20261224-spot-architecture/design.md in step with dev/spot/architecture-strategy.md, so that it holds itself what tasks need of the removed architecture document, and orders the work so that the server, the mod, and the page are built at the same time on a contract made first.",
+      "kind": "software-design",
+      "rests_on": [
+        "前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。設計が参照している決定(レイヤの表、状態、キャッシュ、失敗、変更の置き場所の表)のうち、作る人に要るものだけを設計に移し、消えた文書へのリンクをなくす。",
+        "レイヤ、状態の持ち主、モジュール、interface、テストケースの決定は変えない。",
+        "Order of the change を、contract と共有の形、次にサーバー・mod・画面を同時、最後につなぐ作業、に組み直す。各部分が変えるファイルを重ならないように名指しし、両側にまたがる段(拒否を読む serverClient、サーバーの読み取りと画面の呼び出し、スクリプトの削除、チェックの設定、dist/)をどれが持つかを決める。",
+        "守りのテストの節(Task 003)は別の担当が今それに従って作っているので、中身を変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer"
+    },
+    {
       "id": "003",
       "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
       "rests_on": [
-        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "いまのコードで全部通ることを確かめ、続く変更の守りにする。"
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "いまのコードで全部通ることを確かめ、続く変更の守りにする。",
+        "画像はリポジトリの外、~/.cache/spot-325/before/ に残す。後の作業が比べる。",
+        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。"
       ],
       "stage": "development-and-tests",
       "next": "generator"
     },
     {
-      "id": "004",
-      "task": "Build the logic in its layers, the server's handlers, domain, and infra under plugins/spot/server/ and the mod's under plugins/spot/hooks/, with the server reading the repository in its own process in place of plugins/spot/scripts/ (#288), and its tests.",
-      "kind": "code",
+      "id": "012",
+      "task": "Bring dev/spot/architecture-strategy.md in step with the structure that this work builds: the server reads the repository itself with no scripts, each layer's direction is held by Oxlint, each state has its holder, and the tests join the real parts.",
+      "kind": "architecture",
       "rests_on": [
-        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "始めるのは、守りのテストが揃ってから。"
+        "方針が持つのは rn 0.19.0 の形が持つものだけ。この作業で真でなくなる所と、構造が変わる所だけを直し、行を増やしすぎない。",
+        "決定の元は `git show 4000d4fc5:dev/spot/architecture.md` と steering の決定。図(dev/spot/images/)も合わせる。",
+        "完成後の姿を書く。"
       ],
       "stage": "development-and-tests",
       "next": "generator"
     },
     {
-      "id": "005",
-      "task": "Build the page in its layers under dev/spot/src/, its state held by the app and the page alone and handed down, and its tests, with what the tests waste gone.",
+      "id": "013",
+      "task": "Build plugins/spot/contract/, the forms that the page, the server, and the mod share, those of the server's new reads among them, with its tests, and have today's code import them.",
       "kind": "code",
       "rests_on": [
-        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の番号の節に従って作る。",
-        "始めるのは、守りのテストが揃ってから。書きかけの文はファイルを切り替えても残る。直す前と後のテストの時間を測り、ユーザーに伝える。変える前に残した画像と主な画面を比べ、違いをなくす。",
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "続くサーバー、mod、画面の作業が、この形だけを頼りに同時に作れるようにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "014",
+      "task": "Build the server in its layers, handlers, domain, and infra under plugins/spot/server/, reading the repository in its own process (#288), and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "015",
+      "task": "Build the mod in its layers under plugins/spot/hooks/, with serverClient reading each answer of the server, and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "016",
+      "task": "Build the page in its layers under dev/spot/src/, its state held by App and Page alone and handed down, and its tests.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "同時に動くほかの担当のファイルは変えない。共有する形が違っていたら、直さず進行役に戻す。",
+        "書きかけの文はファイルを切り替えても残る。",
         "ユーザーが気づく変更は plugins/spot/CHANGELOG.md の Unreleased に短く書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "017",
+      "task": "Join the server, the mod, and the page as the user uses them: remove plugins/spot/scripts/, bring the checks' settings and dist/ in step, pass every unit, integration, and E2E case, take out what the tests waste, and mend what fails.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "変える前の画像(~/.cache/spot-325/before/)と主な画面を比べ、違いをなくす。",
+        "テストの時間を変える前と後で測り、結果を返す。"
       ],
       "stage": "development-and-tests",
       "next": "generator"
@@ -86,13 +148,14 @@
     "テストの残りの無駄。(1) ケース: 14 件が重複で、外してもカバレッジは 100% のまま。server/index.test.ts の形の拒否 7 件(形は relay などの単体テストが持ち、400 で断る処理は answerMessage 一つで、JSON でない 1 件が残る)と、画面の 7 件(DiffView の翻訳オフは 5 種類を 1 種類に、yaml は ts と同じ code の種類なので外す)。html、json、text の種類は別の定義なので残し、差分の翻訳を外すと各 1 件が落ちることを確かめた。(2) 入出力: サーバーを 59 回、スクリプトを 73 回、別プロセスで起動する。サーバーの起動と停止に約 30 ミリ秒、頼み 1 回は 0.3 ミリ秒。#288 でスクリプトがなくなり、決まりは Domain を直接試し、サーバーを起動する試験は受付のつながりと起動停止だけにする。(3) 規模: 1 MiB の境目 6 件は合計約 0.24 秒、言語 30 種は種類ごとに別の文法を読むので残す。全体の時間は 14 件を外しても 3.0 秒前後で、測定の揺れに隠れる。効かなかったもの: bun の起動の仕方、長いファイルの分割、プロセス数。遅い順に走らせると約 0.3 秒縮むが、時間の記録を保ち続ける手間が要るので採らない。",
     "拡張点はファイルの種類だけで、今の registry の形を残す。HTML と JSON を足してきた実績があるため。モデルと言語は拡張点にせず、いくつかの所に書かれた一覧を一つにまとめる。",
     "直すのは、実際に起きると分かっている困りごとだけにする。同じ作業ツリーで二つ目の spot が動くとコメントが消えうることは、試験で起こしただけで使う中で起きた記録がなく、worktree ごとに作業を分けるので、仕組みを足さず今のままにする。取り残されたサーバーの引き継ぎも足さない。",
-    "アーキテクチャ文書は、spot を変える人が、変更をどこに置き、何を守るかを決めるのに要ることだけを持つ。コードが既に示すこと、コードを変えると真でなくなる細部、なくても読む人の判断が変わらないことは書かない。残すのは、目的と原則、レイヤ、依存、状態、キャッシュ、失敗、拡張点、何を変えるならどこを直すかの表、コードからは分からない「なぜ」。操作ごとの手順の図は置かない(2026-12-24 にユーザーが選んだ。#328 の下書きの基準)。rn の architecture のベストプラクティスが手順の図を求める所は、この決定が優先する。",
+    "アーキテクチャ方針は main の dev/spot/architecture-strategy.md(#334)で、dev/spot/architecture.md に代わった。rn 0.19.0 の architecture のベストプラクティスの形が持つものだけを置き、この作業で変わる構造(部品の役割、レイヤの向き、状態の持ち主、フォルダ、テスト戦略)だけを直す。それより細かい決定(各レイヤの表、キャッシュ、失敗、どの変更をどこに置くかの表)は、ソフトウェア設計、コード、テストが持つ。前の文書の決定は `git show 4000d4fc5:dev/spot/architecture.md` にあり、この形と食い違わない限り効く。",
     "状態は、ユーザーが画面で決め、ほかから計算できないものだけとし、寿命は要件から決める。ページは、Local か PR か、開いているファイル、描画かソースか、幅(ここまでは次に開くときのために保存する、P3.4)、開いているカード(保存し、ファイルを切り替えると閉じる)、書きかけの文と選択(ファイルを切り替えても残し、再読み込みでは消える。P3.2 とフィードバックを失わないため)、翻訳のオンオフ(ファイルごとに頼むので、切り替えるとオフ、P6.1)、リンク先の見出し(移動したら消す)を持つ。Feature と UI部品が持つのは、押した直後の待ち表示、測った高さ、HTML の Point のように、消えてもユーザーが何も失わないものだけ。",
     "状態のコードは、種類で一つのフォルダ(src/state/)に集めず、それを持つ層の隣に置く(2026-12-25 にユーザーが選んだ)。src/app/ は App が持つもの(サーバーとの接続、頼みの送り、スレッド、設定)、src/page/ は Page が持つもの(開いているファイルと表示、書きかけの文、リポジトリの読み込み)、src/translation/ は翻訳の処理、一つの部品だけの状態はその部品のファイル。src/state/ はなくす。App.tsx、layouts/、routes/、features/、elements/、api/、i18n/ の役割は変えない。フォルダを見れば誰の状態か分かるようにするため。",
     "要件、設計、開発とテスト、リファクタリング、点検の全部を、一つの PR で行う。",
     "機能を足さない作業なので、今までどおり使えることはテストで確かめ、ユーザーに画面の確認を頼まない。開発とテストの段階は、テストが通れば終わりとし、結果だけを伝える。2026-12-24 の時点で、実際の Chromium で動くテスト(dev/spot/tests/e2e)は、コメントの往復、質問、PR の差分2種類、スレッド欄の幅の5件だけで、HTML、JSON、翻訳、再訪時の復元を通すものはなく、mod は代役である。コードを変える前に、足りない主な操作のテストと、本物の mod と本物のサーバーをつなぐテストを置く。変える前と後の主な画面を画像で比べ、違いがないことも確かめる。",
     "主な画面の layout テストを常設し、CI で毎回動かす。重なり、はみ出し、狭すぎる幅を、画像でなく要素の位置と幅で調べる。幅や動きの崩れが #205、#257、#297 と続いたため。画像の比較は、この PR で変える前と後に一度行うだけで、残さない。",
-    "#314、#256、#297、#257、#331 は main に入り、この枝に取り込み済み(2026-12-26)。コードを変え始めてよい。残る #312 は、main に入ったら取り込み、後に入る側が合わせる。"
+    "#314、#256、#297、#257、#331、#334 は main に入り、この枝に取り込み済み(2026-12-26)。spot の文書は main の版を取った。この枝は #312 の 75669e330 までを祖先に持つので、#312 が main に入ったら取り込み、git が黙って消した #312 の変更がないか、dev/spot、plugins/spot、README.md を #312 の版と手で見比べる。",
+    "作業の分け方: 設計の更新と、守りのテストを先に同時に行う。次に、分けた部分が共有する contract/ と、サーバーの読み取りの API の形を作る。その後、サーバー、mod、画面を、それぞれ自分のファイルだけで同時に作る。最後に、つないだ全体を別の担当が試して直す。共有する形は設計が決めたものを変えず、違っていれば進行役に戻す。ユーザーを待たせないため。"
   ],
   "flow": {
     "stages": [
@@ -129,5 +192,5 @@
       "inspection": "点検"
     }
   },
-  "rn": "0.18.1"
+  "rn": "0.19.0"
 }
