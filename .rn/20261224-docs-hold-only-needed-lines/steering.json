@@ -22,26 +22,7 @@
     "what": "Have the product vision, the architecture document, and the README that rn makes stay as their purposes ask, both when rn makes them new and as rn goes on improving them.",
     "why": "Each of them tends to grow long, and the architecture document above all is taken for a design or a specification, so details slip into it and cost needless upkeep."
   },
-  "tasks": [
-    {
-      "id": "019",
-      "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
-      "id": "020",
-      "task": "Refactor spot's README, plugins/spot/README.md, clearing the wordiness that an AI writes.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, by the user's instructions; the user reviews files at a spot URL.",
     "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up command\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
@@ -71,7 +52,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
