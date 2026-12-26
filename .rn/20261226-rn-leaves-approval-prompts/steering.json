@@ -1,0 +1,53 @@
+{
+  "ost": {
+    "outcome": "Whoever uses rn gets the approval prompts that Claude Code itself shows, and decides on them by their own settings.",
+    "opportunities": [
+      {
+        "opportunity": "rn turned down approval prompts for me in bypassPermissions, though whether to be stopped by them is my own preference.",
+        "solutions": [
+          {
+            "solution": "rn holds no hook on approval prompts, and nothing in its documents or code points to one.",
+            "target": true,
+            "assumptions": [
+              "The pull request merges with main without a conflict, and no document, figure, or code of rn points to the hook that left."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Take rn's PermissionRequest hook out of rn, with everything in rn's documents and code that points to it.",
+    "why": "Not being stopped by an approval prompt is one person's preference, which lovaizu/dotfiles#121 now serves, and not a function of a plugin."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English; rn reads each English deliverable itself and brings the user only what needs them.",
+    "The pull request is lovaizu/ccpm#338, with no issue. It adds nothing new: the change of the code is already in it.",
+    "The pull request holds main and its own change alone, and merges without waiting for #341, which is being made anew. The branch once held #341's branch, and a commit took its content out again.",
+    "The CHANGELOG's entries of released versions stay as they are, as they tell what those versions did.",
+    "The user's word on development and tests is given by the desired state: main merges without a conflict, nothing in rn points to the hook, and the checks and tests pass.",
+    "Only the user marks the pull request ready and merges it. dog's session answers rn's questions, reviews once CI passes, and hears of each stop."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
