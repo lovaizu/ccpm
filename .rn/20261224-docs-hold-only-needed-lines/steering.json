@@ -29,7 +29,8 @@
       "kind": "product-vision",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "019",
@@ -37,7 +38,8 @@
       "kind": "architecture",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "020",
@@ -45,7 +47,8 @@
       "kind": "readme",
       "refactor": "refactor-doc",
       "stage": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     }
   ],
   "decisions": [
@@ -67,7 +70,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "refactoring"
@@ -77,7 +80,7 @@
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "refactoring",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
