@@ -86,7 +86,8 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
   const [seen, setSeen] = createSignal(kept.seen);
   const [rendered, setRendered] = createSignal(kept.rendered);
 
-  const view = createMemo((): View => {
+  const isSame = (a: View, b: View) => textOf(a) === textOf(b);
+  const computeView = (): View => {
     const isSought = isSeeking();
     const file = isSought ? kept.picked : picked();
     const open = isSought ? kept.open : card();
@@ -99,14 +100,11 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
       ...(inPr !== undefined && { mode: inPr }),
       ...(open !== undefined && { open }),
     };
-  });
-  let sent = textOf(kept);
-  const send = (next: View) => {
-    sent = textOf(next);
-    keep(next);
   };
-  createEffect(view, (next) => {
-    if (textOf(next) !== sent) send(next);
+  const view = createMemo(computeView, { equals: isSame });
+  // The first view goes only where it differs from what the server kept.
+  createEffect(view, (next, before) => {
+    if (before !== undefined || !isSame(next, kept)) keep(next);
   });
 
   onSettled(() => {
@@ -128,16 +126,11 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
   const [landing, setLanding] = createSignal<{ path: string; fragment: string } | undefined>();
   const notSeen = (messages: string[], known: readonly string[]) =>
     messages.some((id) => !known.includes(id));
-  // What the user has seen, built on each change that the signal doesn't give yet.
-  let seenNow = kept.seen;
-  const keepSeenNow = (next: string[]) => {
-    seenNow = next;
-    setSeen(next);
-  };
-  const cutTo = (messages: string[]) => {
-    const present = seenNow.filter((id) => messages.includes(id));
-    if (present.length < seenNow.length) keepSeenNow(present);
-  };
+  const cutTo = (messages: string[]) =>
+    setSeen((now) => {
+      const present = now.filter((id) => messages.includes(id));
+      return present.length < now.length ? present : now;
+    });
 
   return {
     picked,
@@ -153,12 +146,12 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     setTranslated: (on) => setTranslated(on),
     isSeen: (id) => seen().includes(id),
     see(messages) {
-      if (notSeen(messages, seenNow)) keepSeenNow([...new Set([...seenNow, ...messages])]);
+      setSeen((now) => (notSeen(messages, now) ? [...new Set([...now, ...messages])] : now));
     },
     keepSeen: cutTo,
     resend(messages) {
-      cutTo(messages);
-      send({ ...untrack(view), seen: seenNow });
+      const present = cutTo(messages);
+      keep({ ...untrack(view), seen: present });
     },
     headingOn(path) {
       const now = landing();

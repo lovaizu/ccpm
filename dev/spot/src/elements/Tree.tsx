@@ -124,6 +124,7 @@ export default function Tree(props: {
   holdsFreshLabel: string;
 }) {
   const controller = createTreeController();
+  // The controller's own getExpanded() isn't reactive, and the button's label follows the folders.
   const [open, setOpen] = createSignal<string[]>([]);
   const isAllOpen = () => props.folders.isSubsetOf(new Set(open()));
   // Not by expandAll(), which from then on opens again each folder that the user folds, once the

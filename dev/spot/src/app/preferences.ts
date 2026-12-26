@@ -2,7 +2,7 @@
 // workers, or the translations, that start after it.
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
-import { type Accessor, createSignal } from "solid-js";
+import { type Accessor, createSignal, type Setter } from "solid-js";
 import type { Language } from "../../../../plugins/spot/contract/languages";
 import {
   MODEL_UNTIL_PICKED,
@@ -26,7 +26,7 @@ export type ShowError = (error: unknown) => void;
 export type PickedLanguage = {
   language: Accessor<Language>;
   picked: Accessor<Language | undefined>;
-  pick(language: Language | undefined): void;
+  pick: Setter<Language | undefined>;
 };
 
 // App makes it ahead of the client, whose words follow the language.
@@ -35,7 +35,7 @@ export function createPickedLanguage(): PickedLanguage {
   return {
     language: () => picked() ?? browsersLanguage(),
     picked,
-    pick: (language) => setPicked(language),
+    pick: setPicked,
   };
 }
 
@@ -75,24 +75,14 @@ export function makePreferences(
   const [model, setModel] = createSignal<ModelName>("session");
   const [translationModel, setTranslationModel] =
     createSignal<TranslationModel>(MODEL_UNTIL_PICKED);
-  // What the server holds of the models, which the signals give only once Solid flushes them.
-  let kept: { model: ModelName; translationModel: TranslationModel } = {
-    model: "session",
-    translationModel: MODEL_UNTIL_PICKED,
-  };
-  let language: Language | undefined;
 
   function send(change: PreferencesChange): void {
     client.changePreferences(change).catch(showError);
   }
 
   function restoreModels(answer: Kept): void {
-    kept = {
-      model: answer.model ?? "session",
-      translationModel: answer.translationModel ?? MODEL_UNTIL_PICKED,
-    };
-    setModel(kept.model);
-    setTranslationModel(kept.translationModel);
+    setModel(answer.model ?? "session");
+    setTranslationModel(answer.translationModel ?? MODEL_UNTIL_PICKED);
   }
 
   // One turn waits for the one before, so that each turns from what the server then holds.
@@ -111,9 +101,7 @@ export function makePreferences(
   return {
     language: picked.language,
     turnLanguage() {
-      language = nextLanguage(language ?? browsersLanguage());
-      picked.pick(language);
-      send({ language });
+      send({ language: picked.pick((now) => nextLanguage(now ?? browsersLanguage())) });
     },
     scheme,
     schemeInUse: () => schemeState().value,
@@ -125,21 +113,23 @@ export function makePreferences(
     model,
     turnModel: () =>
       turn(() => {
-        const next = nextModel(kept.model);
+        const next = nextModel(setModel((now) => now));
         return { model: next === "session" ? null : next };
       }),
     translationModel,
     turnTranslationModel: () =>
-      turn(() => ({ translationModel: nextTranslationModel(kept.translationModel) })),
+      turn(() => ({
+        translationModel: nextTranslationModel(setTranslationModel((now) => now)),
+      })),
     restore(answer) {
       restoreModels(answer);
       if (answer.scheme !== undefined) scheme.set(answer.scheme, { reason: "restore" });
-      language = answer.language;
-      picked.pick(language);
+      picked.pick(answer.language);
     },
     restoreModels,
     send,
     resend() {
+      const language = picked.pick((now) => now);
       send({
         scheme: schemeKeptAs(scheme.get().value),
         ...(language !== undefined && { language }),

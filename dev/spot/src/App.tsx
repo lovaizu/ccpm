@@ -33,7 +33,6 @@ export default function App() {
   const [session, setSession] = createSignal<Session>({ isBusy: false });
   const [version, setVersion] = createSignal("");
   const [fromApp, setFromApp] = createSignal<FromApp | undefined>(undefined);
-  let isMade = false;
   const holders: Holders = {
     ready(ready) {
       threads.setAll(ready.threads);
@@ -41,8 +40,7 @@ export default function App() {
       setVersion(ready.version);
       // The server's record of what the user decides lacks each change made while the link was
       // down, so the page takes it as it first links alone, and sends its own after.
-      if (!isMade) {
-        isMade = true;
+      if (setFromApp((now) => now) === undefined) {
         preferences.restore(ready.preferences);
         const { files, lane, filesHidden } = ready.preferences;
         setFromApp({

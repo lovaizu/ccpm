@@ -92,13 +92,10 @@ function messagesIn(from: FromApp): string[] {
 // Sends what Page holds of the user's choices as the link opens again, to a server that lacks each
 // change made while it was down.
 function keepAcrossLinks(page: Page): void {
-  let wasLost = false;
   createEffect(
     () => page.link(),
-    (link) => {
-      if (link === "lost") wasLost = true;
-      if (link !== "open" || !wasLost) return;
-      wasLost = false;
+    (link, before) => {
+      if (link !== "open" || before !== "lost") return;
       page.view.resend(messagesIn(page));
       const [files, lane] = untrack(() => [page.files.widthPx(), page.lane.widthPx()]);
       page.preferences.send({

@@ -25,14 +25,6 @@ export type Link = {
 
 export function followServer(client: Client, holders: Holders, t: Words): Link {
   const [state, setState] = createSignal<ReturnType<Link["state"]>>("connecting");
-  // The state as it is, which the signal gives only once Solid flushes it.
-  let now: ReturnType<Link["state"]> = "connecting";
-
-  function become(next: ReturnType<Link["state"]>): void {
-    now = next;
-    setState(next);
-  }
-
   function hand<E extends EventName>(event: E, data: unknown): void {
     const take: Holders[E] = holders[event];
     take(
@@ -47,7 +39,7 @@ export function followServer(client: Client, holders: Holders, t: Words): Link {
   function hear(event: string, data: unknown): void {
     if (!isEventName(event)) throw new Error(t("notice.unknownEvent", event));
     hand(event, data);
-    if (event === "ready") become("open");
+    if (event === "ready") setState("open");
   }
 
   async function followOnce(signal: AbortSignal, lose: (why: string) => void): Promise<boolean> {
@@ -89,8 +81,9 @@ export function followServer(client: Client, holders: Holders, t: Words): Link {
     start(lost) {
       const stop = new AbortController();
       void follow(stop.signal, (why) => {
-        if (now === "lost") return;
-        become("lost");
+        const wasLost = setState((now) => now) === "lost";
+        if (wasLost) return;
+        setState("lost");
         lost(why);
       });
       return () => stop.abort();

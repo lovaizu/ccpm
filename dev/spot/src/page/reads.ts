@@ -93,6 +93,7 @@ export function makeReads(client: Client, changes: Changes): Reads {
     return value;
   }
 
+  // Solid tells when a memo loses its observers, not whether it has one.
   let isShown = false;
   const { value: pullRequest, target: asking } = createRead(
     () => {

@@ -32,8 +32,8 @@ export function makeCommands(client: Client): Commands {
   const waiting = new Map<string, Waiter>();
   // What each command waits on before it goes, as the server tells a result only to the pages that
   // follow the stream when it comes: kept while the link stands, and refused with why it ended
-  // while it stays ended. A computation that asks reads no signal of the link by it, so that it
-  // loads again only as its own sources change.
+  // while it stays ended. It's held beside the link's state, as a computation that asks would read
+  // that signal, and load again as the link changes and not only as its own sources do.
   let opened = untilOpen();
 
   function untilOpen(): PromiseWithResolvers<void> {

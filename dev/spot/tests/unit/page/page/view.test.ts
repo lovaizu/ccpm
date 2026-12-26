@@ -179,6 +179,24 @@ test("Given answers seen, when the user sees one more and one again, then each i
   expect([before, view.isSeen("b"), sent]).toEqual([[true, false], true, [{ seen: ["a", "b"] }]]);
 });
 
+test("Given no answer seen, when the user sees one and then another in one moment, then the server is told both", async () => {
+  const { view, sent, act } = await viewAt("/");
+  await act(({ see }) => {
+    see(["a"]);
+    see(["b"]);
+  });
+  expect([view.isSeen("a"), view.isSeen("b"), sent]).toEqual([true, true, [{ seen: ["a", "b"] }]]);
+});
+
+test("Given a change that the server lacks, when the user sees an answer and the page sends what it holds in one moment, then the server is told that answer too", async () => {
+  const { sent, act } = await viewAt("/");
+  await act(({ see, resend }) => {
+    see(["a"]);
+    resend(["a"]);
+  });
+  expect(sent.at(-1)).toEqual({ seen: ["a"] });
+});
+
 test("Given answers seen, when the user sees only those again, then the server is told nothing", async () => {
   const { sent, act } = await viewAt("/", { seen: ["a"] });
   await act(({ see }) => see(["a"]));

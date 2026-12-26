@@ -32,6 +32,7 @@ type Passage = { side: FileProse; blocks: readonly FileBlock[] };
 type Asking = {
   by: Written;
   sides: readonly FileProse[];
+  /** Holds what's still coming too, which the browser's storage doesn't, as it keeps whole ones. */
   shownByText: Map<string, Accessor<Shown>>;
   unsentByText: Map<string, (shown: Shown) => void>;
   /** While the first passage's first translation, or the file's names, are still to come. */

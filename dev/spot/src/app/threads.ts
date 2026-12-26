@@ -1,5 +1,5 @@
 // The threads as the server last gave them, and what the user does to them.
-import { createStore, reconcile } from "solid-js";
+import { createStore, reconcile, snapshot } from "solid-js";
 import {
   type Decision,
   type Place,
@@ -32,12 +32,9 @@ function keyOf(item: { id?: string; request?: string }): string | undefined {
 
 export function makeThreads(client: Client, ask: Ask): Threads {
   const [threads, setThreads] = createStore<Thread[]>([]);
-  // As the server last told them, which the store gives only once Solid flushes it.
-  const held = new Map<string, Thread>();
   const hearing = new Set<(thread: Thread) => void>();
 
   function gone(thread: Thread): void {
-    held.delete(thread.id);
     for (const take of hearing) take(thread);
   }
 
@@ -59,12 +56,14 @@ export function makeThreads(client: Client, ask: Ask): Threads {
     // one that didn't change, though the store has changed since.
     setAll(all) {
       const ids = new Set(all.map(({ id }) => id));
-      for (const thread of [...held.values()]) if (!ids.has(thread.id)) gone(thread);
-      for (const thread of all) held.set(thread.id, thread);
-      setThreads(reconcile(structuredClone(all), keyOf));
+      let left: Thread[] = [];
+      setThreads((draft) => {
+        left = draft.filter(({ id }) => !ids.has(id)).map((thread) => snapshot(thread));
+        reconcile(structuredClone(all), keyOf)(draft);
+      });
+      left.forEach(gone);
     },
     put(told) {
-      held.set(told.id, told);
       const thread = structuredClone(told);
       setThreads((draft) => {
         const there = draft.find((each) => each.id === thread.id);
@@ -73,12 +72,15 @@ export function makeThreads(client: Client, ask: Ask): Threads {
       });
     },
     drop(id) {
-      const thread = held.get(id);
-      if (thread !== undefined) gone(thread);
+      let left: Thread | undefined;
       setThreads((draft) => {
         const at = draft.findIndex((each) => each.id === id);
-        if (at !== -1) draft.splice(at, 1);
+        const there = draft[at];
+        if (there === undefined) return;
+        left = snapshot(there);
+        draft.splice(at, 1);
       });
+      if (left !== undefined) gone(left);
     },
     comment: (place, text) =>
       sent({ command: "comment", params: { ...placeParamsOf(place), comment: text } }),

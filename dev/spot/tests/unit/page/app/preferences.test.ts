@@ -48,6 +48,19 @@ test("Given the system's scheme and English, when the user turns both, then the 
   ]);
 });
 
+test("Given English, when the user turns the language twice in one moment, then each turns from the one before, and the page sends the last", async () => {
+  const { preferences } = app;
+  preferences.turnLanguage();
+  preferences.turnLanguage();
+  preferences.resend();
+  await settle();
+  flush();
+  expect([preferences.language(), bodies()]).toEqual([
+    "en",
+    ['{"language":"ja"}', '{"language":"en"}', '{"scheme":null,"language":"en"}'],
+  ]);
+});
+
 test("Given the dark scheme, when the user turns it to the system's, then the server keeps no scheme", async () => {
   restorePreferences({ scheme: "dark" });
   flush();
