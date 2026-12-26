@@ -159,8 +159,8 @@ the smallest version that runs, yet meets each condition that its kind needs.
 
 Before you try what the development and tests stage builds, AI evaluators try each deliverable. They
 have only what the people it's for have, and aren't told what rn meant. rn mends the faults they
-find that matter. Then you try the deliverable yourself, while it's still small enough to change
-easily.
+find that matter, and asks you first where a run of a prompt showed the fault. Then you try the
+deliverable yourself, while it's still small enough to change easily.
 
 ### "Can rn's work stop and go on later?"
 

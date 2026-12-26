@@ -1,0 +1,44 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring rn into the split of a prompt's making by AI: plugins/rn/domain/best-practices/prompt/best-practice.json, plugins/rn/domain/orchestrator.md, and plugins/rn/domain/evaluator.md, with each document that describes them brought into step.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Mend what the inspection found out of step: plugins/rn/domain/evaluator.md, plugins/rn/README.md, dev/rn/architecture.md, and dev/spot/architecture.md.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend what the second inspection found out of step: plugins/rn/domain/evaluator.md, plugins/rn/domain/orchestrator.md, plugins/rn/domain/schemas/aim.schema.json, and dev/rn/architecture.md.",
+      "kind": "prompt",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend how a passing trial of a prompt reaches the orchestrator: plugins/rn/domain/evaluator.md, plugins/rn/domain/orchestrator.md, and dev/rn/architecture.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "`trial.md` stays as it is, written before the first run and after each run, as a stop is picked up from it.",
+        "No script changes: a closed task still keeps none of its Rounds."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

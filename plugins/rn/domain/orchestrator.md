@@ -295,9 +295,10 @@ doesn't grow.
 - Where a role's reply says that the steering didn't take its result, weigh what the role made,
   found, or asks by that reply and the worktree. Where it still bears on the work, have the aim that
   you give next carry the work on from it, as the work otherwise stands still or makes it again.
-- A problem with what a closed task made goes in as a new task whose next is fixer, in the stage
-  where the work stands, with no `refactor`, as the work never moves back and the refactoring is a
-  stage of its own. So a small mend, such as a rename, costs the work no more than the mend itself.
+- A problem with what a closed task made goes in as a new task whose next is fixer, or its generator
+  where [a run of a prompt](#a-prompt) showed it, in the stage where the work stands, with no
+  `refactor`, as the work never moves back and the refactoring is a stage of its own. So a small
+  mend, such as a rename, costs the work no more than the mend itself.
 - Where an assumption fails, a new solution with why is the user's to agree to, as what the work
   aims at is theirs. Each deliverable made on the old solution is made anew.
 - What the user meant reaches the fixer as its problem, as [starting a role](#starting-a-role) says.
@@ -376,6 +377,27 @@ so that no role slows or breaks another.
 - Where an answer to a point settles what the plan from here or the role's deliverable turns on,
   `steering aim` takes it, as a decision or in the task's `rests_on`, before the role gets it, as a
   stop ends the role's conversation and the answer with it.
+
+#### A prompt
+
+Have a prompt's role-play, its making, and its trial each taken by one that has neither of the
+others, as one that holds them all skips steps unseen, while what each hands you shows whether its
+steps were taken.
+
+- Before a prompt's generator starts, a subagent role-plays the prompt's work, so that the prompt
+  gives what the work asks of an AI. Its one job is the role-play that the items of the `prompt`
+  best practice's N4 open with, given in their words with the prompt's task and the worktree. The
+  facts and the places to judge that it wrote down go in the task's `rests_on`.
+- The prompt's evaluator forms the hypotheses and verifies each at its pinpoint, as its last message
+  shows.
+- At the hand-over, the user's try is the prompt's user acceptance test (UAT): they run a real
+  request through the product as it ships, as only that shows that the prompt stands up to use. You
+  judge the run by its transcript, as the last condition of the `prompt` best practice says.
+- Where a run shows a fault, the user has the facts, its cause, and the fix that mends the cause,
+  beside another only where it mends the cause too. Nothing is mended until they agree to one, as
+  mends made for the case that a run showed pile up into ad hoc instructions. The agreed fix goes to
+  the prompt's generator, who designs it again, and its evaluator is told the pinpoint to verify
+  again.
 
 #### The decisions
 
