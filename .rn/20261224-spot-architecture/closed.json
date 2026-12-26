@@ -296,6 +296,18 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Have Oxlint refuse an import from the page's i18n/ into a layer.",
+      "kind": "code",
+      "rests_on": [
+        "変えるのは dev/checks/typescript/oxlint.config.ts だけ。"
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
