@@ -63,8 +63,10 @@
   <text class="name mid" x="500.0" y="467.0" text-anchor="middle">Translation</text>
   <rect class="box" x="760" y="430" width="200" height="64" rx="0"/>
   <text class="name mid" x="860.0" y="467.0" text-anchor="middle">Preferences</text>
+  <rect class="box" x="40" y="430" width="200" height="64" rx="0"/>
+  <text class="name mid" x="140.0" y="467.0" text-anchor="middle">Names</text>
   <path class="line" d="M400,80 L240,80"/>
-  <text class="label halo mid" x="374" y="70" text-anchor="middle">0..1</text>
+  <text class="label halo mid" x="374" y="70" text-anchor="middle">0..*</text>
   <text class="label halo mid" x="266" y="70" text-anchor="middle">0..1</text>
   <text class="label halo mid" x="320" y="68" text-anchor="middle">answers</text>
   <path class="line" d="M600,80 L760,80"/>
@@ -95,6 +97,14 @@
   <text class="label halo mid" x="514" y="408" text-anchor="middle">0..*</text>
   <text class="label halo mid" x="514" y="344" text-anchor="middle">1</text>
   <text class="label halo start" x="510" y="380" text-anchor="start">translates a block of</text>
+  <path class="line" d="M400,462 L240,462"/>
+  <text class="label halo mid" x="374" y="480" text-anchor="middle">0..*</text>
+  <text class="label halo mid" x="260" y="480" text-anchor="middle">0..1</text>
+  <text class="label halo mid" x="320" y="450" text-anchor="middle">calls things by</text>
+  <path class="line" d="M210,430 L410,314"/>
+  <text class="label halo mid" x="215" y="410" text-anchor="middle">0..*</text>
+  <text class="label halo mid" x="402" y="338" text-anchor="middle">1</text>
+  <text class="label halo end" x="290" y="370" text-anchor="end">names the things of</text>
   <text class="frame-name start" x="40" y="535" text-anchor="start">Legend</text>
   <rect class="box" x="110" y="520" width="36" height="22" rx="0"/>
   <text class="label start" x="154" y="535" text-anchor="start">a concept</text>

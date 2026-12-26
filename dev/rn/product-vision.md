@@ -24,12 +24,11 @@ rn builds each deliverable up from only what its people need to reach their aim 
 everything else thoroughly.
 
 - The goal reached earliest, for O1\
-  Each piece of work aims at one opportunity that the user picks, and puts in the user's hands
-  early the least that runs, as a [walking skeleton](https://wiki.c2.com/?WalkingSkeleton), so
-  what doesn't serve shows before rn builds it.
+  rn aims each piece of work at one opportunity, and early on gives the user the least that runs,
+  as a [walking skeleton](https://wiki.c2.com/?WalkingSkeleton), so that what doesn't serve shows
+  before rn builds it.
 - The user as one who uses it, for O1\
-  The user picks the opportunity and gives feedback on what runs, as its people would, and rn
-  leads the way to the goal and settles how it's made.
+  The user picks the opportunity and gives feedback on what runs, as its people would. rn leads
+  the way to the goal and settles how to make the deliverable.
 - Best practices in full, for O1\
-  Each deliverable that rn makes meets every necessary condition of its best practice, while what
-  rn makes stays the least.
+  Each deliverable holds all that the best practices of its kind say its people need, and no more.

@@ -13,7 +13,7 @@ type Handed = {
   translated: Accessor<boolean>;
 };
 
-type FileHanded = Handed & { lines: Accessor<string[]> };
+export type FileHanded = Handed & { lines: Accessor<string[]> };
 
 type DiffHanded = Handed & { diff: Accessor<Diff> };
 
@@ -33,6 +33,7 @@ export type Parts = {
   /** The views offer the switch between Source and Rendered only while a kind gives this true. */
   renders?: Accessor<true | undefined>;
   translates?: Accessor<boolean>;
+  isTranslating?: Accessor<boolean>;
   look?: Accessor<SheetLook>;
   body?: Accessor<Body | undefined>;
 };

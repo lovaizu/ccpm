@@ -13,8 +13,8 @@ from steering.rounds import Stand
 
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
-# How many evaluated Rounds of content a task takes at most, as remaking that brings no remedy has a
-# limit (the architecture's P4.3).
+# How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
+# comes to an end.
 LIMIT = 2
 _TOLD = ("task", "kind", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")

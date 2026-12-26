@@ -1,0 +1,65 @@
+{
+  "ost": {
+    "outcome": "A spot user finds a file in the tree at a glance, and reads the open file with the width it deserves, in a window of any width.",
+    "opportunities": [
+      {
+        "opportunity": "I can't see the whole tree at once when I look for a file, nor fold it back, as each folder opens and folds only one by one."
+      },
+      {
+        "opportunity": "The file tree takes its width even while I read, so in a narrow window a line of the open file holds only one or two words.",
+        "solutions": [
+          {
+            "solution": "On top of the file tree, one button at the left hides and shows the tree's pane, staying at its spot while the pane is hidden, and one at the right opens or folds all its folders at once, in Local and PR mode alike.",
+            "target": true,
+            "assumptions": [
+              "With the tree hidden in a narrow window, the open file's lines are wide enough for the user to read with ease.",
+              "One press opens or folds the whole tree in either mode, and the user finds the file they look for in it.",
+              "The user finds each button where they expect it, and brings the hidden tree back without searching."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Let the user open and fold every folder of the file tree at once, in Local and PR mode alike, and hide and show the file tree's pane itself.",
+    "why": "The user wants to see the whole tree at a glance when looking for a file, and to give the open file's text the width when reading, whatever the window's width."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and tells the user in Japanese only what needs them.",
+    "The request is issue #297 of lovaizu/ccpm. The user had the hearing done again from its first step, and what was made so far may stay.",
+    "Only the user marks the pull request ready and merges it, and dog reviews it before its merge, asked once the work is finished and CI is green, as the user wants every pull request reviewed so.",
+    "#257, #256, #314, and html-files-read-no-hidden-file run at the same time, and whichever is merged later takes in the others.",
+    "In place of any layout made for a narrow window, whose need the user doubts, the user asks for two things: opening and folding every folder of the file tree at once, in Local and PR mode alike, and hiding and showing the file tree itself. By calculation, hiding the tree at 900px gives README.md's text about 420px with nothing else changed.",
+    "The button that hides and shows the tree's pane lies at the left end of the row on top of the tree, over what it hides, and stays at that same spot of the window while the pane is hidden, at the left end of the strip on top of the file's pane, whether a file is open or not. The page's header has no such button. One button at the right end of the row on top of the tree opens and folds all the folders: it opens all while any folder is folded, and folds all once every folder is open. The user tried two buttons and the header's place, and found both unlike what's common.",
+    "The tree shows at first, and once hidden stays hidden over a reload and a new page.",
+    "The user checks the use of it by trying it on spot's page; what logic decides is checked by unit tests.",
+    "plugin.json's version stays as it is and the CHANGELOG gives the change under ## [Unreleased], as the user batches releases."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}

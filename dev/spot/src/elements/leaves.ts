@@ -32,9 +32,44 @@ function isLeaf(node: Nodes): node is Leaf {
   return LEAVES.has(node.type);
 }
 
+const DOLLAR = 36;
+
+const CLOSED_AFTER_SPACE = /^\$[^$]*\s\$$/;
+
+function isDigit(code: number | null): boolean {
+  return code !== null && code >= 48 && code <= 57;
+}
+
+// GitHub ends no formula at a dollar sign right after a space or right before a digit, so that
+// prices stay text, beside a formula too.
+function mathOfGitHub(): ReturnType<typeof math> {
+  const read = math();
+  const formulas = [read.text?.[DOLLAR] ?? /* istanbul ignore next -- math() reads formulas */ []];
+  return {
+    ...read,
+    text: {
+      [DOLLAR]: formulas.flat().map((formula) => ({
+        ...formula,
+        tokenize(effects, ok, nok) {
+          const before = this.now();
+          return formula.tokenize.call(
+            this,
+            effects,
+            (code) => {
+              const written = this.sliceSerialize({ start: before, end: this.now() });
+              return (isDigit(code) || CLOSED_AFTER_SPACE.test(written) ? nok : ok)(code);
+            },
+            nok,
+          );
+        },
+      })),
+    },
+  };
+}
+
 export function treeOf(text: string): Root {
   return fromMarkdown(text, {
-    extensions: [frontmatter(["yaml"]), gfm(), math()],
+    extensions: [frontmatter(["yaml"]), gfm(), mathOfGitHub()],
     mdastExtensions: [frontmatterFromMarkdown(["yaml"]), gfmFromMarkdown(), mathFromMarkdown()],
   });
 }

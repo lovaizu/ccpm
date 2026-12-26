@@ -1,0 +1,16 @@
+{
+  "spot": "0.7.0 with the parts of a command's result",
+  "how": "Recorded from spot's real server, started from plugins/spot/server/index.ts in a repository of its own, by a script that followed the stream with the token of the server and posted to its socket, as the mod does, a part of a passage's translation and then its result. The date header is left out.",
+  "replies": {
+    "GET /api/events, a passage in parts": {
+      "request": { "method": "GET", "path": "/api/events" },
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/event-stream",
+        "transfer-encoding": "chunked"
+      },
+      "body": "event: ready\ndata: {\"threads\":[],\"view\":{\"seen\":[]},\"preferences\":{},\"session\":{\"isBusy\":false},\"version\":\"0.7.0\"}\n\nevent: part\ndata: {\"id\":\"5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21\",\"part\":[{\"id\":0,\"text\":\"メモ\"}]}\n\nevent: result\ndata: {\"id\":\"5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21\",\"result\":{}}\n\n"
+    }
+  }
+}

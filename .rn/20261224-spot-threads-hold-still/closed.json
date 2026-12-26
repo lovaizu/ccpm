@@ -1,0 +1,37 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Keep the turning ring of dev/spot/src/elements/Spinner.tsx from adding to the scrollable area of what holds it, with the built page in plugins/spot/dist, a check of it on the real page in spot's E2E test, and a Fixed line under Unreleased in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "The cause, measured on the real page in Chromium with its scrollbars shown: the ring is a 16-pixel square that the page draws round, so as it turns its corners reach past the 20-pixel line. The thread's list of messages, the `ol` of ThreadChat.tsx with overflow-y-auto, then goes from 69 to 70 pixels of scroll height in a 69-pixel box and back, so its scrollbar comes and goes 16 times in 2 seconds, and its content goes between 280 and 265 pixels wide.",
+        "`overflow: clip` on the spinner's own root ended it in the same measurement, with no change of width, and cuts nothing that shows, as the ring is round. So the remedy is that one class on the Progress of Spinner.tsx, not scrollbar-gutter, which would leave the cause and take 15 pixels from every thread.",
+        "happy-dom lays nothing out, so no unit test can show the fault. The check is one Then of an existing case of dev/spot/tests/e2e, taken while a comment shows Doing: over at least one whole turn of the ring, the thread's list never holds more height than its box. It fails without the remedy. Playwright's headless Chromium hides scrollbars, so the check reads the heights and not the width. The case's pilot records and what reads them follow the added Then.",
+        "The pull requests #314 and #325 change the class of the same Progress, so the change to Spinner.tsx stays as small as it can."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Keep an open thread from shifting up and down as its comment's work starts and ends: the spinner's label takes the size of the other states' labels, and Stop keeps its place in the row under the reply field while no work is under way, unseen and out of reach. With the built page in plugins/spot/dist, a check on the real page in spot's E2E test, and the Fixed line under Unreleased in plugins/spot/CHANGELOG.md telling the whole fix.",
+      "kind": "code",
+      "rests_on": [
+        "Measured on the real page in Chromium at 1280 by 720, in English: the state's line is 21 pixels high at 14-pixel text in Waiting and Done, and 19.5 at 13 in Doing, as UI SDK's ProgressLabel sets its own size in dev/spot/src/elements/Spinner.tsx, so the reply field moves 1.5 pixels. The card is 20 pixels or so shorter once Done, as Stop leaves the row in ThreadChat.tsx, and the hint of the keys, which it narrowed to two lines, goes back to one.",
+        "The user agreed to both remedies: the label at the other states' size, and Stop's room kept while no work is under way. Kept as `visibility: hidden` does, Stop takes no press, no focus, and no word of a screen reader, and the row wraps the same in every state. The gap that it leaves beside Resolve is agreed too.",
+        "The branch's overflow-clip on Spinner.tsx, its comment, and the golden path's Then on the ring stay.",
+        "The check is on the real page, as happy-dom lays nothing out: the heights of the state's line and of the row under the reply field are the same in Doing and in Done. It fails without each remedy. The words that Claude Code adds between them change the list's height, so the check leaves the list's and the card's own heights out. The case's pilot records come from a real run.",
+        "The spinner in ContextUsed.tsx and the pull requests #314 and #325 use the same Spinner.tsx, where #314 lets a label inherit its holder's size, so the change there stays as small as it can."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

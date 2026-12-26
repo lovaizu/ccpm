@@ -9,10 +9,10 @@ mod, scripts, and the page's `.ts` modules.
 A branch that no input reaches carries an `istanbul ignore` hint, at that branch alone, that says
 why.
 
-Run the tests and the report from the top of the repository:
+Run the tests and the report from the top of the repository, once
+[setup.sh](../../README.md#installation) has made the worktree ready:
 
 ```console
-(cd dev/checks/typescript && bun install --frozen-lockfile)
 export SPOT_COVERAGE="$(mktemp -d)"
 bun run --cwd dev/spot test
 bun dev/spot/tests/coverage/report.ts "$SPOT_COVERAGE"

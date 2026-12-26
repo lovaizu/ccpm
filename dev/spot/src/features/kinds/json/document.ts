@@ -1,8 +1,9 @@
 // The rules that turn any JSON value into what a person reads as a document: headings, name–value
 // pairs, tables, lists, and paragraphs, each part with its path and its lines.
+import type { LineRange } from "../../../state/feedback";
 import type { Element } from "../../sheet/element";
 import type { Lines, Scalar, Value } from "./parse";
-import { pathOf, type Step } from "./path";
+import { differOnlyInItemNumbers, pathOf, type Step } from "./path";
 
 /** `path` is left out for the file's whole value, which its lines name alone. */
 export type Placed = { path?: string; linesFrom1: Lines };
@@ -149,23 +150,15 @@ export function partsOf(value: Value): Part[] {
   return partsAt(value, [], 1);
 }
 
-function placeOf(part: Placed): Element {
-  return { lines: part.linesFrom1, atFrom1: part.linesFrom1.start };
-}
-
-function placesWithin(part: Part): Element[] {
-  if (part.type === "heading") return placesIn(part.parts);
-  if (part.type === "table") {
-    return part.rows.flatMap((row) => [placeOf(row), ...row.cells.map(placeOf)]);
-  }
-  if (part.type === "list") {
-    return part.items.flatMap((item) => [placeOf(item), ...placesIn(item.parts)]);
-  }
+function placedWithin(part: Part): Placed[] {
+  if (part.type === "heading") return placedIn(part.parts);
+  if (part.type === "table") return part.rows.flatMap((row) => [row, ...row.cells]);
+  if (part.type === "list") return part.items.flatMap((item) => [item, ...placedIn(item.parts)]);
   return [];
 }
 
-function placesIn(parts: Part[]): Element[] {
-  return parts.flatMap((part) => [placeOf(part), ...placesWithin(part)]);
+function placedIn(parts: Part[]): Placed[] {
+  return parts.flatMap((part) => [part, ...placedWithin(part)]);
 }
 
 /**
@@ -174,5 +167,27 @@ function placesIn(parts: Part[]): Element[] {
  * object's pairs show before its headings.
  */
 export function placesOf(parts: Part[]): Element[] {
-  return placesIn(parts).toSorted((one, other) => one.lines.start - other.lines.start);
+  return placedIn(parts)
+    .map(({ linesFrom1 }) => ({ lines: linesFrom1, atFrom1: linesFrom1.start }))
+    .toSorted((one, other) => one.lines.start - other.lines.start);
+}
+
+/**
+ * An item that a fix adds before the picked one in an array changes the picked one's path. Where
+ * several parts may be the picked one, the path stays as picked, which marks none of them, as a
+ * wrong mark misleads more than none.
+ */
+export function withPathNow(picked: LineRange, parts: Part[]): LineRange {
+  const pickedPath = picked.jsonPath;
+  if (pickedPath === undefined) return picked;
+  const paths = new Set(
+    placedIn(parts).flatMap(({ path, linesFrom1 }) =>
+      path !== undefined && linesFrom1.start === picked.start && linesFrom1.end === picked.end
+        ? [path]
+        : [],
+    ),
+  );
+  if (paths.has(pickedPath)) return picked;
+  const [path, another] = [...paths].filter((each) => differOnlyInItemNumbers(each, pickedPath));
+  return path === undefined || another !== undefined ? picked : { ...picked, jsonPath: path };
 }

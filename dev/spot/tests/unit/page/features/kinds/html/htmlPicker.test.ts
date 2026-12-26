@@ -171,15 +171,20 @@ test("Given a selection with no source the frame shows, when the page hears it, 
   ).toBeUndefined();
 });
 
-test("Given the texts that the frame draws, when the page hears the picker, then it hears each text", () => {
-  expect(heardOf({ spot: "texts", texts: ["資料です", '<a href="#next">次へ</a>'] })).toEqual({
+const TEXTS = [{ text: "資料です", headingLevel: 1 }, { text: '<a href="#next">次へ</a>' }];
+
+test("Given the texts that the frame draws, when the page hears the picker, then it hears each text, a heading with its level", () => {
+  expect<unknown>(heardOf({ spot: "texts", texts: TEXTS })).toEqual({
     kind: "texts",
-    texts: ["資料です", '<a href="#next">次へ</a>'],
+    texts: TEXTS,
   });
 });
 
-test("Given texts that aren't a list of text, when the page hears them, then it hears nothing", () => {
-  expect(heardOf({ spot: "texts", texts: ["資料です", 1] })).toBeUndefined();
+test.each([
+  ["a text that isn't one", { text: 1 }],
+  ["a heading of a level that HTML has none of", { text: "資料です", headingLevel: 7 }],
+])("Given texts with %s, when the page hears them, then it hears nothing", (_, wrong) => {
+  expect(heardOf({ spot: "texts", texts: [...TEXTS, wrong] })).toBeUndefined();
 });
 
 test.each([

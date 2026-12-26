@@ -1,0 +1,65 @@
+{
+  "ost": {
+    "outcome": "The user of rn, and the user of a prompt made with it, waits only as long as the slowest independent part takes, and gets a result as good as before.",
+    "opportunities": [
+      {
+        "opportunity": "I wait on work done one part at a time, though its parts could be made at the same time, those of one feature too.",
+        "solutions": [
+          {
+            "solution": "rn, and a prompt made or checked by rn's prompt best practice, plan a work, one feature or one large mend too, so that its parts are done at the same time, divided along the way that fits the work's shape, with what the parts share settled or mended first, and the whole joined and checked at the end.",
+            "target": true,
+            "assumptions": [
+              "rn divides one feature whose parts use each other's results into parts made at the same time on what was settled between them, and the joined whole works.",
+              "Given many failing tests, rn finds their causes first, mends each cause once, and has the causes that share no file mended at the same time.",
+              "rn leaves undivided a work so small that settling and dividing it costs more than it saves.",
+              "An agent on a prompt made by the best practice does the same with its own work, also in a case that its writer didn't foresee.",
+              "Parts that run at the same time overwrite nothing of each other's, and the checks of the whole repository run once for them together."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have the user of rn, and the user of a prompt made with it, get the result sooner at the same quality.",
+    "why": "Nothing is gained by having independent parts wait for each other, while parts that change the same file at once break each other and heavy checks that run at once slow every part, so the work is divided first so that its parts don't touch each other, and then the parts run at the same time."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "What the purpose, the desired state, and the decisions leave only one answer to, rn settles itself and reports in one line. Only a real choice, by which the result that the user gets differs, goes to dog as a question.",
+    "The user tries this branch's rn once, by the exact steps given to them, when dog brings it to them.",
+    "Finding parts that are independent already isn't enough: the user wants one feature too to be divided and planned so that its parts can be made at the same time. A part doesn't wait for another it uses, as it's made on what the two settled between them.",
+    "The work changes no script, as the prompts' words alone had the roles of independent tasks run at the same time in whole runs on 2026-12-26. Only where a trial shows otherwise does a change to `steering due` go to dog as a proposal.",
+    "The new words replace those that stand and stay short.",
+    "#334 is on main and merged in. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure.",
+    "The way to divide a work follows its shape, by what it finishes one at a time, such as targets, parts, views, or guesses at a cause, and isn't fixed to settling what passes between parts.",
+    "The trials are whole runs of one feature whose parts pass data to each other, and of many failing tests with several causes, one of which lies behind many, each beside runs of the version on main, each with a temporary folder of its own, so that the times can be compared."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "handed"
+      },
+      {
+        "stage": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "development-and-tests",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}

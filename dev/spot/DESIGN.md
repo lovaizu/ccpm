@@ -56,15 +56,15 @@ its layer that [README.md](README.md) names.
   than a near-black.
 - **The page speaks the developer's language.** Its own words come in English or Japanese, starting
   in the browser's language. **Translate** in a file's header shows the file's prose in the page's
-  language, as [architecture.md](architecture.md) decides. Each paragraph, heading, and line shows
-  its translation in its own place once it comes, and its words as written until then, so the file
-  reads at once and keeps its layout. Claude Code's answers stay in the language of the developer's
-  conversation, as the page only shows them.
+  language. Each paragraph, heading, and line shows its translation in its own place once it comes,
+  and its words as written until then, so the file reads at once and keeps its layout. Claude Code's
+  answers stay in the language of the developer's conversation, as the page only shows them.
 - **An icon button shows the state in use, and its name on hover the state that a press turns to,**
-  as the scheme's icon and the language's EN or JP do. An icon button takes GitHub's size, so it
-  lines up with a button with words. The icons are Lucide's, a common open set drawn in the same
-  24-grid lines at a 2px stroke, so each new icon matches the others without a hand drawing of its
-  own.
+  as the scheme's icon and the language's EN or JP do. The button that opens and folds all the
+  folders shows in its icon what a press does instead, as the folders have no one state to show
+  while only some are open. An icon button takes GitHub's size, so it lines up with a button with
+  words. The icons are Lucide's, a common open set drawn in the same 24-grid lines at a 2px stroke,
+  so each new icon matches the others without a hand drawing of its own.
 - **The page carries no text that says what its UI already shows,** such as a tooltip on a button
   whose word names it, a line on what an item of a menu or a confirmation does, or guidance in an
   empty pane, as the UI already shows the developer what such text would say, and the text only
@@ -81,8 +81,8 @@ its layer that [README.md](README.md) names.
   wrote each, so neither carries a name. Only the thread the developer reads is open, the others
   folded to a row each.
 - **Motion answers the developer, with two exceptions:** the dot of a new answer and the ring of an
-  answer on its way, as both tell of the answer they wait for. None of it moves where the system
-  asks for reduced motion.
+  answer or a translation on its way, as each tells of what the developer waits for. None of it
+  moves where the system asks for reduced motion.
 
 ## Color
 
@@ -145,18 +145,19 @@ math, carried with the page, as it loads no font from other sites.
 
 The page is a frame of the header, the file tree at the left, the file in the middle, and the lane
 of threads at the right. The lane shows from the start and keeps its width, so the page keeps one
-layout. The file and the lane scroll as one, so each card stays beside its element.
+layout, and only the developer hides the file tree. The file and the lane scroll as one, so each
+card stays beside its element.
 
 ```text
 +---------------------------------------------------------------------------------+
 | spot  main  PR #12                     [=====-----  420K / 1M]  [m]  [g]  [s]  |
 +---------------+-------------------------------------+---------------------------+
-| > dev         | plugins/spot/README.md          [x] | [+]      [Clear comments] |
-| v plugins     |-------------------------------------|---------------------------|
-|   v spot      |  1  # spot                          |                           |
-|     README.md |  2                                  |                           |
-|               |##3##spot lets you give feedback...  |                           |
-|               |##4##at the very place it's          |+lines 3-4 Say which...  ^+|
+| [f]       [o] | plugins/spot/README.md          [x] | [+]      [Clear comments] |
+|---------------|-------------------------------------|---------------------------|
+| > dev         |  1  # spot                          |                           |
+| v plugins     |  2                                  |                           |
+|   v spot      |##3##spot lets you give feedback...  |                           |
+|     README.md |##4##at the very place it's          |+lines 3-4 Say which...  ^+|
 |               |  5                                  ||         (Your comment)  ||
 |               |  6                                  || Claude Code's answer,   ||
 |               |  7                                  ||               [Resolve] ||
@@ -165,9 +166,22 @@ layout. The file and the lane scroll as one, so each card stays beside its eleme
 +---------------+-------------------------------------+---------------------------+
 ```
 
-`[m]` is the workers' model, `[g]` the language with its code, `[s]` the scheme in use, `[x]`
-closes the file, and `^` folds the open card.
+`[f]` hides and shows the file tree, `[o]` opens or folds all its folders, `[m]` is the workers'
+model, `[g]` the language with its code, `[s]` the scheme in use, `[x]` closes the file, and `^`
+folds the open card.
 
+- **The button that hides the file tree lies on top of it, at its left end,** as GitHub has it, so
+  the developer finds it at what it hides. With the tree hidden, it stays at the same spot, before
+  the file's path, so a second press there brings the tree back. The file's pane keeps an empty
+  header where it has no path to show, so the button covers no text. The tree stays hidden over a
+  reload and in every repository, and comes back at the width it had.
+- **Only that button hides the file tree, not a drag or a double-click of its border,** as a tree
+  that a slip of the mouse hides reads as lost.
+- **One button at the right end of the same row opens and folds all the folders,** so the developer
+  finds a file at a glance and gets the short tree back. It folds them only once every one is open,
+  as a developer with some folders open more likely looks for a file in the others. The row is as
+  tall as the file's and the lane's headers, so the three read as one strip, and it stays in place
+  as the tree scrolls.
 - **The file tree counts the threads** in grays, not pink, as a thread is a place to come back to,
   not something to act on at once.
 - **A new answer shows in the file tree too,** as the lane's pink dot, after its file's count and
@@ -237,4 +251,7 @@ every part that shows it.
   answer behind a press while the developer comments on one place after another.
 - **Icons for Compact and Clear,** which the developer pressed by mistake.
 - **A scheme icon showing the scheme that a press turns to,** which read as the state in use.
+- **A button in the page's header that hides the file tree,** which lies away from what it hides.
+- **Two buttons to open and to fold all the folders,** one of which does nothing while all of them
+  are open or folded.
 - **A counter such as < 2/3 > on the open card,** which shows only once a thread is open.

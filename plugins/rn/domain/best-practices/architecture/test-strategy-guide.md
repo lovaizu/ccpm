@@ -1,16 +1,16 @@
 # Test strategy guide
 
 This guide is the base of the Test strategy of [the architecture best practice](best-practice.json).
-It lists the checks that teams run, grouped by the test target they test. An architecture picks
-only the checks that its product's purpose needs, since a row for every check decides nothing.
+It lists the checks that teams run, grouped by the test target they test. Each row says when to pick
+its check: always, or on a condition. An architecture strategy picks each check to pick always, and
+each other whose condition its product meets in bringing its user stories about, as a row for any
+other check decides nothing.
 
 Each check runs as a quality or as a benchmark:
 
 - A quality passes or fails by a criterion set before anyone writes a case. If it fails, the
   change stops.
 - A benchmark measures a value, and a person decides from it. It has no criterion.
-
-Each row says when to pick the check: always, or on a condition that the product meets.
 
 Each row names the sources that list the check. The sources explain each check in full, so this
 guide links them and copies nothing:
@@ -39,18 +39,24 @@ guide links them and copies nothing:
   it has no row of its own.
 - Prompts\
   A product that holds a prompt is tested during the work by the unit tests of its scripts, static
-  analysis, and code coverage, and its prompts by the user's E2E run alone, once its unit tests
-  pass. It picks no integration testing, property-based testing, or traceability.
-  A test that runs a prompt on fixed scenes meets only the cases that its writer set up, and can't
-  show whether the AI judges each new fact by the prompt's goal. A test that plays a prompt's part
-  checks only what its writer copied of the prompt, so its cases pass while the prompt and the
-  scripts drift apart, and each change must keep them. A script gives one right result for each
-  input, so its unit tests check it whole.
-  The user runs a real request through the product as it ships, and answers it as they would. The
-  run uses the model and the host that the product's people use. The developer watches the run, reads each reply against what
-  the product promises its people, and takes each place where the product fails its people back to its cause, which
-  the developer proposes to mend with that cause. Only this run shows where the product and its
-  host differ, and the run's record becomes the README's walkthrough.
+  analysis, and code coverage. Its prompts are tried as they're made: by the last condition of
+  [the prompt best practice](../prompt/best-practice.json), one who didn't make a prompt verifies
+  it alone at each pinpoint, a point where its AI judges, and judges each run's transcript. Last
+  comes the user's E2E run of the whole product, which is the user acceptance test (UAT), once the
+  product's unit tests pass. The Test strategy picks the E2E run, and leaves the runs at a pinpoint
+  to the making of the prompt. It picks no integration testing, property-based testing, or
+  traceability.
+  A run at a pinpoint shows early whether the AI judges there as meant, and which part a fault comes
+  from, but only for the situation it's given. The E2E run shows how the AI judges each new fact of
+  a real request, and how the parts work together. A test that plays a prompt's part checks only
+  what its writer copied of the prompt, so its cases pass while the prompt and the scripts drift
+  apart, and each change must keep them. A script gives one right result for each input, so its unit
+  tests check it whole.
+  In the E2E run, the user runs a real request through the product as it ships, and answers it as
+  they would. The run uses the model and the host that the product's people use. The developer
+  judges the run from its transcript and proposes each fix with its cause, as the same condition
+  says. Only this run shows where the whole product and its host differ, and the run's record
+  becomes the README's walkthrough.
 - Timing\
   Each check runs at one of three times, which the Test strategy's row names.
   - During the work, each check of the parts and of the architecture that decides whether a change
@@ -82,20 +88,23 @@ Unit tests test each part against its contract.
 
 ## Architecture
 
-Integration tests test the joined parts against each element of the architecture.
+Integration tests test the handoffs between the parts, and to an outside system, which the
+architecture strategy draws or the components' roles tell. The user stories tell which handoffs to
+cross.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|
-| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | The joined parts against each element of the architecture, including each interface between two parts or to an outside system. | Every case passes. | SWEBOK, CTFL, Fintan |
-| Reliability testing | Quality | When a fault or an interruption must not lose data or state, beyond what the user stories already promise. | Fault tolerance and recoverability, as ISO/IEC 25010 defines them: whether the product works as intended despite faults, and recovers the data directly affected. | The product recovers from each fault that the architecture names, with no data lost. | ISO/IEC 25010, CTAL-TTA, Fintan |
-| Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that the architecture names is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
+| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Each handoff between two parts or to an outside system, crossed as the user stories tell. | Every case passes. | SWEBOK, CTFL, Fintan |
+| Reliability testing | Quality | When a fault or an interruption must not lose data or state, beyond what the user stories already promise. | Fault tolerance and recoverability, as ISO/IEC 25010 defines them: whether the product works as intended despite faults, and recovers the data directly affected. | The product recovers from each fault that its cases name, with no data lost. | ISO/IEC 25010, CTAL-TTA, Fintan |
+| Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that its cases name is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
 | Privacy testing | Quality | When the product handles personal data. | Whether the product uses personal data only as it allows. | No personal data reaches a use that the product doesn't allow. | SWEBOK |
 | Contract testing | Quality | When the tests use a double of an outside thing that the product doesn't control, such as its host. | Whether the double gives what the real thing gives. The steps of each recorded run run again on each new version of the real thing. | For each recorded step, the real thing gives the same result as the double. | Added, from [ContractTest](https://martinfowler.com/bliki/ContractTest.html) by Martin Fowler |
-| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each element of the architecture has a test, and each test names an existing element or case one level up, which a script checks by name. Whether each test checks what its element says, such as each branch of a sequence, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their element says. | CTFL |
+| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each user story has a test, and each test names an existing user story or case one level up, which a script checks by name. Whether each test checks what its user story says, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their user story says. | CTFL |
 
 ## Product
 
-End-to-end (E2E) tests test the product in real use against each key result of the users' objectives.
+End-to-end (E2E) tests test the product in real use against the user stories, by the key results of
+the users' objectives.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|

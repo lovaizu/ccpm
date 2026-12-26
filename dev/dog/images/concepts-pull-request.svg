@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 440">
+  <title>dog&#x27;s terms: a pull request, its review, and its mends</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1210" height="440"/>
+  <rect class="box" x="330" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="75" text-anchor="middle">Piece of work</text>
+  <rect class="box" x="330" y="190" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="225" text-anchor="middle">Pull request</text>
+  <rect class="box" x="330" y="340" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="375" text-anchor="middle">CI failure</text>
+  <rect class="box" x="40" y="340" width="200" height="60" rx="0"/>
+  <text class="name mid" x="140" y="375" text-anchor="middle">Mend</text>
+  <rect class="box" x="650" y="190" width="200" height="60" rx="0"/>
+  <text class="name mid" x="750" y="225" text-anchor="middle">Review</text>
+  <rect class="box" x="970" y="90" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1070" y="125" text-anchor="middle">Value</text>
+  <rect class="box" x="970" y="190" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1070" y="225" text-anchor="middle">Evaluation</text>
+  <rect class="box" x="970" y="290" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1070" y="325" text-anchor="middle">Arrangement</text>
+  <path class="line" d="M430,100 L430,186" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="440" y="148" text-anchor="start">proposes</text>
+  <path class="line" d="M430,340 L430,254" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="440" y="302" text-anchor="start">fails on</text>
+  <path class="line" d="M240,370 L326,370" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="283" y="360" text-anchor="middle">undoes</text>
+  <path class="line" d="M200,340 L330,254" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="290" y="312" text-anchor="start">proposes</text>
+  <path class="line" d="M100,340 L100,70 L326,70" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="110" y="200" text-anchor="start">is merged into</text>
+  <path class="line" d="M650,220 L534,220" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="592" y="210" text-anchor="middle">judges</text>
+  <path class="line" d="M850,205 L966,130" marker-end="url(#arrow)"/>
+  <path class="line" d="M850,220 L966,220" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="912" y="212" text-anchor="middle">goes by</text>
+  <path class="line" d="M850,235 L966,310" marker-end="url(#arrow)"/>
+</svg>

@@ -24,9 +24,15 @@ Each step says what holds once it's done and why; how is yours.
    template keeps its fixed text and order, as its people find each thing where every deliverable of
    the kind keeps it, and each `TODO(rn@ccpm):` mark stays where it stands, as a later task fills
    it. It's refactored by the steering's purpose and intent beside its decisions and what it alone
-   rests on, so that a case that none of them names is met as the user means it.
+   rests on, so that a case that none of them names is met as the user means it. Each change is
+   weighed before you make it or propose it, as
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
+   the purpose needs.
 3. What you hand back answers yes to each necessary condition of the refactor best practice as the
-   deliverable's people would, and passes the checks that the repository runs before a push.
+   deliverable's people would, and passes the checks that the repository runs before a push. Where
+   your start says that other roles change files in the worktree at the same time, run those checks
+   on your own files alone, as their half-made changes fail the rest and heavy checks at once slow
+   every role, and the orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
@@ -46,6 +52,8 @@ rn's rules for these steps:
 Write `<round>/refactorer.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its
 `result`, then how you confirmed that the deliverable does for its people each thing it did, and
-what you couldn't confirm. Write a point as one question in the people's terms, then `I recommend
-<the option>, as <its ground>.`, so that the user settles it with a yes. End your last message with
-the result's absolute path alone on its last line, as rn finds the work you served by it.
+what you couldn't confirm. Write a point as one question in the people's terms, where it proposes a
+change with a few plain lines of what you weighed of it, only as far as the answer turns on them,
+then `I recommend <the option>, as <its ground>.`, so that the user settles it with a yes. End
+your last message with the result's absolute path alone on its last line, as rn finds the work you
+served by it.

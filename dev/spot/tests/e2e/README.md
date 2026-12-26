@@ -10,7 +10,13 @@ value of the report, checked on the page, where the user meets what spot's worke
 The golden path follows the Walkthrough of
 [spot's README](../../../../plugins/spot/README.md#walkthrough).
 
-The question follows
+The golden path also checks that the thread holds still while a worker handles its comment, on the
+real page, as the unit tests' DOM lays nothing out. It reads the thread through a whole turn of the
+ring that shows Doing, as issue #257 reports a scrollbar that came and went there. It compares the
+heights of the state's line and of the row under the reply field in Doing and in Done, as a change
+of either moves the thread when the work ends.
+
+The question follows the question on no file in
 [spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
 of its own, as the golden path follows the Walkthrough, which opens a file first.
@@ -36,13 +42,10 @@ The case of the lane's width puts the page in the state where the lane outgrew t
 answers yes only where each case ran, each Then held in every run of its case, and every run ran
 as its case means.
 
-Run the test and the report from the top of the repository, once the hook of
-[dev/README.md's Walkthrough](../../../README.md#walkthrough) has set up the tools. The first
-command gets the Chromium that the test plays in, which Playwright downloads only where it's
-missing:
+Run the test and the report from the top of the repository, once
+[setup.sh](../../../README.md#installation) has made the worktree ready:
 
 ```console
-dev/spot/node_modules/.bin/playwright install chromium
 export SPOT_E2E_RECORDS="$(mktemp -d)"
 dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e
 bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"

@@ -7,10 +7,17 @@ import recorded from "./recorded/claude-code-2.1.334.json";
 import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
 import worked from "./recorded/claude-code-2.1.345.json";
+import translated from "./recorded/claude-code-2.1.358.json";
 
 const events = { ...recorded.events, ...permitted.events, ...worked.events };
 const nexts = { ...recorded.next, ...permitted.next };
-const answers = { ...recorded.calls, ...permitted.calls, ...stopped.calls, ...worked.calls };
+const answers = {
+  ...recorded.calls,
+  ...permitted.calls,
+  ...stopped.calls,
+  ...worked.calls,
+  ...translated.calls,
+};
 
 type Call = { call: string; args: unknown[] };
 
@@ -19,7 +26,8 @@ const Matcher = v.object({ tool: v.string() });
 type Answer =
   | { result: unknown }
   | { error: { name: string; message: string } }
-  | { chunks: unknown[]; done?: unknown; error?: { name: string; message: string } };
+  | { chunks: unknown[]; done?: unknown; error?: { name: string; message: string } }
+  | { chunks: unknown[]; result: unknown };
 
 export type CallName = keyof typeof answers;
 export type EventName = keyof typeof events;
@@ -98,7 +106,7 @@ export function engineFor(register: Register) {
   const spawn = (request: unknown) => {
     const { name, answer } = answerOf("process.spawn", [request]);
     if (!("chunks" in answer)) throw new Error(`${name} holds no process's output`);
-    const { chunks, done, error } = answer;
+    const { chunks, done, error } = { done: undefined, error: undefined, ...answer };
     // A record of a server that ran until it was stopped ends only once the test stops it.
     const stopped = name.includes("then stopped")
       ? new Promise<void>((resolve) => running.add(resolve))
@@ -109,6 +117,19 @@ export function engineFor(register: Register) {
       await stopped;
       return done;
     })();
+  };
+
+  const stream = (request: unknown) => {
+    const { name, answer } = answerOf("model.stream", [request]);
+    if (!("chunks" in answer && "result" in answer)) throw new Error(`${name} holds no reply`);
+    const { chunks, result } = answer;
+    const ended = Promise.withResolvers<unknown>();
+    const pieces = (async function* () {
+      for (const chunk of chunks) yield chunk;
+      await acts.get("model.stream")?.();
+      ended.resolve(result);
+    })();
+    return Object.assign(pieces, { result: ended.promise });
   };
 
   const $ = {
@@ -125,7 +146,7 @@ export function engineFor(register: Register) {
     },
     env: { get: (name: unknown) => respond("env.get", name) },
     ui: { toast: (text: unknown) => void respond("ui.toast", text) },
-    model: { complete: (request: unknown) => respond("model.complete", request) },
+    model: { stream },
     command: { run: (request: unknown) => respond("command.run", request) },
     agent: {
       spawn: (request: unknown) => respond("agent.spawn", request),
@@ -202,7 +223,7 @@ export function engineFor(register: Register) {
       calls.filter((each) => each.call === call).map((each) => each.args),
     /**
      * For an event that the session raises while spot waits for a call, such as a turn that starts
-     * before a submission resolves.
+     * before a submission resolves. A model's reply waits so once it's written, before it ends.
      */
     during: (route: string, act: () => Promise<unknown> | unknown): void => {
       acts.set(route, act);

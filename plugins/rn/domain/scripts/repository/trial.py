@@ -24,8 +24,8 @@ def folder(work: WorkPlace, round_: str) -> str:
 
 
 def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
-    """The clone takes the worktree's changes not yet committed, as the orchestrator commits only
-    at each role's end and at each other end of a purpose."""
+    """The clone takes the worktree's changes not yet committed, as a trial can start before the
+    orchestrator commits them, such as while another role still runs."""
     made = folder(work, round_)
     if os.path.exists(made):
         shutil.rmtree(made)
