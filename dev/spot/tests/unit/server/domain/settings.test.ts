@@ -2,7 +2,10 @@ import { expect, test } from "bun:test";
 import type { Preferences } from "../../../../../../plugins/spot/contract/preferences";
 import { WrongMessage } from "../../../../../../plugins/spot/contract/message";
 import { Refusal } from "../../../../../../plugins/spot/server/domain/refusal";
-import { settingsIn } from "../../../../../../plugins/spot/server/domain/settings";
+import {
+  settingsIn,
+  type UserSettings,
+} from "../../../../../../plugins/spot/server/domain/settings";
 import { thrown } from "../../thrown";
 
 function settingsWith(
@@ -11,9 +14,13 @@ function settingsWith(
   keep: (next: Preferences) => void = () => {},
 ) {
   const path = "/home/u/.claude/keybindings.json";
+  let file = preferences;
   return settingsIn({
-    preferences,
-    keep,
+    read: () => file,
+    keep: (next) => {
+      keep(next);
+      file = next;
+    },
     fileSystem: { keybindingsPath: path, keybindings: () => bindings },
   });
 }
@@ -42,6 +49,49 @@ test("Given preferences that can't be written, when one changes, then it is refu
     { scheme: "dark" },
   ]);
 });
+
+test("Given preferences that another server kept since this one started, when one changes, then both are kept", () => {
+  let file: Preferences = {};
+  const fileSystem = { keybindingsPath: "", keybindings: () => undefined };
+  const server = () =>
+    settingsIn({
+      read: () => file,
+      keep: (next) => {
+        file = next;
+      },
+      fileSystem,
+    });
+  const [first, second] = [server(), server()];
+  first.change({ scheme: "dark" });
+  second.change({ files: 300 });
+  expect([file, first.preferences()]).toEqual([
+    { scheme: "dark", files: 300 },
+    { scheme: "dark", files: 300 },
+  ]);
+});
+
+test.each([
+  ["asked", (settings: UserSettings) => settings.preferences()],
+  ["changed", (settings: UserSettings) => settings.change({ scheme: "light" })],
+])(
+  "Given preferences that can't be read, when they're %s, then it is refused as unread and nothing is written",
+  (_what, use) => {
+    const kept: Preferences[] = [];
+    const settings = settingsIn({
+      read: () => {
+        throw new Error("EACCES");
+      },
+      keep: (next) => {
+        kept.push(next);
+      },
+      fileSystem: { keybindingsPath: "", keybindings: () => undefined },
+    });
+    expect([thrown(() => use(settings)), kept]).toEqual([
+      { type: Refusal, message: "the preferences can't be used: Error: EACCES" },
+      [],
+    ]);
+  },
+);
 
 const keys = (submit: string[], newline: string[]) => ({ submit, newline });
 const DEFAULT = keys(["enter"], ["shift+enter", "ctrl+j"]);

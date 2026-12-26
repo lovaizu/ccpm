@@ -220,6 +220,53 @@ test("Given the user's preferences and where they stand, when the page sends the
   ]);
 });
 
+test("Given two servers on one data folder, when each changes another preference, then both are kept", async () => {
+  const first = await startServer(newRepository());
+  const second = await startServer(newRepository(), {
+    ...settingsFor(freePort()),
+    SPOT_DATA: first.data,
+  });
+  await first.ask("/api/preferences", { method: "PATCH", ...json({ scheme: "dark" }) });
+  await second.ask("/api/preferences", { method: "PATCH", ...json({ files: 300 }) });
+  const kept: unknown = JSON.parse(readFileSync(join(first.data, "preferences.json"), "utf8"));
+  await first.stop();
+  await second.stop();
+  expect(kept).toEqual({ scheme: "dark", files: 300 });
+});
+
+test("Given a preferences.json that breaks while the server runs, when the page and the mod ask for the preferences, then each is refused, naming the file, and the server runs on", async () => {
+  const server = await startServer(newRepository());
+  const file = join(server.data, "preferences.json");
+  mkdirSync(server.data);
+  writeFileSync(file, "{");
+  const refusals = [
+    await answerOf(await server.ask("/api/events")),
+    await answerOf(
+      await server.ask("/api/preferences", { method: "PATCH", ...json({ model: "opus" }) }),
+    ),
+    await answerOf(await server.tell("/model")),
+  ];
+  const left = readFileSync(file, "utf8");
+  const ended = await server.stop();
+  const refusal = {
+    status: 500,
+    text: `spot: the preferences can't be used: Error: ${file} can't be read: it must be JSON. Fix the file or remove it`,
+  };
+  expect([refusals, left, ended.exitCode]).toEqual([[refusal, refusal, refusal], "{", 0]);
+});
+
+test("Given a preferences.json that isn't JSON, when the server starts, then it exits with 2, naming the file and the fix", async () => {
+  const settings = settingsFor(freePort());
+  const file = join(settings.SPOT_DATA, "preferences.json");
+  mkdirSync(settings.SPOT_DATA);
+  writeFileSync(file, "{");
+  expect(await runServer(newRepository(), settings)).toEqual({
+    exitCode: 2,
+    stdout: "",
+    stderr: `spot: ${file} can't be read: it must be JSON. Fix the file or remove it, then run /spot:up again\n`,
+  });
+});
+
 const BASH = { request: "p1", tool: "Bash", input: { command: "touch made.txt" } };
 
 const hasCard = (events: Event[]) =>

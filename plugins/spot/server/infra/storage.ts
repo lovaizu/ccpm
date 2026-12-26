@@ -20,7 +20,7 @@ export type Storage = {
   keepPreferences(preferences: Preferences): void;
 };
 
-/** A kept file that the server can't start with, named with what to do. */
+/** A kept file that can't be read, named with what to do. */
 export class Unreadable extends Error {}
 
 const THREADS = 'its "threads" must be the list of threads that spot wrote';
@@ -37,9 +37,7 @@ function workOf(value: unknown): KeptWork {
 function readKept<T>(path: string, read: (value: unknown) => T): T | undefined {
   if (!existsSync(path)) return undefined;
   const unreadable = (wrong: string) =>
-    new Unreadable(
-      `${path} can't be read: ${wrong}. Fix the file or remove it, then run /spot:up again`,
-    );
+    new Unreadable(`${path} can't be read: ${wrong}. Fix the file or remove it`);
   let value: unknown;
   try {
     value = JSON.parse(readFileSync(path, "utf8"));

@@ -55,17 +55,20 @@ const storage = storageIn(git.top, settings.data);
 
 function readRecords() {
   try {
-    return { work: storage.readWork(), preferences: storage.readPreferences() };
+    const work = storage.readWork();
+    // Read at each use, and here too, so that no server starts on a file that it can't read.
+    storage.readPreferences();
+    return work;
   } catch (error) {
-    if (error instanceof Unreadable) fail(error.message);
+    if (error instanceof Unreadable) fail(`${error.message}, then run /spot:up again`);
     throw error;
   }
 }
 
-const records = readRecords();
+const work = readRecords();
 const stream = new Stream();
 const threads = new Threads({
-  work: records.work,
+  work,
   working: settings.working,
   keep: (work: KeptWork) => storage.keepWork(work),
   tell: (event, data) => stream.tell(event, data),
@@ -73,7 +76,7 @@ const threads = new Threads({
 const diffs = diffsOf(git, githubIn(git.top));
 const session = new Session({ diffs, tell: (header) => stream.tell("session", header) });
 const userSettings = settingsIn({
-  preferences: records.preferences,
+  read: () => storage.readPreferences(),
   keep: (preferences) => storage.keepPreferences(preferences),
   fileSystem,
 });

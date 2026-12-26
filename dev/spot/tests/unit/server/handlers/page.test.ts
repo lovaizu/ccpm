@@ -254,6 +254,19 @@ test("Given the page, when it follows the events, then the stream starts with wh
   ]);
 });
 
+test("Given preferences that Domain refuses to read, when the page follows the events, then it gets the refusal's status and words", async () => {
+  const settings = {
+    ...domainWith().settings,
+    preferences: () => {
+      throw new Refusal("unread", "no");
+    },
+  };
+  expect(await answerOf(await handler(domainWith({ settings }))("/api/events"))).toEqual({
+    status: 500,
+    text: "spot: no",
+  });
+});
+
 test("Given a request without the token, when it asks the API, then it is refused with 401 before any part of the server is asked", async () => {
   const response = await handler()("/api/tree", { headers: { "X-Spot-Token": "" } });
   expect([response.status, calls]).toEqual([401, []]);

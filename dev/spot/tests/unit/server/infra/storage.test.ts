@@ -88,7 +88,7 @@ test("Given work kept, when a write of more work stops in the middle, then the w
 
 const unreadable = (file: string, why: string) => ({
   type: Unreadable,
-  message: `${file} can't be read: ${why}. Fix the file or remove it, then run /spot:up again`,
+  message: `${file} can't be read: ${why}. Fix the file or remove it`,
 });
 
 test("Given a state.json that isn't JSON, when the work is read, then it refuses, naming the file and the fix", () => {

@@ -233,9 +233,9 @@ export function pageHandler(domain: PageDomain, page: PageServer) {
     const refusal = refusalOf(request, page.expected);
     if (refusal !== undefined) return refusal;
     const asked = `${request.method} ${url.pathname}`;
-    if (asked === "GET /api/events") return events(domain, page, request, timeouts);
-    return answeringRefusals(
-      () => ROUTES[asked]?.(domain, request, url) ?? named(domain, page, request, url),
-    );
+    return answeringRefusals(() => {
+      if (asked === "GET /api/events") return events(domain, page, request, timeouts);
+      return ROUTES[asked]?.(domain, request, url) ?? named(domain, page, request, url);
+    });
   };
 }

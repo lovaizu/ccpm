@@ -1,7 +1,15 @@
 // What Domain refuses by, and why.
 import { hasCode } from "../../contract/message";
 
-export type Why = "wrong" | "outside" | "missing" | "ended" | "unfit" | "unkept" | "failed";
+export type Why =
+  | "wrong"
+  | "outside"
+  | "missing"
+  | "ended"
+  | "unfit"
+  | "unkept"
+  | "unread"
+  | "failed";
 
 export class Refusal extends Error {
   constructor(
@@ -18,6 +26,14 @@ export function failedBy(code: "EGIT" | "EGH", why?: string) {
     if (!(error instanceof Error && hasCode(error, code))) throw error;
     throw new Refusal("failed", [why, error.message].filter(Boolean).join(": "));
   };
+}
+
+export function reading<T>(read: () => T): T {
+  try {
+    return read();
+  } catch (error) {
+    throw new Refusal("unread", `the preferences can't be used: ${String(error)}`);
+  }
 }
 
 export function keeping(write: () => void): void {

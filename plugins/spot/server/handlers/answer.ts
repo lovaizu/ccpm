@@ -9,6 +9,7 @@ const STATUS: Record<Why, number> = {
   ended: 409,
   unfit: 415,
   unkept: 500,
+  unread: 500,
   failed: 502,
 };
 

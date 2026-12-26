@@ -8,7 +8,7 @@ import {
 } from "../../contract/preferences";
 import type { Keys } from "../../contract/reads";
 import type { FileSystem } from "../infra/fileSystem";
-import { keeping, Refusal } from "./refusal";
+import { keeping, reading, Refusal } from "./refusal";
 
 export type UserSettings = {
   preferences(): Preferences;
@@ -98,23 +98,22 @@ function chatBindingsOf(text: string, path: string): Array<[string, string | nul
 }
 
 export function settingsIn(from: {
-  preferences: Preferences;
+  read: () => Preferences;
   keep: (preferences: Preferences) => void;
   fileSystem: Pick<FileSystem, "keybindings" | "keybindingsPath">;
 }): UserSettings {
-  let kept = from.preferences;
+  const preferences = () => reading(from.read);
   return {
-    preferences: () => kept,
+    preferences,
     change(change) {
       // null takes a preference away, and one left out of the change stays as it's kept.
       const next = preferencesOf(
         Object.fromEntries(
-          Object.entries({ ...kept, ...change }).filter(([, value]) => value !== null),
+          Object.entries({ ...preferences(), ...change }).filter(([, value]) => value !== null),
         ),
       );
       keeping(() => from.keep(next));
-      kept = next;
-      return kept;
+      return next;
     },
     keys() {
       // Claude Code takes its defaults where the user has made no keybindings file.

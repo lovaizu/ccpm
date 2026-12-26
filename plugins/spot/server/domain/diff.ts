@@ -83,7 +83,8 @@ function sidesOf(whole: string): Sides | null {
 }
 
 export function diffsOf(git: Git, github: GitHub): Diffs {
-  // By the branch's name, the promise, so that two asks at once run `gh` once.
+  // By the branch's name, as `gh` may take seconds, and the promise, so that two asks at once run
+  // `gh` once.
   const asked = new Map<string, ReturnType<GitHub["pullRequest"]>>();
 
   function onGitHub(branch: string): ReturnType<GitHub["pullRequest"]> {

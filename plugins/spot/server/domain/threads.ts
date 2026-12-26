@@ -80,6 +80,7 @@ function leftByLastRun(thread: Thread, working: readonly string[]): Thread {
 export class Threads {
   #threads: Map<string, Thread>;
   #view: View;
+  // An exchange sent again looks like a new one, which withdraw() would take out of its thread.
   #sentAgain = new Set<string>();
   #keep: (work: KeptWork) => void;
   #tell: Tell;
