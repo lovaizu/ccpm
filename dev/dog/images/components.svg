@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 605">
+  <title>dog&#x27;s components</title>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .store { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+    .ext { fill: #eaeef2; stroke: #d0d7de; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .unit { fill: #ddf4ff; fill-opacity: 0.35; stroke: #0969da; stroke-width: 1.2; }
+    .frame { fill: none; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .frame-name { fill: #0969da; font-size: 13px; font-weight: 600; }
+    .name { fill: #1f2328; font-size: 15px; font-weight: 600; text-anchor: middle; }
+    .kind { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .label { fill: #1f2328; font-size: 13px; }
+    .small { font-size: 12px; }
+    .data { fill: #8250df; font-size: 12px; font-style: italic; }
+    .quote { fill: #8250df; font-size: 12px; font-style: italic; }
+    .gets { fill: #1a7f37; font-size: 12px; font-weight: 600; }
+    .line { fill: none; stroke: #59636e; stroke-width: 1.5; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #59636e; }
+    .halo { stroke: #ffffff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+    .mid { text-anchor: middle; }
+    .start { text-anchor: start; }
+    .end { text-anchor: end; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .box { fill: #161b22; stroke: #3d444d; }
+      .store { fill: #2e2a1a; stroke: #d29922; }
+      .ext { fill: #21262d; stroke: #3d444d; }
+      .unit { fill: #0c2d6b; stroke: #4493f8; }
+      .frame { stroke: #4493f8; }
+      .frame-name { fill: #4493f8; }
+      .name, .label { fill: #f0f6fc; }
+      .kind { fill: #9198a1; }
+      .data { fill: #c297ff; }
+      .quote { fill: #c297ff; }
+      .gets { fill: #3fb950; }
+      .line { stroke: #9198a1; }
+      .head { fill: #9198a1; }
+      .halo { stroke: #0d1117; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1230" height="605"/>
+  <rect class="frame" x="300" y="30" width="620" height="120" rx="8"/>
+  <text class="frame-name start" x="316" y="52" text-anchor="start">entries</text>
+  <rect class="frame" x="300" y="200" width="620" height="120" rx="8"/>
+  <text class="frame-name start" x="316" y="222" text-anchor="start">prompts</text>
+  <rect class="frame" x="300" y="370" width="620" height="120" rx="8"/>
+  <text class="frame-name start" x="316" y="392" text-anchor="start">scripts</text>
+  <rect class="box" x="325" y="68" width="180" height="64" rx="0"/>
+  <text class="name mid" x="415" y="97" text-anchor="middle">commands</text>
+  <text class="kind mid" x="415" y="116" text-anchor="middle">[skills]</text>
+  <rect class="box" x="520" y="68" width="180" height="64" rx="0"/>
+  <text class="name mid" x="610" y="97" text-anchor="middle">agent definitions</text>
+  <text class="kind mid" x="610" y="116" text-anchor="middle">[agents]</text>
+  <rect class="box" x="715" y="68" width="180" height="64" rx="0"/>
+  <text class="name mid" x="805" y="97" text-anchor="middle">knowledge hook</text>
+  <text class="kind mid" x="805" y="116" text-anchor="middle">[hook]</text>
+  <rect class="box" x="325" y="238" width="180" height="64" rx="0"/>
+  <text class="name mid" x="415" y="267" text-anchor="middle">orchestrator</text>
+  <text class="kind mid" x="415" y="286" text-anchor="middle">[prompt, main conversation]</text>
+  <rect class="box" x="520" y="238" width="180" height="64" rx="0"/>
+  <text class="name mid" x="610" y="267" text-anchor="middle">evaluator</text>
+  <text class="kind mid" x="610" y="286" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="715" y="238" width="180" height="64" rx="0"/>
+  <text class="name mid" x="805" y="267" text-anchor="middle">CI agent</text>
+  <text class="kind mid" x="805" y="286" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="325" y="408" width="160" height="64" rx="0"/>
+  <text class="name mid" x="405" y="437" text-anchor="middle">watch</text>
+  <text class="kind mid" x="405" y="456" text-anchor="middle">[script]</text>
+  <rect class="box" x="530" y="408" width="160" height="64" rx="0"/>
+  <text class="name mid" x="610" y="437" text-anchor="middle">sessions</text>
+  <text class="kind mid" x="610" y="456" text-anchor="middle">[script]</text>
+  <rect class="box" x="735" y="408" width="160" height="64" rx="0"/>
+  <text class="name mid" x="815" y="437" text-anchor="middle">records</text>
+  <text class="kind mid" x="815" y="456" text-anchor="middle">[script]</text>
+  <path class="line" d="M485,440 L526,440" marker-end="url(#arrow)"/>
+  <path class="line" d="M690,440 L731,440" marker-end="url(#arrow)"/>
+  <rect class="ext" x="70" y="90" width="150" height="370" rx="6"/>
+  <text class="name mid" x="145" y="280" text-anchor="middle">Claude Code</text>
+  <rect class="ext" x="1000" y="195" width="150" height="70" rx="6"/>
+  <text class="name mid" x="1075" y="235" text-anchor="middle">git and GitHub</text>
+  <rect class="ext" x="1000" y="285" width="150" height="105" rx="6"/>
+  <text class="name mid" x="1075" y="334" text-anchor="middle">rn</text>
+  <text class="kind mid" x="1075" y="353" text-anchor="middle">[plugin]</text>
+  <rect class="ext" x="1000" y="410" width="150" height="60" rx="6"/>
+  <text class="name mid" x="1075" y="445" text-anchor="middle">herdr</text>
+  <path class="line" d="M610,150 L610,196" marker-end="url(#arrow)"/>
+  <path class="line" d="M610,320 L610,366" marker-end="url(#arrow)"/>
+  <path class="line" d="M300,115 L224,115" marker-end="url(#arrow)"/>
+  <path class="line" d="M300,260 L224,260" marker-end="url(#arrow)"/>
+  <path class="line" d="M300,440 L224,440" marker-end="url(#arrow)"/>
+  <path class="line" d="M300,55 L35,55 L35,520 L400,520 L400,494" marker-end="url(#arrow)"/>
+  <path class="line" d="M920,230 L996,230" marker-end="url(#arrow)"/>
+  <path class="line" d="M920,305 L996,305" marker-end="url(#arrow)"/>
+  <path class="line" d="M920,380 L996,380" marker-end="url(#arrow)"/>
+  <path class="line" d="M920,440 L996,440" marker-end="url(#arrow)"/>
+  <path class="line" d="M820,490 L820,520 L1190,520 L1190,230 L1154,230" marker-end="url(#arrow)"/>
+  <text class="frame-name start" x="40" y="575" text-anchor="start">Legend</text>
+  <rect class="frame" x="115" y="560" width="36" height="22" rx="4"/>
+  <text class="label small start" x="159" y="575" text-anchor="start">layer</text>
+  <rect class="box" x="220" y="560" width="36" height="22" rx="0"/>
+  <text class="label small start" x="264" y="575" text-anchor="start">component [type]</text>
+  <rect class="ext" x="400" y="560" width="36" height="22" rx="4"/>
+  <text class="label small start" x="444" y="575" text-anchor="start">outside dog</text>
+  <path class="line" d="M560,571 L596,571" marker-end="url(#arrow)"/>
+  <text class="label small start" x="606" y="575" text-anchor="start">depends on, in this direction alone</text>
+</svg>

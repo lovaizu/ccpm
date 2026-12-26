@@ -1,0 +1,57 @@
+{
+  "ost": {
+    "outcome": "Users of rn and dog get the changes merged since each plugin's last release as an update, and learn from its release notes what changed.",
+    "opportunities": [
+      {
+        "opportunity": "Changes to rn and dog are on main, but no update brings them to the plugins' users, the user's own remaining work among them.",
+        "solutions": [
+          {
+            "solution": "rn 0.19.0 and dog 0.3.0 are ready to tag once the pull request merges, each with its release notes in its CHANGELOG.",
+            "target": true,
+            "assumptions": [
+              "Each plugin.json holds its new version, and no other place holds one that disagrees.",
+              "Each CHANGELOG's Unreleased section became the version's section and tells each change that users notice since the last release."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Release what is merged on main since the last release of rn and dog, both together.",
+    "why": "The improvements of rn that the user waited for (#264, #328, #272, #338) are all on main, and the user wants to do the remaining work with the new rn."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say; rn reads each English deliverable itself and brings the user only what needs them.",
+    "rn and dog go out together, as the choice of models (#323) spans both; spot has nothing unreleased.",
+    "The pull request only raises the versions and dates the CHANGELOGs; an entry changes only where it misstates what was merged or is missing.",
+    "The work goes through development and tests and the inspection with no hand-over between, as the release of #321 did; the checks and rn's own reading show the assumptions.",
+    "dog's session hears of each stop, and gets its one review once CI passes. Only the user marks the pull request ready and merges it; after dog tells of the merge, this session makes both tags and GitHub Releases and tells dog."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}

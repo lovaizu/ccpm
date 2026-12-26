@@ -1,0 +1,157 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have the `prompt` best practice, at plugins/rn/domain/best-practices/prompt/, ask that a prompt have its agent do at the same time the parts that don't use each other's results and in order only those that do.",
+      "kind": "meta",
+      "rests_on": [
+        "Add one necessary condition, with its why and items, and change nothing else but what would contradict it, such as N6's item that has the steps written in the order their results must hold, such as in a numbered list, by which a prompt that runs everything in turn passes today. Keep each present condition's id, as other files name N4 and N16.",
+        "The condition holds these: the prompt gives the agent the purpose, to shorten its user's wait, so that the agent judges which parts are independent in a case the writer didn't foresee; the work is divided first so that parts that run at the same time write none of the same files; parts that use another's result wait for it; and a heavy check that covers all the parts runs once for them together, as heavy checks at once slow every part.",
+        "The case that showed the need: one agent built an architecture-test check for Java, TypeScript, and Python in turn, about 29 minutes, about 10 of which went to running the finished check on 17 targets one after another, and neither the prompt's writer nor its check noticed. Both the maker's items and the evaluator's question must lead to seeing such a wait. Name no private product in the file.",
+        "The template, template.md, changes only if a prompt's writer would miss the condition without it.",
+        "Its trial found one gap, which holds: a writer who met the condition said that three translations run side by side, but gave the prompt no means for it, as one AI writes one thing after another. Have the condition's items lead the writer to give the prompt what lets the parts run at once, by what each part is, such as a subagent for each part that an AI makes and calls at once for commands, with the tools for it, where N10 already asks for the tools of each action. Look up in Claude Code's documentation what can start such parts, such as whether a subagent can start one, and add no more than this takes."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's own prompts divide a work into tasks that don't change the same files where the work allows it, run those tasks' roles at the same time, and run the whole repository's checks once for them together: plugins/rn/domain/orchestrator.md, and generator.md, fixer.md, and refactorer.md beside it only as far as that takes, with a line in plugins/rn/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The orchestrator's text already leaves which roles run at once to its judgment, yet its runs kept one role running at a time, as it never asks for the work to be divided for it. Say it by purpose and intent, the user's wait, at the places that decide it: the planning of the tasks, the starting of the roles, and the end of a role, where its next one starts without waiting for the others.",
+        "`steering due` names only the stage's first task, while `steering start` takes the id of any task that the steering holds. The orchestrator has to know this from its prompt. Change no script, as the words alone are tried first.",
+        "generator.md, fixer.md, and refactorer.md each have the role pass the checks that the repository runs before a push. Where other roles work in the same worktree at the same time, the role checks its own files alone, and the orchestrator runs the whole repository's checks once for those roles together before it commits. A role that works alone passes them all, as now.",
+        "Pull request #334 divides orchestrator.md under headings and rewrites some sentences: `git show origin/328-documents-hold-only-what-readers-need:plugins/rn/domain/orchestrator.md`. Change few, whole passages, so that the two merge easily, and take in nothing of #334.",
+        "The CHANGELOG line goes under Unreleased, in the words of rn's user, in the form of the lines there, one for the user of rn and one for the user of a prompt made with it at most."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend plugins/rn/domain/best-practices/prompt/template.md so that its note on the steps agrees with N6 and N17.",
+      "kind": "meta",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that it says once when the orchestrator commits, and the reason in plugins/rn/domain/scripts/repository/trial.py's docstring that rests on it.",
+      "kind": "prompt",
+      "rests_on": [
+        "What roles changed at the same time is committed once the last of them ends, after the whole repository's checks run once for them together, each thing done in a commit of its own. A role that ran alone has its work committed at its end, as before.",
+        "No script changes what it does: in trial.py, only the docstring's words."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Mend two sentences that the last mends left out of step: the note on the steps in plugins/rn/domain/best-practices/prompt/template.md, and the docstring of main in plugins/rn/domain/scripts/steering/command.py.",
+      "kind": "meta",
+      "rests_on": [
+        "No script changes what it does: in command.py, only the docstring's words."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Have N17 of plugins/rn/domain/best-practices/prompt/best-practice.json ask that a prompt have its AI plan the work, one piece of it too, so that its parts can be made at the same time.",
+      "kind": "meta",
+      "rests_on": [
+        "N17 today leads the writer to find parts that are independent already and has a part that uses another's result wait for it. That misses a work whose parts use each other, such as one feature that reads, counts, and prints. There the AI settles first what passes between the parts and which files each holds, has each part made on that alone at the same time, and joins and checks the whole at the end. Only what can't be settled beforehand waits.",
+        "Whether dividing saves the user time stays the AI's to judge by the purpose, to shorten its user's wait: a small work is quicker undivided.",
+        "Replace words of N17 rather than add, in its question, its why, and its items, and bring N6's item and the note on the steps in template.md into step only where they contradict it. What the trials showed serving stays: looking inside a step, the means that runs parts at once, a file for one part alone, and one heavy check for all.",
+        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways.",
+        "Sources to weigh for the why, each to be opened before it's cited: https://www.anthropic.com/engineering/building-c-compiler on many failing tests and on one cause that all agents hit, https://code.claude.com/docs/en/agent-teams on the size of a part and on work that doesn't divide, https://www.anthropic.com/engineering/building-effective-agents on parts that only the input shows, and https://www.anthropic.com/engineering/multi-agent-research-system on giving each part its aim, form, and bounds. Cite only those that the words rest on."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Have plugins/rn/domain/orchestrator.md plan one feature too so that its parts are made at the same time, with its line in plugins/rn/CHANGELOG.md, and generator.md only where a part's maker needs it.",
+      "kind": "prompt",
+      "rests_on": [
+        "Today's passages, `Where the work allows it, divide it into tasks that change none of the same files and use nothing that each other makes` under The tasks, and the one on running roles at the same time under Starting a role, make parts that use each other's results wait in turn, so one role makes a whole feature. Replace them, and keep the prompt no longer than it has to be.",
+        "The plan divides the work so that its parts can be made at the same time: what passes between the parts, such as the functions with their inputs and outputs or the form of the data, and which files each part holds are settled first; each part is then made and tested on that alone, not waiting for the parts it uses; and the whole is joined and tried at the end, as its people use it.",
+        "The first task, which puts each deliverable in its place in the shape it ends in with `TODO(rn@ccpm):` marks, is the natural place to settle that, since each part then stands in its own file with its interface, and the parts are joined from the start. Look whether it serves, and prefer it to any new step.",
+        "The purpose is to shorten the user's wait, so the orchestrator judges when to divide: a work so small that settling and dividing cost more than they save stays one task.",
+        "A role that finds what was settled between the parts wrong can't change it alone, as others rest on it, so it has to reach the orchestrator. See whether a point does that already.",
+        "Look whether the same words serve the refactoring, whose tasks are one for each kind of deliverable, and the inspection, and add none for them where they do. A refactorer still takes its deliverable whole.",
+        "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task.",
+        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways.",
+        "What the last Round's runs showed: the orchestrator passed over the bullet on dividing and never weighed it, in five of five plans of a feature. Two things led it away. The hearing's third step says that `one of development and tests makes the code and its tests together`, which it read as one task for all the code. And `or shares a file with it` read as a ground not to divide, where the plan should give each part files of its own.",
+        "A wording that leads it there is tried, in /tmp/claude-1000/s/091599110224/scratchpad/tried.diff: in seven plans it weighed dividing each time, kept a feature of a few hundred lines whole with its reason, divided two larger features and two large mends into parts made at the same time, and had the shared cause mended first. Take what it says into orchestrator.md, in as few words as keep its three points: the parts made at the same time in files of their own that the first task lays out, the hearing's step speaking of a task for each part, and the decisions holding how the tasks divide the work, or why it stays whole.",
+        "The CHANGELOG's line on the prompts that rn makes still speaks only of parts that don't need each other, while N17 now has one piece of work planned so that its parts are made at the same time."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend the line of plugins/rn/CHANGELOG.md on rn working on the parts of the user's work at the same time.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend in plugins/rn/domain/orchestrator.md how the tasks divide a work, so that the trial of the whole is written while the parts are made.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend in plugins/rn/domain/orchestrator.md when the task that writes the trial of the whole is done.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend in plugins/rn/domain/orchestrator.md how a divided work ends, so that another role tries the whole and nothing failing is pushed.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Mend in plugins/rn/domain/orchestrator.md when a work stays whole, by what the runs measured.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

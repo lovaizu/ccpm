@@ -1,0 +1,59 @@
+{
+  "ost": {
+    "outcome": "Those who read a product vision, an architecture strategy, or a README that rn made find in it only what its purpose asks, and those who go on changing the product keep no detail in it that the code and its tests already show.",
+    "opportunities": [
+      {
+        "opportunity": "The three documents grow long each time rn makes or improves them, and the architecture document, taken for a design or a specification, fills with details that I then pay to keep true.",
+        "solutions": [
+          {
+            "solution": "rn's best practices say what each of the three documents is for and what stays out, the architecture document becomes the architecture strategy, and all of ccpm's own documents take that form.",
+            "target": true,
+            "assumptions": [
+              "The user, reading rn's architecture strategy, finds each line about the whole product and how it's built, and none that they'd call a design or a specification.",
+              "The user still finds in each document all that its purpose asks, with the product vision's and the README's headings as they were.",
+              "A later improvement by rn that changes neither the scope, the roles, nor the structure leaves the architecture strategy as it is."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have the product vision, the architecture document, and the README that rn makes stay as their purposes ask, both when rn makes them new and as rn goes on improving them.",
+    "why": "Each of them tends to grow long, and the architecture document above all is taken for a design or a specification, so details slip into it and cost needless upkeep."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, by the user's instructions; the user reviews files at a spot URL.",
+    "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up command\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
+    "The request is issue #328 of lovaizu/ccpm, which takes in #289. #264 (pull request #330) runs at the same time and changes the architecture best practice too; whichever merges later takes in the other.",
+    "The architecture document takes the name アーキテクチャ方針 in Japanese, architecture strategy in English, at architecture-strategy.md, as the name itself says that it holds only the direction chosen for the product's shape. In Japanese its sections are 方針 too: ソリューション方針, 基本方針, and テスト方針. It isn't 開発方針, which would take in how the development goes on, such as branches, reviews, and releases.",
+    "The architecture strategy holds a line only where it both concerns the whole product and says how the product is built to bring its user stories about, such as `we take the onion architecture, aiming at ...`. What the product does or provides is the tests' and the README's, and how one part is built inside is the code's, so that each fact stands in one place (DRY). Its choices are of the parts, how they divide, depend, and act on one another, what they're built with, and how they're tested. Any other line that one test case, a given, a when, and a then, would show to hold is a rule that gets implemented, such as that the work's records lie on the work's branch, and stays out even as one line with its reason. A choice that serves no user story stays out, and so does a line that needs rewriting while the scope, the roles, and the structure stay.",
+    "The architecture strategy keeps three parts, each only as fine as what it's for. The user stories give the scope of the strategy and the implementation, which neither the product vision nor the README gives: who wants what and why, a sentence each in the widely accepted form, \"As a <role>, I want <want>, so that <why>.\", with no condition or exception, as the user settled on 2026-12-26. Each why comes from what is on record, such as a decision of the user, and else is judged from the product vision, the desired state of the issue, then what the product does, in this order, and goes to dog only where these point to different wants. It never says the want again. The flow figures show how the components' roles act on one another: who hands what to whom, with no branch, failure, or step inside a component, and one figure for each interaction, not for each story. The folder list maps the logical parts to the physical places: components to folders, with no single files.",
+    "What keeps the three documents as their purposes ask lies in their best practices, which every role that makes, tries, or mends a document already reads. No count of words or lines is a check, as a count made the target stops serving the reader.",
+    "The work brings the documents of the three kinds of rn, dog, spot, and overnight, and dev/README.md, to their purposes; the repository's top README.md is already short and stays, and no other document is made where a plugin has none. On 2026-12-26 the user settled that spot's three documents are made now in #334, from what main's spot does, and that the inspection comes only once they're done. #312 and #325 rest until #264, #328, and #272 are released, and take in these documents later, so #334 waits for neither; what the user settled in their branches serves as material. If making them from main turns out not to work, rn asks dog before it changes course.",
+    "The user read rn's architecture strategy, dev/rn/architecture-strategy.md, and took its form for the other plugins' too.",
+    "By the user's word on 2026-12-26, #334 merges only once the user stories of rn, dog, and spot take that form and the best practices no longer depart from the accepted form where it misleads a reader, and once dog has reviewed the change. Key results stay without targets, as the product vision says why beside them."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}

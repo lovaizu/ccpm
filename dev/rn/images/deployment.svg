@@ -49,16 +49,15 @@
   <rect class="bg" x="0" y="0" width="1260" height="540"/>
   <rect class="frame" x="20" y="20" width="900" height="420" rx="8"/>
   <text class="frame-name start" x="34" y="42" text-anchor="start">the user's computer</text>
-  <text class="kind start" x="189.79999999999998" y="42" text-anchor="start">[macOS or Linux]</text>
+  <text class="kind start" x="190" y="42" text-anchor="start">[macOS or Linux]</text>
   <rect class="unit" x="50" y="70" width="380" height="120" rx="6"/>
   <text class="name mid" x="240.0" y="98" text-anchor="middle">Python 3.9 or later</text>
   <text class="kind mid" x="240.0" y="118" text-anchor="middle">[standard library alone]</text>
-  <text class="label small mid" x="240.0" y="135" text-anchor="middle">steering, repository,</text>
-  <text class="label small mid" x="240.0" y="152" text-anchor="middle">the hooks' scripts</text>
+  <text class="label small mid" x="240.0" y="135" text-anchor="middle">role-ended hook, steering, repository</text>
   <rect class="unit" x="520" y="70" width="370" height="120" rx="6"/>
   <text class="name mid" x="705.0" y="98" text-anchor="middle">Claude Code</text>
   <text class="kind mid" x="705.0" y="118" text-anchor="middle">[command-line tool]</text>
-  <text class="label small mid" x="705.0" y="135" text-anchor="middle">orchestrator, commands, roles, hooks,</text>
+  <text class="label small mid" x="705.0" y="135" text-anchor="middle">orchestrator and the five other prompts,</text>
   <text class="label small mid" x="705.0" y="152" text-anchor="middle">with git and gh</text>
   <rect class="unit" x="50" y="290" width="250" height="120" rx="6"/>
   <text class="name mid" x="175.0" y="318" text-anchor="middle">temporary folder</text>
@@ -68,13 +67,13 @@
   <text class="name mid" x="465.0" y="318" text-anchor="middle">the work's worktree</text>
   <text class="kind mid" x="465.0" y="338" text-anchor="middle">[git]</text>
   <text class="data mid" x="465.0" y="355" text-anchor="middle">Deliverable</text>
-  <text class="data mid" x="465.0" y="372" text-anchor="middle">the work's records</text>
-  <text class="data mid" x="465.0" y="389" text-anchor="middle">the repository's Best practice</text>
+  <text class="data mid" x="465.0" y="372" text-anchor="middle">Steering, Round, Fix</text>
+  <text class="data mid" x="465.0" y="389" text-anchor="middle">the repository's own Best practice</text>
   <rect class="unit" x="630" y="290" width="260" height="120" rx="6"/>
   <text class="name mid" x="760.0" y="318" text-anchor="middle">rn's folder</text>
   <text class="kind mid" x="760.0" y="338" text-anchor="middle">[installed by Claude Code]</text>
-  <text class="label small mid" x="760.0" y="355" text-anchor="middle">prompts, scripts</text>
-  <text class="data mid" x="760.0" y="372" text-anchor="middle">rn's Best practice</text>
+  <text class="label small mid" x="760.0" y="355" text-anchor="middle">all of rn's components</text>
+  <text class="data mid" x="760.0" y="372" text-anchor="middle">rn's own Best practice</text>
   <rect class="ext" x="1000" y="70" width="230" height="80" rx="6"/>
   <text class="name mid" x="1115.0" y="105" text-anchor="middle">Anthropic API</text>
   <text class="kind mid" x="1115.0" y="125" text-anchor="middle">[the models]</text>
@@ -86,7 +85,7 @@
   <path class="line" d="M170,190 L170,286" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="158" y="244" text-anchor="end">makes trial copies in</text>
   <path class="line" d="M390,190 L410,286" marker-end="url(#arrow)"/>
-  <text class="label small halo end" x="388" y="244" text-anchor="end">writes the records</text>
+  <text class="label small halo end" x="388" y="244" text-anchor="end">writes the steering</text>
   <path class="line" d="M560,190 L540,286" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="562" y="236" text-anchor="start">makes the</text>
   <text class="label small halo start" x="562" y="252" text-anchor="start">deliverables</text>

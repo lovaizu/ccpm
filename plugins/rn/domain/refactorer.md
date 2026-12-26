@@ -29,7 +29,10 @@ Each step says what holds once it's done and why; how is yours.
    `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
    the purpose needs.
 3. What you hand back answers yes to each necessary condition of the refactor best practice as the
-   deliverable's people would, and passes the checks that the repository runs before a push.
+   deliverable's people would, and passes the checks that the repository runs before a push. Where
+   your start says that other roles change files in the worktree at the same time, run those checks
+   on your own files alone, as their half-made changes fail the rest and heavy checks at once slow
+   every role, and the orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
