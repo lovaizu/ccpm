@@ -30,16 +30,17 @@
 - Claude Code itself does all of the model's work, so that the user sets up no account or key, and
   spot itself sends their code nowhere else.
 - Each part checks the data that comes to it from outside by a valibot schema, and the linter
-  refuses a type taken on the code's word, so that data in a wrong shape fails where it comes in.
-- The page is built on Solid 2 and takes Solid's own way for each case that it has one for, so that
-  a developer who knows Solid 2 can change the page.
+  refuses type assertions and `any`, so that data in a wrong shape fails where it comes in.
+- The page is built on Solid 2, and does each thing in Solid's own way where Solid has one, so that a
+  developer who knows Solid 2 can change the page.
 
 ### Concept model
 
-- A pick names lines of the source file, and on a JSON file the part's path too, in the version that
-  the user saw, whatever the page draws, so that Claude Code changes the very thing that they meant.
-- A working tree holds one review, resolved threads among it, so that feedback given once holds for
-  every later comment on that work.
+- Whatever the page draws, a Pick names lines of the source file in the version that the user saw, so
+  that Claude Code changes the very thing that they meant. On a JSON file, a Pick names the part's
+  path too.
+- A working tree holds one Review, resolved Threads included, so that feedback given once holds for
+  every later Comment there.
 
 ![spot's concepts of a comment and its work](images/concept-model-review.svg)
 
@@ -49,14 +50,15 @@
 
 - Pick: the place in a file that the user points at or selects.
 - Comment: what the user asks about a Pick, or about no file.
-- Reply: what the user says next in a Thread, an answer on a card among them.
+- Reply: what the user says next in a Thread, including an answer on a card.
 - Thread: the talk on one Comment.
-- Message: what a Work says in its Thread, a card that asks the user to choose or allow among them.
+- Message: what a Work says in its Thread, including a card that asks the user to choose or allow
+  something.
 - Work: one run of Claude Code on a Comment or a Reply.
 - Handover note: what a Work tells the terminal's session as it ends.
 - Review: all that was said on the page in one working tree.
 - File: a file of the repository as the working tree holds it.
-- Diff: what the branch's pull request changes in one File, the fixes not yet pushed among it.
+- Diff: what the branch's pull request changes in one File, including the fixes not yet pushed.
 - Command: what the page asks of the session.
 - Event: what the server tells the page as it happens.
 - Session status: what the session does beside the page, such as the branch it's on.
@@ -72,12 +74,12 @@
   and the Review alone, so that the user waits on no other work, and each answer costs only what its
   Comment needs.
 - The mod runs one Work at a time on each File, so that no two Works write over each other.
-- A worker makes its fix in the session's own working tree, and commits and pushes it to the branch
-  checked out, so that each fix reaches the user's pull request with no word from them.
+- A worker makes its fix in the session's own working tree, and commits and pushes it to the
+  checked-out branch, so that each fix reaches the user's pull request without the user asking.
 - The server keeps the Review, and the mod alone words it for Claude Code, so that the main loop and
   every worker read the same words.
-- The page keeps each file kind's code apart, reached through a registry, and its folders import
-  only downward, so that a developer adds or changes a kind without breaking another.
+- The page keeps the code of each file kind apart, behind a registry, and its folders import only
+  downward, so that a developer adds or changes a kind without breaking another.
 
 ![spot's components](images/components.svg)
 
@@ -88,10 +90,10 @@
 - server (Bun server): answers for keeping what was said and set on the page, for what reaches the
   repository from a browser, and for telling the page of each change.
 - commands (skills): answers for letting the user or Claude start and stop spot.
-- mod (mod): answers for what Claude Code is given from the page, such as which Work takes each
-  Comment and when, and how a Translation is asked for.
+- mod (mod): answers for what the page gives Claude Code, such as which Work takes each Comment and
+  when, and how Claude's model is asked for a Translation.
 - worker (agent): answers for one Comment's answer and fix.
-- main loop (prompt): answers for the terminal's talk going on with the Review in mind, undoing no
+- main loop (prompt): answers for the talk in the terminal keeping the Review in mind and undoing no
   worker's fix.
 - scripts (script): answers for reading the repository's files and its pull request's changes.
 
@@ -104,8 +106,8 @@ tool checks the direction between these layers.
 | The View | server | As long as the working tree |
 | The Preferences | server | Until the user deletes spot's data |
 | The Session status | server | While the server runs |
-| The Works that wait and run, and each Thread's worker | mod | As long as the session's process |
-| The server's address and token | mod | As long as the session, its resumption included |
+| The waiting and running Works, and each Thread's worker | mod | As long as the session's process |
+| The server's address and token | mod | As long as the session, including when it's resumed |
 | Translations and Names | page | Until the browser's storage fills |
 
 ### Flows
@@ -144,7 +146,7 @@ sequenceDiagram
 
 - The Diff comes from git in the working tree, not from GitHub, so that a fix shows before it's
   pushed.
-- A Translation takes the same way, the mod asking Claude's model in place of a script.
+- A Translation comes the same way, except that the mod asks Claude's model instead of a script.
 
 ```mermaid
 sequenceDiagram
@@ -163,10 +165,10 @@ sequenceDiagram
   P->>U: File, Diff
 ```
 
-#### A work asks what only the user can settle
+#### A worker asks what only the user can settle
 
-- A worker asks the user's choice on a card and ends, and the Reply resumes it, as a subagent can't
-  use Claude Code's own question.
+- A worker asks for the user's choice on a card and ends, and the Reply resumes it, as a subagent
+  can't use Claude Code's own question tool.
 
 ```mermaid
 sequenceDiagram
@@ -211,7 +213,7 @@ sequenceDiagram
   starts workers stays off the network.
 - The server takes the page's requests only with the secret in the address that `/spot:up` gives, so
   that no one else who reaches the port reaches the code.
-- The server listens on loopback, or on every address inside a Docker Sandbox, on ports known
+- The server listens on loopback, or on every address inside a Docker Sandbox. Its ports are known
   beforehand, so that the user publishes them to the sandbox's host only once.
 
 ![spot's deployment](images/deployment.svg)
@@ -249,9 +251,9 @@ dev/spot/                    what only spot's developers need
 | Unit testing | Parts | Quality | During the work | Every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in the working tree or in spot's data folder. |
-| Security testing | Architecture | Quality | During the work | Each request for the code from other than the user's page, or from a shown file beyond its folder, is refused. |
+| Security testing | Architecture | Quality | During the work | Each request for code is refused unless it comes from the user's page, or from a shown file for code within that file's folder. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code and of GitHub's command-line tool, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes; and at stages, the user's E2E run in each work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes. The user's E2E run is at stages, in each piece of work that changes a prompt, as only that run checks the prompts | Every case passes, and the user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
