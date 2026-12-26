@@ -37,26 +37,15 @@
         "A role that finds what was settled between the parts wrong can't change it alone, as others rest on it, so it has to reach the orchestrator. See whether a point does that already.",
         "Look whether the same words serve the refactoring, whose tasks are one for each kind of deliverable, and the inspection, and add none for them where they do. A refactorer still takes its deliverable whole.",
         "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task.",
-        "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "007",
-      "task": "Have N17 of plugins/rn/domain/best-practices/prompt/best-practice.json ask that a prompt have its AI plan the work, one piece of it too, so that its parts can be made at the same time.",
-      "kind": "meta",
-      "rests_on": [
-        "N17 today leads the writer to find parts that are independent already and has a part that uses another's result wait for it. That misses a work whose parts use each other, such as one feature that reads, counts, and prints. There the AI settles first what passes between the parts and which files each holds, has each part made on that alone at the same time, and joins and checks the whole at the end. Only what can't be settled beforehand waits.",
-        "Whether dividing saves the user time stays the AI's to judge by the purpose, to shorten its user's wait: a small work is quicker undivided.",
-        "Replace words of N17 rather than add, in its question, its why, and its items, and bring N6's item and the note on the steps in template.md into step only where they contradict it. What the trials showed serving stays: looking inside a step, the means that runs parts at once, a file for one part alone, and one heavy check for all.",
         "Settling what passes between parts is one way to divide, not the only one. The one who plans looks at what the work finishes one at a time, such as a target, a part of the product, a view to judge by, or a guess at a cause, and divides along the way that has no part wait for another and no two hold one file. Where one cause lies behind many of them, such as many failing tests, it's mended or set apart first, as roles that each meet it would make the same mend. Where bringing the parts together costs more than it saves, the work stays whole. Say it as one short judgment with its reason, never as a list of ways.",
-        "Sources to weigh for the why, each to be opened before it's cited: https://www.anthropic.com/engineering/building-c-compiler on many failing tests and on one cause that all agents hit, https://code.claude.com/docs/en/agent-teams on the size of a part and on work that doesn't divide, https://www.anthropic.com/engineering/building-effective-agents on parts that only the input shows, and https://www.anthropic.com/engineering/multi-agent-research-system on giving each part its aim, form, and bounds. Cite only those that the words rest on."
+        "What the last Round's runs showed: the orchestrator passed over the bullet on dividing and never weighed it, in five of five plans of a feature. Two things led it away. The hearing's third step says that `one of development and tests makes the code and its tests together`, which it read as one task for all the code. And `or shares a file with it` read as a ground not to divide, where the plan should give each part files of its own.",
+        "A wording that leads it there is tried, in /tmp/claude-1000/s/091599110224/scratchpad/tried.diff: in seven plans it weighed dividing each time, kept a feature of a few hundred lines whole with its reason, divided two larger features and two large mends into parts made at the same time, and had the shared cause mended first. Take what it says into orchestrator.md, in as few words as keep its three points: the parts made at the same time in files of their own that the first task lays out, the hearing's step speaking of a task for each part, and the decisions holding how the tasks divide the work, or why it stays whole.",
+        "The CHANGELOG's line on the prompts that rn makes still speaks only of parts that don't need each other, while N17 now has one piece of work planned so that its parts are made at the same time."
       ],
       "stage": "development-and-tests",
+      "evaluated": 1,
       "next": "evaluator",
-      "entry": "01-content"
+      "entry": "02-content"
     }
   ],
   "decisions": [

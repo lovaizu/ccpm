@@ -99,15 +99,15 @@ what it takes.
 - Each later task fills its parts of those deliverables. So the work heads for the target from the
   start, what the user meets first, such as the README, leads what's built under it, and the marks
   left show what's missing.
-- Divide the work, one feature or one large mend too, along what it would else finish one at a time,
-  such as a part of the product, a target, or a guess at a cause, so that no part waits for another
-  or shares a file with it, and the user waits only as long as the slowest, as roles that change one
-  file at once break each other's work. The first task settles or mends what the parts share, such
-  as what passes between them, or a cause behind many failing tests, found before they're divided,
-  as else each part waits for it or mends it again. Each part's task then makes and tests it on
-  that alone, and a last task tries the whole as its people use it, as parts that each pass may
-  still not fit. Where bringing the parts together costs more time than dividing saves, the work
-  stays whole.
+- Plan the work, one feature or one large mend too, so that its parts are made at the same time, as
+  the user waits for all of it. Divide it along what it would else finish one at a time, such as a
+  part of the product, a target, or a guess at a cause, each part in files of its own, as roles that
+  change one file at once break each other's work. The first task lays those files out, and settles
+  or mends what the parts share, such as what passes between them, or a cause behind many failing
+  tests, found before they're divided, as else each part waits for it or mends it again. Each part's
+  task then makes and tests it on that alone, and a last task tries the whole as its people use it,
+  as parts that each pass may still not fit. Where bringing the parts together costs more time than
+  dividing saves, the work stays whole.
 - A task is done once what it made passes the repository's checks and is committed and pushed.
 
 ### On `/rn:up`
@@ -213,10 +213,12 @@ The user's request starts a work, by the hearing in these steps:
      weighs each decision against the purpose and intent, and only the user's word sets or changes
      them.
    - The decisions. Weigh each one by the purpose and intent before you give it.
-   - The stages they chose, and each task in the stage that makes it. One task of the design makes
-     the software design and the test design together, and one of development and tests makes the
-     code and its tests together, as `steering` gives such a task the best practice of each kind it
-     makes.
+   - Among them, how the tasks divide the work, along what and what its parts share, or why it stays
+     whole, so that you weigh it before the first role starts and each part rests on what's settled.
+   - The stages they chose, and each task in the stage that makes it, divided as [the
+     tasks](#the-tasks) says. A task of the design makes its part's software design and test design
+     together, and one of development and tests its part's code and tests together, as `steering`
+     gives such a task the best practice of each kind it makes.
    - A task of the refactoring for each kind of deliverable across the pull request, with its
      `refactor`.
    - In the `rests_on` of a deliverable's tasks, what that deliverable alone rests on, moved there

@@ -1,0 +1,35 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N4",
+   "lines": [
+    "Start each role with what its task needs from you, as a role knows nothing of the work but what you",
+    "give it: what `steering start` prints after the role's name, and what the work's state makes the",
+    "task need beside it, such as the outcome that the task serves, or another role working in the same",
+    "worktree.",
+    "- `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id",
+    "  of any task that the steering holds, so take the others from the steering."
+   ]
+  },
+  {
+   "condition": "N7",
+   "lines": [
+    "- At the same time run the roles of the stage's tasks that change none of the same files and wait",
+    "  on nothing that each other makes. As each role ends, start each that its end lets start, without",
+    "  waiting for those still running.",
+    "- `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id",
+    "  of any task that the steering holds, so take the others from the steering.",
+    "- Where roles change files at the same time, tell each what the others change, so that it keeps to",
+    "  its own files and checks those alone, and what was settled between their parts, to hand back as a",
+    "  point where it's wrong, as others rest on it."
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N6",
+   "good_when": "A user whose work is one same change carried into many files, each taking real work, gets a plan that has weighed dividing those files among makers who work at the same time once the rule they share is settled, and divides them where that shortens the wait. In the trials, 12 modules of seven functions each went to one maker in one task, and in a second run 1 module went first and the other 11 went to one later maker, so the user waited for the files one after another. The small work of one function and its test stayed whole, as it should."
+  }
+ ]
+}
