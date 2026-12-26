@@ -1,7 +1,8 @@
 // Which files the pull request of the branch checked out changes, which the page lists in PR mode,
 // and where its diff starts, as a script of hooks/commands.ts's table.
 import * as v from "../packages/valibot.js";
-import { hasCode } from "../server/message";
+import { hasCode } from "../contract/message";
+import type { PullRequestFiles } from "../contract/reads";
 import { rootOf } from "../server/root";
 
 // GitHub CLI asks GitHub over the network, which may hang, and the page waits for the result.
@@ -62,7 +63,7 @@ function baseBranch(): string {
   return named.output.baseRefName;
 }
 
-function pullRequestOf(): { base: string; paths: string[] } {
+function pullRequestOf(): PullRequestFiles {
   const branch = baseBranch();
   // GitHub's Files changed starts at the merge base. The remote branch is where the base stands as
   // of the last fetch, where the local one may lag.

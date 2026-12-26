@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
 import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/said";
-import { namesRequest, passageRequest } from "../../../../../plugins/spot/hooks/translate";
+import { namesRequest, passageRequest } from "../../../../../plugins/spot/hooks/domain/translation";
 import { engineFor, eventOf, resultOf, settle, type Engine } from "./engine";
 import { postedTo, pull, resumeKept, spawnedEnv, started, up } from "./mod";
 

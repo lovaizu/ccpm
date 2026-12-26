@@ -1,7 +1,7 @@
 // Where the mod reads what the page's header shows of the session.
 import type { EngineInterface } from "claude-code";
 import * as v from "../packages/valibot.js";
-import { PULL_REQUEST_FIELDS, type PullRequest, type Session } from "../server/session";
+import { PULL_REQUEST_FIELDS, type PullRequest, type Session } from "../contract/session";
 
 // GitHub CLI asks GitHub over the network, which may hang; the header waits no longer for it.
 const GH_TIMEOUT_MS = 10_000;

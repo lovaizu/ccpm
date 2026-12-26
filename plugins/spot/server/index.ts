@@ -4,35 +4,26 @@
 import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join, normalize } from "node:path";
 import * as v from "../packages/valibot.js";
+import { PROBE_PATH, proofOf } from "../contract/address";
+import { jsonOf, parsed, WrongMessage } from "../contract/message";
+import { permissionAskedOf, toldByModOf, type ToldByMod } from "../contract/mod";
+import { preferencesOf, type Preferences } from "../contract/preferences";
+import type { HtmlAddress } from "../contract/reads";
+import { sessionOf, type Session } from "../contract/session";
+import { type Decision, permittedOf } from "../contract/thread";
+import { viewOf, type View } from "../contract/view";
+import { whyRefused } from "../contract/commands";
 import { watchFiles } from "./changes";
+import { readPreferences, writePreferences } from "./data";
 import { refusalOf } from "./guard";
 import { addressOf, HTML_PATH, htmlFileOf } from "./html";
 import { IMAGE_PATH, imageOf } from "./image";
-import { servedOnFirstFree } from "./ports";
-import { PROBE_PATH, proofOf } from "./probe";
 import { Unreadable } from "./kept";
-import { jsonOf, parsed, WrongMessage } from "./message";
-import type { Decision } from "./permission";
-import { readPreferences, writePreferences } from "./data";
-import { preferencesOf, type Preferences } from "./preferences";
-import {
-  commandOf,
-  endingOf,
-  messageOf,
-  partOf,
-  permissionAskedOf,
-  permissionEndOf,
-  permittedOf,
-  Relay,
-  resultOf,
-  stateOf,
-  whyRefused,
-} from "./relay";
+import { servedOnFirstFree } from "./ports";
+import { commandOf, Relay } from "./relay";
 import { rootOf } from "./root";
-import { sessionOf, type Session } from "./session";
 import { pageHostOf, settingsOf, WrongSetting, type Settings } from "./settings";
 import { Threads } from "./threads";
-import { viewOf, type View } from "./view";
 import { readWork, writeWork, type Work } from "./work";
 
 // The page as built, where dev/spot/vite.config.ts writes it.
@@ -86,6 +77,10 @@ async function answerMessage<T>(
       return new Response(`spot: ${error.message}`, { status: 400 });
     throw error;
   }
+}
+
+function told<To extends ToldByMod["to"]>(to: To, what: string) {
+  return (text: string) => toldByModOf(to, jsonOf(text, what));
 }
 
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
@@ -182,7 +177,7 @@ function serveFile(
     if (path === null) {
       return new Response("spot: name the HTML file as path in the query", { status: 400 });
     }
-    return Response.json({ address: addressOf(path, token) });
+    return Response.json({ address: addressOf(path, token) } satisfies HtmlAddress);
   }
   if (pathname.startsWith(HTML_PATH) && request.method === "GET") {
     return htmlFileOf(pathname, folder, token);
@@ -211,10 +206,13 @@ function hold(
     });
   }
   if (pathname === "/api/permissions") {
-    return answerMessage(request, permittedOf, (permitted) =>
-      endPermission(threads, undecided, permitted)
-        ? new Response(null, { status: 202 })
-        : new Response("spot: the permission request has ended", { status: 409 }),
+    return answerMessage(
+      request,
+      (text) => permittedOf(jsonOf(text, "a decision")),
+      (permitted) =>
+        endPermission(threads, undecided, permitted)
+          ? new Response(null, { status: 202 })
+          : new Response("spot: the permission request has ended", { status: 409 }),
     );
   }
   return undefined;
@@ -287,19 +285,19 @@ function tellThread(
   threads: Threads,
 ): Promise<Response> | undefined {
   if (pathname === "/states") {
-    return answerMessage(request, stateOf, ({ id, state }) => {
+    return answerMessage(request, told("/states", "a state"), ({ id, state }) => {
       threads.advance(id, state);
       return NO_CONTENT();
     });
   }
   if (pathname === "/messages") {
-    return answerMessage(request, messageOf, ({ id, message }) => {
-      threads.say(id, message);
+    return answerMessage(request, told("/messages", "a message"), ({ id, said }) => {
+      threads.say(id, said);
       return NO_CONTENT();
     });
   }
   if (pathname === "/endings") {
-    return answerMessage(request, endingOf, ({ id, ending }) => {
+    return answerMessage(request, told("/endings", "an ending"), ({ id, ending }) => {
       threads.end(id, ending);
       return NO_CONTENT();
     });
@@ -314,17 +312,17 @@ function answerPage(
   threads: Threads,
 ): Promise<Response> | undefined {
   if (pathname === "/parts") {
-    return answerMessage(request, partOf, (part) => {
-      relay.tell("part", part);
+    return answerMessage(request, told("/parts", "a part"), ({ id, part }) => {
+      relay.tell("part", { id, part });
       return NO_CONTENT();
     });
   }
   if (pathname === "/results") {
-    return answerMessage(request, resultOf, (result) => {
+    return answerMessage(request, told("/results", "a result"), ({ id, result }) => {
       // A comment or reply that never reached the session leaves no trace in its thread.
-      const why = whyRefused(result.result);
-      if (why !== undefined) threads.withdraw(result.id, why);
-      relay.tell("result", result);
+      const why = whyRefused(result);
+      if (why !== undefined) threads.withdraw(id, why);
+      relay.tell("result", { id, result });
       return NO_CONTENT();
     });
   }
@@ -336,7 +334,8 @@ function waitForDecision(
   threads: Threads,
   undecided: Undecided,
 ): Promise<Response> {
-  return answerMessage(request, permissionAskedOf, async ({ id, asked }) => {
+  const read = (text: string) => permissionAskedOf(jsonOf(text, "a permission request"));
+  return answerMessage(request, read, async ({ id, asked }) => {
     if (!threads.requestPermission(id, asked)) return Response.json({});
     const decision = await new Promise<Decision | undefined>((resolve) =>
       undecided.set(asked.request, resolve),
@@ -373,10 +372,14 @@ function serveMod(
         return waitForDecision(request, threads, undecided);
       }
       if (pathname === "/permission-ends" && request.method === "POST") {
-        return answerMessage(request, permissionEndOf, (ended) => {
-          endPermission(threads, undecided, ended);
-          return NO_CONTENT();
-        });
+        return answerMessage(
+          request,
+          told("/permission-ends", "an ended permission request"),
+          (ended) => {
+            endPermission(threads, undecided, ended);
+            return NO_CONTENT();
+          },
+        );
       }
       if (request.method === "POST") {
         const told =

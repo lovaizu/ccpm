@@ -1,4 +1,5 @@
 // The repository's files, which the page shows as a tree, as a script of hooks/commands.ts's table.
+import type { Tree } from "../contract/reads";
 import { rootOf } from "../server/root";
 
 const root = rootOf();
@@ -20,4 +21,4 @@ if (listed.exitCode !== 0) {
 const paths = [...new Set(listed.stdout.toString().split("\0"))]
   .filter((path) => path !== "")
   .sort();
-console.log(JSON.stringify({ paths }));
+console.log(JSON.stringify({ paths } satisfies Tree));

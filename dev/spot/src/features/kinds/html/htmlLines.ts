@@ -9,7 +9,7 @@ import type { LineRange } from "../../../state/feedback";
  */
 export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
-// By where each start tag starts, as `<line>:<column>`, the form of spot's server/marks.ts's MARK.
+// By where each start tag starts, as `<line>:<column>`, the form of spot's contract/picker.ts's MARK.
 function linesOfElements(
   node: DefaultTreeAdapterMap["parentNode"],
   lines: Map<string, LineRange>,

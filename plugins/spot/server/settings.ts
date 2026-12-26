@@ -1,8 +1,7 @@
 // What spot's server is started with, read from the environment that the mod gives it.
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
-import { isEveryAddress } from "./every";
-import { portsToTry } from "./ports";
+import { isEveryAddress, portsToTry } from "../contract/address";
 
 // The longest path a Unix socket takes on macOS, whose limit is the lowest.
 const SOCKET_BYTES = 103;

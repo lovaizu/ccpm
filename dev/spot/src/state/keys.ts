@@ -7,11 +7,12 @@ import { fieldOf, readAnswer } from "../api/server";
 import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { showError } from "./notices";
+import type { Keys } from "../../../../plugins/spot/contract/reads";
 
 export type KeyAction = "send" | "newline";
 
 // No key sends or breaks a line by Claude Code's keys until they're read, or where they can't be.
-const [keys, setKeys] = createSignal<{ submit: string[]; newline: string[] }>({
+const [keys, setKeys] = createSignal<Keys>({
   submit: [],
   newline: [],
 });

@@ -2,7 +2,7 @@
 // which blocks go to the model when, so that a block goes once to each model in each language, and a
 // file opened again, or edited, sends only the blocks that the model hasn't put into it yet.
 import { type Accessor, createSignal } from "solid-js";
-import type { Name } from "../../../../plugins/spot/server/translationReply";
+import { FIRST_PASSAGE_CHARS, type Name } from "../../../../plugins/spot/contract/translation";
 import { language } from "../i18n/language";
 import { writtenIn } from "../i18n/written";
 import {
@@ -19,7 +19,6 @@ import {
   askedOf,
   type FileBlock,
   type FileProse,
-  FIRST_PASSAGE_CHARS,
   laterPassageCharsOf,
   namesAskedOf,
   passagesOf,

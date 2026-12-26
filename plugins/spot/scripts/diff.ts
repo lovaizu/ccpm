@@ -1,7 +1,8 @@
 // The diff of one file of the branch's pull request, which the page shows in PR mode, as a script of
 // hooks/commands.ts's table.
 import * as v from "../packages/valibot.js";
-import { jsonOf, JsonObject, parsed, Text, WrongMessage } from "../server/message";
+import { jsonOf, JsonObject, parsed, Text, WrongMessage } from "../contract/message";
+import type { Diff } from "../contract/reads";
 import { rootOf } from "../server/root";
 
 // A larger diff would make the page slow to draw, and the mod reads at most 4 MiB of what a script
@@ -18,7 +19,7 @@ const BINARY = /^Binary files .* differ$/m;
 
 class Refusal extends Error {}
 
-type Sides = { old: string; new: string };
+type Sides = NonNullable<Diff["sides"]>;
 
 const BASE = '"base" must be the full hash of the commit that pr gives';
 
@@ -112,7 +113,7 @@ function sidesOf(whole: string): Sides | null {
   return Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new) > MOST_BYTES ? null : sides;
 }
 
-function diffOf(params: { base: string; path: string }): { diff: string; sides: Sides | null } {
+function diffOf(params: { base: string; path: string }): Diff {
   const { base, path } = params;
   const { changed, added } = filesOf(params);
   if ([...changed, ...added].some((file) => file !== path)) {

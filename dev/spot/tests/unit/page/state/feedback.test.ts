@@ -25,7 +25,7 @@ import {
   type State,
 } from "../../../../src/state/feedback";
 import { keptView, restoreView } from "../../../../src/state/view";
-import { Thread } from "../../../../../../plugins/spot/server/thread";
+import { Thread } from "../../../../../../plugins/spot/contract/thread";
 import { rejected, thrown } from "../../thrown";
 import { toldMore } from "../features/feedback/threads";
 

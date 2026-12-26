@@ -1,7 +1,7 @@
 // Which part of the page holds what each event of the session tells.
 import { createSignal } from "solid-js";
 import * as v from "valibot";
-import { events, fieldOf, readAnswer, readByServer } from "../api/server";
+import { events, fieldOf, readAnswer } from "../api/server";
 import { t } from "../i18n/language";
 import { abandon, ask, link, open, settle, takePart } from "./commands";
 import { drop, put, setAll, threadOf, threadsOf } from "./feedback";
@@ -10,10 +10,11 @@ import { showError } from "./notices";
 import { keepPreferencesAgain, preferencesOf, restorePreferences } from "./preferences";
 import { keepViewAgain, restoreView, viewOf } from "./view";
 
-// From spot's server, so that the page holds to the same forms and the same check of the session as
+// From the contract, so that the page holds to the same forms and the same check of the session as
 // the server and the mod.
-import type { EventName, Ready, ServerEvents } from "../../../../plugins/spot/server/events";
-import { sessionOf, type Session } from "../../../../plugins/spot/server/session";
+import type { EventName, Ready, ServerEvents } from "../../../../plugins/spot/contract/events";
+import { readByServer } from "../../../../plugins/spot/contract/message";
+import { sessionOf, type Session } from "../../../../plugins/spot/contract/session";
 
 const [session, setSession] = createSignal<Session>();
 const [version, setVersion] = createSignal<string>();

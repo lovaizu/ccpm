@@ -18,7 +18,6 @@ import {
   htmlAddressOf,
   keep,
   readAnswer,
-  readByServer,
   Refused,
   resolveThread,
   type ServerEvent,
@@ -27,7 +26,6 @@ import {
 } from "../../../../src/api/server";
 import { MissingToken } from "../../../../src/api/token";
 import * as v from "valibot";
-import { sessionOf } from "../../../../../../plugins/spot/server/session";
 import { rejected, thrown } from "../../thrown";
 
 const REFUSED =
@@ -174,21 +172,6 @@ test("Given null, when the page reads a field of it, then it fails with the mess
   expect(thrown(() => fieldOf(null, "id", "no object"))).toEqual({
     type: Error,
     message: "no object, not null",
-  });
-});
-
-test("Given a value that spot's server's check takes, when the page reads it by that check, then it gives what the check gives", () => {
-  expect(readByServer(sessionOf, { isBusy: false }, (why) => `unread: ${why}`)).toEqual({
-    isBusy: false,
-  });
-});
-
-test("Given a value that spot's server's check refuses, when the page reads it by that check, then it fails with the page's words around the check's", () => {
-  expect(
-    thrown(() => readByServer(sessionOf, { isBusy: "no" }, (why) => `unread: ${why}`)),
-  ).toEqual({
-    type: Error,
-    message: 'unread: a session must be a JSON object whose "isBusy" is true or false, not "no"',
   });
 });
 

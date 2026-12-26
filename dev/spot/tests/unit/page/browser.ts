@@ -5,11 +5,11 @@
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
-import type { Ready } from "../../../../../plugins/spot/server/events";
-import { preferencesOf } from "../../../../../plugins/spot/server/preferences";
-import { sessionOf } from "../../../../../plugins/spot/server/session";
-import { Thread } from "../../../../../plugins/spot/server/thread";
-import { viewOf } from "../../../../../plugins/spot/server/view";
+import type { Ready } from "../../../../../plugins/spot/contract/events";
+import { preferencesOf } from "../../../../../plugins/spot/contract/preferences";
+import { sessionOf } from "../../../../../plugins/spot/contract/session";
+import { Thread } from "../../../../../plugins/spot/contract/thread";
+import { viewOf } from "../../../../../plugins/spot/contract/view";
 import chromium from "./recorded/chromium-160.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";

@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, Unreadable, writeKept } from "../../../../../plugins/spot/server/kept";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { newFolder } from "../folders";
 import { thrown } from "../thrown";
 

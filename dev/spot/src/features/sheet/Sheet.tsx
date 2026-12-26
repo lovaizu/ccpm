@@ -13,8 +13,9 @@ import {
 } from "solid-js";
 import {
   MODEL_TRAITS,
+  nextTranslationModel,
   type TranslationModel,
-} from "../../../../../plugins/spot/server/translationModel";
+} from "../../../../../plugins/spot/contract/models";
 import BelowHeader from "../../elements/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
@@ -31,7 +32,6 @@ import { copySelected } from "../../state/copied";
 import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
 import {
   keepWidthPx,
-  nextTranslationModel,
   useFilesHidden,
   useTranslationModel,
   widthPxOf,

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Thread } from "../../../../../plugins/spot/server/thread";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 import { eventOf, settle, type Engine } from "./engine";
 import {
   chooseModel,

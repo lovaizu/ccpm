@@ -1,16 +1,14 @@
 // Which blocks of a file go to the model together, and in what form with the whole file. A change of
-// either raises WAY_OF_PASSAGES of the mod's translate.ts, and one of the whole file's form
+// either raises WAY_OF_PASSAGES of the contract's translation.ts, and one of the whole file's form
 // WAY_OF_NAMES too.
+import { MODEL_TRAITS, type TranslationModel } from "../../../../plugins/spot/contract/models";
 import {
   type Block,
+  FIRST_PASSAGE_CHARS,
   type NamesAsked,
   type PassageAsked,
   SOURCE_TITLE_ID,
-} from "../../../../plugins/spot/server/passage";
-import {
-  MODEL_TRAITS,
-  type TranslationModel,
-} from "../../../../plugins/spot/server/translationModel";
+} from "../../../../plugins/spot/contract/translation";
 import type { FitsLine } from "./proseInPlace";
 
 export const HARD_LINE_BREAK = "<br>";
@@ -35,10 +33,7 @@ export type FileProse = {
 };
 
 // As in the trials of 2026-12-24.
-const PASSAGE_CHARS = { short: 900, long: 5000 } as const;
-
-// Short, so that the top of the file comes soonest.
-export const FIRST_PASSAGE_CHARS = PASSAGE_CHARS.short;
+const PASSAGE_CHARS = { short: FIRST_PASSAGE_CHARS, long: 5000 } as const;
 
 export function laterPassageCharsOf(model: TranslationModel): number {
   return PASSAGE_CHARS[MODEL_TRAITS[model].passagesAfterFirst];

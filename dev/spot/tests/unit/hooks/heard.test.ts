@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Heard } from "../../../../../plugins/spot/hooks/heard";
 import { reviewOf, type Talk } from "../../../../../plugins/spot/hooks/review";
-import type { Thread } from "../../../../../plugins/spot/server/thread";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 
 const EARLIER: Thread = {
   id: "t1",

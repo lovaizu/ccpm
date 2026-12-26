@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { saidOf } from "../../../../../plugins/spot/hooks/said";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { thrown } from "../thrown";
 
 const NEITHER =

@@ -1,5 +1,5 @@
 // What a worker writes to its thread by spot's tool thread.
-import { saidIn, type Said } from "../server/thread";
+import { saidIn, type Said } from "../contract/thread";
 
 const OPTION = {
   type: "object",

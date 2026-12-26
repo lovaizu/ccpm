@@ -1,22 +1,23 @@
 // Which threads of feedback the page shows, which of them the review keeps, and where what's in them
 // stands.
 import * as v from "../packages/valibot.js";
-import type { ServerEvents } from "./events";
-import { JsonObject, parsed, Text, Words, WrongMessage } from "./message";
-import type { Decision, PermissionRequest } from "./permission";
-import type { Command } from "./relay";
+import type { ServerEvents } from "../contract/events";
+import { JsonObject, parsed, Words, WrongMessage } from "../contract/message";
 import {
-  isUnfinished,
-  isWorking,
-  linesIn,
-  onDiffIn,
-  STATES,
   type Ending,
   type Exchange,
+  isUnfinished,
+  isWorking,
+  type PermissionRequest,
+  type Decision,
+  placeIn,
+  placeParamsOf,
   type Said,
+  STATES,
   type State,
   type Thread,
-} from "./thread";
+} from "../contract/thread";
+import type { Command } from "./relay";
 
 type Tell = <E extends "thread" | "resolved">(event: E, data: ServerEvents[E]) => void;
 
@@ -33,33 +34,19 @@ function commentOf(params: Record<string, unknown>): string {
   return parsed(Comment, params).comment;
 }
 
-const PATH =
-  "a comment's \"path\" must be the path of a file from the repository's top, or left out for a question on no file";
-
-const Place = JsonObject({ path: v.optional(Text(PATH)) });
-
 const REPLY = 'a reply\'s "thread" must be the id of a thread on the page';
 
 const AGAIN =
   'a command to send again must name by its "exchange" the id of a comment or reply on the page whose work failed or was stopped';
-
-// The parameters that the mod's hooks/commands.ts names the place by.
-function placeOf(thread: Thread): Record<string, unknown> {
-  return {
-    ...(thread.path !== undefined && { path: thread.path }),
-    ...(thread.diff !== undefined && { diff: thread.diff }),
-    ...thread.lines,
-  };
-}
 
 // The first comment or reply of a thread starts its worker, and each after goes to that worker,
 // which the mod finds by the thread's id.
 function askedOf(thread: Thread, exchange: Exchange): Asked {
   const { comment } = exchange;
   if (exchange === thread.exchanges[0]) {
-    return { command: "comment", params: { ...placeOf(thread), comment } };
+    return { command: "comment", params: { ...placeParamsOf(thread), comment } };
   }
-  return { command: "reply", params: { ...placeOf(thread), thread: thread.id, comment } };
+  return { command: "reply", params: { ...placeParamsOf(thread), thread: thread.id, comment } };
 }
 
 function waiting(id: string, comment: string): Exchange {
@@ -111,23 +98,11 @@ export class Threads {
   }
 
   #open(id: string, params: Record<string, unknown>): Asked {
-    const { path } = parsed(Place, params);
-    const lines = linesIn(params);
-    if (path === undefined && lines !== undefined) {
-      throw new WrongMessage('a comment on lines must name their file by its "path"');
-    }
-    const diff = onDiffIn(params, lines);
-    if (path === undefined && diff) {
-      throw new WrongMessage(
-        'a comment on the pull request\'s diff must name its file by its "path"',
-      );
-    }
+    const place = placeIn(params);
     const exchange = waiting(id, commentOf(params));
     const thread: Thread = {
       id,
-      ...(path !== undefined && { path }),
-      ...(diff && { diff }),
-      ...(lines && { lines }),
+      ...place,
       exchanges: [exchange],
     };
     this.#threads.set(id, thread);

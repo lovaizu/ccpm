@@ -1,11 +1,12 @@
 // How a passage and a file's names are asked of the session, and how each answer ends.
+import { readByServer } from "../../../../plugins/spot/contract/message";
 import {
+  type Name,
+  namesCameOf,
   type NamesAsked,
   type PassageAsked,
   passageEndedOf,
-} from "../../../../plugins/spot/server/passage";
-import { type Name, namesCameOf } from "../../../../plugins/spot/server/translationReply";
-import { readByServer } from "../api/server";
+} from "../../../../plugins/spot/contract/translation";
 import { t } from "../i18n/language";
 import { ask, link } from "./commands";
 import type { HowEnded, Reply } from "./passageReply";

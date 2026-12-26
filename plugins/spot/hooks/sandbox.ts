@@ -1,8 +1,7 @@
 // What the judgment of whether the session runs inside a Docker Sandbox (sbx), by SANDBOX_NAME,
 // changes: the address that spot's server listens on, and what /spot:up tells the user to open the
 // page.
-import { isEveryAddress } from "../server/every";
-import { PUBLISHED_PORTS } from "../server/ports";
+import { isEveryAddress, PUBLISHED_PORTS } from "../contract/address";
 
 export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
 

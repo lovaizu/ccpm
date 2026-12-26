@@ -1,7 +1,7 @@
 // Which command of the page goes where in Claude Code, and what each is given.
 import * as v from "../packages/valibot.js";
-import { JsonObject, parsed, Text, Words } from "../server/message";
-import { linesIn, onDiffIn, type Cell } from "../server/thread";
+import { JsonObject, parsed, Text, Words } from "../contract/message";
+import { linesIn, onDiffIn, type Cell } from "../contract/thread";
 import {
   type Completed,
   type Completion,
@@ -10,7 +10,7 @@ import {
   passageEnded,
   passagePartsOf,
   passageRequest,
-} from "./translate";
+} from "./domain/translation";
 import type { Work } from "./workers";
 
 /** A command's parameters, as the page sent them. */

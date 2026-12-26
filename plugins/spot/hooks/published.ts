@@ -1,7 +1,7 @@
 // Whether the page's port is published to the host of the Docker Sandbox (sbx) that the session
 // runs in. The sandbox reaches the host's loopback as host.docker.internal.
 import type { EngineInterface } from "claude-code";
-import { PROBE_PATH, proofOf } from "../server/probe";
+import { PROBE_PATH, proofOf } from "../contract/address";
 
 export async function isPublished($: EngineInterface, url: string): Promise<boolean> {
   const page = new URL(url);

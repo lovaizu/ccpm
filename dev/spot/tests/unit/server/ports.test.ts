@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import type { Server } from "bun";
-import { portsToTry, servedOnFirstFree } from "../../../../../plugins/spot/server/ports";
+import { servedOnFirstFree } from "../../../../../plugins/spot/server/ports";
 import * as v from "valibot";
 import { thrown } from "../thrown";
 
@@ -16,16 +16,6 @@ function listen(address: string, port: number): number {
 }
 
 const onLoopback = (port: number) => listen("127.0.0.1", port);
-
-test("Given no fixed port, when spot lists the ports to try, then they are 7531 to 7540 in turn, then 0 for a free port that the system gives", () => {
-  expect(portsToTry(undefined)).toEqual([
-    7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0,
-  ]);
-});
-
-test("Given a fixed port, when spot lists the ports to try, then it is that port alone", () => {
-  expect(portsToTry(4100)).toEqual([4100]);
-});
 
 test("Given the first of two ports free, when a server is served on the first free one, then it listens on the first", () => {
   const first = onLoopback(0);

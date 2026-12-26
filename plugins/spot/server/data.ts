@@ -3,7 +3,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { readKept, writeKept } from "./kept";
-import { preferencesOf, type Preferences } from "./preferences";
+import { preferencesOf, type Preferences } from "../contract/preferences";
 
 function fileOf(data: string): string {
   return join(data, "preferences.json");

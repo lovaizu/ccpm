@@ -1,6 +1,6 @@
 // How the page talks to spot's server.
 import * as v from "valibot";
-import { shown, WrongMessage } from "../../../../plugins/spot/server/message";
+import { shown } from "../../../../plugins/spot/contract/message";
 import { t } from "../i18n/language";
 import { tokenOf } from "./token";
 
@@ -122,21 +122,6 @@ export function readAnswer<const TSchema extends v.GenericSchema>(
   if (result.success) return result.output;
   const [issue] = result.issues;
   throw new Error(t("notice.came", issue.message, shown(issue.input), v.getDotPath(issue)));
-}
-
-/** For a check of spot's server, whose message `unreadable` gives in the page's language. */
-export function readByServer<T>(
-  read: (value: unknown) => T,
-  value: unknown,
-  unreadable: (why: string) => string,
-): T {
-  try {
-    return read(value);
-  } catch (error) {
-    /* istanbul ignore if -- the server's checks throw WrongMessage alone */
-    if (!(error instanceof WrongMessage)) throw error;
-    throw new Error(unreadable(error.message));
-  }
 }
 
 /** A field of an answer that may be no object, as the page reads each field by its own check. */

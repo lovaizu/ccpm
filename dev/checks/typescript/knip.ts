@@ -10,6 +10,7 @@ export default {
         // What Claude Code loads, by spot's hooks.json, and what the mod runs.
         "../../../plugins/spot/hooks/register.ts",
         "../../../plugins/spot/server/index.ts",
+        "../../../plugins/spot/server/main.ts",
         // What spot's server sends into the frame of an HTML file, which the browser runs there.
         "../../../plugins/spot/server/picker.ts",
         "../../../plugins/spot/scripts/*.ts",

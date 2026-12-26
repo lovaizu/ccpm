@@ -5,7 +5,7 @@ import {
   settingsOf,
   WrongSetting,
 } from "../../../../../plugins/spot/server/settings";
-import { portsToTry } from "../../../../../plugins/spot/server/ports";
+import { portsToTry } from "../../../../../plugins/spot/contract/address";
 import { thrown } from "../thrown";
 
 const TOKEN = "AAAAAAAAAAAAAAAAAAAAAA";

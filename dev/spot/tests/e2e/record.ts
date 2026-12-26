@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import * as v from "valibot";
 import { routeOf } from "../../../../plugins/spot/hooks/commands";
-import type { Question } from "../../../../plugins/spot/server/choice";
-import { parsed } from "../../../../plugins/spot/server/message";
-import type { NamesAsked, PassageAsked } from "../../../../plugins/spot/server/passage";
-import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/spot/server/thread";
+import type { Question } from "../../../../plugins/spot/contract/thread";
+import { parsed } from "../../../../plugins/spot/contract/message";
+import type { NamesAsked, PassageAsked } from "../../../../plugins/spot/contract/translation";
+import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/spot/contract/thread";
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 

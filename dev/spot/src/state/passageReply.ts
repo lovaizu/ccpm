@@ -1,12 +1,12 @@
 // What a passage's translation gives the page as it comes: how each block of the passage shows, and
 // once the reply has ended, which of them the browser may keep and which the reply left out.
-import type { PassageAsked } from "../../../../plugins/spot/server/passage";
+import { readByServer } from "../../../../plugins/spot/contract/message";
 import {
   blocksPartOf,
   piecesPartOf,
   type PieceTranslated,
-} from "../../../../plugins/spot/server/translationReply";
-import { readByServer } from "../api/server";
+  type PassageAsked,
+} from "../../../../plugins/spot/contract/translation";
 import { t } from "../i18n/language";
 import { type FileBlock, type FileProse, sentOf, translationIn } from "./passages";
 import { type FitsLine, type ProseTranslation, withProseTranslated } from "./proseInPlace";

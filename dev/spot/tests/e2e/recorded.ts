@@ -4,7 +4,7 @@ import prDiff from "./recorded/pr-diff/claude-code-2.1.345.json" with { type: "j
 import question from "./recorded/question/claude-code-2.1.345.json" with { type: "json" };
 import replies from "../../video/replies.json" with { type: "json" };
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
+import { parsed } from "../../../../plugins/spot/contract/message";
 
 const Step = v.union([
   v.object({

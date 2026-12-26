@@ -6,8 +6,8 @@ import {
   passageEnded,
   passagePartsOf,
   passageRequest,
-} from "../../../../../plugins/spot/hooks/translate";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
+} from "../../../../../plugins/spot/hooks/domain/translation";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { thrown } from "../thrown";
 
 const ID = "16327cd5-aec0-48d6-8720-7627ac96265f";

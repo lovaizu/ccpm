@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { keepServed, takeServed } from "../../../../../plugins/spot/hooks/resume";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { rejected } from "../thrown";
 import { engineFor, resultOf } from "./engine";
 

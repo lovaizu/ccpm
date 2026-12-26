@@ -1,8 +1,12 @@
 // How the browser's storage keeps each file's translations and names beyond the page's life.
 import * as v from "valibot";
-import { WAY_OF_NAMES, WAY_OF_PASSAGES } from "../../../../plugins/spot/hooks/translate";
-import type { PassageAsked } from "../../../../plugins/spot/server/passage";
-import { type Name, NameList } from "../../../../plugins/spot/server/translationReply";
+import {
+  type Name,
+  NameList,
+  type PassageAsked,
+  WAY_OF_NAMES,
+  WAY_OF_PASSAGES,
+} from "../../../../plugins/spot/contract/translation";
 import type { FileProse } from "./passages";
 
 /** Whose translations they are. A file's names are found by its path and the language alone. */

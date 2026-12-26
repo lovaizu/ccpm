@@ -6,9 +6,9 @@ import { fieldOf, readAnswer } from "../api/server";
 import { t } from "../i18n/language";
 import { ask, stringsOf, textOf } from "./commands";
 import { hearChanges } from "./files";
+import type { Diff, PullRequestFiles } from "../../../../plugins/spot/contract/reads";
 
-/** `base` is the commit where the branch left its base branch, which each diff starts from. */
-export type PullRequest = { base: string; paths: string[] };
+export type PullRequest = PullRequestFiles;
 
 // Asked again only while a part of the page shows it, as each asking runs gh over the network.
 let isShown = false;
@@ -30,8 +30,7 @@ hearChanges(() => {
   if (isShown) void refresh(pullRequest);
 });
 
-/** `sides` let the page show the unchanged lines that the diff leaves out. */
-export type Diff = { diff: string; sides: { old: string; new: string } | null };
+export type { Diff };
 
 function sidesOf(result: unknown): Diff["sides"] {
   const notSides = t("notice.notSides");

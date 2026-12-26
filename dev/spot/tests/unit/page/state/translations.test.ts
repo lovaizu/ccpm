@@ -8,7 +8,10 @@ import { keepNames } from "../../../../src/state/keptTranslations";
 import type { FileProse } from "../../../../src/state/passages";
 import { restorePreferences } from "../../../../src/state/preferences";
 import { type FileTranslation, translationOfFile } from "../../../../src/state/translations";
-import { passageEnded, passagePartsOf } from "../../../../../../plugins/spot/hooks/translate";
+import {
+  passageEnded,
+  passagePartsOf,
+} from "../../../../../../plugins/spot/hooks/domain/translation";
 import { PassageSent } from "../translating";
 import recorded from "../../hooks/recorded/claude-code-2.1.358.json";
 

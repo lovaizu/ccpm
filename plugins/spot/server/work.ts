@@ -4,9 +4,9 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "../packages/valibot.js";
 import { readKept, writeKept } from "./kept";
-import { JsonObject, parsed } from "./message";
-import { KeptThread, type Thread } from "./thread";
-import { viewOf, type View } from "./view";
+import { JsonObject, parsed } from "../contract/message";
+import { KeptThread, type Thread } from "../contract/thread";
+import { viewOf, type View } from "../contract/view";
 
 export const WORK_FOLDER = ".spot";
 

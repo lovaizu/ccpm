@@ -3,7 +3,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import * as v from "../packages/valibot.js";
-import { jsonOf, JsonObject, parsed, WrongMessage } from "../server/message";
+import { jsonOf, JsonObject, parsed, WrongMessage } from "../contract/message";
+import type { FileLines } from "../contract/reads";
 import { NoSuchFile, Outside, realPathOf, rootOf } from "../server/root";
 
 // A larger file would make the page slow to draw, and the mod reads at most 4 MiB of what a script
@@ -50,7 +51,8 @@ function linesOf(path: string): string[] {
 }
 
 try {
-  console.log(JSON.stringify({ lines: linesOf(pathOf(await Bun.stdin.text())) }));
+  const lines = linesOf(pathOf(await Bun.stdin.text()));
+  console.log(JSON.stringify({ lines } satisfies FileLines));
 } catch (error) {
   const isRefused =
     error instanceof WrongMessage ||

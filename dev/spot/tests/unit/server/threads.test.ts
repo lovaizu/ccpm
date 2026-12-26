@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
-import type { Thread } from "../../../../../plugins/spot/server/thread";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 import { Threads } from "../../../../../plugins/spot/server/threads";
 import { aString } from "../matchers";
 import { thrown } from "../thrown";

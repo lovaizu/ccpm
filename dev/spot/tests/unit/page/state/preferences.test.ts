@@ -1,12 +1,10 @@
 import { asked, notices, reply, settle } from "../browser";
 import { afterEach, expect, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
+import { nextTranslationModel } from "../../../../../../plugins/spot/contract/models";
 import { language } from "../../../../src/i18n/language";
 import {
   keepWidthPx,
-  nextModel,
-  nextScheme,
-  nextTranslationModel,
   preferencesOf,
   restorePreferences,
   scheme,
@@ -49,14 +47,6 @@ test("Given the system's scheme and no preference kept, when the page takes them
   restorePreferences({});
   flush();
   expect([scheme.get().value, language(), widthPxOf("files")]).toEqual(["system", "en", undefined]);
-});
-
-test("Given each scheme, when the next is asked, then Light follows System, Dark follows Light, and System follows Dark", () => {
-  expect([nextScheme("system"), nextScheme("light"), nextScheme("dark")]).toEqual([
-    "light",
-    "dark",
-    "system",
-  ]);
 });
 
 test("Given the system's scheme, when the user turns the scheme, then the page turns Light and the server keeps it", async () => {
@@ -120,15 +110,6 @@ test("Given no workers' model kept, when the page takes the preferences, then th
   flush();
   const [inUse] = useModel();
   expect(inUse()).toBe("session");
-});
-
-test("Given each workers' model, when the next is asked, then Opus follows the session's, Sonnet Opus, Haiku Sonnet, and the session's Haiku", () => {
-  expect([
-    nextModel("session"),
-    nextModel("opus"),
-    nextModel("sonnet"),
-    nextModel("haiku"),
-  ]).toEqual(["opus", "sonnet", "haiku", "session"]);
 });
 
 test.each([

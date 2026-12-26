@@ -2,7 +2,7 @@
 // session starts it again as it was, and the page left open links to it again.
 import type { EngineInterface } from "claude-code";
 import * as v from "../packages/valibot.js";
-import { JsonObject, parsed } from "../server/message";
+import { JsonObject, parsed } from "../contract/message";
 
 const Served = JsonObject({ token: v.string(), address: v.string(), port: v.string() });
 

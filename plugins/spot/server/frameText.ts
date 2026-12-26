@@ -4,10 +4,9 @@
 // sentence goes whole and keeps its links. The elements and the texts stay the file's own, so that
 // a pick still finds their marks, and the file's script what it listens to or writes in. picker.ts
 // runs it in the frame.
-import { MARK } from "./marks";
+import { MARK, type Translated } from "../contract/picker";
 
 /** `text` is a text that blockTextsIn() gave, which `translation` takes the place of. */
-export type Translated = { text: string; translation: string };
 
 // What a text leaves out, and its words stop at: what no reader reads as prose, such as a script,
 // and what shows something other than words, such as a canvas. A line break parts a text in two, so

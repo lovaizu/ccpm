@@ -4,7 +4,7 @@
 // link, refusing a request for any other.
 import { realpathSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
-import { hasCode } from "./message";
+import { hasCode } from "../contract/message";
 
 /**
  * Outside a git repository, the folder itself, so that scripts/tree.ts says why git lists no file.

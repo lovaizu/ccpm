@@ -1,0 +1,67 @@
+import { expect, test } from "bun:test";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
+import {
+  diffOf,
+  fileLinesOf,
+  htmlAddressOf,
+  keysOf,
+  pullRequestFilesOf,
+  treeOf,
+} from "../../../../../plugins/spot/contract/reads";
+import { thrown } from "../thrown";
+
+test.each([
+  ["treeOf", treeOf, { paths: ["README.md", "src/a.ts"] }],
+  ["fileLinesOf", fileLinesOf, { lines: ["# Title", ""] }],
+  ["keysOf", keysOf, { submit: ["enter"], newline: ["shift+enter", "ctrl+j"] }],
+  ["pullRequestFilesOf", pullRequestFilesOf, { base: "a".repeat(40), paths: [] }],
+  ["diffOf", diffOf, { diff: "@@ -1 +1 @@", sides: { old: "a\n", new: "b\n" } }],
+  ["diffOf", diffOf, { diff: "", sides: null }],
+  ["htmlAddressOf", htmlAddressOf, { address: "/html/key/a.html" }],
+])("Given a read in its form, when %s reads it, then it gives it", (_name, read, value) => {
+  expect<unknown>(read(value)).toEqual(value);
+});
+
+test.each([
+  [
+    "treeOf",
+    treeOf,
+    { paths: [1] },
+    'a tree must be { "paths": [<a path from the repository\'s top>, ...] }, not 1 at paths.0',
+  ],
+  [
+    "fileLinesOf",
+    fileLinesOf,
+    {},
+    'a file must be { "lines": [<a line without its ending>, ...] }, not left out',
+  ],
+  [
+    "keysOf",
+    keysOf,
+    { submit: [], newline: "enter" },
+    'keys must be { "submit": [<keystroke, such as enter>, ...], "newline": [<keystroke>, ...] }, not "enter"',
+  ],
+  [
+    "pullRequestFilesOf",
+    pullRequestFilesOf,
+    { base: "", paths: [] },
+    'a pull request\'s files must be { "base": <a commit\'s full hash>, "paths": [<a path from the repository\'s top>, ...] }, not ""',
+  ],
+  [
+    "diffOf",
+    diffOf,
+    { diff: "" },
+    'a diff must be { "diff": <text>, "sides": { "old": <text>, "new": <text> } or null }, not left out',
+  ],
+  [
+    "htmlAddressOf",
+    htmlAddressOf,
+    { address: 1 },
+    "an HTML file's address must be { \"address\": <the path on spot's server> }, not 1",
+  ],
+])(
+  "Given a read in a wrong form, when %s reads it, then it refuses, naming the form",
+  (_name, read, value, message) => {
+    expect(thrown(() => read(value))).toEqual({ type: WrongMessage, message });
+  },
+);

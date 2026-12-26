@@ -16,7 +16,7 @@ import {
   translateMessage,
   translationsMessage,
   type Translated,
-} from "./htmlPicker";
+} from "../../../../../../plugins/spot/contract/picker";
 
 // The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
 // of the HTML file's folder, then the path from the repository's top, each part URL-encoded.

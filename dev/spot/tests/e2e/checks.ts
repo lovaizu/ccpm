@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { caseOf, type Case } from "./case";
-import { parsed } from "../../../../plugins/spot/server/message";
+import { parsed } from "../../../../plugins/spot/contract/message";
 import { linesOf, ModLine, PageLine, RECORDS, RunRecord } from "./records";
 import { answerTo, inProject, recordingOf, workOf, type Recording } from "./recorded";
 

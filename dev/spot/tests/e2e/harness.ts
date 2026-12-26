@@ -11,7 +11,7 @@ import { stripVTControlCharacters } from "node:util";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
+import { parsed } from "../../../../plugins/spot/contract/message";
 import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
 import {
   caseOf,

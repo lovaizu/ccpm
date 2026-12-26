@@ -1,7 +1,7 @@
 // How a file that spot keeps across its server's runs is read and written, so that a run stopped in
 // the middle of a write leaves the file as it was before.
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { WrongMessage } from "./message";
+import { WrongMessage } from "../contract/message";
 
 /** A kept file that the server can't start with, named with what to do. */
 export class Unreadable extends Error {}

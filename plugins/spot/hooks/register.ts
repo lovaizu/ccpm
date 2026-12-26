@@ -1,11 +1,19 @@
 // How spot meets the Claude Code session.
 import type { AgentReportInput, EngineInterface, HttpResponse, Register, Timer } from "claude-code";
 import * as v from "../packages/valibot.js";
-import { isEveryAddress } from "../server/every";
-import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../server/message";
-import { Decision, type PermissionRequest } from "../server/permission";
-import type { Session } from "../server/session";
-import type { Ending, Said, State as Stand } from "../server/thread";
+import { isEveryAddress } from "../contract/address";
+import { stopParamsOf } from "../contract/commands";
+import { jsonOf, JsonObject, JsonRecord, parsed, WrongMessage } from "../contract/message";
+import { modelAnswerOf } from "../contract/models";
+import type { Session } from "../contract/session";
+import {
+  type Decision,
+  type Ending,
+  permissionAnswerOf,
+  type PermissionRequest,
+  type Said,
+  type State as Stand,
+} from "../contract/thread";
 import { routeOf, type Asked, type ModelRoute } from "./commands";
 import { headerOf } from "./header";
 import { Heard } from "./heard";
@@ -40,11 +48,6 @@ type Running = {
 const Commands = v.array(JsonObject({ id: v.string(), command: v.string(), params: JsonRecord() }));
 
 type Command = v.InferOutput<typeof Commands>[number];
-
-const Stop = JsonObject({ exchanges: v.array(v.string()) });
-
-const Answer = JsonObject({ decision: v.optional(Decision) });
-const Model = JsonObject({ model: v.optional(v.string()) });
 
 type Call = {
   id: string;
@@ -142,7 +145,7 @@ async function askPage(
     if (!(error instanceof Error)) throw error;
     return undefined;
   }
-  return parsed(Answer, jsonOf(answered.text, "the server's answer to a permission request"))
+  return permissionAnswerOf(jsonOf(answered.text, "the server's answer to a permission request"))
     .decision;
 }
 
@@ -199,7 +202,7 @@ async function tellKept($: EngineInterface, state: State): Promise<void> {
 
 async function modelOf($: EngineInterface, socket: string): Promise<{ model?: string }> {
   const answered = await $.http.fetch(`${SOCKET_URL}/model`, { socketPath: socket });
-  const { model } = parsed(Model, jsonOf(answered.text, "the server's workers' model"));
+  const { model } = modelAnswerOf(jsonOf(answered.text, "the server's workers' model"));
   return model === undefined ? {} : { model };
 }
 
@@ -430,7 +433,7 @@ async function pull($: EngineInterface, state: State, socket: string): Promise<v
   try {
     const taken = await $.http.fetch(`${SOCKET_URL}/commands`, { socketPath: socket });
     for (const command of parsed(Commands, jsonOf(taken.text, "the server's commands"))) {
-      if (command.command === "stop") stopWork($, state, parsed(Stop, command.params).exchanges);
+      if (command.command === "stop") stopWork($, state, stopParamsOf(command.params).exchanges);
       else void runCommand($, state, socket, command);
     }
   } finally {

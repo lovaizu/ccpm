@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { Question } from "../../../../plugins/spot/server/choice";
+import type { Question } from "../../../../plugins/spot/contract/thread";
 
 export const PLUGIN = join(import.meta.dirname, "..", "..", "..", "..", "plugins", "spot");
 

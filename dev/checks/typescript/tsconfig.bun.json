@@ -11,6 +11,7 @@
   },
   "include": [
     "*.ts",
+    "../../../plugins/*/contract",
     "../../../plugins/*/server",
     "../../../plugins/*/scripts",
     "../../spot/packages"

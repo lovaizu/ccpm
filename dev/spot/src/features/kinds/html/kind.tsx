@@ -12,7 +12,7 @@ import { createRenderedTranslation } from "../../sheet/renderedTranslation";
 import { translatesDiff } from "../../sheet/translatedSource";
 import FileHtml from "./FileHtml";
 import { partOf, spanOf, type Part } from "./htmlLines";
-import type { DrawnText, Translated } from "./htmlPicker";
+import type { DrawnText, Translated } from "../../../../../../plugins/spot/contract/picker";
 import { words } from "./words";
 
 // A browser opens a file of these extensions from the disk as HTML.

@@ -5,7 +5,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { join, posix } from "node:path";
-import { markedHtml } from "./marks";
+import { markedHtml, pickerFor } from "./domain/marks";
 import { realOrRefusal, realPathOf, refusal } from "./root";
 
 /** Also in the page's features/kinds/html/FileHtml.tsx. */
@@ -29,32 +29,6 @@ const HTML_HEADERS = {
 
 // The type that Bun gives an HTML file by its name's ending, which the browser reads as a page.
 const HTML_TYPE = "text/html;charset=utf-8";
-
-// The browser runs no TypeScript, and the frame loads nothing that the picker imports.
-const PICKER = (
-  await Promise.all(
-    (
-      await Bun.build({
-        entrypoints: [join(import.meta.dir, "picker.ts")],
-        target: "browser",
-        format: "iife",
-        minify: true,
-      })
-    ).outputs.map((output) => output.text()),
-  )
-).join("");
-
-// The attribute of the picker's <script> element that carries the source of the HTML file, as the
-// file was when the server read it, so that a pick names the version of the file that the frame
-// shows. Also in picker.ts.
-const SHOWN = "data-spot-shown";
-
-// A CR in the source goes as a reference, as the browser's reading of a page turns a CR into LF,
-// so that the browser reads the source back as it is.
-function pickerFor(source: string): string {
-  const value = source.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("\r", "&#13;");
-  return `<script ${SHOWN}="${value}">${PICKER}</script>`;
-}
 
 // `folder` is a path from the repository's top, `.` for the top. No one without the token makes its
 // key, and the server makes it again for each request, so that it keeps no key. 22 characters of

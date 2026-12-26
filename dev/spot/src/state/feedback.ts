@@ -7,25 +7,23 @@ import { t } from "../i18n/language";
 import { ask } from "./commands";
 import { isSeen, keepOnly, see } from "./seen";
 
-// A thread's form and its check, which spot's server takes too.
-import { isUnfinished, isWorking, Thread } from "../../../../plugins/spot/server/thread";
+// A thread's forms and their check, which spot's server takes too.
+import {
+  type Decision,
+  type Exchange,
+  isUnfinished,
+  isWorking,
+  type LineRange,
+  type Message,
+  type Permission,
+  type Question,
+  type State,
+  Thread,
+} from "../../../../plugins/spot/contract/thread";
 
 export { isUnfinished, isWorking, type Thread };
 
-/** The lines a comment is on, as server/thread.ts's Lines. */
-export type LineRange = NonNullable<Thread["lines"]>;
-
-export type Exchange = Thread["exchanges"][number];
-
-export type State = Exchange["state"];
-
-export type Message = NonNullable<Exchange["messages"]>[number];
-
-export type Question = Extract<Message, { questions: unknown }>["questions"][number];
-
-export type Permission = NonNullable<Exchange["permissions"]>[number];
-
-export type Decision = NonNullable<Permission["decision"]>;
+export type { Decision, Exchange, LineRange, Message, Permission, Question, State };
 
 const [threads, setThreads] = createStore<Thread[]>([]);
 

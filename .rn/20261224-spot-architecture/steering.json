@@ -47,7 +47,8 @@
         "続くサーバー、mod、画面の作業が、この形だけを頼りに同時に作れるようにする。"
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "014",

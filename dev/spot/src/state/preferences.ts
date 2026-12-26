@@ -3,12 +3,7 @@
 import { createColorScheme } from "@ui-sdk/core";
 import { usePreference } from "@ui-sdk/solid/preferences";
 import { createSignal, untrack } from "solid-js";
-import {
-  MODEL_UNTIL_PICKED,
-  TRANSLATION_MODELS,
-  type TranslationModel,
-} from "../../../../plugins/spot/server/translationModel";
-import { keep, readByServer } from "../api/server";
+import { keep } from "../api/server";
 import {
   language,
   type LanguageName,
@@ -21,26 +16,26 @@ import { showError } from "./notices";
 
 // Each preference as spot's server keeps it, and their check, as the server holds the one form of
 // them.
+import { readByServer } from "../../../../plugins/spot/contract/message";
+import {
+  MODEL_UNTIL_PICKED,
+  type ModelName,
+  nextModel,
+  nextTranslationModel,
+  type TranslationModel,
+} from "../../../../plugins/spot/contract/models";
 import {
   preferencesOf as checkedPreferences,
+  nextScheme,
   type Preferences,
-} from "../../../../plugins/spot/server/preferences";
+  type Scheme,
+} from "../../../../plugins/spot/contract/preferences";
 
 export type PaneName = "files" | "lane";
 
-export type SchemeName = NonNullable<Preferences["scheme"]>;
+export type SchemeName = Scheme;
 
-const SCHEMES = ["system", "light", "dark"] as const satisfies readonly SchemeName[];
-
-type ModelAlias = NonNullable<Preferences["model"]>;
-
-export type ModelName = "session" | ModelAlias;
-
-const MODELS = ["session", "opus", "sonnet", "haiku"] as const satisfies readonly ModelName[];
-
-function nextOf<T>(all: readonly [T, ...T[]], one: T): T {
-  return all[all.indexOf(one) + 1] ?? all[0];
-}
+export type { ModelName };
 
 // The page's language and UI SDK's color scheme hold the other two preferences, which the record
 // takes from them as it's kept.
@@ -97,10 +92,6 @@ export function keepPreferencesAgain(): void {
   keepRecord();
 }
 
-export function nextScheme(name: SchemeName): SchemeName {
-  return nextOf<SchemeName>(SCHEMES, name);
-}
-
 export function useScheme(): [inUse: () => SchemeName, turn: () => void] {
   const state = usePreference(scheme);
   const inUse = () => state().value;
@@ -125,10 +116,6 @@ export function useLanguage(): [inUse: () => LanguageName, turn: () => void] {
   ];
 }
 
-export function nextModel(name: ModelName): ModelName {
-  return nextOf<ModelName>(MODELS, name);
-}
-
 function modelIn(kept: Own): ModelName {
   return kept.model ?? "session";
 }
@@ -149,10 +136,6 @@ export function useModel(): [inUse: () => ModelName, turn: () => void] {
 
 function translationModelIn(kept: Own): TranslationModel {
   return kept.translationModel ?? MODEL_UNTIL_PICKED;
-}
-
-export function nextTranslationModel(model: TranslationModel): TranslationModel {
-  return nextOf<TranslationModel>(TRANSLATION_MODELS, model);
 }
 
 /** Of the model that translates, a pick apart from the workers' model. */

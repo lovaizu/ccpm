@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import * as v from "../packages/valibot.js";
-import { hasCode, JsonObject, JsonRecord, parsed, WrongMessage } from "../server/message";
+import { hasCode, JsonObject, JsonRecord, parsed, WrongMessage } from "../contract/message";
+import type { Keys } from "../contract/reads";
 
 const KEYBINDINGS = join(homedir(), ".claude", "keybindings.json");
 const SUBMIT = "chat:submit";
@@ -99,7 +100,7 @@ function textOfKeybindings(): string {
   }
 }
 
-function keysOf(text: string): { submit: string[]; newline: string[] } {
+function keysOf(text: string): Keys {
   // A key bound to any other action, or to null, no longer submits or inserts a newline.
   const actions = new Map<string, string | null>([...DEFAULTS, ...chatBindingsOf(text)]);
   const boundTo = (wanted: string) =>

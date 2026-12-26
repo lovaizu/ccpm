@@ -2,13 +2,13 @@
 // English where that's neither English nor Japanese.
 import { type BaseRecordDict, flatten, translator, type Translator } from "@solid-primitives/i18n";
 import { createSignal } from "solid-js";
+import { type Language, LANGUAGES } from "../../../../plugins/spot/contract/languages";
 import en from "./en";
 import ja from "./ja";
 
-export type LanguageName = "en" | "ja";
+export type LanguageName = Language;
 
-/** In the order that the header's button turns through them. */
-export const LANGUAGES: readonly LanguageName[] = ["en", "ja"];
+export { LANGUAGES };
 
 /** Each language named in itself, as a reader who doesn't read the page's language finds theirs. */
 export const LANGUAGE_NAMES: Readonly<Record<LanguageName, string>> = {

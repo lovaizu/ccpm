@@ -1,9 +1,8 @@
 // How what was said on spot's page reads to Claude Code, so that the main loop and each worker read
 // it in the same words.
 import * as v from "../packages/valibot.js";
-import type { Question } from "../server/choice";
-import { jsonOf, parsed } from "../server/message";
-import { Thread, type Said } from "../server/thread";
+import { jsonOf, parsed } from "../contract/message";
+import { placeParamsOf, type Question, type Said, Thread } from "../contract/thread";
 import { placeOf, selectedOf } from "./commands";
 
 /**
@@ -47,13 +46,8 @@ export function reviewOf(text: string): Talk[] {
   return threads.map((thread) => ({ thread, spoken: spokenIn(thread) }));
 }
 
-// The parameters that hooks/commands.ts names a comment's place by, as server/threads.ts gives them.
 function threadWords({ thread, spoken }: Talk): string {
-  const params = {
-    ...(thread.path !== undefined && { path: thread.path }),
-    ...(thread.diff !== undefined && { diff: thread.diff }),
-    ...thread.lines,
-  };
+  const params = placeParamsOf(thread);
   const where = placeOf("comment", params)?.where ?? "no file";
   const resolved = thread.resolved === true ? ", resolved" : "";
   const talk = spoken.map(({ words }) => words).join("\n\n");

@@ -6,8 +6,8 @@ import {
   withNews,
   withReview,
 } from "../../../../../plugins/spot/hooks/review";
-import { WrongMessage } from "../../../../../plugins/spot/server/message";
-import type { Thread } from "../../../../../plugins/spot/server/thread";
+import { WrongMessage } from "../../../../../plugins/spot/contract/message";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 import { thrown } from "../thrown";
 
 const COMMAS: Thread = {

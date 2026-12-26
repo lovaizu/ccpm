@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
+import { parsed } from "../../../../plugins/spot/contract/message";
 import {
   CARDS,
   GOLDEN_PATH,

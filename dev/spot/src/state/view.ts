@@ -1,13 +1,18 @@
 // Where the user stands in the work, as spot's server keeps it in the repository's .spot/, so that a
 // reload, or the page of the server's next run, goes on where the user left off.
 import { createSignal } from "solid-js";
-import { keep, readByServer } from "../api/server";
+import { keep } from "../api/server";
 import { t } from "../i18n/language";
 import { showError } from "./notices";
 
 // Where the user stands as spot's server keeps it, and its check, as the server holds the one form
 // of it.
-import { viewOf as checkedView, type Open, type View } from "../../../../plugins/spot/server/view";
+import { readByServer } from "../../../../plugins/spot/contract/message";
+import {
+  viewOf as checkedView,
+  type Open,
+  type View,
+} from "../../../../plugins/spot/contract/view";
 
 export type { Open };
 

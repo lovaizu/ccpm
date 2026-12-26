@@ -10,6 +10,8 @@ import About from "../features/about/About";
 import ContextUsed from "../features/session/ContextUsed";
 import SessionBranch from "../features/session/SessionBranch";
 import SessionLink from "../features/session/SessionLink";
+import { nextModel } from "../../../../plugins/spot/contract/models";
+import { nextScheme } from "../../../../plugins/spot/contract/preferences";
 import { LANGUAGE_NAMES, nextLanguage, t } from "../i18n/language";
 import { copiedAt } from "../state/copied";
 import { readKeys } from "../state/keys";
@@ -17,8 +19,6 @@ import { useKeptMode, useMode } from "../state/mode";
 import { useKeptPick } from "../state/picked";
 import {
   type ModelName,
-  nextModel,
-  nextScheme,
   scheme,
   type SchemeName,
   useLanguage,
