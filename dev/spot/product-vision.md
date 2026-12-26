@@ -26,9 +26,9 @@ spot lets the user point at what catches their eye, right where they see it, say
 to fix, and go on to the next place without waiting.
 
 - What Claude Code made, as it looks, for O1\
-  The user judges a document, a diagram, or a slide as its readers meet it, not by its source.
+  The user judges a document, a diagram, or a slide as its readers meet it.
 - The place given by pointing, for O1\
-  The user writes only what to fix, and Claude Code knows which part they mean.
+  The user writes only what to fix, and Claude Code knows which place they mean.
 - Each answer beside its place, for O1\
   The user reads the answers when it suits them, and can tell which feedback Claude Code has finished.
 - Everything said once, for O1\
