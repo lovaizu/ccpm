@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660">
-  <title>rn's concepts: how a task makes its deliverables</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 480">
+  <title>rn's terms: how a task's deliverables are made</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
     .bg { fill: #ffffff; }
@@ -46,66 +46,50 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="1100" height="660"/>
-  <rect class="box" x="60" y="40" width="200" height="60" rx="0"/>
-  <text class="name mid" x="160.0" y="75" text-anchor="middle">Deliverable</text>
-  <rect class="box" x="440" y="40" width="200" height="60" rx="0"/>
-  <text class="name mid" x="540.0" y="75" text-anchor="middle">Task</text>
-  <rect class="box" x="820" y="40" width="200" height="60" rx="0"/>
-  <text class="name mid" x="920.0" y="75" text-anchor="middle">Best practice</text>
-  <rect class="box" x="240" y="210" width="200" height="60" rx="0"/>
-  <text class="name mid" x="340.0" y="245" text-anchor="middle">Round</text>
-  <rect class="box" x="640" y="210" width="200" height="60" rx="0"/>
-  <text class="name mid" x="740.0" y="245" text-anchor="middle">Fix</text>
-  <rect class="box" x="60" y="380" width="200" height="60" rx="0"/>
-  <text class="name mid" x="160.0" y="415" text-anchor="middle">Trial copy</text>
-  <rect class="box" x="440" y="380" width="200" height="60" rx="0"/>
-  <text class="name mid" x="540.0" y="415" text-anchor="middle">Result</text>
-  <rect class="box" x="820" y="380" width="200" height="60" rx="0"/>
-  <text class="name mid" x="920.0" y="415" text-anchor="middle">Problem</text>
-  <rect class="box" x="440" y="530" width="200" height="60" rx="0"/>
-  <text class="name mid" x="540.0" y="565" text-anchor="middle">Point</text>
-  <path class="line" d="M440,70 L260,70"/>
-  <text class="label small halo mid" x="416" y="62" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="284" y="62" text-anchor="middle">1..*</text>
-  <text class="label small halo mid" x="350" y="88" text-anchor="middle">makes or mends</text>
-  <path class="line" d="M640,70 L820,70"/>
-  <text class="label small halo mid" x="664" y="62" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="796" y="62" text-anchor="middle">1..*</text>
-  <text class="label small halo mid" x="730" y="88" text-anchor="middle">is made by</text>
-  <path class="line" d="M500,100 L340,210"/>
-  <path class="head" d="M500.0,100.0 L491.7,98.5 L490.1,106.8 L498.5,108.3 Z"/>
-  <text class="label small halo mid" x="487" y="127" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="367" y="210" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="412" y="147" text-anchor="middle">takes</text>
-  <path class="line" d="M580,100 L740,210"/>
-  <path class="head" d="M580.0,100.0 L581.5,108.3 L589.9,106.8 L588.3,98.5 Z"/>
-  <text class="label small halo mid" x="593" y="127" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="713" y="210" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="668" y="147" text-anchor="middle">takes</text>
-  <path class="line" d="M280,270 L160,380"/>
-  <text class="label small halo mid" x="270" y="299" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="186" y="377" text-anchor="middle">0..1</text>
-  <text class="label small halo mid" x="211" y="319" text-anchor="middle">is tried in</text>
-  <path class="line" d="M400,270 L500,380"/>
-  <text class="label small halo mid" x="407" y="300" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="475" y="374" text-anchor="middle">0..*</text>
-  <text class="label small halo mid" x="460" y="320" text-anchor="middle">ends with</text>
-  <path class="line" d="M680,270 L580,380"/>
-  <text class="label small halo mid" x="673" y="300" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="605" y="374" text-anchor="middle">0..1</text>
-  <text class="label small halo mid" x="620" y="320" text-anchor="middle">ends with</text>
-  <path class="line" d="M800,270 L920,380"/>
-  <text class="label small halo mid" x="810" y="299" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="894" y="377" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="869" y="319" text-anchor="middle">mends</text>
-  <path class="line" d="M540,440 L540,530"/>
-  <text class="label small halo mid" x="552" y="468" text-anchor="middle">1</text>
-  <text class="label small halo mid" x="552" y="510" text-anchor="middle">0..1</text>
-  <text class="label small halo end" x="526" y="489" text-anchor="end">raises</text>
-  <text class="frame-name start" x="40" y="630" text-anchor="start">Legend</text>
-  <text class="label small start" x="115" y="630" text-anchor="start">a number at a line's end: how many of the data at that end the other joins</text>
-  <path class="head" d="M650,625 L659,619 L668,625 L659,631 Z"/>
-  <path class="line" d="M668,625 L700,625"/>
-  <text class="label small start" x="710" y="630" text-anchor="start">at the whole, which holds its parts</text>
+  <rect class="bg" x="0" y="0" width="1230" height="480"/>
+  <rect class="box" x="40" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="140" y="75" text-anchor="middle">Task</text>
+  <rect class="box" x="330" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="75" text-anchor="middle">Round</text>
+  <rect class="box" x="660" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="760" y="75" text-anchor="middle">Trial copy</text>
+  <rect class="box" x="110" y="180" width="130" height="60" rx="0"/>
+  <text class="name mid" x="175" y="215" text-anchor="middle">Point</text>
+  <rect class="box" x="330" y="180" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="215" text-anchor="middle">Result</text>
+  <rect class="box" x="660" y="180" width="200" height="60" rx="0"/>
+  <text class="name mid" x="760" y="215" text-anchor="middle">Deliverable</text>
+  <rect class="box" x="990" y="180" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1090" y="215" text-anchor="middle">Best practice</text>
+  <rect class="box" x="330" y="320" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="355" text-anchor="middle">Fix</text>
+  <rect class="box" x="660" y="320" width="200" height="60" rx="0"/>
+  <text class="name mid" x="760" y="355" text-anchor="middle">Problem</text>
+  <path class="line" d="M240,70 L326,70" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="283" y="60" text-anchor="middle">runs in</text>
+  <path class="line" d="M70,100 L70,350 L326,350" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="200" y="340" text-anchor="middle">is mended in</text>
+  <path class="line" d="M430,100 L430,176" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="420" y="142" text-anchor="end">ends with</text>
+  <path class="line" d="M430,320 L430,244" marker-end="url(#arrow)"/>
+  <text class="label small halo end" x="420" y="286" text-anchor="end">ends with</text>
+  <path class="line" d="M330,210 L244,210" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="287" y="200" text-anchor="middle">can be</text>
+  <path class="line" d="M530,70 L656,70" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="593" y="60" text-anchor="middle">tries in</text>
+  <path class="line" d="M520,100 L670,176" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="600" y="136" text-anchor="start">makes, tries, or refactors</text>
+  <path class="line" d="M520,320 L670,244" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="605" y="292" text-anchor="start">mends</text>
+  <path class="line" d="M530,350 L656,350" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="593" y="340" text-anchor="middle">removes</text>
+  <path class="line" d="M760,320 L760,244" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="770" y="286" text-anchor="start">is found in</text>
+  <path class="line" d="M860,210 L986,210" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="923" y="200" text-anchor="middle">is made by</text>
+  <text class="frame-name start" x="40" y="450" text-anchor="start">Legend</text>
+  <rect class="box" x="115" y="435" width="36" height="22" rx="0"/>
+  <text class="label small start" x="159" y="450" text-anchor="start">term</text>
+  <path class="line" d="M240,446 L276,446" marker-end="url(#arrow)"/>
+  <text class="label small start" x="286" y="450" text-anchor="start">relation, read from the term at the arrow's start to the one at its head</text>
 </svg>

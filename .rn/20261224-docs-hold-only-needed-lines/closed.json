@@ -1,0 +1,330 @@
+{
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Bring the readme and the product-vision best practices with their templates to documents as long as their purposes ask, however often rn makes or improves one.",
+      "kind": "meta",
+      "rests_on": [
+        "The purposes and the headings of both kinds stay as they are now.",
+        "dev/README.md shows how a README grows: it holds how the CI runs inside, such as what runs beside what, and its handoffs."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "task": "Bring the architecture best practice, its template with its figures, its decision examples, and its test strategy guide at plugins/rn/domain/best-practices/architecture/ to the architecture strategy as the decisions define it, so that a document made or mended by it any number of times holds that and nothing more.",
+      "kind": "meta",
+      "rests_on": [
+        "The definition comes first in the best practice, as a condition that the maker, the evaluator, and the fixer each hold every line to, at a new document and at each later change alike: a line concerns the whole product and says how it's built.",
+        "The sections are: User stories; Solution strategy, with Core strategy (基本方針, in place of Principles: the choices taken to bring the user stories about, each with its aim), Concept model (the terms and how they relate, a figure and one sentence a term), Components (the parts' roles, the layers with the direction of their dependencies and the tool that checks it, and which part holds each piece of state and for how long), the flow figures, Deployment, and Directory structure; and Test strategy (how it's checked that the user stories are brought about).",
+        "A choice that belongs to one section stands there as one line with its aim. Options not chosen aren't written: the pull request keeps how the choice came about. The tags such as [P1.2] and the numbered rules under each principle go, as they made the document a specification.",
+        "The conditions that made the documents long go or change with it: a sequence for each user story with its branches and tags, and Strategies with Intent and Over in every view.",
+        "Widely accepted guides agree: C4 says to use dynamic diagrams sparingly (https://c4model.com/diagrams/dynamic), arc42 that 1 to 3 runtime scenarios are enough (https://docs.arc42.org/tips/6-2/), and matklad to specify only what's unlikely to change often (https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html).",
+        "The folder keeps its name, architecture, as steering's records and the users' own .rn/best-practices/ name the kind by it; only the document takes the new name, architecture-strategy.md.",
+        "Pull request #330 changes N14 here and the Prompts rule of the test strategy guide, so leave those two places as they are unless the definition needs them changed.",
+        "The trial of the first Round found two ways by which the document still grows. N1's questions let through a rule that concerns the whole product, such as that files are replaced whole, so give the ground by which two makers answer alike: a line that one test case would show to hold is a rule for the code and its tests; decision-examples.md must show choices no finer than that. And N8 asked for a row for each piece of state, so each new setting or lock added one: ask only for the state whose holder developers of other parts would get wrong, by its kind, so that a small feature leaves it as it is."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "fixer",
+      "entry": "03-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Bring rn's prompts to the architecture strategy, plugins/rn/domain/orchestrator.md above all, with .claude/rules/plugin-development.md, rn's CHANGELOG, and each other place that names the document: it's アーキテクチャ方針 in Japanese, and rn changes it only where a change alters the scope, the roles, or the structure.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make dev/rn/architecture-strategy.md, rn's architecture strategy, in place of dev/rn/architecture.md, with its figures, by the architecture best practice of task 001.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes.",
+        "The user reads this one first, to judge the form before the others are made.",
+        "Each place that names dev/rn/architecture.md or one of its numbered items, such as P4.3 or S3 in a comment of rn's scripts and tests, is brought along, keeping only a reason that still holds."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Bring the software-design, test-design, and code best practices, and any other best practice that rests on the architecture, to the architecture strategy: what it no longer holds, such as each branch and each data field, comes from the user stories and lies in the code and its tests.",
+      "kind": "meta",
+      "rests_on": [
+        "From issue #289: the software design asks where each piece of state lives and for how long, how the parts depend on each other, and which tool checks it, where the detail belongs; the code best practice asks how many calls each request makes to an outside service, as one page request of Nudge ran gh 105 times, 97 of them for one value that no component held."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring rn's and dog's product visions, dev/rn/product-vision.md and dev/dog/product-vision.md, to their purpose by the product-vision best practice of task 003.",
+      "kind": "product-vision",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Bring rn's README, plugins/rn/README.md, to its purpose by the readme best practice of task 003.",
+      "kind": "readme",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Bring dog's README, plugins/dog/README.md, to its purpose by the readme best practice of task 003.",
+      "kind": "readme",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Make dev/dog/architecture-strategy.md, dog's architecture strategy, in place of dev/dog/architecture.md, with its figures and each place that names it.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Bring overnight's README, plugins/overnight/README.md, and the developers' README, dev/README.md, to their purpose by the readme best practice of task 003.",
+      "kind": "readme",
+      "rests_on": [
+        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail.",
+        "dev/README.md loses how the CI runs inside where the workflows and the scripts already show it."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Refactor the best practices that the pull request changed, clearing the wordiness that an AI writes.",
+      "kind": "meta",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Refactor rn's prompts that the pull request changed, clearing the wordiness that an AI writes.",
+      "kind": "prompt",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Refactor the product visions of rn and dog, dev/rn/product-vision.md and dev/dog/product-vision.md, clearing the wordiness that an AI writes.",
+      "kind": "product-vision",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Refactor the architecture strategies of rn and dog, dev/rn/architecture-strategy.md and dev/dog/architecture-strategy.md, clearing the wordiness that an AI writes.",
+      "kind": "architecture",
+      "rests_on": [
+        "The Test strategy of rn names its test targets Unit and E2E, where the test strategy guide and dog say Parts, Architecture, and Product: rn takes the guide's.",
+        "In dog's Core strategy, `where the guide's ... has the orchestrator run` means whereas, and reads as in which too: it takes one reading."
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Refactor the READMEs plugins/rn/README.md, plugins/dog/README.md, plugins/overnight/README.md, and dev/README.md, clearing the wordiness that an AI writes.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make dev/spot/product-vision.md, spot's product vision, by the product-vision best practice.",
+      "kind": "product-vision",
+      "rests_on": [
+        "The user already settled its content in pull request #313: `git show origin/312-spot-goal-leads-documents:dev/spot/product-vision.md` prints it. Take its roles, objective, key results, and concept as they are, and change only what the best practice asks to be otherwise.",
+        "dev/rn/product-vision.md and dev/dog/product-vision.md show the form that ccpm's product visions take."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring spot's README, plugins/spot/README.md, to its purpose by the readme best practice.",
+      "kind": "readme",
+      "rests_on": [
+        "Its purpose and its section headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail.",
+        "It says what spot does on this branch, which is as main's.",
+        "The user agreed in pull request #313 to a README that leads from who spot is for and what they reach with it, with the opening, the GIF, and the Walkthrough's video kept: `git show origin/312-spot-goal-leads-documents:plugins/spot/README.md` prints it. Take from it what fits.",
+        "The golden path of dev/spot/tests/e2e/ follows the Walkthrough, and dev/spot/tests/e2e/README.md links to headings of this README, so the steps that the golden path plays stay, and a link to a heading that changes is mended there.",
+        "Each exchange that the Walkthrough tells comes from a recorded run, such as the records under dev/spot/tests/e2e/recorded/ and dev/spot/video/, and none is made up."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make dev/spot/architecture-strategy.md, spot's architecture strategy, in place of dev/spot/architecture.md, with its figures in dev/spot/images/ and each place that names the old document.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what dev/spot/architecture.md holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes.",
+        "It says how spot is built on this branch, which is as main's. Pull requests #313 and #329 rewrite the old document in their branches, origin/312-spot-goal-leads-documents and origin/325-spot-architecture-names-each-place: take from them only wording and choices that the code here already carries out. The layers, the holders of state, and the folders that #329 plans aren't built, so they stay out.",
+        "The user took the form of dev/rn/architecture-strategy.md, and dev/dog/architecture-strategy.md follows it.",
+        "The places that name the old document are dev/checks/typescript/oxlint.config.ts, dev/spot/DESIGN.md, dev/spot/README.md, and dev/README.md's Documentation list, which also names the product vision; keep in each only a reason that still holds."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "task": "Refactor spot's product vision, dev/spot/product-vision.md, clearing the wordiness that an AI writes.",
+      "kind": "product-vision",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "task": "Refactor spot's README, plugins/spot/README.md, clearing the wordiness that an AI writes.",
+      "kind": "readme",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "task": "Bring the small places that the pull request left behind in step with it: plugins/rn/CHANGELOG.md, .claude/rules/plugin-development.md, dev/checks/tests/unit/test_checks_tests_sh.py, dev/spot/README.md, dev/spot/DESIGN.md, and dev/checks/typescript/oxlint.config.ts.",
+      "kind": "general",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Bring the user story of the architecture best practice to the widely accepted form, \"As a <role>, I want <want>, so that <why>.\", in plugins/rn/domain/best-practices/architecture/template.md and best-practice.json, with whatever else in plugins/rn rests on the old form, and plugins/rn/CHANGELOG.md.",
+      "kind": "meta",
+      "rests_on": [
+        "The form is the one that readers already know, as Mike Cohn gives it on the page that N2 cites, https://www.mountaingoatsoftware.com/agile/user-stories.",
+        "A why comes from what is on record, and else is judged from the product vision, the desired state of the issue, then what the product does, in this order. Only where these point to different wants does a maker end with `point`. One that says the want again is no why.",
+        "The story stays one sentence, with no condition, no exception, and no means of the product."
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Bring the user stories of dev/rn/architecture-strategy.md, dev/dog/architecture-strategy.md, and dev/spot/architecture-strategy.md to the widely accepted form, \"As a <role>, I want <want>, so that <why>.\"",
+      "kind": "architecture",
+      "rests_on": [
+        "The whys were found in the visions, the issues, and the decisions, or settled by dog on 2026-12-26, and stand in the problem that the fixer is given.",
+        "The wants, their number, and their order stay as they are."
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Mend three places of the architecture best practice that depart from the practice they cite, in plugins/rn/domain/best-practices/architecture/best-practice.json and test-strategy-guide.md, and have .vale.ini allow the first person that user stories need.",
+      "kind": "meta",
+      "rests_on": [
+        "Settled on 2026-12-26: .vale.ini turns Google.FirstPerson off for architecture-strategy.md files and the template that they are made from, and for nothing else."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Have the prompt best practice's N13, in plugins/rn/domain/best-practices/prompt/best-practice.json, find a prompt's caller where no sequence draws it.",
+      "kind": "meta",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

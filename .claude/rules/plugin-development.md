@@ -77,8 +77,8 @@ sequenceDiagram
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
         ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>
-        ├── architecture.md             the plugin's architecture <Markdown>
-        ├── images/                     the architecture's figures <SVG>
+        ├── architecture-strategy.md    the plugin's architecture strategy <Markdown>
+        ├── images/                     the architecture strategy's figures <SVG>
         └── tests/unit/                 the unit tests of the plugin's code <Python 3>
 ```
 
@@ -465,8 +465,8 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 A plugin's code is checked by machines on each push. Its prompts are tried as they're made, at each
 point where a prompt's AI judges, by one who didn't make the prompt, as the last condition of
 [the prompt best practice](../../plugins/rn/domain/best-practices/prompt/best-practice.json) says,
-and last by the user's end-to-end (E2E) run of the whole product. Its architecture's Test strategy
-sets the tools and the criteria for the code's checks and for that run. This section holds only what
+and last by the user's end-to-end (E2E) run of the whole product. Its architecture strategy's Test
+strategy sets each check of the code, that run, and their criteria. This section holds only what
 every plugin adds to them.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
@@ -499,7 +499,7 @@ CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each ch
 notice one short sentence that names the change as they meet it and, where they must act after
 they update, what to do, such as running a command. That sentence is the whole entry: it leaves
 out what stays as it was, what the plugin records or does inside, and any word that tells the
-reader they need do nothing, as the README keeps how the plugin works. A first release lists only
+reader they need do nothing. A first release lists only
 the main things that it lets users do. A change that users notice goes under `## [Unreleased]`, and
 a release turns that heading into the version and its date, so the CHANGELOG holds no
 `## [Unreleased]` until the next such change. `claude plugin tag --push` tags each release
@@ -510,5 +510,5 @@ a release turns that heading into the version and its date, so the CHANGELOG hol
 entry. A dependency's version range resolves against these tags. A reader learns of a release and
 what changed in it from the repository's Releases page and its notifications, which only a GitHub
 Release reaches. A reader scans the notes to decide whether to update, what to try, and what they
-must do, so each line is read at a glance, and the README keeps the details in one place. An empty
+must do, so each line is read at a glance. An empty
 `## [Unreleased]` tells the reader of the CHANGELOG of nothing, so it isn't kept.

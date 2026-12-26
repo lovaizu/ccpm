@@ -19,8 +19,8 @@ done)
 # A fix to code copied between files lands in one and leaves the other wrong, so the repository
 # keeps code more than one file needs once, as Code kept once of
 # .claude/rules/plugin-development.md says. Two modules that import each other can't change or be
-# tested apart, so each architecture's Test strategy checks for import cycles too. The check reads
-# every file at once, as a copy or a cycle can lie in any two.
+# tested apart, so each architecture strategy's Test strategy checks for import cycles too. The
+# check reads every file at once, as a copy or a cycle can lie in any two.
 if command -v pylint >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
     | held design xargs pylint --disable=all --enable=duplicate-code,cyclic-import --score=no

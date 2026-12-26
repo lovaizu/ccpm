@@ -10,7 +10,6 @@ from fault import Wrong
 
 Flow = dict[str, Any]
 
-# As the architecture's P8.1 gives it.
 BASIC = (
     "hearing",
     "requirements",
@@ -19,7 +18,7 @@ BASIC = (
     "refactoring",
     "inspection",
 )
-# As the architecture's P9.2 gives them.
+# The user neither tries nor reads what these make before the work goes on.
 _UNWAITED = ("design", "refactoring")
 
 
@@ -78,7 +77,7 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
         if each.get("prototype") and name != "requirements":
             raise Wrong(
                 f"the flow keeps a prototype in {name!r}; keep it only in the requirements, which"
-                " make it with the architecture"
+                " make it with the architecture strategy"
             )
         last = BASIC.index(name)
     return told["stages"]

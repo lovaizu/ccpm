@@ -1,5 +1,5 @@
 """Decides whether rn's hook turns down a prompt by which Claude Code would ask the user to approve
-an act, and what it tells the agent then. dev/rn/architecture.md says why."""
+an act, and what it tells the agent then, so that the work runs on while the user is away."""
 
 from __future__ import annotations
 
