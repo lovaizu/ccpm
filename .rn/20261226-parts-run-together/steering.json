@@ -1,18 +1,80 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user of rn, and the user of a prompt made with it, waits only as long as the slowest independent part takes, and gets a result as good as before.",
+    "opportunities": [
+      {
+        "opportunity": "I wait on work done one part at a time, though the parts don't need each other.",
+        "solutions": [
+          {
+            "solution": "A prompt made or checked by rn's prompt best practice has its agent do the independent parts at the same time, and rn does the same with its own work's tasks.",
+            "target": true,
+            "assumptions": [
+              "An agent on a prompt made by the best practice does at the same time the parts that don't use each other's results, also in a case that its writer didn't foresee, and does in order those that do.",
+              "rn divides a work into tasks that don't change the same files where the work allows it, and starts their roles at the same time, by its prompts' words alone, though `steering due` names only the stage's first task.",
+              "Parts that run at the same time overwrite nothing of each other's, and the checks of the whole repository run once for them together."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have the user of rn, and the user of a prompt made with it, get the result sooner at the same quality.",
+    "why": "Nothing is gained by having independent parts wait for each other, while parts that change the same file at once break each other and heavy checks that run at once slow every part, so the work is divided first so that its parts don't touch each other, and then the parts run at the same time."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have the `prompt` best practice, at plugins/rn/domain/best-practices/prompt/, ask that a prompt have its agent do at the same time the parts that don't use each other's results and in order only those that do.",
+      "kind": "meta",
+      "rests_on": [
+        "Add one necessary condition, with its why and items, and change nothing else but what would contradict it, such as N6's item that has the steps written in the order their results must hold, such as in a numbered list, by which a prompt that runs everything in turn passes today. Keep each present condition's id, as other files name N4 and N16.",
+        "The condition holds these: the prompt gives the agent the purpose, to shorten its user's wait, so that the agent judges which parts are independent in a case the writer didn't foresee; the work is divided first so that parts that run at the same time write none of the same files; parts that use another's result wait for it; and a heavy check that covers all the parts runs once for them together, as heavy checks at once slow every part.",
+        "The case that showed the need: one agent built an architecture-test check for Java, TypeScript, and Python in turn, about 29 minutes, about 10 of which went to running the finished check on 17 targets one after another, and neither the prompt's writer nor its check noticed. Both the maker's items and the evaluator's question must lead to seeing such a wait. Name no private product in the file.",
+        "The template, template.md, changes only if a prompt's writer would miss the condition without it."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "Have rn's own prompts divide a work into tasks that don't change the same files where the work allows it, run those tasks' roles at the same time, and run the whole repository's checks once for them together: plugins/rn/domain/orchestrator.md, and generator.md, fixer.md, and refactorer.md beside it only as far as that takes, with a line in plugins/rn/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The orchestrator's text already leaves which roles run at once to its judgment, yet its runs kept one role running at a time, as it never asks for the work to be divided for it. Say it by purpose and intent, the user's wait, at the places that decide it: the planning of the tasks, the starting of the roles, and the end of a role, where its next one starts without waiting for the others.",
+        "`steering due` names only the stage's first task, while `steering start` takes the id of any task that the steering holds. The orchestrator has to know this from its prompt. Change no script, as whether the scripts change is the user's open choice.",
+        "generator.md, fixer.md, and refactorer.md each have the role pass the checks that the repository runs before a push. Where other roles work in the same worktree at the same time, the role checks its own files alone, and the orchestrator runs the whole repository's checks once for those roles together before it commits. A role that works alone passes them all, as now.",
+        "Pull request #334 divides orchestrator.md under headings and rewrites some sentences: `git show origin/328-documents-hold-only-what-readers-need:plugins/rn/domain/orchestrator.md`. Change few, whole passages, so that the two merge easily, and take in nothing of #334.",
+        "The CHANGELOG line goes under Unreleased, in the words of rn's user, in the form of the lines there, one for the user of rn and one for the user of a prompt made with it at most."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "The orchestrator runs on `opus` and every other role on `sonnet`, as the arrangements given at each start say.",
-    "#264 is on main by #330. #328's pull request #334 touches the same files in plugins/rn/domain, and whichever merges later takes in the other."
+    "#328's pull request #334 touches the same files in plugins/rn/domain and replaces dev/rn/architecture.md with a strategy that holds only the whole product's scope, roles, and structure. This work changes none of these, so it changes no architecture document and takes no design stage. Whichever merges later takes in the other.",
+    "The user is choosing whether `steering due` also names each task that can start now, or the prompts' words alone do it. Until their answer, the work touches no script.",
+    "The trial runs each point where the AI judges, and its transcript shows whether the parts ran at the same time. At the hand-over, the user tries this branch's rn once on a small request with two independent deliverables, by exact steps given to them."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
