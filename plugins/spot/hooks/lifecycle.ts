@@ -1,7 +1,7 @@
 // When spot's server starts, stops, and starts again.
 import type { EngineInterface, Timer } from "claude-code";
 import * as v from "../packages/valibot.js";
-import { isEveryAddress, newToken, tokenFragmentOf } from "../contract/address";
+import { isEveryAddress, newToken, tokenFragmentOf, tokenIn } from "../contract/address";
 import { JsonObject, parsed } from "../contract/message";
 import { addressOf, startResultOf, judgmentOf, type Judgment } from "./domain/sandbox";
 import { isPublished, Refused, serverClient } from "./infra/serverClient";
@@ -16,7 +16,10 @@ const Served = JsonObject({ token: v.string(), address: v.string(), port: v.stri
 type Served = v.InferOutput<typeof Served>;
 
 type Running = {
-  served: Served;
+  // The URL names the loopback where the server listens on every address, so it can't give this.
+  address: string;
+  // The session that the store's record is under, as the engine names only the one that it's in now.
+  keptFor?: string;
   url: string;
   socket: string;
   pull: Timer;
@@ -45,16 +48,44 @@ function keyOf(sessionId: string): string {
   return `served:${sessionId}`;
 }
 
-async function takeServed($: EngineInterface, sessionId: string): Promise<Served | undefined> {
-  const key = keyOf(sessionId);
-  const kept = await $.store.get(key);
+async function servedFor($: EngineInterface, sessionId: string): Promise<Served | undefined> {
+  const kept = await $.store.get(keyOf(sessionId));
   if (kept === undefined) return undefined;
-  await $.store.delete(key);
   return parsed(
     Served,
     kept,
     "what spot kept of its server for this session isn't a token, an address and a port",
   );
+}
+
+// Written while the server runs, as at /exit the engine ends the server's process before the mod
+// hears that the session ends.
+async function keep($: EngineInterface, running: Running, sessionId: string): Promise<void> {
+  const { port, hash } = new URL(running.url);
+  const token = tokenIn(hash) ?? /* istanbul ignore next -- start() puts it there */ "";
+  try {
+    await $.store.set(keyOf(sessionId), { token, address: running.address, port });
+    if (running.keptFor !== undefined) await $.store.delete(keyOf(running.keptFor));
+    running.keptFor = sessionId;
+  } catch (error) {
+    /* istanbul ignore if -- the engine throws Error alone */
+    if (!(error instanceof Error)) throw error;
+    $.ui.toast(
+      `spot: claude --resume may not start this server again as it should, as what spot keeps of it wasn't written: ${error.message}`,
+    );
+  }
+}
+
+async function forget($: EngineInterface): Promise<void> {
+  try {
+    await $.store.delete(keyOf(await $.session.id()));
+  } catch (error) {
+    /* istanbul ignore if -- the engine throws Error alone */
+    if (!(error instanceof Error)) throw error;
+    $.ui.toast(
+      `spot: claude --resume may start the server again, as what spot keeps of it wasn't removed: ${error.message}`,
+    );
+  }
 }
 
 function serve(
@@ -123,13 +154,14 @@ async function start(
   });
   const url = `${page}${tokenFragmentOf(served.token)}`;
   server.running = {
-    served: { ...served, port: new URL(page).port },
+    address: served.address,
     url,
     socket,
     pull: $.clock.every(PULL_MS, () => around.tick(socket)),
     isStopping: false,
     ended,
   };
+  await keep($, server.running, await $.session.id());
   await around.started();
   return url;
 }
@@ -151,7 +183,7 @@ export async function up(
     return { deny: error.message };
   }
   const address =
-    server.running?.served.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
+    server.running?.address ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
   try {
     url =
@@ -177,6 +209,8 @@ export async function down(
 ): Promise<{ result: string } | { deny: string }> {
   const running = server.running;
   if (running === undefined) {
+    // One kept of a server that ended on its own, or that didn't start again, is given up too.
+    await forget($);
     return { result: "spot's server doesn't run in this session, so there was nothing to stop." };
   }
   running.isStopping = true;
@@ -192,6 +226,7 @@ export async function down(
     }
   }
   await running.ended;
+  await forget($);
   const { port } = new URL(running.url);
   return {
     result: `spot's server stopped, and port ${port} is free. The next /spot:up goes on where you left off.`,
@@ -206,7 +241,7 @@ export async function resume(
   around: Around,
 ): Promise<void> {
   try {
-    const served = await takeServed($, sessionId);
+    const served = await servedFor($, sessionId);
     if (served !== undefined) await start($, server, served, around);
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
@@ -217,6 +252,8 @@ export async function resume(
   }
 }
 
-export async function keep($: EngineInterface, server: Server, sessionId: string): Promise<void> {
-  if (server.running !== undefined) await $.store.set(keyOf(sessionId), server.running.served);
+/** A /clear or a /resume in this process goes on with the same server under another session id. */
+export async function follow($: EngineInterface, server: Server, sessionId: string): Promise<void> {
+  const running = server.running;
+  if (running !== undefined && running.keptFor !== sessionId) await keep($, running, sessionId);
 }

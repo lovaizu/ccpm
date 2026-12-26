@@ -215,16 +215,24 @@ test("Given the server ends before its answer to stop reaches the mod, when stop
   });
 });
 
-test("Given a server kept as the session ended, when claude --resume resumes it, then the server starts again with the same address, port and token", async () => {
+const STARTED = "6697d65c-624c-49d8-bcad-de4cb8968f24";
+const CLEARED = "9a636d65-416b-4b07-bfc4-23c776d28e86";
+const RESUMED = "ed8b19db-f753-4d9d-be89-51ba58d594be";
+const RESUMED_AT_START = "5066d301-66c0-4818-a2e0-6e37a2989cd9";
+
+function keptFor(engine: Engine, sessionId: string): unknown[] {
+  return [`served:${sessionId}`, { token: tokenOf(engine), address: "0.0.0.0", port: "7612" }];
+}
+
+test("Given a server kept of the session, when claude --resume resumes it, then the server starts again with the same address, port and token, and it stays kept", async () => {
   const engine = await started();
   await resumeKept(engine);
   expect([
     engine.argsOf("store.get"),
-    engine.argsOf("store.delete"),
     engine.argsOf("process.spawn")[0]?.[0],
+    engine.argsOf("store.delete"),
   ]).toEqual([
-    [["served:5066d301-66c0-4818-a2e0-6e37a2989cd9"]],
-    [["served:5066d301-66c0-4818-a2e0-6e37a2989cd9"]],
+    [[`served:${RESUMED_AT_START}`]],
     {
       argv: ["bun", SERVER],
       env: {
@@ -236,6 +244,7 @@ test("Given a server kept as the session ended, when claude --resume resumes it,
         SPOT_WORKING: "",
       },
     },
+    [],
   ]);
 });
 
@@ -244,60 +253,113 @@ test("Given no server kept, when claude --resume resumes the session, then nothi
   engine.answer("store.get", "store.get, nothing kept");
   await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));
   await settle();
-  expect([engine.argsOf("process.spawn"), engine.argsOf("store.delete"), toasts(engine)]).toEqual([
-    [],
-    [],
-    [],
-  ]);
+  expect([engine.argsOf("process.spawn"), toasts(engine)]).toEqual([[], []]);
 });
 
 test("Given what isn't a server kept, when claude --resume resumes the session, then the user is told why it didn't start and to run /spot:up", async () => {
   const engine = await started();
   engine.answer("store.get", "store.get, what isn't a server");
-  engine.answer("store.delete", "store.delete");
   await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));
   await settle();
-  expect(engine.argsOf("store.delete")).toEqual([["served:5066d301-66c0-4818-a2e0-6e37a2989cd9"]]);
   expect(toasts(engine)).toEqual([
     "spot: the server didn't start again as the session resumed: what spot kept of its server for this session isn't a token, an address and a port, not \"not a server\". Run /spot:up to start it.",
   ]);
 });
 
-test("Given the server running, when the session ends by /exit, then the store keeps the server, with the port that it took, for claude --resume", async () => {
+test("Given no server running, when start runs, then the store keeps the server under the session's id once it listens, with the port that it took", async () => {
   const engine = await started();
   await up(engine);
-  engine.answer("store.set", "store.set");
-  await engine.raise("session.end", eventOf("session.end, /exit"));
-  expect(engine.argsOf("store.set")).toEqual([
+  expect(engine.argsOf("store.set")).toEqual([keptFor(engine, STARTED)]);
+});
+
+test("Given the server running, when the session ends by /exit, which ends the server before the mod hears of it, then the store still keeps the server", async () => {
+  const engine = await started();
+  await up(engine, "process.spawn, the server ready, then stopped from outside");
+  await engine.exit();
+  expect([engine.argsOf("store.set"), engine.argsOf("store.delete")]).toEqual([
+    [keptFor(engine, STARTED)],
+    [],
+  ]);
+});
+
+test("Given the store refuses, when start runs, then the server runs, and the user is told that claude --resume may not start it", async () => {
+  const engine = await started();
+  engine.answer("store.set", "store.set, refused");
+  const result = await up(engine);
+  expect([result, toasts(engine)]).toEqual([
+    { result: NOT_PUBLISHED(tokenOf(engine)) },
     [
-      "served:5066d301-66c0-4818-a2e0-6e37a2989cd9",
-      { token: tokenOf(engine), address: "0.0.0.0", port: "7612" },
+      "spot: claude --resume may not start this server again as it should, as what spot keeps of it wasn't written: spot: $.store.set: value is not JSON data (JSON.stringify cannot serialize BigInt.)",
     ],
   ]);
 });
 
-test("Given the store refuses, when the session ends with the server running, then the session still ends", async () => {
+test("Given the server running, when a /clear gives the process another session id, then the store keeps the server under that id and no longer under the old one", async () => {
   const engine = await started();
   await up(engine);
-  engine.answer("store.set", "store.set, refused");
-  const passed: unknown[] = [];
-  await engine.raise("session.end", eventOf("session.end, the process stopped"), (e) =>
-    passed.push(e),
+  // Raised twice, as the id it's kept under then stays.
+  for (let time = 0; time < 2; time++) {
+    await engine.raise(
+      "classic.SessionStart",
+      eventOf("classic.SessionStart, cleared with the server running"),
+    );
+  }
+  await settle();
+  expect([engine.argsOf("store.set"), engine.argsOf("store.delete")]).toEqual([
+    [keptFor(engine, STARTED), keptFor(engine, CLEARED)],
+    [[`served:${STARTED}`]],
+  ]);
+});
+
+test("Given the server running, when another session is resumed in the process, then the store keeps the server under that session's id and no longer under the old one", async () => {
+  const engine = await started();
+  await up(engine);
+  await engine.raise(
+    "classic.SessionStart",
+    eventOf("classic.SessionStart, another session resumed in the process"),
   );
-  expect(passed).toEqual([eventOf("session.end, the process stopped")]);
+  await settle();
+  expect([engine.argsOf("store.set").at(-1), engine.argsOf("store.delete")]).toEqual([
+    keptFor(engine, RESUMED),
+    [[`served:${STARTED}`]],
+  ]);
 });
 
-test("Given the server running, when the session ends by /clear, then nothing is kept, as the server goes on", async () => {
+test("Given the server running, when stop runs, then the store keeps it no longer", async () => {
   const engine = await started();
   await up(engine);
-  await engine.raise("session.end", eventOf("session.end, /clear"));
-  expect(engine.argsOf("store.set")).toEqual([]);
+  engine.answer("http.fetch /stop", "http.fetch, a post to the server");
+  engine.during("http.fetch /stop", () => engine.stopProcesses());
+  await engine.raise("tool.run mcp__spot__stop", eventOf("tool.run, stop"));
+  expect(engine.argsOf("store.delete")).toEqual([[`served:${STARTED}`]]);
 });
 
-test("Given no server running, when the session ends, then nothing is kept", async () => {
+test("Given a server that stopped on its own, when stop runs, then the store keeps it no longer", async () => {
   const engine = await started();
-  await engine.raise("session.end", eventOf("session.end, /exit"));
-  expect(engine.argsOf("store.set")).toEqual([]);
+  await up(engine, "process.spawn, the server ready, then stopped from outside");
+  engine.stopProcesses();
+  await settle();
+  const before = engine.argsOf("store.delete");
+  await engine.raise("tool.run mcp__spot__stop", eventOf("tool.run, stop"));
+  expect([before, engine.argsOf("store.delete")]).toEqual([[], [[`served:${STARTED}`]]]);
+});
+
+test("Given the store refuses, when stop runs, then it still stops, and the user is told that claude --resume may start the server again", async () => {
+  const engine = await started();
+  await up(engine);
+  engine.answer("http.fetch /stop", "http.fetch, a post to the server");
+  engine.during("http.fetch /stop", () => engine.stopProcesses());
+  engine.answer("store.delete", "store.set, refused");
+  const result = await engine.raise("tool.run mcp__spot__stop", eventOf("tool.run, stop"));
+  expect([result, toasts(engine)]).toEqual([
+    {
+      result:
+        "spot's server stopped, and port 7612 is free. The next /spot:up goes on where you left off.",
+    },
+    [
+      "spot: claude --resume may start the server again, as what spot keeps of it wasn't removed: spot: $.store.set: value is not JSON data (JSON.stringify cannot serialize BigInt.)",
+    ],
+  ]);
 });
 
 test("Given a server that refuses to stop, when stop runs, then it says why the server didn't stop, and the server goes on", async () => {

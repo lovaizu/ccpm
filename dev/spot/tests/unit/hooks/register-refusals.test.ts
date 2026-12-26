@@ -373,7 +373,7 @@ test("Given no turn yet, when the server starts, then the session is told with n
   const engine = await started();
   engine.answer("session.usage", "session.usage, before any turn");
   await up(engine);
-  expect(postedTo(engine, "/session")).toEqual([{ isBusy: false }]);
+  expect(postedTo(engine, "/session")).toEqual([{ isBusy: false, context: null }]);
 });
 
 const MESSAGE = ["http://spot/messages", { id: COMMENT, text: "Got it: Say hello." }];

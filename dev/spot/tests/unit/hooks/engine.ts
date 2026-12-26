@@ -8,8 +8,14 @@ import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
 import worked from "./recorded/claude-code-2.1.345.json";
 import translated from "./recorded/claude-code-2.1.358.json";
+import switched from "./recorded/claude-code-2.1.358-sessions.json";
 
-const events = { ...recorded.events, ...permitted.events, ...worked.events };
+const events = {
+  ...recorded.events,
+  ...permitted.events,
+  ...worked.events,
+  ...switched.events,
+};
 const nexts = { ...recorded.next, ...permitted.next };
 const answers = {
   ...recorded.calls,
@@ -17,6 +23,7 @@ const answers = {
   ...stopped.calls,
   ...worked.calls,
   ...translated.calls,
+  ...switched.calls,
 };
 
 type Call = { call: string; args: unknown[] };
@@ -147,6 +154,7 @@ export function engineFor(register: Register) {
       call: (request: unknown) => respond("agent.call", request),
     },
     session: {
+      id: () => respond("session.id"),
       usage: () => respond("session.usage"),
       send: (request: unknown) => respond("session.send", request),
       append: (request: unknown) => respond("session.append", request),
@@ -179,6 +187,11 @@ export function engineFor(register: Register) {
     return { catch: () => {} };
   };
   register(on, {});
+
+  const stopProcesses = () => {
+    for (const stop of running) stop();
+    running.clear();
+  };
 
   return {
     $,
@@ -222,9 +235,20 @@ export function engineFor(register: Register) {
     during: (route: string, act: () => Promise<unknown> | unknown): void => {
       acts.set(route, act);
     },
-    stopProcesses: () => {
-      for (const stop of running) stop();
-      running.clear();
+    stopProcesses,
+    /**
+     * /exit in the order of the real engine: each process that the mod spawned ends, and only then
+     * does session.end reach the mod.
+     */
+    exit: async (): Promise<void> => {
+      stopProcesses();
+      await settle();
+      await hooks.get("session.end")?.(
+        $,
+        eventOf("session.end, /exit"),
+        async (given: unknown) => given,
+      );
+      await settle();
     },
   };
 }

@@ -28,7 +28,7 @@ import {
 } from "./domain/translation";
 import { Heard, type Post, Untold, Workers } from "./domain/workers";
 import { Refused, serverClient, Unreached } from "./infra/serverClient";
-import { type Around, down, keep, resume, type Server, up } from "./lifecycle";
+import { type Around, down, follow, resume, type Server, up } from "./lifecycle";
 
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 const DENIED = "The user denied this on spot's page.";
@@ -46,16 +46,20 @@ type PermissionEnded = { id: string; request: string };
 
 type Mod = {
   server: Server;
-  status: SessionStatus;
+  // Kept here, as the engine's own state of the session counts its workers as busy too.
+  isBusy: boolean;
+  // So that a pull that outlasts the timer doesn't take the next commands out of order.
   isPulling: boolean;
   // Why the last pull of the page's commands was refused, so that the terminal says it once.
   pullRefusal?: string;
   workers: Workers<Asked>;
   heard: Heard;
+  // Kept for work that starts from its file's queue once the server has stopped.
   review: Thread[];
   // The main loop is told the review once in each conversation, as the server first runs in it.
   isReviewOwed: boolean;
   untold: Untold;
+  // The engine's permission request doesn't name its call's work.
   calls: Set<Call>;
   permissionsEnded: PermissionEnded[];
 };
@@ -143,19 +147,16 @@ async function tellStands($: EngineInterface, mod: Mod, post: Post): Promise<voi
 }
 
 function tellState($: EngineInterface, mod: Mod, work: Asked, state: State): Promise<void> {
-  if (state === "done") mod.untold.ended(work.id);
   const told = { to: "/states", id: work.id, state } as const;
   return tellStands($, mod, { told, thread: work.thread, where: work.where });
 }
 
 function tellEnding($: EngineInterface, mod: Mod, work: Asked, ending: Ending): Promise<void> {
-  mod.untold.ended(work.id);
   const told = { to: "/endings", id: work.id, ending } as const;
   return tellStands($, mod, { told, thread: work.thread, where: work.where });
 }
 
-// While no server runs, the page takes nothing new, so the review as the mod last read it stands
-// for work that waited behind another work on its file.
+// While no server runs, the page takes nothing new, so the review last read still stands.
 async function reviewFrom($: EngineInterface, mod: Mod): Promise<Thread[]> {
   const socket = mod.server.running?.socket;
   if (socket !== undefined) mod.review = await serverClient($, socket).review();
@@ -269,7 +270,6 @@ async function startWork($: EngineInterface, mod: Mod, work: Asked): Promise<voi
 
 // Taken before the main loop is told, so that a stop sent meanwhile finds the work.
 async function takeWork($: EngineInterface, mod: Mod, work: Asked): Promise<{ taken: true }> {
-  mod.untold.took(work.id);
   const isFirst = mod.workers.take(work);
   await tellMainLoop($, work.told, "a comment or reply of the page");
   if (isFirst) void startWork($, mod, work);
@@ -330,12 +330,14 @@ async function dispatch(
   }
 }
 
-function tellSession($: EngineInterface, mod: Mod): void {
-  void tellPage($, mod, { to: "/session", status: mod.status }, "the state of the session");
+// The server holds the context, so it's told only where read anew, with null where there's none.
+function tellSession($: EngineInterface, mod: Mod, context?: SessionStatus["context"]): void {
+  const status = { isBusy: mod.isBusy, context };
+  void tellPage($, mod, { to: "/session", status }, "the state of the session");
 }
 
 function setBusy($: EngineInterface, mod: Mod, isBusy: boolean): void {
-  mod.status = { ...mod.status, isBusy };
+  mod.isBusy = isBusy;
   tellSession($, mod);
 }
 
@@ -349,12 +351,8 @@ async function refresh($: EngineInterface, mod: Mod): Promise<void> {
     return;
   }
   const { tokens, window, percent } = usage.context;
-  // Whether a turn runs as it stands now, as one may have started or ended during the read.
-  mod.status = {
-    isBusy: mod.status.isBusy,
-    ...(tokens !== undefined && percent !== undefined && { context: { tokens, window, percent } }),
-  };
-  tellSession($, mod);
+  const hasContext = tokens !== undefined && percent !== undefined;
+  tellSession($, mod, hasContext ? { tokens, window, percent } : null);
 }
 
 async function runCommand(
@@ -447,7 +445,7 @@ function endingOf(e: AgentReportInput): Ending | undefined {
 
 function aroundServer($: EngineInterface, mod: Mod): Around {
   return {
-    working: () => mod.untold.working(),
+    working: () => mod.untold.working(mod.workers.underWay()),
     tick: (socket) => void pull($, mod, socket),
     started: async () => {
       await tellThreads($, mod);
@@ -462,7 +460,7 @@ function aroundServer($: EngineInterface, mod: Mod): Around {
 export const register: Register = (on) => {
   const mod: Mod = {
     server: {},
-    status: { isBusy: false },
+    isBusy: false,
     isPulling: false,
     workers: new Workers(),
     heard: new Heard(),
@@ -604,28 +602,19 @@ export const register: Register = (on) => {
   // a compaction, or a /resume in this process leaves the server running, and the conversation's
   // context then stands otherwise. A compaction leaves the main loop Claude Code's summary of what
   // it was told, as the review told again would fill the conversation again at once.
-  on("classic.SessionStart", ($, e, next) => {
+  on("classic.SessionStart", async ($, e, next) => {
     if (e.source === "compact") {
       void refresh($, mod);
       return next(e);
     }
     if (mod.server.running?.socket !== undefined) {
+      await follow($, mod.server, e.session_id);
       void tellReview($, mod);
       void refresh($, mod);
       return next(e);
     }
     mod.isReviewOwed = true;
     if (e.source === "resume") void resume($, mod.server, e.session_id, aroundServer($, mod));
-    return next(e);
-  });
-
-  on("session.end", async ($, e, next) => {
-    // A /clear or a /resume goes on in this process, with the server; else the process ends, and
-    // the server with it.
-    if (e.reason !== "clear" && e.reason !== "resume") {
-      // The session ends whatever happens; `claude --resume` then leaves the start to /spot:up.
-      await keep($, mod.server, e.resume.id).catch(() => undefined);
-    }
     return next(e);
   });
 };

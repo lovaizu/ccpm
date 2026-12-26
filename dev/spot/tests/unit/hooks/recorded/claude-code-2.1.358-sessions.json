@@ -1,0 +1,33 @@
+{
+  "claudeCode": "2.1.358",
+  "how": "Recorded from real interactive Claude Code 2.1.358 sessions in a terminal, in a git repository of their own, with spot loaded from plugins/spot, beside a mod of its own, loaded by --plugin-dir, that logged session.end, classic.SessionStart, each call of $.session.id and $.store, and the end of each process.spawn, and that ran a child of its own, sleep 600, for as long as each session: one session ran /spot:up, then /clear, and one ran /spot:up, then /resume of another session; then curated: the paths of the sandbox put as /work and /home/user. At /exit the engine ends each mod's process with SIGTERM before session.end reaches the mod, as the log showed the mod's own child ending, then session.end; after /clear and /resume the process runs on.",
+  "events": {
+    "classic.SessionStart, cleared with the server running": {
+      "session_id": "9a636d65-416b-4b07-bfc4-23c776d28e86",
+      "transcript_path": "/home/user/.claude/projects/-work-demo/9a636d65-416b-4b07-bfc4-23c776d28e86.jsonl",
+      "cwd": "/work/demo",
+      "scratchpad_dir": "/tmp/user/-work-demo/9a636d65-416b-4b07-bfc4-23c776d28e86/scratchpad",
+      "hook_event_name": "SessionStart",
+      "source": "clear"
+    },
+    "classic.SessionStart, another session resumed in the process": {
+      "session_id": "ed8b19db-f753-4d9d-be89-51ba58d594be",
+      "transcript_path": "/home/user/.claude/projects/-work-demo/ed8b19db-f753-4d9d-be89-51ba58d594be.jsonl",
+      "cwd": "/work/demo",
+      "scratchpad_dir": "/tmp/user/-work-demo/ed8b19db-f753-4d9d-be89-51ba58d594be/scratchpad",
+      "prompt_id": "28570957-a3b1-4db8-927a-d11e92348b1d",
+      "hook_event_name": "SessionStart",
+      "source": "resume",
+      "model": "claude-sonnet-5-6",
+      "seconds_since_last_response": 44,
+      "context_tokens": 41325,
+      "prompt_cache_likely_expired": false,
+      "estimated_cache_write_usd": 0.1653
+    }
+  },
+  "calls": {
+    "session.id": {
+      "result": "6697d65c-624c-49d8-bcad-de4cb8968f24"
+    }
+  }
+}

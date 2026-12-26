@@ -184,3 +184,17 @@ test("Given a status that says nothing of a turn, when sessionStatusOf reads it,
     message: 'a session must be a JSON object whose "isBusy" is true or false, not left out',
   });
 });
+
+test("Given a status whose context is null, when sessionStatusOf reads it, then it gives null, which takes the context away", () => {
+  expect(sessionStatusOf({ isBusy: false, context: null })).toEqual({
+    isBusy: false,
+    context: null,
+  });
+});
+
+test("Given a status whose context is no context, when sessionStatusOf reads it, then it refuses, naming what it takes", () => {
+  expect(thrown(() => sessionStatusOf({ isBusy: false, context: 1 }))).toEqual({
+    type: WrongMessage,
+    message: `${CONTEXT_FORM.replace("or left out", "null, or left out")}, not 1`,
+  });
+});

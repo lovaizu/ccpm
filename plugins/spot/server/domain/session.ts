@@ -8,7 +8,8 @@ import type { Diffs } from "./diff";
 const MOST_TAKEN_BYTES = 3 * 1024 * 1024;
 
 export class Session {
-  status: SessionStatus = { isBusy: false };
+  #status: Pick<Header, "isBusy" | "context"> = { isBusy: false };
+  // A copy of the last read, as `gh` may take seconds and a change of `isBusy` must show meanwhile.
   #header: Pick<Header, "branch" | "pullRequest"> = {};
   #reads = 0;
   #held: Command[] = [];
@@ -25,12 +26,13 @@ export class Session {
   }
 
   shown(): Header {
-    return { ...this.status, ...this.#header };
+    return { ...this.#status, ...this.#header };
   }
 
   async tellStatus(status: SessionStatus): Promise<void> {
-    const wasBusy = this.status.isBusy;
-    this.status = status;
+    const { isBusy, context = this.#status.context } = status;
+    const wasBusy = this.#status.isBusy;
+    this.#status = { isBusy, ...(context && { context }) };
     this.#tell(this.shown());
     if (wasBusy && !status.isBusy) await this.readHeader();
   }

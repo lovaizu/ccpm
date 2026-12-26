@@ -286,20 +286,24 @@ async function tried(untold: Untold, post?: Post, unanswered: Post[] = []): Prom
   return posts;
 }
 
-test("Given two works taken, when one ends, then only the other is under way", () => {
-  const untold = new Untold();
-  untold.took("c1");
-  untold.took("c2");
-  untold.ended("c1");
-  expect(untold.working()).toEqual(["c2"]);
+test("Given works that run, start, and wait on a file, when what's under way is asked, then it gives each, and no more once one has ended", () => {
+  const workers = new Workers<Work>();
+  for (const work of [ON_README, NEXT_ON_README, LAST_ON_README, ON_CALC]) workers.take(work);
+  workers.started(ON_CALC, "a1");
+  const before = workers.underWay().sort();
+  workers.end(ON_CALC);
+  expect([before, workers.underWay().sort()]).toEqual([
+    ["c1", "c2", "c3", "c4"],
+    ["c1", "c2", "c3"],
+  ]);
 });
 
-test("Given a work whose end didn't get through, when the next server is to start, then the work is under way until that server hears its end", async () => {
+test("Given a work whose end didn't get through, when the next server is to start, then it's under way beside the others, until that server hears its end", async () => {
   const untold = new Untold();
-  untold.took("c1");
-  untold.ended("c1");
   await tried(untold, DONE, [DONE]);
-  expect(untold.working()).toEqual(["c1"]);
+  const kept = untold.working(["c2", "c1"]);
+  await tried(untold);
+  expect([kept, untold.working(["c2"])]).toEqual([["c2", "c1"], ["c2"]]);
 });
 
 test("Given a message that didn't get through, when its thread's end comes and then all get through, then the end waits, and they go in the order said and no more", async () => {

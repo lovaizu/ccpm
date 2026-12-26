@@ -79,6 +79,16 @@ export class Workers<T extends Work> {
     return next;
   }
 
+  /** The ids of the works that run, start, or wait on their file. */
+  underWay(): string[] {
+    const works = [
+      ...this.#working.values(),
+      ...this.#starting.keys(),
+      ...[...this.#queues.values()].flat(),
+    ];
+    return works.map(({ id }) => id);
+  }
+
   drop(ids: readonly string[]): T[] {
     for (const work of this.#starting.keys()) {
       if (ids.includes(work.id)) this.#starting.set(work, true);
@@ -143,20 +153,10 @@ export type Post = {
 };
 
 // So that nothing said of a work is lost, and a work goes on across /spot:dn and /spot:up: what the
-// page is still to hear of each thread, and which works the next server of the session leaves under
-// way.
+// page is still to hear of each thread.
 export class Untold {
-  #working = new Set<string>();
   #kept: Post[] = [];
   #round: Promise<void> = Promise.resolve();
-
-  took(id: string): void {
-    this.#working.add(id);
-  }
-
-  ended(id: string): void {
-    this.#working.delete(id);
-  }
 
   /**
    * Tells what's kept, and `post` after it, in the order said. `tells` gives false where the post
@@ -177,9 +177,11 @@ export class Untold {
     return this.#round;
   }
 
-  // A work whose end is kept stays under way until the next server hears that end, as that server
-  // would otherwise fail it before it hears how it ended.
-  working(): string[] {
-    return [...new Set([...this.#working, ...this.#kept.map(({ told }) => told.id)])];
+  /**
+   * The works that the next server is to leave under way: those `underWay`, and each whose post is
+   * kept, as that server would otherwise fail a work before it hears how it ended.
+   */
+  working(underWay: readonly string[]): string[] {
+    return [...new Set([...underWay, ...this.#kept.map(({ told }) => told.id)])];
   }
 }

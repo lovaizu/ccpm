@@ -15,8 +15,10 @@ const PullRequest = JsonObject(PULL_REQUEST_FIELDS);
 
 export type PullRequest = v.InferOutput<typeof PullRequest>;
 
-const CONTEXT =
-  'a session\'s "context" must be { "tokens": <whole number from 0>, "window": <whole number from 1>, "percent": <whole number from 0 to 100> }, or left out';
+const CONTEXT_FORM =
+  'a session\'s "context" must be { "tokens": <whole number from 0>, "window": <whole number from 1>, "percent": <whole number from 0 to 100> }';
+const CONTEXT = `${CONTEXT_FORM}, or left out`;
+const CONTEXT_TOLD = `${CONTEXT_FORM}, null, or left out`;
 
 const whole = (from: number) => v.pipe(v.number(), v.integer(), v.minValue(from));
 
@@ -50,8 +52,17 @@ export function sessionOf(value: unknown): Session {
   return parsed(Session, value);
 }
 
-/** What the mod tells of the session, as the server reads the rest of the header itself. */
-const SessionStatus = JsonObject({ isBusy: SESSION.isBusy, context: SESSION.context }, BUSY);
+/**
+ * What the mod tells of the session, as the server reads the rest of the header itself. A `context`
+ * left out leaves the server's as it stands, and null takes it away.
+ */
+const SessionStatus = JsonObject(
+  {
+    isBusy: SESSION.isBusy,
+    context: v.optional(v.message(v.nullable(ContextUsed), CONTEXT_TOLD)),
+  },
+  BUSY,
+);
 
 export type SessionStatus = v.InferOutput<typeof SessionStatus>;
 

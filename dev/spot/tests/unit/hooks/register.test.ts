@@ -197,6 +197,14 @@ test("Given the user's own turn, when it starts and ends, then the header shows 
   ]).toEqual([[true, false, false], []]);
 });
 
+test("Given the server running, when the user's turn starts, then the session is told busy with nothing of the context", async () => {
+  const engine = await started();
+  await up(engine);
+  await engine.raise("turn.start", eventOf("turn.start, the user's prompt"));
+  await settle();
+  expect(postedTo(engine, "/session").at(-1)).toEqual({ isBusy: true });
+});
+
 test("Given no server running, when the session starts, compacts or clears, then nothing is read or posted", async () => {
   const engine = await started();
   for (const name of [

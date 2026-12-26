@@ -89,6 +89,22 @@ test("Given a header read that fails for a reason no one expects, when it's read
   ]);
 });
 
+const CONTEXT = { tokens: 1200, window: 200000, percent: 1 };
+
+test("Given a context told, when the session is told with none said of it, then the context stays", async () => {
+  const { session } = sessionWith();
+  await session.tellStatus({ isBusy: false, context: CONTEXT });
+  await session.tellStatus({ isBusy: true });
+  expect(session.shown()).toEqual({ isBusy: true, context: CONTEXT });
+});
+
+test("Given a context told, when the session is told that there's none, then it's shown with no context", async () => {
+  const { session, told } = sessionWith();
+  await session.tellStatus({ isBusy: true, context: CONTEXT });
+  await session.tellStatus({ isBusy: true, context: null });
+  expect([session.shown(), told.at(-1)]).toStrictEqual([{ isBusy: true }, { isBusy: true }]);
+});
+
 const command = (id: string, text = ""): Command => ({
   id,
   command: "reply",
