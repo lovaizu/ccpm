@@ -7,6 +7,10 @@ const DEMO = join(import.meta.dirname, "..", "..", "video", "demo.sh");
 
 export const PULL_REQUEST = join(import.meta.dirname, "pull-request.sh");
 
+export const KINDS = join(import.meta.dirname, "kinds.sh");
+
+export const VIDEO_PULL_REQUEST = join(import.meta.dirname, "..", "..", "video", "pull-request.sh");
+
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
 export type Message = {
@@ -36,6 +40,12 @@ export type Case = {
   steps: readonly Step[];
 };
 
+const OPEN_SOURCE_STEPS = [
+  { kind: "did", name: "open the page" },
+  { kind: "did", name: "open README.md" },
+  { kind: "did", name: "show its source" },
+] as const;
+
 export const GOLDEN_PATH = {
   slug: "golden-path",
   title:
@@ -57,9 +67,7 @@ export const GOLDEN_PATH = {
     },
   ],
   steps: [
-    { kind: "did", name: "open the page" },
-    { kind: "did", name: "open README.md" },
-    { kind: "did", name: "show its source" },
+    ...OPEN_SOURCE_STEPS,
     { kind: "did", name: "press line 5" },
     { kind: "did", name: "press line 9 with Shift" },
     { kind: "did", name: "write the comment and send it" },
@@ -199,8 +207,212 @@ export const LANE_WIDTH = {
   ],
 } as const satisfies Case;
 
+export const HTML_FILE = {
+  slug: "html-file",
+  title:
+    "Given tidy's slides open, when the user presses Point, picks the first slide's paragraph, comments, and then presses Stop, then the thread names the paragraph's line and shows Doing, and then says that the work was stopped",
+  project: KINDS,
+  messages: [
+    {
+      name: "slide's comment",
+      command: "comment",
+      params: { path: "docs/slides.html", comment: "Say what tidy is in this line." },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open docs/slides.html" },
+    { kind: "did", name: "press Point" },
+    { kind: "did", name: "pick the first slide's paragraph" },
+    { kind: "did", name: "write the comment and send it" },
+    { kind: "then", name: "the thread names the paragraph's line, and the comment shows Doing" },
+    { kind: "did", name: "press Stop" },
+    { kind: "then", name: "the thread says that the work was stopped" },
+  ],
+} as const satisfies Case;
+
+export const JSON_FILE = {
+  slug: "json-file",
+  title:
+    "Given tidy with docs/options.json, an object that holds a list, when the user opens it and comments on a value in the list, then the file shows as headings and lists, and the comment sent names the value's line and its JSON path",
+  project: KINDS,
+  messages: [
+    {
+      name: "value's comment",
+      command: "comment",
+      params: { path: "docs/options.json", comment: "Say which lines these are." },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open docs/options.json" },
+    { kind: "then", name: "the file shows as headings and lists" },
+    { kind: "did", name: "press a value in the list" },
+    { kind: "did", name: "write the comment and send it" },
+    { kind: "then", name: "the comment sent names the value's line and its JSON path" },
+  ],
+} as const satisfies Case;
+
+export const TRANSLATION = {
+  slug: "translation",
+  title:
+    "Given a page in English and docs/design.md in Japanese, when the user presses Translate, then turns it off and on again, then each block shows in English, then as written, then in English with no new command sent",
+  project: KINDS,
+  messages: [],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open docs/design.md" },
+    { kind: "did", name: "press Translate" },
+    { kind: "then", name: "each block shows in English" },
+    { kind: "did", name: "turn Translate off" },
+    { kind: "then", name: "each block shows as written" },
+    { kind: "did", name: "turn Translate on again" },
+    { kind: "then", name: "each block shows in English with no new command sent" },
+  ],
+} as const satisfies Case;
+
+// The comments and the reply are those of video/script.ts, whose works video/replies.json records.
+export const CARDS = {
+  slug: "cards",
+  title:
+    "Given tidy on a pull request that adds --tabs, when the user comments on README.md's line 7, picks the recommended option on the card, then comments on the last slide's commands and allows the permission card, then the reply names the option and the fix shows in the file, and the second card ends as allowed with the slide's fix",
+  project: VIDEO_PULL_REQUEST,
+  messages: [
+    {
+      name: "python",
+      command: "comment",
+      params: {
+        path: "README.md",
+        start: 7,
+        end: 7,
+        comment: "Say here which Python tidy needs.",
+      },
+      sent: "at once",
+    },
+    {
+      name: "pick",
+      command: "reply",
+      params: { comment: "3.11 or later" },
+      to: "python",
+      sent: "once done",
+    },
+    {
+      name: "slides",
+      command: "comment",
+      params: {
+        path: "docs/slides.html",
+        start: 31,
+        end: 32,
+        comment: "Show the --check run here too.",
+      },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    ...OPEN_SOURCE_STEPS,
+    { kind: "did", name: "press line 7" },
+    { kind: "did", name: "write the comment and send it" },
+    { kind: "then", name: "the card shows in the thread with its recommended option" },
+    { kind: "did", name: "pick the recommended option and send it" },
+    { kind: "then", name: "the reply names the option, and shows Done" },
+    { kind: "then", name: "the fix shows in README.md" },
+    { kind: "did", name: "open docs/slides.html" },
+    { kind: "did", name: "press lines 31-32" },
+    { kind: "did", name: "write the comment on the slide and send it" },
+    { kind: "then", name: "the permission card shows in the slide's thread" },
+    { kind: "did", name: "press Allow" },
+    { kind: "then", name: "the permission card ends as allowed" },
+    { kind: "then", name: "the slide's fix shows" },
+  ],
+} as const satisfies Case;
+
+export const RETURN = {
+  slug: "return",
+  title:
+    "Given README.md shown as source with an open thread whose work runs, when the server stops and starts on the same port and the user opens the address in a new tab, then the first page links again and shows the thread still Doing, and the new tab shows the same file as source with the thread open",
+  project: KINDS,
+  messages: [
+    {
+      name: "comment",
+      command: "comment",
+      params: { path: "README.md", start: 5, end: 5, comment: "Is this heading right?" },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    ...OPEN_SOURCE_STEPS,
+    { kind: "did", name: "press line 5" },
+    { kind: "did", name: "write the comment and send it" },
+    { kind: "then", name: "the comment shows Doing" },
+    { kind: "did", name: "stop the server and start it on the same port" },
+    { kind: "then", name: "the first page links again and shows the thread still Doing" },
+    { kind: "did", name: "open the address in a new tab" },
+    { kind: "then", name: "the new tab shows the same file as source with the thread open" },
+  ],
+} as const satisfies Case;
+
+// The screens of the layout case, each with a thread or the comment form open.
+export const SCREEN_NAMES = [
+  "no file open",
+  "README.md rendered",
+  "README.md as source",
+  "README.md as source with the comment form",
+  "README.md's diff, rendered",
+  "README.md's diff as source",
+  "docs/slides.html",
+  "docs/options.json",
+  "docs/design.md translated",
+] as const;
+export type ScreenName = (typeof SCREEN_NAMES)[number];
+
+export function isHeldWithListShown(
+  screen: ScreenName,
+): screen is Exclude<ScreenName, "docs/slides.html"> {
+  return screen !== "docs/slides.html";
+}
+
+export const LAYOUT = {
+  slug: "layout",
+  title:
+    "Given each main screen at 1280 pixels and then at 900, when it's drawn, then its parts, headers, and cards don't overlap, and a rendered file keeps its width for text",
+  project: KINDS,
+  messages: [],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open a thread on each screen" },
+    ...SCREEN_NAMES.map((screen) => ({
+      kind: "then" as const,
+      name: `at 1280 pixels, ${screen} holds its layout` as const,
+    })),
+    { kind: "did", name: "load the page anew at 900 pixels" },
+    ...SCREEN_NAMES.flatMap((screen) => [
+      ...(isHeldWithListShown(screen)
+        ? [{ kind: "then" as const, name: `at 900 pixels, ${screen} holds its layout` as const }]
+        : []),
+      {
+        kind: "then" as const,
+        name: `at 900 pixels with the file list hidden, ${screen} holds its layout` as const,
+      },
+    ]),
+  ],
+} satisfies Case;
+
 // The report gives the cases in this order.
-export const CASES: readonly Case[] = [GOLDEN_PATH, QUESTION, PR_DIFF, PR_RENDERED, LANE_WIDTH];
+export const CASES: readonly Case[] = [
+  GOLDEN_PATH,
+  QUESTION,
+  PR_DIFF,
+  PR_RENDERED,
+  LANE_WIDTH,
+  HTML_FILE,
+  JSON_FILE,
+  TRANSLATION,
+  CARDS,
+  RETURN,
+  LAYOUT,
+];
 
 export function caseOf(title: string): Case {
   const found = CASES.find((each) => each.title === title);
@@ -212,4 +424,10 @@ export type StepName =
   | (typeof GOLDEN_PATH.steps)[number]["name"]
   | (typeof QUESTION.steps)[number]["name"]
   | (typeof PR_DIFF.steps)[number]["name"]
-  | (typeof LANE_WIDTH.steps)[number]["name"];
+  | (typeof LANE_WIDTH.steps)[number]["name"]
+  | (typeof HTML_FILE.steps)[number]["name"]
+  | (typeof JSON_FILE.steps)[number]["name"]
+  | (typeof TRANSLATION.steps)[number]["name"]
+  | (typeof CARDS.steps)[number]["name"]
+  | (typeof RETURN.steps)[number]["name"]
+  | (typeof LAYOUT.steps)[number]["name"];

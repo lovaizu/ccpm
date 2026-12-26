@@ -4,12 +4,18 @@ import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  CARDS,
   CASES,
   GOLDEN_PATH,
+  HTML_FILE,
+  JSON_FILE,
+  LAYOUT,
   LANE_WIDTH,
   PR_DIFF,
   PR_RENDERED,
   QUESTION,
+  RETURN,
+  TRANSLATION,
   type Case,
 } from "../../e2e/case";
 import * as v from "valibot";
@@ -25,6 +31,15 @@ function thensOf(played: Case): string[] {
 }
 const THENS = thensOf(GOLDEN_PATH);
 
+const LATER = [
+  ["x-html", HTML_FILE],
+  ["x-json", JSON_FILE],
+  ["x-translation", TRANSLATION],
+  ["x-cards", CARDS],
+  ["x-return", RETURN],
+  ["x-layout", LAYOUT],
+] as const;
+
 function run(records: string, name: string, played: Case = GOLDEN_PATH): string {
   const folder = join(records, name);
   cpSync(join(PILOTS, played.slug), folder, { recursive: true });
@@ -37,6 +52,7 @@ function oneRunOfEach(records: string): void {
   run(records, "r", PR_DIFF);
   run(records, "s", PR_RENDERED);
   run(records, "w", LANE_WIDTH);
+  for (const [name, played] of LATER) run(records, name, played);
 }
 
 function failAt(folder: string, failed: number): void {
@@ -56,6 +72,9 @@ test("Given three runs of each case that ran as meant and passed, when the repor
   for (const name of ["r-a", "r-b", "r-c"]) run(records, name, PR_DIFF);
   for (const name of ["s-a", "s-b", "s-c"]) run(records, name, PR_RENDERED);
   for (const name of ["w-a", "w-b", "w-c"]) run(records, name, LANE_WIDTH);
+  for (const [name, played] of LATER) {
+    for (const each of ["a", "b", "c"]) run(records, `${name}-${each}`, played);
+  }
   const report = reportOf(records);
   expect(report.holds).toBe(true);
   expect(report.counted).toEqual([
@@ -74,6 +93,9 @@ test("Given three runs of each case that ran as meant and passed, when the repor
     "w-a",
     "w-b",
     "w-c",
+    ...LATER.map(([name]) => name)
+      .toSorted()
+      .flatMap((name) => ["a", "b", "c"].map((each) => `${name}-${each}`)),
   ]);
   expect(report.leftOut).toEqual([]);
   expect(
@@ -125,6 +147,7 @@ test("Given runs of the golden path alone, when the report counts them, then it 
     { slug: PR_DIFF.slug, runs: 0 },
     { slug: PR_RENDERED.slug, runs: 0 },
     { slug: LANE_WIDTH.slug, runs: 0 },
+    ...LATER.map(([, { slug }]) => ({ slug, runs: 0 })),
   ]);
 });
 
@@ -136,7 +159,14 @@ test("Given a run that stopped before its end beside one that passed, when the r
   writeFileSync(join(stopped, "run.json"), JSON.stringify(ran));
   const report = reportOf(records);
   expect(report.holds).toBe(false);
-  expect(report.counted).toEqual(["a", "q", "r", "s", "w"]);
+  expect(report.counted).toEqual([
+    "a",
+    "q",
+    "r",
+    "s",
+    "w",
+    ...LATER.map(([name]) => name).toSorted(),
+  ]);
   expect(report.leftOut).toEqual([
     { run: "b", faults: [{ check: CHECKS.ended, place: "b/run.json:end", said: "ended as none" }] },
   ]);

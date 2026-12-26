@@ -1,0 +1,19 @@
+{
+ "case": "Given tidy's slides open, when the user presses Point, picks the first slide's paragraph, comments, and then presses Stop, then the thread names the paragraph's line and shows Doing, and then says that the work was stopped",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "gh": "2.105.0",
+ "project": "/tmp/spot-e2e-2udCNe/tidy",
+ "start": {
+  "head": "1bd395053dd1f3736f7b9cc480edc37ca3118313",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "case": "Given each main screen at 1280 pixels and then at 900, when it's drawn, then its parts, headers, and cards don't overlap, and a rendered file keeps its width for text",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "gh": "2.105.0",
+ "project": "/tmp/spot-e2e-hj0UYj/tidy",
+ "start": {
+  "head": "3609737a4bdc5dfe38fa204238f5a991c1b7e126",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

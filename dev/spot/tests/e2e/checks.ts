@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { caseOf, type Case } from "./case";
 import { parsed } from "../../../../plugins/spot/server/message";
 import { linesOf, ModLine, PageLine, RECORDS, RunRecord } from "./records";
-import { recordingOf, workOf, type Recording } from "./recorded";
+import { answerTo, inProject, recordingOf, workOf, type Recording } from "./recorded";
 
 export const CHECKS = {
   clean: "the run started from a fresh demo project, with no change and no work of spot's kept",
   ended: "the run ended by its own result, passed, failed, or timed out",
   order: "the user took the case's steps in order, and none after a Then that failed",
   replay:
-    "the double gave each comment and reply the work recorded for it alone, each reply to the worker of its thread, replayed it in its recorded order to its end or the run's, and the server took each post",
+    "the double gave each comment and reply the work recorded for it alone, each reply to the worker of its thread, replayed it in its recorded order to its end, the user's stop, or the run's end, gave each translation its recorded answer, and the server took each post",
 } as const;
 
 export type Fault = { check: string; place: string; said: string };
@@ -48,14 +48,19 @@ function orderFault(run: RunRecord, steps: Case["steps"], lines: PageLine[]): Fa
 
 type Took = Extract<ModLine, { kind: "started" | "sent" }>;
 
-function meantOf(recording: Recording, id: string, name: string | null): unknown[] {
+function meantOf(
+  recording: Recording,
+  project: string,
+  id: string,
+  name: string | null,
+): unknown[] {
   if (name === null) return [{ kind: "posted", path: "/states", body: { id, state: "doing" } }];
   const work = workOf(recording, name);
   return [
     ...work.steps.flatMap((step): unknown[] =>
       "files" in step
         ? Object.keys(step.files).map((path) => ({ kind: "wrote", id, path }))
-        : [{ kind: "posted", path: step.post, body: { id, ...step.body } }],
+        : [{ kind: "posted", path: step.post, body: inProject({ id, ...step.body }, project) }],
     ),
     { kind: "handed over", id, note: work.note },
   ];
@@ -96,42 +101,127 @@ function tookFault(recording: Recording, lines: ModLine[], took: Took): string |
     : "the reply went to another worker than its thread's";
 }
 
+function stoppedAt(lines: ModLine[], id: string): number {
+  return lines.findIndex(
+    (line) =>
+      line.kind === "took" &&
+      line.command === "stop" &&
+      Array.isArray(line.params.exchanges) &&
+      line.params.exchanges.includes(id),
+  );
+}
+
+function isStoppedEnding(line: ModLine, id: string): boolean {
+  return (
+    line.kind === "posted" &&
+    isDeepStrictEqual(
+      { path: line.path, body: line.body },
+      { path: "/endings", body: { id, stopped: true } },
+    )
+  );
+}
+
 function stepsFault(
   recording: Recording,
+  project: string,
   lines: ModLine[],
   took: Took,
   hasEnded: boolean,
 ): { index: number; said: string } | undefined {
-  const meant = meantOf(recording, took.id, took.work);
+  const meant = meantOf(recording, project, took.id, took.work);
   const done = doneFor(lines, took.id);
+  const stop = stoppedAt(lines, took.id);
+  const last = done.at(-1);
+  // A stop ends a work wherever it stands, so the recorded steps before it are all that were meant.
+  if (stop >= 0 && last !== undefined && last.index > stop && isStoppedEnding(last.line, took.id)) {
+    meant.splice(done.length - 1, meant.length, shapeOf(last.line));
+  }
   for (const [step, { line, index }] of done.entries()) {
     if (!isDeepStrictEqual(shapeOf(line), meant[step])) {
       return { index, said: `${JSON.stringify(meant[step] ?? null).slice(0, 120)} was meant here` };
     }
   }
   if (!hasEnded || done.length >= meant.length) return undefined;
-  const last = done.at(-1)?.index ?? lines.indexOf(took);
   return {
-    index: last,
+    index: last?.index ?? lines.indexOf(took),
     said: `the replay stopped before ${JSON.stringify(meant[done.length]).slice(0, 120)}`,
   };
 }
 
+type Command = Extract<ModLine, { kind: "took" }>;
+
+function stopFault(lines: ModLine[], took: Command): string | undefined {
+  const ids = Array.isArray(took.params.exchanges) ? took.params.exchanges : [];
+  const after = lines.slice(lines.indexOf(took));
+  const unended = ids.filter(
+    (id) => typeof id !== "string" || !after.some((line) => isStoppedEnding(line, id)),
+  );
+  return unended.length === 0 ? undefined : `the double didn't end ${JSON.stringify(unended)}`;
+}
+
+function translationFault(
+  recording: Recording,
+  lines: ModLine[],
+  took: Command,
+): string | undefined {
+  const answer = answerTo(recording, took.command, took.params);
+  if (answer === undefined) return `the record holds no answer to this ${took.command}`;
+  const posted = lines.flatMap((line) =>
+    line.kind === "posted" && line.body.id === took.id
+      ? [{ path: line.path, body: line.body }]
+      : [],
+  );
+  const meant = [
+    ...answer.parts.map((part) => ({ path: "/parts", body: { id: took.id, part } })),
+    { path: "/results", body: { id: took.id, result: answer.result } },
+  ];
+  return isDeepStrictEqual(posted, meant)
+    ? undefined
+    : "the double didn't post the answer's recorded parts and result";
+}
+
+function commandFault(
+  recording: Recording,
+  lines: ModLine[],
+  took: Command,
+  passed: boolean,
+): string | undefined {
+  if (!passed) return undefined;
+  if (took.command === "stop") return stopFault(lines, took);
+  if (took.command !== "passage" && took.command !== "names") return undefined;
+  return translationFault(recording, lines, took);
+}
+
+// A permission request's answer carries the user's decision, where every other has none.
+function refusalOf(line: ModLine): string | undefined {
+  if (line.kind !== "posted") return undefined;
+  const meant = line.path === "/permissions" ? 200 : 204;
+  return line.status === meant ? undefined : `the server answered ${line.path} with ${line.status}`;
+}
+
 // A run that passed saw each work to its end; one that failed may have stopped a replay midway.
-function replayFault(recording: Recording, lines: ModLine[], passed: boolean): Fault | undefined {
+function replayFault(
+  recording: Recording,
+  project: string,
+  lines: ModLine[],
+  passed: boolean,
+): Fault | undefined {
   const at = (index: number, said: string): Fault => ({
     check: CHECKS.replay,
     place: `${RECORDS.mod}:${index + 1}`,
     said,
   });
   for (const [index, line] of lines.entries()) {
-    if (line.kind === "posted" && line.status !== 204) {
-      return at(index, `the server answered ${line.path} with ${line.status}`);
+    const refused = refusalOf(line);
+    if (refused !== undefined) return at(index, refused);
+    if (line.kind === "took") {
+      const said = commandFault(recording, lines, line, passed);
+      if (said !== undefined) return at(index, said);
     }
     if (line.kind !== "started" && line.kind !== "sent") continue;
     const wrong = tookFault(recording, lines, line);
     if (wrong !== undefined) return at(index, wrong);
-    const fault = stepsFault(recording, lines, line, passed);
+    const fault = stepsFault(recording, project, lines, line, passed);
     if (fault !== undefined) return at(fault.index, fault.said);
   }
   return undefined;
@@ -155,6 +245,7 @@ export function faultsOf(folder: string): Fault[] {
     orderFault(run, played.steps, linesOf(PageLine, folder, RECORDS.page)),
     replayFault(
       recordingOf(played.slug),
+      run.project ?? "",
       linesOf(ModLine, folder, RECORDS.mod),
       run.end?.status === "passed",
     ),

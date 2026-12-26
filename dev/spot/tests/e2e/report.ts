@@ -5,7 +5,7 @@ import { faultsOf, runOf, type Fault } from "./checks";
 import { linesOf, PageLine, RECORDS } from "./records";
 
 export const DECISION =
-  "Decision: whether what the user meets on spot's page holds on its real server and page, with each comment's worker writing in its thread, as Waiting, Doing, and Done show, in the golden path, a question with no file open, the review of a pull request's diff in PR mode, and the width that the user drags the lane of threads to, so that spot can be released.";
+  "Decision: whether what the user meets on spot's page holds on its real server and page, with each comment's worker writing in its thread, as Waiting, Doing, and Done show, in the golden path, a question with no file open, the review of a pull request's diff in PR mode, the width that the user drags the lane of threads to, a comment on a part of an HTML file that the user stops, a comment on a value of a JSON file, a translation turned off and on, the cards of choices and of permission, a return after the server stopped, and the layout of the main screens, so that spot can be released.";
 
 type Value = { step: string; passed: number; places: string[] };
 

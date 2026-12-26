@@ -1,0 +1,19 @@
+{
+ "case": "Given tidy with docs/options.json, an object that holds a list, when the user opens it and comments on a value in the list, then the file shows as headings and lists, and the comment sent names the value's line and its JSON path",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "gh": "2.105.0",
+ "project": "/tmp/spot-e2e-IukDHY/tidy",
+ "start": {
+  "head": "1bd395053dd1f3736f7b9cc480edc37ca3118313",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}
