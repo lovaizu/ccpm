@@ -277,6 +277,45 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "task": "Bring the user story of the architecture best practice to the widely accepted form, \"As a <role>, I want <want>, so that <why>.\", in plugins/rn/domain/best-practices/architecture/template.md and best-practice.json, with whatever else in plugins/rn rests on the old form, and plugins/rn/CHANGELOG.md.",
+      "kind": "meta",
+      "rests_on": [
+        "The form is the one that readers already know, as Mike Cohn gives it on the page that N2 cites, https://www.mountaingoatsoftware.com/agile/user-stories.",
+        "A why comes from what is on record, and else is judged from the product vision, the desired state of the issue, then what the product does, in this order. Only where these point to different wants does a maker end with `point`. One that says the want again is no why.",
+        "The story stays one sentence, with no condition, no exception, and no means of the product."
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "task": "Bring the user stories of dev/rn/architecture-strategy.md, dev/dog/architecture-strategy.md, and dev/spot/architecture-strategy.md to the widely accepted form, \"As a <role>, I want <want>, so that <why>.\"",
+      "kind": "architecture",
+      "rests_on": [
+        "The whys were found in the visions, the issues, and the decisions, or settled by dog on 2026-12-26, and stand in the problem that the fixer is given.",
+        "The wants, their number, and their order stay as they are."
+      ],
+      "stage": "inspection",
+      "next": "orchestrator",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "task": "Mend three places of the architecture best practice that depart from the practice they cite, in plugins/rn/domain/best-practices/architecture/best-practice.json and test-strategy-guide.md, and have .vale.ini allow the first person that user stories need.",
+      "kind": "meta",
+      "rests_on": [
+        "Settled on 2026-12-26: .vale.ini turns Google.FirstPerson off for architecture-strategy.md files and the template that they are made from, and for nothing else."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
