@@ -126,6 +126,16 @@ const PAGE_LAYERS: Readonly<Record<string, Refusal[]>> = {
     "page",
     "translation",
   ]),
+  i18n: pageLayer("i18n", [
+    "layouts",
+    "routes",
+    "features",
+    "elements",
+    "app",
+    "page",
+    "translation",
+    "api",
+  ]),
 };
 
 function pageRefusals(folder: string): Refusal[] {
