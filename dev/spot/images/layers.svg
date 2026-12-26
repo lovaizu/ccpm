@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 720">
   <title>the layers of spot&#x27;s page, server, and mod</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,12 +46,12 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="1000" height="720"/>
+  <rect class="bg" x="0" y="0" width="1030" height="720"/>
   <rect class="frame" x="15" y="40" width="270" height="550" rx="8"/>
   <text class="frame-name start" x="27" y="30" text-anchor="start">page</text>
   <rect class="frame" x="375" y="40" width="270" height="440" rx="8"/>
   <text class="frame-name start" x="387" y="30" text-anchor="start">server</text>
-  <rect class="frame" x="715" y="150" width="270" height="330" rx="8"/>
+  <rect class="frame" x="715" y="150" width="300" height="330" rx="8"/>
   <text class="frame-name start" x="727" y="140" text-anchor="start">mod</text>
   <rect class="box" x="30" y="60" width="240" height="60" rx="0"/>
   <text class="name mid" x="150.0" y="85" text-anchor="middle">App</text>
@@ -113,7 +113,7 @@
   <text class="label halo start" x="745" y="254" text-anchor="start">makes, calls</text>
   <path class="line dashed" d="M865,340 L865,386" marker-end="url(#arrow)"/>
   <text class="label halo start" x="875" y="369" text-anchor="start">as handed</text>
-  <path class="line dashed" d="M970,435 L980,435 L980,90 L974,90" marker-end="url(#arrow)"/>
+  <path class="line dashed" d="M970,435 L995,435 L995,90 L974,90" marker-end="url(#arrow)"/>
   <text class="kind mid" x="150.0" y="487" text-anchor="middle">a layer may use each layer below it</text>
   <path class="line" d="M270,200 L386,200" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="330" y="222" text-anchor="middle">asks, sends</text>
@@ -126,9 +126,9 @@
   <text class="kind mid" x="495.0" y="565" text-anchor="middle">[outside spot]</text>
   <path class="line" d="M495,450 L495,516" marker-end="url(#arrow)"/>
   <text class="label halo start" x="505" y="503" text-anchor="start">reads, writes</text>
-  <rect class="box" x="30" y="610" width="940" height="60" rx="0"/>
-  <text class="name mid" x="500.0" y="635" text-anchor="middle">contract</text>
-  <text class="kind mid" x="500.0" y="655" text-anchor="middle">the form of what the page, the server, and the mod send one another, which every layer may use</text>
+  <rect class="box" x="30" y="610" width="970" height="60" rx="0"/>
+  <text class="name mid" x="515.0" y="635" text-anchor="middle">contract</text>
+  <text class="kind mid" x="515.0" y="655" text-anchor="middle">the form of what the page, the server, and the mod send one another, which every layer may use</text>
   <text class="frame-name start" x="30" y="705" text-anchor="start">Legend</text>
   <rect class="box" x="95" y="690" width="36" height="22" rx="0"/>
   <text class="label start" x="139" y="705" text-anchor="start">a layer</text>

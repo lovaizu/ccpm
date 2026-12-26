@@ -75,8 +75,8 @@ for tool in oxlint tsgolint oxfmt knip jscpd; do
     exit 1
   fi
 done
-# What a tool writes, which no check reads: the page as built, the packages that the server, the mod,
-# and the scripts carry as built, and the routes' types that the build generates. Oxlint and oxfmt
+# What a tool writes, which no check reads: the page as built, the packages that the server and the mod
+# carry as built, and the routes' types that the build generates. Oxlint and oxfmt
 # take it here, as each reads a pattern of its settings only inside the settings' folder. Oxlint
 # looks for its type-aware linter, tsgolint, only in node_modules/.bin of the folder it runs in.
 held design env OXLINT_TSGOLINT_PATH="$tools/tsgolint" "$tools/oxlint" \
