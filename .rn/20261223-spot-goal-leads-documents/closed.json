@@ -41,6 +41,47 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Refactor plugins/spot/README.md and the page that it hands its later details to, plugins/spot/docs/using-the-page.md.",
+      "kind": "readme",
+      "rests_on": [
+        "The opening, the GIF, and the walkthrough's video stay as they are, as the user agreed to them.",
+        "Each message that the Walkthrough quotes stays word for word as dev/spot/video/replies.json records it, and the steps that the golden path of dev/spot/tests/e2e/ plays stay in it.",
+        "The headings that dev/spot/tests/e2e/README.md links to stay, or their links are mended there."
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "004",
+      "task": "Refactor dev/spot/architecture.md.",
+      "kind": "architecture",
+      "rests_on": [
+        "The user stories keep their grouping by the objective and the key results of dev/spot/product-vision.md.",
+        "Each decision stays with its intent, and with each option not chosen and its evidence."
+      ],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Mend dev/spot/architecture-strategy.md so that it promises nothing about what a shown HTML file can't reach.",
+      "kind": "architecture",
+      "rests_on": [
+        "The user settled on 2026-12-24 that spot can't promise that a shown HTML file can't reach spot's server or the rest of the repository, so no document of spot says so.",
+        "What the code does may still be told as what it does: plugins/spot/server/html.ts sends the file sandboxed with no origin of its own, and gives it only files of its own folder and below, none hidden and none on Vite's list of secret files.",
+        "The rest of the document stands as pull request #334 made it by its best practice."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

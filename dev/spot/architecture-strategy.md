@@ -199,9 +199,9 @@ sequenceDiagram
 
 #### An HTML file is reviewed as it looks
 
-- An HTML file runs in a sandbox with no origin of its own, and reads the repository only in its own
-  folder and below, so that its scripts, and those that it loads from other sites, reach neither the
-  page nor the rest of the code.
+- An HTML file runs its scripts, those from other sites too, so that the user reviews it at work. As
+  they aren't spot's code, the server sends the file sandboxed, with no origin of its own, and gives
+  it only the files of its own folder and below, as a browser long kept a local HTML file to them.
 
 ```mermaid
 sequenceDiagram
