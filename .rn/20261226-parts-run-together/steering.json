@@ -22,23 +22,7 @@
     "what": "Have the user of rn, and the user of a prompt made with it, get the result sooner at the same quality.",
     "why": "Nothing is gained by having independent parts wait for each other, while parts that change the same file at once break each other and heavy checks that run at once slow every part, so the work is divided first so that its parts don't touch each other, and then the parts run at the same time."
   },
-  "tasks": [
-    {
-      "id": "002",
-      "task": "Have rn's own prompts divide a work into tasks that don't change the same files where the work allows it, run those tasks' roles at the same time, and run the whole repository's checks once for them together: plugins/rn/domain/orchestrator.md, and generator.md, fixer.md, and refactorer.md beside it only as far as that takes, with a line in plugins/rn/CHANGELOG.md.",
-      "kind": "prompt",
-      "rests_on": [
-        "The orchestrator's text already leaves which roles run at once to its judgment, yet its runs kept one role running at a time, as it never asks for the work to be divided for it. Say it by purpose and intent, the user's wait, at the places that decide it: the planning of the tasks, the starting of the roles, and the end of a role, where its next one starts without waiting for the others.",
-        "`steering due` names only the stage's first task, while `steering start` takes the id of any task that the steering holds. The orchestrator has to know this from its prompt. Change no script, as the words alone are tried first.",
-        "generator.md, fixer.md, and refactorer.md each have the role pass the checks that the repository runs before a push. Where other roles work in the same worktree at the same time, the role checks its own files alone, and the orchestrator runs the whole repository's checks once for those roles together before it commits. A role that works alone passes them all, as now.",
-        "Pull request #334 divides orchestrator.md under headings and rewrites some sentences: `git show origin/328-documents-hold-only-what-readers-need:plugins/rn/domain/orchestrator.md`. Change few, whole passages, so that the two merge easily, and take in nothing of #334.",
-        "The CHANGELOG line goes under Unreleased, in the words of rn's user, in the form of the lines there, one for the user of rn and one for the user of a prompt made with it at most."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "#328's pull request #334 touches the same files in plugins/rn/domain and replaces dev/rn/architecture.md with a strategy that holds only the whole product's scope, roles, and structure. This work changes none of these, so it changes no architecture document and takes no design stage. Whichever merges later takes in the other.",
