@@ -191,66 +191,6 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
-    },
-    {
-      "id": "011",
-      "task": "Make dev/spot/architecture-strategy.md, spot's architecture strategy, in place of dev/spot/architecture.md, with its figures and each place that names it, on what #313, #319, and #329 made of it.",
-      "kind": "architecture",
-      "rests_on": [
-        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "closed": "canceled"
-    },
-    {
-      "id": "012",
-      "task": "Bring spot's README, plugins/spot/README.md, to its purpose by the readme best practice of task 003, on what #313, #319, and #329 made of it.",
-      "kind": "readme",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "closed": "canceled"
-    },
-    {
-      "id": "013",
-      "task": "Bring spot's product vision, dev/spot/product-vision.md, which #313 makes, to its purpose by the product-vision best practice of task 003.",
-      "kind": "product-vision",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "closed": "canceled"
-    },
-    {
-      "id": "019",
-      "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "closed": "canceled"
-    },
-    {
-      "id": "020",
-      "task": "Refactor spot's README, plugins/spot/README.md, clearing the wordiness that an AI writes.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "closed": "canceled"
-    },
-    {
-      "id": "021",
-      "task": "Refactor spot's product vision, dev/spot/product-vision.md, clearing the wordiness that an AI writes.",
-      "kind": "product-vision",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer",
-      "closed": "canceled"
     }
   ]
 }
