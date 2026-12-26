@@ -53,8 +53,7 @@
   <rect class="unit" x="50" y="70" width="380" height="120" rx="6"/>
   <text class="name mid" x="240.0" y="98" text-anchor="middle">Python 3.9 or later</text>
   <text class="kind mid" x="240.0" y="118" text-anchor="middle">[standard library alone]</text>
-  <text class="label small mid" x="240.0" y="135" text-anchor="middle">role-ended hook, permission hook,</text>
-  <text class="label small mid" x="240.0" y="152" text-anchor="middle">steering, repository</text>
+  <text class="label small mid" x="240.0" y="135" text-anchor="middle">role-ended hook, steering, repository</text>
   <rect class="unit" x="520" y="70" width="370" height="120" rx="6"/>
   <text class="name mid" x="705.0" y="98" text-anchor="middle">Claude Code</text>
   <text class="kind mid" x="705.0" y="118" text-anchor="middle">[command-line tool]</text>

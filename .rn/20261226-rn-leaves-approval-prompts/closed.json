@@ -1,0 +1,17 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Take the permission hook out of dev/rn/architecture-strategy.md, dev/rn/images/components.svg, and dev/rn/images/deployment.svg.",
+      "kind": "architecture",
+      "rests_on": [
+        "The hook that runs as one of rn's roles ends stays as it was.",
+        "The figures take their look from dev/images/figures.css, as .claude/rules/figures.md says."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

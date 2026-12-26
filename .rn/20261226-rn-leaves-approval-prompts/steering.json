@@ -20,20 +20,7 @@
     "what": "Take rn's PermissionRequest hook out of rn, with everything in rn's documents and code that points to it.",
     "why": "Not being stopped by an approval prompt is one person's preference, which lovaizu/dotfiles#121 now serves, and not a function of a plugin."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Take the permission hook out of dev/rn/architecture-strategy.md, dev/rn/images/components.svg, and dev/rn/images/deployment.svg.",
-      "kind": "architecture",
-      "rests_on": [
-        "The hook that runs as one of rn's roles ends stays as it was.",
-        "The figures take their look from dev/images/figures.css, as .claude/rules/figures.md says."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English; rn reads each English deliverable itself and brings the user only what needs them.",
     "The pull request is lovaizu/ccpm#338, with no issue. It adds nothing new: the change of the code is already in it.",
