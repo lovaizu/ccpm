@@ -25,10 +25,10 @@
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "#328's pull request #334 touches the same files in plugins/rn/domain and replaces dev/rn/architecture.md with a strategy that holds only the whole product's scope, roles, and structure. This work changes none of these, so it changes no architecture document and takes no design stage. Whichever merges later takes in the other.",
-    "The prompts' words alone have the roles run at the same time, and the work changes no script. Only where a trial shows that the roles don't run at the same time by the words, a change to `steering due` goes to dog as a proposal, as no mechanism is added that no fact shows is needed.",
-    "The trial runs each point where the AI judges, and its transcript shows whether the parts ran at the same time. At the hand-over, the user tries this branch's rn once on a small request with two independent deliverables, by exact steps given to them.",
-    "What the purpose, the desired state, and the decisions leave only one answer to, rn settles itself and reports in one line. Only a real choice, by which the result that the user gets differs, goes to dog as a question."
+    "What the purpose, the desired state, and the decisions leave only one answer to, rn settles itself and reports in one line. Only a real choice, by which the result that the user gets differs, goes to dog as a question.",
+    "The prompts' words alone run the roles at the same time, so the work changes no script. On 2026-12-26, a request for three independent tools and one that uses them ran whole, twice on each version, on #334's shape of orchestrator.md: with this work's words, rn gave each tool a task and ran the three at the same time, and the fourth waited for them; without them, one role made all four in turn. So the words on dividing and starting stay. How much sooner the user gets the result isn't shown, as the four runs disturbed each other's trial folders.",
+    "#334's branch is merged in, so that what's tried is what a release holds. Whichever merges later takes in only what's the same. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure.",
+    "The user tries this branch's rn once, by the exact steps given to them, when dog brings it to them."
   ],
   "flow": {
     "stages": [
