@@ -316,6 +316,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "task": "Have the prompt best practice's N13, in plugins/rn/domain/best-practices/prompt/best-practice.json, find a prompt's caller where no sequence draws it.",
+      "kind": "meta",
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
