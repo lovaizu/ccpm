@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have the `prompt` best practice, at plugins/rn/domain/best-practices/prompt/, ask that a prompt have its agent do at the same time the parts that don't use each other's results and in order only those that do.",
+      "kind": "meta",
+      "rests_on": [
+        "Add one necessary condition, with its why and items, and change nothing else but what would contradict it, such as N6's item that has the steps written in the order their results must hold, such as in a numbered list, by which a prompt that runs everything in turn passes today. Keep each present condition's id, as other files name N4 and N16.",
+        "The condition holds these: the prompt gives the agent the purpose, to shorten its user's wait, so that the agent judges which parts are independent in a case the writer didn't foresee; the work is divided first so that parts that run at the same time write none of the same files; parts that use another's result wait for it; and a heavy check that covers all the parts runs once for them together, as heavy checks at once slow every part.",
+        "The case that showed the need: one agent built an architecture-test check for Java, TypeScript, and Python in turn, about 29 minutes, about 10 of which went to running the finished check on 17 targets one after another, and neither the prompt's writer nor its check noticed. Both the maker's items and the evaluator's question must lead to seeing such a wait. Name no private product in the file.",
+        "The template, template.md, changes only if a prompt's writer would miss the condition without it.",
+        "Its trial found one gap, which holds: a writer who met the condition said that three translations run side by side, but gave the prompt no means for it, as one AI writes one thing after another. Have the condition's items lead the writer to give the prompt what lets the parts run at once, by what each part is, such as a subagent for each part that an AI makes and calls at once for commands, with the tools for it, where N10 already asks for the tools of each action. Look up in Claude Code's documentation what can start such parts, such as whether a subagent can start one, and add no more than this takes."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 2,
+      "next": "evaluator",
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}
