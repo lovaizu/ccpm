@@ -38,21 +38,6 @@
       "entry": "01-content"
     },
     {
-      "id": "012",
-      "task": "Bring spot's README, plugins/spot/README.md, to its purpose by the readme best practice.",
-      "kind": "readme",
-      "rests_on": [
-        "Its purpose and its section headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail.",
-        "It says what spot does on this branch, which is as main's.",
-        "The user agreed in pull request #313 to a README that leads from who spot is for and what they reach with it, with the opening, the GIF, and the Walkthrough's video kept: `git show origin/312-spot-goal-leads-documents:plugins/spot/README.md` prints it. Take from it what fits.",
-        "The golden path of dev/spot/tests/e2e/ follows the Walkthrough, and dev/spot/tests/e2e/README.md links to headings of this README, so the steps that the golden path plays stay, and a link to a heading that changes is mended there.",
-        "Each exchange that the Walkthrough tells comes from a recorded run, such as the records under dev/spot/tests/e2e/recorded/ and dev/spot/video/, and none is made up."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "021",
       "task": "Refactor spot's product vision, dev/spot/product-vision.md, clearing the wordiness that an AI writes.",
       "kind": "product-vision",
