@@ -107,6 +107,15 @@
       "next": "evaluator",
       "entry": "02-content",
       "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Mend the line of plugins/rn/CHANGELOG.md on rn working on the parts of the user's work at the same time.",
+      "kind": "general",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
