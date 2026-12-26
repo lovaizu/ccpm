@@ -88,37 +88,54 @@
   checked-out branch, so that each fix reaches the user's pull request without the user asking.
 - The server keeps the Review, and the mod alone words it for Claude Code, so that the main loop and
   every worker read the same words.
-- The page keeps the code of each file kind apart, behind a registry, and its folders import only
-  downward, so that a developer adds or changes a kind without breaking another.
+- The page keeps the code of each file kind apart, behind a registry, so that a developer adds or
+  changes a kind without breaking another.
+- The page, the server, and the mod are each split into layers, and each layer depends only as the
+  figure of the layers shows, so that a change to a layer reaches only the layers that use it.
+- Only App and Page call the server, and a Feature takes what it shows, and what it can ask for, in
+  its props, so that a Feature is tried with no server.
+- The entry point of the server and of the mod makes Infra and hands it to Domain, which imports
+  none of it, so that what spot decides is tried without Git or a running server.
+- Each state has one holder, and what the server keeps of the page's state for a later visit is a
+  record, not a second holder, so that no two copies disagree.
+- The page shows the Threads, the Session status, Files, and Diffs only as the server last gave
+  them, and the server reads each File and Diff anew at each request, so that no older copy stands
+  in for the working tree's.
 
 ![spot's components](images/components.svg)
+
+![The layers of spot's page, server, and mod](images/layers.svg)
 
 - page (Solid web app): answers for what the user reads and sends, and for the place that each Pick
   names.
 - picker (script): answers for picking and translating inside an HTML file's frame, which the page
   can't reach.
-- server (Bun server): answers for keeping what was said and set on the page, for what reaches the
-  repository from a browser, and for telling the page of each change.
+- server (Bun server): answers for keeping what was said and set on the page, for what a browser
+  reads of the repository and its pull request, and for telling the page of each change.
 - commands (skills): answers for letting the user or Claude start and stop spot.
 - mod (mod): answers for what the page gives Claude Code, such as which Work takes each Comment and
   when, and how Claude's model is asked for a Translation.
 - worker (agent): answers for one Comment's answer and fix.
 - main loop (prompt): answers for the talk in the terminal keeping the Review in mind and undoing no
   worker's fix.
-- scripts (script): answers for reading the repository's files and its pull request's changes.
+- contract (valibot schemas): answers for the form of what the page, the server, and the mod send
+  one another.
 
-Oxlint fails on an import cycle and on an import against the order of the page's folders, and no
-tool checks the direction between these layers.
+Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 
 | State | Held by | For how long |
 |---|---|---|
 | The Review, with its Threads | server | As long as the working tree |
-| The View | server | As long as the working tree |
-| The Preferences | server | Until the user deletes spot's data |
+| The record of the View | server | As long as the working tree |
+| The record of the Preferences | server | Until the user deletes spot's data |
 | The Session status | server | While the server runs |
+| What GitHub says of the branch's pull request | server | Until a turn or a Work ends |
 | The waiting and running Works, and each Thread's worker | mod | As long as the session's process |
 | The server's address and token | mod | As long as the session, including when it's resumed |
-| Translations and Names | page | Until the browser's storage fills |
+| The token, and the language and color scheme shown | page, in App | While the page is open |
+| The View and the pane widths shown | page, in Page | While the page is open |
+| What the user is writing | page, in Page | Until the server has kept it, or the page reloads |
+| Translations and Names | page, in Page | Until the browser's storage fills |
 
 ### Flows
 
@@ -126,6 +143,11 @@ tool checks the direction between these layers.
   until the mod pulls it, as the mod can't listen for requests.
 - A worker writes to its Thread only by spot's tool, so that each Message lands beside what it's
   about.
+- The server reads the repository and its pull request in its own process and answers the page
+  itself, so that a file opens without waiting for the session.
+- The Diff comes from git in the working tree, not from GitHub, so that a fix shows before it's
+  pushed.
+- A Translation goes to the mod as a Command, so that Claude Code does the model's work.
 
 #### A comment is answered and fixed
 
@@ -150,29 +172,6 @@ sequenceDiagram
   P->>U: Message, File
   W->>M: Handover note
   M->>L: Handover note
-```
-
-#### The page reads what only the session can give
-
-- The Diff comes from git in the working tree, not from GitHub, so that a fix shows before it's
-  pushed.
-- A Translation comes the same way, except that the mod asks Claude's model instead of a script.
-
-```mermaid
-sequenceDiagram
-  actor U as user
-  participant P as page
-  participant B as server
-  participant M as mod
-  participant S as scripts
-  U->>P: File
-  P->>B: Command
-  B->>M: Command
-  M->>S: Command
-  S->>M: File, Diff
-  M->>B: File, Diff
-  B->>P: Event
-  P->>U: File, Diff
 ```
 
 #### A worker asks what only the user can settle
@@ -240,13 +239,28 @@ plugins/spot/                what Claude Code installs for the user
 ├── skills/                  commands
 ├── agents/                  worker
 ├── domain/                  main loop
-├── hooks/                   mod
-├── server/                  server, picker
-├── scripts/                 scripts
-├── packages/                the packages that the server, the mod, and the scripts use, as built
+├── hooks/                   mod: Handler
+│   ├── domain/              mod: Domain
+│   └── infra/               mod: Infra
+├── contract/                contract
+├── server/                  server: its entry point; picker, in no layer, uses only contract
+│   ├── handlers/            server: Handler
+│   ├── domain/              server: Domain
+│   └── infra/               server: Infra
+├── packages/                the packages that the server and the mod use, as built
 └── dist/                    page, as built
 dev/spot/                    what only spot's developers need
 ├── src/                     page
+│   ├── app/                 App
+│   ├── layouts/             Page
+│   ├── routes/              Page
+│   ├── page/                Page: its state
+│   ├── translation/         Page: its translations
+│   ├── features/            Feature
+│   │   └── kinds/           each file kind, in a folder of its own
+│   ├── elements/            UI component
+│   ├── api/                 the client of the server
+│   └── i18n/                the page's words
 ├── packages/                the build of plugins/spot/packages/
 └── tests/                   the unit and E2E tests
 ```
@@ -258,12 +272,12 @@ dev/spot/                    what only spot's developers need
 | Lint | Parts | Quality | During the work | 0 findings. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
-| Unit testing | Parts | Quality | During the work | Every case passes. |
-| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the scripts, and the page's modules that draw nothing, as the user checks on the page what it draws. |
+| Unit testing | Parts | Quality | During the work | Every case passes, those that join the real mod to the real server among them. |
+| Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage of the server, the mod, the contract, and the page's modules that draw nothing, as scenario testing checks what it draws, and the user judges what a new feature draws. |
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in the working tree or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request for code is refused unless it comes from the user's page, or from a shown file for code within that file's folder. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code and of GitHub's command-line tool, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes. The user's E2E run is at stages, in each piece of work that changes a prompt, as only that run shows the prompts at work in the whole product | Every case passes, and the user's E2E run reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes. The user's E2E run is at stages, in each piece of work that changes a prompt, as only that run shows the prompts at work in the whole product | Every case passes, those that check in a real browser that nothing on a main screen overlaps, runs out of its place, or is too narrow to read among them, and the user's E2E run reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |

@@ -69,11 +69,9 @@
   <rect class="box" x="365" y="354" width="140" height="64" rx="0"/>
   <text class="name mid" x="435" y="383">main loop</text>
   <text class="kind mid" x="435" y="402">[prompt]</text>
-  <rect class="frame" x="600" y="230" width="180" height="220" rx="8"/>
-  <text class="frame-name start" x="616" y="252">readers</text>
   <rect class="box" x="615" y="310" width="150" height="64" rx="0"/>
-  <text class="name mid" x="690" y="339">scripts</text>
-  <text class="kind mid" x="690" y="358">[script]</text>
+  <text class="name mid" x="690" y="339">contract</text>
+  <text class="kind mid" x="690" y="358">[valibot schemas]</text>
   <rect class="frame" x="200" y="520" width="580" height="130" rx="8"/>
   <text class="frame-name start" x="216" y="542">server</text>
   <rect class="box" x="365" y="562" width="250" height="64" rx="0"/>
@@ -87,23 +85,22 @@
   <text class="name mid" x="940" y="425">the repository:</text>
   <text class="name mid" x="940" y="445">its files, git,</text>
   <text class="name mid" x="940" y="465">and GitHub</text>
-  <path class="line" d="M300,160 L300,226" marker-end="url(#arrow)"/>
   <path class="line" d="M560,160 L560,516" marker-end="url(#arrow)"/>
   <path class="line" d="M360,450 L360,516" marker-end="url(#arrow)"/>
-  <path class="line" d="M690,450 L690,516" marker-end="url(#arrow)"/>
-  <path class="line dashed" d="M520,342 L596,342" marker-end="url(#arrow)"/>
+  <path class="line" d="M690,520 L690,378" marker-end="url(#arrow)"/>
+  <path class="line" d="M520,342 L611,342" marker-end="url(#arrow)"/>
+  <path class="line" d="M720,160 L720,306" marker-end="url(#arrow)"/>
   <path class="line" d="M200,342 L154,342" marker-end="url(#arrow)"/>
   <path class="line dashed" d="M780,95 L856,95" marker-end="url(#arrow)"/>
   <path class="line" d="M440,230 L440,195 L940,195 L940,226" marker-end="url(#arrow)"/>
-  <path class="line" d="M780,342 L856,342" marker-end="url(#arrow)"/>
   <path class="line" d="M780,585 L856,585" marker-end="url(#arrow)"/>
   <text class="frame-name start" x="40" y="705">Legend</text>
   <rect class="frame" x="115" y="690" width="36" height="22" rx="4"/>
-  <text class="label small start" x="159" y="705">layer</text>
-  <rect class="box" x="220" y="690" width="36" height="22" rx="0"/>
-  <text class="label small start" x="264" y="705">component [type]</text>
-  <rect class="ext" x="400" y="690" width="36" height="22" rx="4"/>
-  <text class="label small start" x="444" y="705">outside spot</text>
+  <text class="label small start" x="159" y="705">where it runs</text>
+  <rect class="box" x="255" y="690" width="36" height="22" rx="0"/>
+  <text class="label small start" x="299" y="705">component [type]</text>
+  <rect class="ext" x="420" y="690" width="36" height="22" rx="4"/>
+  <text class="label small start" x="464" y="705">outside spot</text>
   <path class="line" d="M560,701 L596,701" marker-end="url(#arrow)"/>
   <text class="label small start" x="606" y="705">depends on, in this direction alone</text>
   <path class="line dashed" d="M850,701 L886,701" marker-end="url(#arrow)"/>
