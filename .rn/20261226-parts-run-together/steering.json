@@ -3,14 +3,15 @@
     "outcome": "The user of rn, and the user of a prompt made with it, waits only as long as the slowest independent part takes, and gets a result as good as before.",
     "opportunities": [
       {
-        "opportunity": "I wait on work done one part at a time, though the parts don't need each other.",
+        "opportunity": "I wait on work done one part at a time, though its parts could be made at the same time, those of one feature too.",
         "solutions": [
           {
-            "solution": "A prompt made or checked by rn's prompt best practice has its agent do the independent parts at the same time, and rn does the same with its own work's tasks.",
+            "solution": "rn, and a prompt made or checked by rn's prompt best practice, plan a work, one feature too, so that its parts can be made at the same time: what passes between the parts and which files each holds are settled first, each part is made on that alone, and the whole is joined and checked at the end.",
             "target": true,
             "assumptions": [
-              "An agent on a prompt made by the best practice does at the same time the parts that don't use each other's results, also in a case that its writer didn't foresee, and does in order those that do.",
-              "rn divides a work into tasks that don't change the same files where the work allows it, and starts their roles at the same time, by its prompts' words alone, though `steering due` names only the stage's first task.",
+              "rn divides one feature whose parts use each other's results into parts made at the same time on what was settled between them, and the joined whole works.",
+              "rn leaves undivided a work so small that settling and dividing it costs more than it saves.",
+              "An agent on a prompt made by the best practice does the same with its own work, also in a case that its writer didn't foresee.",
               "Parts that run at the same time overwrite nothing of each other's, and the checks of the whole repository run once for them together."
             ]
           }
@@ -22,13 +23,47 @@
     "what": "Have the user of rn, and the user of a prompt made with it, get the result sooner at the same quality.",
     "why": "Nothing is gained by having independent parts wait for each other, while parts that change the same file at once break each other and heavy checks that run at once slow every part, so the work is divided first so that its parts don't touch each other, and then the parts run at the same time."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Have plugins/rn/domain/orchestrator.md plan one feature too so that its parts are made at the same time, with its line in plugins/rn/CHANGELOG.md, and generator.md only where a part's maker needs it.",
+      "kind": "prompt",
+      "rests_on": [
+        "Today's passages, `Where the work allows it, divide it into tasks that change none of the same files and use nothing that each other makes` under The tasks, and the one on running roles at the same time under Starting a role, make parts that use each other's results wait in turn, so one role makes a whole feature. Replace them, and keep the prompt no longer than it has to be.",
+        "The plan divides the work so that its parts can be made at the same time: what passes between the parts, such as the functions with their inputs and outputs or the form of the data, and which files each part holds are settled first; each part is then made and tested on that alone, not waiting for the parts it uses; and the whole is joined and tried at the end, as its people use it.",
+        "The first task, which puts each deliverable in its place in the shape it ends in with `TODO(rn@ccpm):` marks, is the natural place to settle that, since each part then stands in its own file with its interface, and the parts are joined from the start. Look whether it serves, and prefer it to any new step.",
+        "The purpose is to shorten the user's wait, so the orchestrator judges when to divide: a work so small that settling and dividing cost more than they save stays one task.",
+        "A role that finds what was settled between the parts wrong can't change it alone, as others rest on it, so it has to reach the orchestrator. See whether a point does that already.",
+        "Look whether the same words serve the refactoring, whose tasks are one for each kind of deliverable, and the inspection, and add none for them where they do. A refactorer still takes its deliverable whole.",
+        "What the trials showed serving stays: one rule on commits, whole checks once for roles at the same time, telling each role what the others change, and `steering start` taking the id of any task."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "007",
+      "task": "Have N17 of plugins/rn/domain/best-practices/prompt/best-practice.json ask that a prompt have its AI plan the work, one piece of it too, so that its parts can be made at the same time.",
+      "kind": "meta",
+      "rests_on": [
+        "N17 today leads the writer to find parts that are independent already and has a part that uses another's result wait for it. That misses a work whose parts use each other, such as one feature that reads, counts, and prints. There the AI settles first what passes between the parts and which files each holds, has each part made on that alone at the same time, and joins and checks the whole at the end. Only what can't be settled beforehand waits.",
+        "Whether dividing saves the user time stays the AI's to judge by the purpose, to shorten its user's wait: a small work is quicker undivided.",
+        "Replace words of N17 rather than add, in its question, its why, and its items, and bring N6's item and the note on the steps in template.md into step only where they contradict it. What the trials showed serving stays: looking inside a step, the means that runs parts at once, a file for one part alone, and one heavy check for all."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "What the purpose, the desired state, and the decisions leave only one answer to, rn settles itself and reports in one line. Only a real choice, by which the result that the user gets differs, goes to dog as a question.",
-    "The prompts' words alone run the roles at the same time, so the work changes no script. On 2026-12-26, a request for three independent tools and one that uses them ran whole, twice on each version, on #334's shape of orchestrator.md: with this work's words, rn gave each tool a task and ran the three at the same time, and the fourth waited for them; without them, one role made all four in turn. So the words on dividing and starting stay. How much sooner the user gets the result isn't shown, as the four runs disturbed each other's trial folders.",
-    "#334's branch is merged in, so that what's tried is what a release holds. Whichever merges later takes in only what's the same. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure.",
-    "The user tries this branch's rn once, by the exact steps given to them, when dog brings it to them."
+    "The user tries this branch's rn once, by the exact steps given to them, when dog brings it to them.",
+    "Finding parts that are independent already isn't enough: the user wants one feature too to be divided and planned so that its parts can be made at the same time. A part doesn't wait for another it uses, as it's made on what the two settled between them.",
+    "The work changes no script, as the prompts' words alone had the roles of independent tasks run at the same time in whole runs on 2026-12-26. Only where a trial shows otherwise does a change to `steering due` go to dog as a proposal.",
+    "The new words replace those that stand and stay short.",
+    "The trial is a whole run of one feature whose parts pass data to each other, beside runs of the version on main, each with a temporary folder of its own, so that the times can be compared.",
+    "#334 is on main and merged in. This work changes no architecture strategy, as it changes neither the product's scope, its components' roles, nor its structure."
   ],
   "flow": {
     "stages": [
