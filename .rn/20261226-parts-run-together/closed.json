@@ -116,6 +116,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend in plugins/rn/domain/orchestrator.md how the tasks divide a work, so that the trial of the whole is written while the parts are made.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }
