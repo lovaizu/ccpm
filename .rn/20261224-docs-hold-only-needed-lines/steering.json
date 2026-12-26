@@ -6,7 +6,7 @@
         "opportunity": "The three documents grow long each time rn makes or improves them, and the architecture document, taken for a design or a specification, fills with details that I then pay to keep true.",
         "solutions": [
           {
-            "solution": "rn's best practices say what each of the three documents is for and what stays out, the architecture document becomes the architecture strategy, and all of ccpm's own documents take that form.",
+            "solution": "rn's best practices say what each of the three documents is for and what stays out, the architecture document becomes the architecture strategy, and ccpm's own documents take that form, but spot's, which take it in the works on spot.",
             "target": true,
             "assumptions": [
               "The user, reading rn's architecture strategy, finds each line about the whole product and how it's built, and none that they'd call a design or a specification.",
@@ -22,71 +22,16 @@
     "what": "Have the product vision, the architecture document, and the README that rn makes stay as their purposes ask, both when rn makes them new and as rn goes on improving them.",
     "why": "Each of them tends to grow long, and the architecture document above all is taken for a design or a specification, so details slip into it and cost needless upkeep."
   },
-  "tasks": [
-    {
-      "id": "011",
-      "task": "Make dev/spot/architecture-strategy.md, spot's architecture strategy, in place of dev/spot/architecture.md, with its figures and each place that names it, on what #313, #319, and #329 made of it.",
-      "kind": "architecture",
-      "rests_on": [
-        "Read what the document holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "012",
-      "task": "Bring spot's README, plugins/spot/README.md, to its purpose by the readme best practice of task 003, on what #313, #319, and #329 made of it.",
-      "kind": "readme",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "013",
-      "task": "Bring spot's product vision, dev/spot/product-vision.md, which #313 makes, to its purpose by the product-vision best practice of task 003.",
-      "kind": "product-vision",
-      "rests_on": [
-        "Its purpose and its headings stay as they are now; only its length becomes what its purpose asks, so what goes is what its reader neither decides nor starts by, such as how the inside works in detail."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "019",
-      "task": "Refactor spot's architecture strategy, dev/spot/architecture-strategy.md, clearing the wordiness that an AI writes.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "020",
-      "task": "Refactor spot's README, plugins/spot/README.md, clearing the wordiness that an AI writes.",
-      "kind": "readme",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "021",
-      "task": "Refactor spot's product vision, dev/spot/product-vision.md, clearing the wordiness that an AI writes.",
-      "kind": "product-vision",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, by the user's instructions; the user reviews files at a spot URL.",
-    "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up コマンド\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
+    "Only the user marks the pull request ready and merges it. dog reviews every pull request before its merge, by the user's word: once the work is finished and CI is green, rn asks the session \"/dog:up command\" by \"Review lovaizu/ccpm 328-documents-hold-only-what-readers-need.\", before it tells the user that the pull request can be merged, and asks again where commits that change the deliverables follow the review.",
     "The request is issue #328 of lovaizu/ccpm, which takes in #289. #264 (pull request #330) runs at the same time and changes the architecture best practice too; whichever merges later takes in the other.",
     "The architecture document takes the name アーキテクチャ方針 in Japanese, architecture strategy in English, at architecture-strategy.md, as the name itself says that it holds only the direction chosen for the product's shape. In Japanese its sections are 方針 too: ソリューション方針, 基本方針, and テスト方針. It isn't 開発方針, which would take in how the development goes on, such as branches, reviews, and releases.",
     "The architecture strategy holds a line only where it both concerns the whole product and says how the product is built to bring its user stories about, such as `we take the onion architecture, aiming at ...`. What the product does or provides is the tests' and the README's, and how one part is built inside is the code's, so that each fact stands in one place (DRY). Its choices are of the parts, how they divide, depend, and act on one another, what they're built with, and how they're tested. Any other line that one test case, a given, a when, and a then, would show to hold is a rule that gets implemented, such as that the work's records lie on the work's branch, and stays out even as one line with its reason. A choice that serves no user story stays out, and so does a line that needs rewriting while the scope, the roles, and the structure stay.",
     "The architecture strategy keeps three parts, each only as fine as what it's for. The user stories give the scope of the strategy and the implementation, which neither the product vision nor the README gives: who wants what, a sentence each, with no condition or exception. The flow figures show how the components' roles act on one another: who hands what to whom, with no branch, failure, or step inside a component, and one figure for each interaction, not for each story. The folder list maps the logical parts to the physical places: components to folders, with no single files.",
     "What keeps the three documents as their purposes ask lies in their best practices, which every role that makes, tries, or mends a document already reads. No count of words or lines is a check, as a count made the target stops serving the reader.",
-    "The work brings the documents of the three kinds of rn, dog, spot, and overnight, and dev/README.md, to their purposes; the repository's top README.md is already short and stays, and no document is made where a plugin has none. spot's come last, on what #313, #319, and #329 made of them. The user chose to make spot's three documents in this pull request rather than in an issue of their own, so the work waits for those three to merge, and #334 merges once with all of them.",
+    "The work brings the documents of the three kinds of rn, dog, and overnight, and dev/README.md, to their purposes; the repository's top README.md is already short and stays, and no document is made where a plugin has none. spot's three documents stay as they are here and take the new form in #312 and #325, which go on only once #264, #328, and #272 are merged and released, as the user put rn's improvements first on 2026-12-26: every later work rests on them. So #334 waits for no work on spot.",
     "The user read rn's architecture strategy, dev/rn/architecture-strategy.md, and took its form for the other plugins' too."
   ],
   "flow": {
@@ -97,7 +42,7 @@
       },
       {
         "stage": "development-and-tests",
-        "word": "awaited"
+        "word": "given"
       },
       {
         "stage": "refactoring"
@@ -107,7 +52,7 @@
         "word": "awaited"
       }
     ],
-    "at": "development-and-tests",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
