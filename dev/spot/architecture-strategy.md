@@ -96,8 +96,8 @@
   its props, so that a Feature is tried with no server.
 - Domain takes of Infra at most its types, as the server's entry point and the mod's Handler hand it
   what it calls, so that a developer tries what spot decides without Git or a running server.
-- Each state has one holder, and what the server keeps of the page's state for a later visit is a
-  record, not a second holder, so that no two copies disagree.
+- Each state has one holder, and a second copy stays only for a reason, given in the table of states
+  below or in the module that holds it, so that no two copies disagree unnoticed.
 - The page shows the Threads, the Session status, Files, and Diffs only as the server last gave
   them, and the server reads each File and Diff anew at each request, so that no older copy stands
   in for the working tree's.
@@ -123,19 +123,29 @@
 
 Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 
-| State | Held by | For how long |
-|---|---|---|
-| The Review, with its Threads | server | As long as the working tree |
-| The record of the View | server | As long as the working tree |
-| The record of the Preferences | server | Until the user deletes spot's data |
-| The Session status | server | While the server runs |
-| What GitHub says of the branch's pull request | server | Until a turn or a Work ends |
-| The waiting and running Works, and each Thread's worker | mod | As long as the session's process |
-| The server's address and token | mod | As long as the session, including when it's resumed |
-| The token, and the language and color scheme shown | page, in App | While the page is open |
-| The View and the pane widths shown | page, in Page | While the page is open |
-| What the user is writing | page, in Page | Until the server has kept it, the user drops it, or the page reloads |
-| Translations and Names | page, in Page | Until the browser's storage fills |
+A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
+measured height or a button's wait, lives in that part while it's drawn and has no row here. Any
+other state that the table leaves out has its reason in the module that holds it.
+
+| State | Held by | For how long | Why it's held |
+|---|---|---|---|
+| The Review, with its Threads | server | As long as the working tree | Feedback given once holds for every later Comment. |
+| The record of the View | server | As long as the working tree | The user picks up where they left off. |
+| The record of the Preferences | server, in a file that it reads at each use | Until the user deletes spot's data | Every session's server shares what the user set. |
+| The Session status that the page shows | server | While the server runs | Only the mod can tell it, and the page asks the server. |
+| What GitHub says of the branch's pull request | server | Until a turn or a Work ends | `gh` may take seconds. |
+| The Commands that the mod hasn't pulled | server | Until the mod pulls each | The mod can't listen for requests. |
+| The permission requests not yet answered | server | Until the user or the mod settles each | The answer goes back to the request that waits for it. |
+| Whether a turn runs | mod | As long as the session's process | Claude Code's own state counts a worker as busy too. |
+| The waiting and running Works, and each Thread's worker | mod | As long as the session's process | Works on one File take turns, and a Reply resumes its Thread's worker. |
+| What each worker has heard | mod | As long as the session's process | A worker hears each thing said once, so no Reply pays for it again. |
+| What of the Works the server is yet to hear | mod | Until the server takes it | A worker's words wait for a server that takes them. |
+| The Review as the mod last read it | mod | As long as the session's process | A Work waiting on its File still gets the Review after the server stops. |
+| The server's address and token | mod | Until `/spot:dn`, through `claude --resume` | The page left open reaches the server that starts again. |
+| The token, and the language and color scheme shown | page, in App | While the page is open | Requests carry the token, and a choice shows before the server keeps it. |
+| The View and the pane widths shown | page, in Page | While the page is open | The page follows the user's acts before the server keeps them. |
+| What the user is writing | page, in Page | Until the server has kept it, the user drops it, or the page reloads | No one else has the user's words until they're sent. |
+| Translations and Names | page, in Page | Until the browser's storage fills | Asking the model again costs time and usage. |
 
 ### Flows
 
