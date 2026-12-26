@@ -1,27 +1,31 @@
-{"at":1798279780077,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1798279780328,"kind":"took","id":"41ebd6d3-a69f-4e0a-9a5c-4c93be10bd05","command":"tree","params":{}}
-{"at":1798279780333,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798279780333,"kind":"posted","path":"/results","body":{"id":"41ebd6d3-a69f-4e0a-9a5c-4c93be10bd05","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798279780333,"kind":"took","id":"2383b5fb-c30b-48d0-9ff8-f7f007c0c5c5","command":"keys","params":{}}
-{"at":1798279780337,"kind":"ran","script":"keys","exitCode":0}
-{"at":1798279780337,"kind":"posted","path":"/results","body":{"id":"2383b5fb-c30b-48d0-9ff8-f7f007c0c5c5","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1798279780578,"kind":"took","id":"bf60ac09-f488-409c-bd2f-6c533807a1f4","command":"file","params":{"path":"README.md"}}
-{"at":1798279780583,"kind":"ran","script":"file","exitCode":0}
-{"at":1798279780584,"kind":"posted","path":"/results","body":{"id":"bf60ac09-f488-409c-bd2f-6c533807a1f4","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pipx, which keeps it apart from the packages of your projects:","","```console","pipx install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
-{"at":1798279780829,"kind":"took","id":"fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","command":"comment","params":{"path":"README.md","start":5,"end":5,"seen":"2\t\n3\ttidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n4\t\n5\t## Installation\n6\t\n7\tInstall tidy with pipx, which keeps it apart from the packages of your projects:\n8\t","comment":"Is this heading right?"}}
-{"at":1798279780830,"kind":"posted","path":"/results","body":{"id":"fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","result":{"taken":true}},"status":204}
-{"at":1798279780830,"kind":"started","id":"fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","thread":"fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","agent":"unrecorded fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","asked":"A comment from spot's page on README.md, line 5:\n\nIs this heading right?","work":null}
-{"at":1798279780831,"kind":"posted","path":"/states","body":{"id":"fd7d9bb6-c5aa-40bc-b500-00b1b43b026f","state":"doing"},"status":204}
-{"at":1798279780930,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
-{"at":1798279783331,"kind":"took","id":"5b1c2288-730e-4504-96aa-396f29bea8c9","command":"tree","params":{}}
-{"at":1798279783337,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798279783337,"kind":"posted","path":"/results","body":{"id":"5b1c2288-730e-4504-96aa-396f29bea8c9","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798279783337,"kind":"took","id":"ce1be398-62c5-4de6-a111-d7bcf8cbac7a","command":"keys","params":{}}
-{"at":1798279783341,"kind":"ran","script":"keys","exitCode":0}
-{"at":1798279783342,"kind":"posted","path":"/results","body":{"id":"ce1be398-62c5-4de6-a111-d7bcf8cbac7a","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
-{"at":1798279783342,"kind":"took","id":"520245d0-739b-4a62-959e-a2d14be60d6c","command":"tree","params":{}}
-{"at":1798279783347,"kind":"ran","script":"tree","exitCode":0}
-{"at":1798279783347,"kind":"posted","path":"/results","body":{"id":"520245d0-739b-4a62-959e-a2d14be60d6c","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
-{"at":1798279783581,"kind":"took","id":"69af8cda-db14-423b-80fb-889a06346e70","command":"file","params":{"path":"README.md"}}
-{"at":1798279783587,"kind":"ran","script":"file","exitCode":0}
-{"at":1798279783587,"kind":"posted","path":"/results","body":{"id":"69af8cda-db14-423b-80fb-889a06346e70","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pipx, which keeps it apart from the packages of your projects:","","```console","pipx install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1798282474140,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798282474391,"kind":"took","id":"e0d3bd5a-47f3-4dcc-8396-9a9bc462dab2","command":"tree","params":{}}
+{"at":1798282474397,"kind":"ran","script":"tree","exitCode":0}
+{"at":1798282474398,"kind":"posted","path":"/results","body":{"id":"e0d3bd5a-47f3-4dcc-8396-9a9bc462dab2","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1798282474398,"kind":"took","id":"9394680a-9f08-4587-bcdd-dfac8ccbf562","command":"keys","params":{}}
+{"at":1798282474403,"kind":"ran","script":"keys","exitCode":0}
+{"at":1798282474403,"kind":"posted","path":"/results","body":{"id":"9394680a-9f08-4587-bcdd-dfac8ccbf562","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1798282474641,"kind":"took","id":"3ba70432-7d82-499b-ac99-671767cb6a1e","command":"file","params":{"path":"README.md"}}
+{"at":1798282474647,"kind":"ran","script":"file","exitCode":0}
+{"at":1798282474647,"kind":"posted","path":"/results","body":{"id":"3ba70432-7d82-499b-ac99-671767cb6a1e","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pipx, which keeps it apart from the packages of your projects:","","```console","pipx install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1798282474891,"kind":"took","id":"71019596-abe9-4363-ba49-a80f142cbcd6","command":"comment","params":{"path":"README.md","start":7,"end":7,"seen":"4\t\n5\t## Installation\n6\t\n7\tInstall tidy with pipx, which keeps it apart from the packages of your projects:\n8\t\n9\t```console\n10\tpipx install tidy","comment":"Say here which Python tidy needs."}}
+{"at":1798282474892,"kind":"posted","path":"/results","body":{"id":"71019596-abe9-4363-ba49-a80f142cbcd6","result":{"taken":true}},"status":204}
+{"at":1798282474892,"kind":"started","id":"71019596-abe9-4363-ba49-a80f142cbcd6","thread":"71019596-abe9-4363-ba49-a80f142cbcd6","agent":"aa77bdf8229384929","asked":"A comment from spot's page on README.md, line 7:\n\nSay here which Python tidy needs.","work":"python"}
+{"at":1798282474893,"kind":"posted","path":"/states","body":{"id":"71019596-abe9-4363-ba49-a80f142cbcd6","state":"doing"},"status":204}
+{"at":1798282476746,"kind":"posted","path":"/messages","body":{"id":"71019596-abe9-4363-ba49-a80f142cbcd6","text":"On it: I'll find the Python version tidy requires and state it on that line."},"status":204}
+{"at":1798282477120,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798282479646,"kind":"took","id":"8e3d6b87-815b-4053-8a07-6cf8ff1432e3","command":"tree","params":{}}
+{"at":1798282479652,"kind":"ran","script":"tree","exitCode":0}
+{"at":1798282479653,"kind":"posted","path":"/results","body":{"id":"8e3d6b87-815b-4053-8a07-6cf8ff1432e3","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1798282479653,"kind":"took","id":"e4aaad4a-7bd6-4ddd-a9e9-8d1aa0f571a9","command":"keys","params":{}}
+{"at":1798282479657,"kind":"ran","script":"keys","exitCode":0}
+{"at":1798282479657,"kind":"posted","path":"/results","body":{"id":"e4aaad4a-7bd6-4ddd-a9e9-8d1aa0f571a9","result":{"submit":["enter"],"newline":["shift+enter","ctrl+j"]}},"status":204}
+{"at":1798282479657,"kind":"took","id":"502686fe-e3dc-4d20-a820-16683ceadd9b","command":"tree","params":{}}
+{"at":1798282479663,"kind":"ran","script":"tree","exitCode":0}
+{"at":1798282479664,"kind":"posted","path":"/results","body":{"id":"502686fe-e3dc-4d20-a820-16683ceadd9b","result":{"paths":["README.md","docs/design.md","docs/options.json","docs/slides.html","pyproject.toml","src/tidy/__init__.py","src/tidy/cli.py"]}},"status":204}
+{"at":1798282479897,"kind":"took","id":"7e787a7e-e175-4afe-a11e-be06cd739754","command":"file","params":{"path":"README.md"}}
+{"at":1798282479903,"kind":"ran","script":"file","exitCode":0}
+{"at":1798282479904,"kind":"posted","path":"/results","body":{"id":"7e787a7e-e175-4afe-a11e-be06cd739754","result":{"lines":["# tidy","","tidy trims the spaces at the ends of lines and the blank lines at the end of your text files.","","## Installation","","Install tidy with pipx, which keeps it apart from the packages of your projects:","","```console","pipx install tidy","```","","## Usage","","Give tidy the files to trim:","","```console","tidy notes.txt","```","","## Options","","| Option | What it does |","| --- | --- |","| `--check` | Lists the files that tidy would change, and changes none |","| `--tabs` | Turns the tabs at the start of each line into four spaces |"]}},"status":204}
+{"at":1798282488043,"kind":"posted","path":"/messages","body":{"id":"71019596-abe9-4363-ba49-a80f142cbcd6","questions":[{"question":"tidy declares no Python version anywhere, and its code runs on any Python 3. Which should line 7 state?","header":"Python version","options":[{"label":"3.11 or later","description":"The oldest Python still supported today; I'd also add requires-python = \">=3.11\" to pyproject.toml so pip enforces what the README says."},{"label":"Any Python 3","description":"Matches what the code needs; README only, pyproject.toml left as is."},{"label":"Another version","description":"Reply with the version you want, and whether pyproject.toml should enforce it."}],"multiSelect":false,"recommended":"3.11 or later"}]},"status":204}
+{"at":1798282489338,"kind":"posted","path":"/states","body":{"id":"71019596-abe9-4363-ba49-a80f142cbcd6","state":"done"},"status":204}
+{"at":1798282489338,"kind":"handed over","id":"71019596-abe9-4363-ba49-a80f142cbcd6","note":"Asked: state which Python tidy needs on README.md:7\nChanged: nothing\nOpen: the card asks which version to state: 3.11 or later, also adding requires-python to pyproject.toml (recommended), any Python 3, or another version"}

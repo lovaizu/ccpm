@@ -32,6 +32,7 @@ function screen(changed: Partial<Measured> = {}): Measured {
       { name: "the second card", box: box(913, 210, 1248, 900) },
     ],
     textWidthPx: 500,
+    missing: [],
     ...changed,
   };
 }
@@ -81,8 +82,10 @@ test("Given a button past its header's edge, when the screen is held to the layo
   ]);
 });
 
-test("Given a lane with no card, when the screen is held to the layout, then its lack is named", () => {
-  expect(layoutFaultsOf(screen({ cards: [] }))).toEqual(["the lane shows no card and no form"]);
+test("Given a screen without a header that it must show, when it's held to the layout, then its lack is named", () => {
+  expect(layoutFaultsOf(screen({ missing: ["the file's header"] }))).toEqual([
+    "the file's header isn't there",
+  ]);
 });
 
 test("Given a card past the lane's side, when the screen is held to the layout, then it's named", () => {

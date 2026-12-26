@@ -19,7 +19,8 @@ of either moves the thread when the work ends.
 The question follows the question on no file in
 [spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
-of its own, as the golden path follows the Walkthrough, which opens a file first.
+of its own, as the golden path follows the Walkthrough, which opens a file first. It ends by
+clearing the comments, as no other case presses **Clear comments**.
 
 The pull request's diff takes PR mode's golden path, the review of a pull request that
 [How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes, in the
@@ -39,13 +40,16 @@ The other cases stand for what else the user does on the page, one for each.
 - The translation's case turns Translate off and on again, as turning it on again takes no new call
   to a model.
 - The cards' case answers a card of choices and allows a permission request, on the works of
-  [replies.json](../../video/replies.json), which hold both.
-- The return's case stops the server and starts it again, as after `claude --resume`.
-- The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 and 900 pixels
-  wide, and holds their parts, headers, and cards apart, and a rendered file to 320 pixels of
-  text: 20 full-width characters, about where studies of Japanese find that reading stops getting
-  faster. At 900 pixels, the case asks for that width only after hiding the file list, as hiding
-  the list is how the page answers a narrow window.
+  [replies.json](../../video/replies.json), which hold both. Its first comment picks a paragraph of
+  the rendered file, the user's first way to comment.
+- The return's case stops the server and starts it again, as after `claude --resume`, and holds the
+  restarted server to the comment's text and the worker's message. It takes a work of
+  replies.json that writes and then takes long enough for the server to start again.
+- The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 pixels wide, and
+  holds their parts, headers, and cards apart, and a rendered file to 320 pixels of text: 20
+  full-width characters, about where studies of Japanese find that reading stops getting faster.
+  It finds each part, header, and card by the role and name that the user meets, and one that isn't
+  there is a fault.
 
 The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the
 project of [kinds.sh](kinds.sh), so that tidy itself stays as the recorded works have it. A comment

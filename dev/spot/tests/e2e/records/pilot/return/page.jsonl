@@ -1,10 +1,11 @@
-{"at":1798279780139,"kind":"did","name":"open the page","passed":true}
-{"at":1798279780443,"kind":"did","name":"open README.md","passed":true}
-{"at":1798279780639,"kind":"did","name":"show its source","passed":true}
-{"at":1798279780675,"kind":"did","name":"press line 5","passed":true}
-{"at":1798279780690,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1798279780888,"kind":"then","name":"the comment shows Doing","passed":true,"saw":"Doing"}
-{"at":1798279780930,"kind":"did","name":"stop the server and start it on the same port","passed":true,"saw":["fd7d9bb6-c5aa-40bc-b500-00b1b43b026f"]}
-{"at":1798279783225,"kind":"then","name":"the first page links again and shows the thread still Doing","passed":true,"saw":"Doing"}
-{"at":1798279783277,"kind":"did","name":"open the address in a new tab","passed":true}
-{"at":1798279784103,"kind":"then","name":"the new tab shows the same file as source with the thread open","passed":true,"saw":"Doing"}
+{"at":1798282474232,"kind":"did","name":"open the page","passed":true}
+{"at":1798282474434,"kind":"did","name":"open README.md","passed":true}
+{"at":1798282474747,"kind":"did","name":"show its source","passed":true}
+{"at":1798282474785,"kind":"did","name":"press line 7","passed":true}
+{"at":1798282474797,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1798282477096,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798282477120,"kind":"did","name":"stop the server and start it on the same port","passed":true,"saw":["71019596-abe9-4363-ba49-a80f142cbcd6"]}
+{"at":1798282479427,"kind":"then","name":"the first page links again and shows the comment and the worker's message, still Doing","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798282479481,"kind":"did","name":"open the address in a new tab","passed":true}
+{"at":1798282480309,"kind":"then","name":"the new tab shows the same file as source with the comment and the worker's message, still Doing","passed":true,"saw":{"stand":"Doing","firstWord":"On it: I'll find the Python version tidy requires and state it on that line."}}
+{"at":1798282489683,"kind":"then","name":"the work ends in the new tab, and shows Done","passed":true,"saw":"Done"}

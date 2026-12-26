@@ -13,6 +13,10 @@ export type Screen = {
   open: (page: Page) => Promise<void>;
   /** The text of a rendered file, whose width the layout holds. */
   textOf?: (page: Page) => Locator;
+  /** No file is open, so the file pane has no header. */
+  hasNoFile?: true;
+  /** The comment form's card shows beside the thread's. */
+  hasForm?: true;
 };
 
 async function choose(page: Page, radio: "Local" | "PR" | "Source" | "Rendered"): Promise<void> {
@@ -65,10 +69,12 @@ const paragraph = (page: Page) => page.locator("main p").first();
 export const SCREENS: readonly Screen[] = [
   {
     name: "no file open",
+    hasNoFile: true,
     open: async (page) => {
       await choose(page, "Local");
-      const close = page.getByRole("button", { name: "Close file" });
-      if (await close.isVisible()) await close.click();
+      // A file is open before this screen, and it takes a moment to show after the switch, so the
+      // click waits for its button.
+      await page.getByRole("button", { name: "Close file" }).click();
       await openThread(page, "your question", /Can tidy trim every file/);
     },
   },
@@ -89,6 +95,7 @@ export const SCREENS: readonly Screen[] = [
   },
   {
     name: "README.md as source with the comment form",
+    hasForm: true,
     open: async (page) => {
       await openLocal(page, "README.md", "Source");
       await page.getByRole("button", { name: "Line 1", exact: true }).click();

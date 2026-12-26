@@ -18,9 +18,8 @@ test(CARDS.title, async ({ page, spot }) => {
     await page.goto(spot.url);
   });
   await spot.did("open README.md", () => openFile(page, "README.md"));
-  await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
-  await spot.did("press line 7", () =>
-    page.getByRole("button", { name: "Line 7", exact: true }).click(),
+  await spot.did("press the paragraph on line 7", () =>
+    page.getByRole("main").getByText("Install tidy with pip:", { exact: true }).click(),
   );
   await spot.did("write the comment and send it", () =>
     send(page.getByRole("textbox", { name: "Comment on line 7" }), PYTHON.params.comment),
@@ -47,6 +46,7 @@ test(CARDS.title, async ({ page, spot }) => {
     return line;
   });
   await spot.did("open docs/slides.html", () => openFile(page, "docs/slides.html"));
+  await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
   await spot.did("press lines 31-32", async () => {
     await page.getByRole("button", { name: "Line 31", exact: true }).click();
     await page

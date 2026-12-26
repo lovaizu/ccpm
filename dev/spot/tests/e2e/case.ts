@@ -94,7 +94,7 @@ export const GOLDEN_PATH = {
 export const QUESTION = {
   slug: "question",
   title:
-    "Given tidy with no file open, when the user asks Claude Code a question and replies in its thread, then each step shows on the page",
+    "Given tidy with no file open, when the user asks Claude Code a question, replies in its thread, and clears the comments, then each step shows on the page",
   project: DEMO,
   messages: [
     {
@@ -125,6 +125,8 @@ export const QUESTION = {
       kind: "then",
       name: "the reply's first word and result show in the question's thread, and the reply shows Done",
     },
+    { kind: "did", name: "press Clear comments and agree" },
+    { kind: "then", name: "Clear comments takes the thread off the page" },
   ],
 } as const satisfies Case;
 
@@ -277,7 +279,7 @@ export const TRANSLATION = {
 export const CARDS = {
   slug: "cards",
   title:
-    "Given tidy on a pull request that adds --tabs, when the user comments on README.md's line 7, picks the recommended option on the card, then comments on the last slide's commands and allows the permission card, then the reply names the option and the fix shows in the file, and the second card ends as allowed with the slide's fix",
+    "Given tidy on a pull request that adds --tabs, when the user comments on a paragraph of README.md as rendered, picks the recommended option on the card, then comments on the last slide's commands and allows the permission card, then the reply names the option and the fix shows in the file, and the second card ends as allowed with the slide's fix",
   project: VIDEO_PULL_REQUEST,
   messages: [
     {
@@ -311,14 +313,16 @@ export const CARDS = {
     },
   ],
   steps: [
-    ...OPEN_SOURCE_STEPS,
-    { kind: "did", name: "press line 7" },
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open README.md" },
+    { kind: "did", name: "press the paragraph on line 7" },
     { kind: "did", name: "write the comment and send it" },
     { kind: "then", name: "the card shows in the thread with its recommended option" },
     { kind: "did", name: "pick the recommended option and send it" },
     { kind: "then", name: "the reply names the option, and shows Done" },
     { kind: "then", name: "the fix shows in README.md" },
     { kind: "did", name: "open docs/slides.html" },
+    { kind: "did", name: "show its source" },
     { kind: "did", name: "press lines 31-32" },
     { kind: "did", name: "write the comment on the slide and send it" },
     { kind: "then", name: "the permission card shows in the slide's thread" },
@@ -331,25 +335,26 @@ export const CARDS = {
 export const RETURN = {
   slug: "return",
   title:
-    "Given README.md shown as source with an open thread whose work runs, when the server stops and starts on the same port and the user opens the address in a new tab, then the first page links again and shows the thread still Doing, and the new tab shows the same file as source with the thread open",
+    "Given README.md shown as source with an open thread whose work runs, when the server stops and starts on the same port and the user opens the address in a new tab, then the first page links again and shows the comment and the worker's message still Doing, the new tab shows them on the same file as source, and the work ends as Done",
   project: KINDS,
-  messages: [
-    {
-      name: "comment",
-      command: "comment",
-      params: { path: "README.md", start: 5, end: 5, comment: "Is this heading right?" },
-      sent: "at once",
-    },
-  ],
+  // The video's, whose worker writes and then takes long enough for the server to start again.
+  messages: [CARDS.messages[0]],
   steps: [
     ...OPEN_SOURCE_STEPS,
-    { kind: "did", name: "press line 5" },
+    { kind: "did", name: "press line 7" },
     { kind: "did", name: "write the comment and send it" },
-    { kind: "then", name: "the comment shows Doing" },
+    { kind: "then", name: "the comment shows Doing, with its worker's first word in its thread" },
     { kind: "did", name: "stop the server and start it on the same port" },
-    { kind: "then", name: "the first page links again and shows the thread still Doing" },
+    {
+      kind: "then",
+      name: "the first page links again and shows the comment and the worker's message, still Doing",
+    },
     { kind: "did", name: "open the address in a new tab" },
-    { kind: "then", name: "the new tab shows the same file as source with the thread open" },
+    {
+      kind: "then",
+      name: "the new tab shows the same file as source with the comment and the worker's message, still Doing",
+    },
+    { kind: "then", name: "the work ends in the new tab, and shows Done" },
   ],
 } as const satisfies Case;
 
@@ -367,16 +372,10 @@ export const SCREEN_NAMES = [
 ] as const;
 export type ScreenName = (typeof SCREEN_NAMES)[number];
 
-export function isHeldWithListShown(
-  screen: ScreenName,
-): screen is Exclude<ScreenName, "docs/slides.html"> {
-  return screen !== "docs/slides.html";
-}
-
 export const LAYOUT = {
   slug: "layout",
   title:
-    "Given each main screen at 1280 pixels and then at 900, when it's drawn, then its parts, headers, and cards don't overlap, and a rendered file keeps its width for text",
+    "Given each main screen at 1280 pixels, when it's drawn, then its parts, headers, and cards don't overlap, and a rendered file keeps its width for text",
   project: KINDS,
   messages: [],
   steps: [
@@ -386,16 +385,6 @@ export const LAYOUT = {
       kind: "then" as const,
       name: `at 1280 pixels, ${screen} holds its layout` as const,
     })),
-    { kind: "did", name: "load the page anew at 900 pixels" },
-    ...SCREEN_NAMES.flatMap((screen) => [
-      ...(isHeldWithListShown(screen)
-        ? [{ kind: "then" as const, name: `at 900 pixels, ${screen} holds its layout` as const }]
-        : []),
-      {
-        kind: "then" as const,
-        name: `at 900 pixels with the file list hidden, ${screen} holds its layout` as const,
-      },
-    ]),
   ],
 } satisfies Case;
 

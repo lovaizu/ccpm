@@ -1,13 +1,14 @@
 {
- "case": "Given tidy with no file open, when the user asks Claude Code a question and replies in its thread, then each step shows on the page",
- "spot": "0.3.0",
+ "case": "Given tidy with no file open, when the user asks Claude Code a question, replies in its thread, and clears the comments, then each step shows on the page",
+ "spot": "0.8.0",
  "bun": "1.4.5",
  "playwright": "1.66.0",
  "chromium": "160.0.8195.19",
  "claudeCode": "2.1.345",
  "model": "claude-opus-5-5",
+ "project": "/tmp/spot-e2e-ptV5qt/tidy",
  "start": {
-  "head": "930425db2bd24b34bb05bccf65d876510478406e",
+  "head": "d619228081e68e6b6a9fb3027049983eab227a49",
   "isClean": true,
   "isWorkKept": false
  },
