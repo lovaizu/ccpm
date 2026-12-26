@@ -10,6 +10,7 @@
 - The user wants to judge what Claude Code made as its readers meet it, such as a document as it
   reads or a slide deck as it works.
 - The user wants to review what their branch's pull request changes, with each fix as it's made.
+- The user wants each fix to reach their branch's pull request without asking for it.
 - The user wants to read what Claude Code made in English or Japanese, as if it had been written in
   that language.
 - The user wants to give each piece of feedback once, and have it followed from then on.
@@ -28,9 +29,8 @@
   Code made as it looks while their session goes on.
 - Claude Code itself does all of the model's work, so that the user sets up no account or key, and
   spot itself sends their code nowhere else.
-- What two parts of spot hand each other takes its form from one valibot schema, which its type
-  comes from, and the linter refuses a type taken on the code's word, so that a form that one side
-  alone changed fails a check, and data in a wrong shape fails where it comes in.
+- Each part checks the data that comes to it from outside by a valibot schema, and the linter
+  refuses a type taken on the code's word, so that data in a wrong shape fails where it comes in.
 - The page is built on Solid 2 and takes Solid's own way for each case that it has one for, so that
   a developer who knows Solid 2 can change the page.
 
@@ -72,6 +72,8 @@
   and the Review alone, so that the user waits on no other work, and each answer costs only what its
   Comment needs.
 - The mod runs one Work at a time on each File, so that no two Works write over each other.
+- A worker makes its fix in the session's own working tree, and commits and pushes it to the branch
+  checked out, so that each fix reaches the user's pull request with no word from them.
 - The server keeps the Review, and the mod alone words it for Claude Code, so that the main loop and
   every worker read the same words.
 - The page keeps each file kind's code apart, reached through a registry, and its folders import
@@ -108,8 +110,8 @@ tool checks the direction between these layers.
 
 ### Flows
 
-- The page reaches the session only through the server, which holds each Command until the mod pulls
-  it, as the mod can't listen for requests.
+- At run time, the page reaches the session only through the server, which holds each Command
+  until the mod pulls it, as the mod can't listen for requests.
 - A worker writes to its Thread only by spot's tool, so that each Message lands beside what it's
   about.
 
@@ -205,14 +207,12 @@ sequenceDiagram
 
 ### Deployment
 
-- The server is a Bun process that the mod starts and pulls from, as the mod can fetch but can't
-  listen.
 - The mod reaches the server over a Unix socket that only the session's user can open, so that what
   starts workers stays off the network.
 - The server takes the page's requests only with the secret in the address that `/spot:up` gives, so
   that no one else who reaches the port reaches the code.
-- The server listens on loopback, or on every address inside a Docker Sandbox, on the first free of
-  ten ports, so that the user publishes ports to the sandbox's host only once.
+- The server listens on loopback, or on every address inside a Docker Sandbox, on ports known
+  beforehand, so that the user publishes them to the sandbox's host only once.
 
 ![spot's deployment](images/deployment.svg)
 
@@ -256,5 +256,4 @@ dev/spot/                    what only spot's developers need
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
 | Performance testing | Product | Benchmark | At stages | The wait and the cost of what the user asks for, such as a Translation. |
-| Long-run testing | Product | Benchmark | At stages | The memory that the server holds over a long review. |
 | Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md). |

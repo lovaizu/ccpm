@@ -91,9 +91,9 @@
   <path class="line" d="M560,160 L560,516" marker-end="url(#arrow)"/>
   <path class="line" d="M360,450 L360,516" marker-end="url(#arrow)"/>
   <path class="line" d="M690,450 L690,516" marker-end="url(#arrow)"/>
-  <path class="line" d="M520,342 L596,342" marker-end="url(#arrow)"/>
+  <path class="line dashed" d="M520,342 L596,342" marker-end="url(#arrow)"/>
   <path class="line" d="M200,342 L154,342" marker-end="url(#arrow)"/>
-  <path class="line" d="M780,95 L856,95" marker-end="url(#arrow)"/>
+  <path class="line dashed" d="M780,95 L856,95" marker-end="url(#arrow)"/>
   <path class="line" d="M440,230 L440,195 L940,195 L940,226" marker-end="url(#arrow)"/>
   <path class="line" d="M780,342 L856,342" marker-end="url(#arrow)"/>
   <path class="line" d="M780,585 L856,585" marker-end="url(#arrow)"/>
@@ -105,5 +105,7 @@
   <rect class="ext" x="400" y="690" width="36" height="22" rx="4"/>
   <text class="label small start" x="444" y="705">outside spot</text>
   <path class="line" d="M560,701 L596,701" marker-end="url(#arrow)"/>
-  <text class="label small start" x="606" y="705">depends on or calls</text>
+  <text class="label small start" x="606" y="705">depends on, in this direction alone</text>
+  <path class="line dashed" d="M850,701 L886,701" marker-end="url(#arrow)"/>
+  <text class="label small start" x="896" y="705">runs or loads at run time</text>
 </svg>

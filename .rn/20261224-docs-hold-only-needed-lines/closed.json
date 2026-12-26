@@ -222,6 +222,22 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Make dev/spot/architecture-strategy.md, spot's architecture strategy, in place of dev/spot/architecture.md, with its figures in dev/spot/images/ and each place that names the old document.",
+      "kind": "architecture",
+      "rests_on": [
+        "Read what dev/spot/architecture.md holds now and the code before cutting: each choice that holds goes on, in the few words that its section takes.",
+        "It says how spot is built on this branch, which is as main's. Pull requests #313 and #329 rewrite the old document in their branches, origin/312-spot-goal-leads-documents and origin/325-spot-architecture-names-each-place: take from them only wording and choices that the code here already carries out. The layers, the holders of state, and the folders that #329 plans aren't built, so they stay out.",
+        "The user took the form of dev/rn/architecture-strategy.md, and dev/dog/architecture-strategy.md follows it.",
+        "The places that name the old document are dev/checks/typescript/oxlint.config.ts, dev/spot/DESIGN.md, dev/spot/README.md, and dev/README.md's Documentation list, which also names the product vision; keep in each only a reason that still holds."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
