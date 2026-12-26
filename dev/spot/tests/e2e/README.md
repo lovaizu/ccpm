@@ -76,7 +76,8 @@ dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e
 bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 ```
 
-`--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times.
+`--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times. Six cases run at once,
+for the reason that [playwright.config.ts](playwright.config.ts) gives.
 
 ## Records
 

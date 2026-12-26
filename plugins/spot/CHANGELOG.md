@@ -11,7 +11,7 @@
 
 ### Fixed
 
-- While `gh` is slow to name your pull request, the rest of the page no longer waits for it.
+- While `gh` is slow to name your pull request, the context used no longer waits for it.
 - Where spot can't write in `.spot/`, the page says why and shows nothing that it didn't save.
 
 ## [0.8.0] - 2026-12-26

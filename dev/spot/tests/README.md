@@ -53,8 +53,8 @@ build runs, by [unit/page/jsx.ts](unit/page/jsx.ts).
 
 ## Stages
 
-1. One module, `server/probe.ts`: its case passed, and the report counted it.
-2. Each part in turn, the server, the scripts, the mod, and the page: each case passed.
+1. One module, `contract/address.ts`: its cases passed, and the report counted it.
+2. Each part in turn, the contract, the server, the mod, and the page: each case passed.
 3. Every case three times, each in a shuffled order, by
    `bun run --cwd dev/spot test --randomize --seed=<seed>` with the seeds 11, 22, and 33: each case
    passed every time, so the cases don't lean on each other.
