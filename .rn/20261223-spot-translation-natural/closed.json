@@ -1,0 +1,277 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Bring dev/spot/architecture.md, with its figures, in step with a translation that reads from top to bottom as if written in the reader's language, by the model that the user picks on the page, Claude Sonnet or Claude Haiku: S4's story, sequence, and strategies, P6.1, P7, and the Translation concept say how a file's prose is translated with the document's context by each model, where the user picks the model and what the pick changes, how one thing keeps one name through the file, what goes again when the file changes, and why. The document on the branch says Sonnet alone, and gives Haiku's sentences as hard to make sense of even with the whole text, which the later trial showed wrong; the rest stays as main has it.",
+      "kind": "architecture",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳のモデルのボタンは、ファイルの見出しの「翻訳」のすぐ右に、「翻訳」が出る所でいつも出す。押す前に、どのモデルで訳すかが見えるようにするため。形と操作はページ上部のワーカーのモデルのボタンと同じ(アイコンとモデル名、押すたびに Sonnet と Haiku が切り替わり、ツールチップで何のモデルかを言う)。上部のボタンはワーカー(フィードバック対応)のモデルのまま変えない。",
+        "訳がまだ届いていない間は「翻訳」のボタンに進行中の印を出す。Haiku では最初の部分まで 2 分ほどかかり、印がないと止まって見えるため。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "最初の部分の訳が失敗してまだ名前の一覧がないときは、次の部分を同じように全文付きで一つだけ頼み、名前の一覧ができてから残りを並べて頼む。"
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Design, on that architecture, how spot asks for the translation of a file's prose with its document's context, by the model that the user picks, for every view that translates: the request and reply in plugins/spot/hooks/translate.ts with the system prompt, what the page sends together and what it keeps, how each reply is put back in its place, and the control that picks the model with where the server keeps the pick; and the test design, with the skeleton files and TODO(rn@ccpm): marks in place.",
+      "kind": "software-design",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳のモデルのボタンは、ファイルの見出しの「翻訳」のすぐ右に、「翻訳」が出る所でいつも出す。押す前に、どのモデルで訳すかが見えるようにするため。形と操作はページ上部のワーカーのモデルのボタンと同じ(アイコンとモデル名、押すたびに Sonnet と Haiku が切り替わり、ツールチップで何のモデルかを言う)。上部のボタンはワーカー(フィードバック対応)のモデルのまま変えない。",
+        "訳がまだ届いていない間は「翻訳」のボタンに進行中の印を出す。Haiku では最初の部分まで 2 分ほどかかり、印がないと止まって見えるため。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "訳し方の指示は、読み手と目的、誰が何をするかを言うこと、一つの物に一つの名、読み誤る所だけに「、」、足しも引きもしないこと、段落を箇条書きなど別の形に変えないことを伝える。",
+        "Claude Code の $.model.complete は effort と thinking を受け取る。thinking は既定で切れていて、考えた分も maxTokens から引かれる(上限 64000、返事は 10 分で切れる)。今の maxTokens 8192 は、考えさせる Haiku には足りないことがある。",
+        "最初の部分の訳が失敗してまだ名前の一覧がないときは、次の部分を同じように全文付きで一つだけ頼み、名前の一覧ができてから残りを並べて頼む。"
+      ],
+      "stage": "design",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Make Translate show a rendered Markdown file and its diff in a translation that reads naturally, by the model that the user picks beside Translate, Sonnet or Haiku, with the document's context, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳のモデルのボタンは、ファイルの見出しの「翻訳」のすぐ右に、「翻訳」が出る所でいつも出す。押す前に、どのモデルで訳すかが見えるようにするため。形と操作はページ上部のワーカーのモデルのボタンと同じ(アイコンとモデル名、押すたびに Sonnet と Haiku が切り替わり、ツールチップで何のモデルかを言う)。上部のボタンはワーカー(フィードバック対応)のモデルのまま変えない。",
+        "訳がまだ届いていない間は「翻訳」のボタンに進行中の印を出す。Haiku では最初の部分まで 2 分ほどかかり、印がないと止まって見えるため。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "最初の部分の訳が失敗してまだ名前の一覧がないときは、次の部分を同じように全文付きで一つだけ頼み、名前の一覧ができてから残りを並べて頼む。",
+        "見出しは名詞句にするが、質問の見出しは質問のまま訳す。README の「読む必要の有無」のように名詞句に変えると、続く「はい」「いいえ」の答えとつながらない。",
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付ける。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "task": "Mend the translation of a rendered Markdown file, so that Haiku's keeps each hard line break, headings change their form in neither way, and a label or a loanword reads the same through the whole file by both models.",
+      "kind": "code",
+      "rests_on": [
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付けるが、「リポジトリ」のように付けないのが普通の語には付けない。",
+        "見出しは名詞句にするが、質問の見出しは質問のまま訳す。質問でない見出しを質問に変えない。",
+        "原文の強制改行は、どのモデルの訳でも残る。残るかどうかをモデルの写し方に任せない。",
+        "「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make Translate show a rendered HTML file's text in a translation that reads naturally, by the same way, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付けるが、「リポジトリ」のように付けないのが普通の語には付けない。",
+        "見出しは名詞句にし、原文が質問の見出しだけを質問で訳す。「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。",
+        "強制改行のように訳で失われてはならない形は、モデルの写し方に任せない。Haiku は <br> のタグを渡しても 99 ブロック中 24 で落とした。Markdown では改行で区切った行を別々に渡し、ページがつなぎ直す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "task": "Mend the translation of a rendered HTML file, so that a text that holds elements, such as code or bold words, shows its translation by both models.",
+      "kind": "code",
+      "rests_on": [
+        "HTML のファイルでは、要素を含む段落も訳が出る。モデルが訳を返したのに、タグの代わりに Markdown の記号で返ったという理由で原文のまま残ることがない。",
+        "ファイル自身の要素は置き換えない。訳で要素が欠けたり増えたり別の物になったりした段落は、原文のまま残す。",
+        "描画した Markdown の訳し方と頼み方は、ユーザーがよいとしたので変えない。",
+        "日本語の訳の書き方、名前の一覧、モデルごとの頼み方(Sonnet は effort low、Haiku は effort high で全文を渡す)は Markdown と同じにする。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Make Translate show the prose of every view by source lines, such as JSON, code, settings, and text files, and of each unified diff, in a translation that reads naturally, by the same way, with the tests the design names.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、文書の題と前後の文脈が分かる形で頼み、一つの物の名を、頼みが分かれてもファイル全体で一つに保つ。",
+        "頼み方は測って良かった形にする。Sonnet は effort low。Haiku は考えさせて(effort high)、どの頼みにもファイルの全文と名前の一覧を渡す。Haiku に冒頭だけ、または各部分だけを読ませた訳は、意味の取りにくい文が残った。",
+        "ユーザーは Translate の横で Sonnet と Haiku を選べる。選んだモデルはほかの好みと同じくサーバーが覚え、選ぶまでは Sonnet。ワーカーのモデルの選択とは別のもの。",
+        "訳はモデルごとに残す。切り替えると選んだモデルの訳になり、前のモデルに戻しても訳し直さない。",
+        "ファイルの上から順に読める。最初の部分が出るまでの時間は、decisions の測定から延ばさない。",
+        "ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。前の頼み方で作った訳がブラウザーに残っていても使わない。",
+        "日本語の訳の書き方は、並べて訳した部分どうしでもそろえる。日本語と英字・数字の間に半角の空白を入れ、コロンは半角、かっこは全角、カタカナ語の終わりの長音は「ブラウザー」「フォルダー」のように付けるが、「リポジトリ」のように付けないのが普通の語には付けない。",
+        "見出しは名詞句にし、原文が質問の見出しだけを質問で訳す。「Over:」のように繰り返す見出し語も、一つのファイルの中では一つの言葉で訳す。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Say in plugins/spot/README.md and under Unreleased in plugins/spot/CHANGELOG.md how spot translates now: that the user picks Claude Sonnet or Claude Haiku for it, that it reads the document's context, what each costs, and what goes again when a file changes.",
+      "kind": "readme",
+      "rests_on": [
+        "spot 0.7.0 が 2026-12-23 に出たので、CHANGELOG には 0.7.0 の上に新しい Unreleased の節を作って書く。",
+        "表示の種類を問わず、選んだモデルで訳す。描画した HTML では、訳でタグが増減した段落は原文のまま残る。ソースの行の表示では、訳が行に合わない行だけが原文のまま残り、画面がそう知らせる。",
+        "描画した Markdown では、値段のように閉じの $ が数字の直前や空白の直後にあるものを数式と読まなくなった。訳していない表示でもそうなるので、CHANGELOG に書く。",
+        "費用と待ち時間は、decisions の測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを足す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "task": "Mend the waits in plugins/spot/README.md's table of the two translation models to those measured on the page.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Bring what records and replays translations for the video and the E2E tests in step with the new request and reply: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "task": "Refactor the code that this pull request changes under dev/spot and plugins/spot.",
+      "kind": "code",
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring S4 of dev/spot/architecture.md, with P6.1, P7, and the concepts it rests on, in step with a translation that shows block by block as the model writes it: each request with the whole file, the names that Sonnet gives at once beside the first passage, the rest side by side with them, Haiku at low effort, and why, by the trials of 2026-12-24.",
+      "kind": "architecture",
+      "rests_on": [
+        "訳は、ファイルの全文が分かる形で頼み、一つの物の名と繰り返す見出し語を、頼みが分かれてもファイル全体で一つに保つ。",
+        "速さの形と測定は、steering の decisions の「訳を速くする」のとおりにする。試作は /tmp/claude-1000/s/896117409240/scratchpad/read/fast にある(plug/hooks/trial.ts が頼みの順とストリーム、plans.mjs が頼みの文と大きさ)。",
+        "同時に頼む数は 16 まで。最初のまとまりは 900 字まで、残りは Sonnet が 5000 字まで、Haiku が 900 字まで。最初のまとまりの返事が始まってから残りを送り、全文のキャッシュを読ませる。",
+        "名前の一覧はどちらのモデルの訳でも Sonnet が作るので、ファイルと言語ごとに一つだけ残し、モデルごとに分けない。一覧作りが失敗しても、訳は一覧なしで進む。",
+        "訳の途中で返事が切れても、届いた段落は表示し、残す。届かなかった段落は原文のまま残り、理由が画面に出る。",
+        "訳はモデルごとに残す。前の頼み方で作った訳がブラウザーに残っていても使わない。ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。",
+        "訳の書き方の指示(GUIDES、KEPT と、形ごとの規則の訳し方の部分)は、ユーザーがよいとした訳を作った言葉なので変えない。返事の形と頼みの文だけを変える。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "task": "Mend S4 of dev/spot/architecture.md where the translation block by block turned out to work otherwise than it says.",
+      "kind": "architecture",
+      "rests_on": [
+        "文書は、選んだことと理由だけを書く。測定は、選びを決めたものだけを残す。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "task": "Make Translate show each block, or each line of a source, as soon as the model has written it, by the way of asking that the architecture gives, in every view that translates, with the tests that show it.",
+      "kind": "code",
+      "rests_on": [
+        "訳は、ファイルの全文が分かる形で頼み、一つの物の名と繰り返す見出し語を、頼みが分かれてもファイル全体で一つに保つ。",
+        "速さの形と測定は、steering の decisions の「訳を速くする」のとおりにする。試作は /tmp/claude-1000/s/896117409240/scratchpad/read/fast にある(plug/hooks/trial.ts が頼みの順とストリーム、plans.mjs が頼みの文と大きさ)。",
+        "同時に頼む数は 16 まで。最初のまとまりは 900 字まで、残りは Sonnet が 5000 字まで、Haiku が 900 字まで。最初のまとまりの返事が始まってから残りを送り、全文のキャッシュを読ませる。",
+        "名前の一覧はどちらのモデルの訳でも Sonnet が作るので、ファイルと言語ごとに一つだけ残し、モデルごとに分けない。一覧作りが失敗しても、訳は一覧なしで進む。",
+        "訳の途中で返事が切れても、届いた段落は表示し、残す。届かなかった段落は原文のまま残り、理由が画面に出る。",
+        "訳はモデルごとに残す。前の頼み方で作った訳がブラウザーに残っていても使わない。ファイルの一部が変わったら、変わった所だけを訳し直し(P6.1)、前と同じ名を使う。",
+        "訳の書き方の指示(GUIDES、KEPT と、形ごとの規則の訳し方の部分)は、ユーザーがよいとした訳を作った言葉なので変えない。返事の形と頼みの文だけを変える。",
+        "訳の頼みには「下書きを考えず、すぐ返事を書き始める」と伝える(2026-12-24 の測定)。Haiku のスライドの冒頭は 6〜9 秒が約 1 秒になり、訳文の質は変わらなかった。名前の一覧の頼みには加えない。「作業」が「ワーク」になるなど、名前の質が落ちた。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "task": "Bring what records and replays translations for the video and the E2E tests in step with the request and the reply that comes piece by piece: dev/spot/video/replies.ts, replies.json, record.py, and its README.md, and dev/spot/tests/e2e/record.ts.",
+      "kind": "code",
+      "rests_on": [
+        "walkthrough.mp4 と、訳のほかの記録は変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Mend what plugins/spot/README.md and CHANGELOG.md say of the wait, the cost, and the way of translating to what the page does and was measured to take.",
+      "kind": "readme",
+      "rests_on": [
+        "費用と待ち時間は、ページでの測定が示すことだけを書く。README は、ユーザーがモデルを選ぶのに要ることだけを書く。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "closed": "canceled"
+    },
+    {
+      "id": "016",
+      "task": "Refactor the code of the translation that this pull request changes under dev/spot and plugins/spot, after the change to show it block by block.",
+      "kind": "code",
+      "rests_on": [
+        "訳のコードは、構造がはっきりし、疎結合で、凝集度が高く、変更が一か所で済み、同じ規則や決定を二度書かない形にする。確かめ方: 訳のモデル、頼み方、返事の形、表示の種類のどれか一つを変えるとき、直すモジュールがその決定を持つ一つで済み、ほかのモジュールはその中身を知らない。",
+        "速さを落とさない。モデルが段落を書き終えてからページに出るまでに、待ちや余計な処理を足さない。リファクタリングの前と後で、ページでの時間を同じファイルで測って比べる。",
+        "形を整えるためだけの層や抽象を足さない。"
+      ],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "closed": "canceled"
+    }
+  ]
+}

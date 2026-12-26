@@ -10,9 +10,10 @@ import { MARK } from "./marks";
 export type Translated = { text: string; translation: string };
 
 // What a text leaves out, and its words stop at: what no reader reads as prose, such as a script,
-// and what shows something other than words, such as a canvas.
+// and what shows something other than words, such as a canvas. A line break parts a text in two, so
+// that no break rests on the model's copying it.
 const APART =
-  "audio, canvas, embed, head, iframe, img, input, math, noscript, object, pre, script, select, style, svg, template, textarea, video";
+  "audio, br, canvas, embed, head, iframe, img, input, math, noscript, object, pre, script, select, style, svg, template, textarea, video";
 
 const LETTER = /\p{L}/u;
 
@@ -41,7 +42,7 @@ function shownNodes(): Set<Node> {
   return new Set<Node>([...elements, ...texts.map(([text]) => text)]);
 }
 
-type Block = { nodes: ChildNode[]; html: string };
+type Block = { nodes: ChildNode[]; html: string; headingLevel: number | undefined };
 
 function holdsLetter(node: Node): boolean {
   return (node instanceof Element || node instanceof Text) && LETTER.test(node.textContent);
@@ -69,6 +70,11 @@ function neighborsAlike(nodes: Iterable<ChildNode>, test: (node: Node) => boolea
   return groups;
 }
 
+function headingLevelOf(element: Element): number | undefined {
+  const level = /^H([1-6])$/.exec(element.tagName)?.[1];
+  return level === undefined ? undefined : Number(level);
+}
+
 function blocksIn(root: Node): Block[] {
   const translated = shownNodes();
   const isInText = (node: Node): boolean => {
@@ -76,12 +82,15 @@ function blocksIn(root: Node): Block[] {
     if (!(node instanceof Element)) return node instanceof CharacterData;
     return isInline(node) && [...node.children].every(isInText);
   };
-  const blocksUnder = (parent: Node): Block[] =>
+  const blocksUnder = (parent: Node, headingLevel?: number): Block[] =>
     neighborsAlike(parent.childNodes, isInText).flatMap(({ passes: areText, nodes }) => {
-      if (areText) return nodes.some(holdsLetter) ? [{ nodes, html: htmlOf(nodes) }] : [];
-      return nodes
-        .filter((node) => node instanceof Element && !node.matches(APART))
-        .flatMap(blocksUnder);
+      if (areText)
+        return nodes.some(holdsLetter) ? [{ nodes, html: htmlOf(nodes), headingLevel }] : [];
+      return nodes.flatMap((node) =>
+        node instanceof Element && !node.matches(APART)
+          ? blocksUnder(node, headingLevelOf(node) ?? headingLevel)
+          : [],
+      );
     });
   return blocksUnder(root);
 }
@@ -180,20 +189,40 @@ function nodesMade(html: string, text: string, translation: string): ChildNode[]
   return [...made.content.childNodes];
 }
 
-/** Each text is a block's content as HTML, in the order the document holds them. */
-export function blockTextsIn(root: Node): string[] {
-  return blocksIn(root).map(({ html }) => html.trim());
+// A model now and then gives Markdown for HTML.
+function withTagsForMarks(translation: string): string {
+  return translation
+    .replace(/`([^`]+)`/g, (_, code: string) => `<code>${code.replaceAll("<", "&lt;")}</code>`)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^()\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
+// Claude Haiku may give a heading back in its tag, which the block's text doesn't hold.
+function withoutHeadingTag(translation: string, headingLevel: number | undefined): string {
+  if (headingLevel === undefined) return translation;
+  const tag = `h${headingLevel}`;
+  return translation.replace(new RegExp(`^\\s*<${tag}>(.*)</${tag}>\\s*$`, "s"), "$1");
+}
+
+/** Each `text` is a block's content as HTML, in the order the document holds them. */
+export function blockTextsIn(root: Node): { text: string; headingLevel?: number }[] {
+  return blocksIn(root).map(({ html, headingLevel }) => ({
+    text: html.trim(),
+    ...(headingLevel !== undefined && { headingLevel }),
+  }));
 }
 
 /** Each block keeps what it showed as written, for putWritten() to put back. */
 export function putTranslations(root: Node, translations: readonly Translated[]): void {
   if (puts.some(isBroken)) putWritten();
   const byText = new Map(translations.map(({ text, translation }) => [text, translation]));
-  for (const { nodes, html } of blocksIn(root)) {
+  for (const { nodes, html, headingLevel } of blocksIn(root)) {
     const text = html.trim();
-    const translation = byText.get(text);
-    if (translation === undefined || translation === "") continue;
-    const put = putOf(nodes, nodesMade(html, text, translation));
+    const translation = withoutHeadingTag(byText.get(text) ?? "", headingLevel);
+    if (translation === "") continue;
+    const putAs = (words: string) => putOf(nodes, nodesMade(html, text, words));
+    // The marks may be the text's own words, so they're read as tags only where the tags don't fit.
+    const put = putAs(translation) ?? putAs(withTagsForMarks(translation));
     if (put === undefined) continue;
     for (const { written, shown } of put.places) swap(written, shown);
     for (const [each, { shown }] of put.words) each.data = shown;

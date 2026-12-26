@@ -123,7 +123,9 @@ export class ModDouble {
       });
       return;
     }
-    const asked = route.work(command.params, command.id);
+    // The works were recorded before a comment carried the lines around its pick, so the prompt that
+    // finds a work goes without them.
+    const asked = route.work({ ...command.params, seen: undefined }, command.id);
     await this.#post("/results", { id: command.id, result: { taken: true } });
     if (this.#workers.take(asked)) this.#begin(asked);
   }

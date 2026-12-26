@@ -1,0 +1,68 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Give spot's page the button that hides and shows the file tree's pane, and the two buttons that open and fold every folder of the tree, in Local and PR mode alike: first the layout as decided in dev/spot/DESIGN.md, then the page's code in dev/spot/src/ and the kept preference in plugins/spot/server/preferences.ts with their unit tests in dev/spot/tests/unit/, the page as built into plugins/spot/dist/, and a line for each under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "The button that hides and shows the pane lies at the left end of the page's header, before spot's name, and stays in that place while the pane is hidden. The buttons that open and fold every folder lie in a row of their own right above the tree, as tall as the headers of the file and the lane, and stay in view as the tree scrolls.",
+        "Opening and folding every folder are two buttons, not one that turns, so that what a press does is clear with only some folders open.",
+        "The pane shows until the user hides it. Hidden, it stays hidden over a reload and a new page, alike in every repository, as the pane's width is kept, and shown again it takes the width it had before.",
+        "While the pane is hidden, its border goes with it, the open file takes its room, and the keyboard and a screen reader don't reach what's in it.",
+        "UI SDK 0.1.0-beta.25, which the page already uses, does the moves: the tree's controller has expandAll() and collapseAll(), and a resizable panel takes collapsible with the group's controller's collapse() and expand(), as its docs/components/tree.md and resizable.md say. No new package.",
+        "Panes.tsx keeps each pane's shown width through onLayoutCommit, so a hidden pane's width of 0 must never be kept as the user's width.",
+        "As the pane hides or shows, the lane of threads keeps the width that it shows, so the open file alone takes or gives up the tree's room.",
+        "Opening every folder of a repository of over a thousand files, such as this one, must not make the page stand still; measure it in a real browser."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "task": "Make the mend that keeps the lane's width as the file tree hides or shows, of dev/spot/src/elements/Panes.tsx, elements/paneWidths.ts, features/sheet/Sheet.tsx, and layouts/SpotLayout.tsx, no larger than that needs, with its unit tests, and build the page into plugins/spot/dist/ again.",
+      "kind": "code",
+      "rests_on": [
+        "As the tree's pane hides or shows, the lane of threads keeps the width that it shows, so the open file alone takes or gives up the tree's room.",
+        "Which width a lane that the user never dragged opens at beside a hidden tree is left as it was, 35% of the row, as the file has room enough there.",
+        "The page keeps as the user's only a width that the user gave."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Move the button that hides and shows the file tree's pane onto the top of the tree, and make one button of the two that open and fold every folder, in dev/spot/DESIGN.md, the page's code in dev/spot/src/ with its unit tests in dev/spot/tests/unit/, the page as built into plugins/spot/dist/, and the lines under ## [Unreleased] in plugins/spot/CHANGELOG.md.",
+      "kind": "code",
+      "rests_on": [
+        "The hide button lies at the left end of the row on top of the tree. Hidden, it shows at the same spot of the window, at the left end of the strip on top of the file's pane, before the file's path, and also where no file is open, a file loads or fails, or the page isn't found. It covers no text there.",
+        "The hide button shows too where the tree has no rows to show, such as a pull request with no changes or a tree that loads or fails.",
+        "A press leaves the keyboard's focus on the hide button, so that a second press brings the pane back.",
+        "The folders' button lies at the right end of the row on top of the tree. It opens all the folders while any is folded, and folds all once every one is open, counting folders the user opened or folded one by one. Its name on hover is what a press does, as the page's other icon buttons have it. It doesn't show where the tree has no folder.",
+        "As the tree's pane hides or shows, the lane of threads keeps the width that it shows, the page keeps as the user's only a width that the user gave, and the hidden state stays over a reload.",
+        "After opening all, a folder that the user folds stays folded, which is why the tree's code avoids the controller's expandAll()."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Give in dev/spot/DESIGN.md why the icon of the button that opens and folds all the folders shows what a press does.",
+      "kind": "code",
+      "rests_on": [
+        "The user tried the button with its icons as they are and took it, so the icons stay.",
+        "The folders have no one state to show while only some are open, unlike the scheme, the language, or a hidden tree."
+      ],
+      "stage": "inspection",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    }
+  ]
+}

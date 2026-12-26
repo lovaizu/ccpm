@@ -13,6 +13,11 @@ export type Command = { id: string; command: string; params: Record<string, unkn
 // goes on it this often.
 const KEEP_ALIVE_MS = 10_000;
 
+// Claude Code gives the mod no answer longer than 4 MiB.
+const MOST_TAKEN_BYTES = 3 * 1024 * 1024;
+
+const encoder = new TextEncoder();
+
 // One server-sent event, as the page's api/server.ts reads it.
 function eventText<E extends EventName>(event: E, data: ServerEvents[E]): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -43,6 +48,13 @@ export function commandOf(text: string): Command {
     id: commandId("a command"),
     command: v.pipe(v.string(NAME), v.regex(/^[a-z][a-z-]*$/, NAME)),
     params: JsonRecord('a command\'s "params" must be a JSON object'),
+  });
+}
+
+export function partOf(text: string): { id: string; part?: unknown } {
+  return fieldsOf(jsonOf(text, "a part"), "a part", {
+    id: commandId("a part"),
+    part: v.optional(v.unknown()),
   });
 }
 
@@ -129,8 +141,14 @@ export class Relay {
     this.#held.push(command);
   }
 
+  // The passages of a long file each carry the whole file, so together they may pass the bound.
   take(): Command[] {
-    return this.#held.splice(0);
+    let bytes = 0;
+    const past = this.#held.findIndex((command, at) => {
+      bytes += encoder.encode(JSON.stringify(command)).length;
+      return at > 0 && bytes > MOST_TAKEN_BYTES;
+    });
+    return this.#held.splice(0, past === -1 ? this.#held.length : past);
   }
 
   tell<E extends EventName>(event: E, data: ServerEvents[E]): void {

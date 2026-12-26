@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 import { routeOf, type Asked } from "../../../../../plugins/spot/hooks/commands";
-import { translatedOf, translateRequest } from "../../../../../plugins/spot/hooks/translate";
+import {
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "../../../../../plugins/spot/hooks/translate";
 import { WrongMessage } from "../../../../../plugins/spot/server/message";
 import { thrown } from "../thrown";
 
@@ -28,12 +34,17 @@ test("Given the scripts' commands, when their routes are read, then each runs it
   ]);
 });
 
-test("Given translate, when its route is read, then it asks a model for Haiku's translation of the block", () => {
-  expect(routeOf("translate")).toEqual({
+test("Given a passage, when its route is read, then it asks a model for the passage's translation, whose parts go as they come", () => {
+  expect(routeOf("passage")).toEqual({
     to: "model",
-    request: translateRequest,
-    result: translatedOf,
+    request: passageRequest,
+    partsOf: passagePartsOf,
+    result: passageEnded,
   });
+});
+
+test("Given a file's names, when their route is read, then it asks a model for them, which come whole", () => {
+  expect(routeOf("names")).toEqual({ to: "model", request: namesRequest, result: namesCame });
 });
 
 test("Given compact and clear, when their routes are read, then each runs Claude Code's slash command of its name", () => {
@@ -130,6 +141,14 @@ test("Given a comment on lines with the text selected on them, when its prompt i
     promptOf({ path: "a.md", start: 3, end: 4, text: "the words\nover lines", comment: "Why?" }),
   ).toBe(
     "A comment from spot's page on a.md, lines 3-4:\n\nThe text that the user selected on them:\n\n<selected>\nthe words\nover lines\n</selected>\n\nWhy?",
+  );
+});
+
+test("Given a comment on a line with the lines that the user saw around it, when its prompt is made, then its first line names the file and the line, then those lines, then the comment", () => {
+  expect(
+    promptOf({ path: "a.md", start: 2, end: 2, seen: "1\tone\n2\ttwo", comment: "Why?" }),
+  ).toBe(
+    "A comment from spot's page on a.md, line 2:\n\nThe file around there as the user saw it, each line after its number:\n\n<seen>\n1\tone\n2\ttwo\n</seen>\n\nWhy?",
   );
 });
 

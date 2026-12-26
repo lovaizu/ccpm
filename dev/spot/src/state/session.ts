@@ -3,7 +3,7 @@ import { createSignal } from "solid-js";
 import * as v from "valibot";
 import { events, fieldOf, readAnswer, readByServer } from "../api/server";
 import { t } from "../i18n/language";
-import { abandon, ask, link, open, settle } from "./commands";
+import { abandon, ask, link, open, settle, takePart } from "./commands";
 import { drop, put, setAll, threadOf, threadsOf } from "./feedback";
 import { markChanged } from "./files";
 import { showError } from "./notices";
@@ -81,6 +81,10 @@ const HANDLERS: { [E in EventName]: Handler<E> } = {
   resolved: {
     read: (data) => ({ id: textIn(data, "id", "resolved") }),
     take: ({ id }) => drop(id),
+  },
+  part: {
+    read: (data) => ({ id: textIn(data, "id", "part"), part: fieldIn(data, "part", "part") }),
+    take: ({ id, part }) => takePart(id, part),
   },
   result: {
     read: (data) => ({

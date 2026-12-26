@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import {
   elementFrom1OnDiff,
   markedOnDiff,
+  proseOnDiff,
   renderedDiffOf,
 } from "../../../../../../src/features/kinds/markdown/renderedDiff";
 import { treeOf } from "../../../../../../src/elements/leaves";
@@ -449,4 +450,23 @@ test("Given lines that no element holds, when the lines the file marks are asked
 
 test("Given no lines, as for the whole file, when the lines the file marks are asked, then there are none", () => {
   expect(markedOnDiff(ELEMENTS, undefined)).toBeUndefined();
+});
+
+test("Given a README whose paragraph and code changed, when the prose of its rendered diff is taken, then the removed paragraph comes before the new one, each other block once, in order down the page", () => {
+  expect(proseOnDiff(DIFF, { old: OLD, new: NEW })).toEqual([
+    { text: "tidy", words: "tidy", lineFrom1: 1, headingLevel: 1 },
+    { text: "tidy trims spaces.", words: "tidy trims spaces.", lineFrom1: 3 },
+    { text: "Installation", words: "Installation", lineFrom1: 5, headingLevel: 2 },
+    { text: "Install tidy with pip:", words: "Install tidy with pip:", lineFrom1: 7 },
+    { text: "Install tidy with pipx:", words: "Install tidy with pipx:", lineFrom1: 7 },
+    { text: "Usage", words: "Usage", lineFrom1: 13, headingLevel: 2 },
+  ]);
+});
+
+test("Given a file whose last paragraph was removed, when the prose of its rendered diff is taken, then the removed paragraph comes last", () => {
+  const diff = "@@ -1,3 +1 @@\n It stays.\n-\n-It goes.\n";
+  expect(proseOnDiff(diff, { old: "It stays.\n\nIt goes.\n", new: "It stays.\n" })).toEqual([
+    { text: "It stays.", words: "It stays.", lineFrom1: 1 },
+    { text: "It goes.", words: "It goes.", lineFrom1: 3 },
+  ]);
 });

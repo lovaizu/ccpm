@@ -19,6 +19,7 @@ import {
   commandOf,
   endingOf,
   messageOf,
+  partOf,
   permissionAskedOf,
   permissionEndOf,
   permittedOf,
@@ -306,6 +307,30 @@ function tellThread(
   return undefined;
 }
 
+function answerPage(
+  request: Request,
+  pathname: string,
+  relay: Relay,
+  threads: Threads,
+): Promise<Response> | undefined {
+  if (pathname === "/parts") {
+    return answerMessage(request, partOf, (part) => {
+      relay.tell("part", part);
+      return NO_CONTENT();
+    });
+  }
+  if (pathname === "/results") {
+    return answerMessage(request, resultOf, (result) => {
+      // A comment or reply that never reached the session leaves no trace in its thread.
+      const why = whyRefused(result.result);
+      if (why !== undefined) threads.withdraw(result.id, why);
+      relay.tell("result", result);
+      return NO_CONTENT();
+    });
+  }
+  return undefined;
+}
+
 function waitForDecision(
   request: Request,
   threads: Threads,
@@ -353,17 +378,9 @@ function serveMod(
           return NO_CONTENT();
         });
       }
-      if (pathname === "/results" && request.method === "POST") {
-        return answerMessage(request, resultOf, (result) => {
-          // A comment or reply that never reached the session leaves no trace in its thread.
-          const why = whyRefused(result.result);
-          if (why !== undefined) threads.withdraw(result.id, why);
-          relay.tell("result", result);
-          return NO_CONTENT();
-        });
-      }
       if (request.method === "POST") {
-        const told = tellThread(request, pathname, threads);
+        const told =
+          tellThread(request, pathname, threads) ?? answerPage(request, pathname, relay, threads);
         if (told !== undefined) return told;
       }
       if (pathname === "/session" && request.method === "POST") {

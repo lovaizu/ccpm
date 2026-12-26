@@ -13,6 +13,17 @@ function written(step: Step, first: boolean): string {
   return first ? step : `.${step}`;
 }
 
+// A quoted key is taken whole, as it may hold what reads as an item's number.
+const KEY_OR_ITEM_NUMBER = /"(?:[^"\\]|\\.)*"|\[\d+\]/g;
+
+function withoutItemNumbers(path: string): string {
+  return path.replace(KEY_OR_ITEM_NUMBER, (found) => (found.startsWith('"') ? found : "[]"));
+}
+
+export function differOnlyInItemNumbers(one: string, other: string): boolean {
+  return withoutItemNumbers(one) === withoutItemNumbers(other);
+}
+
 export function pathOf(steps: readonly [Step, ...Step[]]): string {
   return steps.map((step, index) => written(step, index === 0)).join("");
 }

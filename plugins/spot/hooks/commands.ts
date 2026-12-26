@@ -2,7 +2,15 @@
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text, Words } from "../server/message";
 import { linesIn, onDiffIn, type Cell } from "../server/thread";
-import { type Completed, type Completion, translatedOf, translateRequest } from "./translate";
+import {
+  type Completed,
+  type Completion,
+  namesCame,
+  namesRequest,
+  passageEnded,
+  passagePartsOf,
+  passageRequest,
+} from "./translate";
 import type { Work } from "./workers";
 
 /** A command's parameters, as the page sent them. */
@@ -14,14 +22,17 @@ export type Asked = Work &
 
 /** `model` runs through the session's own client, which counts toward the session's cost. */
 export type Route =
+  | ModelRoute
   | { to: "worker"; work: (params: Params, id: string) => Asked }
   | { to: "slash"; name: string }
-  | { to: "script"; script: string }
-  | {
-      to: "model";
-      request: (params: Params) => Completion;
-      result: (completed: Completed, params: Params) => unknown;
-    };
+  | { to: "script"; script: string };
+
+export type ModelRoute = {
+  to: "model";
+  request: (params: Params) => Completion;
+  partsOf?: (params: Params) => (nextWritten: string) => unknown[];
+  result: (completed: Completed, params: Params) => unknown;
+};
 
 // The header and the text are quoted as JSON quotes them, so that Claude Code finds the very cell
 // on that line of the source.
@@ -70,6 +81,14 @@ export function selectedOf(params: Params): string {
     : `\n\nThe text that the user selected on them:\n\n<selected>\n${text}\n</selected>`;
 }
 
+// agents/worker.md names `<seen>`.
+function seenOf(params: Params): string {
+  const seen = linesIn(params)?.seen;
+  return seen === undefined
+    ? ""
+    : `\n\nThe file around there as the user saw it, each line after its number:\n\n<seen>\n${seen}\n</seen>`;
+}
+
 function commentOf(kind: Kind, params: Params): string {
   const wrote = `a ${kind}'s "comment" must be the text that the user wrote`;
   return parsed(JsonObject({ comment: Words(wrote) }, wrote), params).comment;
@@ -79,7 +98,7 @@ function commentOf(kind: Kind, params: Params): string {
 function commentWork(params: Params, id: string): Asked {
   const place = placeOf("comment", params);
   const comment = commentOf("comment", params);
-  const prompt = `A comment from spot's page${place === undefined ? "" : ` on ${place.where}`}:${selectedOf(params)}\n\n${comment}`;
+  const prompt = `A comment from spot's page${place === undefined ? "" : ` on ${place.where}`}:${seenOf(params)}${selectedOf(params)}\n\n${comment}`;
   return {
     id,
     thread: id,
@@ -113,7 +132,13 @@ const TABLE: Readonly<Record<string, Route>> = {
   keys: { to: "script", script: "keys" },
   pr: { to: "script", script: "pr" },
   diff: { to: "script", script: "diff" },
-  translate: { to: "model", request: translateRequest, result: translatedOf },
+  passage: {
+    to: "model",
+    request: passageRequest,
+    partsOf: passagePartsOf,
+    result: passageEnded,
+  },
+  names: { to: "model", request: namesRequest, result: namesCame },
   comment: { to: "worker", work: commentWork },
   reply: { to: "worker", work: replyWork },
   compact: { to: "slash", name: "compact" },

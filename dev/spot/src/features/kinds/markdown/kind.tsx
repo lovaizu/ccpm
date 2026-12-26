@@ -1,13 +1,23 @@
 // What the page does for a Markdown file otherwise than for every file: it renders the file and its
 // diff as GitHub does, and translates the rendered prose, and each Source view by its lines.
 import { createMemo, Show } from "solid-js";
+import { proseBlocksOf } from "../../../elements/translation";
+import { translationOfFile } from "../../../state/translations";
 import { elementsOf } from "../../sheet/element";
+import { markdownProse } from "../../sheet/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
-import { translatesDiff, translatesSourceView } from "../../sheet/translatedSource";
+import { createRenderedTranslation } from "../../sheet/renderedTranslation";
+import { translatesDiff } from "../../sheet/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
-import { type DiffElement, elementFrom1OnDiff, markedOnDiff, renderedDiffOf } from "./renderedDiff";
+import {
+  type DiffElement,
+  elementFrom1OnDiff,
+  markedOnDiff,
+  proseOnDiff,
+  renderedDiffOf,
+} from "./renderedDiff";
 
 // GitHub renders a file of these extensions as Markdown.
 const MARKDOWN = /\.(?:md|markdown)$/i;
@@ -24,18 +34,20 @@ export const markdown: Kind = {
   takes: (path) => MARKDOWN.test(path),
   file: (handed) => {
     const text = () => handed.lines().join("\n");
+    const { translation, parts } = createRenderedTranslation(handed, () =>
+      markdownProse(handed.path, proseBlocksOf(text())),
+    );
     const rendered: Body = (selected, onPick) => (
       <FileMarkdown
         path={handed.path}
         text={text()}
         selected={selected()}
         onPick={onPick}
-        translated={handed.translated()}
+        translationOf={translation()?.of}
       />
     );
     return {
-      ...translatesSourceView(handed),
-      renders: () => true,
+      ...parts,
       look: () => (handed.rendered() ? "rendered" : "written"),
       body: () => (handed.rendered() ? rendered : undefined),
       elements: () => (handed.rendered() ? elementsOf(text()) : undefined),
@@ -43,6 +55,12 @@ export const markdown: Kind = {
   },
   diff: (handed) => {
     const sides = createMemo(() => (handed.rendered() ? sidesOfDiff(handed.diff()) : undefined));
+    const translation = createMemo(() => {
+      const both = sides();
+      return both === undefined || !handed.translated()
+        ? undefined
+        : translationOfFile(markdownProse(handed.path, proseOnDiff(handed.diff().diff, both)));
+    });
     const shown = createMemo(() => {
       const both = sides();
       return both === undefined
@@ -58,7 +76,7 @@ export const markdown: Kind = {
             shown={shownDiff()}
             selected={selected()}
             onPick={onPick}
-            translated={handed.translated()}
+            translationOf={translation()?.of}
           />
         )}
       </Show>
@@ -79,6 +97,7 @@ export const markdown: Kind = {
     return {
       renders: () => true,
       translates: source.translates,
+      isTranslating: () => translation()?.isComing() === true || source.isTranslating(),
       look: () => (shown() === undefined ? "written" : "rendered"),
       body: () => (shown() === undefined ? undefined : rendered),
       shown: source.shown,

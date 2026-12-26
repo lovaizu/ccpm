@@ -65,6 +65,19 @@ export function hunksOf(diff: string): Hunk[] {
   return patchIn(diff).hunks;
 }
 
+export function markedFrom1Of(diff: string): { old: Set<number>; new: Set<number> } {
+  const lines = hunksOf(diff).flatMap((hunk) => hunk.lines);
+  return {
+    old: new Set(lines.filter(({ kind }) => kind === "removed").map((line) => line.old)),
+    new: new Set(lines.filter(({ kind }) => kind === "added").map((line) => line.new)),
+  };
+}
+
+// The end of a file's last line starts no line of its own.
+export function linesIn(text: string): string[] {
+  return text.replace(/\n$/, "").split("\n");
+}
+
 export function withTexts(diff: string, textOf: (line: PatchLine) => string): string {
   const { lineAt } = patchIn(diff);
   return diff
@@ -90,6 +103,16 @@ export function wholeSidesOf(diff: string): { old: string; new: string } | undef
   if (header.includes("--- /dev/null")) return { old: "", new: textOf("added") };
   if (header.includes("+++ /dev/null")) return { old: textOf("removed"), new: "" };
   return undefined;
+}
+
+/** Only the patch's own lines where the diff gives no sides, each other line being a hole. */
+export function newLinesOf({ diff, sides }: Diff): string[] {
+  if (sides !== null) return linesIn(sides.new);
+  const lines: string[] = [];
+  for (const line of hunksOf(diff).flatMap((hunk) => hunk.lines)) {
+    if (isOn(line.kind, "new")) lines[line.new - 1] = line.text;
+  }
+  return lines;
 }
 
 export function sidesOfDiff(diff: Diff): { old: string; new: string } | undefined {

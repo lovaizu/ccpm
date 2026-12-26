@@ -1,0 +1,44 @@
+{
+  "purpose": {
+    "what": "Have rn, when it makes a prompt, go from role-play, to design and making, to a role-play that forms hypotheses, to a check of each at its one point, to a UAT, so that it makes the prompt while seeing that the AI acts as meant.",
+    "why": "End the round of adding steps and instructions, running the whole, and mending by the result alone, which takes long, turns the prompt into a pile of ad hoc instructions, and never shows why a good result came."
+  },
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "The user has the work done again from its hearing. What the branch changed so far may stay, and is weighed again by what this hearing settles. Only the issue and what the user said to rn themselves hold, not what dog added to the request or in its messages.",
+    "The five steps, with the user's terms written as they are: (1) role-play to picture the work, (2) design and make, (3) role-play to form hypotheses, (4) verify each hypothesis at its pinpoint, (5) UAT. In 4 and 5 the JSONL is judged first by whether the AI acted as meant, then by whether the result came of that.",
+    "Where a run shows a fault, the user agrees first, and then the maker goes back to step 2: designs again by the best practice, mends, and verifies the same pinpoint, never piling up instructions and running the whole again.",
+    "A prompt's role-play, its making, and its trial each go to an AI of their own, since one AI that held them all skipped steps unseen, while what each hands over shows whether its steps were taken: role-playing to picture the work to a subagent that rn's orchestrator starts, its result reaching the maker by the task's `rests_on`; designing and making to the generator; the hypotheses, their check at a pinpoint, and the JSONL's judging to the evaluator, who writes them to `trial.md` in the Round's folder and hands them on in its last message, as that folder goes once a trial finds nothing short; and the UAT, with the user's agreement to a fix, to the orchestrator, as only it talks with the user. The words of each lie in the items of the `prompt` best practice, under N4 and N16, and the orchestrator and the evaluator say who takes which.",
+    "What the user agreed to with rn holds, and is never asked again: beside the prompt best practice and the orchestrator, the test strategy guide, the architecture best practice, and ccpm's plugin guide are brought into step where they said that only the UAT tries a prompt, with one line in rn's CHANGELOG; and the work itself goes by the five steps.",
+    "The first UAT, on the text with all five steps in the last condition, showed no role-play and no hypotheses in the JSONL, and runs of the whole prompt in place of a pinpoint. The second, on the text that splits the steps by AI, took all five in their order in one run on 2026-12-25: it found a fault at a pinpoint, waited for an agreement to its fix, and verified the same pinpoint again. The user ended development and tests on it on 2026-12-26."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "given"
+      },
+      {
+        "stage": "inspection",
+        "word": "given"
+      }
+    ],
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.18.1"
+}
