@@ -84,6 +84,51 @@
       "stage": "development-and-tests",
       "next": "generator",
       "closed": "canceled"
+    },
+    {
+      "id": "011",
+      "task": "Bring .rn/20261224-spot-architecture/design.md in step with dev/spot/architecture-strategy.md, so that it holds itself what tasks need of the removed architecture document, and orders the work so that the server, the mod, and the page are built at the same time on a contract made first.",
+      "kind": "software-design",
+      "rests_on": [
+        "前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。設計が参照している決定(レイヤの表、状態、キャッシュ、失敗、変更の置き場所の表)のうち、作る人に要るものだけを設計に移し、消えた文書へのリンクをなくす。",
+        "レイヤ、状態の持ち主、モジュール、interface、テストケースの決定は変えない。",
+        "Order of the change を、contract と共有の形、次にサーバー・mod・画面を同時、最後につなぐ作業、に組み直す。各部分が変えるファイルを重ならないように名指しし、両側にまたがる段(拒否を読む serverClient、サーバーの読み取りと画面の呼び出し、スクリプトの削除、チェックの設定、dist/)をどれが持つかを決める。",
+        "守りのテストの節(Task 003)は別の担当が今それに従って作っているので、中身を変えない。"
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Bring dev/spot/architecture-strategy.md in step with the structure that this work builds: the server reads the repository itself with no scripts, each layer's direction is held by Oxlint, each state has its holder, and the tests join the real parts.",
+      "kind": "architecture",
+      "rests_on": [
+        "方針が持つのは rn 0.19.0 の形が持つものだけ。この作業で真でなくなる所と、構造が変わる所だけを直し、行を増やしすぎない。",
+        "決定の元は `git show 4000d4fc5:dev/spot/architecture.md` と steering の決定。図(dev/spot/images/)も合わせる。",
+        "完成後の姿を書く。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "task": "Before any other code changes, build dev/spot/tests/unit/hooks/joined.test.ts, the integration cases of the real mod and the real server that pass on today's code.",
+      "kind": "code",
+      "rests_on": [
+        "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
+        "いまのコードで全部通ることを確かめ、続く変更の守りにする。",
+        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。"
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }

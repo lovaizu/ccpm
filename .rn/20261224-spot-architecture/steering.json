@@ -24,42 +24,19 @@
   },
   "tasks": [
     {
-      "id": "011",
-      "task": "Bring .rn/20261224-spot-architecture/design.md in step with dev/spot/architecture-strategy.md, so that it holds itself what tasks need of the removed architecture document, and orders the work so that the server, the mod, and the page are built at the same time on a contract made first.",
-      "kind": "software-design",
-      "rests_on": [
-        "前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。設計が参照している決定(レイヤの表、状態、キャッシュ、失敗、変更の置き場所の表)のうち、作る人に要るものだけを設計に移し、消えた文書へのリンクをなくす。",
-        "レイヤ、状態の持ち主、モジュール、interface、テストケースの決定は変えない。",
-        "Order of the change を、contract と共有の形、次にサーバー・mod・画面を同時、最後につなぐ作業、に組み直す。各部分が変えるファイルを重ならないように名指しし、両側にまたがる段(拒否を読む serverClient、サーバーの読み取りと画面の呼び出し、スクリプトの削除、チェックの設定、dist/)をどれが持つかを決める。",
-        "守りのテストの節(Task 003)は別の担当が今それに従って作っているので、中身を変えない。"
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer"
-    },
-    {
       "id": "003",
-      "task": "Before any other code changes, build under dev/spot/tests/ the smoke tests that spot lacks, the layout tests of the main screens, and the test that joins the real mod to the real server, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
+      "task": "Before any other code changes, build under dev/spot/tests/e2e/ the smoke tests that spot lacks and the layout tests of the main screens, and keep pictures of the main screens as they are now, outside the repository, to compare with later.",
       "kind": "code",
       "rests_on": [
         "設計は .rn/20261224-spot-architecture/design.md にある。この作業の節に従って作る。設計が architecture と呼ぶ前の文書は `git show 4000d4fc5:dev/spot/architecture.md` で読める。",
         "いまのコードで全部通ることを確かめ、続く変更の守りにする。",
         "画像はリポジトリの外、~/.cache/spot-325/before/ に残す。後の作業が比べる。",
-        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。"
+        "プロダクトのコード(plugins/spot/、dev/spot/src/)は変えない。設計ファイルは別の担当が同時に直している。",
+        "幅900でファイル一覧を出したときの docs/slides.html は、いまの版でもヘッダーのボタンが収まらない。テストに不具合を期待させず、この画面と幅の組だけを layout のケースから外す。"
       ],
       "stage": "development-and-tests",
-      "next": "generator"
-    },
-    {
-      "id": "012",
-      "task": "Bring dev/spot/architecture-strategy.md in step with the structure that this work builds: the server reads the repository itself with no scripts, each layer's direction is held by Oxlint, each state has its holder, and the tests join the real parts.",
-      "kind": "architecture",
-      "rests_on": [
-        "方針が持つのは rn 0.19.0 の形が持つものだけ。この作業で真でなくなる所と、構造が変わる所だけを直し、行を増やしすぎない。",
-        "決定の元は `git show 4000d4fc5:dev/spot/architecture.md` と steering の決定。図(dev/spot/images/)も合わせる。",
-        "完成後の姿を書く。"
-      ],
-      "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "013",
@@ -155,7 +132,8 @@
     "機能を足さない作業なので、今までどおり使えることはテストで確かめ、ユーザーに画面の確認を頼まない。開発とテストの段階は、テストが通れば終わりとし、結果だけを伝える。2026-12-24 の時点で、実際の Chromium で動くテスト(dev/spot/tests/e2e)は、コメントの往復、質問、PR の差分2種類、スレッド欄の幅の5件だけで、HTML、JSON、翻訳、再訪時の復元を通すものはなく、mod は代役である。コードを変える前に、足りない主な操作のテストと、本物の mod と本物のサーバーをつなぐテストを置く。変える前と後の主な画面を画像で比べ、違いがないことも確かめる。",
     "主な画面の layout テストを常設し、CI で毎回動かす。重なり、はみ出し、狭すぎる幅を、画像でなく要素の位置と幅で調べる。幅や動きの崩れが #205、#257、#297 と続いたため。画像の比較は、この PR で変える前と後に一度行うだけで、残さない。",
     "#314、#256、#297、#257、#331、#334 は main に入り、この枝に取り込み済み(2026-12-26)。spot の文書は main の版を取った。この枝は #312 の 75669e330 までを祖先に持つので、#312 が main に入ったら取り込み、git が黙って消した #312 の変更がないか、dev/spot、plugins/spot、README.md を #312 の版と手で見比べる。",
-    "作業の分け方: 設計の更新と、守りのテストを先に同時に行う。次に、分けた部分が共有する contract/ と、サーバーの読み取りの API の形を作る。その後、サーバー、mod、画面を、それぞれ自分のファイルだけで同時に作る。最後に、つないだ全体を別の担当が試して直す。共有する形は設計が決めたものを変えず、違っていれば進行役に戻す。ユーザーを待たせないため。"
+    "作業の分け方: 設計の更新と、守りのテストを先に同時に行う。次に、分けた部分が共有する contract/ と、サーバーの読み取りの API の形を作る。その後、サーバー、mod、画面を、それぞれ自分のファイルだけで同時に作る。最後に、つないだ全体を別の担当が試して直す。共有する形は設計が決めたものを変えず、違っていれば進行役に戻す。ユーザーを待たせないため。",
+    "幅900でファイル一覧を出したとき、HTML ファイルのヘッダーのボタンが切れる不具合は、この作業では直さない(ユーザーが気づくことを変えない作業のため)。layout のテストは、この画面と幅の組を外し、不具合を期待しない。外した理由は PR の本文に書く。Issue にするかは dog がユーザーに聞いているので、rn は開かない。"
   ],
   "flow": {
     "stages": [

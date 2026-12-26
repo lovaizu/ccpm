@@ -1,17 +1,26 @@
 # Design of spot's layers and their tests
 
-For whoever makes tasks 003, 004, and 005 of this work. It rests on [spot's
-architecture](../../dev/spot/architecture.md), named here as the architecture, and settles what that
-leaves to them: which module takes today's code, what the modules hand each other, in what order the
-code moves, and which tests show it. No code exists for it yet. The signatures are in TypeScript,
-and a name not yet in the code is new. Once the work is done, the code holds all of it.
+For whoever makes tasks 003, 018, and 013 to 017 of this work. It rests on [spot's architecture
+strategy](../../dev/spot/architecture-strategy.md), named here as the strategy, and settles what
+that leaves to them: which module takes today's code, what each layer holds and may import, what the
+modules hand each other, who changes which files when, and which tests show it. No code exists for
+it yet. The signatures are in TypeScript, and a name not yet in the code is new. Once the work is
+done, the code holds all of it.
 
 ## Order of the change
 
-Each step leaves spot working, with every check and test passing. A step that touches the page
-builds and commits `plugins/spot/dist/` too, as CI compares it.
+1. Tasks 003 and 018 build the guards on today's code.
+2. Task 013 makes what the parts share, alone.
+3. Tasks 014, 015, and 016 build the server, the mod, and the page at the same time, each in files
+   of its own.
+4. Task 017 joins them.
 
-### Task 003: the guards, on today's code
+Spot works, with every check and test passing, after steps 1, 2, and 4. During step 3 the parts
+don't fit each other, so each maker shows its part alone, and the checks of the whole repository
+wait for step 4. A maker that finds a shared name or form wrong hands it back to the orchestrator
+and changes nothing of another's.
+
+### Tasks 003 and 018: the guards, on today's code
 
 1. Have the double of the mod stop a work, take the answer of a permission request, and replay a
    translation, and have the harness start the server again, naming in `SPOT_WORKING` the works that
@@ -22,25 +31,60 @@ builds and commits `plugins/spot/dist/` too, as CI compares it.
    dark: no file open, `README.md` rendered and as source with a thread open, its diff both ways,
    `docs/slides.html`, `docs/options.json`, and `docs/design.md` translated.
 
-### Task 004: the logic
+Task 003 holds steps 1, 2, and 4, and task 018 holds step 3.
 
-1. **Contract.** Move each shared form to `plugins/spot/contract/`, changing imports alone.
-2. **Infra.** Move Git, the file system, and the records to `server/infra/`, which `index.ts` uses
-   meanwhile.
-3. **Handlers and Domain.** Split `index.ts`, and make `main.ts` the file that the mod starts. The
-   path also stands in `hooks/register.ts`, `knip.ts`, `tests/e2e/harness.ts`,
-   `tests/unit/server/server.ts`, and a comment of `vite.config.ts`.
-4. **Keep, then tell.** The server refuses a change it can't keep. In the same step the mod gets
-   `serverClient`, which reads each answer, as a refusal that the mod passes over would lose a
-   message without a word.
-5. **Reads.** Add the server's reads, and the page's callers ask them: `files.ts`,
-   `pullRequest.ts`, and `keys.ts`, which stay in `src/state/` until step 4 of task 005. Then remove
-   the mod's script routes, `plugins/spot/scripts/`, and what names it in the settings of Oxlint,
-   knip, TypeScript, and the coverage. The header's Git and `gh` move to the server in this step
-   too.
-6. **The mod's layers.** Move the rest of `hooks/`.
+### Task 013: the contract
 
-### Task 005: the page
+1. Move each shared form to `plugins/spot/contract/`, with its cases to
+   `dev/spot/tests/unit/contract/`, and have today's code import it from there. What
+   [the page](#page-devspotsrc) sends to `contract/` moves here too, as task 016 changes no file of
+   it.
+2. Write the forms that [the parts share](#contract-what-two-parts-share) and today's code lacks,
+   with their cases.
+3. Move three things to where the page's tests keep importing them: `server/marks.ts` to
+   `server/domain/marks.ts`, with `pickerFor` of `html.ts` in it, and `hooks/translate.ts` to
+   `hooks/domain/translation.ts`.
+4. Write the [settings of the checks](#dependency-rule) for every folder to come, so that tasks
+   014 to 016 change none.
+5. Build `plugins/spot/dist/`, as CI compares it.
+
+### Tasks 014, 015, and 016: the parts, at the same time
+
+| Task | What it alone changes |
+|---|---|
+| 014, server | `plugins/spot/server/` but `root.ts`, and `dev/spot/tests/unit/server/` but `root.test.ts` |
+| 015, mod | `plugins/spot/hooks/`, and `dev/spot/tests/unit/hooks/` but `joined.test.ts` |
+| 016, page | `dev/spot/src/`, `dev/spot/tests/unit/page/`, `dev/spot/DESIGN.md`, and `plugins/spot/CHANGELOG.md` |
+
+Each other file stays, the helpers at the top of `dev/spot/tests/unit/` among them. Each maker runs
+the tests of its own folder, with Oxlint and the type check, and takes the findings in its own files
+alone. The page's tests import `markedHtml` and `pickerFor` of `server/domain/marks.ts`, and
+`passagePartsOf` and `passageEnded` of `hooks/domain/translation.ts`, so 014 and 015 keep those
+names and what they take and give.
+
+#### Task 014: the server
+
+- It splits `index.ts` into `main.ts`, `handlers/`, `domain/`, and `infra/`, adds the server's
+  reads, keeps each change before it tells of it, and reads the header's Git and `gh`.
+- It takes the rules of the scripts into `domain/`, with their cases. The scripts, their tests, and
+  `root.ts`, which they import, stay for task 017.
+- It records the real `gh`'s answer to the call of `infra/github.ts` in
+  `tests/unit/server/recorded/gh-<version>.json`, in the form of today's `gh-2.105.0.json`.
+- **Shown alone:** Domain with plain objects for Infra, except that Git runs as itself. The handlers
+  with a double of Domain. Infra with a repository of its own and a double of `gh` that gives the
+  recorded answer. `main.ts` as a process, asked over HTTP as the page asks and over the socket as
+  the mod does, with each request of the tables of the contract.
+
+#### Task 015: the mod
+
+- It moves the rest of `hooks/` into its layers, with `serverClient` reading each answer, as a
+  refusal that the mod passes over would lose a message without a word.
+- It starts `server/main.ts`, takes the script routes out of its table, and removes `header.ts`.
+- **Shown alone:** the real `register` on the recorded engine of `tests/unit/hooks/engine.ts`, whose
+  `http.fetch` answers for the server: a success, a refusal with its status and words, or no answer,
+  each body in the contract's form.
+
+#### Task 016: the page
 
 A Feature turns to props while its caller still imports the state. The imports thus climb to Page,
 and only then do the state modules become factories, so that no step needs both forms of one.
@@ -53,23 +97,68 @@ and only then do the state modules become factories, so that no step needs both 
    `tree/`, `session/`, and `about/`. The types that a Feature is given move beside it.
 4. `src/state/` goes: each module that's left moves to `src/app/`, `src/page/`, or
    `src/translation/`, its tests with it, and becomes a factory there, as `src/api/` does. App makes
-   Page once `ready` came.
+   Page once `ready` came. `api/client.ts` asks the server's reads and `PATCH` in place of the
+   commands and `PUT`.
 5. What the user writes moves to Page, a file fails apart from its threads, and turning Translate
    on again asks again for what still lacks its translation. This is what the user notices, so
    `CHANGELOG.md` says it.
+
+- **Shown alone:** the page's tests with a double of the server, the `fetch` of
+  `tests/unit/page/browser.ts`, whose answers and events each pass the contract's check. An HTML
+  file's frame is served by `markedHtml` and `pickerFor`, in place of `htmlFileOf` of the server.
+
+### Task 017: join
+
+Only the whole shows that the real page and mod send what the real server takes, and take what it
+gives. Task 017 changes any file to show that, and holds what spans the parts:
+
+1. Remove `plugins/spot/scripts/`, `server/root.ts`, `tests/unit/scripts/`, and `root.test.ts`, and
+   what names them in the settings of Oxlint, knip, TypeScript, and the coverage, and `index.ts` and
+   `src/state/` there too.
+2. Bring what takes the old names in step: `tests/e2e/`, whose double of the mod and `record.ts`
+   take `workOf` of `prompts.ts`, whose harness starts `main.ts` and reads the record of `gh` that
+   task 014 made, `dev/spot/video/`, and the comment of `vite.config.ts`.
+3. Add the integration cases and the `draft` E2E case that need the new code, and pass every unit,
+   integration, and E2E case, every check, and the coverage.
+4. Put answers recorded from the real server in place of those that task 016 wrote by hand.
+5. Build `plugins/spot/dist/`, and add to `CHANGELOG.md` what the user notices of the server and the
+   mod.
 6. What the tests waste goes, as [What the tests waste](#what-the-tests-waste) lists.
 7. Compare the main screens with the pictures of task 003, and the tests' time with that of before.
 
-### Settings of the checks
+## Skeleton
 
-- **Oxlint** gets one rule for each row of the architecture's table of layers, in the step that
-  makes the layer clean. For Domain on `server/infra/` or `hooks/infra/`, and for Page on
-  `src/app/`, the rule takes `allowTypeImports`. A type import is gone once the code runs, so the
-  lower side still depends on nothing, and the form of what it's handed is written once. In a trial,
-  this repository's Oxlint 1.95 refused the value import and let the type import pass.
-- **Oxlint's override for `src/state/` and `src/api/`** refuses every layer today. For `src/state/`
-  it lets `elements/` in with step 1 of task 005, and the types of `features/` with step 3. Step 4
-  takes `src/state/` out of it, and adds what the architecture says of the folders that follow:
+### Dependency rule
+
+A layer imports only what this table names, so that a change reaches only the layers that use it.
+Each part also imports `contract/`, which imports nothing of spot, and imports nothing of another
+part. The page's layers each import `src/i18n/` too.
+
+| Part | Layer | Its files | What it imports of its part |
+|---|---|---|---|
+| page | App, which makes the API client, links, and holds what's the same whatever the page shows | `App.tsx`, `app/` | Page, `api/` |
+| page | Page, which lays out, holds what the user decides of the view, and asks and sends | `layouts/`, `routes/`, `page/`, `translation/` | `features/`, `elements/`, and the types of `app/` and `api/` |
+| page | Feature, which shows one thing and tells Page by a callback what the user wants | `features/` | `elements/` |
+| page | UI component, which shows what looks alike everywhere | `elements/` | `elements/` |
+| server | main | `main.ts`, `environment.ts` | Every layer |
+| server | Handler | `handlers/` | `domain/` |
+| server | Domain | `domain/` | The types of `infra/`, which main hands it |
+| server | Infra | `infra/` | Nothing above it |
+| mod | Handler | `register.ts`, `lifecycle.ts` | `domain/`, `infra/` |
+| mod | Domain | `domain/` | The types of `infra/`, which the Handler hands it |
+| mod | Infra | `infra/` | Nothing above it |
+
+Only App and Page call the API. `features/file/` and `features/diff/` import neither the other, a
+file kind imports no other kind and no view, and the views reach a kind through
+`features/kinds/registry.ts`, as Oxlint already holds them to.
+
+Oxlint holds the table by the folders, and task 013 writes its rules:
+
+- For Domain on `server/infra/` or `hooks/infra/`, and for Page on `src/app/`, the rule takes
+  `allowTypeImports`. A type import is gone once the code runs, so the lower side still depends on
+  nothing, and the form of what it's handed is written once. In a trial, this repository's Oxlint
+  1.95 refused the value import and let the type import pass.
+- The page's folders that the parts make take these:
 
   | Folder | Who imports it | What it may import of `src/` |
   |---|---|---|
@@ -79,11 +168,13 @@ and only then do the state modules become factories, so that no step needs both 
   | `src/api/` | `App.tsx`, `src/app/`, and Page its types | `src/i18n/` |
 
   `src/elements/` is let in for its modules that draw nothing, such as `notices.ts`.
+- Today's override refuses every layer to `src/state/`. While that folder lasts, it lets
+  `elements/` and the types of `features/` in.
 - `ASSERTING_NOTHING` in `oxlint.config.ts`, `tsconfig.bun.json`, and `COUNTED` and `COUNTED_PATH`
   in `tests/coverage/instrument.ts` take `contract/`. The last two match one level of folders today
   and must match every level, or the new folders go uncounted with no failure.
-
-## Skeleton
+- knip takes `server/main.ts` as an entry beside `index.ts`.
+- Each rule is seen to fail on a throwaway import against it.
 
 ### Module opening
 
@@ -119,7 +210,7 @@ The commands become a closed list, so the server refuses an unknown one, where t
 | `domain/threads.ts` | What the review holds, and how a comment goes from waiting to done | `threads.ts` |
 | `domain/session.ts` | What waits between the page and the session, for this run alone | `Relay`, `undecided` and `kept` of `index.ts` |
 | `domain/files.ts` | Which files may be read, and as what | `scripts/tree.ts`, `file.ts`, `root.ts`, `image.ts`, `html.ts` |
-| `domain/marks.ts` | How an HTML file is marked with its lines | `marks.ts` |
+| `domain/marks.ts` | How an HTML file is marked with its lines | `marks.ts`, `pickerFor` of `html.ts` |
 | `domain/diff.ts` | Where the pull request starts, what it changes, and how long GitHub's word holds | `scripts/pr.ts`, `diff.ts`, `hooks/header.ts` |
 | `domain/settings.ts` | What Preferences hold, and which keys send | `index.ts`, `scripts/keys.ts` |
 | `infra/git.ts` | How Git is asked | `root.ts`, `scripts/` |
@@ -143,8 +234,7 @@ a shown HTML file alone, as the user may open any file of theirs on the page.
 | `domain/sandbox.ts` | Where the page opens, inside a Docker Sandbox and outside one | `sandbox.ts` |
 | `infra/serverClient.ts` | How the server is reached, and what its answer means | `register.ts`, `published.ts` |
 
-The folder's top is the Handler layer. The E2E test's double of the mod and `record.ts` take
-`workOf` of `prompts.ts` in place of the table, which `register.ts` keeps to itself.
+The folder's top is the Handler layer. `register.ts` keeps the table of commands to itself.
 
 #### Page, `dev/spot/src/`
 
@@ -201,7 +291,97 @@ The folder's top is the Handler layer. The E2E test's double of the mod and `rec
   what both use, such as `cut`, and `withSeen` takes that from there, so that the form of `seen` is
   written once.
 
+#### State
+
+State is what the user decides and nothing else gives, or what a part must remember to go on. Each
+piece has one holder, which alone changes it, and what can be worked out from another piece is held
+nowhere.
+
+| Holder | What it holds | How long it stays |
+|---|---|---|
+| App | The token | While the page is open, from the page's address |
+| App | The language and the color scheme | Kept in Preferences. Until the user picks, the browser's |
+| Page | Local or PR, and the open file | In the page's address, and in the View for the next visit |
+| Page | Rendered or source, and the messages seen | Kept in the View |
+| Page | The width of each pane, and whether the file list is hidden | Kept in Preferences |
+| Page | The open card, with the lines of a new comment | Kept in the View, and closed as another file opens |
+| Page | What the user is writing, by its place | Until the server has kept it. It stays as another file opens, and a reload drops it |
+| Page | Whether Translate is on | For the open file alone |
+| Page | The heading that a followed link names | Until the page has scrolled to it |
+| Feature, UI component | What the user loses nothing by, such as a pressed button's wait, a measured height, or Point | While it's drawn |
+| server | The review and the View, in `.spot/` | As long as the working tree |
+| server | The models and the rest of Preferences, in spot's data folder | In every repository |
+| server | What the session does, the commands not yet pulled, and the permission requests not yet answered | While the server runs |
+| mod | The works that run and wait, each thread's worker, what each has heard, what's untold while no server runs, and the review as last read | While the session's process runs |
+| mod | The server's address and token | Kept from the session's end until it's resumed |
+
+The page only shows the threads, the session, the models, the files, and the diffs, as the server
+last gave them.
+
 ### Interface
+
+#### Contract: what two parts share
+
+Task 013 writes each form as a valibot schema, with its type and, where a part reads it, its check
+named `<name>Of`, such as `treeOf`. A form that today's code has keeps its name and fields.
+
+| Module | Form | What it holds |
+|---|---|---|
+| `reads.ts` | `Tree` | `{ paths: string[] }` |
+| | `FileLines` | `{ lines: string[] }` |
+| | `Keys` | `{ submit: string[]; newline: string[] }` |
+| | `PullRequestFiles` | `{ base: string; paths: string[] }` |
+| | `Diff` | `{ diff: string; sides: { old: string; new: string } \| null }` |
+| | `HtmlAddress` | `{ address: string }` |
+| `commands.ts` | `PageCommand` | `{ command, params }`, `command` one of `comment`, `reply`, `again`, `passage`, `names`, `compact`, `clear` |
+| | `ThreadCommand` | The `PageCommand` of `comment`, `reply`, or `again`, with its `id` |
+| | `Command` | What the mod pulls: `{ id, command, params }`, `command` one of `comment`, `reply`, `passage`, `names`, `compact`, `clear`, `stop` |
+| `preferences.ts` | `PreferencesChange` | Each field of `Preferences`, left out, a value, or `null` |
+| `models.ts` | `WorkerModel` | `"opus"`, `"sonnet"`, or `"haiku"` |
+| `session.ts` | `Session` | Today's: `isBusy`, `branch?`, `pullRequest?`, `context?` |
+| | `SessionStatus` | `isBusy` and `context?` |
+| `mod.ts` | `ToldByMod` | As under [Mod](#mod-what-crosses-the-layers) |
+
+The `params` of each command keep today's fields. A new comment's worker answers `{ taken: true }`,
+`compact` and `clear` answer `{ text }`, `passage` and `names` answer what `contract/translation.ts`
+says, and a refused command answers `{ error }`. The events keep their names and data, in
+`contract/events.ts`.
+
+The mod starts `bun <plugin>/server/main.ts` with today's `SPOT_*` settings, and the server prints
+`ready http://<host>:<port>/` once it listens.
+
+The page asks these, each with the token as today:
+
+| Request | Takes | Gives |
+|---|---|---|
+| `GET /api/events` | | The stream of events |
+| `GET /api/tree` | | `Tree` |
+| `GET /api/file?path=` | | `FileLines` |
+| `GET /api/keys` | | `Keys` |
+| `GET /api/pull-request` | | `PullRequestFiles` |
+| `GET /api/diff?base=&path=` | | `Diff` |
+| `GET /api/images/<path>` | | The image's bytes |
+| `GET /api/html?path=` | | `HtmlAddress` |
+| `POST /api/commands` | `{ id }` with a `PageCommand` | 202, `{ id }` |
+| `POST /api/permissions` | `{ id, request, decision }` | 202 |
+| `POST /api/threads/<id>/stop` | | 202 |
+| `DELETE /api/threads/<id>` | | 204 |
+| `PUT /api/view` | `View` | 204 |
+| `PATCH /api/preferences` | `PreferencesChange` | The whole `Preferences` as then kept |
+
+`GET /html/<key>/<path>` and `GET /spot-probe` stay as today. The mod asks these over the socket:
+
+| Request | Takes | Gives |
+|---|---|---|
+| `GET /commands` | | `Command[]` |
+| `GET /review` | | `Thread[]` |
+| `GET /model` | | `{ model?: WorkerModel }` |
+| `POST /permissions` | `{ id, request, tool, input }` | Once decided or ended, `{ decision?: Decision }` |
+| `POST` to each `to` of `ToldByMod` | The rest of its `ToldByMod` | 204 |
+| `POST /stop` | | 204 |
+
+A refusal of either side is its status of the table below, with the words in plain text after
+`spot: `.
 
 #### Server: what crosses the layers
 
@@ -223,7 +403,8 @@ class Refusal extends Error { readonly why: Why }
 | `unkept` | 500 | A record that can't be written |
 | `failed` | 502 | Git or `gh` failed, or `gh` has no pull request |
 
-The answer's body holds the words, in plain text after `spot: `, as today.
+As today, a record that can't be read keeps the server from starting, and `main.ts` says which file
+to mend.
 
 ```ts
 // infra/git.ts: every call but top() is asynchronous, so that a slow one holds up no other answer.
@@ -306,7 +487,7 @@ type Files = {
 type Diffs = {
   pullRequest(): Promise<PullRequestFiles>;
   diff(base: string, path: string): Promise<Diff>;
-  header(): Promise<Pick<Header, "branch" | "pullRequest">>;
+  header(): Promise<Pick<Session, "branch" | "pullRequest">>;
   forgetPullRequest(): void;
 };
 ```
@@ -342,16 +523,7 @@ type Diffs = {
   work is done or ended, right after `forgetPullRequest`. It's told by `session`, joined to the last
   status that the mod gave. A failure of `gh` leaves the pull request out, as today.
 
-The page's reads are answered at once, no longer over the stream:
-
-| Request | Gives |
-|---|---|
-| `GET /api/tree` | `Tree`, `{ paths }` |
-| `GET /api/file?path=` | `FileLines`, `{ lines }` |
-| `GET /api/keys` | `Keys`, `{ submit, newline }` |
-| `GET /api/pull-request` | `PullRequestFiles`, `{ base, paths }` |
-| `GET /api/diff?base=&path=` | `Diff`, `{ diff, sides }` |
-| `PATCH /api/preferences`, in place of `PUT` | The whole of Preferences as then kept |
+The page's reads are answered at once, no longer over the stream.
 
 - `base` stays with the diff, so that the list and each diff that the page shows start at one
   commit.
@@ -359,7 +531,6 @@ The page's reads are answered at once, no longer over the stream:
   model going back to the session's. App holds the language and the scheme, Page the widths and
   whether the file list is hidden, and the server the models, so each sends its own and none writes
   over another's.
-- The other routes keep their paths.
 
 The limits stay: 1 MiB for a file and for a diff, as a longer one is slow to draw, and 3 MiB for one
 pull of commands. A file is binary by a NUL in its first 8000 bytes. The server has what `gh` and
@@ -606,31 +777,27 @@ The prompts keep their words, as this work changes none: `plugins/spot/agents/wo
 
 ### Gaps
 
-None stops the work. Each is a place that the architecture's tree or tables don't name, with what
-the design does meanwhile.
+None stops the work. Each is a place where the strategy, as main holds it, is off from what this
+design builds, for task 012 to bring in step.
 
-- Directory structure, server: no concern holds what the session does, the commands not yet pulled,
-  and the permission requests not yet answered, which State gives the server. It's
-  `server/domain/session.ts` here.
-- Directory structure, mod: `hooks/domain/` names no place for where the page opens in a sandbox,
-  nor the top of `hooks/` one for starting and stopping the server. They're `domain/sandbox.ts` and
-  `lifecycle.ts`.
-- Layers, contract: it gives the form of what the parts send one another, while the ports, the rule
-  on an address that means every one, and the proof of the server are rules that two parts share.
-  They're `contract/address.ts`.
-- Layers, Domain, and Directory structure, `src/app/`: neither `a layer imports only what this table
-  names` nor `Only App imports` says whether a type counts. Here a type may be imported of what a
-  layer is handed.
-- Test strategy, layout testing: `gets too narrow to read` at a 900-pixel window doesn't hold today
-  and isn't meant to be mended, as [Layout](#layout) says.
+- Components and Flows: they give the repository's reads to scripts that the mod runs, where the
+  server reads it.
+- Components: `no tool checks the direction between these layers`, where Oxlint holds it, as
+  [Dependency rule](#dependency-rule) says.
+- Test strategy: no row for layout testing, which [Layout](#layout) makes a test that CI runs at
+  each push, as widths and movement broke in issues #205, #257, and #297.
+- Test strategy, scenario testing: it names no main thing that the user does. The design takes the
+  README's: comment, reply, resolve, question, choice, permission, stop, pull request, HTML, JSON,
+  translation, and coming back. The buttons for the language, the scheme, and the models, and
+  Compact and Clear, stay with the unit tests.
 
 ## Test cases
 
 ### E2E cases
 
 The product holds prompts, so no case stands for a key result: the user's own E2E run tries that.
-These are the scenario and layout tests that the architecture's test strategy names, in a real
-browser with the real server.
+These are the scenario tests of the strategy's Test strategy and the layout tests, in a real browser
+with the real server.
 
 Each is an entry of `CASES` in `tests/e2e/case.ts` with a spec and a pilot record, as `tests.sh`
 takes the report's word alone and the report reads `CASES`: a spec outside it could fail unseen. A
@@ -650,7 +817,7 @@ the recorded works rest on it.
 | `cards` | tidy as `video/pull-request.sh` makes it | The user comments on `README.md`, line 7, picks the recommended option on the card, then comments on the commands of the last slide, lines 31-32, and allows the permission card | The reply names the option and the fix shows in the file; the second card ends as allowed, and the slide's fix shows |
 | `return` | `README.md` shown as source, with an open thread whose work runs | The server stops and starts on the same port, and the user then opens the address in a new tab | The first page links again and shows the thread still **Doing**; the new tab shows the same file as source with the thread open |
 | `layout` | Each main screen at 1280 pixels, then at 900 | It's drawn | What [Layout](#layout) names holds |
-| `draft`, with task 005 | A comment half written on `README.md` | The user opens `src/tidy/cli.py`, comes back, and opens the form again; then sends it while `.spot/` can't be written, and again once it can | The text is there; then the form keeps it and says why, and no thread shows; then its thread shows |
+| `draft`, with task 017 | A comment half written on `README.md` | The user opens `src/tidy/cli.py`, comes back, and opens the form again; then sends it while `.spot/` can't be written, and again once it can | The text is there; then the form keeps it and says why, and no thread shows; then its thread shows |
 
 - `translation` replays `translated` of `dev/spot/video/replies.json`, the recorded answer for this
   very file, found by what the page asks, the names among it. It leaves nothing out, so the page asks
@@ -661,7 +828,7 @@ the recorded works rest on it.
   comment's `seen`, as it does today, since they were recorded before a comment carried it.
 - `draft` makes `.spot/` unwritable by putting a file in its place, as a folder's mode doesn't stop
   a test that runs as root.
-- With step 5 of task 004 the double runs no script. The line `ran` goes from `records.ts`, and from
+- With task 017 the double runs no script. The line `ran` goes from `records.ts`, and from
   the pilots by running them again. The double of `gh` then answers the one call of
   `infra/github.ts`, recorded from the real `gh`.
 
@@ -693,7 +860,8 @@ case takes it as one of the buttons of the header that it lies over.
 engine, with `process.spawn` and `http.fetch` carried to the real server, and the page's side asked
 over HTTP. It lies with the mod's tests, as only these are left out of the type check, which has no
 types of Claude Code's engine. The engine's other answers stay recorded. The clock is the double's,
-so a case waits for no pull.
+so a case waits for no pull. Task 018 writes the cases that hold on today's code, and task 017 adds
+those marked with it.
 
 | Case, with what it supports | Given | When | Then |
 |---|---|---|---|
@@ -703,9 +871,9 @@ so a case waits for no pull.
 | Resolve, P4.3 and P2.3 | A work under way with a permission card open, and a comment that waits on the same file | The page resolves the first one's thread, and its worker writes once more and ends as stopped | The hook gives what the hooks beneath gave, the tool answers `It's in the thread.`, the terminal says nothing, and the second starts |
 | A permission, P2.3 | A worker that asks to edit | The page allows it | The hook gives Claude Code `allow`, and the card ends |
 | The server gone and back, P3.4 | A work under way as `/spot:dn` runs | Its worker writes and ends, and `/spot:up` runs | The thread shows the message and **Done** |
-| A refused message, P3.5, with task 004 | `.spot/` unwritable | The worker writes a message | The tool tells the worker that it isn't in the thread, and the page shows none |
-| A refused end, P3.5, with task 004 | The same | The worker reports | The terminal says how the work stands |
-| The header, S2, with task 004 | A branch with a pull request | A turn ends, then a work | `gh` ran once after each, and the page is told the branch and the pull request |
+| A refused message, P3.5, with task 017 | `.spot/` unwritable | The worker writes a message | The tool tells the worker that it isn't in the thread, and the page shows none |
+| A refused end, P3.5, with task 017 | The same | The worker reports | The terminal says how the work stands |
+| The header, S2, with task 017 | A branch with a pull request | A turn ends, then a work | `gh` ran once after each, and the page is told the branch and the pull request |
 
 ### Unit cases
 
@@ -779,7 +947,4 @@ None.
 
 ### Gaps
 
-- Test strategy, scenario testing: `each main thing that the user does` lists none. The design takes
-  the README's: comment, reply, resolve, question, choice, permission, stop, pull request, HTML,
-  JSON, translation, and coming back. The buttons for the language, the scheme, and the models, and
-  Compact and Clear, stay with the unit tests.
+None beside those of the skeleton.
