@@ -33,6 +33,28 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend plugins/rn/domain/best-practices/prompt/template.md so that its note on the steps agrees with N6 and N17.",
+      "kind": "meta",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "task": "Mend plugins/rn/domain/orchestrator.md so that it says once when the orchestrator commits, and the reason in plugins/rn/domain/scripts/repository/trial.py's docstring that rests on it.",
+      "kind": "prompt",
+      "rests_on": [
+        "What roles changed at the same time is committed once the last of them ends, after the whole repository's checks run once for them together, each thing done in a commit of its own. A role that ran alone has its work committed at its end, as before.",
+        "No script changes what it does: in trial.py, only the docstring's words."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

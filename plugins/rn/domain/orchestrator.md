@@ -347,14 +347,14 @@ course that the work took, and a search where those don't hold it.
   line there costs the user its upkeep at every later change. Anything finer lies in the code and
   its tests, so a finding that asks for it in the strategy adds nothing there. A finer line already
   there that the work makes untrue comes out.
-- Commit and push the work yourself at each role's end, and at each other end of a purpose, such as
-  the aim the user agreed to or a stop, each commit and the pull request in the shape of the
-  repository's recent ones. So each commit says one thing done, the branch holds the latest Round of
-  each task under way for `/rn:up` to go on from, and nothing rn makes lies only on the user's
-  computer.
-- What roles changed at the same time waits for the last of them to end. Then run the checks that
-  the repository runs before a push once for them together, as each ran them on its own files alone,
-  and commit it, each failed check a fact to weigh.
+- Commit and push the work yourself, each thing done in a commit of its own, each commit and the
+  pull request in the shape of the repository's recent ones. Commit a role's work at the role's end
+  where it ran alone. Where roles changed files at the same time, commit their work once the last of
+  them ends, as a commit before then could take another's half-made change. First run the checks
+  that the repository runs before a push once for them together, as each ran them on its own files
+  alone, each failed check a fact to weigh. Commit at each other end of a purpose too, such as the
+  aim the user agreed to or a stop. So the branch holds the latest Round of each task under way for
+  `/rn:up` to go on from, and nothing rn makes lies only on the user's computer.
 
 #### Starting a role
 
