@@ -229,6 +229,16 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Refactor spot's documents across the pull request.",
+      "kind": "architecture",
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

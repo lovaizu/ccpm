@@ -70,7 +70,7 @@
   <text class="kind mid" x="150.0" y="560" text-anchor="middle">words of each page layer; uses no layer</text>
   <rect class="box" x="390" y="60" width="210" height="60" rx="0"/>
   <text class="name mid" x="495.0" y="85" text-anchor="middle">main</text>
-  <text class="kind mid" x="495.0" y="105" text-anchor="middle">starts the server</text>
+  <text class="kind mid" x="495.0" y="105" text-anchor="middle">makes each layer, and starts</text>
   <rect class="box" x="390" y="170" width="210" height="60" rx="0"/>
   <text class="name mid" x="495.0" y="195" text-anchor="middle">Handler</text>
   <text class="kind mid" x="495.0" y="215" text-anchor="middle">for the page, for the mod</text>
@@ -82,7 +82,7 @@
   <text class="kind mid" x="495.0" y="435" text-anchor="middle">one place for each thing outside</text>
   <rect class="box" x="760" y="170" width="210" height="60" rx="0"/>
   <text class="name mid" x="865.0" y="195" text-anchor="middle">Handler</text>
-  <text class="kind mid" x="865.0" y="215" text-anchor="middle">hears Claude Code, main too</text>
+  <text class="kind mid" x="865.0" y="215" text-anchor="middle">the entry, which hears Claude Code</text>
   <rect class="box" x="760" y="280" width="210" height="60" rx="0"/>
   <text class="name mid" x="865.0" y="305" text-anchor="middle">Domain</text>
   <text class="kind mid" x="865.0" y="325" text-anchor="middle">works, prompts, translation</text>
@@ -103,16 +103,18 @@
   <path class="line" d="M495,120 L495,166" marker-end="url(#arrow)"/>
   <path class="line" d="M495,230 L495,276" marker-end="url(#arrow)"/>
   <path class="line" d="M600,90 L625,90 L625,420 L604,420" marker-end="url(#arrow)"/>
-  <text class="label halo end" x="586" y="151" text-anchor="end">makes</text>
+  <text class="label halo end" x="617" y="151" text-anchor="end">makes</text>
   <path class="line dashed" d="M495,340 L495,386" marker-end="url(#arrow)"/>
   <text class="label halo start" x="505" y="369" text-anchor="start">as handed</text>
   <path class="line" d="M865,170 L865,124" marker-end="url(#arrow)"/>
   <text class="label halo start" x="875" y="149" text-anchor="start">hears, calls</text>
   <path class="line" d="M865,230 L865,276" marker-end="url(#arrow)"/>
   <path class="line" d="M760,200 L735,200 L735,420 L756,420" marker-end="url(#arrow)"/>
-  <text class="label halo start" x="745" y="254" text-anchor="start">makes</text>
+  <text class="label halo start" x="745" y="254" text-anchor="start">makes, calls</text>
   <path class="line dashed" d="M865,340 L865,386" marker-end="url(#arrow)"/>
   <text class="label halo start" x="875" y="369" text-anchor="start">as handed</text>
+  <path class="line dashed" d="M970,435 L980,435 L980,90 L974,90" marker-end="url(#arrow)"/>
+  <text class="kind mid" x="150.0" y="487" text-anchor="middle">a layer may use each layer below it</text>
   <path class="line" d="M270,200 L386,200" marker-end="url(#arrow)"/>
   <text class="label halo mid" x="330" y="222" text-anchor="middle">asks, sends</text>
   <path class="line" d="M270,90 L330,90 L330,185 L386,185" marker-end="url(#arrow)"/>

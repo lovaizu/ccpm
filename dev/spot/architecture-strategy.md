@@ -94,8 +94,8 @@
   figure of the layers shows, so that a change to a layer reaches only the layers that use it.
 - Only App and Page call the server, and a Feature takes what it shows, and what it can ask for, in
   its props, so that a Feature is tried with no server.
-- The entry point of the server and of the mod makes Infra and hands it to Domain, which imports
-  none of it, so that what spot decides is tried without Git or a running server.
+- Domain takes of Infra at most its types, as the server's entry point and the mod's Handler hand it
+  what it calls, so that a developer tries what spot decides without Git or a running server.
 - Each state has one holder, and what the server keeps of the page's state for a later visit is a
   record, not a second holder, so that no two copies disagree.
 - The page shows the Threads, the Session status, Files, and Diffs only as the server last gave
@@ -134,7 +134,7 @@ Oxlint fails on an import cycle and on an import that goes against the direction
 | The server's address and token | mod | As long as the session, including when it's resumed |
 | The token, and the language and color scheme shown | page, in App | While the page is open |
 | The View and the pane widths shown | page, in Page | While the page is open |
-| What the user is writing | page, in Page | Until the server has kept it, or the page reloads |
+| What the user is writing | page, in Page | Until the server has kept it, the user drops it, or the page reloads |
 | Translations and Names | page, in Page | Until the browser's storage fills |
 
 ### Flows

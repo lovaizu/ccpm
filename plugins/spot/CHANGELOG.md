@@ -4,7 +4,7 @@
 
 ### Changed
 
-- What you're writing on the page, a comment, a reply, or your picks on a card, stays as you open another file, until you send or cancel it, resolve its thread, or reload the page.
+- What you're writing, such as a comment or your picks on a card, now stays as you open another file.
 - Where a file can't be read, its threads and what you're writing in them stay beside it.
 - Turning **Translate** off and on again asks again for the parts that didn't get a whole translation.
 - The file list, files, and diffs open sooner.

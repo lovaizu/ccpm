@@ -22,16 +22,7 @@
     "what": "spot を直すとき、どこを直すかがアーキテクチャ文書で決まり、コードもそのとおりになっているようにする。",
     "why": "直しが早く届き、ほかの所が壊れず、フィードバックが失われないようにするため。"
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Refactor spot's documents across the pull request.",
-      "kind": "architecture",
-      "refactor": "refactor-doc",
-      "stage": "refactoring",
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "2026-12-24 にユーザーが、これまでの変更は残してよいので、rn の最初の手順からやり直すよう求めた。始めの依頼と後の連絡に dog が足した指示は取り消された。効くのは、Issue #325、ユーザーの言葉と記されたもの、このセッションでユーザーが直接決めたことだけ。前の作業の記録は、この枝の履歴(da18ee17d)にある。",
     "会話は日本語、成果物はリポジトリの英語。",
@@ -79,7 +70,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",

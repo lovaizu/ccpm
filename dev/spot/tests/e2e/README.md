@@ -157,11 +157,9 @@ in this file's history. Its records and checks gave way to these when spot's wor
    demo project makes anew, so one run of each case on each push that reaches spot is enough.
 4. Three runs of each case, the cases side by side and beside the unit tests: each check passed, and
    the report answered yes each time, so the cases don't lean on each other.
-
 5. Three runs of each of the eleven cases, by `--repeat-each=3` with `--workers=5`: each check
    passed, the report answered yes, and each Then held in all three runs of its case.
    [records/pilot/](records/pilot/) holds a run of each case added since stage 2 in the same way.
-
 6. Once the server, the mod, and the page were joined, three runs of each of the twelve cases, by
    `--repeat-each=3` with `--workers=5`: each check passed, the report answered yes, and each Then
    held in all three runs of its case. [records/pilot/](records/pilot/) holds the first run of each

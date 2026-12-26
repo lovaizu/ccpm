@@ -40,8 +40,9 @@ never gives, such as `gh` output that names no pull request, changes only that f
 Where the Given names what no record can hold, such as a program that never answers or one missing
 from the `PATH`, the double stands in for that alone.
 
-One double stands in for a part of spot: `virtual:file-routes` in
-[router.test.ts](unit/page/router.test.ts), as only Vite's plugin serves a route's module.
+Two doubles stand in for a part of spot, as only Vite's plugin serves a route's module:
+`virtual:file-routes` in [router.test.ts](unit/page/router.test.ts), and the router in
+[App.test.ts](unit/page/App.test.ts).
 
 Where happy-dom, the browser that the page's tests run in, departs from the HTML standard on a
 point that a case rests on, the case puts the standard's way back for that point alone, naming its
