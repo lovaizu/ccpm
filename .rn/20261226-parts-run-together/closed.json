@@ -143,6 +143,15 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "completed"
+    },
+    {
+      "id": "012",
+      "task": "Mend in plugins/rn/domain/orchestrator.md when a work stays whole, by what the runs measured.",
+      "kind": "prompt",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
     }
   ]
 }

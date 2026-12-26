@@ -107,8 +107,8 @@ what it takes.
   tests, found before they're divided, as else each part waits for it or mends it again. Each part's
   task then makes and tests it on that alone. A last task, its next generator even in a mend, so
   another role judges it, tries the joined whole as its people use it and mends what fails, as
-  parts that each pass may still not fit. Where bringing the parts together costs more time than
-  dividing saves, the work stays whole.
+  parts that each pass may still not fit. A work that one role makes in a few minutes stays whole,
+  as the trials that dividing adds take longer than it saves.
 - A task is done once what it made passes its checks and is committed. Its push waits while others'
   unfinished work fails the checks before it, at latest until the last task, as skipping them ships
   failures.
