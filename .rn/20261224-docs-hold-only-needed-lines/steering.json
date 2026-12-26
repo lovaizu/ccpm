@@ -32,7 +32,7 @@
         "dev/rn/product-vision.md and dev/dog/product-vision.md show the form that ccpm's product visions take."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
