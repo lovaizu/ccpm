@@ -88,12 +88,13 @@ Unit tests test each part against its contract.
 
 ## Architecture
 
-Integration tests test the joined parts against the user stories. The architecture strategy draws the
-roles and the handoffs that these tests cross.
+Integration tests test the handoffs between the parts, and to an outside system, which the
+architecture strategy draws or the components' roles tell. The user stories tell which handoffs to
+cross.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|
-| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | The joined parts against each user story, across each interface between two parts or to an outside system. | Every case passes. | SWEBOK, CTFL, Fintan |
+| Integration testing | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Each handoff between two parts or to an outside system, crossed as the user stories tell. | Every case passes. | SWEBOK, CTFL, Fintan |
 | Reliability testing | Quality | When a fault or an interruption must not lose data or state, beyond what the user stories already promise. | Fault tolerance and recoverability, as ISO/IEC 25010 defines them: whether the product works as intended despite faults, and recovers the data directly affected. | The product recovers from each fault that its cases name, with no data lost. | ISO/IEC 25010, CTAL-TTA, Fintan |
 | Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that its cases name is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
 | Privacy testing | Quality | When the product handles personal data. | Whether the product uses personal data only as it allows. | No personal data reaches a use that the product doesn't allow. | SWEBOK |

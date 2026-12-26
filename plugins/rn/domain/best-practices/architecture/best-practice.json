@@ -26,10 +26,11 @@
      {
       "id": "N2",
       "about": "User stories",
-      "what": "Does each user story say in one sentence, in the role's words, who wants what, with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?",
-      "why": "The stories give the scope of all that follows, so a developer sees what the product is built for and what lies outside it. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) leaves the solution open, and a story that names a means, such as a command, states a design as a want, so that no one asks whether the design serves the want.",
+      "what": "Does each user story say in one sentence, `As a <role>, I want <want>, so that <why>.` in the role's words, with a why that says more than the want and with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?",
+      "why": "The stories give the scope of all that follows, so a developer sees what the product is built for, why each role wants it, and what lies outside it. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) leaves the solution open, and a story that names a means, such as a command, states a design as a want, so that no one asks whether the design serves the want.",
       "items": [
-       "To find what each role is after, take each objective of the users and each promise that the product makes them, as agreed, and ask what value the role takes away on its own from a use of the product, such as a deliverable, or a pause and a pick-up. Write it as a story in the role's words.",
+       "To find what each role is after, take each objective of the users and each promise that the product makes them, as agreed, and ask what value the role takes away on its own from a use of the product, such as a deliverable, or a pause and a pick-up. Write it as a story, `As a <role>, I want <want>, so that <why>.`, in the role's words.",
+       "So that no one who changes the product has to guess what a story is for, take its why from what's on record, such as a decision of the user, and ask what the want gets the role there. Where nothing on record gives it, judge it from the product vision, the desired state of the issue, then what the product does, in this order, since the earlier says more of what the role is after. Write what says more than the want does: `so that my order is paid` only says `I want to pay for my order` again. Where these point to different wants, end with `point`, since only the user can settle what the role wants.",
        "So that each story is a want and not a step toward one, leave out a want that brings no value on its own, such as answering a question, unless the role wants that means itself, such as working within the tool they already use.",
        "So that the stories give the whole scope, name for each objective and each promise the story that carries it, and add one only where none does."
       ]
@@ -66,7 +67,7 @@
       "id": "N5",
       "about": "Components",
       "what": "Does each component state its role, what it answers for toward the user stories, in one sentence, with no two components answering for the same?",
-      "why": "A developer finds the one part that a change belongs to, and leaves the rest to the others. Two components that answer for the same thing each hold a copy of it, and the copies drift apart. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) gives each module one decision that's hard to make or likely to change.",
+      "why": "A developer finds the one part that a change belongs to, and leaves the rest to the others. Two components that answer for the same thing each hold a copy of it, and the copies drift apart. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) has each component hide from the others a decision that's hard to make or likely to change.",
       "items": [
        "To find the components, walk the user stories, and ask which decisions that are hard to make or likely to change the product takes to bring them about, such as how a payment is taken. Give each to one component, and join two that would always change together.",
        "So that a developer knows what to build there and what to leave to the others, write what the component answers for, not its tasks, such as `Answers for taking the payments`.",
@@ -147,7 +148,7 @@
       "id": "N12",
       "about": "Directory structure",
       "what": "Does Directory structure show the folder that each component lies in, with no single files?",
-      "why": "A developer making a change finds the one place it belongs. Simon Brown's package by component, in Robert C. Martin's *Clean Architecture*, lays out the code by the components that the architecture draws.",
+      "why": "A developer making a change finds the one place it belongs. Folders that follow the layers and components that the architecture draws lead from the drawing to that place.",
       "items": [
        "So that a component has one place, lay out the folders by component, within their layers.",
        "So that the list leads from a component to its place, show each folder by its real name, nested as on disk, down to the folder that holds a component and no further, with the component or the purpose beside it.",

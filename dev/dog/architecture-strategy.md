@@ -2,18 +2,30 @@
 
 ## User stories
 
-- The user wants several pieces of their work going at once.
-- The user wants to talk each piece through themselves, in a place of its own.
-- The user wants to work in the terminal tools that they already have.
-- The user wants to say only once what they value, what they check, and how their work goes.
-- The user wants each piece ready to work in without setting it up themselves.
-- The user wants a piece's change tried as they'd use it before they merge it.
-- The user wants CI failures mended without having to explain to anyone how to look into them.
-- The user wants to stop their work and go on with it later on any of their computers.
-- The user wants to set one piece aside while the others go on.
-- The user wants nothing of an ended piece left for them to clear up.
-- The user wants nothing of theirs lost, closed, or merged without their agreement.
-- The user wants their secrets to stay out of what's kept of their work.
+- As a user, I want several pieces of my work going at once, so that no piece waits for another,
+  while my own time goes only to what I alone can decide.
+- As a user, I want to talk each piece through myself, in a place of its own, so that each ends up
+  as I mean it.
+- As a user, I want to work in the terminal tools that I already have, so that I needn't change how
+  I work to use dog.
+- As a user, I want to say only once what I value, what I check, and how my work goes, so that each
+  piece and each review follows it.
+- As a user, I want each piece ready to work in without setting it up myself, so that I don't find
+  midway that something it needs is missing.
+- As a user, I want a piece's change tried as I'd use it before I merge it, so that I'm not the
+  first to meet what its maker couldn't see.
+- As a user, I want CI failures mended without having to explain to anyone how to look into them, so
+  that my time goes to what I alone can decide.
+- As a user, I want to stop my work and go on with it later on any of my computers, so that I can
+  work when and where it suits me.
+- As a user, I want to set one piece aside while the others go on, so that it asks nothing of me
+  until I take it up again.
+- As a user, I want nothing of an ended piece left for me to clear up, so that clearing up takes
+  none of my time.
+- As a user, I want nothing of mine lost, closed, or merged without my agreement, so that nothing
+  happens that I can't take back.
+- As a user, I want my secrets to stay out of what's kept of my work, so that whoever comes to read
+  those records can't use them.
 
 ## Solution strategy
 

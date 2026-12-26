@@ -2,19 +2,32 @@
 
 ## User stories
 
-- The user wants a deliverable that the people it's for can use for what they're after.
-- The user wants to try a working version early.
-- The user wants to decide only what's theirs, and leave the rest of the work to rn.
-- The user wants long work to go on while they're away.
-- The user wants each need that they named to stay in sight until they decide on it.
-- The user wants to choose the stages of development that their work goes through.
-- The user wants to choose the AI model that each part of their work runs on.
-- The user wants to talk, and have the work written, in the languages they choose.
-- The user wants to know where their work stands.
-- The user wants to stop the work and go on with it later, losing nothing.
-- The user wants to call the work off, keeping what they choose of it.
-- The user wants what was made fast to end up as well designed as the rest.
-- The user wants their repository to change only as they agreed.
+- As a user, I want the deliverable that I mean, so that the people it's for can use it for what
+  they're after.
+- As a user, I want to try a working version early, so that what doesn't serve shows before the rest
+  is built.
+- As a user, I want to decide only what's mine, and leave the rest of the work to rn, so that I
+  spend no time answering what my purpose already says.
+- As a user, I want long work to go on while I'm away, so that it doesn't stand still for hours
+  until I'm back.
+- As a user, I want each need that I named to stay in sight until I decide on it, so that no one but
+  me decides what's dropped.
+- As a user, I want to choose the stages of development that my work goes through, so that it takes
+  only those that it needs, such as no design stage for a design that I already hold.
+- As a user, I want to choose the AI model that each part of my work runs on, so that the judging
+  keeps its quality while the rest spends less of my usage.
+- As a user, I want to talk, and have the work written, in the languages I choose, so that I can
+  follow what rn says, and those who read the work can read it.
+- As a user, I want to know where my work stands, so that I notice where it skips a part of the
+  development.
+- As a user, I want to stop the work and go on with it later, losing nothing, so that I can work
+  when it suits me.
+- As a user, I want to call the work off, keeping what I choose of it, so that nothing that I no
+  longer need is left for me to clear up.
+- As a user, I want what was made fast to end up as well designed as the rest, so that a person can
+  read, understand, and change it easily.
+- As a user, I want my repository to change only as I agreed, so that my own work there stays as I
+  left it.
 
 ## Solution strategy
 

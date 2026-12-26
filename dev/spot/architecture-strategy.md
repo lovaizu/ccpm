@@ -2,24 +2,34 @@
 
 ## User stories
 
-- The user wants what catches their eye in Claude Code's work fixed as they meant it, by saying only
-  what to fix.
-- The user wants to give the next piece of feedback without waiting for the answer to the last.
-- The user wants to read each answer beside what it's about, when it suits them, and see which
-  feedback is done.
-- The user wants to judge what Claude Code made as its readers meet it, such as a document as it
-  reads or a slide deck as it works.
-- The user wants to review what their branch's pull request changes, with each fix as it's made.
-- The user wants each fix to reach their branch's pull request without asking for it.
-- The user wants to read what Claude Code made in English or Japanese, as if it had been written in
-  that language.
-- The user wants to give each piece of feedback once, and have it followed from then on.
-- The user wants to talk in the terminal about their feedback without telling it again.
-- The user wants to stop reviewing and pick it up later where they left off.
-- The user wants to review without leaving the way they already work in Claude Code.
-- The user wants to pay for no more than they ask for.
-- The user wants their code to reach no one else.
-- spot's developer wants to change one part of spot without breaking another.
+- As a user, I want what catches my eye in Claude Code's work fixed as I meant it, by saying only
+  what to fix, so that I don't spend time telling which place I mean.
+- As a user, I want to give the next piece of feedback without waiting for the answer to the last,
+  so that I'm done with my review sooner.
+- As a user, I want to read each answer beside what it's about, when it suits me, and see which
+  feedback is done, so that an answer doesn't take me away from what I'm reading.
+- As a user, I want to judge what Claude Code made as its readers meet it, such as a document as it
+  reads or a slide deck as it works, so that what to fix catches my eye.
+- As a user, I want to review what my branch's pull request changes, with each fix as it's made, so
+  that I can point at a changed line and talk it through there.
+- As a user, I want each fix to reach my branch's pull request without asking for it, so that my
+  review waits for no other person.
+- As a user, I want to read what Claude Code made in English or Japanese, as if it had been written
+  in that language, so that I understand it at the first read and can review by it.
+- As a user, I want to give each piece of feedback once, and have it followed from then on, so that
+  the same faults don't come back with later work.
+- As a user, I want to talk in the terminal about my feedback without telling it again, so that I
+  can go on from the page to the terminal in one talk.
+- As a user, I want to stop reviewing and pick it up later where I left off, so that I review at the
+  time that suits me.
+- As a user, I want to review without leaving the way I already work in Claude Code, so that I can
+  start at once, with nothing new to set up or learn.
+- As a user, I want to pay for no more than I ask for, so that my usage is left for the work that I
+  choose.
+- As a user, I want my code to reach no one else, so that I can trust the page with what Claude Code
+  made.
+- As a developer of spot, I want to change one part of spot without breaking another, so that its
+  users get each fix soon and lose no feedback.
 
 ## Solution strategy
 

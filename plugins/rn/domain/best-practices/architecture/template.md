@@ -2,14 +2,17 @@
 
 ## User stories
 
-- `<Role>` wants `<want>`.
+- As a `<role>`, I want `<want>`, so that `<why>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<Role>`: a role of the product's users, by the name they have, or the product's developer or
->   operator for a need of development or operation.
-> - `<want>`: a value that the role takes away on its own, in the role's words, in one sentence
->   with no condition, no exception, and no means of the product.
+> - `<role>`: a role of the product's users, by the name they have, or the product's developer or
+>   operator for a need of development or operation. Write `an` for `a` where the name calls for it.
+> - `<want>`: a value that the role takes away on its own, in the role's words.
+> - `<why>`: what that value gets the role, from what's on record, such as a decision of the user.
+>   Where nothing is, judge it from the product vision, the desired state of the issue, then what
+>   the product does, in this order. It says more than the want does.
+> - Each story is one sentence with no condition, no exception, and no means of the product.
 
 ## Solution strategy
 
