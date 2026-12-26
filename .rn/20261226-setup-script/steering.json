@@ -50,7 +50,8 @@
         "The commands that dev/spot/README.md gives for rebuilding after a change stay."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
