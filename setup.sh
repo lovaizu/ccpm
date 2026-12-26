@@ -10,8 +10,9 @@ fail() {
   exit 1
 }
 
-mise_on_path=$(command -v mise || :)
-mise=${mise_on_path:-$HOME/.local/bin/mise}
+# The PATH of the shell that ran this script, before the script adds to it.
+shell_path=$PATH
+mise=$(command -v mise || echo "$HOME/.local/bin/mise")
 if [ ! -x "$mise" ]; then
   hint="check that curl is installed and reaches https://mise.run and https://github.com"
   # Not piped into sh, which would hide a failed download.
@@ -79,14 +80,29 @@ playwright "$@" \
     "check that you may use sudo, that apt reaches its sources, and that Playwright's download\
  hosts are reachable"
 
+# An activated shell, which sets MISE_SHELL, takes up at its next prompt the tools that this run
+# installed.
+shell_finds_tools() (
+  [ -z "${MISE_SHELL:-}" ] || return 0
+  PATH=$shell_path
+  for tool in mise lefthook uv node bun; do
+    command -v "$tool" >/dev/null || return 1
+  done
+)
+
 echo "setup.sh: this worktree is ready for every check and test."
-if [ -z "$mise_on_path" ]; then
+if ! shell_finds_tools; then
+  shims=${MISE_SHIMS_DIR:-${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims}
   case "${SHELL:-}" in
     */zsh) settings='~/.zshrc' line="eval \"\$($mise activate zsh)\"" ;;
     */bash) settings='~/.bashrc' line="eval \"\$($mise activate bash)\"" ;;
-    *) settings="your shell's settings" line="export PATH=\"$(dirname "$mise"):\$PATH\"" ;;
+    # Shims find the tools in any shell, with no activation of its own.
+    *)
+      settings="your shell's settings"
+      line="export PATH=\"$shims:$(dirname "$mise"):\$PATH\""
+      ;;
   esac
-  echo "setup.sh: your shell doesn't find mise yet. Add this line to $settings, then open a new" \
-    "shell:"
+  echo "setup.sh: your shell doesn't find mise or its tools yet. Add this line to $settings," \
+    "then open a new shell:"
   echo "  $line"
 fi

@@ -12,7 +12,7 @@ Installing a plugin copies only its own folder, so nothing in `dev/` reaches its
 - [Git](https://git-scm.com/downloads): `git --version` shows it.
 - Where mise is missing, [curl](https://curl.se/download.html): `curl --version` shows it.
 - On Linux where Chromium's system libraries are missing, apt, and `sudo` or root:
-  `apt-get --version` shows apt, and `sudo -v` ends with no error where you may use `sudo`, or
+  `apt-get --version` shows apt, and `sudo true` ends with no error where you may use `sudo`, or
   `id -u` prints `0` for root.
 - What [lovaizu/repofiles](https://github.com/lovaizu/repofiles#requirements) needs for the checks
   before each commit, apart from mise, which `setup.sh` installs.
@@ -27,8 +27,8 @@ sh setup.sh
 
 [setup.sh](../setup.sh) installs what the worktree lacks for every check and test, and turns on the
 git hooks. Once all is ready, it prints `setup.sh: this worktree is ready for every check and test.`
-Where your shell doesn't find mise yet, it then prints the line to add to your shell's settings. From
-then on, the checks run before each commit and each push.
+Where your shell doesn't yet find mise or the worktree's tools, such as `bun`, it then prints the
+line to add to your shell's settings. From then on, the checks run before each commit and each push.
 
 ## Walkthrough
 

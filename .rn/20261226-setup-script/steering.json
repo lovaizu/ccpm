@@ -22,42 +22,11 @@
     "what": "Put a setup.sh at the top of ccpm that, run once, makes the worktree it's run in ready for development.",
     "why": "Sandboxes and worktrees are made anew again and again, and the user doesn't want to look up the steps, or find midway what's missing, each time."
   },
-  "tasks": [
-    {
-      "id": "001",
-      "task": "Make setup.sh at the top of the repository, which installs whatever a worktree of ccpm lacks for every check and test to run, and leaves what's there as it is.",
-      "kind": "code",
-      "rests_on": [
-        "It installs mise where it's missing, by mise's official installer (https://mise.run), into ~/.local/bin, and says at its end which line to add where the user's shell doesn't find mise yet. It never edits the user's shell settings.",
-        "It installs the tools that .config/mise/ names, turns on the git hooks by lefthook, and installs the packages that the checks and the tests take: the bun packages of dev/checks/typescript (whose lock holds dev/spot as a workspace), dev/checks/claude-code with its install.cjs, and dev/checks/mermaid, and the Python environment of dev/checks/python with the group test-quality, each from its lock, as lefthook-repo.yml and .github/workflows/suites.yml do.",
-        "It installs Chromium and the system libraries it needs by `playwright install --with-deps chromium` of dev/spot, as Playwright 1.66.0 knows the packages of Debian 13 on arm64. dev/spot/tests/e2e/README.md installs the whole Chromium and CI only its shell, so choose the least that the E2E tests take.",
-        "It asks for sudo and runs apt only where something is missing, so that a second run changes nothing and ends quickly.",
-        "Where a step fails, it stops with a nonzero exit and says what failed and how to mend it.",
-        "No test code: the trial is the real run. This sandbox has no Chromium and none of its libraries, and setup.sh may be run here for real; a machine without mise is a throwaway Docker container. Install nothing on the sandbox by any other way than setup.sh.",
-        "setup.sh of lovaizu/repofiles puts lefthook.yml and .config/mise/conf.d/repofiles.toml here, and is another script, so change neither file."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "002",
-      "task": "Put setup.sh in dev/README.md as the one step of its Installation, with its Requirements, and point dev/spot/tests/README.md and dev/spot/tests/e2e/README.md to it in place of their own installs of packages and Chromium.",
-      "kind": "readme",
-      "rests_on": [
-        "Only the parts on setting up change: the rest of each file stays as it is.",
-        "The documents say what setup.sh really does, so read it, and point to it where its own text already says the fact.",
-        "The commands that dev/spot/README.md gives for rebuilding after a change stay."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The user talks in Japanese, and the deliverables are in English, the repository's language.",
     "rn's orchestrator runs on opus, and every other role on sonnet.",
-    "No tool gets installed in this worktree or sandbox by a way other than setup.sh, so the branch's first push, whose hook installs tools, waits until setup.sh has run here.",
+    "No tool gets installed in this worktree or sandbox by a way other than setup.sh.",
     "Only the user marks the pull request ready and merges it, after dog's review of the finished work with CI passing.",
     "setup.sh makes ready all that every check and test of the repository needs, spot's E2E tests among them, so it installs Chromium and the system libraries it needs, with sudo, by Playwright's own command.",
     "setup.sh installs whatever is missing and leaves what's already there as it is, mise included, so that nothing but the clone has to be there first.",
