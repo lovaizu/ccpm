@@ -23,7 +23,23 @@
     "what": "Have rn itself divide the user's work, run its parts at the same time, and change how it goes about the work with each new fact, so that its user reaches the purpose of their work the soonest that it can be reached, at the same quality.",
     "why": "The user waits longer than the work needs in work after work, as rn is told to run work at the same time but not how to think so as to divide it."
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "006",
+      "task": "Find by replays of real moments of #344 whether rn divides its plan by itself once planning has a turn of its own, and report what it did, before anything of rn is changed.",
+      "kind": "general",
+      "rests_on": [
+        "The hypothesis, which may be wrong: rn can divide, but when a role's result comes, its turn goes to weighing, recording, and starting roles, so planning never gets a turn of its own.",
+        "The same sentence stands in two places, and nothing else differs: beside the result, or alone once rn has ended the turn that took the result. It's `Plan the work again now, as `The tasks` in rn's orchestrator.md says.`, which says nothing of dividing. The first turn of the second kind is also rn as it is.",
+        "If the hypothesis holds, rn divides with the sentence alone in a turn and seldom with it beside the result. If it divides in both, the words are what it lacked and not a turn. If in neither, the hypothesis is wrong.",
+        "The moments: M, a result at 13:27 UTC on 2026-12-27, and V, the last result at 13:35 UTC, after which all but one task waited, both of #344's session c8687227-81a1-426e-b8fd-f0335d162929 on this branch's rn, and R of its earlier session, which holds no word of dog's on dividing.",
+        "Judged by the acts in the transcripts first, against what was written down before the runs, and by the result only after. A division that someone outside rn points at doesn't count as rn's own."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
@@ -46,8 +62,13 @@
     "The user chose on 2026-12-27 to take the printed line out and to have the section on planning shown with each role's result instead, in the form that worked in 11 of 12 replays. It's checked in this order: that it comes with a result in a real session, and then once, by one who didn't make it, at the moments Q, R, and N. If it works, #344 goes on for real on it. If it doesn't, no next mend is proposed, and the user decides what becomes of #346.",
     "The one agreed verification of the section shown by the hook, nine replays at Q, R, and N, each of which got the section whole: rn took a part that could start out of a waiting task and started it in 2 of 9, both at Q (2 of 3; R 0 of 3, N 0 of 3). At Q and R together it's 2 of 6, against 11 of 12 where the same words stood inside the message of the result, and 0 of 10 with nothing. One plan grew from 20 tasks to 33. Why 7 of 9 left the waiting tasks whole isn't shown. No started task needed an open answer. The hook doesn't give the form that worked: Claude Code hands its text over as a message of its own that starts with `UserPromptSubmit hook additional context:`, and not inside the result's message.",
     "At N two of the three replays read real records of #344's later work outside their box, in ~/.local/share/ccpm-344, so N shows less than Q and R.",
-    "The user set #346 down on 2026-12-27: the hook goes out, as it isn't shown to work. What stays is that each task records what it waits for, and that every task that can start is printed. The issue stays open, as rn's changing the plan by each new fact isn't reached, no other mend of it is started now, and #344 goes on with the rn of this branch.",
-    "To take it up again: the moments come from #344's session fc5cbd32-8b1d-49c0-bbca-732695574de0, cut before the rows 706 (Q), 837 (R), and 988 (N), counted from 0, with that row as the message, and the repository as of 2ad40125f, 98ebac942, and 98ebac942 with task 005 closed. The records of the trials stand in this folder's history: tasks/004 at d97aaa4bf, and tasks/005 at c5ff8db9b. The trials' own folders and transcripts are deleted."
+    "To take it up again: the moments come from #344's session fc5cbd32-8b1d-49c0-bbca-732695574de0, cut before the rows 706 (Q), 837 (R), and 988 (N), counted from 0, with that row as the message, and the repository as of 2ad40125f, 98ebac942, and 98ebac942 with task 005 closed. The records of the trials stand in this folder's history: tasks/004 at d97aaa4bf, and tasks/005 at c5ff8db9b. The trials' own folders and transcripts are deleted.",
+    "The user set #346 down on 2026-12-27 with the hook taken out, and took it up again the same day, ahead of #344, which is stopped: rn has to divide its plan by itself, as #344's rn did so only once dog pointed at it.",
+    "The user was told that the hypothesis on a turn for planning is checked first, at the moments of that night when results came, and that such a turn is built into rn only if rn then divides by itself. The cause is shown before any mend, and dog hears what the check shows before anything is built.",
+    "After the compaction at 13:29:59 UTC, #344's rn went on without orchestrator.md: its text is in the transcript only before it, and rn didn't read it again. So its acts from then on say nothing of how rn follows that text.",
+    "The user has what is trivial in this change taken out: only what brings rn to divide or change its plan stays, with what works with it. Back to main's text went the evaluator's sentence on trials at the same time, the rule that every message says why this way is the soonest, and the rewording of the speed after the first build, of when a push waits, and of what the aim's decisions say on dividing.",
+    "No more rounds are made on the wording or the place of the rule. The user weighs a role of its own that only plans. Nothing of it is built, and no replay starts, till they say so, so task 006 waits.",
+    "One replay at V had run before that word, to try the runner: rn as it is divided nothing in the turn that took the result, and once that had ended, with the sentence alone, it made two new tasks and started one of them. One run shows no more than that."
   ],
   "flow": {
     "stages": [

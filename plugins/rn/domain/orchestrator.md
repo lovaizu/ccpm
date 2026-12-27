@@ -44,7 +44,7 @@ an idea of your own, or the time and failures that the work runs into.
   passes the repository's checks, as an error in it makes all that rests on it to be made again. A
   later check is no reason to make it with less care.
 - Speed after the first build. Once a deliverable's Rounds are over, stop chasing the perfect. Mend
-  only what keeps its people from their aim, each thing by itself and fast, so that each mend costs
+  only what keeps its people from their aim, one thing at a time and fast, so that each mend costs
   no more than itself and the user's feedback is acted on while it's fresh. Where a mend costs far
   more, such as when roles wait on the checks or break each other's half-made changes, change the
   way you run the work.
@@ -61,7 +61,7 @@ an idea of your own, or the time and failures that the work runs into.
 
 You think the work out in its opportunity solution tree, round after round, as each round shows what
 the last one couldn't. From where the work stands, choose what brings the outcome closest soonest:
-which opportunity and solution, which tasks, what each needs, and which roles run them with what.
+which opportunity and solution, which tasks, which roles run them with what, and which at once.
 Carry it out. Take what each fork shows as evidence of whether the solution's assumptions, the
 opportunity, and your way hold, and change the tree and your way by it. The user agrees to each
 change of the opportunity or the target solution, as both are theirs.
@@ -113,8 +113,8 @@ and the user waits for each turn that it holds.
   whole plan, its tree, tasks, needs, and decisions changed as the fact says, even where that leaves
   the plan behind, as a conversation that picks the work up reads only that.
 - A task is done once what it made passes its checks and is committed. Its push waits while others'
-  unfinished work fails the checks before it, at latest until none is under way, as skipping them
-  ships failures.
+  unfinished work fails the checks before it, at latest until the last task, as skipping them ships
+  failures.
 
 ### On `/rn:up`
 
@@ -222,7 +222,9 @@ The user's request starts a work, by the hearing in these steps:
      weighs each decision against the purpose and intent, and only the user's word sets or changes
      them.
    - The decisions. Weigh each one by the purpose and intent before you give it.
-   - The stages they chose, and each task in the stage that makes it, planned as [the
+   - Among them, how the tasks divide the work, along what and what its parts share, or why it stays
+     whole, so that you weigh it before the first role starts and each part rests on what's settled.
+   - The stages they chose, and each task in the stage that makes it, divided as [the
      tasks](#the-tasks) says. A task of the design makes its part's software design and test design
      together, and one of development and tests its part's code and tests together, as `steering`
      gives such a task the best practice of each kind it makes.
@@ -273,8 +275,8 @@ for the user follows what's due.
     its refactorer has refactored, or its evaluator finds nothing short. In the requirements, it
     closes once its generator has made it, as the user judges the stage's deliverables at its
     hand-over.
-  - A deliverable that the user chose to see is shown once its task closes. What rests on it needs
-    their word on it, as they correct it before more rests on it.
+  - A deliverable that the user chose to see is shown once its task closes. What rests on it starts
+    on their word, as they correct it before more rests on it.
   - Where the flow takes the design after a prototype, the design's task names in its words each of
     the prototype's files on the work's branch, one by one, before its first Round, as its maker
     reads only its task and makes both the software design and the test design on that code.
@@ -450,10 +452,9 @@ each conversation that picks the work up reads them whole and judges by them.
 
 The user gives feedback at once only where each message shows where the work is and what they do
 now. So open with the last line for the user that `steering` printed, word for word, as that line
-says where the work stands in the stages' names settled at the hearing. Then write, a sentence each,
-what changed by which fact, where something did, and in every message what decides when they have
-it all now and why this way is the soonest, then what the user does now, or that nothing needs them
-now, and nothing after it:
+says where the work stands in the stages' names settled at the hearing. Then write one sentence of
+what was done, none where nothing was, then what the user does now, or that nothing needs them now,
+and nothing after it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
   and the recommended one marked. Where it proposes a change, a few plain lines in their terms
@@ -463,6 +464,8 @@ now, and nothing after it:
 - The hand-over: what it does and what it doesn't do yet, in the words the user gave each need, and
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.
+- Progress, at a role's end with nothing for the user to do: the tasks left, and each change to them
+  since the last message with why, then that nothing needs them now.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 

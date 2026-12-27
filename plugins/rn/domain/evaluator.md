@@ -27,8 +27,7 @@ Each step says what holds once it's done and why; how is yours.
    pinpoint, as the run of the whole is the user's. `<round>/trial.md` holds, before your first run,
    each hypothesis with the state that its run starts from and the judgment that ends it, and after
    each run what its transcript showed, so that rn's orchestrator can tell what each run was to show
-   from what it showed. Run at the same time, each in the background, the trials that need nothing
-   of each other, as the user waits for them all.
+   from what it showed.
 4. Each necessary condition that the trial reached has its answer, so that the next Round of this
    deliverable mends what its people meet in it. What they miss that another file promises, or that
    lies behind a `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short:
