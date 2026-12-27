@@ -9,7 +9,16 @@ leaves the deliverable short where its people need it.
 
 It says who uses the deliverable and what they achieve with it. Every choice you make serves that
 achievement. Where no other part of the best practice settles a choice, take the one that brings
-the goal's people closer to it.
+the goal's people closer to it. Where a goal holds these two, they serve your role-play:
+
+- `at_a_loss` lists what those people are at a loss with where the deliverable isn't there or fails
+  them. Write down what your role-play met before you hold it against the list, so that the list
+  doesn't stand in for the play. Make the deliverable so that they're at a loss with nothing that
+  the work can bring, on the list or met beside it, as the list holds only what recurs for the
+  kind.
+- `trial` says how the use is tried for the kind: whom to play, with what in hand, and what a
+  pinpoint is. Play your role-play and your small steps' tries by it, so that you meet while making
+  the deliverable what the one who judges it meets after.
 
 ## `critical_success_factors`
 

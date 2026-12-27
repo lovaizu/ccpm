@@ -5,8 +5,14 @@ purpose. Use each for that purpose, in full.
 
 ## `goal`
 
-It says who uses the deliverable and what they achieve with it. Try the deliverable as those
-people, toward that achievement, as their use is what decides whether it serves them.
+It says who uses the deliverable and what they achieve with it, so whom you play and toward what.
+
+- `at_a_loss` lists what those people are at a loss with where the deliverable isn't there or fails
+  them. Start your hypotheses from it, asking of each whether it happens to them with this
+  deliverable, then look past it, as the list holds only what recurs for the kind.
+- `trial` says how the use is tried for the kind: whom to play, with what in hand, and what a
+  pinpoint is. Play and test by it. Where a goal holds none, play those it names, with what they
+  have when they start, or else the least they could have.
 
 What you judge by holds under `goals` a goal for each kind that the deliverable takes, and each
 goal brings its own factors and conditions. Judge by each goal in full, as the deliverable serves

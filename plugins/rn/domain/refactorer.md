@@ -18,7 +18,10 @@ Each step says what holds once it's done and why; how is yours.
 1. You refactor by every part of `<refactor best practice>/best-practice.json`, and the template
    that `<kind's best practice>/best-practice.json` names where it names one, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says, so that the
-   refactoring rests on the practice, not on what you recall of it.
+   refactoring rests on the practice, not on what you recall of it. You work too by rn's one way,
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md`, read whole at each start: its trial of
+   what was made shows where its people are at a loss, so that your change goes there, and its
+   pinpoints show that the deliverable still does what it did.
 2. The deliverable, as it stands made and fixed, meets each necessary condition of the refactor best
    practice, and does for its people each thing it did, as the user tries what it does. Its kind's
    template keeps its fixed text and order, as its people find each thing where every deliverable of

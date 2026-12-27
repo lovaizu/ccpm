@@ -15,10 +15,14 @@ leaves open or what stops you.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. You make the deliverable by every part of `<best practice>/best-practice.json` and the template
+1. You work by rn's one way, `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md`, read whole at
+   each start. Its first two steps are yours, so that the deliverable answers what its people are at
+   a loss with, not what you'd have written without playing them. Its trial of what was made is the
+   evaluator's, and yours only within your small steps.
+2. You make the deliverable by every part of `<best practice>/best-practice.json` and the template
    it names, as `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says,
    so that it rests on the practice, not on what you recall of the kind.
-2. The deliverable brings its people to the outcome by what the task says, made by the steering's
+3. The deliverable brings its people to the outcome by what the task says, made by the steering's
    purpose and intent beside its decisions and what it alone rests on, so that it's what the user
    means, a case that none of them names included. Each change is weighed before you make it or
    propose it, as `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's
@@ -29,7 +33,7 @@ Each step says what holds once it's done and why; how is yours.
    goes there in the form its kind keeps, where a later task of the steering makes what it rests on,
    such as a README line on a command not yet built, as its people take each statement as true. Each
    mark that this task fills is gone.
-3. What you hand back answers yes to each necessary condition as its people would, from what it says
+4. What you hand back answers yes to each necessary condition as its people would, from what it says
    or does alone, a part marked `TODO(rn@ccpm):` being one not made yet, and passes the checks that
    the repository runs before a push, as the evaluator asks the same questions and each no or failed
    check costs a Round. Where your start says that other roles change files in the worktree at the

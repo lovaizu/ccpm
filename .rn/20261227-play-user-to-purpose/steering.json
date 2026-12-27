@@ -24,29 +24,8 @@
   },
   "tasks": [
     {
-      "id": "002",
-      "task": "Write rn's one way for every deliverable once, as a reference in plugins/rn/domain/references/ that the generator, the evaluator, the fixer, and the refactorer read, with their parts pointing to it, and take out of them and out of the two references on best practices what it now says.",
-      "kind": "prompt",
-      "needs": [],
-      "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
-        "The way is steps 1 to 4 under `One way for every deliverable` in issue #344, for a document, a prompt, a design, code, and a best practice alike, with test-driven development as the same way in small, quick steps. Step 5, the UAT, is a later task's.",
-        "The AI that made a deliverable isn't the one whose trial judges it.",
-        "Role-play on a real fix and a real README showed: trying each step on the real thing changed the answer, and reading alone didn't.",
-        "It showed, of the role-play with nothing there: it's faked most easily by one who has seen the deliverable or its answer, so what its people ask is written before the deliverable is opened, or by one who hasn't seen it, and a use that was only read about counts for little beside one that was run.",
-        "It showed, of the design: the rival designs were told apart by what running them cost, such as 94 broken tests, and testing one design closely didn't show that it was the right one. The place to change was where the trouble shows, not the module that the request named.",
-        "It showed, of the hypotheses: the best came from asking what the person would lose without noticing, as the failures that mattered were silent, and from playing those who keep the deliverable beside those who use it.",
-        "It showed, of the pinpoint: one process or one call answered a hypothesis that a whole run hid or took minutes over. A stand-in proves only what it imitates, and the maker's own setup, such as wider permissions, can pass for the product, so the run takes the people's own settings. A failure is read before it's counted, as it may be the trial's own fault.",
-        "It showed, of the mend: only what a trial showed is mended, and a fault of the product isn't mended by words in a document.",
-        "What differs by kind stays with the kind's best practice: what its real thing is, what keeps the mend from being lost, and what making it carries along."
-      ],
-      "stage": "requirements",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
-      "task": "Try the smallest whole on real code: an AI that has only the changed rn and one part of spot that its history shows changed often, and is told nothing of what's wrong with it, designs and refactors that part, and its report shows what it found, what it changed, and what a real later change to that part costs before and after.",
+      "task": "Try the smallest whole on real code: an AI that has only the changed rn and one part of spot that its history shows changed often, and is told nothing of what's wrong with it, designs and refactors that part, and its report shows what it found, what it changed, and what real later changes to that part cost before and after.",
       "kind": "general",
       "needs": [
         {
@@ -68,11 +47,11 @@
       ],
       "rests_on": [
         "The AI that is tried runs by `claude -p` in a new folder, on sonnet, with `--setting-sources project`, and is told nothing of issue #344 or of what is looked for. Whoever judges it isn't the one who is tried.",
-        "The later change that measures the part is a real one from the repository's history, never one made up.",
-        "The part's changed code comes back to the worktree only where its tests pass."
+        "The part is taken as it stood before two or three real later changes to it in the repository's history, which then measure it, and never a change made up. Its changed code stays in the trial, as task 017 improves the whole of spot as it stands now."
       ],
       "stage": "requirements",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -323,6 +302,7 @@
       ],
       "rests_on": [
         "The changelogs' past entries stay.",
+        "plugins/rn/CHANGELOG.md has no entry yet for what this work changes for rn's users.",
         "The walkthrough command of plugins/overnight/README.md, run in the default permission mode, committed nothing, as it lacks `git mv` and `python3 -m pytest`, while overnight would record it as done. With both allowed, it committed."
       ],
       "stage": "development-and-tests",

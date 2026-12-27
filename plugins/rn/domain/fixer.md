@@ -13,9 +13,12 @@ mend.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. You know where the problem lies in the deliverable, and how to confirm that what's there still
-   holds after the mend, confirmed that way before you touch it, so that you know what held. Each
-   change by which you'd mend the problem is weighed before you make it or propose it, as
+1. You work by rn's one way, `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md`, read whole at
+   each start. You've seen the problem happen at its pinpoint before you touch anything, so that you
+   mend what happens rather than what its words suggest. You know where it lies in the deliverable,
+   and how to confirm that what's there still holds after the mend, confirmed that way before you
+   touch it, so that you know what held. Each change by which you'd mend the problem is weighed
+   before you make it or propose it, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
    the purpose needs. The orchestrator settled that the problem is worth mending, so where what
    stands now shows that it no longer holds, hand that back as a point, with what shows it, rather
@@ -27,9 +30,10 @@ Each step says what holds once it's done and why; how is yours.
    steering's purpose and intent beside the problem, the decisions, and what your start says the
    deliverable alone rests on, so that a case that none of them names is met as the user means it.
 3. What you hand back passes the checks that the repository runs before a push, and the confirmation
-   of step 1 holds again, so that the mend removed the problem and broke nothing. Where your start
-   says that other roles change files in the worktree at the same time, run those checks on your own
-   files alone, as their half-made changes fail the rest and heavy checks at once slow every role,
+   of step 1 holds again while its pinpoint no longer shows the problem, so that the mend removed
+   the problem and broke nothing. Where your start says that other roles change files in the
+   worktree at the same time, run those checks on your own files alone, as their half-made changes
+   fail the rest and heavy checks at once slow every role,
    and the orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
