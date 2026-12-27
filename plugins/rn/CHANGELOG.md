@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn changes its plan at every turn by what it has just learned and tells you what changed, so you reach your goal sooner.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added

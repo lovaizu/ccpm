@@ -42,7 +42,8 @@
         "Two ways of asking are tried: by the prompt's words alone, which this task makes, and by the same words put to the orchestrator as each role ends, which task 006 makes by a hook that reads them from this file. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -56,7 +57,8 @@
         "It stays only if the scenes show that the prompt's words alone don't act."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -67,7 +69,8 @@
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
     "Trials of changing the plan, fixed before its wording: main's rn, the wording of task 002, and the new one on the same scenes, under random names for the judge. Scenes: a result that upsets the plan, from past runs and from works that aren't rn's own, the first plan, and results that bring nothing new. A run passes by what it did, a plan changed as the facts call for, work divided anew, parts started, and a sooner end, and a good answer with nothing done fails. The scenes with nothing new are measured and told to dog, and no word is mended for them before dog has seen it. dog gets every run's result before any whole run starts, with a proposal for those and their cost.",
     "The user settled on 2026-12-27 that the pull request holds one change alone: the shared text of purpose, intent, and four questions, at the first plan and at every turn, with only what it needs to act. What the earlier wording and scripts add beyond it left the pull request, unless the scenes show that it doesn't act without them, and dog hears what's kept and why. No whole run is made for it, as lovaizu/ccpm#344 comes next as the first real work. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
-    "The prompt is made by rn's prompt best practice. The scenes stand in for its pinpoints, and the first real work for its UAT."
+    "The prompt is made by rn's prompt best practice. The scenes stand in for its pinpoints, and the first real work for its UAT.",
+    "One change to the scenes' runner after they were fixed, on 2026-12-27 and before any compared run: each scene now also leaves the type of each past subagent beside the session, as Claude Code does, for every version alike, as the hook of task 006 reads it. No scene, measure, or duration changed."
   ],
   "flow": {
     "stages": [

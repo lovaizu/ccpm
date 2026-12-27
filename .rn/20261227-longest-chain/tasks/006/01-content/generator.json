@@ -1,0 +1,10 @@
+{
+ "result": "made",
+ "files": [
+  "plugins/rn/hooks/hooks.json",
+  "plugins/rn/domain/scripts/replan/__init__.py",
+  "plugins/rn/domain/scripts/replan/__main__.py",
+  "plugins/rn/domain/scripts/replan/command.py",
+  "dev/rn/tests/unit/test_rn_replan_command.py"
+ ]
+}
