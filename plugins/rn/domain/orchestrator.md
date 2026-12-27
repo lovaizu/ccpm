@@ -90,7 +90,9 @@ again. So give no tasks yourself, and run the roles by its plan. `steering plan 
 on stdin and prints the planner's start, then what's due while it plans, which starts in the same
 reply. rn's hook takes each role's result as a fact, so give it each other fact that could change
 the plan, as it comes: the user's request as they made it, what they meant by each later word, what
-a subagent of yours found, and what you weighed of a result.
+a subagent of yours found, what you weighed of a result, and each question that you ask the user,
+with what turns on its answer. Start none of that till a plan names the question or the answer comes,
+as a plan made before you asked doesn't know of it.
 
 Where `due` prints `plan`, weigh the result first and give what you weighed as you ask, as the
 planner would else plan on a finding that you'd set aside. Give empty stdin where you have nothing
