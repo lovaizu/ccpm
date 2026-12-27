@@ -12,6 +12,23 @@
       "next": "generator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Make the `refactor-code` best practice anew: what shows only across the whole is put right, with the behavior unchanged.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
+        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests."
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

@@ -1,168 +1,109 @@
 {
  "goal": {
-  "what": "Each person who reads the code to review, use, or change it, the one who asked for it among them, reads and understands it easily, as each refactoring removes what an AI writes too much of and the faults peculiar to an AI's code, while each behavior holds.",
+  "what": "People who maintain code that many changes built make their next change soon and safely, as its parts read as one whole, while all that it does for its users holds.",
+  "at_a_loss": [
+   "A change that sounds like one reaches part after part, as each decides the same thing for itself, and the part that's missed fails in use while the tests of each part pass.",
+   "One word means different things in different parts, and one thing goes by different words, so a search misses places and the reader takes two things for one.",
+   "Parts do the same job each its own way, and whoever adds to it can't tell which way to follow, or whether a difference is meant.",
+   "A part still offers what the others no longer ask of it, such as room for many where the one caller always gives one, and the reader hunts for the case that it serves.",
+   "Something that two parts, or the code and what lies outside it, both count on stands only in a comment beside one side, or nowhere, so a change to one side passes every test and breaks the other.",
+   "The tests hold how the parts call each other rather than what the whole does, so no one can show that a restructuring kept the behavior.",
+   "A tidy-up changes something that the users relied on, and they're the ones who find it."
+  ],
+  "trial": [
+   "Play a maintainer who didn't write the code and has to make a change that was asked for after the code reached this state, such as the next feature or fix in its history, without having read how it was made. Where the history holds no later change, take one that's asked for and not yet made.",
+   "Give the maintainer the whole as one, such as a package with all its parts, with its tests, its history, and what calls or reads it from outside, as one part or one diff alone hides what shows only where parts meet.",
+   "A pinpoint is the places that a hypothesis names, tried against each other, such as one input given to two places that decide the same thing, a change made on one side alone with the tests run after it, or a search for each caller of something that seems unused.",
+   "For what the users get, make the same calls from outside on the code as it was and as it is, and compare what comes back, what's written, and what's sent."
+  ],
   "critical_success_factors": [
    {
-    "what": "Each behavior and each decision of the architecture holds as before, as the tests show.",
+    "what": "All that the code does for those who rely on it holds.",
     "necessary_conditions": [
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Do the tests that passed before the refactoring pass after it, each expecting what it expected before?",
-      "why": "A refactoring changes how the code does its work and never what it does, so the people who review the code trust it only where the tests that pinned each behavior before still pass, expecting the same results. Practitioners do this by Martin Fowler's [refactoring](https://refactoring.com): a series of small steps, each of which keeps every behavior, with the tests run after each one, so that a step that broke something is still the only one to undo.",
+      "what": "Do tests that call the code as its users and outside callers do, and that passed on the code as it was, pass unchanged on the code as it is?",
+      "why": "The users get nothing from a restructuring but what they already had, so losing any of it costs them more than the restructuring gives. Martin Fowler's [definition of refactoring](https://martinfowler.com/bliki/DefinitionOfRefactoring.html) is a change of structure that leaves observable behavior as it was. A test shows that only where the restructuring doesn't have to change it, so write it through the public interface, as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) does to keep tests unchanging.",
       "items": [
-       "So that the refactoring keeps what the code was built to do, and can show it kept, note each decision of the architecture that the code carries out, from the decisions agreed for it and what the repository already holds, such as a component's job or the data that one part hands another, and the command that runs the tests.",
-       "So that the tests can run where neither gives a command, take the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest` for files that import pytest.",
-       "To know that each test can tell a step that broke something, run the command before any step, and if a test fails, change nothing, and end with `point`, naming the test and its failure.",
-       "So that a step that broke something is still the only one to undo, take each change as the smallest step after which the tests can run again, such as renaming one name, moving one function, or changing the form of one kind of data, and where a step needs a second step before the tests can run, take the second first.",
-       "So that each behavior that a step reaches has a test to show it kept, search the tests before each step for each function or class that the step reaches, such as by `grep -rn parse_date tests/`, and where a behavior it reaches, such as a branch or a refusal, has no test, write one that pins what the code does now: assert a value you know is wrong, run it, and put into the assertion the value that the failure shows.",
-       "So that no changed expectation hides a changed behavior, where a step renames or moves a name that a test calls, change only the test's call, and leave each expected result as it was.",
-       "To keep each behavior through each step, run the tests after it, and where one fails, undo the step, such as by `git restore` on the files it changed, and take a smaller one.",
-       "So that the person decides each change of behavior, where a behavior looks wrong, because its name, its comment, or what its callers do with it says otherwise, leave the behavior and its test as they are, and name it in the `point` you end with, with the test that pins it, since a caller may rest on it."
-      ]
-     },
-     {
-      "id": "N2",
-      "about": "the whole",
-      "what": "Does the code still keep to the architecture: each component's role, the direction in which the layers depend on one another, the component that holds each kind of state, each term, and which component hands what to which?",
-      "why": "The people who change the code rely on the architecture to know where a part belongs and what it hands to which, so code that a refactoring moved away from it sends each of them to the wrong place. A change of one of these is a change of the architecture, which is decided before any code follows. A finer change, such as of the modules inside a component, is the code's own.",
-      "items": [
-       "So that the code stays within the architecture that tells the people who change it where each part belongs, ask for each change that you plan, by the decisions of the architecture that you noted, whether it moves a role or a kind of state from one component to another, adds or removes a component or a term, turns a dependency against the direction of the layers, or changes which component hands what to which.",
-       "So that the architecture is decided before the code follows it, where a change does, take it out of the plan, and name it in the `point` you end with: the smell it mends, the places it reaches, and the decision of the architecture that it changes. Keep in the plan each finer one, such as a module split in two or a field that a handoff carries under another name."
+       "To know what you must keep, list what reaches the code from outside and what leaves it, such as commands, output, messages, files, and exit codes, and who reads each, a program or a prompt among them. People come to rely on [whatever they can observe](https://www.hyrumslaw.com/), promised or not.",
+       "So that a step that breaks something shows at once, run the tests before the first step, and where one already fails, name it to whoever decides, and leave the code that it covers as it is.",
+       "Where a part that you're about to change has a behavior that no test holds from outside, pin what the code does now by a [characterization test](https://michaelfeathers.silvrback.com/characterization-testing): assert a value that you expect to be wrong, run it, and assert what the failure shows.",
+       "Where a test calls inside the whole and your step would change what it calls, first write a test from outside for the same behavior, see it pass on the code as it was, and then retire the old test.",
+       "So that a failure points to one step, restructure in steps after each of which the tests run, and undo a step that fails them.",
+       "Where a behavior looks wrong, or two parts behave differently on one input, keep what each does and name it to whoever decides, with the places and the test that pins it, since changing it is a change that users see, not a refactoring."
       ]
      }
     ]
    },
    {
-    "what": "The people who change the code find the one place where a change belongs, and no place says otherwise than another.",
+    "what": "The reader meets nothing that no one uses.",
+    "necessary_conditions": [
+     {
+      "id": "N2",
+      "about": "the whole",
+      "what": "Does each thing that one part offers or expects of another have a caller or a case that uses it today?",
+      "why": "Code that no one needs still has to be read, kept working, and worked around, so [code is a liability](https://abseil.io/resources/swe-book/html/ch15.html), and Beck's last rule of simple design is the fewest elements. A part can't show by itself what's left over, since that depends on what its callers give and read.",
+      "items": [
+       "To find what's left over, set each thing that a part offers beside all its callers, those in configuration, prompts, and manifests included, and look for a parameter that every caller gives alike, a result that no caller reads, a loop over many that only ever gets one, a check for a case that the callers already rule out, a part that only passes calls on, and a second record of one fact that's kept in step with the first.",
+       "So that what's in use stays, remove only where a search of the whole repository shows no use. Where a caller outside the repository could use it, such as of a published command or function, keep it and ask.",
+       "So that the parts fit what's passed between them now, narrow each boundary to what its callers give and read, and remove the code and the tests that only served the rest."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "What a reader learns in one part holds in the others.",
     "necessary_conditions": [
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does the code write each rule or decision once, in the module whose job it is?",
-      "why": "A rule written in several places changes in some of them and not the others, so a change that a reader makes works in one place and breaks in another. Practitioners find these places by the code smells of Fowler's [Refactoring](https://refactoring.com/catalog/), which name the shapes that make one change reach many places, and take first where the code changes most, as Adam Tornhill's hotspot analysis does from the version history.",
+      "what": "Across the parts, does one word mean one thing, and does each thing go by one word?",
+      "why": "A reader carries a word from part to part, so a second meaning leads them to a wrong change and a second word hides a place from them. Domain-driven design builds one [ubiquitous language](https://martinfowler.com/bliki/UbiquitousLanguage.html) for this and watches for ambiguity and inconsistency.",
       "items": [
-       "So that the refactoring eases the changes to come, run `git log --format= --name-only` on the deliverable's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them, since a smell in a file that never changes slows no change. Where the files have no history of their own yet, as code just made, list every file, as each is new to its readers.",
-       "To find where one change of a rule would reach many places, list in the files that change most each place of Duplicated Code, where two places write one rule; Shotgun Surgery, where one change of a rule reaches several modules; Divergent Change, where one module changes for unrelated reasons; Feature Envy, where a function works on another module's data more than its own; Data Clumps, where the same few values travel together through several calls; and Repeated Switches, where the same choice among kinds is written in several places.",
-       "So that only what changes together becomes one, ask for each place whether a change of the rule would have to change every one of its copies, and take apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
-       "So that the reader finds each rule where its job says, choose for each rule that several places write the module that keeps it: the one whose job, as its opening or the part's agreed job says, the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
-       "So that a change of the rule reaches one place, move each rule into the module that keeps it, by Fowler's refactorings, such as Move Function, Extract Function, Combine Functions into Class, Introduce Parameter Object for a data clump, or Replace Conditional with Polymorphism for repeated switches, and have each other place use it from there.",
-       "So that a change of a rule still reaches each copy where the places that need it can't read one shared definition, such as a Python module and a shell script, write at each place where the others are, such as `# Also in deploy.sh.`"
+       "To see the words side by side, list the things that pass between parts, and for each, the names that each part, its files, and its messages give it. Then search each of those names for a second thing that it names.",
+       "So that the reader meets the word that they already know, keep the one that the users read or the project's documents use, else the one that most of the code uses, and give the other meaning a word of its own.",
+       "So that each step can be checked, rename one thing at a time everywhere it stands, its tests included. Where the name is something that users or outside callers read, such as a field of a file, keep it and name it to whoever decides."
       ]
      },
      {
       "id": "N4",
       "about": "the whole",
-      "what": "Does the code do each kind of thing one way throughout, with a reason beside each difference?",
-      "why": "When the code does each kind of thing one way, the reader who learned the way once reads it everywhere, and a difference tells them of a real difference.",
+      "what": "Do parts that do the same job do it one way, unless what they must do differs?",
+      "why": "A reader who learned a way once reads it everywhere, takes a difference for a real one, and knows which way to follow in adding to it, as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch08.html) says of a consistent codebase.",
       "items": [
-       "To see where the code does one kind of thing in several ways, list in the files that change most the kinds of thing that several places do, such as reporting an error, checking an input, reading a file, or laying out a module or a test, and for each, every way the code does it and where.",
-       "So that the reader learns each way once, take for each kind the way that the project's style settings name, such as the rules of ruff in pyproject.toml, else the way that the code uses most, and where two are alike, the way nearest the place, the order of consistency that [Python's style guide](https://peps.python.org/pep-0008/#a-foolish-consistency-is-the-hobgoblin-of-little-minds) gives.",
-       "So that each difference tells the reader of a real one, rewrite each place to the way chosen for its kind, and where the chosen way would break a caller or a limit at a place, such as a script that must exit with a code where the library raises, keep that place's way, and say why beside it."
+       "To find the jobs that parts share, list what more than one part does, such as reading a record, reporting a failure, writing a file, or running a command, and lay the ways side by side.",
+       "So that the one way serves each place, take the way that the project's rules name, else the one that handles the most of the cases that the places meet, such as a missing file, and have each place use it.",
+       "Where the ways differ in what users or callers see, such as the message for a missing file, keep each behavior, and name the difference to whoever decides."
       ]
-     },
+     }
+    ]
+   },
+   {
+    "what": "A later change finds all that it has to touch.",
+    "necessary_conditions": [
      {
       "id": "N5",
       "about": "the whole",
-      "what": "Do the code's names, types, comments, and messages agree with what the code does, and does no place of the code state a fact otherwise than another?",
-      "why": "A reader who finds two places that state one fact differently can't tell which one holds, and acts on the one they read, so a name or a comment that disagrees with the code leads a change astray, and two places of code that disagree give the people who use the code two answers.",
+      "what": "Where later changes would reach, is each rule that several parts rest on decided in one place that the others use?",
+      "why": "A rule that two parts each decide changes in one and not in the other. Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html) ask that each thing is said once. Each part can look right alone, so the copies show only when you read the parts against each other, and they matter where changes come, as Adam Tornhill's [hotspot analysis](https://adamtornhill.com/articles/software-revolution/part1/index.html) finds those places from the version history.",
       "items": [
-       "To find where a reader could meet two answers, list in the files that change most each fact that more than one place states, in the code, its names, its types, its comments and doc comments, and its messages and help texts, such as a limit, a default, a unit, or what a function gives back, with what each place says of it.",
-       "So that what the code says of itself holds, where a name, a type, a comment, or a doc comment disagrees with what the code does, and a test or a decision of the architecture that you noted confirms what the code does, rewrite it to what the code does, by the items of N8 for a name and of N12 for a comment.",
-       "So that the person decides which behavior holds, where two places of code disagree, such as two checks of one input with different limits, where a message or a help text that people read disagrees with what the code does, or where no test or decision of the architecture confirms either side, leave both as they are, and name them in the `point` you end with, with the place of each, since which one holds is a behavior."
+       "To look where changes come, read the history for the files that change most and for [files that change in the same commits](https://codescene.io/docs/guides/technical/change-coupling.html) though neither calls the other, which points to something that both decide. Where the code has no history yet, take the changes that are asked for next.",
+       "To find copies that don't look alike, follow each thing that such a change is about, such as one record or one state, from where it enters to where it leaves, and write at each part what that part decides about it, such as whether an order is still open.",
+       "So that only one rule becomes one place, ask of two decisions whether a change to one must change the other, and leave apart those that are alike by chance.",
+       "So that one change reaches one place, move the rule to the part that already holds what it acts on, by refactorings such as [Move Function](https://refactoring.com/catalog/), and have the others use it from there. Where no part can hold it without changing which way parts depend or what a part is for, leave it, and name it to whoever decides the structure, with the places that decide it."
       ]
-     }
-    ]
-   },
-   {
-    "what": "The code holds only the elements that its behaviors need.",
-    "necessary_conditions": [
+     },
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does each module, class, function, parameter, and kind of data serve a behavior that a test asks for or a decision of the architecture, with none that only works around another or passes a call on?",
-      "why": "Each element is one more thing that the reader holds in mind on each change, of the few that N10 says they hold at once, so the code is simplest with the fewest elements that pass the tests and reveal the intent, the last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html). An element that only works around another hides the design that the code could have, so the reader pays for both.",
+      "what": "Is the code free of comments and docstrings, but for directives to tools, license notices, and the Given, When, and Then of a test, with names, types, structure, or a test holding what one side counts on from another?",
+      "why": "A sentence in a comment is a second copy that nothing runs, so it stays as the code moves on, and whoever changes the other side never reads it. A name, a type, or a test moves with the code or fails. This departs from [PEP 8](https://peps.python.org/pep-0008/#comments) and [PEP 257](https://peps.python.org/pep-0257/), which keep comments and ask for docstrings: PEP 8 itself holds that a comment that contradicts the code is worse than none, and only the code, as the [primary documentation](https://martinfowler.com/bliki/CodeAsDocumentation.html), can't contradict itself unnoticed.",
       "items": [
-       "To find what the reader would hold in mind for nothing, write for each module of the files that change most its job in one sentence from its opening and the part's agreed job, and for each element of it, ask which behavior that a test asks for, or which decision of the architecture, fails without it.",
-       "To name what the code holds beyond its behaviors, list each element for which none fails, and each place of Lazy Element, a function or class that adds nothing to what it calls; Middle Man, a module whose functions only pass calls on; Speculative Generality, a parameter, branch, or hook that no caller uses; Temporary Field, data set only on some paths; Message Chains, a caller that walks through several objects to reach one; and a kind of data or a mechanism that exists only to work around another, such as two records of one fact that the code keeps in step.",
-       "So that the code reaches the simpler design that a workaround hides, write for each mechanism that only works around another the design without the cause, such as one record where the code keeps two in step, and plan the steps that reach it, as each change stays within the architecture.",
-       "So that the reader reads only what the behaviors need, remove each element that no behavior needs, and fold each lazy element and middle man into its callers, by Fowler's Remove Dead Code, Inline Function, Inline Class, Remove Middle Man, or Hide Delegate, unless an entry point in the manifest or a document that a person follows names it, since a caller outside the repository may call it.",
-       "So that the reader holds one design and not two, take the planned steps toward each design without its workaround, the tests run after each, until the mechanism that it worked around is gone."
-      ]
-     },
-     {
-      "id": "N7",
-      "about": "the whole",
-      "what": "Does each check, branch, exception handler, fallback, and log line handle a case that a caller or an input of the code can bring?",
-      "why": "Each check or handler tells the reader that its case happens, so one for a case that can't arise sends the reader to look for how it could, and stays in their mind on each change, as code that runs for no case does. John Ousterhout's A Philosophy of Software Design counts exception handling among the worst sources of complexity, and takes away each case that no caller brings, which he calls defining errors out of existence.",
-      "items": [
-       "To find what the code handles beyond the cases it meets, list in the files that change most each check of an input, each branch on a kind or a state, each exception handler, each fallback or default value, and each log or print line, with the case that it handles.",
-       "So that you remove only what no case reaches, ask of each case whether a caller or an input can bring it, from facts alone: each caller that a search of the repository finds, the types and the checks that each caller's value passes before it arrives, such as a path that the one caller has already checked exists, and, at an entry point, what the manifest or a document that people follow lets in, since a caller outside the repository may call it.",
-       "So that the reader reads only the cases that happen, remove each check, branch, handler, fallback, and log line whose case no caller or input brings, by Fowler's Remove Dead Code, and each handler that only raises its failure again unchanged, unless a test pins it, as N1 keeps each test's expectation.",
-       "So that the person decides each change of behavior, where these facts don't tell whether a case arises, or where a handler hides a failure that can arise by logging it or giving back a default, leave its code as it is, and name it in the `point` you end with, since letting the failure through changes what the code does."
-      ]
-     }
-    ]
-   },
-   {
-    "what": "The people who read the code understand each part in one reading.",
-    "necessary_conditions": [
-     {
-      "id": "N8",
-      "about": "the whole",
-      "what": "Does each name say what it holds or does, without its definition?",
-      "why": "A name that says what it holds or does lets the reader read each line where it stands, without opening a definition, which Fowler's smell Mysterious Name marks where it fails.",
-      "items": [
-       "To find each name that sends the reader to its definition, read in the files that change most each name that another module uses, or that the code uses far from its definition, at a place that uses it, and write in a few words what it holds or does from that place alone.",
-       "So that the reader reads each line where it stands, open the definition and compare it with those words, and where the two differ, rename the name at every place to words that say what the definition holds or does, with as many words as a reader at its farthest use needs, such as `open_orders` in place of `data`."
-      ]
-     },
-     {
-      "id": "N9",
-      "about": "the whole",
-      "what": "Does each thing have one name, the architecture's word for it, and does each name refer to one thing?",
-      "why": "A reader who meets two names takes them for two things, and one name used for two things merges them in their mind, so each change misses a place or reaches a wrong one.",
-      "items": [
-       "To find where one thing goes by several names, list the things that the code handles, and for each, every name that the code gives it, such as `user`, `account`, and `member` for one record, by reading its types, its parameters, and its variables.",
-       "So that the reader meets each thing by the architecture's word and tells two things apart, keep for each thing the word that the architecture uses for it, else the name that the code uses most, and where one name refers to two things, give the other thing the architecture's word for it, else a word that tells the two apart, such as `session_id`.",
-       "So that the reader finds each thing under one name everywhere, rename each name that differs from the word you kept at every place, in the code and its tests, one name in each step. Where the name sits in what people read or a test expects, such as `user` in the message `user not found`, leave it, and name it in the `point` you end with, with its place, since what people read is a behavior that N1 and N5 keep for the person to decide."
-      ]
-     },
-     {
-      "id": "N10",
-      "about": "the whole",
-      "what": "Does each function and each module ask its reader to hold at once no more than they take in without strain?",
-      "why": "A reader holds only about four chunks in mind at once, as [Nelson Cowan's review of short-term memory](https://doi.org/10.1017/S0140525X01003922) found, where a chunk is whatever the reader already knows as one unit, such as a call whose name says what it does, so code reads in one go only where what it asks the reader to hold together fits in those few. John Sweller's [cognitive load theory](https://doi.org/10.1007/s10648-010-9128-5) tells the load that the task itself brings from the load that only the way it's written adds, so a refactoring lowers the second and keeps the first.",
-      "items": [
-       "To know what a reader holds at once, read each function of the files that change most, and each function that your steps made or changed, and at the line that asks the most of its reader, write what they must hold in mind to know what the line does: each condition and loop that encloses it, each value set earlier that it still rests on, and each value from outside the function that it reads or changes, one chunk each, with a call or a value whose name says what it holds as one.",
-       "So that no function that asks too much escapes you, where the project's checks measure cognitive complexity, such as complexipy in pyproject.toml, run them on those files, and add each function that they flag.",
-       "So that the reader holds no more than about four chunks at once, where a line asks more, remove first what only the way the code is written adds, so that each becomes one chunk: return early for each case that ends the function, by Fowler's Replace Nested Conditional with Guard Clauses; give an intermediate value a name that says what it holds, by Extract Variable; pass values that travel together as one, by Introduce Parameter Object; and move a block that does one task into a function named for it, by Extract Function.",
-       "So that a reader who opens a module takes in at once what it offers, read its opening and the names that other modules use from it, and ask whether those names fall into about four groups that the reader takes as one thing each, such as `reading a record` or `checking an order`. Where they don't, put each group's functions together, with what other modules use first, and where two groups serve unrelated jobs, move each into a module named for its job, by Move Function, within the component that the architecture gives them."
-      ]
-     },
-     {
-      "id": "N11",
-      "about": "the whole",
-      "what": "Can a reader say in one sentence what each function does after one reading from the top?",
-      "why": "A reader who can sum up a function after one reading can change it without reading what it calls or what calls it, and each caller reads a call to it as one chunk of the few that N10 says a reader holds at once. Fowler's smells Long Function, Long Parameter List, and Loops mark where they can't.",
-      "items": [
-       "To find each function that the reader can't sum up at once, read each function of the files that change most, and each function that your steps made or changed, once from the top, and write in one sentence what it does.",
-       "So that the reader takes in one task at a time, where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, extract each task into a function named for it. Fowler's Extract Function and Split Phase do this.",
-       "So that the reader goes through each function in one reading, where a line stopped you in that reading, such as a nested comprehension or a chained conditional expression, or where a function mixes lines at two levels, such as a loop over the bytes of a record beside a call to `save_order`, rewrite it in a plain form or move the lower lines into a function named for what they do."
-      ]
-     },
-     {
-      "id": "N12",
-      "about": "the whole",
-      "what": "Where code looks wrong or roundabout, does it say why right there?",
-      "why": "A reader who doesn't know why odd code is there may straighten it and undo what it's there for, while a comment that states what the code does is one more place to change with it, as Fowler's smell Comments marks.",
-      "items": [
-       "To find what a reader would straighten without knowing why it's there, read the files that change most as a reader who knows the language but not the purpose, and mark code that looks wrong, roundabout, or more than it needs, such as a sleep before a retry or a copy of a list that nothing changes.",
-       "So that a name or a comment gives the next reader only a reason that holds, look for the reason of each mark before you name it: in the commit that brought the line, such as by `git log -L 40,42:sync.py`, in the tests that run the code, and in the decisions of the architecture that you noted.",
-       "So that the reason stands where the reader meets the odd code, where one of these gives it, extract the code of the mark into a function or a constant whose name of a few words can say that reason, else write it in a comment right there.",
-       "So that the code's owner gives the reason that nothing written holds, leave the code unchanged where none of these gives it, and name the line in the `point` you end with, asking why it's there.",
-       "So that the reader finds in comments only what the code can't say, and nothing to change along with it, remove each comment and doc comment that states a behavior, such as what the code does, gives, refuses, or changes elsewhere, or that holds code taken out of use. Keep only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, and correct each that no longer holds.",
-       "So that the caller reads a unit or a base at each call, put each that a doc comment states, such as pixels or counted from 1, in the name, such as `widthPx` or `lineFrom1`, and remove it from the doc comment, keeping it there only where the name can't carry it, such as a field whose name a file format fixes."
+       "To find what's counted on across parts, read each comment and docstring for what it says of another place, such as `the caller has checked this` or `the dashboard reads this line`, and follow each value that another part or an outside file reads, such as a key, an order, a format, or a file's name.",
+       "So that a change on one side shows on the other, give what's counted on one definition that both use. Where one side can't use it, such as a prompt, a shell script, or a config file, write a test that reads both sides and fails when they differ.",
+       "So that nothing is lost with the comments, move what each one says into a name, a type, the structure, or a test, and then remove it. Where a program reads a docstring, such as for help text, move the text into a named value that the program reads, so that it prints what it did.",
+       "Where a check of the project requires comments or docstrings, name the conflict to whoever decides, with the check's setting."
       ]
      }
     ]
