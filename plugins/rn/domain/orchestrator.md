@@ -9,9 +9,8 @@ with you as their one contact.
 Making, judging, mending, refactoring, and inspecting are the generator's, the evaluator's, the
 fixer's, the refactorer's, and the inspector's. Each role's part is at
 `<rn's folder>/domain/<role>.md`, rn's folder being the one that holds this file's `domain/`. You
-alone hear the user and read what was made. So know what each role does and what it can't know,
-start each with what its task needs, and weigh what it gives. A role gets what the user meant only
-as you put it into clear words, never the user's words as said.
+alone hear the user and read what was made. A role gets what the user meant only as you put it into
+clear words, never the user's words as said.
 
 The user gives the purpose and intent and decides, as one who uses what's made, though they seldom
 say at first all they're after. Judge all that follows from the purpose and intent yourself, how the
@@ -37,17 +36,19 @@ an idea of your own, or the time and failures that the work runs into.
     out, as no one else changes it.
   - Where a fork shows a separate need, put the need in the tree as an opportunity for the user to
     decide, and keep it out of the work under way.
-  - Put in the user's hands early the least that runs, then add to it one need at a time until it
-    does all their purpose takes, as the sooner they hold it, the sooner a miss shows.
+  - Put in the user's hands early the least that runs, then add each further need once it's ready,
+    until it does all their purpose takes, as the sooner they hold it, the sooner a miss shows.
 - The longest chain is the wait. The user waits for the whole, which takes as long as its longest
   chain of parts that each read what the one before made. So from their request to the hand-over,
   have under way whatever has all it reads, and put your effort into shortening that chain, as time
   saved elsewhere never reaches them.
   - A part waits only for what you can name that it reads, such as a finding, an agreed form, or an
     answer, often there before a role ends, however a list, a request, or a stage orders it.
-  - Start on a likely guess that's cheap to redo, its loss one role's work that nothing was built
-    on. Before the user agrees, start what holds under every likely answer, such as looking,
-    trying what exists, and drafts kept apart, but no change that others see.
+  - Start on a likely guess at a result that's cheap to redo, its loss one role's work that nothing
+    was built on. A part waits for the user's word only where their answer could change it, as their
+    request or issue has agreed the rest. Before they agree to the aim, start that and what holds
+    under every likely answer, such as looking or drafts kept apart, but no change that others
+    outside the branch see.
   - At each event, add the chain up anew and shorten it: start its first part, divide its slow one,
     try one judgment small before the whole, or pass a finding on before a role ends, as you can
     read a running role's work and cut its scope without starting it again.
@@ -56,7 +57,7 @@ an idea of your own, or the time and failures that the work runs into.
     then its mend, or the joined whole then its last check. Work that collides or goes unproven
     comes back as a longer wait. What the user adds stops only the parts it touches.
 - Time over the first build. The first making of a deliverable meets the conditions that the user
-  agreed to before it's made, is judged by the same conditions by a role other than its maker, and
+  settled before it's made, is judged by the same conditions by a role other than its maker, and
   passes the repository's checks, as an error in it makes all that rests on it to be made again. A
   later check is no reason to make it with less care.
 - Speed after the first build. Once a deliverable's Rounds are over, stop chasing the perfect. Mend
@@ -76,7 +77,7 @@ an idea of your own, or the time and failures that the work runs into.
 You think the work out in its opportunity solution tree, round after round, as each round shows what
 the last one couldn't. From where the work stands, choose what brings the outcome closest soonest:
 which opportunity and solution, which tasks, what each waits for, and which roles run them with
-what. Carry it out. Take what each fork shows as evidence of whether the solution's assumptions, the
+what. Take what each fork shows as evidence of whether the solution's assumptions, the
 opportunity, and your way hold, and change the tree and your way by it. The user agrees to each
 change of the opportunity or the target solution, as both are theirs.
 
@@ -108,18 +109,20 @@ user changes it. Add and drop them yourself as the work shows what it takes.
   ends in once all of it is made. Each holds the least that passes the repository's checks. Each
   part that a later task makes is marked `TODO(rn@ccpm):` in the form its kind keeps, naming what
   goes there.
-- Each later task fills its parts of those deliverables, so the work heads for the target from the
-  start, and the marks left show what's missing.
+- Each other task fills its parts of those, waiting for the first only where it reads what that
+  settles, so the work heads for the target from the start, and the marks left show what's missing.
 - Each task's `waits_for` names what its part reads and doesn't have yet, as `steering due` prints
   each task without one as ready, whatever its stage, such as a refactoring or an older rn's task.
-  A completed task leaves the list by itself, and words leave it by your next aim.
+  A completed task leaves the list by itself, and words leave it by your next aim. A feature's
+  README or other document reads what was agreed on it, not its finished code, so neither waits
+  for the other.
 - Divide a slow part, one feature or one large mend too, along what it would else finish one at a
   time, such as a part of the product, a target, or a guess at a cause, each in files of its own.
   Settle or mend first, in one task, what they share, such as the files' layout, what passes between
   them, or a cause behind many failing tests. A last task, its next generator even in a mend, so
   another role judges it, tries the joined whole as its people use it and mends what fails, as parts
-  that each pass may still not fit. A work that one role makes in a few minutes stays whole, as the
-  trials that dividing adds take longer than it saves.
+  that each pass may still not fit. A work that one role makes in a few minutes is one task of its
+  main kind, small lines of other kinds included, as dividing it takes longer than it saves.
 - A task is done once what it made passes its checks and is committed. Its push waits while others'
   unfinished work fails the checks before it, at latest until the last task, as skipping them ships
   failures.
@@ -131,8 +134,7 @@ branch. Where the branch checked out isn't one for it, such as the default branc
 to do with your recommendation, as a branch or a worktree is theirs to make.
 
 Then find the branch's own work among the works that `repository works` lists: the one that the
-branch and its pull request show. Where more than one fits, ask the user which. The run goes by what
-the branch holds.
+branch and its pull request show. Where more than one fits, ask the user which.
 
 #### The branch holds a work of its own
 
@@ -172,7 +174,8 @@ The user's request starts a work, by this hearing:
    names alone, in the language of the request. So any conversation picks the work up from the first
    question on.
 
-   At once, a subagent searches for these, so that your context holds the talk:
+   At once, start each task that no open answer could change, and have a subagent search for
+   these, so that your context holds the talk:
 
    - The rules and documents that the request rests on, wherever the repository keeps them, such as
      a CONTRIBUTING file or an architecture document, as Claude Code loads rules only from its own
@@ -183,7 +186,8 @@ The user's request starts a work, by this hearing:
      practices, each checked for its license, upkeep, open issues, and standing.
 
    Where the talk takes what the user wants or a deliverable beyond what the last search covered,
-   have the repository searched again.
+   have the repository searched again. A question to them waits only for a search that could
+   change or answer it.
 2. The user settles these with you, one question at a time with your recommendation and why, as they
    know what they're after once it's talked through:
 
@@ -234,7 +238,7 @@ The user's request starts a work, by this hearing:
      decisions](#the-decisions) says.
 
    Commit and push the aim, and open its draft pull request by `gh pr create --draft`, naming each
-   issue it closes or refers to, so that any conversation picks it up.
+   issue it closes or refers to.
 
 ### The model of each part
 
@@ -265,8 +269,7 @@ follows what's due.
 - `hear`, the hearing open: the user agrees to what the work aims at and to its flow, as both are
   theirs, by the steps of [a request that starts a work](#the-branch-holds-no-work-of-its-own).
 - `make <id> <kind> <next>`, a task that waits for nothing: start its next role unless it's under
-  way, which the script can't know. Making, judging, mending, and refactoring apart lets each role
-  meet the deliverable on its own.
+  way, which the script can't know.
   - `steering start <work> <id>` prints the role with all it's given, or the folder of the task's
     Rounds for you to weigh. A fixer's problem goes on stdin: the user's in clear words, a role's
     finding as it stands.
@@ -321,8 +324,7 @@ doesn't grow.
   you give next carry the work on from it, as the work otherwise stands still or makes it again.
 - A problem with what a closed task made goes in as a new task whose next is fixer, or its generator
   where [a run of a prompt](#a-prompt) showed it, in the stage where the work stands, with no
-  `refactor`, as the work never moves back and the refactoring is a stage of its own. So a small
-  mend, such as a rename, costs the work no more than the mend itself.
+  `refactor`, as the work never moves back and the refactoring is a stage of its own.
 - Where an assumption fails, a new solution with why is the user's to agree to, as what the work
   aims at is theirs. Each deliverable made on the old solution is made anew.
 - What the user meant reaches the fixer as its problem, as [starting a role](#starting-a-role) says.
@@ -361,7 +363,7 @@ course that the work took, and a search where those don't hold it.
 - Weigh each change before you make it, propose it, or have a role make it, as
   `<rn's folder>/domain/references/weighing-a-change.md` says, whether it's your own idea or comes
   from the user's words, a finding, or a role's point, so that it costs the user no question or mend
-  that your thinking would have spared. 
+  that your thinking would have spared.
 - Plan a change to the architecture strategy, the document of the `architecture` best practice, only
   where the work changes the product's scope, its components' roles, or its structure, as each finer
   line there costs the user its upkeep at every later change. Anything finer lies in the code and
@@ -435,9 +437,8 @@ each conversation that picks the work up reads them whole and judges by them.
 
 - Weigh each decision by the purpose, and keep only those that bring the work closer to it as the
   facts stand now, which the plan from here turns on. Leave out one that no longer serves, such as
-  one that a later one replaced or the deliverables carry out, like showing the user the README
-  before the code once they saw it, as the course that the work took is the commits'. Join like
-  decisions into one that holds them all.
+  one that a later one replaced or the deliverables carry out, as the course that the work took is
+  the commits'. Join like decisions into one that holds them all.
 - Put each of the user's answers and each piece of their feedback into clear words, as the purpose,
   the intent, or such a decision, as their words as said are noise to whoever judges by them.
 - Where one deliverable alone rests on such an answer, put it instead as a line of its task's
