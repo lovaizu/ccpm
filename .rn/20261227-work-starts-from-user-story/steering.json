@@ -10,7 +10,6 @@
             "target": true,
             "assumptions": [
               "An improvement: without anyone pointing the faults out, rn finds the faults in the structure of spot, src/elements/ and register.ts among them, and the way to mend them.",
-              "A feature: rn takes #342 from its story to its specification, design, and code.",
               "A fault: given spot's code from before #329, rn finds that claude --resume and the shared settings fail their story."
             ]
           }
@@ -24,9 +23,6 @@
       },
       {
         "opportunity": "Spot's code is hard to change, as its files lie flat and some hold too much."
-      },
-      {
-        "opportunity": "I want the feature of #342 in spot."
       }
     ]
   },
@@ -58,9 +54,9 @@
     "PRODUCT.md and ARCHITECTURE.md stand beside the product's README, which in ccpm is plugins/<name>/ for spot, rn, and dog in place of dev/<name>/, and rn's best practices and templates say so in general. The move reaches the documents' figures, each link that leaves the plugin's folder (dead in an installed copy, so it goes to GitHub or is dropped), .claude/rules/plugin-development.md, .vale.ini, dev/README.md, each dev/<name>/README.md, dev/spot/DESIGN.md, which stays where it is, and the comments of oxlint.config.ts. Nothing in a plugin may have Claude Code load the two files unasked.",
     "A role-play or a trial is asked only for the products of the work and a short list of what its inputs didn't settle, never for a log of the AI's thinking or certainty, as the API's safeguard stopped such a request. The prompt best practice's N4 leads toward such a log, so the meta best practice doesn't take that over.",
     "The work reviews every document of ccpm: the repository's README, each plugin's README, those in dev/, dev/spot/DESIGN.md, and .claude/rules/, and the prompts of rn, dog, and spot, their orchestrators, roles, agents, skills, and references, which are reviewed by the prompt best practice with what they do for their users kept, while past entries of the changelogs stay. Each is asked who reads it and what for, whether another place holds the same, and whether it holds a specification that belongs in a test or what the code already shows. A document that no reader needs can go, each named to dog before it goes. The plan weighs one pull request or several by what a person can review at once, and dog gets the proposal.",
-    "All that the issue holds is done within #344, and nothing is put off to a new issue: the best practices, the documents and their move, no comments in the code of every plugin with a check that refuses them, spot's structure, and the three trials, the feature of #342 among them.",
+    "All that the issue holds is done within #344, and nothing is put off to a new issue: the best practices, the documents and their move, no comments in the code of every plugin with a check that refuses them, spot's structure, and the two trials, the improvement of spot's structure and the fault in spot's code from before #329. #342 stays an issue and a piece of its own after #344 is merged, as it's a feature for spot's users.",
     "The order is by what each part rests on, and parts that share no file run at the same time, about four roles beside a role-play. The meta best practice is mended now, as the user settled what it lacks. What the four best practices hold rests on the role-play of spot's stopping and picking up later: once dog and the user have heard what it found, what each of the four holds and what goes to its neighbor is settled first, then the four are made at the same time, one role each, and checked together for overlaps. The documents, the prompts, and the code of each plugin come after, by the mended best practices, and the move and renames of the product documents stay a step of their own.",
-    "The work goes target by target, each with its own hearing and flow, as the structure of spot and the feature of #342 take a design that rests on the mended best practices, and a flow never moves back. How the targets divide into pull requests waits for dog's word on a proposal."
+    "The work goes target by target, each with its own hearing and flow, as the structure of spot takes a design that rests on the mended best practices, and a flow never moves back. How the targets divide into pull requests waits for dog's word on a proposal."
   ],
   "flow": {
     "stages": [
