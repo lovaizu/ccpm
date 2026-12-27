@@ -192,7 +192,7 @@
      ]
     },
     "evaluated": {
-     "description": "How many of its Rounds of content an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",
+     "description": "How many of its Rounds of content an evaluator evaluated, none where it's absent, as a task takes at most two of them.",
      "type": "integer"
     },
     "entry": {

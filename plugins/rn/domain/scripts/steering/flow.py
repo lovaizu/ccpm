@@ -1,6 +1,3 @@
-"""Where the work stands in its flow, which moves one way only: on to the next stage, once nothing
-is left to make or mend in the one it stands in and the word that stage waits on is given."""
-
 from __future__ import annotations
 
 import copy
@@ -10,16 +7,13 @@ from fault import Wrong
 from steering.record import Steering
 from steering.stages import Flow, standing
 
-# The user's word follows the hand-over of what they try or read.
-_MARKS: dict[tuple[str | None, str], str] = {
+_WORD_AFTER_A_MARK: dict[tuple[str | None, str], str] = {
     ("awaited", "handed"): "handed",
     ("handed", "signed"): "given",
 }
 
 
 def staged(steering: Steering) -> Steering:
-    """A mend found after its stage ended goes in the stage where the work stands, as the work
-    never moves back."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     at = flow.get("at")
@@ -66,8 +60,6 @@ def signed(steering: Steering, mark: str) -> Steering:
 
 
 def moved(steering: Steering) -> Steering:
-    """Each write of the steering ends with it, so that whichever write meets the condition moves
-    the work, and no part but steering decides where the work stands."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     names = [each["stage"] for each in flow["stages"]]
@@ -81,13 +73,11 @@ def moved(steering: Steering) -> Steering:
 
 
 def _after(name: str | None, word: str | None, mark: str) -> str | None:
-    # The hearing's agreement comes with the aim that gives its stages, and the inspection hands
-    # nothing over, so its pass follows its word awaited.
     if name == "hearing":
         return None
     if name == "inspection":
         return "given" if (word, mark) == ("awaited", "signed") else None
-    return _MARKS.get((word, mark))
+    return _WORD_AFTER_A_MARK.get((word, mark))
 
 
 def _done(steering: Steering, flow: Flow) -> bool:

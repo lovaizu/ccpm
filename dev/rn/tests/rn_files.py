@@ -1,9 +1,3 @@
-"""How rn's cases make the files that rn reads, each in the form that its use reads it: a best
-practice as its best-practice.json holds it.
-
-Each helper writes or gives what the documents name, and nothing of how rn's code reads it, so
-that a case calls rn's parts only through their interfaces."""
-
 from __future__ import annotations
 
 import copy
@@ -23,7 +17,6 @@ SCHEMAS = os.path.join(RN, "domain", "schemas")
 with open(os.path.join(RN, ".claude-plugin", "plugin.json"), encoding="utf-8") as _manifest:
     VERSION = json.load(_manifest)["version"]
 
-# The outcome and the needs of the README's walkthrough, in English.
 OUTCOME = (
     "An accountant who sends invoices at the month's end prints one from a statement file,"
     " without a developer's help."
@@ -34,14 +27,11 @@ SOLUTION = "A command that reads a statement file and prints one invoice."
 COMMAND = "invoice/__main__.py"
 GUIDE = "docs/guide.md"
 DECISION = "Talk in Japanese, and write in English."
-# The walkthrough's purpose and intent, as its user agreed to them at the hearing.
 PURPOSE = {
     "what": "I hand the printing of invoices over to the accountants.",
     "why": "The accountants wait each month's end for a developer to print their invoices.",
 }
 
-# The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet, each in
-# development and tests.
 TASKS = [
     {
         "task": "Print one invoice from a statement file.",
@@ -59,6 +49,7 @@ TASKS = [
 COMMAND_ID = "001"
 GUIDE_ID = "002"
 IDS = (COMMAND_ID, GUIDE_ID)
+COMMIT_TIME = "2026-11-26T09:00:00"
 
 
 def schema(name: str = "steering") -> dict[str, Any]:
@@ -95,8 +86,6 @@ def target_of(value: dict[str, Any]) -> dict[str, Any]:
     return value["ost"]["opportunities"][0]["solutions"][0]
 
 
-# The stages' names as the hearing starts, before the language of the talk is settled, and once
-# the walkthrough's user settled Japanese.
 STARTING_NAMES = {
     "hearing": "hearing",
     "requirements": "requirements",
@@ -116,8 +105,6 @@ NAMES = {
     "inspection": "検査",
 }
 
-# The walkthrough's flow as its user chose it at the hearing, in the aim's form: the basic flow
-# whole, a prototype kept in the requirements.
 CHOSEN = [
     {"stage": "requirements", "prototype": True},
     {"stage": "design"},
@@ -126,8 +113,6 @@ CHOSEN = [
     {"stage": "uat"},
     {"stage": "inspection"},
 ]
-# The same flow as the steering holds it once the user agreed, each stage that waits on a word
-# with it awaited.
 HELD = [
     {"stage": "hearing", "word": "given"},
     {"stage": "requirements", "word": "awaited", "prototype": True},
@@ -138,14 +123,12 @@ HELD = [
     {"stage": "inspection", "word": "awaited"},
 ]
 HEARING = [{"stage": "hearing", "word": "awaited"}]
-# The course that an older rn led each work along, with no flow, as this rn reads it.
-COURSE = [
+OLDER_RN_COURSE = [
     {"stage": "hearing", "word": "given"},
     {"stage": "development-and-tests", "word": "awaited"},
     {"stage": "inspection", "word": "awaited"},
 ]
 
-# The walkthrough's tasks in a flow, as the aim that its user agreed to gives them, with no id yet.
 ARCHITECTURE = {
     "task": "Lay out how the command reads a statement and prints an invoice.",
     "kind": "architecture",
@@ -165,7 +148,6 @@ REFACTORING = {
 
 
 def told_flow(stages: list[dict[str, Any]] | None = None, names: Any = None) -> dict[str, Any]:
-    """A flow as an aim gives it: the hearing alone where no stages are given."""
     told: dict[str, Any] = {"names": copy.deepcopy(NAMES if names is None else names)}
     if stages is not None:
         told["stages"] = copy.deepcopy(stages)
@@ -173,8 +155,6 @@ def told_flow(stages: list[dict[str, Any]] | None = None, names: Any = None) -> 
 
 
 def agreed() -> dict[str, Any]:
-    """The aim that the walkthrough's user agreed to at the hearing: its tree, the requirements'
-    task, the refactoring's, its decision, and the basic flow as they chose it."""
     return {
         "ost": ost(),
         "tasks": copy.deepcopy([ARCHITECTURE, REFACTORING]),
@@ -184,7 +164,6 @@ def agreed() -> dict[str, Any]:
 
 
 def held_flow(stages: list[dict[str, Any]], at: str | None, names: Any = None) -> dict[str, Any]:
-    """A flow as the steering holds it; at None, the flow has ended."""
     held: dict[str, Any] = {
         "stages": copy.deepcopy(stages),
         "names": copy.deepcopy(NAMES if names is None else names),
@@ -200,9 +179,6 @@ def standing_at(
     stages: list[dict[str, Any]] | None = None,
     names: Any = None,
 ) -> dict[str, Any]:
-    """A flow as the steering holds it once the work stands at a stage, its word as given there,
-    the word of each stage before it given, and each after it as the hearing left it: the
-    walkthrough's flow where no stages are given."""
     held = copy.deepcopy(HELD if stages is None else stages)
     names_held = [each["stage"] for each in held]
     passed = held if at is None else held[: names_held.index(at)]
@@ -217,8 +193,6 @@ def standing_at(
 def flowing(
     tasks: list[dict[str, Any]], flow: dict[str, Any], with_ost: bool = True
 ) -> dict[str, Any]:
-    """A steering as this rn writes it, each task with no id of its own given one from 001 by its
-    place."""
     held: dict[str, Any] = {
         "tasks": [{"id": f"{at:03d}", **each} for at, each in enumerate(tasks, start=1)],
         "decisions": [DECISION],
@@ -233,18 +207,16 @@ def flowing(
 def steering(
     ids: tuple[str, ...] = IDS, at: str | None = "development-and-tests", word: str | None = None
 ) -> dict[str, Any]:
-    """The walkthrough's steering in development and tests of an older rn's course, as this rn
-    holds it, at None once its flow has ended."""
-    flow = standing_at(at, word, COURSE)
+    flow = standing_at(at, word, OLDER_RN_COURSE)
     return {**aim(tasks(ids)), "flow": flow, "rn": VERSION}
 
 
-def older(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
-    """The walkthrough's steering as an older rn with no flow wrote it, its target at the stage
-    given, before its hand-over where None."""
+def older(
+    ids: tuple[str, ...] = IDS, target_stage: str | None = None, **fields: Any
+) -> dict[str, Any]:
     held = aim([{k: v for k, v in each.items() if k != "stage"} for each in tasks(ids)], **fields)
-    if stage:
-        target_of(held)["stage"] = stage
+    if target_stage:
+        target_of(held)["stage"] = target_stage
     return {**held, "rn": VERSION}
 
 
@@ -316,13 +288,10 @@ def work_with_origin(folder: str, name: str) -> WorkPlace:
     return held
 
 
-def committed_steering(
-    worktree: str, name: str, value: Any, when: str = "2026-11-26T09:00:00"
-) -> None:
-    """The time is given, as each piece of work's branch is ordered by its last commit's time."""
+def committed_steering(worktree: str, name: str, value: Any) -> None:
     write_json(os.path.join(worktree, ".rn", name, "steering.json"), value)
     git(worktree, "add", "-A")
-    env = {**os.environ, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+    env = {**os.environ, "GIT_COMMITTER_DATE": COMMIT_TIME, "GIT_AUTHOR_DATE": COMMIT_TIME}
     subprocess.run(
         ["git", "-C", worktree, "commit", "-q", "-m", f"steering of {name}"], env=env, check=True
     )

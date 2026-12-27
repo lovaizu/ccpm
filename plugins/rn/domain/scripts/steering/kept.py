@@ -1,6 +1,3 @@
-"""How the work's records are kept on disk: the steering read into this rn's form, and each record
-written whole and alone, so that no write undoes another's."""
-
 from __future__ import annotations
 
 import fcntl
@@ -24,11 +21,7 @@ def held(work: WorkPlace, schemas: str) -> Steering:
 
 
 @contextmanager
-def alone(work: WorkPlace) -> Iterator[None]:
-    # The orchestrator's write and the ends of roles of different tasks come at the same moment, and
-    # each writes back the whole steering and closed tasks it read, so the later would undo the
-    # earlier's. The lock is on the work's folder itself, as a lock file in it would go into the
-    # pull request with the work.
+def one_writer_at_a_time(work: WorkPlace) -> Iterator[None]:
     folder = os.open(work.folder, os.O_RDONLY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX)
@@ -38,11 +31,10 @@ def alone(work: WorkPlace) -> Iterator[None]:
 
 
 def written(work: WorkPlace, steering: Steering) -> None:
-    written_at(work.steering, steering)
+    replaced_whole(work.steering, steering)
 
 
-def written_at(path: str, record: dict[str, Any]) -> None:
-    # Whole at each moment, as a read that takes no lock, such as `due`, may come part way.
+def replaced_whole(path: str, record: dict[str, Any]) -> None:
     writing = f"{path}.writing"
     with open(writing, "w", encoding="utf-8") as f:
         json.dump(record, f, indent=2, ensure_ascii=False)

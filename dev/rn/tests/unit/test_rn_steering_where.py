@@ -66,6 +66,6 @@ def test_the_line_is_built_from_the_names_the_flow_holds() -> None:
     Then it's those names, development and tests in brackets, as the line reaches the user in the
     language that the flow's names hold."""
     flow = rn_files.standing_at(
-        "development-and-tests", stages=rn_files.COURSE, names=rn_files.STARTING_NAMES
+        "development-and-tests", stages=rn_files.OLDER_RN_COURSE, names=rn_files.STARTING_NAMES
     )
     assert line(flow) == "hearing › [development and tests] › inspection"

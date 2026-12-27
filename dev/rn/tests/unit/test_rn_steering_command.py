@@ -547,7 +547,8 @@ def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_
     """Given a steering that an rn before 0.13.0 wrote, naming no version, in this rn's form.
     When `steering due` runs, then `steering aim` takes an aim.
     Then `due` is due to make and leaves the steering as it was, and the aim marks it with this
-    rn's version."""
+    rn's version, so that the version names the rn that the work is caught up to, not only the
+    form of its records."""
     value = rn_files.steering()
     del value["rn"]
     steering(made, value)
@@ -791,13 +792,15 @@ def test_an_older_rns_work_in_the_users_hands_goes_on_along_its_course(made: Wor
     Then the user's word is due in development and tests of the course hearing › development and
     tests › inspection, leaving the steering as it was, then the inspection is due, and the
     steering holds that course standing in the inspection, its target with no stage."""
-    steering(made, rn_files.older(ids=(), stage="trying"))
+    steering(made, rn_files.older(ids=(), target_stage="trying"))
     line = "hearing › [development and tests] › inspection"
     assert call(made, "due") == (0, f"waiting\tdevelopment-and-tests\n{line}\n", "")
     assert unchanged(made)
     after = "hearing › development and tests › [inspection]"
     assert call(made, "mark", "signed") == (0, f"inspect\n{after}\n", "")
-    flow = rn_files.standing_at("inspection", None, rn_files.COURSE, rn_files.STARTING_NAMES)
+    flow = rn_files.standing_at(
+        "inspection", None, rn_files.OLDER_RN_COURSE, rn_files.STARTING_NAMES
+    )
     assert held(made) == rn_files.flowing([], flow)
 
 
@@ -808,7 +811,8 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     on its refactorer.
     When its next role is started.
     Then it gives the refactorer, 01-refactor, refactor-code, and the best practices of
-    software-design, test-design, code, and test-implementation, each as the kind's."""
+    software-design, test-design, code, and test-implementation, each as the kind's, as a
+    refactoring keeps the form that each of its kind's templates gives."""
     task = {**rn_files.REFACTORING, "next": "refactorer"}
     steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
     folder = os.path.join(rounds_of(made), "01-refactor")

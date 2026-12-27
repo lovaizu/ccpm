@@ -1,6 +1,3 @@
-"""Where each Round and each Fix of a task lies in the work's folder, and what it holds. Its number
-comes first in its folder's name, so that they list in the order made."""
-
 from __future__ import annotations
 
 import glob
@@ -18,7 +15,6 @@ from steering import roles
 CONTENT = "content"
 REFACTOR = "refactor"
 FIX = "fix"
-# In the order in which the roles of one entry give their results.
 RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
     "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
@@ -68,7 +64,7 @@ def entries(root: str, schemas: str) -> list[Entry]:
 
 
 def results(folder: str, schemas: str) -> dict[str, dict[str, Any]]:
-    return {role: result(folder, role, schemas) for role in given(folder)}
+    return {role: result(folder, role, schemas) for role in roles_with_a_result_file(folder)}
 
 
 def result(folder: str, role: str, schemas: str) -> dict[str, Any]:
@@ -77,15 +73,13 @@ def result(folder: str, role: str, schemas: str) -> dict[str, Any]:
     return form.held(path, os.path.join(schemas, schema), f"the {role}'s result")
 
 
-def given(folder: str) -> list[str]:
-    """Read by the files' names alone, as another role may still be writing its own."""
+def roles_with_a_result_file(folder: str) -> list[str]:
     return [
         role for role, (file, _) in RESULTS.items() if os.path.isfile(os.path.join(folder, file))
     ]
 
 
-def evaluated(work: WorkPlace, task: str) -> int:
-    """Counted from the Rounds, so that one whose evaluator ends again counts once."""
+def evaluated_rounds(work: WorkPlace, task: str) -> int:
     file, _ = RESULTS["evaluator"]
     return len(glob.glob(os.path.join(folder_of(work, task), f"*-{CONTENT}", file)))
 
@@ -96,7 +90,7 @@ def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]]) -> dict[str, Stand]
 
 def _stand(work: WorkPlace, task: dict[str, Any]) -> Stand:
     root = folder_of(work, task["id"])
-    has_result = any(given(each) for each in glob.glob(os.path.join(root, "*")))
+    has_result = any(roles_with_a_result_file(each) for each in glob.glob(os.path.join(root, "*")))
     entry = task.get("entry")
     waits_on = None if entry is None else _waits_on(task, os.path.join(root, entry))
     return Stand(None if waits_on is None else entry, waits_on, has_result)
@@ -106,7 +100,9 @@ def _waits_on(task: dict[str, Any], folder: str) -> str | None:
     role = roles.next_role(task)
     if role != "orchestrator":
         return role
-    # The orchestrator weighs either an evaluator's findings, which end the Round, or a point, whose
-    # role goes on once it has the answer.
-    last = given(folder)[-1:]
-    return None if last in ([], ["evaluator"]) else last[0]
+    ended = roles_with_a_result_file(folder)
+    round_is_over = ended[-1:] == ["evaluator"]
+    if not ended or round_is_over:
+        return None
+    role_that_asked_a_point = ended[-1]
+    return role_that_asked_a_point

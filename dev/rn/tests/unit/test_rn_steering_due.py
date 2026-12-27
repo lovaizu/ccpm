@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import re
+
 import pytest
 import rn_files
 from steering import where
@@ -61,3 +64,28 @@ def test_once_no_task_is_left_in_the_stage_its_word_says_whats_due(
     then the line."""
     flow = rn_files.standing_at(at, word)
     assert due(rn_files.flowing([], flow)) == [line, where.line(flow)]
+
+
+@pytest.mark.parametrize(
+    "held",
+    [
+        rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), with_ost=False),
+        rn_files.steering(),
+        rn_files.flowing([], rn_files.standing_at("uat", "awaited")),
+        rn_files.flowing([], rn_files.standing_at("uat", "handed")),
+        rn_files.flowing([], rn_files.standing_at("inspection", "awaited")),
+        rn_files.flowing([], rn_files.standing_at(None)),
+    ],
+    ids=["hear", "make", "hand-over", "waiting", "inspect", "ended"],
+)
+def test_each_line_of_whats_due_has_its_form_in_the_orchestrators_part(
+    held: dict[str, object],
+) -> None:
+    """Given a steering where each kind of line is due.
+    When what's due is asked.
+    Then the orchestrator's part lists a form that starts with the line's first word and has a
+    place for each of its other fields, as the orchestrator's steps are built to these forms."""
+    word, *fields = due(held)[0].split("\t")
+    with open(os.path.join(rn_files.RN, "domain", "orchestrator.md"), encoding="utf-8") as f:
+        forms = re.findall(rf"^- `{word}((?: <[a-z]+>)*)`", f.read(), re.MULTILINE)
+    assert [form.count("<") for form in forms] == [len(fields)]

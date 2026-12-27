@@ -1,14 +1,10 @@
-"""The entry by which steering runs as a script."""
-
 from __future__ import annotations
 
 import os
 import sys
 
-# Python puts this folder first on the import path. The code imports its packages from scripts/,
-# this folder's parent, so that folder takes its place.
-SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[0] = SCRIPTS
+PACKAGES_FOLDER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[0] = PACKAGES_FOLDER
 
 from fault import end
 from host import run
@@ -16,5 +12,5 @@ from host import run
 from steering.command import main
 
 if __name__ == "__main__":
-    root = os.path.dirname(os.path.dirname(SCRIPTS))
+    root = os.path.dirname(os.path.dirname(PACKAGES_FOLDER))
     end(lambda: main(sys.argv[1:], os.getcwd(), root, sys.stdin.read, run))

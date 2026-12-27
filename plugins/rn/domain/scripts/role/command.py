@@ -37,7 +37,7 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
         )
         return _KEEPS_THE_ROLE_GOING, "", f"role: {says}, as your Output says\n"
     work, entry = served
-    if untaken is not None and not _carries_across_line_breaks(reply, untaken.words):
+    if untaken is not None and not _carries_across_line_breaks(reply, untaken.line):
         return _KEEPS_THE_ROLE_GOING, "", _asks_to_pass_on(untaken, os.path.join(entry, name))
     trial.removed(work, entry)
     return 0, "", ""
@@ -79,5 +79,5 @@ def _asks_to_pass_on(untaken: taken.Untaken, path: str) -> str:
     return (
         "role: reply once more with the next line as it stands, as only your reply brings it to the"
         f" orchestrator.{beside} End that reply with {path} alone on its last line.\n"
-        f"{untaken.words}\n"
+        f"{untaken.line}\n"
     )

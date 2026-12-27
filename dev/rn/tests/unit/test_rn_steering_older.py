@@ -10,7 +10,7 @@ NAMES = rn_files.STARTING_NAMES
 
 
 def course(at: str | None, word: str | None = None) -> dict[str, Any]:
-    return rn_files.standing_at(at, word, rn_files.COURSE, NAMES)
+    return rn_files.standing_at(at, word, rn_files.OLDER_RN_COURSE, NAMES)
 
 
 def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
@@ -30,7 +30,11 @@ def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
             (rn_files.COMMAND_ID,),
             "enough",
             rn_files.held_flow(
-                [*rn_files.COURSE[:1], {**rn_files.COURSE[1], "word": "given"}, rn_files.COURSE[2]],
+                [
+                    *rn_files.OLDER_RN_COURSE[:1],
+                    {**rn_files.OLDER_RN_COURSE[1], "word": "given"},
+                    rn_files.OLDER_RN_COURSE[2],
+                ],
                 "development-and-tests",
                 NAMES,
             ),
@@ -101,9 +105,9 @@ def test_a_steering_with_a_flow_keeps_it() -> None:
 @pytest.mark.parametrize("value", [[], {"tasks": {}}], ids=["a-list", "tasks-of-no-list"])
 def test_a_value_of_another_form_is_left_to_the_schema(value: Any) -> None:
     """Given a list, or an object whose tasks are no list.
-    When it's read as a steering.
-    Then it stays as it was."""
-    assert read(value) == value
+    When it's read as a steering, and as closed tasks.
+    Then it stays as it was both times."""
+    assert (read(value), closed(value)) == (value, value)
 
 
 def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators() -> None:

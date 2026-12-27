@@ -1,5 +1,3 @@
-"""Decides what waits now in the work, from its steering alone."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -8,12 +6,10 @@ from steering import roles, where
 from steering.record import Steering
 from steering.stages import standing
 
-# Only these two, as steering moves the work past a stage whose word is given or that waits on none.
-_WAITS = {"awaited": "hand-over", "handed": "waiting"}
+_DUE_WHILE_THE_WORD_IS_NOT_GIVEN = {"awaited": "hand-over", "handed": "waiting"}
 
 
 def due(steering: Steering) -> list[str]:
-    # Each line's form is also in domain/orchestrator.md, whose steps build to it.
     return [_now(steering), where.line(steering["flow"])]
 
 
@@ -29,7 +25,7 @@ def _now(steering: Steering) -> str:
             return _made(each)
     if name == "inspection":
         return "inspect"
-    return f"{_WAITS[stage['word']]}\t{name}"
+    return f"{_DUE_WHILE_THE_WORD_IS_NOT_GIVEN[stage['word']]}\t{name}"
 
 
 def _made(task: dict[str, Any]) -> str:

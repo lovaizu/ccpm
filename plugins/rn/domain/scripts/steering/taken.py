@@ -1,6 +1,3 @@
-"""Whether the work goes on from the result that a role ends with, and what the orchestrator is told
-where it doesn't."""
-
 from __future__ import annotations
 
 import os
@@ -12,18 +9,16 @@ from steering import closed, flow, kept, record, rounds
 
 
 class Untaken(NamedTuple):
-    # One line, so that a role hands it on whole.
-    words: str
+    line: str
     closed: bool
 
 
 def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | None:
     task, entry = os.path.relpath(folder, work.tasks).split(os.sep)
-    with kept.alone(work):
+    with kept.one_writer_at_a_time(work):
         how = closed.how(work, task, schemas)
         if how is not None:
-            # What a role writes once its task closed would else stay among the work's records.
-            closed.cleared(work, task)
+            closed.rounds_removed(work, task)
             return Untaken(
                 f"{_not_taken(task, entry, role)} the task has closed as {how}. Where the work"
                 " still needs what the role made, found, or asks, give an aim with a new task for"
@@ -31,8 +26,8 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 closed=True,
             )
         result = rounds.result(folder, role, schemas)
-        # A work with no steering is before its first aim, with no task to move on.
-        if not os.path.isfile(work.steering):
+        before_the_first_aim = not os.path.isfile(work.steering)
+        if before_the_first_aim:
             return None
         held = kept.held(work, schemas)
         why = _left(held, task, folder, role)
@@ -43,7 +38,9 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 " or completed where what was made holds.",
                 closed=False,
             )
-        steering, completed = record.moved(held, task, role, result, rounds.evaluated(work, task))
+        steering, completed = record.moved(
+            held, task, role, result, rounds.evaluated_rounds(work, task)
+        )
         closed.added(work, completed, schemas)
         steering = flow.moved(steering)
         if steering != held:
@@ -59,7 +56,7 @@ def _left(steering: dict[str, Any], task: str, folder: str, role: str) -> str | 
     entry = os.path.basename(folder)
     if not any(each["id"] == task and each.get("entry") == entry for each in steering["tasks"]):
         return f"the task has let go of {entry}"
-    given = rounds.given(folder)
-    if given[-1] != role:
-        return f"{entry} already holds the {given[-1]}'s later result"
+    latest = rounds.roles_with_a_result_file(folder)[-1]
+    if latest != role:
+        return f"{entry} already holds the {latest}'s later result"
     return None

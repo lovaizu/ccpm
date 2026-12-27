@@ -1,5 +1,3 @@
-"""How rn's cases make and read the files of a repository."""
-
 from __future__ import annotations
 
 import os

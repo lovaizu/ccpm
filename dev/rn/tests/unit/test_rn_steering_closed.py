@@ -21,7 +21,8 @@ def test_each_task_that_closes_goes_with_its_rounds(tmp_path: Any) -> None:
     """Given the work whose tasks 001, 002, and 004 each hold a Round, and closed.json holding a
     task 003.
     When 001, completed, and 002, canceled, are added to the closed tasks.
-    Then closed.json holds 003, 001, and 002 in that order, and tasks/ holds 004 alone."""
+    Then closed.json holds 003, 001, and 002 in that order, and tasks/ holds 004 alone, as no
+    step reads a closed task's Rounds, and the pull request holds only the work's changes."""
     work = WorkPlace(str(tmp_path), NAME)
     for task in ("001", "002", "004"):
         started(work, task)

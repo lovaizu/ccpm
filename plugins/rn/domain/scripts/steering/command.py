@@ -1,6 +1,3 @@
-"""steering's command line, by which the orchestrator writes where the work stands and reads
-what's due."""
-
 from __future__ import annotations
 
 import json
@@ -26,7 +23,6 @@ usage: steering aim <work>   (the aim on stdin)
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
-    """No subcommand commits or pushes, as the orchestrator does so."""
     if not argv or _ARGUMENTS.get(argv[0]) != len(argv):
         return 2, "", USAGE
     if argv[0] == "due":
@@ -41,13 +37,12 @@ def main(
 
 def _alone(folder: str, cwd: str, plugin_root: str, write: Callable[[WorkPlace], Answer]) -> Answer:
     work = of_folder(cwd, folder)
-    with kept.alone(work):
-        _aligned(work, plugin_root)
+    with kept.one_writer_at_a_time(work):
+        _check_records_of_another_rn(work, plugin_root)
         return write(work)
 
 
-def _aligned(work: WorkPlace, plugin_root: str) -> None:
-    """So that no step meets a record that another rn wrote in another form part way."""
+def _check_records_of_another_rn(work: WorkPlace, plugin_root: str) -> None:
     if not os.path.isfile(work.steering):
         return
     schemas = _schemas(plugin_root)
@@ -59,10 +54,8 @@ def _aligned(work: WorkPlace, plugin_root: str) -> None:
     now = version(plugin_root)
     if held.get("rn") == now:
         return
-    # Checked as this rn's but not written: the version stays as it is until `aim` takes the work's
-    # catch-up, so that it names the rn the work is caught up to, not only the form of its records.
-    marked = {**older.read(held), "rn": now}
-    found = form.faults(marked, os.path.join(schemas, "steering.schema.json"))
+    as_this_rn_reads_it = {**older.read(held), "rn": now}
+    found = form.faults(as_this_rn_reads_it, os.path.join(schemas, "steering.schema.json"))
     found = [f"{work.steering}: {each}" for each in found] + rounds.faults(work, schemas)
     try:
         closed.held(work, schemas)
@@ -97,8 +90,8 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
 def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
     steering = flow.moved(flow.signed(held, mark))
-    claims_made = (mark, held["flow"].get("at")) in _MADE
-    left = todo.left(work.worktree, host) if claims_made else []
+    claims_all_made = (mark, held["flow"].get("at")) in _MARKS_THAT_CLAIM_ALL_MADE
+    left = todo.left(work.worktree, host) if claims_all_made else []
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
@@ -115,7 +108,7 @@ def _start(work: WorkPlace, task: str, plugin_root: str, stdin: Callable[[], str
 
 
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
-    _aligned(work, plugin_root)
+    _check_records_of_another_rn(work, plugin_root)
     return 0, _lines(due.due(kept.held(work, _schemas(plugin_root)))), ""
 
 
@@ -127,6 +120,9 @@ def _lines(lines: list[str]) -> str:
     return "".join(f"{each}\n" for each in lines)
 
 
-# The marks that claim each part made, which a part still marked to make belies.
-_MADE = {("handed", "development-and-tests"), ("handed", "uat"), ("signed", "inspection")}
+_MARKS_THAT_CLAIM_ALL_MADE = {
+    ("handed", "development-and-tests"),
+    ("handed", "uat"),
+    ("signed", "inspection"),
+}
 _ARGUMENTS = {"aim": 2, "start": 3, "mark": 3, "due": 2}

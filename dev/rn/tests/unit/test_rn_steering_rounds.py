@@ -7,7 +7,7 @@ import pytest
 import rn_files
 from fault import Wrong
 from place import WorkPlace
-from steering.rounds import entries, faults, folder_of
+from steering.rounds import entries, faults, folder_of, roles_with_a_result_file
 
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
 
@@ -55,3 +55,16 @@ def test_each_result_of_the_work_out_of_its_schema_is_named(tmp_path: Any) -> No
     rn_files.write_json(bad, {"result": "x"})
     found = faults(work, rn_files.SCHEMAS)
     assert (len(found), bad in found[0]) == (1, True)
+
+
+def test_the_roles_with_a_result_come_in_the_order_that_they_give_them(tmp_path: Any) -> None:
+    """Given a folder holding the results of its fixer, its evaluator, half written, and its
+    generator.
+    When the roles with a result there are asked.
+    Then they're the generator, the evaluator, and the fixer, in that order, as the last one's
+    result is taken for the latest, and the evaluator is among them, as a role may still be
+    writing its own."""
+    rn_files.write_json(os.path.join(str(tmp_path), "fixer.json"), MADE)
+    (tmp_path / "evaluator.json").write_text("{", encoding="utf-8")
+    rn_files.write_json(os.path.join(str(tmp_path), "generator.json"), MADE)
+    assert roles_with_a_result_file(str(tmp_path)) == ["generator", "evaluator", "fixer"]

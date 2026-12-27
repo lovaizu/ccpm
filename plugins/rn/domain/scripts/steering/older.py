@@ -1,5 +1,3 @@
-"""How this rn reads what an older rn wrote in a work's steering and closed tasks."""
-
 from __future__ import annotations
 
 import copy
@@ -8,12 +6,9 @@ from typing import Any
 from steering.record import solutions
 from steering.stages import BASIC
 
-# An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
-# takes the task next.
-_RENAMED = {"weigh": "orchestrator"}
-# In English, as an older rn's records hold no language of the talk.
-_NAMES = {stage: stage.replace("-", " ") for stage in BASIC}
-_WORDS = {
+_NEXT_BY_AN_OLDER_RNS_NAME = {"weigh": "orchestrator"}
+_ENGLISH_NAMES = {stage: stage.replace("-", " ") for stage in BASIC}
+_WORDS_BY_OLDER_TARGET_STAGE = {
     None: ("awaited", "awaited"),
     "trying": ("handed", "awaited"),
     "enough": ("given", "awaited"),
@@ -22,12 +17,10 @@ _WORDS = {
 
 
 def read(value: Any) -> Any:
-    """Runs before the schema's check, so that a value it can't bring into this rn's form, such as
-    an older rn's work with no one target, reaches the check as it was, and the check names what
-    the orchestrator brings into form."""
+    if not _has_a_list_of_tasks(value):
+        return value
     renamed = closed(value)
-    # closed gives back a value of another form as the same object.
-    if renamed is value or "flow" in renamed:
+    if "flow" in renamed:
         return renamed
     opportunities = renamed.get("ost", {}).get("opportunities")
     targets = [each for each in solutions(opportunities) if each.get("target") is True]
@@ -40,32 +33,34 @@ def read(value: Any) -> Any:
     for each in flowed["tasks"]:
         if isinstance(each, dict):
             each.setdefault("stage", "development-and-tests")
-    flowed["flow"] = _course(_WORDS[stage], bool(flowed["tasks"]))
+    flowed["flow"] = _course(_WORDS_BY_OLDER_TARGET_STAGE[stage], bool(flowed["tasks"]))
     return flowed
 
 
 def closed(value: Any) -> Any:
-    if not isinstance(value, dict) or not isinstance(value.get("tasks"), list):
+    if not _has_a_list_of_tasks(value):
         return value
     tasks = [_task(each) for each in value["tasks"]]
     return {**value, "tasks": tasks}
 
 
+def _has_a_list_of_tasks(value: Any) -> bool:
+    return isinstance(value, dict) and isinstance(value.get("tasks"), list)
+
+
 def _task(each: Any) -> Any:
-    if not isinstance(each, dict) or each.get("next") not in _RENAMED:
+    if not isinstance(each, dict) or each.get("next") not in _NEXT_BY_AN_OLDER_RNS_NAME:
         return each
-    return {**each, "next": _RENAMED[each["next"]]}
+    return {**each, "next": _NEXT_BY_AN_OLDER_RNS_NAME[each["next"]]}
 
 
 def _course(words: tuple[str, str], tasks_left: bool) -> dict[str, Any]:
-    # A task left keeps the work in development and tests, as the older rn made each before what
-    # followed.
     stages = [
         {"stage": "hearing", "word": "given"},
         {"stage": "development-and-tests", "word": words[0]},
         {"stage": "inspection", "word": words[1]},
     ]
-    flow: dict[str, Any] = {"stages": stages, "names": dict(_NAMES)}
+    flow: dict[str, Any] = {"stages": stages, "names": dict(_ENGLISH_NAMES)}
     waiting = [each["stage"] for each in stages if each["word"] != "given"]
     if tasks_left:
         flow["at"] = "development-and-tests"

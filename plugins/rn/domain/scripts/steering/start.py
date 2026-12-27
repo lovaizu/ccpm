@@ -1,6 +1,3 @@
-"""What starting a task's next role makes and gives, which the orchestrator hands the role as it
-stands."""
-
 from __future__ import annotations
 
 import copy
@@ -16,15 +13,12 @@ from place import WorkPlace
 from steering import kinds, roles, rounds
 from steering.record import Steering, aimed
 
-_SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
+_ENTRY_SORT_OF = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
 
 def started(
     work: WorkPlace, steering: Steering, task: str, words: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
-    """An evaluator gets only what it judges by, with the outcome and the target, as it meets only
-    what the people would. A refactorer gets each best practice of its kind beside its
-    refactoring's, as a refactoring keeps the form that each of its kind's templates gives."""
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)
@@ -40,7 +34,6 @@ def started(
             role, [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         )
     practices = _practices(work, plugin_root, steering, each, role)
-    # Read for a Fix alone, as the orchestrator gives words on stdin to no other start.
     problem = _problem(words()) if role == "fixer" else None
     folder = _entry(root, role, each, os.path.join(plugin_root, "domain", "schemas"))
     if problem is not None:
@@ -87,11 +80,10 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
 
 
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
-    sort = _SORT[role]
+    sort = _ENTRY_SORT_OF[role]
     entry = each.get("entry", "")
-    # An entry of the role's own sort still waits on the role, as a stop or the role's point left
-    # it, since rn's hook moves the task on once the role has made it.
-    if entry.endswith(f"-{sort}"):
+    still_waits_on_the_role = entry.endswith(f"-{sort}")
+    if still_waits_on_the_role:
         return os.path.join(root, entry)
     made = rounds.entries(root, schemas)
     folder = os.path.join(root, rounds.named(made[-1].number + 1 if made else 1, sort))

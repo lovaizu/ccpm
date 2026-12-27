@@ -1,5 +1,3 @@
-"""What each change makes of the work's steering, within the limit on a task's evaluated Rounds."""
-
 from __future__ import annotations
 
 import copy
@@ -11,13 +9,10 @@ from fault import Wrong
 from steering import roles, stages
 from steering.rounds import Stand
 
-# A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
-# How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
-# comes to an end.
-LIMIT = 2
-_TOLD = ("task", "kind", "rests_on", "refactor", "stage")
-_WAY = ("next", "evaluated", "entry")
+MOST_EVALUATED_ROUNDS = 2
+_FIELDS_AN_AIM_GIVES = ("task", "kind", "rests_on", "refactor", "stage")
+_FIELDS_ONLY_STEERING_SETS = ("next", "evaluated", "entry")
 
 
 def taken_in(
@@ -31,7 +26,6 @@ def taken_in(
     told: Steering = {}
     if "ost" in aim:
         told["ost"] = copy.deepcopy(aim["ost"])
-    # Only the user's word changes the purpose, and an aim gives it only with that word.
     purpose = aim.get("purpose", held.get("purpose"))
     if purpose is not None:
         told["purpose"] = copy.deepcopy(purpose)
@@ -47,7 +41,6 @@ def _tasks_taken(
     closed: list[dict[str, Any]],
     stands: Mapping[str, Stand],
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """An id is never given again."""
     held = {each["id"]: each for each in held_tasks}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
     tasks, completed = [], []
@@ -100,14 +93,14 @@ def _completed(
 
 def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None) -> dict[str, Any]:
     kept = {"id": told["id"]}
-    kept.update({key: told[key] for key in _TOLD if key in told})
+    kept.update({key: told[key] for key in _FIELDS_AN_AIM_GIVES if key in told})
     if kept["stage"] == "refactoring" and "refactor" not in kept:
         raise Wrong(
             f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
             " practice of its form: refactor-code for code, refactor-doc for a document"
         )
     if had:
-        kept.update({key: had[key] for key in _WAY if key in had})
+        kept.update({key: had[key] for key in _FIELDS_ONLY_STEERING_SETS if key in had})
     said = told.get("next")
     if stand is not None and said is not None and said == stand.waits_on_role:
         return {**kept, "next": said}
@@ -117,24 +110,23 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
         return kept
     for key in ("next", "entry"):
         kept.pop(key, None)
-    if said == "generator" and kept.get("evaluated", 0) >= LIMIT:
+    if said == "generator" and kept.get("evaluated", 0) >= MOST_EVALUATED_ROUNDS:
         raise Wrong(
-            f"task {kept['id']} has had its {LIMIT} evaluated Rounds; say fixer to mend what they"
-            " left, or leave it out and give a new task to make it again from its first Round"
+            f"task {kept['id']} has had its {MOST_EVALUATED_ROUNDS} evaluated Rounds; say fixer"
+            " to mend what they left, or leave it out and give a new task to make it again from"
+            " its first Round"
         )
     return {**kept, "next": said}
 
 
 def moved(
-    steering: Steering, task: str, role: str, result: dict[str, Any], evaluated: int
+    steering: Steering, task: str, ended_role: str, result: dict[str, Any], evaluated: int
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    """Goes by the role that ended, not by the one the task waits on, as a role may end again, such
-    as once it has the answer to its point."""
     marked = copy.deepcopy(steering)
     each = next(each for each in marked["tasks"] if each["id"] == task)
-    if role == "evaluator":
+    if ended_role == "evaluator":
         each["evaluated"] = evaluated
-    goes_to = roles.after(each, role, result)
+    goes_to = roles.after(each, ended_role, result)
     if goes_to is None:
         marked["tasks"].remove(each)
         return marked, [{**each, "closed": "completed"}]

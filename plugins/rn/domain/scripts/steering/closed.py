@@ -1,7 +1,3 @@
-"""How the work keeps what's over apart from what it goes on from, with each closed task, so that no
-id is given again. A closed task keeps none of its Rounds and Fixes, as no step reads them once the
-task closes, and the pull request holds only the work's changes."""
-
 from __future__ import annotations
 
 import os
@@ -35,12 +31,12 @@ def added(
     record["tasks"] = [*record["tasks"], *tasks]
     if opportunities:
         record["opportunities"] = [*record.get("opportunities", []), *opportunities]
-    kept.written_at(work.closed, record)
+    kept.replaced_whole(work.closed, record)
     for each in tasks:
-        cleared(work, each["id"])
+        rounds_removed(work, each["id"])
 
 
-def cleared(work: WorkPlace, task: str) -> None:
+def rounds_removed(work: WorkPlace, task: str) -> None:
     folder = rounds.folder_of(work, task)
     if os.path.isdir(folder):
         shutil.rmtree(folder)

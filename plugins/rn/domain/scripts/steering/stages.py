@@ -1,6 +1,3 @@
-"""What a hearing makes of the work's flow, from the basic flow's stages in their order and the
-word that each stage waits on."""
-
 from __future__ import annotations
 
 import copy
@@ -19,15 +16,10 @@ BASIC = (
     "uat",
     "inspection",
 )
-# The user neither tries nor reads what these make before the work goes on.
-_UNWAITED = ("design", "development-and-tests", "refactoring")
+_STAGES_WAITING_ON_NO_WORD = ("design", "development-and-tests", "refactoring")
 
 
 def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
-    """An aim opens the flow with the stages' names alone, as the line reaches the user in the
-    language of the talk from the hearing's start, and a new target's hearing opens it anew once
-    the flow before it ended. An aim gives the flow's stages only once the user agreed to its
-    target and to them, so their coming is the word that the hearing waits on."""
     if told is None:
         if flow is None:
             raise Wrong(
@@ -91,7 +83,7 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _held(chosen: dict[str, Any]) -> dict[str, Any]:
     held: dict[str, Any] = {"stage": chosen["stage"]}
-    if chosen["stage"] not in _UNWAITED:
+    if chosen["stage"] not in _STAGES_WAITING_ON_NO_WORD:
         held["word"] = "awaited"
     if chosen.get("prototype"):
         held["prototype"] = True

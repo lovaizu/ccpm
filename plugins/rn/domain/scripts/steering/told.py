@@ -1,5 +1,3 @@
-"""What the orchestrator is told that its aim ended, so that it sees at once what it didn't mean."""
-
 from __future__ import annotations
 
 from collections.abc import Mapping

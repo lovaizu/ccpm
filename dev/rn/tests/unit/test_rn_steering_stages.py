@@ -64,7 +64,9 @@ def test_the_stages_agreed_at_the_hearing_fill_its_flow() -> None:
     Then the flow holds the hearing with its agreement given, then each chosen stage in order, the
     requirements, the UAT, and the inspection with their words awaited and the requirements
     keeping the prototype, the design, development and tests, and the refactoring with none, as
-    they wait on no word of the user's, and the work still standing in the hearing."""
+    the user neither tries nor reads what they make before the work goes on, and the work still
+    standing in the hearing, whose word is the stages' coming, as an aim gives them only once the
+    user agreed to the target and to them."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
     assert heard(flow, rn_files.told_flow(rn_files.CHOSEN)) == rn_files.held_flow(
         rn_files.HELD, "hearing"

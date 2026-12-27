@@ -94,6 +94,7 @@ def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
     ("at", "word", "mark"),
     [
         ("hearing", "awaited", "signed"),
+        ("hearing", "awaited", "handed"),
         ("development-and-tests", None, "handed"),
         ("uat", "awaited", "signed"),
         ("inspection", "awaited", "handed"),
@@ -102,6 +103,7 @@ def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
     ],
     ids=[
         "the-hearing",
+        "the-hearing-handed",
         "development-and-tests",
         "a-try-not-handed",
         "the-inspection-handed",

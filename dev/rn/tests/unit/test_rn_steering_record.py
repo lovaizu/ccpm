@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from steering.record import LIMIT, aimed, moved, taken_in
+from steering.record import MOST_EVALUATED_ROUNDS, aimed, moved, taken_in
 from steering.rounds import Stand
 
 MADE_IN = Stand(entry_under_way=None, waits_on_role=None, has_result=True)
@@ -215,10 +215,11 @@ def test_what_the_aim_says_comes_next_is_taken_in(
 
 
 def test_a_round_past_the_limit_is_refused() -> None:
-    """Given a steering whose command has its LIMIT Rounds evaluated.
+    """Given a steering whose command has had the most Rounds evaluated that a task takes.
     When an aim that has it made again on what was weighed is taken in.
-    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
-    held = holding(next="orchestrator", evaluated=LIMIT, entry="02-content")
+    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again, so
+    that remaking that brings no remedy comes to an end."""
+    held = holding(next="orchestrator", evaluated=MOST_EVALUATED_ROUNDS, entry="02-content")
     with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
         taken_in(held, told("generator"), [], {})
 
