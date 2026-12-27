@@ -4,7 +4,9 @@
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "Before anything of rn is changed, the user hears how rn means to go about this work and why, and says whether it goes on so. What only reads goes on meanwhile.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
-    "A trial uses only moments of real work, restored from its records, never a scene that an AI made up."
+    "A trial uses only moments of real work, restored from its records, never a scene that an AI made up.",
+    "What the records of #344's first run, #325, and #272 show of the avoidable waits: no record names all known work with what each part needs, as `steering due` prints one task and the hearing takes none, so an order given in words was kept as it came, and known work was held until a running role ended; the longest part and a task's trial stayed with one role; and in #325 the orchestrator's instructions dropped out at a compaction and were read again only in part for 12 hours. The minutes are estimates, and why the AI chose so is mostly inferred.",
+    "Proposed and not agreed yet: each task names exactly what it needs of another, from the hearing on, and at each result the script prints all that can start now and what each other part waits for, with the scattered words on parallel work replaced by fewer. The alternative is words alone."
   ],
   "flow": {
     "stages": [
