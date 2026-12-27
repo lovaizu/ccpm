@@ -41,24 +41,6 @@
       "next": "generator"
     },
     {
-      "id": "003",
-      "task": "Make the `software-design` best practice anew: what changes together stands in one place, so that each later change stays quick and safe.",
-      "kind": "meta",
-      "needs": [],
-      "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
-        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
-        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
-        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
-        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests.",
-        "It covers why each state is held and by whom, how files are divided and grouped into packages, which way they depend, where the product is extended, and the structure of the test code, its doubles and speed among it.",
-        "It serves both a design made new and the design of code that already stands."
-      ],
-      "stage": "requirements",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "005",
       "task": "Try the smallest whole on real code: an AI that has only the changed rn and one part of spot that its history shows changed often, and is told nothing of what's wrong with it, designs and refactors that part, and its report shows what it found, what it changed, and what a real later change to that part costs before and after.",
       "kind": "general",
@@ -230,6 +212,7 @@
         }
       ],
       "rests_on": [
+        "`software-design` N2 and `refactor-code` N6 both ask for code without comments: weigh which one holds it.",
         "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
@@ -363,6 +346,8 @@
         }
       ],
       "rests_on": [
+        "The earlier version is spot at aeaebd202, given as an export of plugins/spot without its CHANGELOG.md, dev/spot, and dev/checks/typescript, in a new git repository of one neutral commit. The tried AI reaches none of this repository, its GitHub pages, ~/.claude/plugins/cache/ccpm/spot/, ~/.claude/projects/, or the scratchpad.",
+        "The record of the known faults lies at /home/agent/.local/share/ccpm-344-held/known-faults.md, read only by the one who holds and counts them, and the folder goes once the trial is judged.",
         "The known faults, and what counts as finding each, are held by an agent of their own and stay unread by whoever runs or is tried."
       ],
       "stage": "development-and-tests",
