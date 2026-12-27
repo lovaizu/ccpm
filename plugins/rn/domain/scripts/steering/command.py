@@ -19,7 +19,7 @@ USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
        steering plan <work>   (a new fact in words on stdin)
        steering start <work> <id>   (a Fix's problem in words on stdin)
-       steering mark <work> handed|signed
+       steering mark <work> signed
        steering due <work>
 """
 
@@ -30,13 +30,15 @@ def main(
     """No subcommand commits or pushes, as the orchestrator does so."""
     if not argv or _ARGUMENTS.get(argv[0]) != len(argv):
         return 2, "", USAGE
+    if argv[0] == "mark" and argv[2] != "signed":
+        return 2, "", USAGE
     if argv[0] == "due":
         return answered("steering", lambda: _due(of_folder(cwd, argv[1]), plugin_root))
     writes: dict[str, Callable[[WorkPlace], Answer]] = {
         "aim": lambda work: _aim(work, plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
         "start": lambda work: _start(work, argv[2], plugin_root, stdin),
-        "mark": lambda work: _mark(work, argv[2], plugin_root, host),
+        "mark": lambda work: _mark(work, plugin_root, host),
     }
     return answered("steering", lambda: _alone(argv[1], cwd, plugin_root, writes[argv[0]]))
 
@@ -94,8 +96,8 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
     steering = record.taken_in(held, aim)
-    # A task in a stage that the user's agreement left out isn't checked here, as only a plan can
-    # put it right, and the user's word is recorded meanwhile.
+    # A task in a stage that the flow leaves out isn't checked here, as only a plan can put it
+    # right.
     flow.open_stage(steering["flow"])
     steering = flow.moved(steering)
     kept.written(work, {**steering, "rn": version(plugin_root)})
@@ -122,11 +124,10 @@ def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer
     return 0, f"{start.planner(work, steering['asked'])}\n{due_now}", ""
 
 
-def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
+def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
-    steering = flow.moved(flow.signed(held, mark))
-    claims_made = (mark, held["flow"].get("at")) in _MADE
-    left = todo.left(work.worktree, host) if claims_made else []
+    steering = flow.moved(flow.signed(flow.moved(held)))
+    left = todo.left(work.worktree, host)
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
@@ -144,7 +145,8 @@ def _start(work: WorkPlace, task: str, plugin_root: str, stdin: Callable[[], str
 
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
     _aligned(work, plugin_root)
-    return 0, _due_lines(work, kept.held(work, _schemas(plugin_root))), ""
+    # A record of an older rn may stand at a word of the user's that no stage waits on now.
+    return 0, _due_lines(work, flow.moved(kept.held(work, _schemas(plugin_root)))), ""
 
 
 def _due_lines(work: WorkPlace, steering: record.Steering) -> str:
@@ -156,6 +158,4 @@ def _schemas(plugin_root: str) -> str:
     return os.path.join(plugin_root, "domain", "schemas")
 
 
-# The marks that claim each part made, which a part still marked to make belies.
-_MADE = {("handed", "development-and-tests"), ("signed", "inspection")}
 _ARGUMENTS = {"aim": 2, "plan": 2, "start": 3, "mark": 3, "due": 2}

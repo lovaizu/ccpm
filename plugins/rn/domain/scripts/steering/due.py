@@ -8,9 +8,6 @@ from steering import needs, roles, where
 from steering.record import Steering, held_back, unplanned
 from steering.stages import Flow, standing, takes
 
-# Only these two, as steering moves the work past a stage whose word is given or that waits on none.
-_WAITS = {"awaited": "hand-over", "handed": "waiting"}
-
 
 def due(steering: Steering, begun: set[str]) -> list[str]:
     # Each line's form is also in domain/orchestrator.md, whose steps build to it.
@@ -23,18 +20,15 @@ def due(steering: Steering, begun: set[str]) -> list[str]:
 def _stage(steering: Steering) -> list[str]:
     stage = standing(steering["flow"])
     if stage is not None and stage["stage"] == "hearing":
-        return ["hear"]
-    # A stage handed over or inspected before its plan may lack what the plan adds to it.
+        # One settled only waits for the plan of its stages.
+        return ["hear"] if stage["word"] == "awaited" else []
+    # A stage inspected before its plan may lack what the plan adds to it.
     if unplanned(steering):
         return []
     if stage is None:
         return ["ended"]
-    name = stage["stage"]
-    if any(each["stage"] == name for each in steering["tasks"]):
-        return []
-    if name == "inspection":
-        return ["inspect"]
-    return [f"{_WAITS[stage['word']]}\t{name}"]
+    left = any(each["stage"] == "inspection" for each in steering["tasks"])
+    return ["inspect"] if stage["stage"] == "inspection" and not left else []
 
 
 def _tasks(tasks: list[dict[str, Any]], flow: Flow, hold: bool, begun: set[str]) -> list[str]:

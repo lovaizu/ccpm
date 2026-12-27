@@ -84,14 +84,14 @@ def test_the_first_aim_makes_the_steering_at_the_hearing_and_commits_nothing(
 
 
 def test_an_aim_keeps_the_tasks_and_the_flow(made: WorkPlace) -> None:
-    """Given a steering in development and tests with what it made in the user's hands and a task
-    to mend there, and an aim with a decision and no flow.
+    """Given a steering in development and tests with a task left there, and an aim with a
+    decision and no flow.
     When it's given to `steering aim`.
     Then the steering holds the task and the flow as they stood, with the aim's decision, and the
     task is due to make, then the line."""
-    steering(made, rn_files.steering((rn_files.COMMAND_ID,), word="handed"))
+    steering(made, rn_files.steering((rn_files.COMMAND_ID,)))
     aim = {**rn_files.aim(), "decisions": ["Print in yen."]}
-    want: dict[str, Any] = {**rn_files.steering((rn_files.COMMAND_ID,), word="handed"), **aim}
+    want: dict[str, Any] = {**rn_files.steering((rn_files.COMMAND_ID,)), **aim}
     answer = call(made, "aim", words=json.dumps(aim))
     assert (answer, held(made)) == (
         (0, f"{make('001', 'code')}{where.line(want['flow'])}\n", ""),
@@ -306,7 +306,11 @@ def test_a_mark_that_can_not_be_is_refused_and_changes_nothing(made: WorkPlace) 
     Then it gives 1 saying why, and changes nothing."""
     steering(made, rn_files.steering())
     code, _, err = call(made, "mark", "signed")
-    assert (code, "isn't the word it waits on" in err, unchanged(made)) == (1, True, True)
+    assert (code, "only an inspection that awaits its pass is signed" in err, unchanged(made)) == (
+        1,
+        True,
+        True,
+    )
 
 
 def test_whats_due_is_read_from_the_steering(made: WorkPlace) -> None:
@@ -331,15 +335,18 @@ def test_a_steering_out_of_its_schema_is_refused(made: WorkPlace) -> None:
 
 def test_a_mark_on_the_work_with_no_steering_is_refused(made: WorkPlace) -> None:
     """Given the work with no steering yet.
-    When the work is marked handed.
+    When the work is marked signed.
     Then it gives 1 saying that no steering lies there."""
-    code, _, err = call(made, "mark", "handed")
+    code, _, err = call(made, "mark", "signed")
     assert (code, "no the steering lies there" in err) == (1, True)
 
 
-@pytest.mark.parametrize("argv", [(), ("push", FOLDER), ("due",), ("aim",), ("mark", FOLDER)])
+@pytest.mark.parametrize(
+    "argv",
+    [(), ("push", FOLDER), ("due",), ("aim",), ("mark", FOLDER), ("mark", FOLDER, "handed")],
+)
 def test_arguments_of_another_form_give_the_usage(argv: Sequence[str]) -> None:
-    """Given no subcommand, one that isn't steering's, or too few arguments.
+    """Given no subcommand, one that isn't steering's, too few arguments, or a mark of an older rn.
     When steering runs.
     Then it gives 2 with the usage."""
     assert main(argv, "/", rn_files.RN, str, run) == (2, "", USAGE)
@@ -676,28 +683,11 @@ def test_a_stage_that_the_agreeing_aim_takes_is_not_skipped_before_its_plan(
     stages = [{"stage": "design"}, {"stage": "development-and-tests"}]
     aim = {**rn_files.aim(), "flow": rn_files.told_flow(stages)}
     code, out, _ = call(made, "aim", words=json.dumps(aim))
-    assert (code, out.split("\n")[:3]) == (0, ["plan", "hear", "waits\t001\tthe plan"])
+    assert (code, out.split("\n")[:2]) == (0, ["plan", "waits\t001\tthe plan"])
     assert held(made)["facts"] == ["an aim changed the tree, the flow's stages"]
     asks(made, "")
     assert planned(made, {"id": "001", **rn_files.TASKS[0]}, rn_files.DESIGN) == (0, "", "")
     assert held(made)["flow"]["at"] == "design"
-
-
-def test_a_word_marked_before_the_plan_moves_the_work_as_the_plan_is_taken(
-    made: WorkPlace,
-) -> None:
-    """Given a work whose requirements are in the user's hands with no task left, a fact that
-    waits, and no task planned for the design that follows.
-    When the work is marked signed, a planner is started, and its plan with the design's task is
-    taken.
-    Then the word is given to the requirements, and the work stands in the design only after the
-    plan."""
-    flow = rn_files.standing_at("requirements", "handed")
-    steering(made, {**rn_files.flowing([], flow), "facts": ["The user signed."]})
-    assert call(made, "mark", "signed") == (0, f"plan\n{where.line(flow)}\n", "")
-    asks(made, "")
-    assert planned(made, rn_files.DESIGN) == (0, "", "")
-    assert held(made)["flow"] == rn_files.standing_at("design")
 
 
 def test_an_aim_whose_stages_leave_out_a_planned_tasks_stage_is_taken(made: WorkPlace) -> None:
@@ -713,7 +703,7 @@ def test_an_aim_whose_stages_leave_out_a_planned_tasks_stage_is_taken(made: Work
     os.makedirs(os.path.join(rounds_of(made), "01-content"))
     aim = {**rn_files.aim(), "flow": rn_files.told_flow([{"stage": "development-and-tests"}])}
     code, out, _ = call(made, "aim", words=json.dumps(aim))
-    assert (code, out.split("\n")[:3]) == (0, ["plan", "hear", "waits\t001\tthe plan"])
+    assert (code, out.split("\n")[:2]) == (0, ["plan", "waits\t001\tthe plan"])
     assert held(made)["facts"] == ["an aim changed the tree, the flow's stages"]
     assert [each["stage"] for each in held(made)["flow"]["stages"]] == [
         "hearing",
@@ -730,49 +720,26 @@ def todo_left(made: WorkPlace) -> None:
     write_files(made.worktree, {rn_files.GUIDE: f"# Guide\n\n{MARK} the rules.\n"})
 
 
-def test_a_prototype_with_a_todo_left_is_handed_over(made: WorkPlace) -> None:
-    """Given a steering standing in the requirements, their word awaited, with no task left, and
-    the prototype's guide still holding a `TODO(rn@ccpm):`.
-    When the work is marked handed.
-    Then the requirements' word is handed, and the user's word on them is due, then the line, as
-    a prototype grows into the product."""
-    todo_left(made)
-    steering(made, rn_files.flowing([], rn_files.standing_at("requirements")))
-    flow = rn_files.standing_at("requirements", "handed")
-    assert call(made, "mark", "handed") == (0, f"waiting\trequirements\n{where.line(flow)}\n", "")
-    assert held(made) == rn_files.flowing([], flow)
-
-
-@pytest.mark.parametrize(
-    ("at", "word", "mark"),
-    [("development-and-tests", "awaited", "handed"), ("inspection", "awaited", "signed")],
-    ids=["the-users-try-of-enough", "the-inspections-pass"],
-)
-def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(
-    made: WorkPlace, at: str, word: str, mark: str
-) -> None:
-    """Given a steering standing in development and tests, or in the inspection, with no task
-    left, and the work's guide still holding a `TODO(rn@ccpm):`.
-    When the work is marked handed, or signed.
+def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(made: WorkPlace) -> None:
+    """Given a steering standing in the inspection, with no task left, and the work's guide still
+    holding a `TODO(rn@ccpm):`.
+    When the work is marked signed.
     Then it gives 1 naming the TODO's place, and changes nothing, as nothing reaches the user as
     whole while a part of it is missing."""
     todo_left(made)
-    steering(made, rn_files.flowing([], rn_files.standing_at(at, word)))
-    code, _, err = call(made, "mark", mark)
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    code, _, err = call(made, "mark", "signed")
     named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
     assert (code, named, unchanged(made)) == (1, True, True)
 
 
-def test_the_users_word_moves_the_work_to_the_next_stage_with_something_to_do(
-    made: WorkPlace,
-) -> None:
-    """Given a steering standing in development and tests, what they made in the user's hands, with
-    no task left, and no task in the refactoring, which waits on no word of the user's.
+def test_the_inspections_pass_ends_the_flow(made: WorkPlace) -> None:
+    """Given a steering standing in the inspection, its pass awaited, with no task left.
     When the work is marked signed.
-    Then the steering stands in the inspection, and the inspection is due, then the line."""
-    steering(made, rn_files.flowing([], rn_files.standing_at("development-and-tests", "handed")))
-    flow = rn_files.standing_at("inspection")
-    assert call(made, "mark", "signed") == (0, f"inspect\n{where.line(flow)}\n", "")
+    Then the flow has ended, and its end is due, then the line."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    flow = rn_files.standing_at(None)
+    assert call(made, "mark", "signed") == (0, f"ended\n{where.line(flow)}\n", "")
     assert held(made) == rn_files.flowing([], flow)
 
 
@@ -800,18 +767,28 @@ def test_a_new_target_after_the_flow_ended_opens_its_hearing_in_its_place(
 def test_an_older_rns_work_in_the_users_hands_goes_on_along_its_course(made: WorkPlace) -> None:
     """Given a steering that an older rn wrote with no flow, its target in the user's hands and no
     task left.
-    When `steering due` runs, then the work is marked signed on the user's word.
-    Then the user's word is due in development and tests of the course hearing › development and
-    tests › inspection, leaving the steering as it was, then the inspection is due, and the
-    steering holds that course standing in the inspection, its target with no stage."""
+    When `steering due` runs.
+    Then the inspection is due in the course hearing › development and tests › inspection, as no
+    stage waits on the user's word now, and the steering stays as it was."""
     steering(made, rn_files.older(ids=(), stage="trying"))
-    line = "hearing › [development and tests] › inspection"
-    assert call(made, "due") == (0, f"waiting\tdevelopment-and-tests\n{line}\n", "")
+    line = "hearing › development and tests › [inspection]"
+    assert call(made, "due") == (0, f"inspect\n{line}\n", "")
     assert unchanged(made)
-    after = "hearing › development and tests › [inspection]"
-    assert call(made, "mark", "signed") == (0, f"inspect\n{after}\n", "")
-    flow = rn_files.standing_at("inspection", None, rn_files.COURSE, rn_files.STARTING_NAMES)
-    assert held(made) == rn_files.flowing([], flow)
+
+
+def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
+    """Given a steering of rn 0.19.0, standing in development and tests with what it made in the
+    user's hands and no task left.
+    When `steering due` runs, then the work is marked signed.
+    Then the inspection is due, leaving the steering as it was, and then the flow has ended."""
+    held_by_older = rn_files.flowing([], rn_files.standing_at("development-and-tests", "handed"))
+    steering(made, held_by_older)
+    line = where.line(rn_files.standing_at("inspection"))
+    assert call(made, "due") == (0, f"inspect\n{line}\n", "")
+    assert unchanged(made)
+    ended = rn_files.standing_at(None)
+    assert call(made, "mark", "signed") == (0, f"ended\n{where.line(ended)}\n", "")
+    assert held(made) == rn_files.flowing([], ended)
 
 
 def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
@@ -996,10 +973,10 @@ def test_a_planner_is_not_started_with_no_fact(made: WorkPlace) -> None:
 def test_a_planner_is_not_started_once_the_flow_has_ended(made: WorkPlace) -> None:
     """Given a steering whose flow has ended.
     When a planner is started with a fact.
-    Then it gives 1 saying to open the new target's hearing, and changes nothing."""
+    Then it gives 1 saying to open the flow anew, and changes nothing."""
     steering(made, rn_files.flowing([], rn_files.standing_at(None)))
     code, _, err = asks(made, "Add a second page.")
-    assert (code, "open the new target's hearing" in err, unchanged(made)) == (1, True, True)
+    assert (code, "open it anew" in err, unchanged(made)) == (1, True, True)
 
 
 def test_a_task_not_under_way_starts_only_once_the_planner_is_asked(made: WorkPlace) -> None:

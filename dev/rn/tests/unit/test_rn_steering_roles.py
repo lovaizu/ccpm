@@ -38,12 +38,17 @@ def test_a_new_task_starts_at_its_stages_first_role(stage: str, role: str) -> No
 
 @pytest.mark.parametrize(
     ("stage", "told"),
-    [("design", "generator"), ("development-and-tests", "fixer"), ("refactoring", "refactorer")],
-    ids=["made-again", "a-mend", "a-refactoring"],
+    [
+        ("design", "generator"),
+        ("development-and-tests", "fixer"),
+        ("refactoring", "refactorer"),
+        ("inspection", "generator"),
+    ],
+    ids=["made-again", "a-mend", "a-refactoring", "what-the-last-try-found-missing"],
 )
 def test_a_role_told_that_its_stage_runs_is_taken(stage: str, told: str) -> None:
     """Given a task in the design told to make again, one in development and tests told to mend,
-    or one in the refactoring told to refactor.
+    one in the refactoring told to refactor, or one in the inspection told to make.
     When its first role is asked.
     Then it's the role told."""
     assert first(stage, told) == told
@@ -53,36 +58,34 @@ def test_a_role_told_that_its_stage_runs_is_taken(stage: str, told: str) -> None
     ("stage", "told"),
     [
         ("refactoring", "generator"),
-        ("inspection", "generator"),
+        ("inspection", "refactorer"),
         ("development-and-tests", "refactorer"),
         ("hearing", None),
     ],
-    ids=["made-in-the-refactoring", "made-in-the-inspection", "refactored-early", "the-hearing"],
+    ids=[
+        "made-in-the-refactoring",
+        "refactored-in-the-inspection",
+        "refactored-early",
+        "the-hearing",
+    ],
 )
 def test_a_role_that_its_stage_doesnt_run_is_refused(stage: str, told: str | None) -> None:
-    """Given a task told to make in the refactoring or in the inspection, to refactor in
+    """Given a task told to make in the refactoring, to refactor in the inspection or in
     development and tests, or a task in the hearing.
     When its first role is asked.
-    Then Wrong is raised, as each stage runs only the roles that the user agreed for it, and the
+    Then Wrong is raised, as each stage runs only its own roles, and the
     hearing is the orchestrator's alone."""
     with pytest.raises(Wrong):
         first(stage, told)
 
 
-def test_a_made_round_closes_a_task_of_the_requirements_with_no_trial() -> None:
-    """Given a task of the requirements at its generator.
-    When the generator ends, its Round made.
-    Then the task closes, as the user is the first reader of the requirements."""
-    assert after(task_in("requirements"), "generator", MADE) is None
-
-
 @pytest.mark.parametrize(
-    "stage", ["design", "development-and-tests"], ids=["the-design", "development-and-tests"]
+    "stage",
+    ["requirements", "design", "development-and-tests"],
+    ids=["the-requirements", "the-design", "development-and-tests"],
 )
-def test_a_made_round_of_the_design_or_development_and_tests_goes_to_its_trial(
-    stage: str,
-) -> None:
-    """Given a task of the design, or of development and tests, at its generator.
+def test_a_made_round_goes_to_its_trial(stage: str) -> None:
+    """Given a task of the requirements, the design, or development and tests, at its generator.
     When the generator ends, its Round made.
     Then the task goes on to its evaluator."""
     assert after(task_in(stage), "generator", MADE) == "evaluator"
@@ -145,5 +148,5 @@ def test_a_mend_of_a_task_that_names_a_refactoring_closes_it() -> None:
 def test_a_point_goes_to_the_orchestrator() -> None:
     """Given a task of the requirements at its generator.
     When the generator ends with a point.
-    Then the task goes on to the orchestrator, who puts the point to the user."""
+    Then the task goes on to the orchestrator."""
     assert after(task_in("requirements"), "generator", POINT) == "orchestrator"

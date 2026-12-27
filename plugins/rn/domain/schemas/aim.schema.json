@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent only from the aims that come before the purpose is settled.",
  "type": "object",
  "required": [
   "decisions"
@@ -12,14 +12,14 @@
    "$ref": "steering.schema.json#/properties/ost"
   },
   "closed": {
-   "description": "What this aim's tree leaves out as it's over, which `steering aim` adds to closed.json as given: an opportunity that's met or that the user keeps in an issue, whole, or one that stays in the tree, with only its solutions that are set aside. The solution that the work aims at stays in the tree. Absent where nothing leaves.",
+   "description": "What this aim's tree leaves out as it's over, which `steering aim` adds to closed.json as given: an opportunity that's met or that goes to an issue, whole, or one that stays in the tree, with only its solutions that are set aside. The solution that the work aims at stays in the tree. Absent where nothing leaves.",
    "type": "array",
    "items": {
     "$ref": "steering.schema.json#/definitions/opportunity"
    }
   },
   "purpose": {
-   "description": "The work's purpose and intent, given only once the user agrees to them, at the hearing, at the pickup of an older rn's work that awaits them while its flow hasn't ended, or once the user's words change what the work is for. Absent, the steering keeps the purpose it holds.",
+   "description": "The work's purpose and intent, given only once the user's request, an issue that it names, their standing instructions, or their agreement gives them, as only the user's word sets or changes them. Absent, the steering keeps the purpose it holds.",
    "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
@@ -54,14 +54,14 @@
       "$ref": "steering.schema.json#/definitions/task/properties/needs"
      },
      "stage": {
-      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. While the hearing is open with no stages agreed, any stage of the basic flow after it.",
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. While the hearing is open with no stages settled, any stage of the basic flow after it.",
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
      "refactor": {
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where what was weighed decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started, which takes a Round or Fix of the task that holds a role's result. The role that the task's Round or Fix under way waits on, the evaluator among them, or one whose point is answered, keeps that Round or Fix, and any other role lets go of it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer, or generator for a fault that a run of a prompt showed.",
+      "description": "Where what was weighed decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started, which takes a Round or Fix of the task that holds a role's result. The role that the task's Round or Fix under way waits on, the evaluator among them, or one whose point is answered, keeps that Round or Fix, and any other role lets go of it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, or in the inspection at its fixer, where what the last try found missing names generator, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer, or generator for a fault that a run of a prompt showed.",
       "enum": [
        "generator",
        "evaluator",
@@ -74,11 +74,11 @@
    }
   },
   "decisions": {
-   "description": "The whole list of decisions again, each weighed by the purpose: those that bring the work closer to it as the facts stand now, with each that no longer does left out.",
+   "description": "The whole list of decisions again, each weighed by the purpose: those that bring the work closer to it as the facts stand now, with each that no longer does left out, one of the user's only once the work has carried it out or they change it.",
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {
-   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the stages' names; once the language of the talk is settled, the names in it; and once the user agreed to the target and to the stages it takes, those stages, as that agreement is the word that the hearing waits on. Once the flow has ended, a new target's hearing opens it anew with the hearing alone, as the work's first does. The names alone, given while the flow hasn't ended, name its stages anew and leave it as it stands. Absent, the work's flow stays as the steering holds it.",
+   "description": "The work's flow as its hearing gives it: as the hearing starts, the hearing alone with the stages' names, in the language of the talk; and once the way of going about the work is settled, the stages it takes, which end the hearing. Once the flow has ended, the next target's stages open it anew. The names alone, given while the flow hasn't ended, name its stages anew and leave it as it stands. Absent, the work's flow stays as the steering holds it.",
    "type": "object",
    "required": [
     "names"
@@ -86,7 +86,7 @@
    "additionalProperties": false,
    "properties": {
     "stages": {
-     "description": "The stages after the hearing that the work takes, in the basic flow's order, given only once the user agreed to them and to the target.",
+     "description": "The stages after the hearing that the work takes, in the basic flow's order, given only once the user's request, their standing instructions, or their agreement settles the way of going about the work, and for a later target as it's chosen.",
      "type": "array",
      "minItems": 1,
      "items": {

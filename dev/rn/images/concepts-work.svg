@@ -68,7 +68,7 @@
   <rect class="box" x="620" y="460" width="200" height="60" rx="0"/>
   <text class="name mid" x="720" y="495" text-anchor="middle">Stage</text>
   <rect class="box" x="910" y="460" width="200" height="60" rx="0"/>
-  <text class="name mid" x="1010" y="495" text-anchor="middle">Sign-off</text>
+  <text class="name mid" x="1010" y="495" text-anchor="middle">UAT</text>
   <rect class="box" x="40" y="600" width="200" height="60" rx="0"/>
   <text class="name mid" x="140" y="635" text-anchor="middle">Fact</text>
   <rect class="box" x="330" y="600" width="200" height="60" rx="0"/>
@@ -95,8 +95,8 @@
   <text class="label small halo start" x="730" y="422" text-anchor="start">orders</text>
   <path class="line" d="M620,490 L534,490" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="577" y="480" text-anchor="middle">holds</text>
-  <path class="line" d="M820,490 L906,490" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="863" y="480" text-anchor="middle">waits on</text>
+  <path class="line" d="M1010,460 L1010,244" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="1020" y="357" text-anchor="start">is tried against</text>
   <path class="line" d="M350,240 L350,270 L310,270 L310,570 L140,570 L140,596" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="225" y="560" text-anchor="middle">holds</text>
   <path class="line" d="M310,570 L370,570 L370,596" marker-end="url(#arrow)"/>

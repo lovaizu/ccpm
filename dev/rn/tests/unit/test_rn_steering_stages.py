@@ -46,15 +46,13 @@ def test_names_settled_in_the_hearing_replace_the_names_it_started_with() -> Non
 
 
 def test_names_given_during_the_flow_rename_its_stages_where_it_stands() -> None:
-    """Given a work standing in development and tests, what it made in the user's hands, in the
-    starting names, and an aim's flow with the names alone.
+    """Given a work standing in development and tests, in the starting names, and an aim's flow
+    with the names alone.
     When the hearing is heard.
     Then the flow stands where it stood, with the names given, as a flow that hasn't ended takes
     no new hearing."""
-    flow = rn_files.standing_at("development-and-tests", "handed", names=rn_files.STARTING_NAMES)
-    assert heard(flow, rn_files.told_flow()) == rn_files.standing_at(
-        "development-and-tests", "handed"
-    )
+    flow = rn_files.standing_at("development-and-tests", names=rn_files.STARTING_NAMES)
+    assert heard(flow, rn_files.told_flow()) == rn_files.standing_at("development-and-tests")
 
 
 def test_the_stages_agreed_at_the_hearing_fill_its_flow() -> None:
@@ -62,9 +60,8 @@ def test_the_stages_agreed_at_the_hearing_fill_its_flow() -> None:
     flow whole and a prototype kept in the requirements.
     When the hearing is heard.
     Then the flow holds the hearing with its agreement given, then each chosen stage in order, the
-    requirements, development and tests, and the inspection with their words awaited and the
-    requirements keeping the prototype, the design and the refactoring with none, as they wait on
-    no word of the user's, and the work still standing in the hearing."""
+    requirements keeping the prototype and the inspection alone awaiting a word, its pass, and the
+    work still standing in the hearing."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
     assert heard(flow, rn_files.told_flow(rn_files.CHOSEN)) == rn_files.held_flow(
         rn_files.HELD, "hearing"
@@ -75,14 +72,13 @@ def test_a_flow_that_skips_stages_holds_only_those_chosen() -> None:
     """Given a work whose flow holds the hearing alone, and an aim's flow that starts at the
     design, then development and tests.
     When the hearing is heard.
-    Then the flow holds the hearing given, the design with no word, and development and tests with
-    their word awaited."""
+    Then the flow holds the hearing given, the design, and development and tests."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
     told = rn_files.told_flow([{"stage": "design"}, {"stage": "development-and-tests"}])
     held = [
         {"stage": "hearing", "word": "given"},
         {"stage": "design"},
-        {"stage": "development-and-tests", "word": "awaited"},
+        {"stage": "development-and-tests"},
     ]
     assert heard(flow, told) == rn_files.held_flow(held, "hearing")
 
@@ -99,17 +95,25 @@ def test_a_new_targets_hearing_opens_the_ended_flow_anew() -> None:
     )
 
 
-@pytest.mark.parametrize(
-    "flow",
-    [rn_files.standing_at("design"), rn_files.held_flow(rn_files.HELD, None)],
-    ids=["standing-in-a-stage", "ended"],
-)
-def test_stages_told_with_no_hearing_open_are_refused(flow: dict[str, Any]) -> None:
-    """Given a work whose flow, agreed at its hearing, stands in the design or has ended, and an
-    aim's flow with stages.
+def test_stages_told_once_the_flow_ended_open_it_anew() -> None:
+    """Given a work whose flow has ended, and an aim's flow with the next target's stages.
     When the hearing is heard.
-    Then Wrong is raised, as a new target's hearing opens the flow with the hearing alone before
-    the user agrees to its stages."""
+    Then the flow holds those stages after the hearing given, the work standing in the hearing, as
+    the way is settled with the user only as the work starts."""
+    ended = rn_files.held_flow(rn_files.HELD, None)
+    held = [{"stage": "hearing", "word": "given"}, {"stage": "development-and-tests"}]
+    told = rn_files.told_flow([{"stage": "development-and-tests"}])
+    assert heard(ended, told) == rn_files.held_flow(held, "hearing")
+
+
+@pytest.mark.parametrize(
+    "flow", [None, rn_files.standing_at("design")], ids=["no-flow-yet", "standing-in-a-stage"]
+)
+def test_stages_told_with_no_hearing_open_are_refused(flow: Any) -> None:
+    """Given a work with no flow yet, or one whose flow stands in the design, and an aim's flow
+    with stages.
+    When the hearing is heard.
+    Then Wrong is raised, as a flow under way keeps the stages that it took."""
     with pytest.raises(Wrong):
         heard(flow, rn_files.told_flow([{"stage": "development-and-tests"}]))
 

@@ -9,7 +9,7 @@ from steering.kinds import given
 ARCHITECTURE = {"id": "001", **rn_files.ARCHITECTURE}
 WITHOUT_PROTOTYPE = [
     {"stage": "hearing", "word": "given"},
-    {"stage": "requirements", "word": "awaited"},
+    {"stage": "requirements"},
     {"stage": "design"},
 ]
 GUIDE = {"id": rn_files.GUIDE_ID, **rn_files.TASKS[1]}
@@ -86,8 +86,8 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
         (
             [
                 {"stage": "hearing", "word": "given"},
-                {"stage": "requirements", "word": "awaited", "prototype": True},
-                {"stage": "development-and-tests", "word": "awaited"},
+                {"stage": "requirements", "prototype": True},
+                {"stage": "development-and-tests"},
                 {"stage": "refactoring"},
             ],
             ["code", "test-implementation"],
@@ -95,7 +95,7 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
         (
             [
                 {"stage": "hearing", "word": "given"},
-                {"stage": "requirements", "word": "awaited", "prototype": True},
+                {"stage": "requirements", "prototype": True},
                 {"stage": "refactoring"},
             ],
             ["code"],

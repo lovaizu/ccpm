@@ -129,13 +129,13 @@ CHOSEN = [
     {"stage": "refactoring"},
     {"stage": "inspection"},
 ]
-# The same flow as the steering holds it once the user agreed, each stage that waits on a word
-# with it awaited.
+# The same flow as the steering holds it once the stages are settled, the inspection awaiting its
+# pass.
 HELD = [
     {"stage": "hearing", "word": "given"},
-    {"stage": "requirements", "word": "awaited", "prototype": True},
+    {"stage": "requirements", "prototype": True},
     {"stage": "design"},
-    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "development-and-tests"},
     {"stage": "refactoring"},
     {"stage": "inspection", "word": "awaited"},
 ]
@@ -143,7 +143,7 @@ HEARING = [{"stage": "hearing", "word": "awaited"}]
 # The course that an older rn led each work along, with no flow, as this rn reads it.
 COURSE = [
     {"stage": "hearing", "word": "given"},
-    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "development-and-tests"},
     {"stage": "inspection", "word": "awaited"},
 ]
 

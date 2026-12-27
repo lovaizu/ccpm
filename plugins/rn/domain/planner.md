@@ -18,8 +18,8 @@ purpose is divided.
    cause of its fault, so where no one has seen that yet, finding it is a task, one for each guess,
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
-3. The first of them to reach the user is the least that runs through every kind of deliverable the
-   work takes, for them to try. Only what that takes is made for it, what would be made again if it
+3. The first of them to be tried whole is the least that runs through every kind of deliverable the
+   work takes, tried as its user would use it. Only what that takes is made for it, what would be made again if it
    failed waits for it, and all the rest goes on beside it, as a way that proves wrong late has all
    that was made on it made again.
 4. Each task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, whether it
@@ -34,7 +34,7 @@ purpose is divided.
    made by the descriptions there and in each schema it points to. Read it again against
    `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
-   - The least that the user can try waits for nothing that it doesn't need.
+   - The least that can be tried whole waits for nothing that it doesn't need.
    - No two tasks that can run at the same time write one file.
    - Each line of `apart.md` shows in the plan as it says.
    - Each task left out of those `Steering` holds is one you mean to cancel, as leaving it out
@@ -59,9 +59,10 @@ rn's rules for these steps:
   request.
 - A task's `kind` is a folder of `${CLAUDE_PLUGIN_ROOT}/domain/best-practices/` or of
   `.rn/best-practices/` in the worktree, `general` where no other fits.
-- What only the user can decide, such as a change of the purpose, or their word on what they're to
-  try, is a need with no `task`, its `what` the question, on each task that turns on it and on no
-  other.
+- What only the user can decide, such as a change of the purpose, a technical selection that much
+  builds on, or how a UI feels as they try it, is a need with no `task`, its `what` the question, on
+  each task that turns on it and on no other. A try of anything else is rn's own, so no task waits
+  for the user's word on it.
 - Write `Plan` and `apart.md` alone, as each other file has another writer.
 
 ## Output

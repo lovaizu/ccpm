@@ -4,20 +4,22 @@
 
 - As a user, I want the deliverable that I mean, so that the people it's for can use it for what
   they're after.
-- As a user, I want to try a working version early, so that what doesn't serve shows before the rest
+- As a user, I want a working version tried early, so that what doesn't serve shows before the rest
   is built.
-- As a user, I want to decide only what's mine, and leave the rest of the work to rn, so that I
-  spend no time answering what my purpose already says.
+- As a user, I want to decide only what costs much to change later, and leave the rest of the work to
+  rn, so that I spend no time answering what my purpose already says.
+- As a user, I want my work to reach its purpose the soonest that it can, so that I don't wait for
+  parts that could have gone on at the same time.
 - As a user, I want long work to go on while I'm away, so that it doesn't stand still for hours
   until I'm back.
-- As a user, I want each need that I named to stay in sight until I decide on it, so that no one but
-  me decides what's dropped.
-- As a user, I want to choose the stages of development that my work goes through, so that it takes
-  only those that it needs, such as no design stage for a design that I already hold.
+- As a user, I want each need that I named met unless I say otherwise, so that no one but me decides
+  what's dropped.
+- As a user, I want to agree to the way my work goes before it's far along, so that my own thoughts
+  on it count while changing it costs little.
 - As a user, I want to choose the AI model that each part of my work runs on, so that the judging
   keeps its quality while the rest spends less of my usage.
-- As a user, I want to talk, and have the work written, in the languages I choose, so that I can
-  follow what rn says, and those who read the work can read it.
+- As a user, I want rn to talk in my language and write in my repository's, so that I can follow what
+  rn says, and those who read the work can read it.
 - As a user, I want to know where my work stands, so that I notice where it skips a part of the
   development.
 - As a user, I want to stop the work and go on with it later, losing nothing, so that I can work
@@ -57,9 +59,10 @@
 - Solution: a way of meeting an Opportunity.
 - Decision: a choice that brings the work closer to its Purpose, and that the rest of the work
   depends on.
-- Flow: the stages of development that the user chose for the work.
+- Flow: the stages of development that the work goes through.
 - Stage: one step of the Flow, such as the design.
-- Sign-off: the approval that ends a Stage.
+- UAT: a try of the whole as its people would use it, which shows how near the work came to its
+  Purpose.
 - Task: what to make, mend, or refactor in a Stage.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
@@ -75,7 +78,7 @@
 - Fix: one mending of a Task's Deliverables that removes a Problem.
 - Trial copy: a throwaway copy of the user's repository, for trying a Deliverable in.
 - Result: what a role hands back at the end of its part of a Round or a Fix.
-- Point: a question that only the user can settle.
+- Point: a question that a role can't settle.
 
 ### Components
 
@@ -132,14 +135,14 @@ sequenceDiagram
   participant S as steering
   U->>C: Work
   C->>O: Work
-  O->>U: Point
+  O->>U: Purpose, Flow
   U->>O: Decision
   O->>S: Purpose, Decision, Flow
   S->>O: Stage
-  O->>U: Deliverable
-  U->>C: Sign-off
-  C->>O: Sign-off
-  O->>S: Sign-off
+  O->>U: UAT
+  U->>C: Decision
+  C->>O: Decision
+  O->>S: Decision
 ```
 
 #### The planner plans the tasks again at each fact
@@ -207,7 +210,7 @@ sequenceDiagram
   F->>O: Result
 ```
 
-#### A role asks what only the user can settle
+#### A role asks what it can't settle
 
 ```mermaid
 sequenceDiagram

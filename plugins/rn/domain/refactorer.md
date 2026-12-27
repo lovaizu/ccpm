@@ -54,6 +54,6 @@ Write `<round>/refactorer.json` in the form of
 `result`, then how you confirmed that the deliverable does for its people each thing it did, and
 what you couldn't confirm. Write a point as one question in the people's terms, where it proposes a
 change with a few plain lines of what you weighed of it, only as far as the answer turns on them,
-then `I recommend <the option>, as <its ground>.`, so that the user settles it with a yes. End
-your last message with the result's absolute path alone on its last line, as rn finds the work you
+then `I recommend <the option>, as <its ground>.`, so that the orchestrator settles it, or the user
+with a yes. End your last message with the result's absolute path alone on its last line, as rn finds the work you
 served by it.

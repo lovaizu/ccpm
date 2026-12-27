@@ -13,12 +13,8 @@ from steering.stages import BASIC
 _RENAMED = {"weigh": "orchestrator"}
 # In English, as an older rn's records hold no language of the talk.
 _NAMES = {stage: stage.replace("-", " ") for stage in BASIC}
-_WORDS = {
-    None: ("awaited", "awaited"),
-    "trying": ("handed", "awaited"),
-    "enough": ("given", "awaited"),
-    "inspected": ("given", "given"),
-}
+# Those whose end an older rn had wait on the user's word.
+_UNWAITED = ("requirements", "development-and-tests")
 
 
 def read(value: Any) -> Any:
@@ -27,8 +23,10 @@ def read(value: Any) -> Any:
     the orchestrator brings into form."""
     renamed = closed(value)
     # closed gives back a value of another form as the same object.
-    if renamed is value or "flow" in renamed:
+    if renamed is value:
         return renamed
+    if "flow" in renamed:
+        return {**renamed, "flow": _unwaited(renamed["flow"])}
     opportunities = renamed.get("ost", {}).get("opportunities")
     targets = [each for each in solutions(opportunities) if each.get("target") is True]
     if len(targets) != 1:
@@ -40,7 +38,7 @@ def read(value: Any) -> Any:
     for each in flowed["tasks"]:
         if isinstance(each, dict):
             each.setdefault("stage", "development-and-tests")
-    flowed["flow"] = _course(_WORDS[stage], bool(flowed["tasks"]))
+    flowed["flow"] = _course(stage == "inspected", bool(flowed["tasks"]))
     return flowed
 
 
@@ -57,18 +55,29 @@ def _task(each: Any) -> Any:
     return {**each, "next": _RENAMED[each["next"]]}
 
 
-def _course(words: tuple[str, str], tasks_left: bool) -> dict[str, Any]:
+def _unwaited(flow: Any) -> Any:
+    if not isinstance(flow, dict) or not isinstance(flow.get("stages"), list):
+        return flow
+    stages = [
+        {key: held for key, held in each.items() if key != "word"}
+        if isinstance(each, dict) and each.get("stage") in _UNWAITED
+        else each
+        for each in flow["stages"]
+    ]
+    return {**flow, "stages": stages}
+
+
+def _course(inspected: bool, tasks_left: bool) -> dict[str, Any]:
     # A task left keeps the work in development and tests, as the older rn made each before what
     # followed.
     stages = [
         {"stage": "hearing", "word": "given"},
-        {"stage": "development-and-tests", "word": words[0]},
-        {"stage": "inspection", "word": words[1]},
+        {"stage": "development-and-tests"},
+        {"stage": "inspection", "word": "given" if inspected else "awaited"},
     ]
     flow: dict[str, Any] = {"stages": stages, "names": dict(_NAMES)}
-    waiting = [each["stage"] for each in stages if each["word"] != "given"]
     if tasks_left:
         flow["at"] = "development-and-tests"
-    elif waiting:
-        flow["at"] = waiting[0]
+    elif not inspected:
+        flow["at"] = "inspection"
     return flow

@@ -23,20 +23,11 @@ def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
     ("ids", "stage", "flow"),
     [
         (rn_files.IDS, None, course("development-and-tests")),
-        ((), None, course("development-and-tests")),
-        ((), "trying", course("development-and-tests", "handed")),
+        ((), None, course("inspection")),
+        ((), "trying", course("inspection")),
         ((), "enough", course("inspection")),
         ((), "inspected", course(None)),
-        ((rn_files.COMMAND_ID,), "trying", course("development-and-tests", "handed")),
-        (
-            (rn_files.COMMAND_ID,),
-            "enough",
-            rn_files.held_flow(
-                [*rn_files.COURSE[:1], {**rn_files.COURSE[1], "word": "given"}, rn_files.COURSE[2]],
-                "development-and-tests",
-                NAMES,
-            ),
-        ),
+        ((rn_files.COMMAND_ID,), "trying", course("development-and-tests")),
     ],
     ids=[
         "tasks-left",
@@ -45,7 +36,6 @@ def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
         "enough",
         "inspected",
         "a-mend-in-the-users-hands",
-        "a-mend-once-enough",
     ],
 )
 def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
@@ -55,9 +45,9 @@ def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
     before its hand-over, in the user's hands, enough, or inspected.
     When it's read.
     Then it holds the course hearing, given, › development and tests › inspection in English
-    names, standing in development and tests where tasks are left or the target is before or in
-    the user's hands, in the inspection where it's enough, and at the end where it was inspected,
-    each task in development and tests, and no stage on the target."""
+    names, standing in development and tests where tasks are left, in the inspection where none
+    is, and at the end where it was inspected, each task in development and tests, and no stage on
+    the target."""
     assert read(rn_files.older(ids, stage)) == as_read(ids, flow)
 
 
@@ -65,13 +55,13 @@ def test_a_stage_on_a_solution_that_is_no_longer_the_target_goes() -> None:
     """Given a steering that an older rn wrote with no flow, its first target inspected and no
     longer aimed at, and a new target on the rules before its hand-over.
     When it's read.
-    Then no solution holds a stage, and the work stands in development and tests."""
+    Then no solution holds a stage, and the work stands in the inspection, as no task is left."""
     value = rn_files.older((), "inspected", target=False)
     new = {"solution": "The command checks each rule.", "target": True, "assumptions": ["x"]}
     value["ost"]["opportunities"][1]["children"] = [{"opportunity": "x", "solutions": [new]}]
     found = read(value)
     assert rn_files.target_of(found) == rn_files.target_of({"ost": rn_files.ost(target=False)})
-    assert found["flow"] == course("development-and-tests")
+    assert found["flow"] == course("inspection")
 
 
 @pytest.mark.parametrize(
@@ -97,6 +87,28 @@ def test_a_steering_with_a_flow_keeps_it() -> None:
     When it's read.
     Then it stays as it was."""
     value = rn_files.flowing([], rn_files.standing_at("design"))
+    assert read(value) == value
+
+
+@pytest.mark.parametrize("word", ["awaited", "handed", "given"])
+def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
+    """Given a steering of rn 0.19.0, standing in development and tests, whose requirements and
+    development and tests each hold a word of the user's.
+    When it's read.
+    Then neither holds one, the inspection still awaits its pass, and all else stays."""
+    now = rn_files.flowing([], rn_files.standing_at("development-and-tests"))
+    then = rn_files.flowing([], rn_files.standing_at("development-and-tests"))
+    then["flow"]["stages"][1]["word"] = "given"
+    then["flow"]["stages"][3]["word"] = word
+    assert read(then) == now
+
+
+@pytest.mark.parametrize("flow", [1, {"stages": 1}, {"stages": [1]}])
+def test_a_flow_of_another_form_is_left_to_the_schema(flow: Any) -> None:
+    """Given a steering whose flow is no object, or whose stages are no list or hold no object.
+    When it's read.
+    Then it stays as it was, so that the schema's check names it."""
+    value = {**rn_files.flowing([], rn_files.standing_at("design")), "flow": flow}
     assert read(value) == value
 
 

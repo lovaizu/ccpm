@@ -605,7 +605,7 @@ def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: Wo
     stages = [
         {"stage": "hearing", "word": "given"},
         {"stage": "design"},
-        {"stage": "development-and-tests", "word": "awaited"},
+        {"stage": "development-and-tests"},
     ]
     design = {**rn_files.DESIGN, "next": "evaluator", "entry": "01-content"}
     command = {

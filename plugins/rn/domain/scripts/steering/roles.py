@@ -1,4 +1,4 @@
-"""Which role takes a task next in each stage of the flow, as the user agreed each stage's roles."""
+"""Which role takes a task next in each stage of the flow."""
 
 from __future__ import annotations
 
@@ -12,10 +12,9 @@ _RUNS = {
     "design": ("generator", "fixer"),
     "development-and-tests": ("generator", "fixer"),
     "refactoring": ("refactorer", "fixer"),
-    "inspection": ("fixer",),
+    # What the last try finds missing is made there, as the work never moves back.
+    "inspection": ("fixer", "generator"),
 }
-# Not the requirements, whose made Round the user reads first.
-_TRIED = ("design", "development-and-tests")
 
 
 def next_role(task: dict[str, Any]) -> str:
@@ -44,7 +43,7 @@ def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None
     part way; in a flow, only the refactoring's tasks name one."""
     if result["result"] == "point":
         return "orchestrator"
-    if role == "generator" and task["stage"] in _TRIED:
+    if role == "generator":
         return "evaluator"
     if role == "evaluator" and result["more"]:
         return "orchestrator"

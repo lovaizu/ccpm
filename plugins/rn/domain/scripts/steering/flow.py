@@ -1,5 +1,5 @@
 """Where the work stands in its flow, which moves one way only: on to the next stage, once nothing
-is left to make or mend in the one it stands in and the word that stage waits on is given."""
+is left to make or mend in the one it stands in, and past the inspection once it has passed."""
 
 from __future__ import annotations
 
@@ -10,12 +10,6 @@ from fault import Wrong
 
 from steering.record import Steering, unplanned
 from steering.stages import Flow, standing
-
-# The user's word follows the hand-over of what they try or read.
-_MARKS: dict[tuple[str | None, str], str] = {
-    ("awaited", "handed"): "handed",
-    ("handed", "signed"): "given",
-}
 
 
 def staged(steering: Steering) -> Steering:
@@ -44,15 +38,14 @@ def open_stage(flow: Flow) -> str:
     at = flow.get("at")
     if at is None:
         raise Wrong(
-            "the work's flow has ended, so no stage takes a task; open the new target's hearing"
-            " with an aim whose flow gives the stages' names alone, as each target takes its own"
-            " flow"
+            "the work's flow has ended, so no stage takes a task; open it anew with an aim whose"
+            " flow gives the stages that the next target takes"
         )
     return at
 
 
 def _after_hearing(tasks: list[dict[str, Any]]) -> None:
-    """The user hasn't agreed to the stages yet, so each task may be of any after the hearing."""
+    """The stages aren't settled yet, so each task may be of any after the hearing."""
     for each in tasks:
         if each["stage"] == "hearing":
             raise Wrong(
@@ -61,19 +54,17 @@ def _after_hearing(tasks: list[dict[str, Any]]) -> None:
             )
 
 
-def signed(steering: Steering, mark: str) -> Steering:
+def signed(steering: Steering) -> Steering:
     marked = copy.deepcopy(steering)
     stage = standing(marked["flow"]) or {}
     name, word = stage.get("stage"), stage.get("word")
-    after = _after(name, word, mark)
-    if after is None:
+    if (name, word) != ("inspection", "awaited"):
+        stands = f"in the {name}" if name else "where its flow has ended"
         raise Wrong(
-            f"the work stands where {mark!r} isn't the word it waits on ({_described(name, word)});"
-            " mark handed once a stage's deliverables reach the user, signed on their word on"
-            " them or on the inspection's pass, and give the hearing's agreement by the aim that"
-            " gives the chosen flow"
+            f"only an inspection that awaits its pass is signed, and the work stands {stands};"
+            " take what `steering due` prints first"
         )
-    stage["word"] = after
+    stage["word"] = "given"
     return marked
 
 
@@ -93,24 +84,8 @@ def moved(steering: Steering) -> Steering:
     return marked
 
 
-def _after(name: str | None, word: str | None, mark: str) -> str | None:
-    # The hearing's agreement comes with the aim that gives its stages, and the inspection hands
-    # nothing over, so its pass follows its word awaited.
-    if name == "hearing":
-        return None
-    if name == "inspection":
-        return "given" if (word, mark) == ("awaited", "signed") else None
-    return _MARKS.get((word, mark))
-
-
 def _done(steering: Steering, flow: Flow) -> bool:
     stage = standing(flow)
     if stage is None or stage.get("word", "given") != "given":
         return False
     return all(each.get("stage") != stage["stage"] for each in steering["tasks"])
-
-
-def _described(name: str | None, word: str | None) -> str:
-    if name is None:
-        return "its flow has ended"
-    return f"in the {name}, its word {word}" if word else f"in the {name}, which waits on no word"

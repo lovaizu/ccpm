@@ -1,5 +1,4 @@
-"""What a hearing makes of the work's flow, from the basic flow's six stages in their order and the
-word that each stage waits on."""
+"""What a hearing makes of the work's flow, from the basic flow's six stages in their order."""
 
 from __future__ import annotations
 
@@ -18,15 +17,15 @@ BASIC = (
     "refactoring",
     "inspection",
 )
-# The user neither tries nor reads what these make before the work goes on.
-_UNWAITED = ("design", "refactoring")
+# Every other stage after the hearing ends with its last task, so that the work waits on no one.
+_WAITED = "inspection"
 
 
 def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
     """An aim opens the flow with the stages' names alone, as the line reaches the user in the
-    language of the talk from the hearing's start, and a new target's hearing opens it anew once
-    the flow before it ended. An aim gives the flow's stages only once the user agreed to its
-    target and to them, so their coming is the word that the hearing waits on."""
+    language of the talk from the hearing's start. An aim gives the flow's stages only once the way
+    of the work is settled, so their coming ends the hearing. Once the flow has ended, they open it
+    anew for the next target, as the way is settled with the user only as the work starts."""
     if told is None:
         if flow is None:
             raise Wrong(
@@ -43,11 +42,10 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
                 "names": names,
             }
         return {**copy.deepcopy(flow), "names": names}
-    if flow is None or not _hearing_open(flow):
+    if flow is None or not (_hearing_open(flow) or "at" not in flow):
         raise Wrong(
-            "no hearing is open to take the flow's stages; once the flow has ended, open the new"
-            " target's hearing first, with an aim whose flow gives the stages' names alone, then"
-            " give the stages once the user agrees to them"
+            "no hearing is open to take the flow's stages; leave them out while the flow goes on,"
+            " and at the work's start give the stages' names alone first"
         )
     chosen = [{"stage": "hearing", "word": "given"}, *(_held(each) for each in _checked(told))]
     return {"stages": chosen, "at": "hearing", "names": names}
@@ -61,7 +59,7 @@ def standing(flow: Flow) -> dict[str, Any] | None:
 
 
 def takes(flow: Flow, stage: str) -> bool:
-    """Any while the user hasn't agreed to the stages yet, as the flow holds the hearing alone."""
+    """Any while the stages aren't settled yet, as the flow holds the hearing alone."""
     names = [each["stage"] for each in flow["stages"]]
     return names == ["hearing"] or stage in names
 
@@ -91,7 +89,7 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _held(chosen: dict[str, Any]) -> dict[str, Any]:
     held: dict[str, Any] = {"stage": chosen["stage"]}
-    if chosen["stage"] not in _UNWAITED:
+    if chosen["stage"] == _WAITED:
         held["word"] = "awaited"
     if chosen.get("prototype"):
         held["prototype"] = True

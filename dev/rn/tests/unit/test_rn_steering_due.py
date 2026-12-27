@@ -81,17 +81,24 @@ def test_a_task_under_way_whose_needs_arent_named_is_due_to_its_next_role() -> N
     assert due(held, {rn_files.COMMAND_ID}) == want
 
 
-def test_a_stage_with_no_task_says_its_line_before_the_later_stages_tasks() -> None:
-    """Given a steering standing in the requirements, their word awaited, with no task of theirs,
-    and a task of the design that needs nothing.
+def test_the_inspection_is_due_beside_no_task_of_its_own() -> None:
+    """Given a steering standing in the inspection, with a mend of its own left.
     When what's due is asked.
-    Then the hand-over is due, then the design's task, then the line."""
-    flow = rn_files.standing_at("requirements")
-    assert due(rn_files.flowing([DESIGN], flow), set()) == [
-        "hand-over\trequirements",
-        "make\t001\tsoftware-design\tgenerator",
+    Then the mend is due and the inspection isn't, then the line."""
+    flow = rn_files.standing_at("inspection")
+    mend = {**DESIGN, "stage": "inspection", "next": "fixer"}
+    assert due(rn_files.flowing([mend], flow), set()) == [
+        "make\t001\tsoftware-design\tfixer",
         where.line(flow),
     ]
+
+
+def test_a_settled_hearing_that_waits_for_the_plan_of_its_stages_is_not_due() -> None:
+    """Given a steering at its hearing, its stages settled, and a plan out.
+    When what's due is asked.
+    Then the hearing isn't due, only the line, as nothing is left to settle in it."""
+    flow = rn_files.held_flow(rn_files.HELD, "hearing")
+    assert due({**rn_files.flowing([], flow), "asked": ["A fact."]}, set()) == [where.line(flow)]
 
 
 def test_the_hearing_is_due_beside_the_tasks_it_took() -> None:
@@ -121,25 +128,16 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
 
 
 @pytest.mark.parametrize(
-    ("at", "word", "line"),
-    [
-        ("requirements", "awaited", "hand-over\trequirements"),
-        ("development-and-tests", "handed", "waiting\tdevelopment-and-tests"),
-        ("inspection", "awaited", "inspect"),
-        (None, None, "ended"),
-    ],
-    ids=["hand-over", "waiting", "inspect", "ended"],
+    ("at", "line"),
+    [("inspection", "inspect"), (None, "ended")],
+    ids=["inspect", "ended"],
 )
-def test_once_no_task_is_left_in_the_stage_its_word_says_whats_due(
-    at: str | None, word: str | None, line: str
-) -> None:
-    """Given a steering with no task left, standing in the requirements, their word awaited; in
-    development and tests, what they made in the user's hands; in the inspection, its pass
-    awaited; or with its flow ended.
+def test_once_no_task_is_left_the_inspection_then_the_end_is_due(at: str | None, line: str) -> None:
+    """Given a steering with no task left, standing in the inspection, its pass awaited, or with
+    its flow ended.
     When what's due is asked.
-    Then the stage's hand-over, the user's word on it, the inspection, or the flow's end is due,
-    then the line."""
-    flow = rn_files.standing_at(at, word)
+    Then the inspection, or the flow's end, is due, then the line."""
+    flow = rn_files.standing_at(at)
     assert due(rn_files.flowing([], flow), set()) == [line, where.line(flow)]
 
 
@@ -199,9 +197,8 @@ def test_what_the_plan_says_ends_the_work_comes_before_the_line() -> None:
 
 
 def test_while_a_plan_is_out_no_stage_is_said_due() -> None:
-    """Given a steering standing in the requirements, their word awaited, with no task, and a plan
-    out.
+    """Given a steering standing in the inspection, its pass awaited, with no task, and a plan out.
     When what's due is asked.
-    Then no hand-over is due, only the line."""
-    flow = rn_files.standing_at("requirements")
+    Then no inspection is due, only the line."""
+    flow = rn_files.standing_at("inspection")
     assert due({**rn_files.flowing([], flow), "asked": ["A fact."]}, set()) == [where.line(flow)]

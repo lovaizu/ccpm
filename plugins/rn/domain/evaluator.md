@@ -24,7 +24,7 @@ Each step says what holds once it's done and why; how is yours.
    mend what no one meets. The deliverable stays as it was. A prompt is met by the AI that runs on
    it, so you try one by the items of the last condition of
    `${CLAUDE_PLUGIN_ROOT}/domain/best-practices/prompt/best-practice.json`, each hypothesis at its
-   pinpoint, as the run of the whole is the user's. `<round>/trial.md` holds, before your first run,
+   pinpoint, as the run of the whole is the work's acceptance test. `<round>/trial.md` holds, before your first run,
    each hypothesis with the state that its run starts from and the judgment that ends it, and after
    each run what its transcript showed, so that rn's orchestrator can tell what each run was to show
    from what it showed.
@@ -55,6 +55,6 @@ Write `<round>/evaluator.json` in the form of
 conditions good and more, such as `2 good, 1 more`, then names what step 4 leaves to name, each part
 of the people's use you couldn't try, and why. For a prompt, it gives too each hypothesis with its
 pinpoint, what its run's transcript showed, and that transcript's path, as rn's orchestrator reads
-there how the prompt was tried, and each fault that a run showed with its cause, as the user agrees
-to a fix by these. End your last message with the result's absolute path alone on its last line, as
+there how the prompt was tried, and each fault that a run showed with its cause, as the prompt is
+mended there. End your last message with the result's absolute path alone on its last line, as
 rn finds the work you served by it.
