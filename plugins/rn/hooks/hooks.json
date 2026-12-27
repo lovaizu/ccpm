@@ -1,5 +1,5 @@
 {
-  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it, or, where the steering doesn't take it, keeps the role going until its reply says so and why. In the turn that a role's end wakes, hands the orchestrator its part on changing the plan.",
+  "description": "Once one of rn's roles ends, checks its result against its schema and keeps the role going until it holds, and moves the work on by it, or, where the steering doesn't take it, keeps the role going until its reply says so and why.",
   "hooks": {
     "SubagentStop": [
       {
@@ -8,16 +8,6 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/role\" ended",
             "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/domain/scripts/replan\" || exit 0"
           }
         ]
       }

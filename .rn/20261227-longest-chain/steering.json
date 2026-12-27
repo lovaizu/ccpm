@@ -44,21 +44,6 @@
       "stage": "development-and-tests",
       "next": "evaluator",
       "entry": "01-content"
-    },
-    {
-      "id": "006",
-      "task": "Have rn put the section `### The plan changes at every turn` of plugins/rn/domain/orchestrator.md to the orchestrator in each turn that a background role's end wakes: a UserPromptSubmit hook in plugins/rn/hooks/hooks.json and its code under plugins/rn/domain/scripts/, with its tests in dev/rn/tests/unit/.",
-      "kind": "code",
-      "rests_on": [
-        "A UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` then begins with `<task-notification>`, and what it prints as {\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"...\"}} was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends.",
-        "One source: the hook reads the section from domain/orchestrator.md, from its heading to the next heading of the same level or above, and holds no copy of its words. Another task writes that section now, under that very heading, so a test takes a file of its own.",
-        "It speaks only where a conversation leads a work of rn's that hasn't ended, and is silent in every other session of a user who has rn installed, as the hook runs in each of them. It never stops a turn: where it can't tell or read, it says nothing and exits 0, and a fault of its own reaches no user as a blocked prompt.",
-        "The least code that does it, in the form of rn's other scripts and hook, on Python 3.9 and the standard library, quick, as it runs at every prompt.",
-        "It stays only if the scenes show that the prompt's words alone don't act."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -70,7 +55,8 @@
     "Trials of changing the plan, fixed before its wording: main's rn, the wording of task 002, and the new one on the same scenes, under random names for the judge. Scenes: a result that upsets the plan, from past runs and from works that aren't rn's own, the first plan, and results that bring nothing new. A run passes by what it did, a plan changed as the facts call for, work divided anew, parts started, and a sooner end, and a good answer with nothing done fails. The scenes with nothing new are measured and told to dog, and no word is mended for them before dog has seen it. dog gets every run's result before any whole run starts, with a proposal for those and their cost.",
     "The user settled on 2026-12-27 that the pull request holds one change alone: the shared text of purpose, intent, and four questions, at the first plan and at every turn, with only what it needs to act. What the earlier wording and scripts add beyond it left the pull request, unless the scenes show that it doesn't act without them, and dog hears what's kept and why. No whole run is made for it, as lovaizu/ccpm#344 comes next as the first real work. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
     "The prompt is made by rn's prompt best practice. The scenes stand in for its pinpoints, and the first real work for its UAT.",
-    "One change to the scenes' runner after they were fixed, on 2026-12-27 and before any compared run: each scene now also leaves the type of each past subagent beside the session, as Claude Code does, for every version alike, as the hook of task 006 reads it. No scene, measure, or duration changed."
+    "One change to the scenes' runner after they were fixed, on 2026-12-27 and before any compared run: each scene now also leaves the type of each past subagent beside the session, as Claude Code does, for every version alike, as the hook of task 006 reads it. No scene, measure, or duration changed.",
+    "The change acts by the prompt's words alone, and the hook that put them at each role's end left the pull request: on the five scenes with a pass, the words alone passed 11 of 15 runs, the words and the hook 12, the second wording 8, and main 3, and the one run between the first two is within chance. All 96 runs are in .rn/20261227-longest-chain/trials/scenes/results.json. The first batch of s07 counts for nothing, as its setup left out the change that the role reported, and the scene ran again once mended."
   ],
   "flow": {
     "stages": [

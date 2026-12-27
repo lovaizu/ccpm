@@ -77,6 +77,22 @@
       "evaluated": 2,
       "entry": "02-content",
       "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Have rn put the section `### The plan changes at every turn` of plugins/rn/domain/orchestrator.md to the orchestrator in each turn that a background role's end wakes: a UserPromptSubmit hook in plugins/rn/hooks/hooks.json and its code under plugins/rn/domain/scripts/, with its tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "A UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` then begins with `<task-notification>`, and what it prints as {\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"...\"}} was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends.",
+        "One source: the hook reads the section from domain/orchestrator.md, from its heading to the next heading of the same level or above, and holds no copy of its words. Another task writes that section now, under that very heading, so a test takes a file of its own.",
+        "It speaks only where a conversation leads a work of rn's that hasn't ended, and is silent in every other session of a user who has rn installed, as the hook runs in each of them. It never stops a turn: where it can't tell or read, it says nothing and exits 0, and a fault of its own reaches no user as a blocked prompt.",
+        "The least code that does it, in the form of rn's other scripts and hook, on Python 3.9 and the standard library, quick, as it runs at every prompt.",
+        "It stays only if the scenes show that the prompt's words alone don't act."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }
