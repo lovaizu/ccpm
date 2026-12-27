@@ -41,8 +41,8 @@
       ],
       "stage": "development-and-tests",
       "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -59,7 +59,10 @@
     "The work divides into the scripts with their schemas and tests, and the texts, made at the same time on the settled form of the record. The trial of the texts needs both and the real moments.",
     "What the trial showed, with what rn started and changed in each run beside main's rn, goes to the user before a real work is started on the changed rn.",
     "A real request with no order set beforehand serves the trial too: the one that started issue 344's second run on 2026-12-27 at 02:20 UTC. Its rn was a thrown-away wording, so its answers aren't taken for main's.",
-    "After the trial of this mend, what it showed goes to dog whatever comes out, and no other mend begins on it: the same two requests tried again and again would fit the text to them, and only a whole real work shows whether the end comes sooner. The user then says whether #344 starts on the changed rn."
+    "The user has this work find why #344's first real run on it kept only part of what the change means, and mend the cause, judged first by whether rn acts as intended in the transcript, and only then by whether the result follows. The mend isn't built before the user agrees to it.",
+    "What replays of two real moments of #344's session showed, each where a role's result came: as it was, rn divided nothing in its plan again in 10 of 10. With `The tasks` alone shown again at that moment, unchanged, it did in 11 of 12. With `What's due` alone shown it did in 0 of 6, and with the whole of orchestrator.md shown, in 0 of 6. So the rule works where it stands by itself at the moment, distance from the start doesn't explain the miss, and the steps that rn goes by at a result don't hold the rule. One of the 12 divided so far that the plan went from 19 tasks to 40.",
+    "The empty first plan of #344's run came in 1 of 10 runs of this text at a real request, so it's no steady fault. Why a role-play of two independent works went to one role isn't shown.",
+    "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders."
   ],
   "flow": {
     "stages": [
