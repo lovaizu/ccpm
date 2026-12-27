@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "003",
+      "task": "Have dog give a piece what rests on what, not a row of steps: plugins/dog/domain/orchestrator.md, with its line in plugins/dog/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The order that rn kept to on 2026-12-27 was dog's own: it kept, as an arrangement of the piece, `It goes in this order: first one story ... is role-played ...; then the meta best practice, then the four; then the three trials`. The user had named no such order. So the place is where dog writes an arrangement, and not the `request`, which on main hands on the user's words unchanged in three runs of three.",
+        "The first Round changed the `request` bullet, and its trial showed harm: an order that the user did give, `Do the CSV export first`, was dropped in three runs of three, and a claim that the parts were in no order was put in the user's mouth in two of three. Take that bullet back to main's words. The sentence it added on arrangements showed no effect.",
+        "What dog must grasp: the user waits for each part that rn holds back for another, and rn can't tell a need from the order in which dog happened to write. So where dog itself writes how a piece's work goes, it says what a part needs of another and leaves the rest free, while an order that the user gave stays as they gave it, with their reason where they gave one.",
+        "One place, by purpose and reason, the least words, replacing where it can. No script, no schema, and no other step of dog's changes.",
+        "The CHANGELOG line under `## [Unreleased]` says what the user notices, true to what main did: a piece no longer waits on an order that dog itself made up."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "completed"
+    }
+  ]
+}

@@ -42,8 +42,9 @@
         "The repository holds 100% statement and branch coverage of the code, and each test's docstring states its Given, When, and Then."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix"
     },
     {
       "id": "002",
@@ -51,6 +52,7 @@
       "kind": "prompt",
       "rests_on": [
         "It starts only once the pinpoints' hypotheses and what the trials measure are committed, and the pinpoints on main's rn have shown where it keeps a part waiting that rests on nothing. It mends only what they or the records of real runs show, at the cause.",
+        "What the scripts print and take, as task 001 made them: `steering due` prints the stage's line (`hear`, `hand-over`, `waiting`, `inspect`, or `ended`) only at an open hearing or where the current stage holds no task, then `make <id> <kind> <next>` for each task with no `waits_for`, whatever its stage, then `wait <id> <kind> <awaited>...` for each that waits, then the line for the user. A task's `waits_for` lists ids, `+<place>` for another new task of the same aim, or words for what else is awaited, given whole at each aim. A completed task leaves the lists by itself; words leave by an aim. `aim` takes tasks from the open hearing on, each with its stage of the basic flow. `start` refuses no task that waits. A task of a later stage that names no wait counts as ready, a refactoring among them, and so does each in a record that an older rn wrote, until an aim gives it what it waits for.",
         "The role-play of leading a large, mixed work wrote down where the AI judges, and by what. A true dependency is one where you can name what the later part reads of the earlier one's result; an order in a list with no such thing runs together. Most waits are for one finding or one agreed form and not for a role's end, so what waits can start on that part.",
         "From the same role-play: before the user agreed to anything, what holds under every likely answer can go, such as looking, measuring, trying what exists, and drafts kept apart, but no change that others see. An early start is worth it where its loss is one role's work that nothing was built on. The chain that sets the end is added up anew at each event from the work left on it, and it's shortened by starting its first part at once, dividing its slow part, passing a finding on before a role ends, and trying one judgment small before the whole. Time saved on another chain doesn't reach the user.",
         "From the same role-play: more at once stops helping where roles would change one file, heavy checks slow each other, or results come faster than they can be weighed. These stay one after another: a final wording and the trial that proves it, a finding and its mend, and the joined whole and its last check.",
@@ -63,22 +65,6 @@
       ],
       "stage": "development-and-tests",
       "next": "generator"
-    },
-    {
-      "id": "003",
-      "task": "Have dog give a piece what rests on what, not a row of steps: plugins/dog/domain/orchestrator.md, with its line in plugins/dog/CHANGELOG.md.",
-      "kind": "prompt",
-      "rests_on": [
-        "The order that rn kept to on 2026-12-27 was dog's own: it kept, as an arrangement of the piece, `It goes in this order: first one story ... is role-played ...; then the meta best practice, then the four; then the three trials`. The user had named no such order. So the place is where dog writes an arrangement, and not the `request`, which on main hands on the user's words unchanged in three runs of three.",
-        "The first Round changed the `request` bullet, and its trial showed harm: an order that the user did give, `Do the CSV export first`, was dropped in three runs of three, and a claim that the parts were in no order was put in the user's mouth in two of three. Take that bullet back to main's words. The sentence it added on arrangements showed no effect.",
-        "What dog must grasp: the user waits for each part that rn holds back for another, and rn can't tell a need from the order in which dog happened to write. So where dog itself writes how a piece's work goes, it says what a part needs of another and leaves the rest free, while an order that the user gave stays as they gave it, with their reason where they gave one.",
-        "One place, by purpose and reason, the least words, replacing where it can. No script, no schema, and no other step of dog's changes.",
-        "The CHANGELOG line under `## [Unreleased]` says what the user notices, true to what main did: a piece no longer waits on an order that dog itself made up."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
-      "entry": "02-content"
     }
   ],
   "decisions": [

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- A piece no longer waits on an order that dog itself made up.
+
 ## [0.3.0] - 2026-12-26
 
 ### Changed
