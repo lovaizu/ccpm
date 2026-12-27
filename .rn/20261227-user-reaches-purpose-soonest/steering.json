@@ -6,11 +6,11 @@
         "opportunity": "I wait longer than the work needs, as rn leaves a large part whole to one role and doesn't start work that waits for nothing.",
         "solutions": [
           {
-            "solution": "rn plans by pull planning: from the end, it asks of each piece what it needs right before it, runs all that needs nothing unfinished at once from the request on, changes the plan by each new fact, and tells the user why this way is the soonest.",
+            "solution": "A role of rn's own, the planner, alone plans the work: from the purpose back, what is dropped and divided, what each part really waits for, and so what runs at the same time. The orchestrator asks it at the start and at each new fact, runs the roles by the plan that comes back, can't go on without it, and tells the user what decides the end.",
             "target": true,
             "assumptions": [
               "From the request on, rn starts at the same time all that needs nothing unfinished, where main's rn holds some of it back.",
-              "Where a new fact shows a sooner way, rn changes what it starts, holds, or divides, and not only what it says.",
+              "Where a new fact shows a sooner way, the planner divides, drops, or reorders the work by itself, with no one pointing at it.",
               "rn starts nothing that an open answer of the user's could change, and skips no trial, so the quality stays the same.",
               "The user sees from rn's message why the way that it goes now is the soonest."
             ]
@@ -25,15 +25,18 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "task": "Find by replays of real moments of #344 whether rn divides its plan by itself once planning has a turn of its own, and report what it did, before anything of rn is changed.",
-      "kind": "general",
+      "id": "007",
+      "task": "Make the planner: its prompt plugins/rn/domain/planner.md, its agent definition plugins/rn/agents/planner.md, and the form of its plan plugins/rn/domain/schemas/plan.schema.json.",
+      "kind": "prompt",
       "rests_on": [
-        "The hypothesis, which may be wrong: rn can divide, but when a role's result comes, its turn goes to weighing, recording, and starting roles, so planning never gets a turn of its own.",
-        "The same sentence stands in two places, and nothing else differs: beside the result, or alone once rn has ended the turn that took the result. It's `Plan the work again now, as `The tasks` in rn's orchestrator.md says.`, which says nothing of dividing. The first turn of the second kind is also rn as it is.",
-        "If the hypothesis holds, rn divides with the sentence alone in a turn and seldom with it beside the result. If it divides in both, the words are what it lacked and not a turn. If in neither, the hypothesis is wrong.",
-        "The moments: M, a result at 13:27 UTC on 2026-12-27, and V, the last result at 13:35 UTC, after which all but one task waited, both of #344's session c8687227-81a1-426e-b8fd-f0335d162929 on this branch's rn, and R of its earlier session, which holds no word of dog's on dividing.",
-        "Judged by the acts in the transcripts first, against what was written down before the runs, and by the result only after. A division that someone outside rn points at doesn't count as rn's own."
+        "What it answers for, as the user decided: the plan that brings the user to their purpose soonest, kept true to the latest facts, from the purpose back: what is dropped, what is divided, what each part really waits for, and so what runs at the same time. It says what decides the end, so that the orchestrator can tell the user why this way is the soonest.",
+        "What it doesn't do: make deliverables, start roles, talk with the user, or change the purpose, the tree, or the decisions. What only the user can decide comes back in the plan as something that waits for them.",
+        "It runs on sonnet as a subagent that the orchestrator starts, at the start of a work and at each new fact. Its start names, a line each: `Worktree`, `Steering` (steering.json, with the purpose, the tree, the tasks as last planned, and the decisions), `Closed` (closed.json, the tasks completed and canceled), one `Fact` for each fact that no plan has taken, in words with the path of what a role made where one did, and `Plan`, the path of the plan to write, whose folder is its own. At the start of a work the steering has no tree and no task yet, and the fact is the user's request in their words.",
+        "The plan holds `tasks`, each in the form that aim.schema.json gives a task, the whole list again, and `end`: what decides now when the user has it all, and why no way would end sooner. plan.schema.json refers to the schemas that stand rather than say a field again.",
+        "The rule on planning is the section `The tasks` of plugins/rn/domain/orchestrator.md. The planner's prompt takes over what is the planner's of it. The orchestrator's prompt, the scripts, and the schemas that stand aren't changed here, as that is built only once the planner is seen to divide by itself.",
+        "Seen in #344 with a sonnet role: an instruction inside a sentence was read and not followed, in 0 to 1 of 12 runs, while the same one as a step of its own, with a file that shows it done, was followed in every run that reached it. So taking each task that waits apart, to find what in it needs nothing that the task waits for, is a step of its own with what it leaves on file.",
+        "Seen in replays of rn's orchestrator with the same rule: it patched single lines of the plan and left waiting tasks whole in 10 of 10. When it did divide, one run went from 19 tasks to 40, most of which let nothing start or end sooner. So a part becomes a task of its own only where it can start sooner than the whole, or the end comes sooner by it.",
+        "The trial of it uses real moments of #344. Write none of them, or anything like them, into the prompt as an example, as a prompt that holds the answer shows nothing."
       ],
       "stage": "development-and-tests",
       "next": "generator",
@@ -67,8 +70,9 @@
     "The user was told that the hypothesis on a turn for planning is checked first, at the moments of that night when results came, and that such a turn is built into rn only if rn then divides by itself. The cause is shown before any mend, and dog hears what the check shows before anything is built.",
     "After the compaction at 13:29:59 UTC, #344's rn went on without orchestrator.md: its text is in the transcript only before it, and rn didn't read it again. So its acts from then on say nothing of how rn follows that text.",
     "The user has what is trivial in this change taken out: only what brings rn to divide or change its plan stays, with what works with it. Back to main's text went the evaluator's sentence on trials at the same time, the rule that every message says why this way is the soonest, and the rewording of the speed after the first build, of when a push waits, and of what the aim's decisions say on dividing.",
-    "No more rounds are made on the wording or the place of the rule. The user weighs a role of its own that only plans. Nothing of it is built, and no replay starts, till they say so, so task 006 waits.",
-    "One replay at V had run before that word, to try the runner: rn as it is divided nothing in the turn that took the result, and once that had ended, with the sentence alone, it made two new tasks and started one of them. One run shows no more than that."
+    "One replay at V had run before that word, to try the runner: rn as it is divided nothing in the turn that took the result, and once that had ended, with the sentence alone, it made two new tasks and started one of them. One run shows no more than that.",
+    "No more rounds are made on the wording or the place of the rule in the orchestrator's prompt. The user decided on 2026-12-27 that rn gets a role of its own, `planner`, that only plans. It alone is what gets sharpened, at real moments of #344: the request at the start, and results coming back, with no hint of the answer.",
+    "The planner's prompt is made and tried first. What holds the orchestrator to it is built only once it divides by itself: `steering` starts no new task from a new fact on until the planner's plan is in, and takes the tasks from the planner alone. If the planner doesn't divide by itself, the user hears so with what showed it, and nothing is reworded."
   ],
   "flow": {
     "stages": [

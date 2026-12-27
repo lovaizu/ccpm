@@ -105,6 +105,22 @@
       "evaluated": 1,
       "entry": "01-content",
       "closed": "canceled"
+    },
+    {
+      "id": "006",
+      "task": "Find by replays of real moments of #344 whether rn divides its plan by itself once planning has a turn of its own, and report what it did, before anything of rn is changed.",
+      "kind": "general",
+      "rests_on": [
+        "The hypothesis, which may be wrong: rn can divide, but when a role's result comes, its turn goes to weighing, recording, and starting roles, so planning never gets a turn of its own.",
+        "The same sentence stands in two places, and nothing else differs: beside the result, or alone once rn has ended the turn that took the result. It's `Plan the work again now, as `The tasks` in rn's orchestrator.md says.`, which says nothing of dividing. The first turn of the second kind is also rn as it is.",
+        "If the hypothesis holds, rn divides with the sentence alone in a turn and seldom with it beside the result. If it divides in both, the words are what it lacked and not a turn. If in neither, the hypothesis is wrong.",
+        "The moments: M, a result at 13:27 UTC on 2026-12-27, and V, the last result at 13:35 UTC, after which all but one task waited, both of #344's session c8687227-81a1-426e-b8fd-f0335d162929 on this branch's rn, and R of its earlier session, which holds no word of dog's on dividing.",
+        "Judged by the acts in the transcripts first, against what was written down before the runs, and by the result only after. A division that someone outside rn points at doesn't count as rn's own."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }
