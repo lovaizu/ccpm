@@ -52,9 +52,36 @@
         "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
       ],
       "stage": "development-and-tests",
+      "next": "evaluator",
       "evaluated": 1,
-      "next": "generator",
       "entry": "02-content"
+    },
+    {
+      "id": "004",
+      "task": "Mend dev/rn/tests/unit/test_rn_steering_record.py so that its tests run on Python 3.9 too.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix"
+    },
+    {
+      "id": "005",
+      "task": "Have rn's orchestrator change its plan at every turn, by one shared text of purpose, intent, and four questions that both the first plan and each later turn go by: plugins/rn/domain/orchestrator.md, and what of plugins/rn/domain the trial shows it takes to have the questions answered.",
+      "kind": "prompt",
+      "rests_on": [
+        "It starts only once the scenes that try it are committed. Until then nothing of its wording is written.",
+        "The purpose, agreed with the user word for word, to be said in the repository's English with the same force: 進行役が毎ターン、計画を変えて、仕事の目的により早く近づく。",
+        "The intent, agreed likewise: 進行役となるAIは、一度決めた計画を進めることだけを考えてしまい、作業の結果わかった事実から計画を見直さない。ユーザーが望んでいるのは、計画どおりに進むことではなく、目的に一番早くたどり着くことだ。計画は、結果が出るたびに古くなる。だから、わかった事実をもとに毎ターン計画を変え、作業を分割し、並行して、一番効率的に進める。",
+        "The questions that the orchestrator answers at every turn, agreed likewise: 1. 今回の結果で、新しくわかった事実は何か。 2. その事実から、計画の何を変えるか。何をやめ、何を足し、何を先にするか。 3. 残りの作業をどう分割し直し、何を並行させれば、一番早く終わるか。 4. この変更で、なぜ前の計画より早く目的に着くのか。",
+        "Changing the plan is meant as a purpose in itself, an emphasis that the user chose knowingly, as milder words haven't worked over several releases. It isn't softened and gets no way out, such as `or say why not`.",
+        "The answers rest on facts, what was seen, run, or measured, and are the orchestrator's conclusions, never a log of its thinking, as a request for one is stopped by the API's safeguards.",
+        "The text stands once and is used at both places: where the first plan is made and at every turn after it. At the first plan, the facts are those of the request and of what was looked up, and the plan before is the order that the request, or the one who gave it, came with. What the planning step then says twice goes.",
+        "What task 002 built stays where it serves this, such as `waits_for`, which answers question 3 with facts. Where its wording says the same in other words, this text takes its place. orchestrator.md comes out no longer than on main: 6,155 words and 479 lines.",
+        "Two ways of asking are tried: by the prompt's words alone, and by rn's own means putting the questions to the orchestrator as each role ends, such as what the hook or `steering due` prints. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken.",
+        "The means that reaches the orchestrator in the turn that a role's end wakes is a UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` begins with `<task-notification>`, and its `additionalContext` was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends. Whether it fires for an end that arrives in the middle of a turn wasn't tried. `steering due` and `steering aim` reach the orchestrator only where it runs them."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -71,8 +98,9 @@
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
     "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
-    "The work is about parallel work alone. A widening to rn's other improvements on 2026-12-27 was taken back the same day, before any wording changed, with the pinpoints that served only those. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
-    "The hearing's pinpoint passes only where a part of the deliverables that rests on nothing unfinished starts too, not the searches alone. Its first criterion, fixed before the runs on main, asked for the searches alone, and those runs showed that it missed the fault that lovaizu/ccpm#346 names. It was changed before any wording was."
+    "The hearing's pinpoint passes only where a part of the deliverables that rests on nothing unfinished starts too, not the searches alone. Its first criterion, fixed before the runs on main, asked for the searches alone, and those runs showed that it missed the fault that lovaizu/ccpm#346 names. It was changed before any wording was.",
+    "The center of the change, settled by the user on 2026-12-27: rn's orchestrator changes its plan at every turn by the facts that the results brought, divides the rest anew, and runs it in parallel, by one shared text for the first plan and each later turn. The work is about parallel work and this alone. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
+    "Trials of changing the plan, fixed before its wording: main's rn, the wording of task 002, and the new one on the same scenes, under random names for the judge. Scenes: a result that upsets the plan, from past runs and from works that aren't rn's own, the first plan, and results that bring nothing new. A run passes by what it did, a plan changed as the facts call for, work divided anew, parts started, and a sooner end, and a good answer with nothing done fails. The scenes with nothing new are measured and told to dog, and no word is mended for them before dog has seen it. dog gets every run's result before any whole run starts, with a proposal for those and their cost."
   ],
   "flow": {
     "stages": [
