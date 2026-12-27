@@ -24,23 +24,6 @@
   },
   "tasks": [
     {
-      "id": "027",
-      "task": "Find why the AI that was tried as rn's refactorer skipped both role-plays of rn's one way, by the last condition (N16) of the `prompt` best practice: form hypotheses by role-playing with the prompt as it stands, verify each at its pinpoint, and report the facts, the cause, and the fix that mends the cause, changing nothing of rn.",
-      "kind": "general",
-      "needs": [],
-      "rests_on": [
-        "The deliverable is one report at /home/agent/.local/share/ccpm-344/cause.md, outside the repository, for the user to agree to a fix by: what the AI did and where in which transcript it shows, each hypothesis with its pinpoint, the state it starts from, the judgment expected, and what each run showed, then the cause, the fix at the cause, another fix only where it mends the cause too, and what no run showed.",
-        "The prompt under trial is plugins/rn/domain/refactorer.md of this branch with all that it has the AI read. The first trial's report is /home/agent/.local/share/ccpm-344/trial005/report.md, and its AI's transcript is /home/agent/.claude/projects/-tmp-rn-trial-BtifRH/008c62d9-67eb-4ef9-9af9-8270bb54b8a3.jsonl. What that report reads as the cause is untested, so it's one hypothesis among others. The transcript hides the AI's thinking, so a judgment rests on its calls and messages.",
-        "Leave /home/agent/.local/share/ccpm-344/pinpoint unread, as that experiment wasn't made by the `prompt` best practice and nothing is taken from it.",
-        "A pinpoint starts from what the steps before it would have left and ends once the AI has judged, never a run of the whole. Its scene is a real one: plugins/spot and dev/spot at 35e85df71, as the first trial's, never one made up. Where a hypothesis says that some words are the cause, the same pinpoint also runs on a throwaway copy of rn that differs in those words alone, as only that tells the cause from chance, and each side runs more than once.",
-        "Each run is by `claude -p` in a new folder, on sonnet, with `--setting-sources project`. The AI that is tried is told nothing of issue #344 or of what is looked for, and can't reach this repository, other transcripts, or /home/agent/.local/share. /home/agent/.local/share/ccpm-344-held stays unread by everyone in this task.",
-        "Each run is judged first by whether the AI acted as the prompt means, seen in its transcript, and only then by whether the result came of that."
-      ],
-      "stage": "requirements",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "025",
       "task": "Mend, at its cause, that the role-plays of rn's one way are skipped, in the prompts where the cause lies, by the fix that the user agreed to, with the pinpoint where the fault showed verified again.",
       "kind": "prompt",
