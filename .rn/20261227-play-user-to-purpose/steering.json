@@ -1,0 +1,28 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
+    "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them, so the hearing doesn't ask them again.",
+    "The work starts from main and takes nothing from earlier tries at #344 or from the branch and records of #346.",
+    "The app that #289 and #328 name isn't named in anything new.",
+    "#342 stays an issue of its own that comes after this work, and no specification is written for a story that this work doesn't touch."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "点検"
+    }
+  },
+  "rn": "0.19.0"
+}
