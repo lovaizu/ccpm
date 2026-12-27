@@ -80,6 +80,37 @@
       "next": "generator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "005",
+      "task": "Try the smallest whole on real code: an AI that has only the changed rn and one part of spot that its history shows changed often, and is told nothing of what's wrong with it, designs and refactors that part, and its report shows what it found, what it changed, and what real later changes to that part cost before and after.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the form of a best practice",
+          "task": "001"
+        },
+        {
+          "what": "rn's one way",
+          "task": "002"
+        },
+        {
+          "what": "the software-design best practice",
+          "task": "003"
+        },
+        {
+          "what": "the refactor-code best practice",
+          "task": "004"
+        }
+      ],
+      "rests_on": [
+        "The AI that is tried runs by `claude -p` in a new folder, on sonnet, with `--setting-sources project`, and is told nothing of issue #344 or of what is looked for. Whoever judges it isn't the one who is tried.",
+        "The part is taken as it stood before two or three real later changes to it in the repository's history, which then measure it, and never a change made up. Its changed code stays in the trial, as task 017 improves the whole of spot as it stands now."
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }
