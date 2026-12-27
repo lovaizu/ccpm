@@ -124,6 +124,43 @@
       "stage": "design",
       "next": "generator",
       "closed": "canceled"
+    },
+    {
+      "id": "031",
+      "task": "Take the comments out of rn's code outside its steering scripts: plugins/rn/domain/scripts without steering/, and their tests in dev/rn/tests/unit, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "plugins/rn/domain/scripts/steering, the tests of steering, and dev/rn/tests/rn_files.py stay as they are, as task 007 changes them now and task 016 takes their comments out after it."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "task": "Build the UAT into rn's flow as a stage of its own: rn's steering scripts, their schemas, and their tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "The user settled its shape: a stage that every work takes, after the refactoring and before the inspection. rn plays the product's user on what will be merged and changes the plan where it falls short, then the user tries it once and has the last word there, in place of the try after development and tests. So the UAT waits on the user's word after a hand-over, and development and tests no longer does.",
+        "Its id in the records is `uat`, as other tasks name it.",
+        "Who plays the user and how is a later prompt's to say and may still change, so the scripts take no stand on it.",
+        "A task found by the UAT goes in the stage where the work stands, as the flow never moves back.",
+        "A work whose flow was agreed before this change, such as this work's own of rn 0.19.0, goes on as it was agreed.",
+        "It changes plugins/rn/domain/scripts/steering, the steering and aim schemas, and their tests alone. What domain/orchestrator.md says of the flow is task 008's to change: name in your last message each line there that the change makes untrue.",
+        "The code that it writes holds no comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. The comments already there are task 016's."
+      ],
+      "stage": "development-and-tests",
+      "next": "evaluator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
     }
   ]
 }
