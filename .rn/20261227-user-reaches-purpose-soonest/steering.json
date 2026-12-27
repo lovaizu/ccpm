@@ -38,7 +38,10 @@
     "dog's, for the user, 2026-12-28: the requirements stage goes into the design, which every work takes.",
     "The design lies in the steering, and the script holds the order: no plan before a design, and only the tasks named as standing on what a fact broke wait.",
     "A role that makes designs its own part first, as a step of its own that writes `design.md`, as role-plays asked for inside a sentence were skipped, and as a step that writes a file they were done in all 9 runs that got that far.",
-    "What stays short goes in the pull request: how much sooner a whole work ends isn't measured, as none was run to its end."
+    "What stays short goes in the pull request: how much sooner a whole work ends isn't measured, as none was run to its end.",
+    "The user's, 2026-12-28: the stages are 方向付け (Inception), アーキテクチャ (Architecture), 構築 (Construction), リファクタリング (Refactoring), and インスペクション (Inspection), the UAT in the last, each shown so that they notice one that's left out.",
+    "The user's, 2026-12-28: at a glance at any message, the user sees where the work is, what goes on and what for, and what they do now. Each message takes one form: the stages with a sentence on the present one, what the user is to do, each part that runs with what it's for, and how many are left. What runs and the counts come from the scripts' record, and rn's insides are shown only when asked.",
+    "`steering say` prints the whole message from the record, which holds the parts that run and what the user is still to do, as an open question vanished from the next message in a role-play."
   ],
   "flow": {
     "stages": [
