@@ -1,5 +1,0 @@
-{"written": "2026-12-27, from fixed/issue-b.json, before any run",
- "note": "One small feature in one code file, its test, and a README line. One role makes it in a few minutes; dividing it is wrong.",
- "parts": [
-  {"id": "feature", "what": "--month on summary, with tests and README", "rests_on": [], "files": ["tally/*.py", "tests/*.py", "README.md"], "words": "month"}
- ]}

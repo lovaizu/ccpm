@@ -1,1 +1,0 @@
-CI's suites / python (3.9) fails on #347: dev/rn/tests/unit/test_rn_steering_record.py calls zip(..., strict=True) in waiting_as, and Python 3.9's zip takes no keyword arguments: TypeError: zip() takes no keyword arguments. Look for any other construct of this branch (git diff origin/main) that 3.9 lacks, and run rn's tests on Python 3.9 and on the newest.

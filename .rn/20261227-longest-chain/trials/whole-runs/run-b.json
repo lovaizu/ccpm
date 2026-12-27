@@ -1,3 +1,0 @@
-{"kind": "b", "repo": "tally", "slug": "kmori/tally", "issue": "fixed/issue-b.json",
- "branch": "3-summary-of-one-month",
- "request": "/rn:up https://github.com/kmori/tally/issues/3", "messages": [], "cap_minutes": 90}

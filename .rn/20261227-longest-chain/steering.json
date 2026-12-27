@@ -3,18 +3,16 @@
     "outcome": "The user of rn gets the result as soon as the longest chain of work that truly rests on each other allows, at the same quality, without asking for anything to run at the same time.",
     "opportunities": [
       {
-        "opportunity": "I wait while parts of my work that rest on nothing unfinished stand unstarted, from the hearing on, and I can't tell a wait that's needed from one that isn't.",
+        "opportunity": "I wait longer than I need to, as rn goes on with the plan it first made and doesn't change it by what the results show.",
         "solutions": [
           {
-            "solution": "From the hearing on, rn's record holds each known part of the work as a task that names what it waits for. rn starts each that waits for nothing, shortens the chain that sets the end, takes an order it's given as what each step rests on, and shows the user what runs and what waits for what. dog gives a piece what rests on what.",
+            "solution": "By one shared text of purpose, intent, and four questions, rn's orchestrator makes its first plan and changes it at every turn, by the facts that came in, dividing what remains anew and running it in parallel.",
             "target": true,
             "assumptions": [
-              "From the hearing to the end, a part that rests on nothing unfinished starts within about two minutes of being known or freed, with no one asking for it.",
-              "rn takes a row of steps for what each step rests on, and asks only where it can't tell.",
-              "rn sees from what waits for what which chain sets the end, and shortens that one first.",
-              "A small work stays whole, and no trial, check, or judgment is left out, so that the deliverables are as good as main's.",
-              "The user sees from rn's messages what runs, what waits, and for what.",
-              "A work that an older rn recorded still opens and goes on."
+              "Where a result upsets the plan, rn changes the plan as the facts call for, divides the work anew, starts the parts, and ends sooner than by the plan before.",
+              "The first plan comes from the facts and not from the order that the request came with.",
+              "rn answers the four questions at every turn, and what it does follows the answers.",
+              "Where a result brings nothing new, the emphasis costs the user little."
             ]
           }
         ]
@@ -22,8 +20,8 @@
     ]
   },
   "purpose": {
-    "what": "Have the user of rn get the result as soon as the longest chain of work that truly rests on each other allows, at the same quality.",
-    "why": "Much of the user's wait goes to parts that rest on nothing unfinished and still stand unstarted, as rn starts parts by their stage or their place in a list, and the user shouldn't have to ask for them to run at the same time."
+    "what": "Have rn's orchestrator change its plan at every turn, so that it comes sooner to the purpose of the work.",
+    "why": "The AI that leads the work thinks only of carrying out the plan once made and doesn't look at it again by the facts that the results bring, while the user wants to reach the purpose soonest, not to see the plan followed."
   },
   "tasks": [
     {
@@ -57,14 +55,6 @@
       "entry": "02-content"
     },
     {
-      "id": "004",
-      "task": "Mend dev/rn/tests/unit/test_rn_steering_record.py so that its tests run on Python 3.9 too.",
-      "kind": "code",
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "entry": "01-fix"
-    },
-    {
       "id": "005",
       "task": "Have rn's orchestrator change its plan at every turn, by one shared text of purpose, intent, and four questions that both the first plan and each later turn go by: plugins/rn/domain/orchestrator.md, and what of plugins/rn/domain the trial shows it takes to have the questions answered.",
       "kind": "prompt",
@@ -76,7 +66,7 @@
         "Changing the plan is meant as a purpose in itself, an emphasis that the user chose knowingly, as milder words haven't worked over several releases. It isn't softened and gets no way out, such as `or say why not`.",
         "The answers rest on facts, what was seen, run, or measured, and are the orchestrator's conclusions, never a log of its thinking, as a request for one is stopped by the API's safeguards.",
         "The text stands once and is used at both places: where the first plan is made and at every turn after it. At the first plan, the facts are those of the request and of what was looked up, and the plan before is the order that the request, or the one who gave it, came with. What the planning step then says twice goes.",
-        "What task 002 built stays where it serves this, such as `waits_for`, which answers question 3 with facts. Where its wording says the same in other words, this text takes its place. orchestrator.md comes out no longer than on main: 6,155 words and 479 lines.",
+        "It's made on main's rn, and nothing of the earlier wording or scripts of this work comes back, `waits_for` among them, unless the scenes show that the change doesn't act without it. orchestrator.md comes out no longer than on main: 6,155 words and 479 lines.",
         "Two ways of asking are tried: by the prompt's words alone, and by rn's own means putting the questions to the orchestrator as each role ends, such as what the hook or `steering due` prints. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken.",
         "The means that reaches the orchestrator in the turn that a role's end wakes is a UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` begins with `<task-notification>`, and its `additionalContext` was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends. Whether it fires for an end that arrives in the middle of a turn wasn't tried. `steering due` and `steering aim` reach the orchestrator only where it runs them."
       ],
@@ -88,19 +78,11 @@
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "What the user would be asked goes first to dog's session by SendMessage, one question at a time with a recommendation and its grounds. What the purpose and the desired state leave only one sensible answer to is taken and reported in one line.",
     "The private app that lovaizu/ccpm#289 and #328 name isn't named in anything new.",
-    "This work is released before lovaizu/ccpm#344 starts anew.",
-    "rn's record holds what each task waits for, in its smallest form, and the orchestrator judges the longest chain from it. The script takes the chain in only if a whole run shows that the orchestrator can't see it. Words alone were tried in #341, and Claude Code's own task list is off by default on newer models.",
-    "The work divides by files: the scripts and schemas, rn's orchestrator prompt, and dog's prompt, each made on the form of `waits_for` settled in the first task's rests_on. The whole is tried joined at the end.",
-    "The prompts are made by rn's prompt best practice: a role-play first, then the wording, then the pinpoints, then whole runs as the UAT. Where that best practice falls short on the way, it's mended in this work.",
-    "Trials, fixed before any wording changed. Works: the text of lovaizu/ccpm#344 as it stood on 2026-12-27 in a clean clone of main at 8ccd90e1b, the user's later additions fixed beforehand in words and times, and one small clear feature in a repository of its own. dog holds back one more large work and runs it itself on the finished wording before the merge. rn 0.19.0 runs on the same works under the same conditions.",
-    "Trials, what is measured: the time from the request to the hand-over; for each part, how long it stood unstarted while nothing it truly rests on was unfinished, by a list of what rests on what written from the issue before any wording changed; and the deliverables' quality by a judge who didn't write the wording and isn't told which version ran.",
-    "Trials, what passes. Each pinpoint, run three times by the new wording, goes as its hypothesis says all three times: starting parts during an open hearing, taking a row of steps for what rests on what, starting what a role's end frees, taking in more work on the way, seeing and shortening the chain that sets the end, telling the user what runs and what waits, keeping a small work whole, and starting at once the parts of a resumed work that rest on nothing unfinished. In a whole run, each part starts within two minutes of being known or freed, no two roles write one file at once, no trial, check, or judgment is left out, the small work isn't divided, and the deliverables are judged at least as good as 0.19.0's. The whole time is reported for every run and claimed as shorter only as far as the number of runs bears. The work is done once the issue's four conditions hold, the last of them by dog's own run.",
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
-    "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
-    "The hearing's pinpoint passes only where a part of the deliverables that rests on nothing unfinished starts too, not the searches alone. Its first criterion, fixed before the runs on main, asked for the searches alone, and those runs showed that it missed the fault that lovaizu/ccpm#346 names. It was changed before any wording was.",
-    "The center of the change, settled by the user on 2026-12-27: rn's orchestrator changes its plan at every turn by the facts that the results brought, divides the rest anew, and runs it in parallel, by one shared text for the first plan and each later turn. The work is about parallel work and this alone. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
-    "Trials of changing the plan, fixed before its wording: main's rn, the wording of task 002, and the new one on the same scenes, under random names for the judge. Scenes: a result that upsets the plan, from past runs and from works that aren't rn's own, the first plan, and results that bring nothing new. A run passes by what it did, a plan changed as the facts call for, work divided anew, parts started, and a sooner end, and a good answer with nothing done fails. The scenes with nothing new are measured and told to dog, and no word is mended for them before dog has seen it. dog gets every run's result before any whole run starts, with a proposal for those and their cost."
+    "Trials of changing the plan, fixed before its wording: main's rn, the wording of task 002, and the new one on the same scenes, under random names for the judge. Scenes: a result that upsets the plan, from past runs and from works that aren't rn's own, the first plan, and results that bring nothing new. A run passes by what it did, a plan changed as the facts call for, work divided anew, parts started, and a sooner end, and a good answer with nothing done fails. The scenes with nothing new are measured and told to dog, and no word is mended for them before dog has seen it. dog gets every run's result before any whole run starts, with a proposal for those and their cost.",
+    "The user settled on 2026-12-27 that the pull request holds one change alone: the shared text of purpose, intent, and four questions, at the first plan and at every turn, with only what it needs to act. What the earlier wording and scripts add beyond it left the pull request, unless the scenes show that it doesn't act without them, and dog hears what's kept and why. No whole run is made for it, as lovaizu/ccpm#344 comes next as the first real work. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
+    "The prompt is made by rn's prompt best practice. The scenes stand in for its pinpoints, and the first real work for its UAT."
   ],
   "flow": {
     "stages": [

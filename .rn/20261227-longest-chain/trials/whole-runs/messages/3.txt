@@ -1,1 +1,0 @@
-About the check that refuses comments: a test function's docstring is the specification itself, so it stays, and only where it states Given, When, and Then. Every other docstring is refused.

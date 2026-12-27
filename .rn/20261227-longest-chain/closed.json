@@ -37,6 +37,15 @@
       "evaluated": 1,
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Mend dev/rn/tests/unit/test_rn_steering_record.py so that its tests run on Python 3.9 too.",
+      "kind": "code",
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "canceled"
     }
   ]
 }
