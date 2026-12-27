@@ -33,7 +33,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "The way is steps 1 to 4 under `One way for every deliverable` in issue #344, for a document, a prompt, a design, code, and a best practice alike, with test-driven development as the same way in small, quick steps. Step 5, the UAT, is a later task's.",
         "The AI that made a deliverable isn't the one whose trial judges it."
       ],
@@ -46,7 +46,7 @@
       "kind": "meta",
       "needs": [],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
@@ -64,7 +64,7 @@
       "kind": "meta",
       "needs": [],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
@@ -111,9 +111,6 @@
       "needs": [
         {
           "what": "the user's word that the smallest whole works, by the trial of task 005"
-        },
-        {
-          "what": "the user's choice of how the UAT enters rn's flow"
         }
       ],
       "stage": "design",
@@ -155,7 +152,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
@@ -173,7 +170,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
@@ -193,7 +190,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
@@ -212,7 +209,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
@@ -230,7 +227,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
@@ -248,7 +245,7 @@
         }
       ],
       "rests_on": [
-        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. dev/rn/best-practice.schema.json takes both as optional.",
         "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
         "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
         "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
@@ -461,6 +458,7 @@
     }
   ],
   "decisions": [
+    "The UAT is a stage of its own in rn's flow, after the refactoring and before the inspection, which every work takes: rn plays the product's user on what will be merged and changes the plan where it falls short, and then the user tries it once and has the last word there, in place of the try after development and tests.",
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
     "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them.",
     "The smallest whole comes first: rn's one way with the software-design and refactor-code best practices, tried on one real part of spot. The rest is made once the user has seen what that trial showed.",
