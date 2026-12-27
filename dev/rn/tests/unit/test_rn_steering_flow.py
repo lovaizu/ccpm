@@ -59,17 +59,6 @@ def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
         staged(steering)
 
 
-def test_a_task_given_while_the_hearing_opens_is_refused() -> None:
-    """Given a work whose flow holds the hearing alone, as a new target's hearing opens it anew,
-    and a task kept in development and tests.
-    When the tasks are staged.
-    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as no
-    stage of the hearing holds one."""
-    steering = rn_files.flowing([COMMAND], rn_files.held_flow(rn_files.HEARING, "hearing"))
-    with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
-        staged(steering)
-
-
 def test_the_hand_over_puts_the_stages_deliverables_in_the_users_hands() -> None:
     """Given a work standing in the requirements, its word awaited, with no task left.
     When the work is marked handed.
@@ -168,3 +157,25 @@ def test_the_inspections_pass_ends_the_flow() -> None:
     When the work is moved.
     Then its flow has ended, standing in no stage."""
     assert moved(standing("inspection", "given")) == standing(None)
+
+
+@pytest.mark.parametrize(
+    "stage", ["requirements", "design", "development-and-tests", "refactoring", "inspection"]
+)
+def test_an_open_hearing_holds_a_task_of_any_stage_after_it(stage: str) -> None:
+    """Given a work whose flow holds the hearing alone, and a task of a stage after it.
+    When the tasks are staged.
+    Then the steering stays as it was, the task in its stage."""
+    task = {**COMMAND, "stage": stage}
+    steering = rn_files.flowing([task], rn_files.held_flow(rn_files.HEARING, "hearing"))
+    assert staged(steering) == steering
+
+
+def test_a_task_of_a_stage_that_the_agreed_flow_skips_is_refused_at_the_hearing() -> None:
+    """Given a work at its hearing whose agreed flow skips the design, holding the design's task.
+    When the tasks are staged.
+    Then Wrong is raised, as the task's stage isn't among the agreed ones."""
+    stages = [each for each in rn_files.HELD if each["stage"] != "design"]
+    steering = rn_files.flowing([DESIGN], rn_files.held_flow(stages, "hearing"))
+    with pytest.raises(Wrong, match="doesn't take"):
+        staged(steering)

@@ -49,8 +49,12 @@
       "description": "What the task's deliverables alone rest on, the whole list again at each aim, as the steering keeps only what this aim gives.",
       "$ref": "steering.schema.json#/definitions/task/properties/rests_on"
      },
+     "waits_for": {
+      "description": "What the task waits for, the whole list again at each aim, as the steering keeps only what this aim gives; absent where it waits for nothing. An item is the id of another task, one that's left or completed, as digits, such as 002; or +<place> for another new task of this aim, which has no id yet, its place counted from 1 among the aim's tasks with no id, in the aim's order, such as +1, which `steering aim` writes as that task's id; or words that say what else is awaited. An item of blanks alone, or one that writes an id or a place any other way, such as #002 or task 002, is refused. Tasks that wait for each other in a circle are refused.",
+      "$ref": "steering.schema.json#/definitions/task/properties/waits_for"
+     },
      "stage": {
-      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back.",
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. While the hearing is open with its stages not agreed yet, any stage of the basic flow after it, and the aim that gives the stages takes only tasks of those.",
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
      "refactor": {

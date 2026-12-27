@@ -115,9 +115,11 @@ def _judges_by(
     made_by = kinds.given(steering["flow"], each)
     read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
     held: dict[str, Any] = {"goals": practice.judged_by(read)}
-    solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}
+    # At the work's first hearing the user has agreed to no tree yet.
+    ost = steering.get("ost", {})
+    solution = aimed(ost.get("opportunities", [])) or {"solution": "", "assumptions": []}
     held.update(
-        outcome=steering["ost"]["outcome"],
+        outcome=ost.get("outcome", ""),
         solution=solution["solution"],
         assumptions=solution["assumptions"],
     )

@@ -393,3 +393,240 @@ def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
     want = {**rn_files.steering(), "purpose": CHANGED}
     del want["rn"]
     assert made == want
+
+
+HELD_WAY = {
+    "rests_on": ["The total has two decimals."],
+    "next": "orchestrator",
+    "evaluated": 1,
+    "entry": "02-content",
+}
+
+
+def waiting(*waits_for: list[str] | None) -> dict[str, Any]:
+    """An aim whose new tasks, one for each thing given, wait as given."""
+    aimed_ = rn_files.aim(
+        [
+            {**rn_files.TASKS[0], **({} if each is None else {"waits_for": each})}
+            for each in waits_for
+        ]
+    )
+    aimed_["flow"] = rn_files.told_flow()
+    return aimed_
+
+
+def held_tasks(*waits_for: list[str] | None) -> dict[str, Any]:
+    held = rn_files.steering()
+    for each, waits in zip(held["tasks"], waits_for):
+        if waits is not None:
+            each["waits_for"] = waits
+    return held
+
+
+def waiting_as(tasks: list[dict[str, Any]], *waits_for: list[str] | None) -> list[dict[str, Any]]:
+    """The tasks, each as it stands but for what's given that it waits for."""
+    return [
+        {**each, **({} if waits is None else {"waits_for": waits})}
+        for each, waits in zip(tasks, waits_for, strict=True)
+    ]
+
+
+def new_tasks(*ids: str) -> list[dict[str, Any]]:
+    """The tasks that `waiting` adds, as the steering takes them in under these ids."""
+    return [{"id": key, **rn_files.TASKS[0], "next": "generator"} for key in ids]
+
+
+def test_a_new_task_waits_for_another_new_task_by_its_place_among_the_new_ones() -> None:
+    """Given a steering holding 001 and 002, and an aim that keeps both, the command waiting for
+    the second new task, and adds two, the first waiting for the second.
+    When the aim is taken in.
+    Then the command and the first new task wait for 004, the second new task's id."""
+    aim = rn_files.aim([*rn_files.tasks(), *waiting(["+2"], None)["tasks"]])
+    aim["tasks"][0]["waits_for"] = ["+2"]
+    made, _ = taken_in(rn_files.steering(), aim, [], {})
+    tasks = [*rn_files.tasks(), *new_tasks("003", "004")]
+    assert made["tasks"] == waiting_as(tasks, ["004"], None, ["004"], None)
+
+
+@pytest.mark.parametrize("place", ["+0", "+3"], ids=["before-the-first", "past-the-last"])
+def test_a_place_that_no_new_task_holds_is_refused(place: str) -> None:
+    """Given an aim of two new tasks, the first waiting for the new task at place 0 or 3.
+    When the aim is taken in.
+    Then Wrong is raised, telling how places are counted."""
+    with pytest.raises(Wrong, match="count them from 1"):
+        taken_in(rn_files.steering(ids=()), waiting([place], None), [], {})
+
+
+def test_what_a_task_waits_for_in_words_is_kept_beside_the_tasks_it_waits_for() -> None:
+    """Given an aim that keeps both tasks, the guide waiting for the command and the user's word.
+    When the aim is taken in.
+    Then the guide waits for both."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"][1]["waits_for"] = ["001", "the user's word"]
+    made, _ = taken_in(rn_files.steering(), aim, [], {})
+    assert made["tasks"] == waiting_as(rn_files.tasks(), None, ["001", "the user's word"])
+
+
+def test_an_aim_that_gives_a_task_no_waiting_ends_it() -> None:
+    """Given a steering whose guide waits for the user's word.
+    When an aim that gives the guide nothing to wait for is taken in.
+    Then the guide waits for nothing."""
+    held = held_tasks(None, ["the user's word"])
+    made, _ = taken_in(held, rn_files.aim(rn_files.tasks()), [], {})
+    assert made["tasks"] == rn_files.tasks()
+
+
+@pytest.mark.parametrize(
+    ("waits", "kept"),
+    [(["005"], None), (["005", "the user's word"], ["the user's word"])],
+    ids=["alone", "beside-words"],
+)
+def test_a_task_completed_before_is_waited_for_no_more(
+    waits: list[str], kept: list[str] | None
+) -> None:
+    """Given closed task 005, completed, and an aim whose new task waits for it, alone or beside
+    words.
+    When the aim is taken in.
+    Then the task waits only for the words, or for nothing."""
+    closed = [{**rn_files.tasks()[0], "id": "005", "closed": "completed"}]
+    made, _ = taken_in(rn_files.steering(ids=()), waiting(waits), closed, {})
+    assert made["tasks"] == waiting_as(new_tasks("006"), kept)
+
+
+def test_a_task_completed_by_the_same_aim_is_waited_for_no_more() -> None:
+    """Given a steering whose command holds a role's result, and an aim that says it's completed
+    while the guide waits for it.
+    When the aim is taken in.
+    Then the guide waits for nothing."""
+    aim = told("completed")
+    aim["tasks"][1]["waits_for"] = [rn_files.COMMAND_ID]
+    made, _ = taken_in(rn_files.steering(), aim, [], {rn_files.COMMAND_ID: MADE_IN})
+    assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
+
+
+@pytest.mark.parametrize(
+    "closed",
+    [[], [{**rn_files.tasks()[0], "id": "005", "closed": "canceled"}]],
+    ids=["no-such-task", "canceled-before"],
+)
+def test_waiting_for_an_id_that_no_task_left_or_completed_has_is_refused(
+    closed: list[dict[str, Any]],
+) -> None:
+    """Given an aim whose new task waits for 005, which no task has, or which closed as canceled.
+    When the aim is taken in.
+    Then Wrong is raised, telling to take 005 out of what it waits for."""
+    with pytest.raises(Wrong, match="waits_for without 005"):
+        taken_in(rn_files.steering(ids=()), waiting(["005"]), closed, {})
+
+
+def test_canceling_a_task_that_another_still_waits_for_is_refused() -> None:
+    """Given a steering whose guide waits for the command.
+    When an aim that leaves the command out and keeps the guide waiting for it is taken in.
+    Then Wrong is raised, as the guide would be freed by nothing."""
+    aim = rn_files.aim(rn_files.tasks((rn_files.GUIDE_ID,)))
+    aim["tasks"][0]["waits_for"] = [rn_files.COMMAND_ID]
+    with pytest.raises(Wrong, match="waits_for without 001"):
+        taken_in(held_tasks(None, ["001"]), aim, [], {})
+
+
+@pytest.mark.parametrize(
+    ("waits", "circle"),
+    [
+        ((["+1"],), "001 waits for 001"),
+        ((["+2"], ["+3"], ["+1"]), "001 waits for 002 waits for 003 waits for 001"),
+        ((["+2"], ["+3"], ["+2"]), "002 waits for 003 waits for 002"),
+    ],
+    ids=["itself", "three", "behind-another"],
+)
+def test_tasks_that_wait_for_each_other_in_a_circle_are_refused(
+    waits: tuple[list[str], ...], circle: str
+) -> None:
+    """Given an aim of new tasks that wait for themselves, three in a ring, or a ring behind a
+    task outside it.
+    When the aim is taken in.
+    Then Wrong is raised, naming the circle."""
+    with pytest.raises(Wrong, match=f"circle, {circle};"):
+        taken_in(rn_files.steering(ids=()), waiting(*waits), [], {})
+
+
+def test_tasks_that_wait_for_one_task_along_two_ways_are_taken() -> None:
+    """Given an aim whose first new task waits for the second and the third, each of which waits
+    for the fourth.
+    When the aim is taken in.
+    Then each waits as given, as no task waits for itself."""
+    aim = waiting(["+2", "+3"], ["+4"], ["+4"], None)
+    made, _ = taken_in(rn_files.steering(ids=()), aim, [], {})
+    tasks = new_tasks("001", "002", "003", "004")
+    assert made["tasks"] == waiting_as(tasks, ["002", "003"], ["004"], ["004"], None)
+
+
+@pytest.mark.parametrize(
+    ("waits", "kept"),
+    [(["001"], None), (["001", "the user's word"], ["the user's word"])],
+    ids=["alone", "beside-words"],
+)
+def test_a_task_that_completes_frees_those_that_wait_for_it(
+    waits: list[str], kept: list[str] | None
+) -> None:
+    """Given a steering whose command works in 01-content, and whose guide, which waits for it,
+    alone or beside words, rests on something and waits on the weighing of 02-content, once
+    evaluated.
+    When the steering is moved on by the fixer's result, which completes the command.
+    Then the guide waits only for the words, or for nothing, and keeps all else it held."""
+    held = held_tasks(None, waits)
+    command(held).update(entry="01-content", next="fixer")
+    held["tasks"][1].update(HELD_WAY)
+    made, _ = moved(held, rn_files.COMMAND_ID, "fixer", FIXED, 0)
+    guide = {**rn_files.tasks()[1], **HELD_WAY}
+    assert made["tasks"] == waiting_as([guide], kept)
+
+
+def test_an_aim_keeps_all_else_that_a_waiting_task_held() -> None:
+    """Given a steering whose guide waits for the command and the user's word, rests on something,
+    and waits on the weighing of 02-content, once evaluated.
+    When an aim that gives the guide what it rests on and waits for again is taken in.
+    Then the guide stays as it was held."""
+    held = held_tasks(None, ["001", "the user's word"])
+    held["tasks"][1].update(HELD_WAY)
+    aim = rn_files.aim(waiting_as(rn_files.tasks(), None, ["001", "the user's word"]))
+    aim["tasks"][1]["rests_on"] = HELD_WAY["rests_on"]
+    made, _ = taken_in(held, aim, [], {})
+    assert made["tasks"] == held["tasks"]
+
+
+@pytest.mark.parametrize(
+    "item",
+    ["001 ", "task 001", "#001", "Tasks 001 and 002", "id: 001", "+1 ", "  "],
+    ids=["spaced", "task", "hash", "two", "id", "spaced-place", "blanks"],
+)
+def test_waiting_for_an_item_that_says_nothing_in_words_is_refused(item: str) -> None:
+    """Given an aim whose guide waits for an id or a place written other than bare, or for blanks
+    alone.
+    When the aim is taken in.
+    Then Wrong is raised, telling to write an id as digits, as the guide would else stay held
+    with nothing to free it."""
+    aim = rn_files.aim(waiting_as(rn_files.tasks(), None, [item]))
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(), aim, [], {})
+    assert str(refused.value) == (
+        f"task 002 waits for {item!r}, which says nothing in words; write a task's id as digits"
+        " alone, such as 002, or +<place> alone for a new task of this aim, and say anything else"
+        " that's awaited in words"
+    )
+
+
+@pytest.mark.parametrize("says", [{}, {"next": "evaluator"}], ids=["no-next", "round-under-way"])
+def test_moving_a_task_that_is_held_to_the_hearing_is_refused(says: dict[str, str]) -> None:
+    """Given a steering at an open hearing whose command waits on its evaluator, and an aim that
+    moves it to the hearing, saying nothing of its next role, or naming the one it waits on.
+    When the aim is taken in.
+    Then Wrong is raised, as the hearing takes no task."""
+    held = rn_files.flowing(
+        [{**rn_files.TASKS[0], "next": "evaluator", "entry": "01-content"}],
+        rn_files.held_flow(rn_files.HEARING, "hearing"),
+        with_ost=False,
+    )
+    aim = rn_files.aim([{**rn_files.tasks()[0], "stage": "hearing", **says}])
+    stands = {"001": Stand(entry_under_way=None, waits_on_role="evaluator", has_result=True)}
+    with pytest.raises(Wrong, match="the hearing takes no task"):
+        taken_in(held, aim, [], stands)

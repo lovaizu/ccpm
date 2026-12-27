@@ -27,26 +27,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "task": "Have rn's steering hold, from the hearing on, tasks that name what they wait for, and have `steering due` print each task that can start now and each that waits with what it waits for: plugins/rn/domain/schemas/ and plugins/rn/domain/scripts/steering/, with their tests in dev/rn/tests/unit/.",
-      "kind": "code",
-      "rests_on": [
-        "The smallest form that does it, as dog settled. No estimate of time and no longest chain in the script, as a guess of each part's time would show a wrong order as a fact.",
-        "A task takes an optional `waits_for`, a list of at least one string where it's there, each never empty. A string of digits is the id of another task; any other string says in words what else is awaited, such as the user's word on a named point or a measurement under way. A task without it waits for nothing.",
-        "A task that waits on a task is freed when that task completes, with no aim needed for it. An awaited thing in words leaves by the next aim, which gives the whole list again. An aim is refused, with a message that says how to mend it, where an id is no task that's left or completed, or where tasks wait for each other in a circle. A task canceled while another waits for it must not free that one silently.",
-        "An aim must be able to have one new task of it wait for another new task of the same aim, though new tasks have no id until the aim is taken. Choose the least way, and say it in aim.schema.json's description.",
-        "Tasks can be held and started while the hearing is open and its stages aren't agreed yet: each names its stage of the basic flow, which gives its roles, and the aim that gives the agreed stages is refused as today where a task's stage isn't among them. Mind that at the hearing the steering may hold no `ost` and no `purpose`, while starting an evaluator reads `ost`.",
-        "`steering due` keeps its first line's state and its last line for the user as they are where no task is due, and prints one `make` line for each task that waits for nothing, whatever its stage, then one line for each that waits, with what it waits for. At an open hearing, `hear` stays, beside those lines. The script can't know which roles run, so it doesn't claim to.",
-        "A record of an older rn, with tasks that hold no `waits_for`, still opens and reads as it did.",
-        "domain/orchestrator.md and the prompts are another task's: change none of them. Tell in your last message the exact lines that `due` and `aim` print, as the prompt's maker rests on them.",
-        "The repository holds 100% statement and branch coverage of the code, and each test's docstring states its Given, When, and Then."
-      ],
-      "stage": "development-and-tests",
-      "next": "fixer",
-      "evaluated": 1,
-      "entry": "02-fix"
-    },
-    {
       "id": "002",
       "task": "Have plugins/rn/domain/orchestrator.md lead rn so that whatever rests on nothing unfinished is under way from the hearing to the end, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
@@ -66,7 +46,8 @@
         "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [

@@ -1,5 +1,0 @@
-Three faults that a trial of the steering's `waits_for` found:
-1. A `waits_for` item that means a task's id but isn't bare digits, such as "001 ", "task 001", or "#001", is taken as words. The task then stays held after 001 completes, with nothing to show why, so the user waits for nothing. Such an item is refused, with a message that says to write the id as digits. An item of blanks alone is refused too.
-2. While the hearing is open, an aim can move a task that the steering holds to the stage `hearing`, which then prints as `make` and can be started. It's refused, as a new task in that stage already is.
-3. The tests of waiting check only parts of the result: with a change that has a waiting task lose its `next`, `entry`, `rests_on`, and `refactor`, all tests still pass. A test holds that a waiting task keeps all else it held.
-What the trial also named stays as it is: `steering start` on a task that waits refuses nothing, and a later stage's task with no `waits_for` counts as ready, in an older rn's record too, as the orchestrator gives it what it waits for.

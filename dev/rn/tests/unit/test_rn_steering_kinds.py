@@ -123,3 +123,21 @@ def test_a_document_is_refactored_by_its_own_kind() -> None:
     Then it's readme alone."""
     flow = rn_files.standing_at("refactoring")
     assert given(flow, {**GUIDE, "stage": "refactoring"}) == ["readme"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "stage", "kinds"),
+    [
+        ("code", "development-and-tests", ["code", "test-implementation"]),
+        ("code", "refactoring", ["code"]),
+        ("architecture", "requirements", ["architecture"]),
+    ],
+)
+def test_a_task_started_before_its_stages_are_agreed_takes_its_basic_stages_kinds(
+    kind: str, stage: str, kinds: list[str]
+) -> None:
+    """Given a flow of the hearing alone, and a task of a stage after it.
+    When the kinds that its roles are given are asked.
+    Then they're those of that stage of the basic flow, with no prototype."""
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
+    assert given(flow, task_of(kind, stage)) == kinds
