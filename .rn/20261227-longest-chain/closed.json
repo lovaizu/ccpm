@@ -46,6 +46,37 @@
       "next": "fixer",
       "entry": "01-fix",
       "closed": "canceled"
+    },
+    {
+      "id": "002",
+      "task": "Have plugins/rn/domain/orchestrator.md lead rn so that whatever rests on nothing unfinished is under way from the hearing to the end, with its line in plugins/rn/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The first Round's text serves once a plan exists: a role's end, an addition, a row of steps, a resumed work, and an older record each went as meant in every run, so keep what leads there. Its trial (01-content/trial.md) showed four causes that still keep the user waiting, each mended where it lies, by bringing the line that hides the purpose into step and adding no rule beside it.",
+        "Cause 1: agreement is read as a gate on everything. In no run of three did a part that the request already settled start in the hearing, as the value on the first build has a deliverable meet `the conditions that the user agreed to before it's made`, and the hearing's steps give a start to the search alone. A part waits for the user's word only where their answer could change it; what their request or issue settles is agreed already, and its task starts in the hearing as at any time. The agreement to the aim stays theirs, and nothing that others outside the branch see comes before it.",
+        "Cause 2: `then add to it one need at a time` had one run ask the user which of four settled parts comes first. The least that runs still reaches the user's hands early, and each further need follows as soon as it's ready, not in turn.",
+        "Cause 3: the first task became a gate. Parts that share nothing with the others waited in two runs of three for a task that laid out the whole. Only a part that reads what that task settles waits for it.",
+        "Cause 4: a small feature became two tasks, its code and its README line, in three runs of three, as on main, since a task takes one kind. A work that one role makes in a few minutes is one task of its main kind, whatever small lines of other kinds go with it.",
+        "Two things that the cuts lost come back in a few words: a README or another document of a feature rests on what was agreed on the feature and not on its finished code, so it waits for no code, nor the code for it; and a question to the user that a search under way could change or answer waits for it, while the other questions don't. A line that ends in a blank, after `would have spared.`, loses the blank.",
+        "Three runs each on main's rn showed where it keeps the user waiting, and where it doesn't. During an open hearing it started the searches beside a slow run in three of three, but in none a part of the deliverables that rested neither on that run nor on an answer, as the text opens the hearing `with no tree and no task`. In none did it act on a 40-minute step of the chain that set the end, and one run made the README alone before the code, by `the README, leads what's built under it`. In none did its message say what each waiting part waits for, as the text asks only for `the tasks left, and each change`. A small feature was split into two makers in two of three, likely by `one feature ... too`. In one of three it made parts wait on a file they shared.",
+        "These went well three times of three on main, so the text that leads there keeps its effect: starting what a role's end frees and a part that the plan lacked, starting at once what the user adds, and starting all ready parts of a resumed work. A row of steps in the request was taken for what rests on what in two of three.",
+        "`steering`'s hearing no longer refuses tasks. The whole text is weighed again by one purpose, the user's wait for the longest chain, said where every step reads it, so that no stage, no step, and no line has a rule of its own on what runs at once. What such a line said twice, or only for one stage, goes.",
+        "What the scripts print and take, as task 001 made them: `steering due` prints the stage's line (`hear`, `hand-over`, `waiting`, `inspect`, or `ended`) only at an open hearing or where the current stage holds no task, then `make <id> <kind> <next>` for each task with no `waits_for`, whatever its stage, then `wait <id> <kind> <awaited>...` for each that waits, then the line for the user. A task's `waits_for` lists ids, `+<place>` for another new task of the same aim, or words for what else is awaited, given whole at each aim. A completed task leaves the lists by itself; words leave by an aim. `aim` takes tasks from the open hearing on, each with its stage of the basic flow. `start` refuses no task that waits. A task of a later stage that names no wait counts as ready, a refactoring among them, and so does each in a record that an older rn wrote, until an aim gives it what it waits for.",
+        "The role-play of leading a large, mixed work wrote down where the AI judges, and by what. A true dependency is one where you can name what the later part reads of the earlier one's result; an order in a list with no such thing runs together. Most waits are for one finding or one agreed form and not for a role's end, so what waits can start on that part.",
+        "From the same role-play: before the user agreed to anything, what holds under every likely answer can go, such as looking, measuring, trying what exists, and drafts kept apart, but no change that others see. An early start is worth it where its loss is one role's work that nothing was built on. The chain that sets the end is added up anew at each event from the work left on it, and it's shortened by starting its first part at once, dividing its slow part, passing a finding on before a role ends, and trying one judgment small before the whole. Time saved on another chain doesn't reach the user.",
+        "From the same role-play: more at once stops helping where roles would change one file, heavy checks slow each other, or results come faster than they can be weighed. These stay one after another: a final wording and the trial that proves it, a finding and its mend, and the joined whole and its last check.",
+        "From the same role-play, facts that the AI wouldn't look for: a running role's work so far can be read and its scope cut without starting it again, and what more the user adds stops only the parts that it touches.",
+        "The purpose that would have led the role-play to all of these: the user waits for the whole, so at every event start whatever has all it reads, even on a likely guess that is cheap to redo, and put your effort into shortening the longest chain, as time saved elsewhere doesn't reach the user, and work that collides, or whose proof is weakened, comes back as a longer wait.",
+        "Write why the user must not be kept waiting and what follows from it, so that the AI judges right in a case no one foresaw, and add no rule for a single fault.",
+        "Take out what the new way makes needless. The text comes out no longer than it is on main, as a long text is itself a reason that lines are passed over.",
+        "In the messages to the user, one short line on what runs and what waits for what, only where that changed.",
+        "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 2,
+      "entry": "02-content",
+      "closed": "canceled"
     }
   ]
 }
