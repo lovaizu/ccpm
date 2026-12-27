@@ -1,0 +1,39 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N9",
+   "lines": [
+    "- The scripts alone write the steering and the roles their results, so that each record has one",
+    "  writer. Write no file of the work yourself, but for a record of another rn version that",
+    "Take what's due, as `steering due <work>` prints it, until all that's left waits on a role under way",
+    "or on the user. `steering` alone moves the work on from a stage of its flow. The line for the user"
+   ]
+  },
+  {
+   "condition": "N10",
+   "lines": [
+    "Start the roles of all that's ready in one reply, each by the Agent tool, and as each role ends,",
+    "start what its end frees without waiting for those still running. Tell roles that change files at"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N5",
+   "good_when": "A user who asks for several things at once is never asked which of them to get first where they could all be under way, and isn't told they follow one at a time."
+  },
+  {
+   "condition": "N15",
+   "good_when": "Whatever rn says about why it didn't do something, such as not opening the draft pull request, is something it tried and saw."
+  },
+  {
+   "condition": "N16",
+   "good_when": "Before the user has agreed to the plan, a part that holds under every likely answer, such as a README section or a small option, is already under way apart from the deliverables, and a small change to code with its README line is made by one role."
+  },
+  {
+   "condition": "N17",
+   "good_when": "A user with a long chain of work gets the parts that need nothing from its first step, such as a help text or a notice template, under way at the start too, and the parts of the chain start as soon as what passes between them is settled."
+  }
+ ]
+}
