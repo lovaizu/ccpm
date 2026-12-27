@@ -47,7 +47,7 @@
         "Only the meta folder changes. What another file of rn must change for this to work, such as the orchestrator's section on a prompt or the prompt best practice, comes back in the result as a finding."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],

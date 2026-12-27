@@ -9,8 +9,9 @@
       "id": "N1",
       "about": "goal",
       "what": "Does the goal state, in one sentence, who uses the deliverable and what purpose it serves for them?",
-      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for.",
+      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for. Goal-oriented requirements engineering finds a goal by asking why, as [van Lamsweerde's tour](https://doi.org/10.1109/ISRE.2001.948567) of it says, and the [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first) run a task without the instructions before writing them, to find what they must give.",
       "items": [
+       "To know what the best practice must give its maker, role-play the maker's work before you write any of the best practice: take a real request for a deliverable of the kind, and make it yourself from only what its maker would have, with no best practice for the kind, down to what its people would use. Keep the deliverable and a short list of what the inputs didn't settle and what you chose. A role-play that another takes hands back these alone, never its thinking or certainty, as an API safeguard stopped one that was asked for them. Where your start already gives such a list, go by that.",
        "Open the steering and what the repository already says of the product's users, and list each kind of person who reads or runs a deliverable of the kind, the makers of other deliverables who take what it says among them, with what they're trying to get done when they do, such as a developer who opens a README to decide whether a plugin solves their problem.",
        "Write one sentence with those people as the subject and what they achieve as the verb.",
        "Ask of the sentence why that achievement matters to the users, and write the answer as a sentence in the same form. Repeat until the next answer goes beyond what the deliverable can affect, and keep the last sentence within its reach as the goal, such as `starts using the plugin` for a README, where `ships their product sooner` goes beyond it.",
@@ -22,7 +23,7 @@
       "id": "N2",
       "about": "critical_success_factors",
       "what": "Do the critical success factors name the few things that must all hold for the users to reach the goal?",
-      "why": "The factors decide where the generator spends its effort, so when they're the few things that the users can't reach the goal without, the effort goes where the users would otherwise fail.",
+      "why": "The factors decide where the generator spends its effort, so when they're the few things that the users can't reach the goal without, the effort goes where the users would otherwise fail. Practitioners call such things critical success factors, as [Rockart](https://hbr.org/1979/03/chief-executives-define-their-own-data-needs) does: the few areas where things must go right.",
       "items": [
        "Read the goal's sentence and list each thing that must go right for the users to reach it, or they fail.",
        "Write each thing as a state in one sentence, such as `The reader sees on the first screen which problem the product solves`.",
@@ -36,7 +37,7 @@
       "id": "N3",
       "about": "necessary_conditions",
       "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs?",
-      "why": "The conditions are what the generator meets and the evaluator checks, so when each is a state that someone reading only the deliverable can confirm, every deliverable meets the same states, and every evaluator judges them the same way.",
+      "why": "The conditions are what the generator meets and the evaluator checks, so when each is a state that someone reading only the deliverable can confirm, every deliverable meets the same states, and every evaluator judges them the same way. H. William Dettmer's Goal Tree, in The Logical Thinking Process, holds such necessary conditions under each factor, and Anthropic's [demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) takes a task as clear where two experts reach the same verdict.",
       "items": [
        "For each factor, list the states of the deliverable that make it true, such as `the first paragraph names the problem` for a README's factor that the reader sees which problem the product solves.",
        "Write each state as a yes-or-no question about the deliverable, under its factor, such as `Does the first paragraph name the problem that the product solves?`",
@@ -44,8 +45,7 @@
        "If a condition needs several states of its own, make it a factor.",
        "If a condition only says how to meet another condition, move it into that condition's practice.",
        "So that the maker meets each condition once what it rests on stands, order the factors by the moments of the users' use, from the moment they first meet the deliverable to the moment they reach the goal,, and the conditions of each factor in the order the maker takes them on site, each after the conditions it rests on.",
-       "Open a deliverable of the kind that the product has, such as its README, or, where it has none, write one from the template for the product in the steering, and answer each condition yes or no about it.",
-       "Read that deliverable from the top as its users would. Where they would stop or go wrong in a part that every condition passes, find the level that caused it, whether the goal, a factor, a condition, or a practice, and rebuild that level from the level it serves."
+       "To find what the conditions miss, answer each yes or no about a deliverable of the kind that the product has, or else the role-play's, read from the top as its users would. Where they would stop or go wrong in a part that every condition passes, find the level that caused it, whether the goal, a factor, a condition, or a practice, and rebuild that level from the level it serves."
       ]
      }
     ]
@@ -57,7 +57,7 @@
       "id": "N4",
       "about": "template",
       "what": "Does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form?",
-      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it.",
+      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it. The [arc42](https://arc42.org/overview) template does so for architecture documents, giving each section its purpose.",
       "items": [
        "Open three or more deliverables of the kind made for different products, from the repository or from a search of the web, such as the READMEs of popular plugins on GitHub.",
        "Take the format that those deliverables share as the deliverable's format, such as Markdown for a README. Where they differ, take the format that the tool or code that reads the deliverable takes, such as JSON for a file that a program loads.",
@@ -77,12 +77,12 @@
      {
       "id": "N5",
       "about": "why, items",
-      "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer?",
-      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up parts that the people could do without. So a practice writes the acts that practitioners of the kind take, in the way the procedures page of the Google developer documentation style guide writes a procedure: one action for each step, and the step's place and goal stated before its action. A form that the schema of a best practice or its check holds stays with that check, out of the items.",
+      "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer, and rest on a widely accepted source, or say why it departs from one?",
+      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up parts that the people could do without. So a practice writes the acts that practitioners of the kind take, in the way the [procedures](https://developers.google.com/style/procedures) page of the Google developer documentation style guide writes a procedure: one action for each step, and the step's place and goal stated before its action. A form that the schema of a best practice or its check holds stays with that check, out of the items.",
       "items": [
-       "Search the field's guides, handbooks, and worked examples of the deliverable's kind for how practitioners who make it do the work, and write down the acts they take in the order they take them, such as a test lead who lists the key results, asks of each which failure would stop the users, and picks a type of testing for each failure. Take an act only where the source says what the practitioner opens and what they do there, since a method's name or a model alone doesn't tell the generator what to do.",
+       "To lead the maker where it goes wrong without the best practice, take each thing on the role-play's list, and search the field's guides, handbooks, and worked examples for how practitioners settle it: what they open and what they do there, such as a test lead who asks of each key result which failure would stop the users, and picks a type of testing for each failure. A method's name or a model alone doesn't tell the maker what to do.",
        "For each theory, model, standard, or list that the research turned up, such as the quality characteristics of ISO/IEC 25010, ask which act walks through it. Keep it only as the list that act uses, such as the types of testing that the act of picking a type for each failure chooses from, and drop it where no act uses it, since a step that starts from an abstract list leaves the reader to work out what to do.",
-       "Write in `why`, in one or two sentences, what the condition gives the users. Name a source only where it's itself a practitioner's way of doing the work, in `why`, such as a style guide's page on writing procedures, or the list that an item uses, in that item, never a method only to cite it.",
+       "To let a reader tell a practice from a guess, write in `why` what the condition gives the users, and link the widely accepted source that its items rest on, never a method only to cite it. Where an item departs from the source, or none holds it, say why there.",
        "List the items in the order the generator takes them on site: each decision, since the maker settles the work's decisions before it makes the deliverable, then each step, and last, only where the condition's own question doesn't already say how to check it, how to check the result from the users' side, such as asking whether a newcomer can say the point back.",
        "Write each item in positive form, as what to do toward the condition's state, such as `Name the problem that the users' objective holds` in place of `Don't list every problem`, since a maker aims at what a step names, and a ban names nothing to aim at.",
        "Write each item as what it's for, then an act on something that the generator has, such as a file, a list, or a command, with the question to think through toward the condition's state and, where there are options, the criterion that picks the one bringing the people closer, such as `To name what the readers come for, list the key results agreed for the product` in place of `Consider the quality characteristics`, since a maker who knows what an act is for judges a case that the act doesn't name.",
@@ -95,9 +95,10 @@
       "id": "N6",
       "about": "the whole",
       "what": "Does following the best practice put into the deliverable only the parts without which its users fail their goal or reach it later?",
-      "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round.",
+      "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round. So the [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#build-evaluations-first) write only enough to close the gaps that runs showed.",
       "items": [
        "Read each item by which the generator finds the content it writes, such as the item by which a README's generator finds the problems it names, and ask what the item starts from. Where it gathers every thing of a kind and then keeps some, such as every problem that readers have, rewrite it to take the things from the part of what the deliverable rests on or of the goal that its condition serves, such as the problems from the users' objectives and their key results, since gathering first fills the deliverable with the many.",
+       "To add nothing that the maker does without being told, hold each item against the role-play's list and each fault that a trial showed, and drop one that answers none.",
        "Read the best practice from its goal down, and for each item, name what it makes true in the condition it serves. Drop each that makes nothing there true.",
        "Read the conditions and the items for each that asks for each, every, or any part of a kind with no end in the people's aim, such as `each step` of a story or `every behavior` of the code, and rewrite it to the parts that the people fail their aim without, such as the steps where a developer would otherwise pick the wrong component, since such a demand has its maker, and each evaluator, add parts round after round.",
        "Read each item that has the maker draw a figure, a diagram, or a table, and rewrite it to show only what the figure's reader can't do without, such as the parts and the arrows that a developer would otherwise get wrong, and to say in sentences beside it what more the reader needs, since a figure that draws every part makes its reader search it for what they need.",
@@ -121,6 +122,33 @@
        "Make sure a condition asks for each of those things, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
        "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
        "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "The best practice stands up to real use before it's handed over.",
+    "necessary_conditions": [
+     {
+      "id": "N8",
+      "about": "items",
+      "what": "At each place where its maker judges, does a maker that gets the best practice, with only what the product hands it, judge as the best practice means?",
+      "why": "A maker reads a best practice as its prompt, so only its run shows where an item leads it, and a run of one judgment alone shows which item did. The [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#develop-skills-iteratively-with-claude) try instructions with another instance than their writer, and Anthropic's [demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) starts each trial from a clean environment and grades what the agent produced.",
+      "items": [
+       "To see what the best practice says and not what its maker meant, leave this condition and the next to one who didn't make it. Before any run, they follow it on a real request, making each move only where it leads, and write down, for each place where the maker judges what the deliverable turns on, what it would make or choose there as the best practice means. Hand on each plain gap to be mended without a run, since a run with a known gap only confirms it.",
+       "To try each judgment alone, start a run from what the steps before it would have left, and end it once the maker has judged, since a run of the whole mixes in how the earlier steps went. Run it in a new folder with only what the maker would have, none of your setup or earlier answers, on the model that the product gives it, such as by `claude -p --setting-sources project`.",
+       "To judge the run, hold what it made, and the files it read and changed, against what you wrote down. Ask it for no more than its products and the short list, as in the role-play. Count a good result that came another way as a fault, since it may not come again.",
+       "To keep items made for one case from piling up, change nothing where a run shows a fault: hand on what the maker did and the cause in the best practice or elsewhere in the product. Once a fix at the cause is agreed and made, run the same pinpoint again."
+      ]
+     },
+     {
+      "id": "N9",
+      "about": "the whole",
+      "what": "Does a real run through the product as it ships, with the best practice where the product reads it, bring a deliverable that serves the people of its goal?",
+      "why": "Pinpoints don't show that the judgments add up, or that the product hands each of its parts what it needs, so the [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#develop-skills-iteratively-with-claude) use instructions in real workflows, with actual tasks, not test scenarios.",
+      "items": [
+       "To try the whole, once each pinpoint passes, run a real request for a deliverable of the kind through the product as it ships, from the request to what its user gets. Where the product has its user try it before the hand-over, such as rn's user acceptance test, leave the run to them.",
+       "To mend the cause and not the case, judge the deliverable as its people use it, and the run by the files it read and changed, and take a fault as at a pinpoint."
       ]
      }
     ]
