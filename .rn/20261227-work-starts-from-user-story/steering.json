@@ -3,8 +3,10 @@
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "The issue's purpose, the chain from objective to code, and what each of the four best practices is for were settled with the user on 2026-12-27, so the hearing doesn't ask them again.",
-    "The order is: one story of spot, stopping a review and picking it up later, is role-played from its specification to its code to find what is missing; then the meta best practice; then the four; then the three trials on spot. The user hears what the first role-play found before the best practices change.",
-    "No product document is renamed or moved before dog's word."
+    "The order is: one story of spot, stopping a review and picking it up later, is role-played from its specification to its code to find what is missing; then the move of the product documents, as a step of its own that keeps renames apart from changes of content; then the meta best practice; then the four; then the three trials on spot. dog hears what the first role-play found before any best practice changes.",
+    "product-vision.md becomes PRODUCT.md and takes the user stories in from the architecture strategy, beside the objectives and key results they aim at, which replaces the place that the issue gives them. architecture-strategy.md becomes ARCHITECTURE.md, the frame and the choices that hold for the whole product, its title still architecture strategy, as that name keeps details out. No specification goes into PRODUCT.md, as it stands in the Given, When, and Then of the tests alone.",
+    "PRODUCT.md and ARCHITECTURE.md stand beside the product's README, which in ccpm is plugins/<name>/ for spot, rn, and dog in place of dev/<name>/, and rn's best practices and templates say so in general. The move reaches the documents' figures, each link that leaves the plugin's folder (dead in an installed copy, so it goes to GitHub or is dropped), .claude/rules/plugin-development.md, .vale.ini, dev/README.md, each dev/<name>/README.md, dev/spot/DESIGN.md, which stays where it is, and the comments of oxlint.config.ts. Nothing in a plugin may have Claude Code load the two files unasked.",
+    "A role-play or a trial is asked only for the products of the work and a short list of what its inputs didn't settle, never for a log of the AI's thinking or certainty, as the API's safeguard stopped such a request. The prompt best practice's N4 leads toward such a log, so the meta best practice doesn't take that over."
   ],
   "flow": {
     "stages": [
