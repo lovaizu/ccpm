@@ -1,40 +1,11 @@
 # rn architecture strategy
 
-## User stories
-
-- As a user, I want the deliverable that I mean, so that the people it's for can use it for what
-  they're after.
-- As a user, I want to try a working version early, so that what doesn't serve shows before the rest
-  is built.
-- As a user, I want to decide only what's mine, and leave the rest of the work to rn, so that I
-  spend no time answering what my purpose already says.
-- As a user, I want long work to go on while I'm away, so that it doesn't stand still for hours
-  until I'm back.
-- As a user, I want each need that I named to stay in sight until I decide on it, so that no one but
-  me decides what's dropped.
-- As a user, I want to choose the stages of development that my work goes through, so that it takes
-  only those that it needs, such as no design stage for a design that I already hold.
-- As a user, I want to choose the AI model that each part of my work runs on, so that the judging
-  keeps its quality while the rest spends less of my usage.
-- As a user, I want to talk, and have the work written, in the languages I choose, so that I can
-  follow what rn says, and those who read the work can read it.
-- As a user, I want to know where my work stands, so that I notice where it skips a part of the
-  development.
-- As a user, I want to stop the work and go on with it later, losing nothing, so that I can work
-  when it suits me.
-- As a user, I want to call the work off, keeping what I choose of it, so that nothing that I no
-  longer need is left for me to clear up.
-- As a user, I want what was made fast to end up as well designed as the rest, so that a person can
-  read, understand, and change it easily.
-- As a user, I want my repository to change only as I agreed, so that my own work there stays as I
-  left it.
-
 ## Solution strategy
 
 ### Core strategy
 
-- rn follows [the plugin guide](../../.claude/rules/plugin-development.md), so that its parts take
-  the shape that a developer knows from ccpm's other plugins of roles.
+- rn follows [the plugin guide](https://github.com/lovaizu/ccpm/blob/main/.claude/rules/plugin-development.md),
+  so that its parts take the shape that a developer knows from ccpm's other plugins of roles.
 - Making, judging, mending, refactoring, and reviewing each have an AI role with a context of its
   own, so that no role judges a deliverable by what its maker meant.
 - Scripts do each step that has one right result, such as keeping the state of the work, and an AI
@@ -240,4 +211,4 @@ dev/rn/                      what only rn's developers need
 | Installation testing | Product | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not rn whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |
-| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md), and whether the Steering stays short enough to read whole as long work goes on. |
+| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md), and whether the Steering stays short enough to read whole as long work goes on. |

@@ -62,7 +62,7 @@
         "Installed copies carry both files from now on, so show that nothing in a plugin's manifest, skills, agents, or hooks has Claude Code load them unasked."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

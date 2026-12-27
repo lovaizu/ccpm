@@ -66,9 +66,11 @@ sequenceDiagram
 │       ├── domain/                     the knowledge and rules of the plugin's work, apart from Claude Code
 │       │   ├── <role>.md               a role's part: the steps it follows <Markdown>
 │       │   └── scripts/<script>/       a command that a role runs, its `__main__.py` and its code <Python 3>
-│       ├── images/                     the README's figures and screen recordings <SVG, GIF>
+│       ├── images/                     the figures and screen recordings of the documents <SVG, GIF>
 │       ├── LICENSE                     the plugin's own copy of the repository's license
 │       ├── README.md                   for the plugin's users <Markdown>
+│       ├── PRODUCT.md                  the plugin's product vision, where it keeps one <Markdown>
+│       ├── ARCHITECTURE.md             the plugin's architecture strategy <Markdown>
 │       └── CHANGELOG.md                what changed for users in each version <Markdown>
 └── dev/                                what only the developers need, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
@@ -76,9 +78,6 @@ sequenceDiagram
     ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
-        ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>
-        ├── architecture-strategy.md    the plugin's architecture strategy <Markdown>
-        ├── images/                     the architecture strategy's figures <SVG>
         └── tests/unit/                 the unit tests of the plugin's code <Python 3>
 ```
 
@@ -88,7 +87,9 @@ such as the command a person types. A part is named by the role it holds, so a r
 `agents/<role>.md` points to `domain/<role>.md`, and the orchestrator's skill points to
 `domain/orchestrator.md`.
 
-Installing a plugin copies only its folder, so what only developers need stays in `dev/`. A
+Installing a plugin copies only its folder, so what only developers need stays in `dev/`. The
+exceptions are `PRODUCT.md`, `ARCHITECTURE.md`, and their figures, which stand beside the README so
+that a reader finds what the plugin is for, and what holds for the whole of it, at one place. A
 repository of one plugin keeps the same tree with one folder in `plugins/`.
 
 ## Principles

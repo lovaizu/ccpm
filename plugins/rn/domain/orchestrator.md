@@ -273,8 +273,8 @@ one stage of its flow, which `steering` alone moves on. The line for the user fo
     reads only its task and makes both the software design and the test design on that code.
 - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as the
   word that ends it is theirs. `steering mark <work> handed` records the hand-over.
-  - In the requirements, they try the prototype and read the architecture strategy to judge whether
-    what's asked is right.
+  - In the requirements, they try the prototype and read the architecture strategy and the user
+    stories it rests on to judge whether what's asked is right.
   - In development and tests, they judge whether each assumption of the target holds, in the way
     they chose to check it, as the assumptions are theirs to judge and not how rn made it.
 - `waiting <stage>`: the stage is done once the user's word says so, as only they know whether what

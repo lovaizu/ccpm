@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The user stories that rn writes now stand in the product vision instead of the architecture strategy, and the two documents are `PRODUCT.md` and `ARCHITECTURE.md` beside the product's README.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added

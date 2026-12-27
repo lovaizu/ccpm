@@ -3,9 +3,9 @@
 The source of spot's page lies here: a Solid 2 project, built with Vite into
 [plugins/spot/dist](../../plugins/spot/dist/), which spot's server hands to the browser.
 
-What spot must give its users is in [its product vision](product-vision.md). How spot gives it, with
+What spot must give its users is in [its product vision](../../plugins/spot/PRODUCT.md). How spot gives it, with
 the page's layers and their folders, and how its tests check it, is in
-[architecture-strategy.md](architecture-strategy.md).
+[ARCHITECTURE.md](../../plugins/spot/ARCHITECTURE.md).
 
 The page's look follows [DESIGN.md](DESIGN.md): a component names a token of it and never a color of
 its own.

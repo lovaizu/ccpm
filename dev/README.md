@@ -1,7 +1,8 @@
 # Building the plugins
 
 `dev/` is the folder of ccpm that holds what you need to build and check its plugins: each
-plugin's product vision, architecture strategy, and tests, and the checks that run on every push.
+plugin's tests, and the checks that run on every push. A plugin's product vision and architecture
+strategy stand beside its README in `plugins/`, as `PRODUCT.md` and `ARCHITECTURE.md`.
 
 `dev/` is for you when you change one of ccpm's plugins. With it, you know where each plugin's
 design and tests lie, and you push only what passes the checks that run before each push.
@@ -79,10 +80,16 @@ main still takes only what passed every test that the change reaches.
 
 ## Documentation
 
-- [rn](rn/): rn's product vision, architecture strategy, and tests.
+- [rn](rn/): rn's tests. rn also has a
+  [product vision](../plugins/rn/PRODUCT.md) and an
+  [architecture strategy](../plugins/rn/ARCHITECTURE.md).
 - [overnight](overnight/): overnight's tests.
-- [spot](spot/): spot's page source, product vision, architecture strategy, and tests.
-- [dog](dog/): dog's product vision, architecture strategy, and tests.
+- [spot](spot/): spot's page source and tests. spot also has a
+  [product vision](../plugins/spot/PRODUCT.md) and an
+  [architecture strategy](../plugins/spot/ARCHITECTURE.md).
+- [dog](dog/): dog's tests. dog also has a
+  [product vision](../plugins/dog/PRODUCT.md) and an
+  [architecture strategy](../plugins/dog/ARCHITECTURE.md).
 - [Plugin development in ccpm](../.claude/rules/dev.md): the rules that every plugin of ccpm
   follows.
 - [Plugin development guide](../.claude/rules/plugin-development.md): how a plugin's roles work

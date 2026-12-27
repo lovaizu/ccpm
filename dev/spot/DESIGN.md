@@ -2,7 +2,7 @@
 
 spot's page is where a developer looks at what Claude Code made in their repository: they point at
 what catches their eye, say in a few words what to fix, and go on to the next place, as [spot's
-product vision](product-vision.md) says. This plan, made with Anthropic's
+product vision](../../plugins/spot/PRODUCT.md) says. This plan, made with Anthropic's
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
 [src/App.css](src/App.css), and each part of the page takes its look from them, in the folder of its

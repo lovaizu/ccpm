@@ -1,5 +1,9 @@
 # Product vision of `<Product>`
 
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - The document is `PRODUCT.md`, beside the product's README.
+
 ## Roles
 
 - `<role>`\
@@ -29,6 +33,20 @@ law. They show whether a change brought its objective closer.
 >   in lowercase: `KR<n>.1` how well the role achieves the objective, and a `KR<n>.2` of how fast
 >   only where the time decides the objective.
 > - `<direction>`: which way is better, such as "Lower is better."
+
+## User stories
+
+- As a `<role>`, I want `<want>`, so that `<why>`.
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<role>`: a role of the product's users, by the name they have, or the product's developer or
+>   operator for a need of development or operation. Write `an` for `a` where the name calls for it.
+> - `<want>`: a value that the role takes away on its own, in the role's words.
+> - `<why>`: what that value gets the role, from what's on record, such as a decision of the user.
+>   Where nothing is, judge it from the objectives, the desired state of the issue, then what
+>   the product does, in this order. It says more than the want does.
+> - Each story is one sentence with no condition, no exception, and no means of the product.
 
 ## Concept
 

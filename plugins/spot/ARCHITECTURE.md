@@ -1,36 +1,5 @@
 # spot architecture strategy
 
-## User stories
-
-- As a user, I want what catches my eye in Claude Code's work fixed as I meant it, by saying only
-  what to fix, so that I don't spend time telling which place I mean.
-- As a user, I want to give the next piece of feedback without waiting for the answer to the last,
-  so that I'm done with my review sooner.
-- As a user, I want to read each answer beside what it's about, when it suits me, and see which
-  feedback is done, so that an answer doesn't take me away from what I'm reading.
-- As a user, I want to judge what Claude Code made as its readers meet it, such as a document as it
-  reads or a slide deck as it works, so that what to fix catches my eye.
-- As a user, I want to review what my branch's pull request changes, with each fix as it's made, so
-  that I can point at a changed line and talk it through there.
-- As a user, I want each fix to reach my branch's pull request without asking for it, so that my
-  review waits for no other person.
-- As a user, I want to read what Claude Code made in English or Japanese, as if it had been written
-  in that language, so that I understand it at the first read and can review by it.
-- As a user, I want to give each piece of feedback once, and have it followed from then on, so that
-  the same faults don't come back with later work.
-- As a user, I want to talk in the terminal about my feedback without telling it again, so that I
-  can go on from the page to the terminal in one talk.
-- As a user, I want to stop reviewing and pick it up later where I left off, so that I review at the
-  time that suits me.
-- As a user, I want to review without leaving the way I already work in Claude Code, so that I can
-  start at once, with nothing new to set up or learn.
-- As a user, I want to pay for no more than I ask for, so that my usage is left for the work that I
-  choose.
-- As a user, I want my code to reach no one else, so that I can trust the page with what Claude Code
-  made.
-- As a developer of spot, I want to change one part of spot without breaking another, so that its
-  users get each fix soon and lose no feedback.
-
 ## Solution strategy
 
 ### Core strategy
@@ -292,4 +261,4 @@ dev/spot/                    what only spot's developers need
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
 | Performance testing | Product | Benchmark | At stages | The wait and the cost of what the user asks for, such as a Translation. |
-| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md). |
+| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md). |
