@@ -1,0 +1,23 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have rn's record and scripts hold what each task needs and print every task that can start now: plugins/rn/domain/schemas/steering.schema.json and aim.schema.json, plugins/rn/domain/scripts/steering/, and their tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "The form that both parts rest on, settled between them. A task in steering.json holds `needs`, a list of objects: `what`, the exact thing it needs, in words, and `task`, the id of the task that gives it, absent where something else gives it, such as an answer of the user's. An empty list says that it needs nothing. `needs` is required on each task of an aim, and optional in the steering, as an older rn's record holds none.",
+        "An aim may give a new task an id of its own, past every id that the steering and closed.json hold, so that other tasks of the same aim can name it in their needs. A new task with no id gets the next one, as today.",
+        "A need that names a task is met once that task is completed, with nothing for the orchestrator to do. Any other need, or one that's met before its task completes, such as by one finding, is met once the orchestrator leaves it out of its next aim. `steering aim` refuses a need of a task that's canceled or that never was, and needs that go round in a circle.",
+        "What `steering due`, `steering aim`, and `steering mark` print, tab-separated, a line each: first, where the stage that the work stands in holds no task or is the hearing, the stage's own line as today, `hear`, `hand-over <stage>`, `waiting <stage>`, `inspect`, or `ended`; then `make <id> <kind> <next>` for each task whose needs are all met, of whatever stage, those under way too; then `waits <id> <what it still needs, with the id of the task that gives it>` for each other; and last the line for the user, as today. A task with no `needs` is a `waits` line that says its needs aren't named yet.",
+        "The hearing takes tasks, each of a stage of the basic flow after it, before the user has agreed to the stages or the target. An evaluator started then, with no tree yet, gets what it judges by without the outcome and the target.",
+        "Another role changes plugins/rn/domain/orchestrator.md, evaluator.md, and CHANGELOG.md at the same time on this form. Leave those alone, and hand back a point where the form is wrong.",
+        "Change no more than the form takes: no guard, command, or option beside it. Each record that an older rn wrote is still read."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}
