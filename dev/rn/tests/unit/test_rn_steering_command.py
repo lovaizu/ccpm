@@ -1264,9 +1264,13 @@ def test_a_plan_made_before_a_design_leaves_its_new_tasks_waiting_once_the_desig
     """Given a planner that was started along one design, and an architect who then settles another.
     When its plan, which adds a task, is taken.
     Then the new task waits for the plan made along the design."""
-    out = {"asked": [DESIGNED], "redesign": {"asked": ["Print in yen."]}}
-    out["running"] = [{"part": "planner"}, {"part": "architect"}]
-    steering(made, {**rn_files.steering((rn_files.COMMAND_ID,)), **out})
+    value = {
+        **rn_files.steering((rn_files.COMMAND_ID,)),
+        "asked": [DESIGNED],
+        "redesign": {"asked": ["Print in yen."]},
+        "running": [{"part": "planner"}, {"part": "architect"}],
+    }
+    steering(made, value)
     assert architect_ends(made, {"design": REDESIGNED, "broken": []}) == (0, "", "")
     assert planned(made, *rn_files.tasks((rn_files.COMMAND_ID,)), rn_files.TASKS[1])[0] == 0
     assert held(made)["redesign"] == {"broken": [rn_files.GUIDE_ID]}

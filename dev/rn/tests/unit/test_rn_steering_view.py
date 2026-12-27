@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 import rn_files
+from host import run
 from place import WorkPlace
 from steering import view, words
 from steering.command import main
@@ -26,9 +27,7 @@ def made(tmp_path: Any) -> WorkPlace:
 
 def say(work: WorkPlace, value: dict[str, Any], asks: str) -> str:
     rn_files.write_json(work.steering, value)
-    code, out, err = main(
-        ["say", work.folder], work.worktree, rn_files.RN, lambda: asks, lambda *_: None
-    )
+    code, out, err = main(["say", work.folder], work.worktree, rn_files.RN, lambda: asks, run)
     assert (code, err) == (0, "")
     return out
 
@@ -158,7 +157,7 @@ def test_what_the_user_is_to_do_stays_until_they_have_done_it(made: WorkPlace) -
     say(made, value, "どちらの形にしますか。")
     first = say(made, held(made), "")
     argv = ["mark", made.folder, "answered"]
-    main(argv, made.worktree, rn_files.RN, lambda: "", lambda *_: None)
+    main(argv, made.worktree, rn_files.RN, lambda: "", run)
     second = say(made, held(made), "")
     assert "**お願い**\nどちらの形にしますか。\n" in first
     assert "**お願い:** 今はありません\n" in second

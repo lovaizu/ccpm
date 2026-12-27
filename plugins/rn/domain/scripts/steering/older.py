@@ -69,7 +69,7 @@ def _task(each: Any) -> Any:
 def _flow(flow: Any) -> Any:
     if not isinstance(flow, dict) or not isinstance(flow.get("stages"), list):
         return flow
-    read = {**flow, "stages": _stages(flow["stages"])}
+    read: dict[str, Any] = {**flow, "stages": _stages(flow["stages"])}
     if read.get("at") in _STAGES:
         read["at"] = _STAGES[read["at"]]
     if isinstance(read.get("names"), dict):
