@@ -7,25 +7,27 @@ from typing import Callable, NoReturn
 Answer = tuple[int, str, str]
 
 
-class Wrong(Exception):
-    pass
+class Fault(Exception):
+    exit_code: int
 
 
-class Missing(Exception):
-    pass
+class Wrong(Fault):
+    exit_code = 1
 
 
-class CantRun(Exception):
-    pass
+class Missing(Fault):
+    exit_code = 1
+
+
+class CantRun(Fault):
+    exit_code = 2
 
 
 def answered(script: str, call: Callable[[], Answer]) -> Answer:
     try:
         return call()
-    except (Wrong, Missing) as wrong:
-        return 1, "", f"{script}: {wrong}\n"
-    except CantRun as stopped:
-        return 2, "", f"{script}: {stopped}\n"
+    except Fault as fault:
+        return fault.exit_code, "", f"{script}: {fault}\n"
 
 
 def end(main: Callable[[], Answer]) -> NoReturn:
