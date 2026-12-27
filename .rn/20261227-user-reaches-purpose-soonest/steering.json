@@ -38,7 +38,8 @@
         "The least code and the least tests, which hold what the hook gives for a report, that it gives nothing for each other prompt, and that the section is found in the orchestrator.md that ships."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
+      "next": "orchestrator",
+      "evaluated": 1,
       "entry": "01-content"
     }
   ],
@@ -61,7 +62,10 @@
     "The empty first plan of #344's run came in 1 of 10 runs of this text at a real request, so it's no steady fault. Why a role-play of two independent works went to one role isn't shown.",
     "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders.",
     "The one agreed verification of the printed line, nine replays at three real moments, shows no effect that can be told from none: rn took a startable part out of a waiting task in 1 of 9, against 0 of 10 without the line at two of the moments. In 2 of the 9 rn cut the line off its own output, in 6 it had the line before it and took out no startable part, and why isn't shown. No plan grew by more than 2 tasks, and the line reached no message to the user. So being asked at the moment isn't enough by itself. What `The tasks` shown again had besides, its whole text, its place in the message, and the words that it holds now, isn't told apart.",
-    "The user chose on 2026-12-27 to take the printed line out and to have the section on planning shown with each role's result instead, in the form that worked in 11 of 12 replays. It's checked in this order: that it comes with a result in a real session, and then once, by one who didn't make it, at the moments Q, R, and N. If it works, #344 goes on for real on it. If it doesn't, no next mend is proposed, and the user decides what becomes of #346."
+    "The user chose on 2026-12-27 to take the printed line out and to have the section on planning shown with each role's result instead, in the form that worked in 11 of 12 replays. It's checked in this order: that it comes with a result in a real session, and then once, by one who didn't make it, at the moments Q, R, and N. If it works, #344 goes on for real on it. If it doesn't, no next mend is proposed, and the user decides what becomes of #346.",
+    "The one agreed verification of the section shown by the hook, nine replays at Q, R, and N, each of which got the section whole: rn took a part that could start out of a waiting task and started it in 2 of 9, both at Q (2 of 3; R 0 of 3, N 0 of 3). At Q and R together it's 2 of 6, against 11 of 12 where the same words stood inside the message of the result, and 0 of 10 with nothing. One plan grew from 20 tasks to 33. Why 7 of 9 left the waiting tasks whole isn't shown. No started task needed an open answer. The hook doesn't give the form that worked: Claude Code hands its text over as a message of its own that starts with `UserPromptSubmit hook additional context:`, and not inside the result's message.",
+    "At N two of the three replays read real records of #344's later work outside their box, in ~/.local/share/ccpm-344, so N shows less than Q and R.",
+    "No next mend is proposed. Task 005 goes no further till the user says what becomes of #346."
   ],
   "flow": {
     "stages": [
