@@ -29,7 +29,7 @@
       "task": "Have rn's orchestrator change its plan at every turn, by one shared text of purpose, intent, and four questions that both the first plan and each later turn go by: plugins/rn/domain/orchestrator.md, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "The moments that try it are at .rn/20261227-longest-chain/trials/moments/. Its maker doesn't read them, so that no word is fitted to them.",
+        "What tries it is lovaizu/ccpm#344's real run, which dog starts and reads. The scenes at .rn/20261227-longest-chain/trials/scenes/ are history alone, and no word is fitted to them.",
         "The purpose, agreed with the user word for word, to be said in the repository's English with the same force: 進行役が毎ターン、計画を変えて、仕事の目的により早く近づく。",
         "The intent, agreed likewise: 進行役となるAIは、一度決めた計画を進めることだけを考えてしまい、作業の結果わかった事実から計画を見直さない。ユーザーが望んでいるのは、計画どおりに進むことではなく、目的に一番早くたどり着くことだ。計画は、結果が出るたびに古くなる。だから、わかった事実をもとに毎ターン計画を変え、作業を分割し、並行して、一番効率的に進める。",
         "The questions that the orchestrator answers at every turn, agreed likewise: 1. 今回の結果で、新しくわかった事実は何か。 2. その事実から、計画の何を変えるか。何をやめ、何を足し、何を先にするか。 3. 残りの作業をどう分割し直し、何を並行させれば、一番早く終わるか。 4. この変更で、なぜ前の計画より早く目的に着くのか。",
@@ -56,10 +56,9 @@
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
     "The user settled on 2026-12-27 that the pull request holds one change alone: the shared text of purpose, intent, and four questions, at the first plan and at every turn, with only what it needs to act. What the earlier wording and scripts add beyond it left the pull request, unless the scenes show that it doesn't act without them, and dog hears what's kept and why. No whole run is made for it, as lovaizu/ccpm#344 comes next as the first real work. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
     "The user's word of 2026-12-27: no scene that an AI made up is used for anything, not as a control either, as an invented scene is far from real work and may be a state that never happens. So s03 to s09 and p13 count for nothing, no claim rests on them, and their record stays as history alone.",
-    "What tries the text is moments that really happened: of lovaizu/ccpm#344's first run, the request with the issue's text as it stands now, the search that came back at 00:33:27 UTC on 2026-12-27, the scope that the user's side added from 00:43 while the role-play ran, and the role-play's result; and of #325's run, each result that held facts that upset the plan. Each starts from the real session's own record cut at that moment, the repository at its commit, and the real result word for word. Nothing is filled in, and a moment that can't be restored whole is left out and named.",
-    "The trial on real moments compares main's rn with the present text, whose wording doesn't change until dog has seen the results. A run passes by its actions, and what could have started at once is what the real run later started or made. What passes is committed before the runs. Every run is reported with the orchestrator's answers to the four questions word for word. The inspection waits for dog's word on them.",
     "The hook that put the text at each role's end left the pull request, as the prompt's words alone are the simpler way, and no invented scene is taken as the ground for more than that.",
-    "The prompt is made by rn's prompt best practice, the real moments standing in for its pinpoints, and the first real work for its UAT."
+    "The user's word of 2026-12-27, later than the one on real moments: no scene is made or run any more, real ones among them. dog starts lovaizu/ccpm#344 for real on the text at this branch's head, and reads in its transcript whether rn plans and changes the plan each turn as meant. Nothing under plugins/rn changes until dog sends what was seen, and the inspection waits for it.",
+    "The prompt is made by rn's prompt best practice, and lovaizu/ccpm#344's real run stands in for its pinpoints and its UAT."
   ],
   "flow": {
     "stages": [
