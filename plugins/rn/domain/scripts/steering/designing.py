@@ -44,7 +44,8 @@ def with_fact(steering: Steering, fact: str, broken: Sequence[str] = ()) -> Stee
 
 def asked(steering: Steering) -> Steering:
     """An architect that stopped left no design, so the next gets the same facts, with those that
-    came since."""
+    came since. The work stands in the architecture again, as its user would else read that it's
+    tried whole while it's designed and made anew."""
     marked = copy.deepcopy(steering)
     redesign = marked.setdefault("redesign", {})
     facts = [*redesign.get("asked", []), *redesign.pop("facts", [])]
@@ -58,6 +59,8 @@ def asked(steering: Steering) -> Steering:
     # An older rn's work may have left it out, and the line to the user would go on saying so.
     if len(stages) > 1 and all(each["stage"] != "architecture" for each in stages):
         stages.insert(1, {"stage": "architecture"})
+    if marked["flow"].get("at") not in (None, "inception"):
+        marked["flow"]["at"] = "architecture"
     return marked
 
 

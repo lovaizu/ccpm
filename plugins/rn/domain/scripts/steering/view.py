@@ -63,10 +63,10 @@ def _list(parts: list[dict[str, Any]]) -> str:
 
 
 def _left(steering: Steering, words: Words) -> str:
-    count, open_plan = len(steering["tasks"]), unplanned(steering)
-    if not count and (open_plan or steering["flow"].get("at") in BASIC[:2]):
+    tasks, open_plan = {each["id"] for each in steering["tasks"]}, unplanned(steering)
+    if not tasks and (open_plan or steering["flow"].get("at") in BASIC[:2]):
         return words["not_divided"]
-    said = words["count"].format(count)
+    said = words["count"].format(len(tasks | set(running.ids(steering))))
     # What the last plan waited for may be over once something new waits for the next.
     waits = "" if open_plan else " ".join(steering.get("end", "").split())
-    return f"{said} ({waits})" if count and waits else said
+    return f"{said} ({waits})" if tasks and waits else said

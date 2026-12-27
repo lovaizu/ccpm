@@ -63,7 +63,7 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
     """Given the walkthrough's work in construction with a new purpose, its command and a search
     running, and its guide left.
     When `steering say` is given nothing to ask, twice.
-    Then the first message names what runs and what for, counts the parts left with what they wait
+    Then the first message names what runs and what for, counts every part left with what they wait
     for, and ends with the purpose and intent, and the second has all but the purpose and
     intent."""
     search = {"part": "search", "name": "既存の道具の調査", "for": "作り直さないため"}
@@ -84,7 +84,7 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
         "- 印刷コマンド: 開発者を待たずに請求書を印刷できるようにするため\n"
         "- 既存の道具の調査: 作り直さないため\n"
         "\n"
-        "**残り:** 2件 (印刷コマンドの 完成を待っています)\n"
+        "**残り:** 3件 (印刷コマンドの 完成を待っています)\n"
     )
     assert say(made, value, "") == f"{said}\n{PURPOSE_SHOWN}\n"
     assert say(made, held(made), "") == said

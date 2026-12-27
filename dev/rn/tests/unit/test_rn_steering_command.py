@@ -1370,13 +1370,13 @@ def test_a_flow_that_left_the_architecture_out_takes_it_once_an_architect_starts
 ) -> None:
     """Given an older rn's work in the construction, whose flow has no architecture stage.
     When an architect is asked for.
-    Then the flow takes the stage, and the work stands where it stood."""
+    Then the flow takes the stage, and the work stands in it."""
     held_now = {**rn_files.steering((rn_files.COMMAND_ID,)), "purpose": rn_files.PURPOSE}
     steering(made, held_now)
     assert call(made, "design", words="Print in yen.")[0] == 0
     flow = held(made)["flow"]
     stages = ["inception", "architecture", "construction", "inspection"]
-    assert ([each["stage"] for each in flow["stages"]], flow["at"]) == (stages, "construction")
+    assert ([each["stage"] for each in flow["stages"]], flow["at"]) == (stages, "architecture")
 
 
 def aside(work: WorkPlace, part: str, words: str = "") -> tuple[int, str, str]:

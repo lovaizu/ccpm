@@ -283,13 +283,16 @@ the task serves.
 The user sees at a glance where the work is, what they do now, and what goes on and what for, as
 each message has one form in every situation: the start, an agreement, progress, a question, a try,
 the merge, a stop, and going on again. `steering say <work>` prints the message whole, in the
-language of the talk, and you send it word for word, with nothing before or after it. What runs,
-what's left, and a new purpose come from the record. On stdin, you give all that the user is to do
-now, in their language. Each message goes on showing it while stdin is empty, until `steering mark
-<work> answered`, once they've done it:
+language of the talk, and you send it word for word. Write nothing else, neither before or after it
+nor between your steps, such as what you're about to do, as that buries it. What runs, what's left,
+and a new purpose come from the record. On stdin, you give all that the user is to do now, in their
+language. Each message goes on showing it while stdin is empty, until `steering mark <work>
+answered`, once they've done it:
 
 - A question or a proposal: the one question, then numbered options, each with what it leads to for
   them, the first one the recommended, marked so with why in a few words. One question at a time.
+  Where someone else answers for them, such as another session, send that one the same words, and
+  the message asks it all the same, as the user sees by it what the work waits for.
 - A try of a product with a UI: the exact steps, and what it doesn't do yet.
 - The merge: how far the work reaches the purpose and the desired state, what the UAT showed, what
   stays short, and the pull request's URL to mark ready and merge, as both are the user's.

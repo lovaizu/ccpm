@@ -1,5 +1,6 @@
-"""Where the work stands in its flow, which moves one way only: on to the next stage, once nothing
-is left to make or mend in the one it stands in, and past the inspection once it has passed."""
+"""Where the work stands in its flow, which moves on to the next stage once nothing is left to make
+or mend in the one it stands in, and past the inspection once it has passed. Only a new design takes
+it back, to the architecture."""
 
 from __future__ import annotations
 
@@ -14,8 +15,8 @@ from steering.stages import BASIC, Flow, standing
 
 
 def staged(steering: Steering) -> Steering:
-    """A mend found after its stage ended goes in the stage where the work stands, as the work
-    never moves back."""
+    """A mend found after its stage ended goes in the stage where the work stands, as a mend
+    alone takes the work back to none."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     at = open_stage(flow)
@@ -72,7 +73,7 @@ def signed(steering: Steering) -> Steering:
 def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
     the work, and no part but steering decides where the work stands. While a fact isn't planned
-    yet, a stage's tasks may be missing, so the work stays, as it never moves back. The purpose
+    yet, a stage's tasks may be missing, so the work stays. The purpose
     stage holds none, so once it's settled, the line shows the architect at work."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
