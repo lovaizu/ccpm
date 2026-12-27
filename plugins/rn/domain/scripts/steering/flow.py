@@ -8,8 +8,9 @@ from typing import Any
 
 from fault import Wrong
 
-from steering.record import Steering, unplanned
-from steering.stages import Flow, standing
+from steering.designing import Steering
+from steering.record import unplanned
+from steering.stages import BASIC, Flow, standing
 
 
 def staged(steering: Steering) -> Steering:
@@ -19,8 +20,8 @@ def staged(steering: Steering) -> Steering:
     flow = marked["flow"]
     at = open_stage(flow)
     names = [each["stage"] for each in flow["stages"]]
-    if names == ["hearing"]:
-        _after_hearing(marked["tasks"])
+    if names == ["purpose"]:
+        _after_purpose(marked["tasks"])
         return marked
     for each in marked["tasks"]:
         stage = each.get("stage")
@@ -44,13 +45,13 @@ def open_stage(flow: Flow) -> str:
     return at
 
 
-def _after_hearing(tasks: list[dict[str, Any]]) -> None:
-    """The stages aren't settled yet, so each task may be of any after the hearing."""
+def _after_purpose(tasks: list[dict[str, Any]]) -> None:
+    """The stages aren't settled yet, so each task may be of any after the purpose stage."""
     for each in tasks:
-        if each["stage"] == "hearing":
+        if each["stage"] == "purpose":
             raise Wrong(
-                f"task {each['id']} names the hearing, but the hearing is the orchestrator's"
-                " alone; give the task a stage of the basic flow after it"
+                f"task {each['id']} names the purpose stage, which is the orchestrator's alone;"
+                " give the task a stage of the basic flow after it"
             )
 
 
@@ -71,11 +72,12 @@ def signed(steering: Steering) -> Steering:
 def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
     the work, and no part but steering decides where the work stands. While a fact isn't planned
-    yet, a stage's tasks may be missing, so the work stays, as it never moves back."""
+    yet, a stage's tasks may be missing, so the work stays, as it never moves back. The purpose
+    stage holds none, so once it's settled, the line shows the architect at work."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     names = [each["stage"] for each in flow["stages"]]
-    while not unplanned(marked) and _done(marked, flow):
+    while _done(marked, flow) and (not unplanned(marked) or flow["at"] == BASIC[0]):
         after = names.index(flow["at"]) + 1
         if after == len(names):
             del flow["at"]

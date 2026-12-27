@@ -8,18 +8,17 @@ from typing import Any
 
 from fault import Wrong
 
-from steering import needs, roles, stages
+from steering import designing, needs, roles, stages
+from steering.designing import Steering
 from steering.rounds import Stand
 
-# A steering as `json.load` gives it, in its schema's form.
-Steering = dict[str, Any]
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
 _TOLD = ("task", "kind", "needs", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
-# What an aim leaves as it stands beside the tasks, as only facts and plans change it.
-_PLANNING = ("end", "facts", "asked")
+# What an aim leaves as it stands beside the tasks, as only facts, designs, and plans change it.
+_PLANNING = ("end", "facts", "asked", "design", "redesign")
 
 
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
@@ -35,6 +34,8 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
     told["decisions"] = list(aim["decisions"])
     told["flow"] = stages.heard(held.get("flow"), aim.get("flow"))
     told.update({key: copy.deepcopy(held[key]) for key in _PLANNING if key in held})
+    if held.get("purpose") != told.get("purpose"):
+        told = designing.with_fact(told, "an aim changed the purpose")
     changed = _changed(held, told)
     return with_fact(told, f"an aim changed {', '.join(changed)}") if changed else told
 
@@ -43,17 +44,16 @@ def _changed(held: Steering, told: Steering) -> list[str]:
     """What a plan turns on, so that the planner is asked whether or not the orchestrator sees to
     it. It reads the rest in the steering."""
     parts = {
-        "the purpose": (held.get("purpose"), told.get("purpose")),
         "the tree": (held.get("ost"), told.get("ost")),
         "the flow's stages": (_taken_stages(held), _taken_stages(told)),
     }
     return [name for name, (before, after) in parts.items() if before != after]
 
 
-def _taken_stages(steering: Steering) -> list[tuple[str, bool]]:
-    """Those after the hearing, as opening a hearing takes none yet."""
+def _taken_stages(steering: Steering) -> list[str]:
+    """Those after the purpose stage, as opening a purpose stage takes none yet."""
     stages = steering.get("flow", {}).get("stages", [])
-    return [(each["stage"], "prototype" in each) for each in stages[1:]]
+    return [each["stage"] for each in stages[1:]]
 
 
 def with_fact(steering: Steering, fact: str) -> Steering:
@@ -65,25 +65,25 @@ def with_fact(steering: Steering, fact: str) -> Steering:
 
 
 def held_back(steering: Steering) -> bool:
-    """Only until a planner is asked, so that planning can't be skipped, while what the last plan
-    freed goes on as the planner plans."""
-    return "facts" in steering and "asked" not in steering
+    """Only until an architect or a planner is asked, so that neither can be skipped, while what
+    the last plan freed and no fact breaks goes on as they design and plan. No planner can be asked
+    before the first design."""
+    unasked = "facts" in steering and "asked" not in steering and designing.stands(steering)
+    return designing.is_due(steering) or unasked
 
 
 def unplanned(steering: Steering) -> bool:
-    return "facts" in steering or "asked" in steering
+    return "facts" in steering or "asked" in steering or designing.is_open(steering)
 
 
 def asked(steering: Steering) -> Steering:
-    """A planner that stopped left no plan, so the next gets the same facts, and what waits stays
-    for the plan after, as the one still out never got it."""
+    """A planner that stopped left no plan, so the next gets the same facts, with those that came
+    since."""
     marked = copy.deepcopy(steering)
-    if "asked" in marked:
-        return marked
-    if "facts" not in marked:
+    facts = [*marked.get("asked", []), *marked.pop("facts", [])]
+    if not facts:
         raise Wrong("no fact waits for a plan; give the planner the new fact in words on stdin")
-    marked["asked"] = marked.pop("facts")
-    return marked
+    return designing.told(marked, facts)
 
 
 def planned(
@@ -94,6 +94,7 @@ def planned(
 ) -> tuple[Steering, list[dict[str, Any]]]:
     tasks, ended = _tasks_taken(steering["tasks"], plan["tasks"], closed, stands)
     marked = {**copy.deepcopy(steering), "tasks": tasks, "end": plan["end"]}
+    marked = designing.planned(steering, marked)
     marked.pop("asked", None)
     return marked, ended
 

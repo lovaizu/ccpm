@@ -13,8 +13,9 @@ import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import kinds, roles, rounds
-from steering.record import Steering, aimed, held_back
+from steering import designing, kinds, roles, rounds
+from steering.designing import Steering
+from steering.record import aimed, held_back
 from steering.stages import takes
 
 _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
@@ -28,10 +29,15 @@ def started(
     kind beside its refactoring's, as a refactoring keeps the form that each of its kind's
     templates gives."""
     each = _task(steering, task)
+    if task in designing.broken(steering):
+        raise Wrong(
+            f"task {task} waits for the design, then its plan, as it stands on what a new fact"
+            " broke"
+        )
     if held_back(steering) and not rounds.begun(work, task):
         raise Wrong(
-            f"task {task} waits for the plan, as a fact waits for the planner; ask it first, by"
-            " `steering plan`"
+            f"task {task} waits, as a fact waits for the architect or the planner; ask first, as"
+            " `steering due` says"
         )
     if not takes(steering["flow"], each["stage"]):
         raise Wrong(
@@ -66,15 +72,23 @@ def started(
     return marked, _given(role, [*given, *rests_on, *kept])
 
 
+def architect(work: WorkPlace, facts: list[str]) -> str:
+    return _of_the_whole("architect", work, facts, ("Design", work.design))
+
+
 def planner(work: WorkPlace, facts: list[str]) -> str:
+    return _of_the_whole("planner", work, facts, ("Plan", work.plan))
+
+
+def _of_the_whole(role: str, work: WorkPlace, facts: list[str], writes: tuple[str, str]) -> str:
     return _given(
-        "planner",
+        role,
         [
             ("Worktree", work.worktree),
             ("Steering", work.steering),
             ("Closed", work.closed),
             *[("Fact", " ".join(each.split())) for each in facts],
-            ("Plan", work.plan),
+            writes,
         ],
     )
 

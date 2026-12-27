@@ -595,26 +595,26 @@ def test_arguments_of_another_form_give_the_usage() -> None:
 
 
 def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: WorkPlace) -> None:
-    """Given a steering standing in the design, which waits on no word of the user's, whose task
-    waits on its evaluator in 01-content, and a task of development and tests, and the
-    evaluator's result with nothing more to mend.
+    """Given a steering standing in the architecture, which waits on no word of the user's, whose
+    task waits on its evaluator in 01-content, and a task of making and testing, and the evaluator's
+    result with nothing more to mend.
     When the evaluator ends, then a planner is started and its plan that keeps the task left is
     taken.
-    Then closed.json holds the design's task, completed, and the steering stands in the design
-    until the plan, then in development and tests."""
+    Then closed.json holds the architecture's task, completed, and the steering stands in the
+    architecture until the plan, then in making and testing."""
     stages = [
-        {"stage": "hearing", "word": "given"},
-        {"stage": "design"},
-        {"stage": "development-and-tests"},
+        {"stage": "purpose", "word": "given"},
+        {"stage": "architecture"},
+        {"stage": "making"},
     ]
-    design = {**rn_files.DESIGN, "next": "evaluator", "entry": "01-content"}
+    design = {**rn_files.SOFTWARE_DESIGN, "next": "evaluator", "entry": "01-content"}
     command = {
         "id": rn_files.GUIDE_ID,
         **rn_files.TASKS[0],
-        "stage": "development-and-tests",
+        "stage": "making",
         "next": "generator",
     }
-    flow = rn_files.standing_at("design", stages=stages)
+    flow = rn_files.standing_at("architecture", stages=stages)
     rn_files.write_json(made.steering, rn_files.flowing([design, command], flow))
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), GOOD)
@@ -627,7 +627,7 @@ def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: Wo
     assert steering.main(argv, made.worktree, rn_files.RN, str, run)[0] == 0
     planned(made, command)
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["flow"] == rn_files.standing_at("development-and-tests", stages=stages)
+        assert json.load(f)["flow"] == rn_files.standing_at("making", stages=stages)
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]

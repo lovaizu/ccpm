@@ -15,7 +15,7 @@ from steering import closed, rounds, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as the inspector gives its findings in its reply alone.
-_ROLES = {"generator", "refactorer", "evaluator", "fixer", "planner"}
+_ROLES = {"generator", "refactorer", "evaluator", "fixer", "architect", "planner"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
@@ -31,7 +31,9 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     # Claude Code tells the hook of the work that the role served only by the role's reply.
     reply = str(hook.get("last_assistant_message") or "")
     schemas = os.path.join(plugin_root, "domain", "schemas")
-    return _planned(reply, schemas) if role == "planner" else _wrote(role, reply, schemas)
+    if role in ("architect", "planner"):
+        return _of_the_whole(role, reply, schemas)
+    return _wrote(role, reply, schemas)
 
 
 def _wrote(role: str, reply: str, schemas: str) -> Answer:
@@ -50,16 +52,17 @@ def _wrote(role: str, reply: str, schemas: str) -> Answer:
     return 0, "", ""
 
 
-def _planned(reply: str, schemas: str) -> Answer:
+def _of_the_whole(role: str, reply: str, schemas: str) -> Answer:
     path = _last_line(reply)
+    name = "design.json" if role == "architect" else "plan.json"
     try:
         work = of_folder(os.sep, os.path.dirname(os.path.dirname(path)))
-        if path != work.plan or not os.path.isfile(path):
-            return _unnamed("plan.json")
+        if path != (work.design if role == "architect" else work.plan) or not os.path.isfile(path):
+            return _unnamed(name)
     except Wrong:
-        return _unnamed("plan.json")
+        return _unnamed(name)
     try:
-        taken.planned(work, schemas)
+        (taken.designed if role == "architect" else taken.planned)(work, schemas)
     except Wrong as why:
         return 2, "", f"role: {why}\n"
     return 0, "", ""

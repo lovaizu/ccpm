@@ -69,18 +69,21 @@
   <rect class="box" x="715" y="238" width="180" height="64" rx="0"/>
   <text class="name mid" x="805" y="267" text-anchor="middle">evaluator</text>
   <text class="kind mid" x="805" y="286" text-anchor="middle">[prompt, subagent]</text>
-  <rect class="box" x="325" y="326" width="135" height="64" rx="0"/>
-  <text class="name mid" x="392" y="355" text-anchor="middle">planner</text>
-  <text class="kind mid" x="392" y="374" text-anchor="middle">[prompt, subagent]</text>
-  <rect class="box" x="470" y="326" width="135" height="64" rx="0"/>
-  <text class="name mid" x="537" y="355" text-anchor="middle">fixer</text>
-  <text class="kind mid" x="537" y="374" text-anchor="middle">[prompt, subagent]</text>
-  <rect class="box" x="615" y="326" width="135" height="64" rx="0"/>
-  <text class="name mid" x="682" y="355" text-anchor="middle">refactorer</text>
-  <text class="kind mid" x="682" y="374" text-anchor="middle">[prompt, subagent]</text>
-  <rect class="box" x="760" y="326" width="135" height="64" rx="0"/>
-  <text class="name mid" x="827" y="355" text-anchor="middle">inspector</text>
-  <text class="kind mid" x="827" y="374" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="312" y="326" width="114" height="64" rx="0"/>
+  <text class="name mid" x="369" y="355" text-anchor="middle">architect</text>
+  <text class="kind mid" x="369" y="374" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="432" y="326" width="114" height="64" rx="0"/>
+  <text class="name mid" x="489" y="355" text-anchor="middle">planner</text>
+  <text class="kind mid" x="489" y="374" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="552" y="326" width="114" height="64" rx="0"/>
+  <text class="name mid" x="609" y="355" text-anchor="middle">fixer</text>
+  <text class="kind mid" x="609" y="374" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="672" y="326" width="114" height="64" rx="0"/>
+  <text class="name mid" x="729" y="355" text-anchor="middle">refactorer</text>
+  <text class="kind mid" x="729" y="374" text-anchor="middle">[prompt, subagent]</text>
+  <rect class="box" x="792" y="326" width="114" height="64" rx="0"/>
+  <text class="name mid" x="849" y="355" text-anchor="middle">inspector</text>
+  <text class="kind mid" x="849" y="374" text-anchor="middle">[prompt, subagent]</text>
   <rect class="frame" x="300" y="460" width="620" height="210" rx="8"/>
   <text class="frame-name start" x="316" y="482" text-anchor="start">scripts</text>
   <rect class="box" x="325" y="498" width="570" height="64" rx="0"/>

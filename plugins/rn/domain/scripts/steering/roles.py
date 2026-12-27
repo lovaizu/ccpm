@@ -6,11 +6,10 @@ from typing import Any
 
 from fault import Wrong
 
-# A fixer's mend closes its task in any stage, and the hearing is the orchestrator's alone.
+# A fixer's mend closes its task in any stage, and the purpose stage is the orchestrator's alone.
 _RUNS = {
-    "requirements": ("generator", "fixer"),
-    "design": ("generator", "fixer"),
-    "development-and-tests": ("generator", "fixer"),
+    "architecture": ("generator", "fixer"),
+    "making": ("generator", "fixer"),
     "refactoring": ("refactorer", "fixer"),
     # What the last try finds missing is made there, as the work never moves back.
     "inspection": ("fixer", "generator"),

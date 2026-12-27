@@ -22,12 +22,12 @@ def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("ids", "stage", "flow"),
     [
-        (rn_files.IDS, None, course("development-and-tests")),
+        (rn_files.IDS, None, course("making")),
         ((), None, course("inspection")),
         ((), "trying", course("inspection")),
         ((), "enough", course("inspection")),
         ((), "inspected", course(None)),
-        ((rn_files.COMMAND_ID,), "trying", course("development-and-tests")),
+        ((rn_files.COMMAND_ID,), "trying", course("making")),
     ],
     ids=[
         "tasks-left",
@@ -44,10 +44,10 @@ def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
     """Given a steering that an older rn wrote with no flow, with tasks left or none, its target
     before its hand-over, in the user's hands, enough, or inspected.
     When it's read.
-    Then it holds the course hearing, given, › development and tests › inspection in English
-    names, standing in development and tests where tasks are left, in the inspection where none
-    is, and at the end where it was inspected, each task in development and tests, and no stage on
-    the target."""
+    Then it holds the course of the purpose stage, given, then making and testing and the
+    inspection, in English names, standing in making and testing where tasks are left, in the
+    inspection where none is, and at the end where it was inspected, each task in making and
+    testing, and no stage on the target."""
     assert read(rn_files.older(ids, stage)) == as_read(ids, flow)
 
 
@@ -83,24 +83,54 @@ def test_an_older_rns_work_whose_facts_dont_settle_its_course_is_left_to_the_sch
 
 
 def test_a_steering_with_a_flow_keeps_it() -> None:
-    """Given a steering that this rn wrote, standing in the design.
+    """Given a steering that this rn wrote, standing in the architecture.
     When it's read.
     Then it stays as it was."""
-    value = rn_files.flowing([], rn_files.standing_at("design"))
+    value = rn_files.flowing([], rn_files.standing_at("architecture"))
     assert read(value) == value
 
 
 @pytest.mark.parametrize("word", ["awaited", "handed", "given"])
 def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
-    """Given a steering of rn 0.19.0, standing in development and tests, whose requirements and
-    development and tests each hold a word of the user's.
+    """Given a steering of an older rn, standing in development and tests, whose requirements and
+    development and tests each hold a word of the user's, under its stage names.
     When it's read.
-    Then neither holds one, the inspection still awaits its pass, and all else stays."""
-    now = rn_files.flowing([], rn_files.standing_at("development-and-tests"))
-    then = rn_files.flowing([], rn_files.standing_at("development-and-tests"))
-    then["flow"]["stages"][1]["word"] = "given"
-    then["flow"]["stages"][3]["word"] = word
-    assert read(then) == now
+    Then each stage takes its name of now, the requirements the architecture, neither of the two
+    holds a word, the purpose stage and the inspection keep theirs, and the names are the English
+    ones."""
+    then = rn_files.older_flow(
+        "development-and-tests",
+        [
+            {"stage": "hearing", "word": "given"},
+            {"stage": "requirements", "word": "given"},
+            {"stage": "development-and-tests", "word": word},
+            {"stage": "refactoring"},
+            {"stage": "inspection", "word": "awaited"},
+        ],
+    )
+    now = rn_files.standing_at("making", names=rn_files.STARTING_NAMES)
+    assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)
+
+
+def test_an_older_rns_requirements_beside_a_design_are_read_as_one_architecture_stage() -> None:
+    """Given a steering of an older rn, standing in its requirements, which keep a prototype,
+    before its design, with a task of each.
+    When it's read.
+    Then it holds one architecture stage, where it stands, and both tasks in it."""
+    tasks = [rn_files.ARCHITECTURE, rn_files.SOFTWARE_DESIGN]
+    stages = [
+        {"stage": "hearing", "word": "given"},
+        {"stage": "requirements", "prototype": True},
+        {"stage": "design"},
+        {"stage": "inspection", "word": "awaited"},
+    ]
+    then = rn_files.flowing(
+        [{**tasks[0], "stage": "requirements"}, {**tasks[1], "stage": "design"}],
+        rn_files.older_flow("requirements", stages),
+    )
+    now = [stages[0] | {"stage": "purpose"}, {"stage": "architecture"}, stages[3]]
+    flow = rn_files.held_flow(now, "architecture", rn_files.STARTING_NAMES)
+    assert read(then) == rn_files.flowing(tasks, flow)
 
 
 @pytest.mark.parametrize("flow", [1, {"stages": 1}, {"stages": [1]}])
@@ -108,7 +138,7 @@ def test_a_flow_of_another_form_is_left_to_the_schema(flow: Any) -> None:
     """Given a steering whose flow is no object, or whose stages are no list or hold no object.
     When it's read.
     Then it stays as it was, so that the schema's check names it."""
-    value = {**rn_files.flowing([], rn_files.standing_at("design")), "flow": flow}
+    value = {**rn_files.flowing([], rn_files.standing_at("architecture")), "flow": flow}
     assert read(value) == value
 
 
@@ -134,7 +164,7 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators() -> Non
 def test_a_task_out_of_any_form_is_left_to_the_schema() -> None:
     """Given a steering that an older rn wrote with no flow, whose one task isn't an object.
     When it's read.
-    Then the task stays as it was, in the course standing in development and tests, so that the
+    Then the task stays as it was, in the course standing in making and testing, so that the
     schema's check names it."""
     value = {**rn_files.older(()), "tasks": [1]}
-    assert read(value) == {**as_read((), course("development-and-tests")), "tasks": [1]}
+    assert read(value) == {**as_read((), course("making")), "tasks": [1]}

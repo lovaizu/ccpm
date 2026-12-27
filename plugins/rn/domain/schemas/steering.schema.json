@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the design that all it makes goes by, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "tasks",
@@ -11,7 +11,7 @@
  "additionalProperties": false,
  "properties": {
   "ost": {
-   "description": "The work's opportunity solution tree, after Teresa Torres, as the orchestrator thought it out from the purpose and intent: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's first hearing is open.",
+   "description": "The work's opportunity solution tree, after Teresa Torres, as the orchestrator thought it out from the purpose and intent: what its people do and get, never a means. A small request is a tree of one branch, a large one a tree of many. Absent only while the work's purpose stage is open for the first time.",
    "type": "object",
    "required": [
     "outcome",
@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "What the user wants to do by the work, and why they want it, as they agreed to them, against which each decision is weighed. It isn't the outcome, what the work's people get. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first hearing is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended. The generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as they agreed to them, against which each decision is weighed. It isn't the outcome, what the work's people get. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's purpose stage is open for the first time, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
    "type": "object",
    "required": [
     "what",
@@ -55,6 +55,100 @@
     }
    }
   },
+  "design": {
+   "description": "The work's design, as the last architect settled it from the purposes that the product already serves and the work's own, by which every role but the evaluator goes: the direction and the structure of the whole that the work changes, and what's settled between its parts, whatever its kinds, such as code, documents, tests, or prompts. The inside of each part is its maker's, and the division and the order the planner's. Absent until the first, and in a work that an older rn planned with none.",
+   "type": "object",
+   "required": [
+    "purposes",
+    "direction",
+    "parts",
+    "between",
+    "lasting",
+    "open"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "purposes": {
+     "description": "Each purpose that the parts in reach serve, the ones that they were made for beside the new one, a line each: the purpose with its why, where it was found, and the part that answers for it. The next design starts from this list.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "direction": {
+     "description": "How the whole brings all its purposes about, the ones it already serves and the work's, in a few sentences: the idea that every part follows, and what it rules out.",
+     "type": "string",
+     "minLength": 1
+    },
+    "parts": {
+     "description": "Each part that the work makes, changes, or takes out, and each other that a maker has to know of to keep to its own.",
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "part",
+       "answers_for"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "part": {
+        "description": "The part, by its path or the name that its people know it by.",
+        "type": "string",
+        "minLength": 1
+       },
+       "answers_for": {
+        "description": "The one thing that this part alone answers for, in a sentence, and, where the work changes that, what leaves it or comes to it.",
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    },
+    "between": {
+     "description": "What's settled between the parts, a line each, as makers that work at the same time would else each settle it their own way: what one hands another and in what form, which one holds a fact that others need, a word that all use. Empty where the parts touch nowhere.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "lasting": {
+     "description": "What the product's architecture strategy comes to say by this design, a line each, naming the section, as it outlasts the work. Empty where the design fits what the strategy says, or the repository keeps none and the work calls for none.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "open": {
+     "description": "Each technical decision or selection that much is built on and that the user hasn't made, such as a language, a library, an outside service, or the form in which data is kept. The design stands on the recommended answer till then. Empty where none is open.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "question",
+       "recommended"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "question": {
+        "description": "The decision, as a question with its real alternatives and what each leads to for the user.",
+        "type": "string",
+        "minLength": 1
+       },
+       "recommended": {
+        "description": "The answer that the design stands on, with its ground, and which parts another answer would change.",
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    }
+   }
+  },
   "tasks": {
    "description": "What's left to do for the target solution, in the order `steering due` names them, as the planner planned it back from that solution: each task ends where its people can test the solution's assumptions. The planner adds and drops tasks as the facts show what the solution takes, and a task goes to closed.json once it's completed or canceled.",
    "type": "array",
@@ -71,7 +165,7 @@
    }
   },
   "flow": {
-   "description": "The work's one flow: the hearing, then the stages that it takes, in the basic flow's order. It holds the hearing alone from the hearing's start until the way of the work is settled, and once it has ended, a new target's stages open it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
+   "description": "The work's one flow: the purpose stage, then the stages that it takes, in the basic flow's order. It holds the purpose stage alone from the purpose stage's start until the way of the work is settled, and once it has ended, a new target's stages open it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
    "$ref": "#/definitions/flow"
   },
   "end": {
@@ -80,7 +174,7 @@
    "minLength": 1
   },
   "facts": {
-   "description": "Each fact that no planner was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, or what an aim changed of the purpose, the tree, or the flow's stages. Absent where none waits. While one waits and no plan is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
+   "description": "Each fact that no planner was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, what an aim changed of the tree or the flow's stages, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
    "type": "array",
    "items": {
     "type": "string",
@@ -93,6 +187,40 @@
    "items": {
     "type": "string",
     "minLength": 1
+   }
+  },
+  "redesign": {
+   "description": "What waits on the work's design. Absent where nothing does. While a fact waits for an architect or a design is out, the flow stays where it stands.",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "facts": {
+     "description": "Each new purpose, fact, or fault that no architect was started with yet, in words. While one waits and no design is out, `steering start` starts only a task under way.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "asked": {
+     "description": "Each that an architect was started with whose design is still out.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "broken": {
+     "description": "The ids of the tasks that stand on what a fact broke, as the orchestrator or the architect named them, and of those that a planner who knew nothing of that fact added. `steering start` starts none of them until a plan made along the new design is taken, while each other task goes on.",
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/task/properties/id"
+     }
+    },
+    "unaware": {
+     "description": "true while the planner whose plan is out was started before a design was asked for or settled, so that the new tasks of its plan wait for the next one.",
+     "const": true
+    }
    }
   },
   "rn": {
@@ -257,7 +385,7 @@
    "additionalProperties": false,
    "properties": {
     "stages": {
-     "description": "The hearing, then the stages that the work takes, in the basic flow's order. Once they're settled, no task of another stage starts, and one that the steering holds waits for the plan that puts it right.",
+     "description": "The purpose stage, then the stages that the work takes, in the basic flow's order. Once they're settled, no task of another stage starts, and one that the steering holds waits for the plan that puts it right.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -282,57 +410,59 @@
    "additionalProperties": false,
    "properties": {
     "stage": {
-     "description": "One of the basic flow's six stages, in its order: the hearing; the requirements, the architecture strategy and any prototype; the design, the software design and the test design; development and tests; the refactoring; and the inspection.",
+     "description": "One of the basic flow's five stages, in its order: purpose, the purpose and intent with the way of going about the work, as the user confirms them; architecture, the design of the whole, which every work takes, with each document or skeleton in code that it goes in; making, the making and testing of each part, of whatever kind; refactoring; and inspection, with the user acceptance test.",
      "enum": [
-      "hearing",
-      "requirements",
-      "design",
-      "development-and-tests",
+      "purpose",
+      "architecture",
+      "making",
       "refactoring",
       "inspection"
      ]
     },
     "word": {
-     "description": "Where the word that ends the hearing or the inspection stands: awaited, or given, once the aim that gives the flow's stages settled the hearing, or `steering mark` gave the inspection its pass. Absent on every other stage, which ends with its last task.",
+     "description": "Where the word that ends the purpose stage or the inspection stands: awaited, or given, once the aim that gives the flow's stages settled the purpose stage, or `steering mark` gave the inspection its pass. Absent on every other stage, which ends with its last task.",
      "enum": [
       "awaited",
       "given"
      ]
-    },
-    "prototype": {
-     "description": "On the requirements, true where they make a prototype too, which the work keeps and grows, so that the design takes its code in; absent where the requirements make the architecture strategy alone.",
-     "const": true
     }
    }
   },
   "names": {
+   "description": "What the user sees each stage called, the same in every work, so that they know each by its name: where the talk is in English or Japanese, the names given here word for word, and in another language, their translation. The last is what the line says of a stage that the work leaves out.",
    "type": "object",
    "required": [
-    "hearing",
-    "requirements",
-    "design",
-    "development-and-tests",
+    "purpose",
+    "architecture",
+    "making",
     "refactoring",
-    "inspection"
+    "inspection",
+    "left-out"
    ],
    "additionalProperties": false,
    "properties": {
-    "hearing": {
+    "purpose": {
+     "description": "`Purpose and intent` in English, `目的と意図` in Japanese.",
      "$ref": "#/definitions/said"
     },
-    "requirements": {
+    "architecture": {
+     "description": "`Architecture` in English, `アーキテクチャ` in Japanese.",
      "$ref": "#/definitions/said"
     },
-    "design": {
-     "$ref": "#/definitions/said"
-    },
-    "development-and-tests": {
+    "making": {
+     "description": "`Making and testing` in English, `作成とテスト` in Japanese.",
      "$ref": "#/definitions/said"
     },
     "refactoring": {
+     "description": "`Refactoring` in English, `リファクタリング` in Japanese.",
      "$ref": "#/definitions/said"
     },
     "inspection": {
+     "description": "`Inspection` in English, `インスペクション` in Japanese.",
+     "$ref": "#/definitions/said"
+    },
+    "left-out": {
+     "description": "`left out` in English, `省略` in Japanese.",
      "$ref": "#/definitions/said"
     }
    }

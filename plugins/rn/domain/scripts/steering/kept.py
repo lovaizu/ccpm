@@ -13,8 +13,9 @@ from typing import Any
 import form
 from place import WorkPlace
 
-from steering import older, rounds
-from steering.record import Steering, with_fact
+from steering import designing, older, rounds
+from steering.designing import Steering
+from steering.record import with_fact
 
 
 def held(work: WorkPlace, schemas: str) -> Steering:
@@ -28,7 +29,10 @@ def held(work: WorkPlace, schemas: str) -> Steering:
         "needs" not in each and not rounds.begun(work, each["id"]) for each in steering["tasks"]
     )
     if unnamed and "asked" not in steering:
-        return with_fact(steering, "some tasks name no needs yet")
+        steering = with_fact(steering, "some tasks name no needs yet")
+    undesigned = "purpose" in steering and not designing.stands(steering) and steering["tasks"]
+    if undesigned and not designing.is_open(steering):
+        return designing.with_fact(steering, designing.NONE_YET)
     return steering
 
 

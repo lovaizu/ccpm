@@ -13,21 +13,21 @@ MADE_IN = Stand(waits_on_role=None, has_result=True)
 PAGE = {
     "task": "Print a second page.",
     "kind": "code",
-    "stage": "development-and-tests",
+    "stage": "making",
     "needs": [],
 }
 
 
-def test_a_first_aim_makes_the_steering_with_its_flow_at_the_hearing() -> None:
-    """Given the work with no steering and no closed task, and the aim that the hearing gives as
-    it starts: no tree, no task, no decision, and its flow with the stages' starting names.
+def test_a_first_aim_makes_the_steering_with_its_flow_at_the_purpose_stage() -> None:
+    """Given the work with no steering and no closed task, and the aim that the purpose stage gives
+    as it starts: no tree, no task, no decision, and its flow with the stages' starting names.
     When the aim is taken in.
-    Then the steering holds no task and no decision, and its flow of the hearing alone, its
+    Then the steering holds no task and no decision, and its flow of the purpose stage alone, its
     agreement awaited, the work standing in it, with those names, its version for the command to
     mark, and the steering holds no task."""
     aim = {"decisions": [], "flow": rn_files.told_flow(names=rn_files.STARTING_NAMES)}
     made = taken_in(None, aim)
-    flow = rn_files.held_flow(rn_files.HEARING, "hearing", rn_files.STARTING_NAMES)
+    flow = rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose", rn_files.STARTING_NAMES)
     want = {"tasks": [], "decisions": [], "flow": flow}
     assert made == want
 
@@ -150,14 +150,14 @@ def test_a_new_task_that_is_completed_is_refused() -> None:
 
 
 def test_a_task_of_the_refactoring_that_names_no_refactor_is_refused() -> None:
-    """Given a steering at its hearing, with no closed task.
+    """Given a steering at its purpose stage, with no closed task.
     When a plan whose refactoring's task names no refactor is taken in.
     Then Wrong is raised, naming the task and the refactor best practice to give it for its
     form."""
     plan = rn_files.plan([rn_files.ARCHITECTURE, rn_files.REFACTORING])
     del plan["tasks"][1]["refactor"]
     with pytest.raises(Wrong) as refused:
-        planned(hearing(), plan, [], {})
+        planned(at_the_purpose(), plan, [], {})
     assert str(refused.value) == (
         "task 002 of the refactoring names no refactor; give it the refactor best practice of its"
         " form: refactor-code for code, refactor-doc for a document"
@@ -173,7 +173,7 @@ def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> 
     mend = {
         "task": "Rename the command to bill.",
         "kind": "code",
-        "stage": "development-and-tests",
+        "stage": "making",
         "needs": [],
         "next": "fixer",
     }
@@ -383,7 +383,7 @@ FIXED = {"result": "made", "files": []}
 def test_each_result_moves_its_task_on(
     fields: dict[str, Any], role: str, result: dict[str, Any], evaluated: int, kept: dict[str, Any]
 ) -> None:
-    """Given a steering in development and tests whose command works in 01-content.
+    """Given a steering in making and testing whose command works in 01-content.
     When the steering is moved on by the result of a role that ends there, at its first end, on
     the answer to its point, or after it already ended.
     Then the command takes what follows that role's result, a Round evaluated again counted once,
@@ -394,7 +394,7 @@ def test_each_result_moves_its_task_on(
 
 
 def test_a_good_trial_of_a_task_that_names_a_refactoring_takes_it_to_its_refactorer() -> None:
-    """Given a steering in development and tests whose command, which names refactor-code, waits
+    """Given a steering in making and testing whose command, which names refactor-code, waits
     on its evaluator in 02-content, once evaluated.
     When the steering is moved on by the evaluator's result with nothing more, its second.
     Then the command has its refactorer next, its Rounds counted at 2, and no entry, as its
@@ -411,7 +411,7 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_takes_it_to_its_refacto
     ids=["refactored", "fixed"],
 )
 def test_a_task_that_ends_is_completed(role: str, result: dict[str, Any]) -> None:
-    """Given a steering in development and tests whose command, which names refactor-code, works
+    """Given a steering in making and testing whose command, which names refactor-code, works
     in 01-content, refactored or mended.
     When the steering is moved on.
     Then the command's task goes, the guide's is left, and the command comes back completed, as a
@@ -422,23 +422,25 @@ def test_a_task_that_ends_is_completed(role: str, result: dict[str, Any]) -> Non
     assert completed == [{**command(held), "closed": "completed"}]
 
 
-def hearing() -> dict[str, Any]:
-    return rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), with_ost=False)
+def at_the_purpose() -> dict[str, Any]:
+    return rn_files.flowing(
+        [], rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose"), with_ost=False
+    )
 
 
-def test_a_plan_at_the_hearing_starts_each_task_at_its_stages_first_role() -> None:
-    """Given a steering whose flow holds the hearing alone, and a plan of the requirements' task
-    and the refactoring's.
+def test_a_plan_at_the_purpose_stage_starts_each_task_at_its_stages_first_role() -> None:
+    """Given a steering whose flow holds the purpose stage alone, and a plan of the architecture's
+    task and the refactoring's.
     When the plan is taken in.
     Then the steering holds each task with its id from 001 and its stage's first role, the
     generator, then the refactorer, what the plan says ends the work, and the flow as it stood."""
     plan = rn_files.plan([rn_files.ARCHITECTURE, rn_files.REFACTORING])
-    made, canceled = planned(hearing(), plan, [], {})
+    made, canceled = planned(at_the_purpose(), plan, [], {})
     tasks = [
         {"id": "001", **rn_files.ARCHITECTURE, "next": "generator"},
         {"id": "002", **rn_files.REFACTORING, "next": "refactorer"},
     ]
-    assert (made, canceled) == ({**hearing(), "tasks": tasks, "end": rn_files.END}, [])
+    assert (made, canceled) == ({**at_the_purpose(), "tasks": tasks, "end": rn_files.END}, [])
 
 
 def test_a_target_deep_in_the_tree_is_found() -> None:
@@ -465,12 +467,16 @@ CHANGED = {
 
 
 def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
-    """Given a steering at its hearing with no purpose, and the aim that the user agreed to, with
-    the purpose and intent, and the flow they chose.
+    """Given a steering at its purpose stage with no purpose and no design, and the aim that the
+    user agreed to, with the purpose and intent, and the flow they chose.
     When the aim is taken in.
     Then the steering holds the purpose and intent as given, beside the tree, the tasks, the
-    decisions, and the chosen flow."""
-    held = rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), with_ost=False)
+    decisions, and the chosen flow, and the new purpose waits for the architect, the rest for the
+    planner."""
+    held = rn_files.flowing(
+        [], rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose"), with_ost=False
+    )
+    del held["design"]
     aim = {**rn_files.agreed(), "purpose": rn_files.PURPOSE}
     made = taken_in(held, aim)
     want = {
@@ -479,9 +485,10 @@ def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
         "tasks": [],
         "decisions": [rn_files.DECISION],
         "flow": rn_files.held_flow(
-            [{"stage": "hearing", "word": "given"}, *rn_files.HELD[1:]], "hearing"
+            [{"stage": "purpose", "word": "given"}, *rn_files.HELD[1:]], "purpose"
         ),
-        "facts": ["an aim changed the purpose, the tree, the flow's stages"],
+        "redesign": {"facts": ["an aim changed the purpose"]},
+        "facts": ["an aim changed the tree, the flow's stages"],
     }
     assert made == want
 
@@ -503,21 +510,22 @@ def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
     """Given a steering holding the purpose and intent, and an aim with the intent changed, as the
     user agreed once their words changed what the work is for.
     When the aim is taken in.
-    Then the steering holds the purpose and intent as the aim gives them."""
+    Then the steering holds the purpose and intent as the aim gives them, and the change waits for
+    the architect, none for the planner."""
     held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
     made = taken_in(held, {**rn_files.aim(), "purpose": CHANGED})
-    changed = {"purpose": CHANGED, "facts": ["an aim changed the purpose"]}
+    changed = {"purpose": CHANGED, "redesign": {"facts": ["an aim changed the purpose"]}}
     want = {**rn_files.steering(), **changed}
     del want["rn"]
     assert made == want
 
 
-def test_an_aim_leaves_the_tasks_and_what_waits_on_the_planner_as_they_stand() -> None:
-    """Given a steering with tasks, a fact that waits, one a planner was started with, and what
-    the last plan says ends the work.
+def test_an_aim_leaves_the_tasks_and_what_waits_on_a_design_or_plan_as_they_stand() -> None:
+    """Given a steering with tasks, a fact that waits, one a planner was started with, one
+    that waits for a design, and what the last plan says ends the work.
     When an aim that changes the decisions and the stages' names alone is taken in.
     Then the steering holds each of them as it stood."""
-    planning = {"end": rn_files.END, "facts": ["a"], "asked": ["b"]}
+    planning = {"end": rn_files.END, "facts": ["a"], "asked": ["b"], "redesign": {"facts": ["c"]}}
     held: dict[str, Any] = {**rn_files.steering(), **planning}
     del held["rn"]
     names = rn_files.STARTING_NAMES
@@ -534,12 +542,12 @@ def test_a_fact_that_waits_is_taken_once() -> None:
     assert with_fact(held, "a") == held
 
 
-def test_a_planner_started_again_is_given_what_the_plan_still_out_was_asked_with() -> None:
+def test_a_planner_started_again_is_given_what_it_had_and_what_came_since() -> None:
     """Given a steering with a fact that a planner was started with and one that came since.
     When a planner is started.
-    Then it's started with the first alone, and the second still waits."""
+    Then it's started with both, and none waits for the plan after."""
     held = {**rn_files.steering(), "asked": ["a"], "facts": ["b"]}
-    assert asked(held) == held
+    assert asked(held) == {**rn_files.steering(), "asked": ["a", "b"]}
 
 
 def test_a_plan_takes_the_facts_its_planner_had() -> None:

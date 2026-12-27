@@ -10,6 +10,8 @@
   rn, so that I spend no time answering what my purpose already says.
 - As a user, I want my work to reach its purpose the soonest that it can, so that I don't wait for
   parts that could have gone on at the same time.
+- As a user, I want my work to go another way by itself once something new shows a better one, so
+  that I don't have to watch it and point that out.
 - As a user, I want long work to go on while I'm away, so that it doesn't stand still for hours
   until I'm back.
 - As a user, I want each need that I named met unless I say otherwise, so that no one but me decides
@@ -26,6 +28,8 @@
   when it suits me.
 - As a user, I want to call the work off, keeping what I choose of it, so that nothing that I no
   longer need is left for me to clear up.
+- As a user, I want everything that's made or changed designed from all its purposes, old and new,
+  so that what I get isn't inconsistent, duplicated, or patched for one case.
 - As a user, I want what was made fast to end up as well designed as the rest, so that a person can
   read, understand, and change it easily.
 - As a user, I want my repository to change only as I agreed, so that my own work there stays as I
@@ -37,6 +41,11 @@
 
 - rn follows [the plugin guide](../../.claude/rules/plugin-development.md), so that its parts take
   the shape that a developer knows from ccpm's other plugins of roles.
+- Each work is decided on four levels in turn, its Purpose, its Design, its Plan, and the inside of
+  each part, each with one owner, and something new sends it back to the highest level that it breaks,
+  so that nothing is made along what no longer holds.
+- Designing the whole has an AI role of its own, so that each new thing joins the purposes that stand
+  instead of being laid on top by an AI that sees only the case at hand.
 - Making, judging, mending, refactoring, and reviewing each have an AI role with a context of its
   own, so that no role judges a deliverable by what its maker meant.
 - Planning the tasks has an AI role of its own, so that an AI busy leading the work doesn't patch its
@@ -57,16 +66,19 @@
 - Outcome: what the people that the work is for get once it's done.
 - Opportunity: a need, a pain point, or a desire of those people, in their words.
 - Solution: a way of meeting an Opportunity.
+- Design: the direction and the structure of the whole that the Work changes, and what's settled
+  between its parts.
 - Decision: a choice that brings the work closer to its Purpose, and that the rest of the work
   depends on.
 - Flow: the stages of development that the work goes through.
-- Stage: one step of the Flow, such as the design.
+- Stage: one step of the Flow: the purpose and intent, the architecture, the making and testing, the
+  refactoring, or the inspection.
 - UAT: a try of the whole as its people would use it, which shows how near the work came to its
   Purpose.
 - Task: what to make, mend, or refactor in a Stage.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
-- Fact: something new that could change the Plan, such as the user's words or a role's Result.
+- Fact: something new that could change the Design or the Plan, such as the user's words or a role's Result.
 
 ![rn's terms: how a task's deliverables are made](images/concepts-task.svg)
 
@@ -93,7 +105,9 @@
 - hook settings (hooks): answers for when Claude Code runs each hook.
 - orchestrator (prompt, main conversation): answers, as the user's one contact, for the work
   reaching its Purpose.
-- planner (prompt, subagent): answers for dividing the work into Tasks so that the user has it
+- architect (prompt, subagent): answers for the Design being made from every purpose that
+  the product serves, the new one among them.
+- planner (prompt, subagent): answers for dividing the Design's parts into Tasks so that the user has it
   soonest.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
   their aim.
@@ -117,7 +131,8 @@ layers.
 | State | Held by | For how long |
 |---|---|---|
 | The Steering | steering | Until the user deletes it |
-| The facts that no plan has taken | steering | Until a plan takes them |
+| The Facts that no Design or Plan has taken | steering | Until one takes them |
+| The Tasks that a Fact broke | steering | Until a Plan along the new Design is taken |
 | The Rounds and Fixes that the roles leave one another | steering | Until their Task closes |
 
 ### Flows
@@ -143,6 +158,22 @@ sequenceDiagram
   U->>C: Decision
   C->>O: Decision
   O->>S: Decision
+```
+
+#### The architect designs the whole again where a fact breaks the design
+
+```mermaid
+sequenceDiagram
+  participant O as orchestrator
+  participant S as steering
+  participant A as architect
+  participant H as role-ended hook
+  O->>S: Purpose, Fact
+  S->>O: Steering, Fact
+  O->>A: Steering, Fact
+  A->>H: Design
+  H->>S: Design
+  A->>O: Design
 ```
 
 #### The planner plans the tasks again at each fact
@@ -242,7 +273,7 @@ plugins/rn/                  what Claude Code installs for the user
 ├── skills/                  commands
 ├── agents/                  agent definitions
 ├── hooks/                   hook settings
-└── domain/                  orchestrator, planner, generator, evaluator, fixer, refactorer, inspector
+└── domain/                  the prompts of the orchestrator and the roles
     ├── references/          what several of the prompts share
     ├── schemas/             the form of what the prompts and the scripts hand one another
     ├── scripts/             what several of the scripts share

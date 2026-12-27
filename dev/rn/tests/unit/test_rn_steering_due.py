@@ -8,25 +8,26 @@ from steering import where
 from steering.due import due
 
 ARCHITECTURE = {**rn_files.ARCHITECTURE, "next": "generator"}
-DESIGN = {**rn_files.DESIGN, "next": "generator"}
+SOFTWARE_DESIGN = {**rn_files.SOFTWARE_DESIGN, "next": "generator"}
 
 
-def test_the_hearing_is_due_while_it_waits_on_the_users_agreement() -> None:
-    """Given a steering with no tree, whose flow holds the hearing alone, its agreement awaited.
+def test_the_purpose_stage_is_due_while_it_waits_on_the_users_agreement() -> None:
+    """Given a steering with no tree, whose flow holds the purpose stage alone, its agreement
+    awaited.
     When what's due is asked.
-    Then the hearing is due, then the line for the user that the flow builds."""
-    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
-    assert due(rn_files.flowing([], flow, with_ost=False), set()) == ["hear", where.line(flow)]
+    Then the purpose stage is due, then the line for the user that the flow builds."""
+    flow = rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose")
+    assert due(rn_files.flowing([], flow, with_ost=False), set()) == ["purpose", where.line(flow)]
 
 
 def test_each_task_that_needs_nothing_is_due_to_make_whatever_its_stage() -> None:
-    """Given a steering standing in the requirements, holding the design's task, then the
-    requirements' task, neither needing anything.
+    """Given a steering standing in the architecture, holding the software design's task, then
+    the architecture's, neither needing anything.
     When what's due is asked.
     Then both are due to make, in their order, by id, with kind and next role, then the line, with
     no line of the stage's own."""
-    flow = rn_files.standing_at("requirements")
-    held = rn_files.flowing([DESIGN, ARCHITECTURE], flow)
+    flow = rn_files.standing_at("architecture")
+    held = rn_files.flowing([SOFTWARE_DESIGN, ARCHITECTURE], flow)
     assert due(held, set()) == [
         "make\t001\tsoftware-design\tgenerator",
         "make\t002\tarchitecture\tgenerator",
@@ -86,35 +87,35 @@ def test_the_inspection_is_due_beside_no_task_of_its_own() -> None:
     When what's due is asked.
     Then the mend is due and the inspection isn't, then the line."""
     flow = rn_files.standing_at("inspection")
-    mend = {**DESIGN, "stage": "inspection", "next": "fixer"}
+    mend = {**SOFTWARE_DESIGN, "stage": "inspection", "next": "fixer"}
     assert due(rn_files.flowing([mend], flow), set()) == [
         "make\t001\tsoftware-design\tfixer",
         where.line(flow),
     ]
 
 
-def test_a_settled_hearing_that_waits_for_the_plan_of_its_stages_is_not_due() -> None:
-    """Given a steering at its hearing, its stages settled, and a plan out.
+def test_a_settled_purpose_stage_that_waits_for_the_plan_of_its_stages_is_not_due() -> None:
+    """Given a steering at its purpose stage, its stages settled, and a plan out.
     When what's due is asked.
-    Then the hearing isn't due, only the line, as nothing is left to settle in it."""
-    flow = rn_files.held_flow(rn_files.HELD, "hearing")
+    Then the purpose stage isn't due, only the line, as nothing is left to settle in it."""
+    flow = rn_files.held_flow(rn_files.HELD, "purpose")
     assert due({**rn_files.flowing([], flow), "asked": ["A fact."]}, set()) == [where.line(flow)]
 
 
-def test_the_hearing_is_due_beside_the_tasks_it_took() -> None:
-    """Given a steering at its hearing, holding the design's task.
+def test_the_purpose_stage_is_due_beside_the_tasks_it_took() -> None:
+    """Given a steering at its purpose stage, holding the architecture's task.
     When what's due is asked.
-    Then the hearing is due, then the task to make, then the line."""
-    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
-    assert due(rn_files.flowing([DESIGN], flow, with_ost=False), set()) == [
-        "hear",
+    Then the purpose stage is due, then the task to make, then the line."""
+    flow = rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose")
+    assert due(rn_files.flowing([SOFTWARE_DESIGN], flow, with_ost=False), set()) == [
+        "purpose",
         "make\t001\tsoftware-design\tgenerator",
         where.line(flow),
     ]
 
 
 def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
-    """Given a steering in development and tests whose command waits on the orchestrator's
+    """Given a steering in making and testing whose command waits on the orchestrator's
     weighing.
     When what's due is asked.
     Then the command is due to its weighing, then the guide to its generator, then the line."""
@@ -142,12 +143,12 @@ def test_once_no_task_is_left_the_inspection_then_the_end_is_due(at: str | None,
 
 
 def test_a_fact_no_planner_was_started_with_makes_the_plan_due_first() -> None:
-    """Given a steering at its hearing with a fact that waits.
+    """Given a steering at its purpose stage with a fact that waits.
     When what's due is asked.
-    Then the plan is due first, then the hearing, then the line."""
-    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
+    Then the plan is due first, then the purpose stage, then the line."""
+    flow = rn_files.held_flow(rn_files.PURPOSE_OPEN, "purpose")
     held = {**rn_files.flowing([], flow, with_ost=False), "facts": ["A fact."]}
-    assert due(held, set()) == ["plan", "hear", where.line(flow)]
+    assert due(held, set()) == ["plan", "purpose", where.line(flow)]
 
 
 def test_while_a_fact_waits_and_no_plan_is_out_only_a_task_under_way_is_due() -> None:
@@ -177,13 +178,13 @@ def test_while_a_plan_is_out_each_task_that_the_last_plan_freed_is_due() -> None
 
 
 def test_a_task_of_a_stage_that_the_flow_leaves_out_waits_for_the_plan() -> None:
-    """Given a steering with a plan out, whose flow, agreed at its hearing, leaves out the design,
-    holding the design's task under way.
+    """Given a steering with a plan out, whose flow, agreed at its purpose stage, leaves out the
+    refactoring, holding the refactoring's task under way.
     When what's due is asked.
     Then the task waits for the plan."""
-    stages = [each for each in rn_files.HELD if each["stage"] != "design"]
-    flow = rn_files.standing_at("requirements", stages=stages)
-    held = {**rn_files.flowing([rn_files.DESIGN], flow), "asked": ["A fact."]}
+    stages = [each for each in rn_files.HELD if each["stage"] != "refactoring"]
+    flow = rn_files.standing_at("architecture", stages=stages)
+    held = {**rn_files.flowing([rn_files.REFACTORING], flow), "asked": ["A fact."]}
     assert due(held, {"001"}) == ["waits\t001\tthe plan", where.line(flow)]
 
 

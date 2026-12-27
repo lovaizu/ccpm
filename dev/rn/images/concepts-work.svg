@@ -63,6 +63,8 @@
   <text class="name mid" x="430" y="355" text-anchor="middle">Solution</text>
   <rect class="box" x="620" y="320" width="200" height="60" rx="0"/>
   <text class="name mid" x="720" y="355" text-anchor="middle">Flow</text>
+  <rect class="box" x="620" y="600" width="200" height="60" rx="0"/>
+  <text class="name mid" x="720" y="635" text-anchor="middle">Design</text>
   <rect class="box" x="330" y="460" width="200" height="60" rx="0"/>
   <text class="name mid" x="430" y="495" text-anchor="middle">Task</text>
   <rect class="box" x="620" y="460" width="200" height="60" rx="0"/>
@@ -103,6 +105,12 @@
   <text class="label small halo mid" x="341" y="560" text-anchor="middle">holds</text>
   <path class="line" d="M240,630 L326,630" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="283" y="620" text-anchor="middle">changes</text>
+  <path class="line" d="M620,630 L534,630" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="577" y="620" text-anchor="middle">is divided by</text>
+  <path class="line" d="M820,630 L870,630 L870,280 L960,280 L960,244" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="880" y="585" text-anchor="start">is made from</text>
+  <path class="line" d="M140,660 L140,682 L720,682 L720,664" marker-end="url(#arrow)"/>
+  <text class="label small mid" x="430" y="677" text-anchor="middle">changes</text>
   <path class="line" d="M430,600 L430,524" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="440" y="566" text-anchor="start">holds</text>
   <text class="frame-name start" x="40" y="710" text-anchor="start">Legend</text>

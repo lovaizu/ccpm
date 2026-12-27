@@ -53,13 +53,13 @@ rn starts on what no answer of yours could change, looks up facts itself, such a
 law requires of an invoice, and makes you one proposal:
 
 ```text
-[Hearing]
+[Purpose and intent]
 
 I propose this work, and have started on the statement's format and the law's items.
 
 Purpose: let the accounting team print an invoice from a statement
 Intent: they don't have to ask a developer for each invoice
-Way: design, development and tests, refactoring, inspection. A command that prints one plain
+Way: architecture, making and testing, refactoring, inspection. A command that prints one plain
 invoice is tried first, then the law's items and the guide are added beside each other
 
 1. Go this way (recommended)
@@ -69,7 +69,7 @@ invoice is tried first, then the law's items and the guide are added beside each
 You type `1`. rn opens a draft pull request, and asks about one selection that the rest builds on:
 
 ```text
-Hearing › [Design] › Development and tests › Refactoring › Inspection
+Purpose and intent › [Architecture] › Making and testing › Refactoring › Inspection
 
 Which library writes the PDF?
 
@@ -86,7 +86,7 @@ accounting team, printing an invoice from a statement with the guide alone. Then
 merge:
 
 ```text
-Hearing › Design › Development and tests › Refactoring › Inspection
+Purpose and intent › Architecture › Making and testing › Refactoring › Inspection
 
 Your accounting team can print its own invoices, with every item that the law requires.
 
@@ -125,9 +125,16 @@ Yes. rn talks in the language that you write in, and writes the work in your rep
 ### "Can you choose which model does what?"
 
 Yes, for a work at any time by telling rn. The orchestrator, which talks with you and judges, runs
-on your conversation's model, which you choose with `/model`, and Opus suits it. The planner,
-generator, evaluator, fixer, refactorer, and inspector run on Sonnet, to spend less of your usage.
-If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these six on one model instead.
+on your conversation's model, which you choose with `/model`, and Opus suits it. The architect,
+planner, generator, evaluator, fixer, refactorer, and inspector run on Sonnet, to spend less of your
+usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model
+instead.
+
+### "Each change is patched on, and the whole gets messy."
+
+rn designs before it makes, improves, or mends anything. An AI that does only this puts what's new
+together with what the product is already for, and lays out the whole again where it no longer fits.
+When something new comes up, only what stands on it is made again, and the rest goes on.
 
 ### "Its output misses what this kind of work needs."
 

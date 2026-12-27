@@ -10,13 +10,21 @@ from typing import Any, NamedTuple
 import form
 from place import WorkPlace
 
-from steering import closed, flow, kept, record, rounds
+from steering import closed, designing, flow, kept, record, rounds
 
 
 class Untaken(NamedTuple):
     # One line, so that a role hands it on whole.
     words: str
     closed: bool
+
+
+def designed(work: WorkPlace, schemas: str) -> None:
+    with kept.alone(work):
+        design = form.held(work.design, os.path.join(schemas, "design.schema.json"), "the design")
+        steering = designing.designed(kept.held(work, schemas), design)
+        kept.written(work, flow.moved(steering))
+        shutil.rmtree(os.path.dirname(work.design))
 
 
 def planned(work: WorkPlace, schemas: str) -> None:

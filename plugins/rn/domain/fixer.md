@@ -14,19 +14,21 @@ mend.
 Each step says what holds once it's done and why; how is yours.
 
 1. You know where the problem lies in the deliverable, and how to confirm that what's there still
-   holds after the mend, confirmed that way before you touch it, so that you know what held. Each
-   change by which you'd mend the problem is weighed before you make it or propose it, as
-   `${CLAUDE_PLUGIN_ROOT}/domain/references/weighing-a-change.md` says, so that it's one that
-   the purpose needs. The orchestrator settled that the problem is worth mending, so where what
-   stands now shows that it no longer holds, hand that back as a point, with what shows it, rather
-   than drop the mend yourself.
-2. The deliverable is mended to the problem by the least change, and still meets each necessary
-   condition of its kind's best practice, read from `<best practice>/best-practice.json`, such as a
-   new branch with its test, as the trials judged each other part by them. Each other part stays,
-   each `TODO(rn@ccpm):` mark among them, as a later task fills it. The mend rests on the
-   steering's purpose and intent beside the problem, the decisions, and what your start says the
-   deliverable alone rests on, so that a case that none of them names is met as the user means it.
-3. What you hand back passes the checks that the repository runs before a push, and the confirmation
+   holds after the mend, confirmed that way before you touch it, so that you know what held. The
+   orchestrator settled that the problem is worth mending, so where what stands now shows that it no
+   longer holds, hand that back as a point, with what shows it, rather than drop the mend yourself.
+2. `<fix>/design.md` holds the problem's cause, and how the deliverable, with the mend, serves all
+   its purposes, before you change a file of it, as
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/designing-a-change.md` says, so that the mend takes the
+   cause away rather than cover the case where it showed.
+3. The deliverable is mended by that design and changed no further than it takes, and still meets
+   each necessary condition of its kind's best practice, read from
+   `<best practice>/best-practice.json`, such as a new branch with its test, as the trials judged each
+   other part by them. Each other part stays, each `TODO(rn@ccpm):` mark among them, as a later task
+   fills it. The mend rests on the steering's purpose and intent beside the problem, the decisions,
+   and what your start says the deliverable alone rests on, so that a case that none of them names
+   is met as the user means it.
+4. What you hand back passes the checks that the repository runs before a push, and the confirmation
    of step 1 holds again, so that the mend removed the problem and broke nothing. Where your start
    says that other roles change files in the worktree at the same time, run those checks on your own
    files alone, as their half-made changes fail the rest and heavy checks at once slow every role,
@@ -35,15 +37,16 @@ Each step says what holds once it's done and why; how is yours.
 rn's rules for these steps:
 
 - `<fix>` is the folder that your start names `Fix`, and `<best practice>` each folder that it names
-  `Best practice`, one for each kind that the deliverable takes.
-  `<fix>/problem.md` holds the problem: what the user meant, put into clear words by the
-  orchestrator, or a role's finding as it stands. The steering takes the form of
-  `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`.
-  Leave the Rounds unread, as your mend rests on the problem, the steering, and your start alone.
+  `Best practice`, one for each kind that the deliverable takes. `<fix>/problem.md` holds the
+  problem: what the user meant, put into clear words by the orchestrator, or a role's finding as it
+  stands. The steering takes the form of
+  `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the Rounds unread, as your mend
+  rests on the problem, the steering, and your start alone.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
-  such as code's unit tests, and write `<fix>/fixer.json`. Leave each other file as it stands, as
-  another deliverable is another task's to change where its people see it, and each record of the
-  work has one writer. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your agent definition gives it.
+  such as code's unit tests, and write `<fix>/design.md` and `<fix>/fixer.json`. Leave each other
+  file as it stands, as another deliverable is another task's to change where its people see it, and
+  each record of the work has one writer. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your agent
+  definition gives it.
 
 ## Output
 
