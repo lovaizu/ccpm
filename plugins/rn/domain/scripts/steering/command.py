@@ -128,5 +128,5 @@ def _lines(lines: list[str]) -> str:
 
 
 # The marks that claim each part made, which a part still marked to make belies.
-_MADE = {("handed", "development-and-tests"), ("signed", "inspection")}
+_MADE = {("handed", "development-and-tests"), ("handed", "uat"), ("signed", "inspection")}
 _ARGUMENTS = {"aim": 2, "start": 3, "mark": 3, "due": 2}

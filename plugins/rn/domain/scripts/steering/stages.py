@@ -1,4 +1,4 @@
-"""What a hearing makes of the work's flow, from the basic flow's six stages in their order and the
+"""What a hearing makes of the work's flow, from the basic flow's stages in their order and the
 word that each stage waits on."""
 
 from __future__ import annotations
@@ -16,10 +16,11 @@ BASIC = (
     "design",
     "development-and-tests",
     "refactoring",
+    "uat",
     "inspection",
 )
 # The user neither tries nor reads what these make before the work goes on.
-_UNWAITED = ("design", "refactoring")
+_UNWAITED = ("design", "development-and-tests", "refactoring")
 
 
 def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
@@ -80,6 +81,11 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
                 " make it with the architecture strategy"
             )
         last = BASIC.index(name)
+    if all(each["stage"] != "uat" for each in told["stages"]):
+        raise Wrong(
+            "the flow's stages leave out 'uat', which every work takes; give it after the"
+            " refactoring and before the inspection"
+        )
     return told["stages"]
 
 

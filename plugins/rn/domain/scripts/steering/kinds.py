@@ -22,6 +22,8 @@ def given(flow: Flow, task: dict[str, Any]) -> list[str]:
     kind = task["kind"]
     if task["stage"] == "refactoring":
         return _refactored_by(flow, kind)
+    if task["stage"] == "uat":
+        return list(next((made for made in _MADE.values() if kind in made), (kind,)))
     stage = next(each for each in flow["stages"] if each["stage"] == task["stage"])
     made = _made(stage)
     return list(made) if kind in made else [kind]

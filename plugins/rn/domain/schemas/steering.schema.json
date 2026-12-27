@@ -236,18 +236,19 @@
    "additionalProperties": false,
    "properties": {
     "stage": {
-     "description": "One of the basic flow's six stages, in its order: the hearing; the requirements, the architecture strategy and any prototype; the design, the software design and the test design; development and tests; the refactoring; and the inspection.",
+     "description": "One of the basic flow's seven stages, in its order: the hearing; the requirements, the architecture strategy and any prototype; the design, the software design and the test design; development and tests; the refactoring; the UAT, as uat, where the product as it will be merged is tried as its user would try it, the plan changing where it falls short, before the user tries it once and has the last word on it, which every flow agreed since this stage came takes; and the inspection.",
      "enum": [
       "hearing",
       "requirements",
       "design",
       "development-and-tests",
       "refactoring",
+      "uat",
       "inspection"
      ]
     },
     "word": {
-     "description": "Where the word that ends the stage stands: awaited, until the stage's deliverables reach the user or the word comes; handed, once they're in the user's hands, the work still in the stage; given, once it came: the user's agreement at the hearing, their word on what they tried or read, or the inspection's pass. Absent on the design and the refactoring, which wait on no word of the user's. Written by `steering mark` alone, but the hearing's, which the aim that gives the chosen flow gives, as the orchestrator gives it only with the user's agreement.",
+     "description": "Where the word that ends the stage stands: awaited, until the stage's deliverables reach the user or the word comes; handed, once they're in the user's hands, the work still in the stage; given, once it came: the user's agreement at the hearing, their word on what they tried or read, or the inspection's pass. Absent on the design, development and tests, and the refactoring, which wait on no word of the user's; a flow agreed with a word on development and tests, before the UAT came, keeps it, as the work goes on as agreed. Written by `steering mark` alone, but the hearing's, which the aim that gives the chosen flow gives, as the orchestrator gives it only with the user's agreement.",
      "enum": [
       "awaited",
       "handed",
@@ -285,6 +286,9 @@
      "$ref": "#/definitions/said"
     },
     "refactoring": {
+     "$ref": "#/definitions/said"
+    },
+    "uat": {
      "$ref": "#/definitions/said"
     },
     "inspection": {

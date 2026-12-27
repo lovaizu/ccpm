@@ -18,10 +18,18 @@ def test_the_hearing_alone_shows_itself_as_where_the_work_stands() -> None:
         (
             "requirements",
             "handed",
-            "ヒアリング › [要件] › 設計 › 開発とテスト › リファクタリング › 検査",
+            "ヒアリング › [要件] › 設計 › 開発とテスト › リファクタリング › 受け入れテスト › 検査",
         ),
-        ("design", None, "ヒアリング › 要件 › [設計] › 開発とテスト › リファクタリング › 検査"),
-        (None, None, "ヒアリング › 要件 › 設計 › 開発とテスト › リファクタリング › 検査"),
+        (
+            "design",
+            None,
+            "ヒアリング › 要件 › [設計] › 開発とテスト › リファクタリング › 受け入れテスト › 検査",
+        ),
+        (
+            None,
+            None,
+            "ヒアリング › 要件 › 設計 › 開発とテスト › リファクタリング › 受け入れテスト › 検査",
+        ),
     ],
     ids=["in-the-users-hands", "still-making", "ended"],
 )
@@ -31,7 +39,7 @@ def test_the_line_names_the_stages_in_order_with_where_the_work_stands_in_bracke
     """Given the basic flow whole, standing in the requirements with what they made in the user's
     hands, standing in the design, or ended.
     When the line is built.
-    Then it's the six stages' names in their order, the one where the work stands in brackets,
+    Then it's the seven stages' names in their order, the one where the work stands in brackets,
     and none once the flow has ended, with no word of what waits on the user, as the message that
     carries the line says it."""
     assert line(rn_files.standing_at(at, word)) == shown

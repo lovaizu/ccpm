@@ -24,26 +24,36 @@ MORE = {
 
 @pytest.mark.parametrize(
     ("stage", "role"),
-    [("requirements", "generator"), ("refactoring", "refactorer"), ("inspection", "fixer")],
-    ids=["a-making-stage", "the-refactoring", "the-inspection"],
+    [
+        ("requirements", "generator"),
+        ("refactoring", "refactorer"),
+        ("uat", "generator"),
+        ("inspection", "fixer"),
+    ],
+    ids=["a-making-stage", "the-refactoring", "the-uat", "the-inspection"],
 )
 def test_a_new_task_starts_at_its_stages_first_role(stage: str, role: str) -> None:
-    """Given a new task in the requirements, the refactoring, or the inspection, with no next
-    told.
+    """Given a new task in the requirements, the refactoring, the UAT, or the inspection, with no
+    next told.
     When its first role is asked.
-    Then it's the generator, as the requirements, the design, and development and tests make; the
-    refactorer alone; or the fixer alone."""
+    Then it's the generator, as the requirements, the design, development and tests, and the UAT
+    make; the refactorer alone; or the fixer alone."""
     assert first(stage, None) == role
 
 
 @pytest.mark.parametrize(
     ("stage", "told"),
-    [("design", "generator"), ("development-and-tests", "fixer"), ("refactoring", "refactorer")],
-    ids=["made-again", "a-mend", "a-refactoring"],
+    [
+        ("design", "generator"),
+        ("development-and-tests", "fixer"),
+        ("refactoring", "refactorer"),
+        ("uat", "fixer"),
+    ],
+    ids=["made-again", "a-mend", "a-refactoring", "a-mend-in-the-uat"],
 )
 def test_a_role_told_that_its_stage_runs_is_taken(stage: str, told: str) -> None:
-    """Given a task in the design told to make again, one in development and tests told to mend,
-    or one in the refactoring told to refactor.
+    """Given a task in the design told to make again, one in development and tests or in the UAT
+    told to mend, or one in the refactoring told to refactor.
     When its first role is asked.
     Then it's the role told."""
     assert first(stage, told) == told
@@ -55,13 +65,20 @@ def test_a_role_told_that_its_stage_runs_is_taken(stage: str, told: str) -> None
         ("refactoring", "generator"),
         ("inspection", "generator"),
         ("development-and-tests", "refactorer"),
+        ("uat", "refactorer"),
         ("hearing", None),
     ],
-    ids=["made-in-the-refactoring", "made-in-the-inspection", "refactored-early", "the-hearing"],
+    ids=[
+        "made-in-the-refactoring",
+        "made-in-the-inspection",
+        "refactored-early",
+        "refactored-late",
+        "the-hearing",
+    ],
 )
 def test_a_role_that_its_stage_doesnt_run_is_refused(stage: str, told: str | None) -> None:
     """Given a task told to make in the refactoring or in the inspection, to refactor in
-    development and tests, or a task in the hearing.
+    development and tests or in the UAT, or a task in the hearing.
     When its first role is asked.
     Then Wrong is raised, as each stage runs only the roles that the user agreed for it, and the
     hearing is the orchestrator's alone."""
@@ -77,12 +94,14 @@ def test_a_made_round_closes_a_task_of_the_requirements_with_no_trial() -> None:
 
 
 @pytest.mark.parametrize(
-    "stage", ["design", "development-and-tests"], ids=["the-design", "development-and-tests"]
+    "stage",
+    ["design", "development-and-tests", "uat"],
+    ids=["the-design", "development-and-tests", "the-uat"],
 )
-def test_a_made_round_of_the_design_or_development_and_tests_goes_to_its_trial(
+def test_a_made_round_of_a_stage_that_makes_goes_to_its_trial(
     stage: str,
 ) -> None:
-    """Given a task of the design, or of development and tests, at its generator.
+    """Given a task of the design, of development and tests, or of the UAT, at its generator.
     When the generator ends, its Round made.
     Then the task goes on to its evaluator."""
     assert after(task_in(stage), "generator", MADE) == "evaluator"

@@ -82,7 +82,7 @@
    "additionalProperties": false,
    "properties": {
     "stages": {
-     "description": "The stages after the hearing that the work takes, in the basic flow's order, given only once the user agreed to them and to the target.",
+     "description": "The stages after the hearing that the work takes, in the basic flow's order, the UAT, uat, among them in every work, given only once the user agreed to them and to the target.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -102,7 +102,41 @@
      }
     },
     "names": {
-     "$ref": "steering.schema.json#/definitions/names"
+     "description": "Each stage's name, in the language of the talk.",
+     "type": "object",
+     "required": [
+       "hearing",
+       "requirements",
+       "design",
+       "development-and-tests",
+       "refactoring",
+       "uat",
+       "inspection"
+     ],
+     "additionalProperties": false,
+     "properties": {
+       "hearing": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "requirements": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "design": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "development-and-tests": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "refactoring": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "uat": {
+        "$ref": "steering.schema.json#/definitions/said"
+       },
+       "inspection": {
+        "$ref": "steering.schema.json#/definitions/said"
+       }
+     }
     }
    }
   }

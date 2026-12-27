@@ -79,11 +79,11 @@ def test_the_hand_over_puts_the_stages_deliverables_in_the_users_hands() -> None
 
 @pytest.mark.parametrize(
     ("at", "word"),
-    [("development-and-tests", "handed"), ("inspection", "awaited")],
+    [("uat", "handed"), ("inspection", "awaited")],
     ids=["the-users-word", "the-inspections-pass"],
 )
 def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
-    """Given a work standing in development and tests with what it made in the user's hands, or
+    """Given a work standing in the UAT with what it made in the user's hands, or
     in the inspection with its pass awaited.
     When the work is marked signed.
     Then the stage's word is given, and the work still stands in it, as steering moves it on."""
@@ -94,13 +94,15 @@ def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
     ("at", "word", "mark"),
     [
         ("hearing", "awaited", "signed"),
-        ("development-and-tests", "awaited", "signed"),
+        ("development-and-tests", None, "handed"),
+        ("uat", "awaited", "signed"),
         ("inspection", "awaited", "handed"),
         ("design", None, "handed"),
         (None, None, "signed"),
     ],
     ids=[
         "the-hearing",
+        "development-and-tests",
         "a-try-not-handed",
         "the-inspection-handed",
         "a-stage-that-waits-on-none",
@@ -111,7 +113,8 @@ def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(
     at: str | None, word: str | None, mark: str
 ) -> None:
     """Given a work standing in the hearing, whose agreement only an aim gives; in development and
-    tests before what it made is in the user's hands; in the inspection, which hands nothing over;
+    tests, which waits on no word of the user's; in the UAT before what it made is in the user's
+    hands; in the inspection, which hands nothing over;
     in the design, which waits on no word of the user's, with its task left; or a flow that has
     ended.
     When the work is marked so.
@@ -140,27 +143,41 @@ def test_the_agreed_hearing_moves_the_work_to_its_flows_next_stage() -> None:
 
 @pytest.mark.parametrize(
     ("word", "tasks"),
-    [("given", [COMMAND]), ("handed", []), ("awaited", [])],
+    [("given", [{**COMMAND, "stage": "uat"}]), ("handed", []), ("awaited", [])],
     ids=["a-task-left", "in-the-users-hands", "its-hand-over-due"],
 )
 def test_a_stage_with_a_task_left_or_its_word_not_given_holds_the_work(
     word: str, tasks: list[dict[str, Any]]
 ) -> None:
-    """Given a work standing in development and tests with its word given and a task left, or
-    with no task left and its word handed or awaited.
+    """Given a work standing in the UAT with its word given and a task left, or with no task left
+    and its word handed or awaited.
     When the work is moved.
-    Then it stands in development and tests still."""
-    steering = standing("development-and-tests", word, tasks=tasks)
+    Then it stands in the UAT still."""
+    steering = standing("uat", word, tasks=tasks)
     assert moved(steering) == steering
 
 
 def test_the_work_moves_past_each_stage_with_nothing_to_make_and_no_word_to_wait_on() -> None:
-    """Given a work standing in development and tests, its word given, no task in it or in the
-    refactoring, which waits on no word of the user's, and none in the inspection.
+    """Given a work standing in development and tests, with no task in it or in the refactoring,
+    neither of which waits on a word of the user's, and none in the UAT.
+    When the work is moved.
+    Then it stands in the UAT, its word awaited."""
+    assert moved(standing("development-and-tests")) == standing("uat")
+
+
+def test_the_users_word_on_the_uat_moves_the_work_to_the_inspection() -> None:
+    """Given a work standing in the UAT, the user's word given, with no task left.
     When the work is moved.
     Then it stands in the inspection, its pass awaited."""
-    steering = standing("development-and-tests", "given")
-    assert moved(steering) == standing("inspection")
+    assert moved(standing("uat", "given")) == standing("inspection")
+
+
+def test_a_task_found_by_the_uat_goes_in_the_uat() -> None:
+    """Given a work standing in the UAT, and a task given to development and tests, which ended.
+    When the tasks are staged.
+    Then the task belongs to the UAT, as the work never moves back."""
+    steering = standing("uat", tasks=[COMMAND])
+    assert staged(steering) == standing("uat", tasks=[{**COMMAND, "stage": "uat"}])
 
 
 def test_the_inspections_pass_ends_the_flow() -> None:

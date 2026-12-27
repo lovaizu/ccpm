@@ -70,6 +70,26 @@ def test_a_deliverable_of_a_kind_the_stage_does_not_make_takes_its_own_kind(stag
     assert given(flow, {**GUIDE, "stage": stage}) == ["readme"]
 
 
+@pytest.mark.parametrize(
+    ("kind", "kinds"),
+    [
+        ("code", ["code", "test-implementation"]),
+        ("test-implementation", ["code", "test-implementation"]),
+        ("software-design", ["software-design", "test-design"]),
+        ("architecture", ["architecture"]),
+        ("readme", ["readme"]),
+    ],
+)
+def test_a_task_of_the_uat_takes_what_its_kind_is_made_by(kind: str, kinds: list[str]) -> None:
+    """Given the basic flow whole, standing in the UAT, and a task there of code, its tests, the
+    software design, the architecture, or a readme.
+    When the kinds that its roles are given are asked.
+    Then they're the kinds that the stage making its kind gives together, as what the UAT finds
+    is made as well as before."""
+    flow = rn_files.standing_at("uat")
+    assert given(flow, task_of(kind, "uat")) == kinds
+
+
 def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
     """Given the basic flow whole, standing in the refactoring, and its task of code.
     When the kinds that its refactorer is given are asked.

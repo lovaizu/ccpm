@@ -43,17 +43,18 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     ("at", "word", "line"),
     [
         ("requirements", "awaited", "hand-over\trequirements"),
-        ("development-and-tests", "handed", "waiting\tdevelopment-and-tests"),
+        ("uat", "awaited", "hand-over\tuat"),
+        ("uat", "handed", "waiting\tuat"),
         ("inspection", "awaited", "inspect"),
         (None, None, "ended"),
     ],
-    ids=["hand-over", "waiting", "inspect", "ended"],
+    ids=["hand-over", "uat-hand-over", "waiting", "inspect", "ended"],
 )
 def test_once_no_task_is_left_in_the_stage_its_word_says_whats_due(
     at: str | None, word: str | None, line: str
 ) -> None:
     """Given a steering with no task left, standing in the requirements, their word awaited; in
-    development and tests, what they made in the user's hands; in the inspection, its pass
+    the UAT, its word awaited or what it tried in the user's hands; in the inspection, its pass
     awaited; or with its flow ended.
     When what's due is asked.
     Then the stage's hand-over, the user's word on it, the inspection, or the flow's end is due,

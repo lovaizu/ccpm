@@ -12,10 +12,11 @@ _RUNS = {
     "design": ("generator", "fixer"),
     "development-and-tests": ("generator", "fixer"),
     "refactoring": ("refactorer", "fixer"),
+    "uat": ("generator", "fixer"),
     "inspection": ("fixer",),
 }
 # Not the requirements, whose made Round the user reads first.
-_TRIED = ("design", "development-and-tests")
+_TRIED = ("design", "development-and-tests", "uat")
 
 
 def next_role(task: dict[str, Any]) -> str:

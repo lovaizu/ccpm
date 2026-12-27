@@ -62,9 +62,9 @@ def test_the_stages_agreed_at_the_hearing_fill_its_flow() -> None:
     flow whole and a prototype kept in the requirements.
     When the hearing is heard.
     Then the flow holds the hearing with its agreement given, then each chosen stage in order, the
-    requirements, development and tests, and the inspection with their words awaited and the
-    requirements keeping the prototype, the design and the refactoring with none, as they wait on
-    no word of the user's, and the work still standing in the hearing."""
+    requirements, the UAT, and the inspection with their words awaited and the requirements
+    keeping the prototype, the design, development and tests, and the refactoring with none, as
+    they wait on no word of the user's, and the work still standing in the hearing."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
     assert heard(flow, rn_files.told_flow(rn_files.CHOSEN)) == rn_files.held_flow(
         rn_files.HELD, "hearing"
@@ -73,16 +73,19 @@ def test_the_stages_agreed_at_the_hearing_fill_its_flow() -> None:
 
 def test_a_flow_that_skips_stages_holds_only_those_chosen() -> None:
     """Given a work whose flow holds the hearing alone, and an aim's flow that starts at the
-    design, then development and tests.
+    design, then development and tests, then the UAT.
     When the hearing is heard.
-    Then the flow holds the hearing given, the design with no word, and development and tests with
-    their word awaited."""
+    Then the flow holds the hearing given, the design and development and tests with no word, and
+    the UAT with its word awaited."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
-    told = rn_files.told_flow([{"stage": "design"}, {"stage": "development-and-tests"}])
+    told = rn_files.told_flow(
+        [{"stage": "design"}, {"stage": "development-and-tests"}, {"stage": "uat"}]
+    )
     held = [
         {"stage": "hearing", "word": "given"},
         {"stage": "design"},
-        {"stage": "development-and-tests", "word": "awaited"},
+        {"stage": "development-and-tests"},
+        {"stage": "uat", "word": "awaited"},
     ]
     assert heard(flow, told) == rn_files.held_flow(held, "hearing")
 
@@ -117,20 +120,40 @@ def test_stages_told_with_no_hearing_open_are_refused(flow: dict[str, Any]) -> N
 @pytest.mark.parametrize(
     "stages",
     [
-        [{"stage": "design"}, {"stage": "requirements"}],
-        [{"stage": "design"}, {"stage": "design"}],
-        [{"stage": "hearing"}, {"stage": "design"}],
-        [{"stage": "design", "prototype": True}],
+        [{"stage": "design"}, {"stage": "requirements"}, {"stage": "uat"}],
+        [{"stage": "design"}, {"stage": "design"}, {"stage": "uat"}],
+        [{"stage": "hearing"}, {"stage": "design"}, {"stage": "uat"}],
+        [{"stage": "design", "prototype": True}, {"stage": "uat"}],
+        [{"stage": "uat"}, {"stage": "refactoring"}],
+        [{"stage": "inspection"}, {"stage": "uat"}],
     ],
-    ids=["out-of-order", "twice", "the-hearing", "prototype-elsewhere"],
+    ids=[
+        "out-of-order",
+        "twice",
+        "the-hearing",
+        "prototype-elsewhere",
+        "uat-before-refactoring",
+        "uat-after-inspection",
+    ],
 )
 def test_stages_that_the_basic_flow_cant_take_are_refused(stages: list[dict[str, Any]]) -> None:
     """Given a work whose flow holds the hearing alone, and an aim's flow whose stages leave the
     basic flow's order, name a stage twice, name the hearing among the stages chosen, or keep a
     prototype in a stage other than the requirements.
     When the hearing is heard.
-    Then Wrong is raised, as the work's flow is the hearing with the stages chosen in the basic
-    flow's order."""
+    Then Wrong is raised, saying what the basic flow can't take, as the work's flow is the
+    hearing with the stages chosen in the basic flow's order."""
     flow = rn_files.held_flow(rn_files.HEARING, "hearing")
-    with pytest.raises(Wrong):
+    with pytest.raises(Wrong, match="basic flow can't take|keep it only in the requirements"):
         heard(flow, rn_files.told_flow(stages))
+
+
+def test_stages_that_leave_out_the_uat_are_refused() -> None:
+    """Given a work whose flow holds the hearing alone, and an aim's flow with development and
+    tests, then the inspection.
+    When the hearing is heard.
+    Then Wrong is raised, telling where to give the UAT, as every work takes it."""
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
+    told = rn_files.told_flow([{"stage": "development-and-tests"}, {"stage": "inspection"}])
+    with pytest.raises(Wrong, match="after the refactoring and before the inspection"):
+        heard(flow, told)

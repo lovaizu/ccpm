@@ -676,13 +676,13 @@ def test_a_prototype_with_a_todo_left_is_handed_over(made: WorkPlace) -> None:
 
 @pytest.mark.parametrize(
     ("at", "word", "mark"),
-    [("development-and-tests", "awaited", "handed"), ("inspection", "awaited", "signed")],
-    ids=["the-users-try-of-enough", "the-inspections-pass"],
+    [("uat", "awaited", "handed"), ("inspection", "awaited", "signed")],
+    ids=["the-users-try-of-the-uat", "the-inspections-pass"],
 )
 def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(
     made: WorkPlace, at: str, word: str, mark: str
 ) -> None:
-    """Given a steering standing in development and tests, or in the inspection, with no task
+    """Given a steering standing in the UAT, or in the inspection, with no task
     left, and the work's guide still holding a `TODO(rn@ccpm):`.
     When the work is marked handed, or signed.
     Then it gives 1 naming the TODO's place, and changes nothing, as nothing reaches the user as
@@ -697,14 +697,71 @@ def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(
 def test_the_users_word_moves_the_work_to_the_next_stage_with_something_to_do(
     made: WorkPlace,
 ) -> None:
-    """Given a steering standing in development and tests, what they made in the user's hands, with
-    no task left, and no task in the refactoring, which waits on no word of the user's.
+    """Given a steering standing in the UAT, what it tried in the user's hands, with no task left.
     When the work is marked signed.
     Then the steering stands in the inspection, and the inspection is due, then the line."""
-    steering(made, rn_files.flowing([], rn_files.standing_at("development-and-tests", "handed")))
+    steering(made, rn_files.flowing([], rn_files.standing_at("uat", "handed")))
     flow = rn_files.standing_at("inspection")
     assert call(made, "mark", "signed") == (0, f"inspect\n{where.line(flow)}\n", "")
     assert held(made) == rn_files.flowing([], flow)
+
+
+BEFORE_THE_UAT = [
+    {"stage": "hearing", "word": "given"},
+    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "refactoring"},
+    {"stage": "inspection", "word": "awaited"},
+]
+NAMES_BEFORE_THE_UAT = {stage: name for stage, name in rn_files.NAMES.items() if stage != "uat"}
+
+
+def before_the_uat(at: str, word: str | None = None) -> dict[str, Any]:
+    return rn_files.standing_at(at, word, BEFORE_THE_UAT, NAMES_BEFORE_THE_UAT)
+
+
+def test_a_flow_agreed_before_the_uat_goes_on_as_agreed(made: WorkPlace) -> None:
+    """Given a steering of another version, its flow agreed with no UAT and no name for it,
+    standing in development and tests with no task left.
+    When the work is marked handed, then signed.
+    Then the user's word on development and tests is due, then the inspection, and the flow holds
+    no UAT."""
+    value = rn_files.flowing([], before_the_uat("development-and-tests"))
+    steering(made, {**value, "rn": "0.19.0"})
+    handed = before_the_uat("development-and-tests", "handed")
+    assert call(made, "mark", "handed") == (
+        0,
+        f"waiting\tdevelopment-and-tests\n{where.line(handed)}\n",
+        "",
+    )
+    after = before_the_uat("inspection")
+    assert call(made, "mark", "signed") == (0, f"inspect\n{where.line(after)}\n", "")
+    assert held(made)["flow"] == after
+
+
+def test_development_and_tests_handed_over_as_agreed_before_the_uat_refuses_a_todo(
+    made: WorkPlace,
+) -> None:
+    """Given a steering whose flow was agreed with no UAT, standing in development and tests with
+    no task left, and the work's guide still holding a `TODO(rn@ccpm):`.
+    When the work is marked handed.
+    Then it gives 1 naming the TODO's place, and changes nothing, as that flow's user tries the
+    work whole there."""
+    todo_left(made)
+    steering(made, rn_files.flowing([], before_the_uat("development-and-tests")))
+    code, _, err = call(made, "mark", "handed")
+    named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
+    assert (code, named, unchanged(made)) == (1, True, True)
+
+
+def test_an_aims_names_that_leave_out_the_uat_are_refused(made: WorkPlace) -> None:
+    """Given the work with no steering, and the hearing's first aim with no name for the UAT.
+    When it's given to `steering aim`.
+    Then it gives 1 naming the UAT's name as required, as the line for the user takes it once the
+    flow is agreed."""
+    told = rn_files.told_flow(names=NAMES_BEFORE_THE_UAT)
+    aim = {"tasks": [], "decisions": [], "flow": told}
+    code, _, err = call(made, "aim", words=json.dumps(aim))
+    assert (code, "/flow/names/uat: is required" in err) == (1, True)
 
 
 def test_a_new_target_after_the_flow_ended_opens_its_hearing_in_its_place(

@@ -103,6 +103,7 @@ STARTING_NAMES = {
     "design": "design",
     "development-and-tests": "development and tests",
     "refactoring": "refactoring",
+    "uat": "uat",
     "inspection": "inspection",
 }
 NAMES = {
@@ -111,6 +112,7 @@ NAMES = {
     "design": "設計",
     "development-and-tests": "開発とテスト",
     "refactoring": "リファクタリング",
+    "uat": "受け入れテスト",
     "inspection": "検査",
 }
 
@@ -121,6 +123,7 @@ CHOSEN = [
     {"stage": "design"},
     {"stage": "development-and-tests"},
     {"stage": "refactoring"},
+    {"stage": "uat"},
     {"stage": "inspection"},
 ]
 # The same flow as the steering holds it once the user agreed, each stage that waits on a word
@@ -129,8 +132,9 @@ HELD = [
     {"stage": "hearing", "word": "given"},
     {"stage": "requirements", "word": "awaited", "prototype": True},
     {"stage": "design"},
-    {"stage": "development-and-tests", "word": "awaited"},
+    {"stage": "development-and-tests"},
     {"stage": "refactoring"},
+    {"stage": "uat", "word": "awaited"},
     {"stage": "inspection", "word": "awaited"},
 ]
 HEARING = [{"stage": "hearing", "word": "awaited"}]
