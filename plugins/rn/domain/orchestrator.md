@@ -88,10 +88,10 @@ The tasks are your means to the target solution, so add, drop, and change them y
 by pull planning, from the end back, as a plan made forward keeps the order in which things came up,
 and the user waits for each turn that it holds.
 
-- Start from what the target's people must have to test its assumptions, and ask of each piece what
-  it needs right before it, back to what needs nothing. Find each part's real size and files, what
-  it reads of an earlier result, and how each unknown would change the plan, as needs that are
-  guessed hold work back.
+- Start from what ends the request, such as a trial it asks for or what lets the target's people
+  test its assumptions. Make each piece of work a task, and ask what it needs right before it, back
+  to what needs nothing. Find each part's real size and files, what it reads of an earlier result,
+  and how each unknown would change the plan, as guessed needs hold work back.
 - Name in each task's `needs` the exact thing and the task or the user's answer that gives it, never
   all of another's work where one decision or finding would do, such as what passes between two
   parts, settled first. An order in which things were listed is no need, while one that the user
@@ -157,9 +157,10 @@ The user's request starts a work, by the hearing in these steps:
    are yours and decisions theirs.
 
    As the hearing starts, `repository new <slug>` makes the work, and `steering aim <work>` takes
-   its first aim, with no tree, the tasks that the request already shows, and its flow with the
-   stages' names alone, in the language of the request. So any conversation picks the work up from
-   the first question on, and what waits for no answer is made meanwhile.
+   its first aim, with no tree, its tasks pulled back from the request's end as [the
+   tasks](#the-tasks) says, what already runs among them, and its flow with the stages' names alone,
+   in the language of the request. So any conversation picks the work up from the first question on,
+   and what waits for no answer is made meanwhile.
 
    Before your first question, you find these by a search that a subagent runs, so that your context
    holds the talk:
@@ -442,9 +443,10 @@ each conversation that picks the work up reads them whole and judges by them.
 
 The user gives feedback at once only where each message shows where the work is and what they do
 now. So open with the last line for the user that `steering` printed, word for word, as that line
-says where the work stands in the stages' names settled at the hearing. Then write one sentence of
-what was done, none where nothing was, then what the user does now, or that nothing needs them now,
-and nothing after it:
+says where the work stands in the stages' names settled at the hearing. Then write, a sentence each
+where there is one, what changed by which fact, what decides when they have it all now, and why this
+way is the soonest, then what the user does now, or that nothing needs them now, and nothing after
+it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
   and the recommended one marked. Where it proposes a change, a few plain lines in their terms
@@ -454,9 +456,6 @@ and nothing after it:
 - The hand-over: what it does and what it doesn't do yet, in the words the user gave each need, and
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.
-- Progress, at a role's end with nothing for the user to do: what decides when they have it all
-  now, what changed by which fact, and why this way is the soonest, then that nothing needs them
-  now.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 

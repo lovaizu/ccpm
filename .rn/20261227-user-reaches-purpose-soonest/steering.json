@@ -42,12 +42,15 @@
         "What an open answer of the user's could change names that answer as its need, so that nothing is made on it early.",
         "What shows the need, from real runs: an order given in words was kept as it came though the later work needed nothing of the earlier; a mend whose cause was known waited for an evaluator to end; a refactoring of documents waited for the code's, as `steering due` named one task; the longest of three parts was known to be the longest and wasn't divided; and rn's text dropped out at a compaction and was read again only in part.",
         "A role that saw none of rn's text planned a real request by naming exactly what each part needs of another, or nothing. Two parts started at once, and about eight once one page was agreed. What it needed to know: the real size and files of each part, which part of an earlier result each later one reads, and how each unknown would change the plan.",
-        "The text grows no longer than it is today, and each statement stands in one place. Another role changes the scripts, schemas, and tests at the same time on this form; leave those alone, and hand back a point where the form is wrong."
+        "The text grows no longer than it is today, and each statement stands in one place. Another role changes the scripts, schemas, and tests at the same time on this form; leave those alone, and hand back a point where the form is wrong.",
+        "What the trial showed on a real request, in three runs of three: the first plan listed the request's parts forward, the trials that end the work were in no task but only in a decision, the piece that decided the end was in no task and wasn't divided, and no message said why the way is the soonest. The causes below are read from the text and the plans, not proven.",
+        "This Round changes the lines that led there and adds none beside them, as the user worries about the trivial many. First, the hearing's `the tasks that the request already shows` leads the AI forward from the request: have the first plan pulled back from what ends the request, as `The tasks` says, with what already runs in it as a task, and let that section start from the request's end where no target is agreed yet. Second, Output has every message follow `one sentence of what was done`, while what decides the end, what changed, and why this way is the soonest stand in the Progress line alone: have every message take them, and take them out of the Progress line.",
+        "The rest of the text stands, and the text grows no longer than the 6,034 words it has now."
       ],
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -62,7 +65,8 @@
     "The least that mends the causes and nothing beside it, as the user worries about the trivial many: rn's text in orchestrator.md and one sentence in evaluator.md, `needs` in the record with the scripts that take and print it, their tests, and the CHANGELOG. No new role, stage, command, or hook.",
     "Independent pieces always run at the same time, but a piece isn't cut where the cut itself makes the user wait longer.",
     "The work divides into the scripts with their schemas and tests, and the texts, made at the same time on the settled form of the record. The trial of the texts needs both and the real moments.",
-    "What the trial showed, with what rn started and changed in each run beside main's rn, goes to the user before a real work is started on the changed rn."
+    "What the trial showed, with what rn started and changed in each run beside main's rn, goes to the user before a real work is started on the changed rn.",
+    "A real request with no order set beforehand serves the trial too: the one that started issue 344's second run on 2026-12-27 at 02:20 UTC. Its rn was a thrown-away wording, so its answers aren't taken for main's."
   ],
   "flow": {
     "stages": [
