@@ -1,6 +1,3 @@
-"""What each of dog's scripts takes from outside dog and gives back to whoever ran it, so that a
-case gives a double in place of each."""
-
 from __future__ import annotations
 
 import os
@@ -17,8 +14,7 @@ _DATA = "CLAUDE_PLUGIN_DATA"
 class Outside(NamedTuple):
     environ: Mapping[str, str]
     hostname: str
-    github: str
-    """Where GitHub serves repositories to git, as https://github.com."""
+    github_url: str
 
 
 Main = Callable[[Sequence[str], TextIO, Outside], Answer]

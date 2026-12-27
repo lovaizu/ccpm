@@ -1,8 +1,3 @@
-"""A piece's record: where it lies in the private repository, its form, and which computer may
-write it, so that a piece runs on one computer at a time, moves only once a stop left it whole on
-GitHub, rests while the user has it inactive, and goes on as the last conversation of dog left
-it."""
-
 from __future__ import annotations
 
 import json
@@ -18,8 +13,6 @@ from records.sentences import SETTLED, are_sentences, is_sentence
 
 WORK = "work"
 ARCHIVE = "archive"
-# A part of a repository's or a branch's name, which is a folder or a file of the record's path,
-# so that no name leads out of work/ or archive/.
 _PART = re.compile(r"(?!\.\.?\Z)[\w.+-]+\Z", re.ASCII)
 _NOTE_FORM = (
     "the note must be a JSON object of one or more of evaluations, what the user checks before the"
@@ -126,20 +119,14 @@ def deactivated(held: Record | None, piece: str, computer: str) -> Record:
 
 
 def never_started(held: Record | None, piece: str, computer: str) -> None:
-    """No record, as the take before the piece's first start made the one held, and a piece whose
-    session never started holds nothing more."""
     running_here(held, piece, computer)
 
 
 def ended(held: Record | None, piece: str, computer: str) -> Record:
-    """Ended where it runs on no computer too, as its pull request may be merged or closed while
-    no session runs it."""
     return _not_elsewhere(under_way(held, piece), piece, computer)
 
 
 def noted(held: Record | None, piece: str, computer: str, note: Mapping[str, Any]) -> Record:
-    """Kept for a stopped piece too, so that what the user settled while it runs nowhere holds
-    once it starts again."""
     return _not_elsewhere(under_way(held, piece), piece, computer)._replace(**note)
 
 
@@ -170,7 +157,6 @@ def _held_at(path: str) -> Record:
             " active, evaluations, arrangements, and progress, and nothing else."
         )
     evaluations, arrangements = (tuple(held.get(field, [])) for field in SETTLED)
-    # A record kept before dog set pieces aside says nothing of it, and its piece is active.
     active = held.get("active", True)
     return Record(held["computer"], active, evaluations, arrangements, held.get("progress"))
 

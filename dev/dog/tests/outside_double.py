@@ -1,11 +1,3 @@
-"""The doubles of herdr, claude, and gh that the unit cases of sessions and watch put on the PATH in
-their place, as the plugin guide's Each result of a double from a record says. Each answer is one
-call's record in recorded/, which says how it was recorded and from which version. herdr's double
-makes and removes the worktree with git, as herdr does, and gives the record with its path put as
-the worktree it made or opened. A case picks the record of a call by `answer`, of gh's pull request
-list for one branch by naming the branch after the call, and reads the calls that came by
-`calls`."""
-
 from __future__ import annotations
 
 import functools
@@ -22,7 +14,6 @@ RECORDS = {
     "claude": "claude-code-2.1.346.json",
     "gh": "gh-2.106.1.json",
 }
-# The paths that the records hold, which the double puts as those of the case.
 HERDR_WORKTREE = "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv"
 SESSION_ID = "ae3a82bb-780c-474b-af11-072f7ddbf921"
 SHORT_ID = "ae3a82bb"
@@ -66,8 +57,6 @@ class Double:
         for program in RECORDS:
             path = os.path.join(self.path, program)
             with open(path, "w", encoding="utf-8") as f:
-                # `-S` keeps coverage from loading by its .pth file in site-packages, as a double
-                # runs none of dog's code, and loading it at each call took most of the cases' time.
                 f.write(
                     f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}"'
                     f' {program} "$@"\n'
@@ -77,8 +66,6 @@ class Double:
         _write(folder, _CALLS, [])
 
     def answer(self, call: str, recorded: str) -> None:
-        """`call` as `<program> <subcommand>`, such as `herdr agent start`, or as
-        `gh pr list <branch>` for one branch's pull request."""
         _write(self.folder, _ANSWERS, {**_read(self.folder, _ANSWERS), call: recorded})
 
     def forget_calls(self) -> None:
@@ -94,7 +81,6 @@ def _read(folder: str, name: str) -> Any:
 
 
 def _write(folder: str, name: str, value: Any) -> None:
-    # Whole at once, as a case may change an answer while sessions runs the double.
     path = os.path.join(folder, name)
     with open(path + ".writing", "w", encoding="utf-8") as f:
         json.dump(value, f)

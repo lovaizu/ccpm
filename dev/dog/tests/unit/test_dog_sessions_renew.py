@@ -1,6 +1,3 @@
-"""The unit cases of sessions' `session renew`, by which the knowledge hook gives a piece's session
-its text again at each start and each renewal of its context."""
-
 from __future__ import annotations
 
 import json
@@ -8,7 +5,15 @@ import os
 from typing import Any
 
 from private_bench import BRANCH, LATER, computer, records, unreachable
-from sessions_bench import Bench, herdr_worktree, hook_input, run_piece, sessions, text
+from sessions_bench import (
+    Bench,
+    herdr_worktree,
+    hook_input,
+    run_piece,
+    sessions,
+    stopped_piece,
+    text,
+)
 
 
 def test_renew_in_a_piece_s_session_gives_the_piece_s_text_as_context(shop: Bench):
@@ -69,3 +74,11 @@ def test_renew_in_a_session_of_no_piece_adds_nothing(shop: Bench, tmp_path: Any)
     Then it exits 0 printing nothing, so that the conversation goes on as it was"""
     run_piece(shop, herdr=True)
     assert sessions(shop, True, "session", "renew", given=hook_input(str(tmp_path))) == (0, "", "")
+
+
+def test_renew_in_a_worktree_that_a_stop_kept_adds_nothing(shop: Bench):
+    """Given a piece whose worktree a stop kept, with no session of the piece in it
+    When the knowledge hook runs `session renew` there
+    Then it exits 0 printing nothing, as no conversation in it is the piece's session"""
+    worktree = stopped_piece(shop, herdr=True)
+    assert sessions(shop, True, "session", "renew", given=hook_input(worktree)) == (0, "", "")

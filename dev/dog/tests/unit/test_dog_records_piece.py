@@ -1,6 +1,3 @@
-"""The unit cases of records' `piece` subcommands, by which every computer knows where each piece
-of work stands and what the user settled for it, and a piece runs on one computer at a time."""
-
 from __future__ import annotations
 
 import json

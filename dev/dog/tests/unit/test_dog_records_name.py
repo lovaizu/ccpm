@@ -1,7 +1,3 @@
-"""The unit cases of how records keeps the names that dog keeps for a computer alone: the private
-repository's, which the user gave dog there, so that the next /dog:up there goes on without asking,
-and dog's session's, by which each piece's session asks it for a review."""
-
 from __future__ import annotations
 
 import os
@@ -17,7 +13,6 @@ ASK = (
 
 
 def _first_start(folder: str) -> Outside:
-    """A computer where dog runs for the first time."""
     data = os.path.join(folder, "data", "dog-ccpm")
     return Outside({"CLAUDE_PLUGIN_DATA": data}, "desktop.local", "https://github.com")
 

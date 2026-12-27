@@ -1,6 +1,3 @@
-"""The command line of sessions: each subcommand's arguments, what it prints, and in which order it
-checks, acts, and keeps what it did."""
-
 from __future__ import annotations
 
 import json
@@ -14,7 +11,7 @@ from command_line import Outside, data_folder
 from fault import Answer, CantRun, Refused, answered
 from records import pieces
 
-from sessions import checkout, clearing, ending, launch, mend, register, ways
+from sessions import checkout, clearing, launch, mend, register, stopping, ways
 from sessions.launch import Given
 from sessions.register import KEPT, SESSIONS, Piece, Place
 
@@ -93,8 +90,6 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
             f"{piece.named} has no worktree on this computer to start in: make it by session ready"
             " first."
         )
-    # The checkout as this start names it, so that each later step uses the clone that the user has
-    # now.
     place = kept._replace(piece=piece)
     try:
         checkout.bring_up_worktree(piece.checkout, place.worktree, piece.branch)
@@ -107,10 +102,7 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
 
 
 def _taken_back(outside: Outside, piece: Piece, start: Given, failed: CantRun) -> str:
-    """So that no record holds the piece on a computer where no session runs it."""
     said = str(failed).rstrip(".")
-    # A request goes only to a piece whose session never started, whose record the take before
-    # this start made.
     take_back = pieces.stop if start.request is None else pieces.forget
     try:
         take_back(outside, piece.repository, piece.branch)
@@ -133,7 +125,7 @@ def _stop(args: list[str], _: TextIO, outside: Outside, clock: Clock) -> Answer:
         raise Refused(
             f"no session of {repository} {branch} runs on this computer: start it by session start."
         )
-    ending.leave_whole_on_github(session, clock)
+    stopping.leave_whole_on_github(session, clock)
     ways.of(session).end(session)
     register.write(data, session, KEPT)
     register.remove(data, session.piece, SESSIONS)
@@ -202,7 +194,6 @@ def _refuse_unstartable(data: str, piece: Piece) -> None:
     checkout.check(piece.checkout, piece.repository)
 
 
-# By a subcommand's two words and how many arguments it's run with, its words among them.
 _SUBCOMMANDS: dict[tuple[object, ...], _Run] = {
     ("session", "check", 5): _check,
     ("session", "ready", 5): _ready,

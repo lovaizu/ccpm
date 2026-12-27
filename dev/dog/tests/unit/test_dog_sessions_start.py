@@ -1,7 +1,3 @@
-"""The unit cases of sessions' `session start`, by which dog starts a piece's session in the
-worktree that session ready made or a stop kept, with rn's start and the piece's text, where the
-user has herdr and where they don't."""
-
 from __future__ import annotations
 
 import io
@@ -94,7 +90,8 @@ def test_start_of_a_piece_not_taken_is_refused_and_starts_nothing(shop: Bench):
 def test_start_loads_dog_by_its_folder_where_dog_runs_from_its_folder(shop: Bench):
     """Given dog's conversation that loads dog by --plugin-dir, whose data folder is dog-inline
     When sessions runs `session start` outside herdr
-    Then claude starts the background session with --plugin-dir naming dog's folder"""
+    Then claude starts the background session with --plugin-dir naming dog's folder, so that the
+    session's hooks read the same data folder"""
     inline = outside(shop, False)
     inline = inline._replace(
         environ={"CLAUDE_PLUGIN_DATA": os.path.join(os.path.dirname(shop.data), "dog-inline")}
@@ -445,3 +442,21 @@ def test_a_subcommand_with_no_data_folder_is_refused(shop: Bench):
         "sessions: CLAUDE_PLUGIN_DATA isn't set: run sessions with dog's data folder in it.\n",
     )
     assert shop.double.calls() == []
+
+
+def test_start_naming_another_clone_than_ready_did_goes_on_with_the_one_it_names(
+    shop: Bench, tmp_path: Any
+):
+    """Given a piece's worktree that session ready made, and the user's checkout cloned anew since
+    When sessions runs `session start` in herdr naming the new clone
+    Then it exits 0 printing the worktree, which herdr opened from the new clone"""
+    ready(shop, herdr=True)
+    anew = os.path.join(str(tmp_path), "anew")
+    git(str(tmp_path), "clone", "--quiet", os.path.join(shop.github, f"{SHOP}.git"), anew)
+    git(anew, "branch", BRANCH)
+    before = len(calls(shop))
+    argv = ("session", "start", SHOP, BRANCH, anew)
+    started = sessions(shop, True, *argv, given=start_given(shop))
+    assert started == (0, herdr_worktree(shop, BRANCH) + "\n", "")
+    opened = calls(shop)[before][1]
+    assert opened[:4] == ["worktree", "open", "--cwd", anew]

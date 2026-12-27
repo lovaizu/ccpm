@@ -1,5 +1,3 @@
-"""Where dog's code lies, for the cases that run its scripts as python3 runs them."""
-
 from __future__ import annotations
 
 import os

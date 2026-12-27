@@ -1,7 +1,3 @@
-"""The unit cases of records' `knowledge keep`, by which the user's few values, and the evaluations
-and arrangements for every piece, reach every computer of theirs in words they agreed to, in the
-form that dog reads, with no secret in them."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -226,3 +222,15 @@ def test_keep_refuses_an_arrangement_that_holds_a_secret(github: str, tmp_path: 
         ),
     )
     assert on_github(github, "knowledge.json") is None
+
+
+def test_keep_takes_a_short_word_after_password_as_words_of_a_value(github: str, tmp_path: Any):
+    """Given knowledge whose value reads "password: ask", with fewer than eight characters after it
+    When records keeps it
+    Then it exits 0 and GitHub holds the value as given, as that is more likely the words of a
+    value than a password"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    given = '{"values": ["For each password: ask"]}'
+    assert records(desktop, "knowledge", "keep", given=given) == (0, "sent: knowledge.json\n", "")
+    kept = '{\n  "values": [\n    "For each password: ask"\n  ]\n}\n'
+    assert on_github(github, "knowledge.json") == kept

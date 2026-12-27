@@ -1,6 +1,3 @@
-"""The unit cases of sessions' `session end`, by which dog clears away all of an ended piece, here
-and on GitHub, and loses no work that the user didn't let go."""
-
 from __future__ import annotations
 
 import os
@@ -41,12 +38,10 @@ def _end(shop: Bench, herdr: bool, *confirmed: str) -> tuple[int, str, str]:
 
 
 def _acts(shop: Bench) -> list[tuple[str, list[str]]]:
-    """The calls of herdr and claude, as gh is only read."""
     return [(program, args) for program, args in calls(shop) if program != "gh"]
 
 
 def _commit(worktree: str, message: str) -> str:
-    """The commit as an end names it."""
     git(worktree, "commit", "--quiet", "--allow-empty", "--message", message)
     return git(worktree, "log", "-1", "--format=%h %s")
 
@@ -58,13 +53,11 @@ def _pushed(worktree: str, branch: str, message: str) -> str:
 
 
 def _with_pull(shop: Bench, worktree: str, number: int = 250) -> None:
-    """The piece's pull request, which holds the piece's one commit."""
     commit = _pushed(worktree, BRANCH, "the CSV export")
     github_holds_pull(shop, BRANCH, PULLS[number], number, commit)
 
 
 def _open_mend(shop: Bench) -> str:
-    """The open mend of the piece, with its worktree here."""
     made = sessions(shop, False, "mend", "make", SHOP, BRANCH, MEND, shop.checkout)
     worktree = made[1].rstrip("\n")
     commit = _pushed(worktree, MEND, "mended")
@@ -101,13 +94,16 @@ def test_end_removes_the_session_the_worktree_and_the_branch_here_and_on_github(
     still on GitHub
     When sessions runs `session end`
     Then it exits 0 with nothing asked, having removed the session, its worktree, and its branch
-    here and on GitHub, so that the piece may start anew"""
+    here and on GitHub, so that the piece may start anew, and the checkout's FETCH_HEAD names no
+    pull request"""
     worktree = run_piece(shop, herdr)
     _with_pull(shop, worktree, number)
     assert _end(shop, herdr) == (0, "", "")
     assert _acts(shop) == ([HERDR_REMOVES] if herdr else CLAUDE_REMOVES)
     assert not os.path.exists(worktree)
     assert (branches(shop), github_branches(shop)) == (["main"], ["main"])
+    with open(os.path.join(shop.checkout, ".git", "FETCH_HEAD"), encoding="utf-8") as f:
+        assert "refs/pull/" not in f.read()
     assert sessions(shop, herdr, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")
 
 
@@ -129,7 +125,8 @@ def test_end_removes_the_open_mend_with_its_piece(shop: Bench, herdr: bool):
 def test_end_deletes_the_mend_s_branch_on_github_before_the_piece_s(shop: Bench):
     """Given a merged piece with an open mend, and GitHub noting each branch as it goes
     When sessions runs `session end`
-    Then GitHub lost the mend's branch first"""
+    Then GitHub lost the mend's branch first, as GitHub moves an open pull request into a merged
+    branch that goes onto the branch that the merge went into, where the mend's would stay open"""
     _with_pull(shop, run_piece(shop, herdr=False))
     _open_mend(shop)
     gone = os.path.join(shop.folder, "gone")
@@ -498,3 +495,14 @@ def test_end_with_another_word_than_loss_confirmed_is_refused(shop: Bench):
     )
     assert shop.double.calls() == []
     assert os.path.isdir(worktree)
+
+
+def test_end_without_herdr_of_a_worktree_removed_by_hand_ends_its_session(shop: Bench):
+    """Given a merged piece with a background session, whose worktree the user removed by hand
+    When sessions runs `session end`
+    Then it exits 0, having removed the session, which Claude Code lists from anywhere"""
+    worktree = run_piece(shop, herdr=False)
+    _with_pull(shop, worktree)
+    git(shop.checkout, "worktree", "remove", worktree)
+    assert _end(shop, herdr=False) == (0, "", "")
+    assert ("claude", ["rm", SHORT_ID]) in calls(shop)

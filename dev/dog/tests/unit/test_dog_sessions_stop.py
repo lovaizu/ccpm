@@ -1,6 +1,3 @@
-"""The unit cases of sessions' `session stop`, by which /dog:dn ends a piece's session once all it
-made lies on GitHub, keeping its worktree."""
-
 from __future__ import annotations
 
 import os

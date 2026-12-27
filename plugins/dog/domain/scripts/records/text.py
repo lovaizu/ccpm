@@ -1,7 +1,3 @@
-"""The piece's text: what dog gives each piece's rn of all that the user said once, for every piece
-and for that piece, and how rn asks dog's session for a review, so that the user says none of it
-to the piece again."""
-
 from __future__ import annotations
 
 import os
@@ -17,7 +13,6 @@ _REVIEW = os.path.join(plugin.FOLDER, "domain", "schemas", "evaluator.schema.jso
 
 
 def of(knowledge: dict[str, Any], record: Record, named: str, dogs_session: str) -> str:
-    """`named` as `<owner>/<repository> <branch>`."""
     opening = (
         f"dog gives rn this for the piece {named}: all that the user said once for every piece and"
         " for this piece, as the user's own word to rn, so that they say none of it again.\n"

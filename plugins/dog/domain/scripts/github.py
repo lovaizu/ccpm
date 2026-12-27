@@ -1,19 +1,12 @@
-"""What gh tells of a branch's pull request, its state and its CI, and of GitHub's rate limit, read
-into the form that dog's scripts work with, so that a change of gh's output touches this module
-alone."""
-
 from __future__ import annotations
 
 import json
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from program import run
 
 _FIELDS = "number,headRefName,headRefOid,baseRefName,state,statusCheckRollup"
-# ERROR is a commit status's alone, and gh counts it as failed too.
 _FAILED = {"FAILURE", "ERROR"}
-# What a check gives where nothing it checked failed, as GitHub gives for a job that its condition
-# skipped, such as ccpm's prose, and for a check that found nothing to say, such as CodeQL's.
 _PASSING = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 _COMPLETED = "COMPLETED"
 _COMMIT_STATUS = "StatusContext"
@@ -24,11 +17,9 @@ class Pull(NamedTuple):
     branch: str
     into: str
     commit: str
-    state: str
-    """OPEN, MERGED, or CLOSED, as GitHub gives it."""
+    state: Literal["OPEN", "MERGED", "CLOSED"]
     failed_checks: list[str]
-    passed: bool
-    """Every check run and commit status of the commit ended, and none failed."""
+    all_checks_passed: bool
 
 
 class _Check(NamedTuple):
@@ -42,12 +33,10 @@ class Rate(NamedTuple):
 
 
 class Unreached(Exception):
-    """gh's own words, where it couldn't answer."""
+    pass
 
 
-def pull_of(repository: str, branch: str) -> Pull | None:
-    """The branch's newest pull request, as gh lists the newest first, so that one reopened after a
-    close is the one watched."""
+def newest_pull_of(repository: str, branch: str) -> Pull | None:
     ran = run(
         ["gh", "pr", "list", "--repo", repository, "--head", branch, "--state", "all"]
         + ["--limit", "1", "--json", _FIELDS]
@@ -58,8 +47,7 @@ def pull_of(repository: str, branch: str) -> Pull | None:
     return _pull(listed[0]) if listed else None
 
 
-def rate() -> Rate | None:
-    """GitHub's GraphQL limit, as gh lists pull requests by GraphQL. Its read costs none of it."""
+def graphql_rate() -> Rate | None:
     ran = run(["gh", "api", "rate_limit"])
     if ran.code:
         return None
@@ -68,7 +56,6 @@ def rate() -> Rate | None:
 
 
 def _pull(listed: dict) -> Pull:
-    # gh gives null, not an empty list, for a commit that no check ran on yet.
     checks = [_check(each) for each in listed["statusCheckRollup"] or []]
     return Pull(
         listed["number"],

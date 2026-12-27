@@ -1,6 +1,3 @@
-"""The unit cases of records' `repository sync`, by which a conversation of dog on any computer
-starts from what every computer kept."""
-
 from __future__ import annotations
 
 import os
@@ -192,3 +189,32 @@ def test_sync_out_of_github_s_reach_on_a_computer_with_no_clone_exits_2_saying_w
     assert (code, printed) == (2, "")
     assert said.startswith(f"records: git clone --quiet {github}/lovaizu/double.git ")
     assert "failed: " in said
+
+
+def test_sync_clones_with_the_login_of_gh_whatever_login_the_computer_s_git_keeps(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+):
+    """Given GitHub asking git for a login, gh logged in, and a computer whose git keeps another
+    login for GitHub
+    When records runs `repository sync` there
+    Then GitHub got gh's login, which dog's README asks the user for"""
+    github, programs = github_asking_a_login(str(tmp_path))
+    monkeypatch.setenv("PATH", programs + os.pathsep + os.environ["PATH"])
+    monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
+    with open(os.environ["GIT_CONFIG_GLOBAL"], "w", encoding="utf-8") as f:
+        f.write('[credential]\n\thelper = "!echo username=kiyo; echo password=another; :"\n')
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "repository", "sync")[0] == 0
+    assert _read(os.path.join(str(tmp_path), "login")) == GH_LOGIN
+
+
+def test_sync_of_knowledge_that_isn_t_json_goes_on_saying_that_no_values_are_kept(
+    github: str, tmp_path: Any
+):
+    """Given GitHub holding a knowledge.json that isn't JSON, as another writer put it
+    When records runs `repository sync`
+    Then it exits 0 saying that no values are kept, so that dog's start goes on and asks the user
+    only for what it can't read"""
+    pushed_by_hand(github, str(tmp_path), "knowledge.json", "values: judge from the purpose\n")
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + _NONE, "")

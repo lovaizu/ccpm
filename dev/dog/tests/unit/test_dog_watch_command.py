@@ -1,18 +1,17 @@
-"""The unit cases of watch's `pulls`, by which dog hears, with no model and within GitHub's rate
-limit, of each new CI failure on the pull request of a piece on this computer or of its mend, of
-each mend that CI passed, of each piece's pull request merged or closed, and of GitHub out of
-reach."""
-
 from __future__ import annotations
 
 import io
 import json
 import os
+import select
+import subprocess
+import sys
 from typing import Any, Callable
 
 import pytest
 from clock import Clock
 from command_line import Outside
+from dog_files import SCRIPTS
 from outside_double import FOLDER, Double
 from sessions import register
 from sessions.register import Piece, Place
@@ -21,7 +20,6 @@ from watch.command import USAGE, main
 CCPM = "lovaizu/ccpm"
 PIECE = "237-spot-types"
 MEND = "e2e-traces-on-failure"
-# The reset of GitHub's GraphQL limit in the record of `gh api rate_limit`.
 RESET = 1797087113.0
 FIVE_MINUTES = 300.0
 
@@ -41,13 +39,10 @@ OFFLINE = (
 
 
 class _Enough(Exception):
-    """Ends a watch, which runs until it's stopped, once the case's looks are made."""
+    pass
 
 
 class _Looks:
-    """The clock of a case: each pause takes the case's step before the next look, such as gh's
-    answers of it, and the pause after the last look ends the watch."""
-
     def __init__(self, now: float, later: list[Callable[[], None]]) -> None:
         self.fixed = now
         self.later = later
@@ -71,13 +66,11 @@ class _Bench:
         self.capsys = capsys
 
     def runs(self, branch: str, kind: str = register.SESSIONS, repository: str = CCPM) -> None:
-        """A piece's session, or a mend's worktree, on this computer, as sessions keeps it."""
         piece = Piece(repository, branch, os.path.join(self.folder, "checkout"))
         worktree = os.path.join(self.folder, "worktrees", branch)
         register.write(self.data, Place(piece, worktree, "herdr", {}), kind)
 
     def answers(self, **recorded: str) -> Callable[[], None]:
-        """gh's answers from the next look on, by the branch that each is of."""
 
         def give() -> None:
             for branch, name in recorded.items():
@@ -86,11 +79,9 @@ class _Bench:
         return give
 
     def told(self) -> list[dict[str, Any]]:
-        """Each finding that the watch printed, in the order it printed them."""
         return [json.loads(line) for line in self.capsys.readouterr().out.splitlines()]
 
     def looked_at(self) -> list[str]:
-        """The branch of each pull request list that the watch asked gh for, in order."""
         return [
             call["args"][call["args"].index("--head") + 1]
             for call in self.double.calls()
@@ -111,7 +102,6 @@ def bench(
 def _watch(
     bench: _Bench, later: list[Callable[[], None]] | None = None, now: float = RESET - 3600
 ) -> _Looks:
-    """`watch pulls` as dog's conversation runs it, through each look that the case gives."""
     looks = _Looks(now, list(later or []))
     with pytest.raises(_Enough):
         _ran(bench, ["pulls"], looks.clock())
@@ -240,24 +230,33 @@ def test_a_mend_prints_a_finding_once_ci_passed_on_it(bench: _Bench):
     Then the watch prints #251's pass once"""
     bench.runs(MEND, register.MENDS)
     bench.answers(**{MEND: "pr list --head, mend #251 open before its checks"})()
+    told_before: list[dict[str, Any]] = []
+
+    def passes() -> None:
+        told_before.extend(bench.told())
+        bench.answers(**{MEND: "pr list --head, mend #251 open and passed"})()
+
     _watch(
         bench,
         later=[
             bench.answers(**{MEND: "pr list --head, mend #251 open and running"}),
-            bench.answers(**{MEND: "pr list --head, mend #251 open and passed"}),
+            passes,
             bench.answers(**{MEND: "pr list --head, mend #251 open and passed"}),
         ],
     )
-    assert bench.told() == [
-        {
-            "repository": CCPM,
-            "branch": MEND,
-            "pull": 251,
-            "into": "227-solid-2-ways",
-            "commit": "554c6201ec2ead6abb307ecb78b53461ea21a7b0",
-            "ci": "passed",
-        }
-    ]
+    assert (told_before, bench.told()) == (
+        [],
+        [
+            {
+                "repository": CCPM,
+                "branch": MEND,
+                "pull": 251,
+                "into": "227-solid-2-ways",
+                "commit": "554c6201ec2ead6abb307ecb78b53461ea21a7b0",
+                "ci": "passed",
+            }
+        ],
+    )
 
 
 def test_a_mend_prints_a_finding_once_its_commit_statuses_passed_too(bench: _Bench):
@@ -291,6 +290,25 @@ def test_a_mend_prints_a_finding_once_its_commit_statuses_passed_too(bench: _Ben
     )
 
 
+def test_a_mend_with_a_check_that_ended_neutral_prints_its_pass(bench: _Bench):
+    """Given a mend's open #251 whose checks ended, one of them neutral and each other passed
+    When the watch makes its first look
+    Then the watch prints #251's pass"""
+    bench.runs(MEND, register.MENDS)
+    bench.answers(**{MEND: "pr list --head, mend #251 open with a neutral check"})()
+    _watch(bench)
+    assert bench.told() == [
+        {
+            "repository": CCPM,
+            "branch": MEND,
+            "pull": 251,
+            "into": "227-solid-2-ways",
+            "commit": "554c6201ec2ead6abb307ecb78b53461ea21a7b0",
+            "ci": "passed",
+        }
+    ]
+
+
 def test_a_piece_s_pull_request_that_ci_passed_prints_no_finding(bench: _Bench):
     """Given a piece on this computer, not a mend, whose open pull request CI passed
     When the watch makes its first look
@@ -314,17 +332,17 @@ def test_a_mend_merged_prints_no_finding(bench: _Bench):
 def test_each_piece_and_each_mend_on_this_computer_is_looked_at(bench: _Bench):
     """Given two pieces of two repositories on this computer, and a mend
     When the watch makes its first look
-    Then it asks gh for the pull request of each piece, by repository and branch, then the mend's"""
+    Then it asks gh for the pull request of each piece, by repository and branch, then the mend's,
+    in every state, so that a merged or closed one is found"""
     bench.runs("12-invoice-csv", repository="lovaizu/shop")
     bench.runs(PIECE)
     bench.runs(MEND, register.MENDS)
     _watch(bench)
-    assert [call["args"][:5] for call in bench.double.calls() if call["args"][0] == "pr"] == [
-        ["pr", "list", "--repo", CCPM, "--head"],
-        ["pr", "list", "--repo", "lovaizu/shop", "--head"],
-        ["pr", "list", "--repo", CCPM, "--head"],
+    assert [call["args"][:8] for call in bench.double.calls() if call["args"][0] == "pr"] == [
+        ["pr", "list", "--repo", CCPM, "--head", PIECE, "--state", "all"],
+        ["pr", "list", "--repo", "lovaizu/shop", "--head", "12-invoice-csv", "--state", "all"],
+        ["pr", "list", "--repo", CCPM, "--head", MEND, "--state", "all"],
     ]
-    assert bench.looked_at() == [PIECE, "12-invoice-csv", MEND]
 
 
 def test_a_piece_started_while_the_watch_runs_is_looked_at_from_the_next_look(bench: _Bench):
@@ -434,3 +452,34 @@ def test_a_watch_with_no_data_folder_is_refused(bench: _Bench):
         "watch: CLAUDE_PLUGIN_DATA isn't set: run watch with dog's data folder in it.\n",
     )
     assert bench.double.calls() == []
+
+
+def test_a_piece_whose_worktree_holds_no_session_is_not_looked_at(bench: _Bench):
+    """Given a piece whose worktree a stop kept on this computer, with no session in it
+    When the watch makes its first look
+    Then it asks gh for no pull request, as no session runs the piece here until its next start"""
+    bench.runs(PIECE, register.KEPT)
+    _watch(bench)
+    assert bench.looked_at() == []
+
+
+def test_a_finding_reaches_dog_s_conversation_while_the_watch_runs(bench: _Bench):
+    """Given a piece on this computer whose #250 fails, and the watch run as dog's conversation
+    runs it
+    When the watch makes its first look, and pauses
+    Then the finding is there to read before the watch ends"""
+    bench.runs(PIECE)
+    bench.answers(**{PIECE: "pr list --head, #250 open and failing"})()
+    with subprocess.Popen(
+        [sys.executable, os.path.join(SCRIPTS, "watch"), "pulls"],
+        env={**os.environ, "CLAUDE_PLUGIN_DATA": bench.data},
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as watch:
+        assert watch.stdout is not None
+        try:
+            readable, _, _ = select.select([watch.stdout], [], [], 30)
+            line = watch.stdout.readline() if readable else ""
+        finally:
+            watch.kill()
+    assert json.loads(line or "null") == FAILING_250

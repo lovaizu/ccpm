@@ -1,6 +1,3 @@
-"""What each act on a piece, such as its take, its stop, and its end, does with its record in the
-private repository, for the records script and the sessions script alike."""
-
 from __future__ import annotations
 
 import os
@@ -34,7 +31,6 @@ def deactivate(outside: Outside, repository: str, branch: str) -> str:
 
 
 def forget(outside: Outside, repository: str, branch: str) -> str:
-    """For a piece whose first session never started."""
     return _decided_at_once(
         private.of(outside), repository, branch, piece.never_started, "never started on"
     )
@@ -69,20 +65,16 @@ def end(outside: Outside, repository: str, branch: str) -> str:
 
 
 def has_ended(outside: Outside, repository: str, branch: str) -> bool:
-    """Read in the clone as the last sync left it, as the list of the pieces under way is."""
     path = _in(piece.ARCHIVE, repository, branch)
     with private.held(private.of(outside)) as clone:
         return os.path.isfile(os.path.join(clone, path))
 
 
 def text_of(outside: Outside, repository: str, branch: str) -> str:
-    """Taken in from GitHub first, so that what another computer kept reaches the piece at its next
-    start or renewal, and as the clone holds it where GitHub can't be reached, so that the session
-    goes on."""
     path = _in(piece.WORK, repository, branch)
     named = piece.named(repository, branch)
     own = private.of(outside)
-    dogs_session = name.of(own.data, name.SESSION)
+    dogs_session = name.of(own.data, name.DOGS_SESSION)
     if dogs_session is None:
         raise Refused(
             "dog's session has no name kept on this computer, by which the piece's session asks it"
@@ -101,8 +93,6 @@ def all_under_way(outside: Outside) -> list[piece.UnderWay]:
 
 
 def check_runs_here(outside: Outside, repository: str, branch: str) -> None:
-    """Read in the clone as the last take left it, so that a piece's session starts only where
-    dog's records hold the piece on this computer."""
     path = _in(piece.WORK, repository, branch)
     own = private.of(outside)
     with private.held(own) as clone:

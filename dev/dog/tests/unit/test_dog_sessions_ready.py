@@ -1,11 +1,9 @@
-"""The unit cases of sessions' `session check` and `session ready`, by which dog checks that a
-piece's session can start here, and readies its worktree with no session in it."""
-
 from __future__ import annotations
 
 import os
 from typing import Any
 
+import pytest
 from outside_double import PANE
 from private_bench import BRANCH, SHOP
 from sessions_bench import (
@@ -25,8 +23,6 @@ from sessions_bench import (
 
 
 def _held_before_dog(shop: Bench, folder: str) -> str:
-    """A worktree of the checkout that holds the piece's branch, as GitHub holds it, which the
-    user or a tool made before dog, so that no record of dog's keeps it."""
     git(shop.checkout, "branch", BRANCH)
     git(shop.checkout, "push", "--quiet", "origin", BRANCH)
     worktree = os.path.join(folder, "made-before-dog")
@@ -92,7 +88,8 @@ def test_ready_with_herdr_makes_herdrs_worktree_where_start_then_runs_claude(sho
     When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, then `session start`
     Then ready exits 0 printing herdr's worktree, made on a new branch from GitHub's main with no
     agent in it, and start exits 0 printing the same worktree, having had herdr open it and
-    started claude in its pane with rn's start, the request, and the piece's text"""
+    started claude in its pane with rn's start, the request, and the piece's text. herdr makes the
+    worktree, as it shows the user only the worktrees that it made"""
     worktree = herdr_worktree(shop, BRANCH)
     assert ready(shop, herdr=True) == (0, worktree + "\n", "")
     assert calls(shop) == [
@@ -237,6 +234,21 @@ def test_ready_with_herdr_of_a_branch_another_worktree_holds_that_herdr_cant_ope
     )
 
 
+def test_ready_of_a_branch_that_the_user_s_checkout_holds_takes_it_for_no_worktree(shop: Bench):
+    """Given the user's checkout with 12-invoice-csv checked out, and no other worktree of it
+    When sessions runs `session ready` for it outside herdr
+    Then it exits 2 with git's words on the worktree that it couldn't add, and the checkout stays on
+    the branch"""
+    git(shop.checkout, "checkout", "--quiet", "-b", BRANCH)
+    code, printed, said = ready(shop, herdr=False)
+    assert (code, printed) == (2, "")
+    assert said.startswith(
+        f"sessions: git worktree add --quiet {own_worktree(shop, BRANCH)} {BRANCH}"
+        f" in {shop.checkout} failed: "
+    )
+    assert git(shop.checkout, "branch", "--show-current") == BRANCH
+
+
 def test_ready_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
     """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
     When sessions runs `session ready` for it
@@ -319,3 +331,20 @@ def test_ready_of_a_branch_whose_commits_here_github_lacks_gives_gits_words(
         f" {shop.checkout} failed: "
     )
     assert not os.path.exists(own_worktree(shop, BRANCH))
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://github.com/lovaizu/shop",
+        "https://github.com/lovaizu/shop.git",
+        "git@github.com:lovaizu/shop.git",
+    ],
+)
+def test_check_takes_each_form_of_address_that_git_keeps_for_github(shop: Bench, origin: str):
+    """Given the user's checkout of lovaizu/shop, whose origin is GitHub's address over HTTPS, with
+    or without .git, or over SSH
+    When sessions runs `session check` for it
+    Then it exits 0"""
+    git(shop.checkout, "remote", "set-url", "origin", origin)
+    assert sessions(shop, False, "session", "check", SHOP, BRANCH, shop.checkout) == (0, "", "")

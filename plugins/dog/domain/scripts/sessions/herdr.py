@@ -1,7 +1,3 @@
-"""How a piece's session runs where dog's own conversation runs in herdr: as herdr's agent in the
-workspace of the piece's worktree, which stays once the session ends, so that the user sees and
-opens it where they run the rest of their work."""
-
 from __future__ import annotations
 
 import json
@@ -17,13 +13,8 @@ from sessions.register import Piece, Place
 from sessions.turn import Shown
 
 WAY = "herdr"
-# herdr's code for an agent that stopped at a question of its interface as it started, such as
-# Claude Code's question whether to trust the folder.
 _NOT_READY = "agent_not_ready"
-# Claude Code's own command that ends it, which leaves the pane at its shell, so that the
-# workspace and its worktree stay where the user works, as herdr ends an agent only with its pane.
 _EXIT = "/exit"
-# herdr's word for an agent at rest is done until the user has seen it there, and idle after.
 _AT_REST = ("idle", "done")
 
 
@@ -34,7 +25,6 @@ class _Failed(Exception):
 
 
 def made(piece: Piece, _: str) -> Place:
-    """By herdr, where herdr puts it, as herdr shows the user only the worktrees that it made."""
     return _place(
         piece,
         _herdr(
@@ -56,7 +46,6 @@ def opened(piece: Piece, worktree: str) -> Place:
 def start(launch: Launch) -> Place:
     piece = launch.place.piece
     try:
-        # Opened again, as the user may have closed its workspace, which leaves the worktree.
         session = _open(piece, launch.place.worktree)
         _run_agent(session.ids["pane"], launch)
     except _Failed as failed:
@@ -90,8 +79,6 @@ def remove(place: Place, loss_confirmed: bool) -> None:
     try:
         _herdr("worktree", "remove", "--workspace", place.ids["workspace"], *force)
     except _Failed:
-        # The user may have closed the workspace in herdr, which ends the session and leaves the
-        # worktree behind.
         checkout.remove(place.piece.checkout, place.worktree, loss_confirmed)
 
 
@@ -118,8 +105,6 @@ def _place(piece: Piece, told: dict[str, Any]) -> Place:
 
 
 def _run_agent(pane: str, launch: Launch) -> None:
-    # herdr names an agent by a name unique among its live agents, as each pane's ID is. A name
-    # takes lowercase letters alone, while a pane's ID such as wB:p1 holds capitals.
     name = "dog-" + pane.replace(":", "-").lower()
     options = ("--", *launch.options) if launch.options else ()
     _herdr("agent", "start", name, "--kind", "claude", "--pane", pane, *options)
