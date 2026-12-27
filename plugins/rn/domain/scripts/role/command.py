@@ -1,12 +1,11 @@
-"""What rn's hooks do, so that no instruction to an AI or restart of it holds what must happen
-every time."""
+"""What rn's hook does once one of rn's roles ends, so that no instruction to a role or restart of
+it holds what must happen every time."""
 
 from __future__ import annotations
 
 import json
 import os
 from collections.abc import Sequence
-from typing import Any
 
 from agent import RN_AGENT
 from fault import Answer, Wrong
@@ -14,27 +13,17 @@ from place import WorkPlace, of_folder
 from repository import trial
 from steering import closed, rounds, taken
 
-from role import report
-
-USAGE = (
-    "usage: role ended      (Claude Code's input of SubagentStop on stdin)\n"
-    "       role reported   (Claude Code's input of UserPromptSubmit on stdin)\n"
-)
+USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as the inspector gives its findings in its reply alone.
 _ROLES = {"generator", "refactorer", "evaluator", "fixer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
-    if list(argv) == ["reported"]:
-        return report.shown(json.loads(given), plugin_root)
-    if list(argv) == ["ended"]:
-        return _ended(json.loads(given), plugin_root)
-    return 2, "", USAGE
-
-
-def _ended(hook: dict[str, Any], plugin_root: str) -> Answer:
     """2 keeps the role going with the message until its result holds, or its reply says why the
     work doesn't go on from it."""
+    if list(argv) != ["ended"]:
+        return 2, "", USAGE
+    hook = json.loads(given)
     agent = str(hook.get("agent_type") or "")
     role = agent[len(RN_AGENT) :]
     if not agent.startswith(RN_AGENT) or role not in _ROLES:

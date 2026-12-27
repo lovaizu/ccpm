@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import threading
 from typing import Any
 
@@ -607,72 +606,3 @@ def test_a_task_that_ends_its_stage_moves_the_work_to_the_next(made: WorkPlace) 
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]
-
-
-REPORT = (
-    "<task-notification>\n<task-id>ae6d</task-id>\n<status>completed</status>\n"
-    '<summary>Agent "Search the hooks" finished</summary>\n<result>A</result>\n'
-    "</task-notification>"
-)
-HOLDS = "This part of rn's orchestrator.md holds now, as at every turn:\n\n"
-
-
-def reported(prompt: str, plugin_root: str, **more: str) -> tuple[int, str, str]:
-    given = json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": prompt, **more})
-    return main(["reported"], given, plugin_root)
-
-
-def context(printed: str) -> str:
-    output = json.loads(printed)["hookSpecificOutput"]
-    assert output["hookEventName"] == "UserPromptSubmit"
-    return output["additionalContext"]
-
-
-def test_an_agents_report_shows_the_section_on_the_tasks_as_it_stands(tmp_path: Any) -> None:
-    """Given a plugin whose orchestrator.md has the section The tasks between two others.
-    When a background agent's report comes.
-    Then it gives the line that says the part holds, and the section from its heading to the
-    next heading."""
-    text = "## Steps\n\n### The tasks\n\nPull.\n\n- Again.\n\n### On `/rn:up`\n\nFind.\n"
-    write_files(str(tmp_path), {"domain/orchestrator.md": text})
-    code, printed, err = reported(REPORT, str(tmp_path))
-    assert (code, err) == (0, "")
-    assert context(printed) == HOLDS + "### The tasks\n\nPull.\n\n- Again."
-
-
-def test_the_shipped_orchestrator_holds_the_section_on_the_tasks() -> None:
-    """Given rn as it ships.
-    When a background agent's report comes.
-    Then it gives the section The tasks, with no heading after its own."""
-    said = context(reported(REPORT, rn_files.RN)[1])
-    assert said.startswith(HOLDS + "### The tasks\n\n")
-    assert "\n#" not in said[len(HOLDS) :]
-
-
-@pytest.mark.parametrize(
-    ("prompt", "more"),
-    [
-        ("Why is <result> empty in <task-notification>?", {}),
-        ("<task-notification>\n<summary>Background command finished</summary>", {}),
-        (REPORT, {"agent_id": "a1"}),
-    ],
-    ids=["users-own", "commands-notice", "in-a-subagent"],
-)
-def test_a_prompt_that_brings_the_orchestrator_no_report_shows_nothing(
-    prompt: str, more: dict[str, str]
-) -> None:
-    """Given rn as it ships.
-    When the user's own prompt, a background command's notice, or a report in a subagent comes.
-    Then it gives nothing."""
-    assert reported(prompt, rn_files.RN, **more) == (0, "", "")
-
-
-def test_a_hook_that_cant_run_lets_the_prompt_go_on(tmp_path: Any) -> None:
-    """Given the hook's command in the skill up, and a plugin root that holds no script.
-    When Claude Code runs it.
-    Then it ends with 1, as 2 would block the prompt, and the report would be lost."""
-    with open(os.path.join(rn_files.RN, "skills", "up", "SKILL.md"), encoding="utf-8") as f:
-        command = f.read().split("command: ", 1)[1].splitlines()[0]
-    env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(tmp_path)}
-    ran = subprocess.run(["sh", "-c", command], input="{}", env=env, text=True, check=False)
-    assert ran.returncode == 1

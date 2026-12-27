@@ -23,26 +23,7 @@
     "what": "Have rn itself divide the user's work, run its parts at the same time, and change how it goes about the work with each new fact, so that its user reaches the purpose of their work the soonest that it can be reached, at the same quality.",
     "why": "The user waits longer than the work needs in work after work, as rn is told to run work at the same time but not how to think so as to divide it."
   },
-  "tasks": [
-    {
-      "id": "005",
-      "task": "Show rn's orchestrator the section `The tasks` of its orchestrator.md with each background agent's report, by a `UserPromptSubmit` hook in the frontmatter of plugins/rn/skills/up/SKILL.md that runs a subcommand of plugins/rn/domain/scripts/role, with its unit tests in dev/rn/tests/unit/.",
-      "kind": "code",
-      "rests_on": [
-        "The user chose this form on 2026-12-27: each time a role's result reaches rn's orchestrator, the section on planning is shown with it, in the form in which it worked in 11 of 12 replays. That form is the line `This part of rn's orchestrator.md holds now, as at every turn:`, an empty line, and the section word for word, from its heading to the next heading.",
-        "The section has one source, orchestrator.md of the plugin that runs. The hook reads it there at each report, and no copy of it stands anywhere. orchestrator.md isn't changed.",
-        "Seen in real sessions of Claude Code 2.1.358: `UserPromptSubmit` runs as a background agent's report comes, both while the session idles and while it's in the midst of a turn, with the whole `<task-notification>` as `prompt`. Its `hookSpecificOutput.additionalContext` reaches the AI beside the report, over 9,000 characters whole. The input names no `agent_type`.",
-        "A background agent's report holds `<result>`, and a background command's notice holds none. rn's orchestrator starts its searches and role-plays as `general-purpose` agents, so a report counts whatever its agent's type.",
-        "A hook in a skill's frontmatter runs only in a session that called the skill, seen in a real session, so the user's other sessions and prompts never meet it. It's gone after `claude --resume` until `/rn:up` is called again.",
-        "It prints nothing for the user's own prompt, for any other notice, and in a subagent, which the input's `agent_id` tells. It never stops a prompt: where it can't do its work, the prompt goes on without the section.",
-        "The least code and the least tests, which hold what the hook gives for a report, that it gives nothing for each other prompt, and that the section is found in the orchestrator.md that ships."
-      ],
-      "stage": "development-and-tests",
-      "next": "orchestrator",
-      "evaluated": 1,
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
@@ -65,7 +46,8 @@
     "The user chose on 2026-12-27 to take the printed line out and to have the section on planning shown with each role's result instead, in the form that worked in 11 of 12 replays. It's checked in this order: that it comes with a result in a real session, and then once, by one who didn't make it, at the moments Q, R, and N. If it works, #344 goes on for real on it. If it doesn't, no next mend is proposed, and the user decides what becomes of #346.",
     "The one agreed verification of the section shown by the hook, nine replays at Q, R, and N, each of which got the section whole: rn took a part that could start out of a waiting task and started it in 2 of 9, both at Q (2 of 3; R 0 of 3, N 0 of 3). At Q and R together it's 2 of 6, against 11 of 12 where the same words stood inside the message of the result, and 0 of 10 with nothing. One plan grew from 20 tasks to 33. Why 7 of 9 left the waiting tasks whole isn't shown. No started task needed an open answer. The hook doesn't give the form that worked: Claude Code hands its text over as a message of its own that starts with `UserPromptSubmit hook additional context:`, and not inside the result's message.",
     "At N two of the three replays read real records of #344's later work outside their box, in ~/.local/share/ccpm-344, so N shows less than Q and R.",
-    "No next mend is proposed. Task 005 goes no further till the user says what becomes of #346."
+    "The user set #346 down on 2026-12-27: the hook goes out, as it isn't shown to work. What stays is that each task records what it waits for, and that every task that can start is printed. The issue stays open, as rn's changing the plan by each new fact isn't reached, no other mend of it is started now, and #344 goes on with the rn of this branch.",
+    "To take it up again: the moments come from #344's session fc5cbd32-8b1d-49c0-bbca-732695574de0, cut before the rows 706 (Q), 837 (R), and 988 (N), counted from 0, with that row as the message, and the repository as of 2ad40125f, 98ebac942, and 98ebac942 with task 005 closed. The records of the trials stand in this folder's history: tasks/004 at d97aaa4bf, and tasks/005 at c5ff8db9b. The trials' own folders and transcripts are deleted."
   ],
   "flow": {
     "stages": [

@@ -86,6 +86,25 @@
       "evaluated": 1,
       "entry": "01-content",
       "closed": "canceled"
+    },
+    {
+      "id": "005",
+      "task": "Show rn's orchestrator the section `The tasks` of its orchestrator.md with each background agent's report, by a `UserPromptSubmit` hook in the frontmatter of plugins/rn/skills/up/SKILL.md that runs a subcommand of plugins/rn/domain/scripts/role, with its unit tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "The user chose this form on 2026-12-27: each time a role's result reaches rn's orchestrator, the section on planning is shown with it, in the form in which it worked in 11 of 12 replays. That form is the line `This part of rn's orchestrator.md holds now, as at every turn:`, an empty line, and the section word for word, from its heading to the next heading.",
+        "The section has one source, orchestrator.md of the plugin that runs. The hook reads it there at each report, and no copy of it stands anywhere. orchestrator.md isn't changed.",
+        "Seen in real sessions of Claude Code 2.1.358: `UserPromptSubmit` runs as a background agent's report comes, both while the session idles and while it's in the midst of a turn, with the whole `<task-notification>` as `prompt`. Its `hookSpecificOutput.additionalContext` reaches the AI beside the report, over 9,000 characters whole. The input names no `agent_type`.",
+        "A background agent's report holds `<result>`, and a background command's notice holds none. rn's orchestrator starts its searches and role-plays as `general-purpose` agents, so a report counts whatever its agent's type.",
+        "A hook in a skill's frontmatter runs only in a session that called the skill, seen in a real session, so the user's other sessions and prompts never meet it. It's gone after `claude --resume` until `/rn:up` is called again.",
+        "It prints nothing for the user's own prompt, for any other notice, and in a subagent, which the input's `agent_id` tells. It never stops a prompt: where it can't do its work, the prompt goes on without the section.",
+        "The least code and the least tests, which hold what the hook gives for a report, that it gives nothing for each other prompt, and that the section is found in the orchestrator.md that ships."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }

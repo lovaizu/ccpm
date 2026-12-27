@@ -4,7 +4,7 @@
 
 ### Changed
 
-- rn starts from your request on all the work that waits for nothing, changes its plan at each new fact, and tells you why the way it goes is the soonest.
+- rn starts from your request on all the work that waits for nothing, and its record names what each other part waits for.
 
 ## [0.19.0] - 2026-12-26
 
