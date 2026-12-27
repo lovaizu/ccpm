@@ -1,0 +1,5 @@
+{"kind": "a", "repo": "ccpm", "slug": "lovaizu/ccpm", "issue": "fixed/issue-344.json",
+ "request": "/rn:up https://github.com/lovaizu/ccpm/issues/344",
+ "messages": [{"at": 600, "file": "fixed/msg-a/1.txt"}, {"at": 1200, "file": "fixed/msg-a/2.txt"},
+              {"at": 1800, "file": "fixed/msg-a/3.txt"}],
+ "cap_minutes": 600}
