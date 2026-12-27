@@ -15,6 +15,7 @@ from typing import Any
 
 from place import WorkPlace
 from repo_files import git, write_files
+from steering.older import ENGLISH
 
 TOP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 3))
 RN = os.path.join(TOP, "plugins", "rn")
@@ -115,14 +116,7 @@ def target_of(value: dict[str, Any]) -> dict[str, Any]:
 # The stages' names that the steering's schema gives in English, which a purpose stage starts
 # with before the language of the talk is settled, and in Japanese, which the walkthrough's user
 # settled.
-STARTING_NAMES = {
-    "purpose": "Purpose and intent",
-    "architecture": "Architecture",
-    "making": "Making and testing",
-    "refactoring": "Refactoring",
-    "inspection": "Inspection",
-    "left-out": "left out",
-}
+STARTING_NAMES = dict(ENGLISH)
 NAMES = {
     "purpose": "目的と意図",
     "architecture": "アーキテクチャ",

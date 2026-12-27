@@ -19,7 +19,7 @@ _STAGES = {
     "development-and-tests": "making",
 }
 # In English, as an older rn's records name no language of the talk, or stages that are no more.
-_NAMES = {
+ENGLISH = {
     "purpose": "Purpose and intent",
     "architecture": "Architecture",
     "making": "Making and testing",
@@ -81,7 +81,7 @@ def _flow(flow: Any) -> Any:
     if read.get("at") in _STAGES:
         read["at"] = _STAGES[read["at"]]
     if isinstance(read.get("names"), dict) and "hearing" in read["names"]:
-        read["names"] = dict(_NAMES)
+        read["names"] = dict(ENGLISH)
     return read
 
 
@@ -108,7 +108,7 @@ def _course(inspected: bool, tasks_left: bool) -> dict[str, Any]:
         {"stage": "making"},
         {"stage": "inspection", "word": "given" if inspected else "awaited"},
     ]
-    flow: dict[str, Any] = {"stages": stages, "names": dict(_NAMES)}
+    flow: dict[str, Any] = {"stages": stages, "names": dict(ENGLISH)}
     if tasks_left:
         flow["at"] = "making"
     elif not inspected:

@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 import rn_files
-from steering.older import closed, read
+from steering.older import ENGLISH, closed, read
 
 NAMES = rn_files.STARTING_NAMES
 
@@ -168,3 +168,11 @@ def test_a_task_out_of_any_form_is_left_to_the_schema() -> None:
     schema's check names it."""
     value = {**rn_files.older(()), "tasks": [1]}
     assert read(value) == {**as_read((), course("making")), "tasks": [1]}
+
+
+def test_an_older_works_names_are_those_that_the_user_knows() -> None:
+    """Given the English names that this rn's schema gives the stages.
+    When an older rn's names are read.
+    Then they're the same, word for word."""
+    names = rn_files.schema()["definitions"]["names"]["properties"]
+    assert all(f"`{said}` in English" in names[key]["description"] for key, said in ENGLISH.items())
