@@ -42,8 +42,8 @@
         "The repository holds 100% statement and branch coverage of the code, and each test's docstring states its Given, When, and Then."
       ],
       "stage": "development-and-tests",
-      "evaluated": 1,
       "next": "fixer",
+      "evaluated": 1,
       "entry": "02-fix"
     },
     {
@@ -51,7 +51,9 @@
       "task": "Have plugins/rn/domain/orchestrator.md lead rn so that whatever rests on nothing unfinished is under way from the hearing to the end, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "It starts only once the pinpoints' hypotheses and what the trials measure are committed, and the pinpoints on main's rn have shown where it keeps a part waiting that rests on nothing. It mends only what they or the records of real runs show, at the cause.",
+        "Three runs each on main's rn showed where it keeps the user waiting, and where it doesn't. During an open hearing it started the searches beside a slow run in three of three, but in none a part of the deliverables that rested neither on that run nor on an answer, as the text opens the hearing `with no tree and no task`. In none did it act on a 40-minute step of the chain that set the end, and one run made the README alone before the code, by `the README, leads what's built under it`. In none did its message say what each waiting part waits for, as the text asks only for `the tasks left, and each change`. A small feature was split into two makers in two of three, likely by `one feature ... too`. In one of three it made parts wait on a file they shared.",
+        "These went well three times of three on main, so the text that leads there keeps its effect: starting what a role's end frees and a part that the plan lacked, starting at once what the user adds, and starting all ready parts of a resumed work. A row of steps in the request was taken for what rests on what in two of three.",
+        "`steering`'s hearing no longer refuses tasks. The whole text is weighed again by one purpose, the user's wait for the longest chain, said where every step reads it, so that no stage, no step, and no line has a rule of its own on what runs at once. What such a line said twice, or only for one stage, goes.",
         "What the scripts print and take, as task 001 made them: `steering due` prints the stage's line (`hear`, `hand-over`, `waiting`, `inspect`, or `ended`) only at an open hearing or where the current stage holds no task, then `make <id> <kind> <next>` for each task with no `waits_for`, whatever its stage, then `wait <id> <kind> <awaited>...` for each that waits, then the line for the user. A task's `waits_for` lists ids, `+<place>` for another new task of the same aim, or words for what else is awaited, given whole at each aim. A completed task leaves the lists by itself; words leave by an aim. `aim` takes tasks from the open hearing on, each with its stage of the basic flow. `start` refuses no task that waits. A task of a later stage that names no wait counts as ready, a refactoring among them, and so does each in a record that an older rn wrote, until an aim gives it what it waits for.",
         "The role-play of leading a large, mixed work wrote down where the AI judges, and by what. A true dependency is one where you can name what the later part reads of the earlier one's result; an order in a list with no such thing runs together. Most waits are for one finding or one agreed form and not for a role's end, so what waits can start on that part.",
         "From the same role-play: before the user agreed to anything, what holds under every likely answer can go, such as looking, measuring, trying what exists, and drafts kept apart, but no change that others see. An early start is worth it where its loss is one role's work that nothing was built on. The chain that sets the end is added up anew at each event from the work left on it, and it's shortened by starting its first part at once, dividing its slow part, passing a finding on before a role ends, and trying one judgment small before the whole. Time saved on another chain doesn't reach the user.",
@@ -81,7 +83,8 @@
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
     "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
-    "The work is about parallel work alone. A widening to rn's other improvements on 2026-12-27 was taken back the same day, before any wording changed, with the pinpoints that served only those. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344."
+    "The work is about parallel work alone. A widening to rn's other improvements on 2026-12-27 was taken back the same day, before any wording changed, with the pinpoints that served only those. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
+    "The hearing's pinpoint passes only where a part of the deliverables that rests on nothing unfinished starts too, not the searches alone. Its first criterion, fixed before the runs on main, asked for the searches alone, and those runs showed that it missed the fault that lovaizu/ccpm#346 names. It was changed before any wording was."
   ],
   "flow": {
     "stages": [
