@@ -91,14 +91,15 @@ on stdin and prints the planner's start, then what's due while it plans, which s
 reply. rn's hook takes each role's result as a fact, so give it each other fact that could change
 the plan, as it comes: the user's request as they made it, what they meant by each later word, what
 a subagent of yours found, what you weighed of a result, and each question that you ask the user,
-with what turns on its answer. Start none of that till a plan names the question or the answer comes,
-as a plan made before you asked doesn't know of it.
+with what turns on its answer. Start none of that till a plan names the question or the answer
+comes, as a plan made before you asked doesn't know of it.
 
 Where `due` prints `plan`, weigh the result first and give what you weighed as you ask, as the
 planner would else plan on a finding that you'd set aside. Give empty stdin where you have nothing
 to add, or where a plan is still awaited and no planner runs, such as after a stop. Run one planner
 at a time, as two would write one plan: while one runs, still give each fact as it comes, but start
-no other, and ask again once it ends.
+no other, and ask again once it ends. Its reply names each task under way that its plan cancels:
+stop that task's role, as the steering takes its result no more.
 
 ### On `/rn:up`
 
@@ -219,8 +220,9 @@ arrangements in a piece's text. Each is an alias, such as `opus`, as the Agent t
 
 - Where neither gives a part's model and the flow hasn't ended, ask for it once before any role but
   the planner starts, at a hearing once you've settled the language of the talk, and keep their
-  answer as a decision. Recommend `opus` for yourself and `sonnet` for each role, as the part that
-  judges then keeps its quality while the rest spends less of their usage.
+  answer as a decision. Until then, the planner runs on `sonnet`. Recommend `opus` for yourself and
+  `sonnet` for each role, as the part that judges then keeps its quality while the rest spends less
+  of their usage.
 - A model that they name for this work is a decision too, wherever they name it, such as in the
   request that starts the work. It takes the place of the one before for that part. Each later aim
   keeps these decisions until they change them, as every later start of a role turns on them.

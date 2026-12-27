@@ -71,6 +71,16 @@ def test_a_task_whose_needs_arent_named_waits() -> None:
     assert due(held, set()) == [line, where.line(held["flow"])]
 
 
+def test_a_task_under_way_whose_needs_arent_named_is_due_to_its_next_role() -> None:
+    """Given a steering that an older rn wrote, whose command is under way and names no needs.
+    When what's due is asked.
+    Then the command is due to make."""
+    held = rn_files.steering((rn_files.COMMAND_ID,))
+    del held["tasks"][0]["needs"]
+    want = ["make\t001\tcode\tgenerator", where.line(held["flow"])]
+    assert due(held, {rn_files.COMMAND_ID}) == want
+
+
 def test_a_stage_with_no_task_says_its_line_before_the_later_stages_tasks() -> None:
     """Given a steering standing in the requirements, their word awaited, with no task of theirs,
     and a task of the design that needs nothing.

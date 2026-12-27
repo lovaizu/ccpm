@@ -42,6 +42,9 @@ def _tasks(tasks: list[dict[str, Any]], flow: Flow, hold: bool, begun: set[str])
     made, waiting = [], []
     for each in tasks:
         lacked = needs.lacked(each, left)
+        # One under way had what it needs as it started, even where an older rn named none.
+        if lacked is None and each["id"] in begun:
+            lacked = []
         planless = not takes(flow, each["stage"]) or (hold and each["id"] not in begun)
         if lacked == [] and planless:
             waiting.append(f"waits\t{each['id']}\tthe plan")

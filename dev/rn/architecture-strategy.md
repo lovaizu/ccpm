@@ -61,6 +61,9 @@
 - Stage: one step of the Flow, such as the design.
 - Sign-off: the approval that ends a Stage.
 - Task: what to make, mend, or refactor in a Stage.
+- Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
+  user has the work done.
+- Fact: something new that could change the Plan, such as the user's words or a role's Result.
 
 ![rn's terms: how a task's deliverables are made](images/concepts-task.svg)
 

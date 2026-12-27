@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 620">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 740">
   <title>rn's terms: the work and what it aims at</title>
   <style>
     svg { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif; }
@@ -46,7 +46,7 @@
       <path class="head" d="M0,0 L10,5 L0,10 z"/>
     </marker>
   </defs>
-  <rect class="bg" x="0" y="0" width="1150" height="620"/>
+  <rect class="bg" x="0" y="0" width="1150" height="740"/>
   <rect class="box" x="330" y="40" width="200" height="60" rx="0"/>
   <text class="name mid" x="430" y="75" text-anchor="middle">Work</text>
   <rect class="box" x="40" y="180" width="200" height="60" rx="0"/>
@@ -69,6 +69,10 @@
   <text class="name mid" x="720" y="495" text-anchor="middle">Stage</text>
   <rect class="box" x="910" y="460" width="200" height="60" rx="0"/>
   <text class="name mid" x="1010" y="495" text-anchor="middle">Sign-off</text>
+  <rect class="box" x="40" y="600" width="200" height="60" rx="0"/>
+  <text class="name mid" x="140" y="635" text-anchor="middle">Fact</text>
+  <rect class="box" x="330" y="600" width="200" height="60" rx="0"/>
+  <text class="name mid" x="430" y="635" text-anchor="middle">Plan</text>
   <path class="line" d="M430,100 L430,176" marker-end="url(#arrow)"/>
   <text class="label small halo end" x="420" y="142" text-anchor="end">is kept in</text>
   <path class="line" d="M330,210 L244,210" marker-end="url(#arrow)"/>
@@ -82,7 +86,7 @@
   <path class="line" d="M140,240 L140,316" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="150" y="282" text-anchor="start">is served by</text>
   <path class="line" d="M240,350 L326,350" marker-end="url(#arrow)"/>
-  <text class="label small halo mid" x="283" y="340" text-anchor="middle">is met by</text>
+  <text class="label small halo mid" x="272" y="340" text-anchor="middle">is met by</text>
   <path class="line" d="M430,240 L430,316" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="440" y="282" text-anchor="start">aims at</text>
   <path class="line" d="M530,350 L616,350" marker-end="url(#arrow)"/>
@@ -93,9 +97,17 @@
   <text class="label small halo mid" x="577" y="480" text-anchor="middle">holds</text>
   <path class="line" d="M820,490 L906,490" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="863" y="480" text-anchor="middle">waits on</text>
-  <text class="frame-name start" x="40" y="590" text-anchor="start">Legend</text>
-  <rect class="box" x="115" y="575" width="36" height="22" rx="0"/>
-  <text class="label small start" x="159" y="590" text-anchor="start">term</text>
-  <path class="line" d="M240,586 L276,586" marker-end="url(#arrow)"/>
-  <text class="label small start" x="286" y="590" text-anchor="start">relation, read from the term at the arrow's start to the one at its head</text>
+  <path class="line" d="M350,240 L350,270 L310,270 L310,570 L140,570 L140,596" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="225" y="560" text-anchor="middle">holds</text>
+  <path class="line" d="M310,570 L370,570 L370,596" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="341" y="560" text-anchor="middle">holds</text>
+  <path class="line" d="M240,630 L326,630" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="283" y="620" text-anchor="middle">changes</text>
+  <path class="line" d="M430,600 L430,524" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="440" y="566" text-anchor="start">holds</text>
+  <text class="frame-name start" x="40" y="710" text-anchor="start">Legend</text>
+  <rect class="box" x="115" y="695" width="36" height="22" rx="0"/>
+  <text class="label small start" x="159" y="710" text-anchor="start">term</text>
+  <path class="line" d="M240,706 L276,706" marker-end="url(#arrow)"/>
+  <text class="label small start" x="286" y="710" text-anchor="start">relation, read from the term at the arrow's start to the one at its head</text>
 </svg>

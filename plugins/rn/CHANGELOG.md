@@ -4,7 +4,7 @@
 
 ### Changed
 
-- A planner of rn's own divides your work to run in parallel and plans it again as facts come in, and each progress message says what decides when you have it all, so you get the result sooner.
+- rn divides your work into parts that run at the same time, divides it again as results come in, and tells you what decides when you have it all.
 
 ## [0.19.0] - 2026-12-26
 

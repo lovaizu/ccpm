@@ -612,28 +612,39 @@ def test_closed_tasks_of_another_version_out_of_this_rns_form_are_named(made: Wo
 
 
 def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: WorkPlace) -> None:
-    """Given a steering of another version whose command waits on next weigh, as an older rn
-    wrote the orchestrator's weighing, in 01-content.
+    """Given a steering of another version whose tasks name no needs, the command waiting on next
+    weigh, as an older rn wrote the orchestrator's weighing, with a Round in 01-content.
     When `steering due` runs, then the command's next role is started.
-    Then each task waits with its needs not named yet, the command's role is the orchestrator,
-    which is given the folder of its Rounds, and the steering stays as it was."""
+    Then the plan is due, the command is due to the orchestrator, which is given the folder of its
+    Rounds, the guide waits, and the steering stays as it was."""
     value = rn_files.older()
     value["rn"] = "0.14.1"
     value["tasks"][0].update(next="weigh", entry="01-content")
     steering(made, value)
+    os.makedirs(os.path.join(rounds_of(made), "01-content"))
     line = "hearing › [development and tests] › inspection"
-    assert call(made, "due") == (
-        0,
-        "".join(f"waits\t{key}\tits needs aren't named yet\n" for key in rn_files.IDS)
-        + f"{line}\n",
-        "",
-    )
+    waits = f"waits\t{rn_files.GUIDE_ID}\tits needs aren't named yet\n"
+    due = f"plan\n{make('001', 'code', 'orchestrator')}{waits}{line}\n"
+    assert call(made, "due") == (0, due, "")
     assert call(made, "start", rn_files.COMMAND_ID) == (
         0,
         f"orchestrator\t{rounds_of(made)}{os.sep}\n",
         "",
     )
     assert unchanged(made)
+
+
+def test_a_work_whose_tasks_name_no_needs_is_planned_once(made: WorkPlace) -> None:
+    """Given a steering of this rn's version number whose tasks name no needs, neither under way.
+    When a planner is started with nothing on stdin, and its plan of those tasks is taken.
+    Then it's started with a fact that says so, and after the plan no fact waits and each task is
+    due to make."""
+    steering(made, rn_files.older())
+    code, out, _ = asks(made, "")
+    assert (code, "Fact: some tasks name no needs yet\n" in out) == (0, True)
+    assert planned(made, *rn_files.tasks()) == (0, "", "")
+    assert "facts" not in held(made)
+    assert call(made, "due")[1].startswith(f"{make('001', 'code')}{GUIDE_DUE}")
 
 
 def test_a_closed_task_that_an_older_rn_wrote_with_weigh_is_read(made: WorkPlace) -> None:

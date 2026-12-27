@@ -18,11 +18,11 @@ purpose is divided.
    cause of its fault, so where no one has seen that yet, finding it is a task, one for each guess,
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
-3. Each task not begun, one with no `entry`, is taken apart, whether it waits or is free to start,
-   to find what in it can go on beside the rest, or before what it waits for, such as what only one
-   of its files, targets, or cases turns on. `apart.md`, in the folder of `Plan`, holds a line for
-   each: the task, what it waits for or that it's free, the parts that can go on at once or why
-   none can, and what the plan does with them.
+3. Each task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, whether it
+   waits or is free to start, to find what in it can go on beside the rest, or before what it waits
+   for, such as what only one of its files, targets, or cases turns on. `apart.md`, in the folder of
+   `Plan`, holds a line for each: the task, what it waits for or that it's free, the parts that can
+   go on at once or why none can, and what the plan does with them.
 4. The longest chain of tasks, which decides when the user has it all, is divided until a further
    cut would end the work no sooner. A part becomes a task of its own only where it can start
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
@@ -63,5 +63,5 @@ rn's rules for these steps:
 
 The orchestrator acts on `Plan` and its `end` as checked, so claim only what you saw, and mark the
 rest an assumption. End your last message with the absolute path of `Plan` alone on its last line,
-after a line on what stopped you where something did, and one naming each task with an `entry`
-that the plan cancels, as its role still runs.
+after a line on what stopped you where something did, and one naming each task that has begun
+and that the plan cancels, as its role still runs.
