@@ -1,20 +1,490 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The people whom a product made with rn is for come closer to what they're after, and rn's user knows it from the real thing without having to find the faults.",
+    "opportunities": [
+      {
+        "opportunity": "What rn makes runs right and passes its tests, yet its users still fail to reach their aim, and I'm the one who finds it.",
+        "solutions": [
+          {
+            "solution": "Each deliverable is made and tried by playing the one who uses it, and each work ends with its user played on the real thing, which says whether it came closer to its purpose.",
+            "target": true,
+            "assumptions": [
+              "With no one pointing anything out, rn finds and mends what makes spot's code hard to change.",
+              "Given an earlier version of spot's code, rn finds where it fails its users, and more of it than rn 0.19.0 does on the same code.",
+              "Each best practice alone makes a good deliverable where no other deliverable of rn's exists."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn make a product up to where it can be judged, on the real thing, that its users come closer to what they're after.",
+    "why": "What the user wants isn't something that runs right but to come closer to the purpose, while rn's AI takes what runs right for done and doesn't check whether the people it's for reach their aim."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Let a best practice's goal hold `at_a_loss` and `trial`, as optional lists of sentences, in dev/rn/best-practice.schema.json, and show by a unit test of plugins/rn/domain/scripts/practice.py that the evaluator gets both with the goal.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Write rn's one way for every deliverable once, as a reference in plugins/rn/domain/references/ that the generator, the evaluator, the fixer, and the refactorer read, with their parts pointing to it, and take out of them and out of the two references on best practices what it now says.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "what the role-play of the one way on real work wrote down"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "The way is steps 1 to 4 under `One way for every deliverable` in issue #344, for a document, a prompt, a design, code, and a best practice alike, with test-driven development as the same way in small, quick steps. Step 5, the UAT, is a later task's.",
+        "The AI that made a deliverable isn't the one whose trial judges it."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Make the `software-design` best practice anew: what changes together stands in one place, so that each later change stays quick and safe.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
+        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests.",
+        "It covers why each state is held and by whom, how files are divided and grouped into packages, which way they depend, where the product is extended, and the structure of the test code, its doubles and speed among it.",
+        "It serves both a design made new and the design of code that already stands."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "task": "Make the `refactor-code` best practice anew: what shows only across the whole is put right, with the behavior unchanged.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
+        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "005",
+      "task": "Try the smallest whole on real code: an AI that has only the changed rn and one part of spot that its history shows changed often, and is told nothing of what's wrong with it, designs and refactors that part, and its report shows what it found, what it changed, and what a real later change to that part costs before and after.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the form of a best practice",
+          "task": "001"
+        },
+        {
+          "what": "rn's one way",
+          "task": "002"
+        },
+        {
+          "what": "the software-design best practice",
+          "task": "003"
+        },
+        {
+          "what": "the refactor-code best practice",
+          "task": "004"
+        }
+      ],
+      "rests_on": [
+        "The AI that is tried runs by `claude -p` in a new folder, on sonnet, with `--setting-sources project`, and is told nothing of issue #344 or of what is looked for. Whoever judges it isn't the one who is tried.",
+        "The later change that measures the part is a real one from the repository's history, never one made up.",
+        "The part's changed code comes back to the worktree only where its tests pass."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Design how rn's flow takes, at the end of every work, the user acceptance test that plays the product's user on the real thing and judges whether the work came closer to its purpose, and what changes the plan where it didn't.",
+      "kind": "software-design",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        },
+        {
+          "what": "the user's choice of how the UAT enters rn's flow"
+        }
+      ],
+      "stage": "design",
+      "next": "generator"
+    },
+    {
+      "id": "007",
+      "task": "Build the UAT into rn's flow: its scripts, its schemas, and their tests.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "the design of the UAT in the flow",
+          "task": "006"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "008",
+      "task": "Bring the UAT, and the handing of one deliverable on to the next, into the orchestrator's part and the parts of the roles that take them.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "how the flow names and records the UAT",
+          "task": "006"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "009",
+      "task": "Make the `meta` best practice anew: how a best practice of this form is made.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "010",
+      "task": "Make the `test-design` best practice anew: from what the users want to reach, what to try and how, and what has to be tried on the real thing, so that one can say with confidence that they reach it.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
+        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests.",
+        "The specification, what must hold for a user story to count as met, stands in the Given, When, and Then of the tests and nowhere else."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "011",
+      "task": "Make the `code` best practice anew, and with it what `test-implementation` holds: the least code that does what its caller expects, in small steps with little to redo: a failing test, the least code that passes it, and a small tidy-up.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need.",
+        "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "012",
+      "task": "Make the `prompt` best practice hold only what is a prompt's own, as the way of trying it stands in rn's one way.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "013",
+      "task": "Make the best practices of the product's two documents: PRODUCT.md with objectives, key results, and user stories, each a shot at an objective, and ARCHITECTURE.md, titled architecture strategy, with the frame and the choices that hold for the whole product.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "014",
+      "task": "Bring the `readme`, `refactor-doc`, and `general` best practices to the same form, each working alone.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by the trial of task 005"
+        }
+      ],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional.",
+        "It works alone: it says what it needs and never which other deliverable, document, stage, or best practice holds it. What it needs is read from whatever is there, such as an issue or the code, looked up, or asked.",
+        "It holds only what is this kind's own: who uses it, what they're at a loss with, how it's tried, and what makes it good. The steps of rn's one way (role-play with nothing there, design and make, role-play with what was made to form hypotheses, test each at its pinpoint) are said in task 002's reference and never again here. Purpose, intent, and the few that matter, not a rule for each fault.",
+        "Each item rests on a widely accepted source, or says why it departs from one, and is there because a use of the kind on real work showed the need."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "015",
+      "task": "Refuse comments in every plugin's code by a check that lets pass only directives to tools, license notices, and the Given, When, and Then of a test, turned on for each plugin as its code loses them.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "the user's choice of the tool that refuses comments"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "016",
+      "task": "Take the comments out of the code of rn, dog, overnight, and dev/checks, with what they alone said moved into names, types, structure, and tests, and turn the check on for them.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "the check",
+          "task": "015"
+        },
+        {
+          "what": "rn's scripts with the UAT built in",
+          "task": "007"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "017",
+      "task": "Have the changed rn improve the whole of spot's code with no one pointing anything out, so that it comes out easy to change and without comments, with the check turned on for it.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the check",
+          "task": "015"
+        },
+        {
+          "what": "the code best practice",
+          "task": "011"
+        },
+        {
+          "what": "the test-design best practice",
+          "task": "010"
+        },
+        {
+          "what": "the UAT in rn's flow",
+          "task": "007"
+        },
+        {
+          "what": "the orchestrator's part with the UAT",
+          "task": "008"
+        }
+      ],
+      "rests_on": [
+        "This is the issue's UAT of an improvement, so the AI that is tried is told nothing of what is known to be hard to change, and another AI judges it by real later changes."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "018",
+      "task": "Give rn, dog, and spot each PRODUCT.md and ARCHITECTURE.md beside its README.md in plugins/<plugin>/, in place of the two documents in dev/, with every place that names the old ones changed.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the best practices of the two documents",
+          "task": "013"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "019",
+      "task": "Review every other document and prompt of ccpm, so that each says only what its own readers need and no other place holds: the READMEs, DESIGN.md, the repository's rules, and the prompts of rn, dog, and spot.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the documents in their new places",
+          "task": "018"
+        },
+        {
+          "what": "the prompt best practice",
+          "task": "012"
+        },
+        {
+          "what": "the orchestrator's part",
+          "task": "008"
+        },
+        {
+          "what": "the best practices of documents",
+          "task": "014"
+        }
+      ],
+      "rests_on": [
+        "The changelogs' past entries stay."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "020",
+      "task": "Try the fault: the changed rn and rn 0.19.0 each look, told nothing, for where one earlier version of spot's code fails its users, and the holder of the known faults counts what each found.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the UAT in rn's flow",
+          "task": "007"
+        },
+        {
+          "what": "the orchestrator's part with the UAT",
+          "task": "008"
+        },
+        {
+          "what": "the test-design best practice",
+          "task": "010"
+        },
+        {
+          "what": "the code best practice",
+          "task": "011"
+        }
+      ],
+      "rests_on": [
+        "The known faults, and what counts as finding each, are held by an agent of their own and stay unread by whoever runs or is tried."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "021",
+      "task": "Try each best practice alone: it makes a good deliverable on real work where no other deliverable of rn's exists.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the meta best practice",
+          "task": "009"
+        },
+        {
+          "what": "the test-design best practice",
+          "task": "010"
+        },
+        {
+          "what": "the code best practice",
+          "task": "011"
+        },
+        {
+          "what": "the prompt best practice",
+          "task": "012"
+        },
+        {
+          "what": "the best practices of the two documents",
+          "task": "013"
+        },
+        {
+          "what": "the best practices of the other documents",
+          "task": "014"
+        }
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "022",
+      "task": "Refactor the code that this work made or changed across the pull request.",
+      "kind": "code",
+      "needs": [],
+      "refactor": "refactor-code",
+      "stage": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "023",
+      "task": "Refactor the documents and prompts that this work made or changed across the pull request.",
+      "kind": "general",
+      "needs": [],
+      "refactor": "refactor-doc",
+      "stage": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
-    "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them, so the hearing doesn't ask them again.",
+    "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them.",
+    "The smallest whole comes first: rn's one way with the software-design and refactor-code best practices, tried on one real part of spot. The rest is made once the user has seen what that trial showed.",
+    "The work stays one pull request, which closes #344, and is judged by the issue's own UAT: the improvement, the fault, and each best practice alone.",
     "The work starts from main and takes nothing from earlier tries at #344 or from the branch and records of #346.",
     "The app that #289 and #328 name isn't named in anything new.",
-    "#342 stays an issue of its own that comes after this work, and no specification is written for a story that this work doesn't touch."
+    "#342 stays an issue of its own that comes after this work, and no specification is written for a story that this work doesn't touch.",
+    "PRODUCT.md and ARCHITECTURE.md stand in plugins/<plugin>/ beside README.md, and a docstring outside tests counts as a comment.",
+    "A trial uses only moments of real work restored from its records. The AI that is tried is told nothing of what is known to be wrong or looked for, and someone else holds the known faults and judges by them."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "requirements",
+        "word": "awaited",
+        "prototype": true
+      },
+      {
+        "stage": "design"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "refactoring"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "requirements",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
