@@ -82,7 +82,7 @@
 
 - commands (skills): answers for letting the user start, stop, and judge the work.
 - agent definitions (agents): answers for what Claude Code lets each role use.
-- hook settings (hooks): answers for when Claude Code runs each hook.
+- hook settings (hooks, and skills' frontmatter): answers for when Claude Code runs each hook.
 - orchestrator (prompt, main conversation): answers, as the user's one contact, for the work
   reaching its Purpose.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
@@ -94,7 +94,8 @@
   change.
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
   others to review.
-- role-ended hook (script): answers for taking in the roles' Results.
+- role-ended hook (script): answers for taking in the roles' Results, and for what the
+  orchestrator is shown with them.
 - steering (script): answers for the Steering, and for where the work stands.
 - repository (script): answers for finding the work in the user's repository, and for the Trial
   copies.
