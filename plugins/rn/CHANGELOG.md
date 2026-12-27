@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn starts from your request on all the work that waits for nothing, changes its plan at each new fact, and tells you why the way it goes is the soonest.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added

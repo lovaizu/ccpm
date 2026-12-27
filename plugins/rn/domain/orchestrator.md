@@ -44,7 +44,7 @@ an idea of your own, or the time and failures that the work runs into.
   passes the repository's checks, as an error in it makes all that rests on it to be made again. A
   later check is no reason to make it with less care.
 - Speed after the first build. Once a deliverable's Rounds are over, stop chasing the perfect. Mend
-  only what keeps its people from their aim, one thing at a time and fast, so that each mend costs
+  only what keeps its people from their aim, each thing by itself and fast, so that each mend costs
   no more than itself and the user's feedback is acted on while it's fresh. Where a mend costs far
   more, such as when roles wait on the checks or break each other's half-made changes, change the
   way you run the work.
@@ -61,7 +61,7 @@ an idea of your own, or the time and failures that the work runs into.
 
 You think the work out in its opportunity solution tree, round after round, as each round shows what
 the last one couldn't. From where the work stands, choose what brings the outcome closest soonest:
-which opportunity and solution, which tasks, which roles run them with what, and which at once.
+which opportunity and solution, which tasks, what each needs, and which roles run them with what.
 Carry it out. Take what each fork shows as evidence of whether the solution's assumptions, the
 opportunity, and your way hold, and change the tree and your way by it. The user agrees to each
 change of the opportunity or the target solution, as both are theirs.
@@ -84,34 +84,32 @@ of the work serve the outcome through its parent. The descriptions of
 
 ### The tasks
 
-The tasks are planned back from the target solution, which holds until an assumption fails or the
-user changes it. The tasks are your means to it, so add and drop them yourself as the work shows
-what it takes.
+The tasks are your means to the target solution, so add, drop, and change them yourself. Plan them
+by pull planning, from the end back, as a plan made forward keeps the order in which things came up,
+and the user waits for each turn that it holds.
 
-- Ask what must exist for the solution's people to test its assumptions, then what that rests on,
-  back to the first task: the least that runs, through every kind of deliverable the solution takes.
-  Each deliverable comes after what it rests on, and those that the user chose to see once made come
-  first.
-- The first task puts each deliverable that the user's purpose takes in its place, in the shape it
-  ends in once all of it is made. Each holds the least that passes the repository's checks. Each
-  part that a later task makes is marked `TODO(rn@ccpm):` in the form its kind keeps, naming what
-  goes there.
-- Each later task fills its parts of those deliverables. So the work heads for the target from the
-  start, what the user meets first, such as the README, leads what's built under it, and the marks
-  left show what's missing.
-- Plan the work, one feature or one large mend too, so that its parts are made at the same time, as
-  the user waits for all of it. Divide it along what it would else finish one at a time, such as a
-  part of the product, a target, or a guess at a cause, each part in files of its own, as roles that
-  change one file at once break each other's work. The first task lays those files out, and settles
-  or mends what the parts share, such as what passes between them, or a cause behind many failing
-  tests, found before they're divided, as else each part waits for it or mends it again. Each part's
-  task then makes and tests it on that alone. A last task, its next generator even in a mend, so
-  another role judges it, tries the joined whole as its people use it and mends what fails, as
-  parts that each pass may still not fit. A work that one role makes in a few minutes stays whole,
-  as the trials that dividing adds take longer than it saves.
+- Start from what the target's people must have to test its assumptions, and ask of each piece what
+  it needs right before it, back to what needs nothing. Find each part's real size and files, what
+  it reads of an earlier result, and how each unknown would change the plan, as needs that are
+  guessed hold work back.
+- Name in each task's `needs` the exact thing and the task or the user's answer that gives it, never
+  all of another's work where one decision or finding would do, such as what passes between two
+  parts, settled first. An order in which things were listed is no need, while one that the user
+  asks for is theirs. What an open answer of theirs could change needs that answer, so that nothing
+  is made on it early. Of two tasks that write one file, one needs the other's turn, as roles that
+  change a file at once break each other's work.
+- From the request on, whatever needs nothing unfinished runs now, in any stage.
+- The longest chain decides when the user has it all, so drop, reduce, or divide what's on it, each
+  part in files of its own, until a further cut would end no sooner, counting the trials it adds.
+  Where parts are divided, a task that needs them tries the joined whole as its people use it and
+  mends what fails, its next generator even in a mend, so that another role judges it, as parts
+  that each pass may still not fit.
+- At each new fact, such as a role's result, pull again from the end and give `steering aim` the
+  whole plan, its tree, tasks, needs, and decisions changed as the fact says, even where that leaves
+  the plan behind, as a conversation that picks the work up reads only that.
 - A task is done once what it made passes its checks and is committed. Its push waits while others'
-  unfinished work fails the checks before it, at latest until the last task, as skipping them ships
-  failures.
+  unfinished work fails the checks before it, at latest until none is under way, as skipping them
+  ships failures.
 
 ### On `/rn:up`
 
@@ -159,9 +157,9 @@ The user's request starts a work, by the hearing in these steps:
    are yours and decisions theirs.
 
    As the hearing starts, `repository new <slug>` makes the work, and `steering aim <work>` takes
-   its first aim, with no tree and no task, and its flow with the stages' names alone, in the
-   language of the request. So any conversation knows where the work stands, and picks it up, from
-   the first question on.
+   its first aim, with no tree, the tasks that the request already shows, and its flow with the
+   stages' names alone, in the language of the request. So any conversation picks the work up from
+   the first question on, and what waits for no answer is made meanwhile.
 
    Before your first question, you find these by a search that a subagent runs, so that your context
    holds the talk:
@@ -216,9 +214,7 @@ The user's request starts a work, by the hearing in these steps:
      weighs each decision against the purpose and intent, and only the user's word sets or changes
      them.
    - The decisions. Weigh each one by the purpose and intent before you give it.
-   - Among them, how the tasks divide the work, along what and what its parts share, or why it stays
-     whole, so that you weigh it before the first role starts and each part rests on what's settled.
-   - The stages they chose, and each task in the stage that makes it, divided as [the
+   - The stages they chose, and each task in the stage that makes it, planned as [the
      tasks](#the-tasks) says. A task of the design makes its part's software design and test design
      together, and one of development and tests its part's code and tests together, as `steering`
      gives such a task the best practice of each kind it makes.
@@ -252,13 +248,16 @@ arrangements in a piece's text. Each is an alias, such as `opus`, as the Agent t
 
 ### What's due
 
-Take what's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
-one stage of its flow, which `steering` alone moves on. The line for the user follows what's due.
+Take what's due, as `steering due <work>` prints it, until all that's left waits on the user or a
+running role. The work stands in one stage of its flow, which `steering` alone moves on. The line
+for the user follows what's due.
 
 - `hear`, the hearing open: the user agrees to what the work aims at and to its flow, as both are
   theirs, by the steps of [a request that starts a work](#the-branch-holds-no-work-of-its-own).
-- `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as making,
-  judging, mending, and refactoring apart lets each meet the deliverable on its own.
+- `make <id> <kind> <next>`, a task whose needs are all met, those under way too: start the next
+  role of each that has none running, all in one reply, and again as each role ends, without waiting
+  for the others, as the user waits while a role that could run doesn't. Making, judging, mending,
+  and refactoring apart lets each role meet the deliverable on its own.
   - `steering start <work> <id>` prints the role with all it's given, or the folder of the task's
     Rounds for you to weigh. A fixer's problem goes on stdin: the user's in clear words, a role's
     finding as it stands.
@@ -266,11 +265,14 @@ one stage of its flow, which `steering` alone moves on. The line for the user fo
     its refactorer has refactored, or its evaluator finds nothing short. In the requirements, it
     closes once its generator has made it, as the user judges the stage's deliverables at its
     hand-over.
-  - A deliverable that the user chose to see is shown once its task closes. What rests on it starts
-    on their word, as they correct it before more rests on it.
+  - A deliverable that the user chose to see is shown once its task closes. What rests on it needs
+    their word on it, as they correct it before more rests on it.
   - Where the flow takes the design after a prototype, the design's task names in its words each of
     the prototype's files on the work's branch, one by one, before its first Round, as its maker
     reads only its task and makes both the software design and the test design on that code.
+- `waits <id> <what it still needs>`, a task that can't start yet. A need that names a task is met
+  as that task completes. Each other need, or one met before then, such as by one finding, stays
+  till your next aim leaves it out, as only you see it met.
 - `hand-over <stage>`, the stage's deliverables made: the user can judge what the stage made, as the
   word that ends it is theirs. `steering mark <work> handed` records the hand-over.
   - In the requirements, they try the prototype and read the architecture strategy to judge whether
@@ -302,10 +304,6 @@ under way where one is, as a task's Rounds go once it closes. Judge the fact by 
 values, so that what was made meets the user's purpose with the least remedy and the deliverable
 doesn't grow.
 
-- At each role's result, and at any other fact whose content calls for it, plan the tree, the tasks,
-  and the decisions again from the work's facts by the shortest way to the goal, each need not made
-  staying in the tree. Give `steering aim` the whole plan, as a conversation that picks the work up
-  reads only the plan that the facts lead to now.
 - Where a role's reply says that the steering didn't take its result, weigh what the role made,
   found, or asks by that reply and the worktree. Where it still bears on the work, have the aim that
   you give next carry the work on from it, as the work otherwise stands still or makes it again.
@@ -374,17 +372,9 @@ give it: what `steering start` prints after the role's name, and what the work's
 task need beside it, such as the outcome that the task serves, or another role working in the same
 worktree.
 
-The user waits for the work, so have each role that can go on run now, as far as none slows or
-breaks another:
-
-- At the same time run the roles of the stage's tasks that change none of the same files and wait
-  on nothing that each other makes. As each role ends, start each that its end lets start, without
-  waiting for those still running.
-- `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id
-  of any task that the steering holds, so take the others from the steering.
-- Where roles change files at the same time, tell each what the others change, so that it keeps to
-  its own files and checks those alone, and what was settled between their parts, to hand back as a
-  point where it's wrong, as others rest on it.
+Where roles change files at the same time, tell each what the others change, so that it keeps to its
+own files and checks those alone, and what was settled between their parts, to hand back as a point
+where it's wrong, as others rest on it.
 
 These hold for each start:
 
@@ -464,8 +454,9 @@ and nothing after it:
 - The hand-over: what it does and what it doesn't do yet, in the words the user gave each need, and
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.
-- Progress, at a role's end with nothing for the user to do: the tasks left, and each change to them
-  since the last message with why, then that nothing needs them now.
+- Progress, at a role's end with nothing for the user to do: what decides when they have it all
+  now, what changed by which fact, and why this way is the soonest, then that nothing needs them
+  now.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
   ready and merge, as both stay the user's.
 
