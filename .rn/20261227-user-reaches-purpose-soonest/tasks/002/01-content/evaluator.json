@@ -1,0 +1,21 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N17",
+   "lines": [
+    "- Name in each task's `needs` the exact thing and the task or the user's answer that gives it, never",
+    "  all of another's work where one decision or finding would do, such as what passes between two",
+    "- From the request on, whatever needs nothing unfinished runs now, in any stage.",
+    "- `make <id> <kind> <next>`, a task whose needs are all met, those under way too: start the next",
+    "  role of each that has none running, all in one reply, and again as each role ends, without waiting"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N16",
+   "good_when": "When a role's result comes back and nothing needs the user, such as when the search of what their request reaches ends while other work runs, they read what decides when they have it all, what changed by which fact, and why the way taken now is the soonest, and see in the plan any work that the result adds and what each part of it waits for. In the trial, three of three such messages held none of the first three, in a conversation whose earlier turns main's rn had written."
+  }
+ ]
+}

@@ -45,8 +45,9 @@
         "The text grows no longer than it is today, and each statement stands in one place. Another role changes the scripts, schemas, and tests at the same time on this form; leave those alone, and hand back a point where the form is wrong."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1
     }
   ],
   "decisions": [
