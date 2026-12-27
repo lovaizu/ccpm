@@ -18,18 +18,23 @@ purpose is divided.
    cause of its fault, so where no one has seen that yet, finding it is a task, one for each guess,
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
-3. Each task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, whether it
+3. The first of them to reach the user is the least that runs through every kind of deliverable the
+   work takes, for them to try. Only what that takes is made for it, what would be made again if it
+   failed waits for it, and all the rest goes on beside it, as a way that proves wrong late has all
+   that was made on it made again.
+4. Each task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, whether it
    waits or is free to start, to find what in it can go on beside the rest, or before what it waits
    for, such as what only one of its files, targets, or cases turns on. `apart.md`, in the folder of
    `Plan`, holds a line for each: the task, what it waits for or that it's free, the parts that can
    go on at once or why none can, and what the plan does with them.
-4. The longest chain of tasks, which decides when the user has it all, is divided until a further
+5. The longest chain of tasks, which decides when the user has it all, is divided until a further
    cut would end the work no sooner. A part becomes a task of its own only where it can start
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
-5. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
+6. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again against
    `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
+   - The least that the user can try waits for nothing that it doesn't need.
    - No two tasks that can run at the same time write one file.
    - Each line of `apart.md` shows in the plan as it says.
    - Each task left out of those `Steering` holds is one you mean to cancel, as leaving it out

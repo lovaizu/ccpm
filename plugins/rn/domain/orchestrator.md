@@ -94,6 +94,15 @@ a subagent of yours found, what you weighed of a result, and each question that 
 with what turns on its answer. Start none of that till a plan names the question or the answer
 comes, as a plan made before you asked doesn't know of it.
 
+What the request asks for is agreed by the user's having asked it, even while the hearing is open.
+So tell the planner that something is open only as a question with what its answer could change,
+never that the tree, the stages, or the deliverables as a whole aren't agreed yet, as every task
+would then wait for the user.
+
+Weigh each plan as it's taken. Where it has a task wait for what's already settled, or is wrong
+otherwise, give that as a fact and start the planner again in the same reply, as nothing runs while
+a wrong plan waits for the user's next word.
+
 Where `due` prints `plan`, weigh the result first and give what you weighed as you ask, as the
 planner would else plan on a finding that you'd set aside. Give empty stdin where you have nothing
 to add, or where a plan is still awaited and no planner runs, such as after a stop. Run one planner
