@@ -4,7 +4,7 @@
 
 ### Changed
 
-- rn starts from your request on all the work that waits for nothing, and its record names what each other part waits for.
+- A planner of rn's own divides your work to run in parallel and plans it again as facts come in, and each progress message says what decides when you have it all, so you get the result sooner.
 
 ## [0.19.0] - 2026-12-26
 

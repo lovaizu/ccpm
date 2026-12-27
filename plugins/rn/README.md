@@ -146,9 +146,9 @@ Yes. You choose the language that rn talks in and the one it writes the work in.
 
 Yes. When the work starts, rn asks which model each part of rn runs on, and you can change any of
 them for that work at any time by telling rn. rn recommends Opus for the orchestrator, which talks
-with you and judges. For the generator, evaluator, fixer, refactorer, and inspector, it recommends
-Sonnet, to spend less of your usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs
-these five on one model instead.
+with you and judges. For the planner, generator, evaluator, fixer, refactorer, and inspector, it
+recommends Sonnet, to spend less of your usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`,
+Claude Code runs these six on one model instead.
 
 ### "Its output misses what this kind of work needs."
 

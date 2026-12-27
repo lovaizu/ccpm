@@ -8,7 +8,7 @@ from typing import Any
 
 from fault import Wrong
 
-from steering.record import Steering
+from steering.record import Steering, unplanned
 from steering.stages import Flow, standing
 
 # The user's word follows the hand-over of what they try or read.
@@ -23,13 +23,7 @@ def staged(steering: Steering) -> Steering:
     never moves back."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
-    at = flow.get("at")
-    if at is None:
-        raise Wrong(
-            "the work's flow has ended, so no stage takes a task; open the new target's hearing"
-            " with an aim whose flow gives the stages' names alone, as each target takes its own"
-            " flow"
-        )
+    at = open_stage(flow)
     names = [each["stage"] for each in flow["stages"]]
     if names == ["hearing"]:
         _after_hearing(marked["tasks"])
@@ -39,11 +33,23 @@ def staged(steering: Steering) -> Steering:
         if stage not in names:
             raise Wrong(
                 f"task {each['id']} names the stage {stage!r}, which the flow where the work stands"
-                f" doesn't take; give each task one of its stages: {', '.join(names[1:])}"
+                f" doesn't take; give each task one of its stages: {', '.join(names[1:])}, by"
+                " `steering plan` where an aim got this, as the planner alone changes a task"
             )
         if names.index(stage) < names.index(at):
             each["stage"] = at
     return marked
+
+
+def open_stage(flow: Flow) -> str:
+    at = flow.get("at")
+    if at is None:
+        raise Wrong(
+            "the work's flow has ended, so no stage takes a task; open the new target's hearing"
+            " with an aim whose flow gives the stages' names alone, as each target takes its own"
+            " flow"
+        )
+    return at
 
 
 def _after_hearing(tasks: list[dict[str, Any]]) -> None:
@@ -74,11 +80,12 @@ def signed(steering: Steering, mark: str) -> Steering:
 
 def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
-    the work, and no part but steering decides where the work stands."""
+    the work, and no part but steering decides where the work stands. While a fact isn't planned
+    yet, a stage's tasks may be missing, so the work stays, as it never moves back."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     names = [each["stage"] for each in flow["stages"]]
-    while _done(marked, flow):
+    while not unplanned(marked) and _done(marked, flow):
         after = names.index(flow["at"]) + 1
         if after == len(names):
             del flow["at"]

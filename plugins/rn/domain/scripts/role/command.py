@@ -15,7 +15,7 @@ from steering import closed, rounds, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 # The roles of rn that write a result, as the inspector gives its findings in its reply alone.
-_ROLES = {"generator", "refactorer", "evaluator", "fixer"}
+_ROLES = {"generator", "refactorer", "evaluator", "fixer", "planner"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
@@ -28,20 +28,21 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     role = agent[len(RN_AGENT) :]
     if not agent.startswith(RN_AGENT) or role not in _ROLES:
         return 0, "", ""
-    name = rounds.RESULTS[role][0]
     # Claude Code tells the hook of the work that the role served only by the role's reply.
     reply = str(hook.get("last_assistant_message") or "")
     schemas = os.path.join(plugin_root, "domain", "schemas")
+    return _planned(reply, schemas) if role == "planner" else _wrote(role, reply, schemas)
+
+
+def _wrote(role: str, reply: str, schemas: str) -> Answer:
+    name = rounds.RESULTS[role][0]
     try:
         served = _served(reply, name, schemas)
         untaken = taken.untaken(*served, role, schemas) if served else None
     except Wrong as why:
         return 2, "", f"role: {why}\n"
     if served is None:
-        says = (
-            f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
-        )
-        return 2, "", f"role: {says}, as your Output says\n"
+        return _unnamed(name)
     work, entry = served
     if untaken is not None and not _carries(reply, untaken.words):
         return 2, "", _asks(untaken, os.path.join(entry, name))
@@ -49,9 +50,33 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     return 0, "", ""
 
 
-def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None:
+def _planned(reply: str, schemas: str) -> Answer:
+    path = _last_line(reply)
+    try:
+        work = of_folder(os.sep, os.path.dirname(os.path.dirname(path)))
+        if path != work.plan or not os.path.isfile(path):
+            return _unnamed("plan.json")
+    except Wrong:
+        return _unnamed("plan.json")
+    try:
+        taken.planned(work, schemas)
+    except Wrong as why:
+        return 2, "", f"role: {why}\n"
+    return 0, "", ""
+
+
+def _unnamed(name: str) -> Answer:
+    says = f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
+    return 2, "", f"role: {says}, as your Output says\n"
+
+
+def _last_line(reply: str) -> str:
     lines = reply.strip().splitlines()
-    path = lines[-1].strip().strip("`") if lines else ""
+    return lines[-1].strip().strip("`") if lines else ""
+
+
+def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None:
+    path = _last_line(reply)
     entry = os.path.dirname(path)
     tasks = os.path.dirname(os.path.dirname(entry))
     named = os.path.isabs(path) and os.path.basename(path) == name

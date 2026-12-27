@@ -56,7 +56,7 @@
    }
   },
   "tasks": {
-   "description": "What's left to do for the target solution, in the order `steering due` names them, as the orchestrator planned it back from that solution: each task ends where its people can test the solution's assumptions. The orchestrator adds and drops tasks as the work shows what the solution takes, and a task goes to closed.json once it's completed or canceled.",
+   "description": "What's left to do for the target solution, in the order `steering due` names them, as the planner planned it back from that solution: each task ends where its people can test the solution's assumptions. The planner adds and drops tasks as the facts show what the solution takes, and a task goes to closed.json once it's completed or canceled.",
    "type": "array",
    "items": {
     "$ref": "#/definitions/task"
@@ -73,6 +73,27 @@
   "flow": {
    "description": "The work's one flow: the hearing, then the stages that it chose, in the basic flow's order. It holds the hearing alone from the hearing's start until the user agrees to the target and the stages it takes, and once it has ended, a new target's hearing opens it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
    "$ref": "#/definitions/flow"
+  },
+  "end": {
+   "description": "What decides when the user has it all and why no way would end sooner, as the last plan taken said it. Absent until the first.",
+   "type": "string",
+   "minLength": 1
+  },
+  "facts": {
+   "description": "Each fact that no planner was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, or what an aim changed of the purpose, the tree, or the flow's stages. Absent where none waits. While one waits and no plan is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "asked": {
+   "description": "Each fact that a planner was started with whose plan is still out. Absent where none is.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
   },
   "rn": {
    "description": "The version of rn whose form the work's records hold, as its plugin.json names it, so that an rn of another version knows to bring them into its own. Absent in a work that an rn before 0.13.0 wrote.",
@@ -148,7 +169,7 @@
    "additionalProperties": false,
    "properties": {
     "id": {
-     "description": "The task's number in the work, three digits from 001, past each that the steering and closed.json held when it was new, given by the aim or, one past the highest, by `steering aim`, never changed or given again, as its folder in tasks/ and each word about it name it.",
+     "description": "The task's number in the work, three digits from 001, past each that the steering and closed.json held when it was new, given by the plan or, one past the highest, by rn as it takes the plan, never changed or given again, as its folder in tasks/ and each word about it name it.",
      "type": "string",
      "pattern": "^[0-9]{3,}$"
     },
@@ -189,7 +210,7 @@
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it where its weighing decides it, and rn's hook where nothing is to weigh.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The plan says it where what was weighed decides it, and rn's hook where nothing is to weigh.",
      "enum": [
       "generator",
       "evaluator",

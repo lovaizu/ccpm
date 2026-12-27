@@ -37,6 +37,8 @@
   the shape that a developer knows from ccpm's other plugins of roles.
 - Making, judging, mending, refactoring, and reviewing each have an AI role with a context of its
   own, so that no role judges a deliverable by what its maker meant.
+- Planning the tasks has an AI role of its own, so that an AI busy leading the work doesn't patch its
+  plan where it has to plan again.
 - Scripts do each step that has one right result, such as keeping the state of the work, and an AI
   makes each judgment, so that the work goes on the same way in any conversation and unit tests show
   that it does.
@@ -85,6 +87,8 @@
 - hook settings (hooks): answers for when Claude Code runs each hook.
 - orchestrator (prompt, main conversation): answers, as the user's one contact, for the work
   reaching its Purpose.
+- planner (prompt, subagent): answers for dividing the work into Tasks so that the user has it
+  soonest.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
   their aim.
 - evaluator (prompt, subagent): answers for finding where a Deliverable fails the people it's for
@@ -107,6 +111,7 @@ layers.
 | State | Held by | For how long |
 |---|---|---|
 | The Steering | steering | Until the user deletes it |
+| The facts that no plan has taken | steering | Until a plan takes them |
 | The Rounds and Fixes that the roles leave one another | steering | Until their Task closes |
 
 ### Flows
@@ -126,12 +131,29 @@ sequenceDiagram
   C->>O: Work
   O->>U: Point
   U->>O: Decision
-  O->>S: Purpose, Decision, Flow, Task
+  O->>S: Purpose, Decision, Flow
   S->>O: Stage
   O->>U: Deliverable
   U->>C: Sign-off
   C->>O: Sign-off
   O->>S: Sign-off
+```
+
+#### The planner plans the tasks again at each fact
+
+```mermaid
+sequenceDiagram
+  participant O as orchestrator
+  participant S as steering
+  participant P as planner
+  participant H as role-ended hook
+  O->>S: Fact
+  S->>O: Steering, Fact
+  O->>P: Steering, Fact
+  P->>H: Plan
+  H->>S: Task
+  P->>O: Plan
+  S->>O: Task
 ```
 
 #### One role makes, and another tries
@@ -214,7 +236,7 @@ plugins/rn/                  what Claude Code installs for the user
 ├── skills/                  commands
 ├── agents/                  agent definitions
 ├── hooks/                   hook settings
-└── domain/                  orchestrator, generator, evaluator, fixer, refactorer, inspector
+└── domain/                  orchestrator, planner, generator, evaluator, fixer, refactorer, inspector
     ├── references/          what several of the prompts share
     ├── schemas/             the form of what the prompts and the scripts hand one another
     ├── scripts/             what several of the scripts share

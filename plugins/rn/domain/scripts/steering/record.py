@@ -18,16 +18,12 @@ Steering = dict[str, Any]
 LIMIT = 2
 _TOLD = ("task", "kind", "needs", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
+# What an aim leaves as it stands beside the tasks, as only facts and plans change it.
+_PLANNING = ("end", "facts", "asked")
 
 
-def taken_in(
-    steering: Steering | None,
-    aim: dict[str, Any],
-    closed: list[dict[str, Any]],
-    stands: Mapping[str, Stand],
-) -> tuple[Steering, list[dict[str, Any]]]:
+def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
     held = steering or {}
-    tasks, ended = _tasks_taken(held.get("tasks", []), aim["tasks"], closed, stands)
     told: Steering = {}
     if "ost" in aim:
         told["ost"] = copy.deepcopy(aim["ost"])
@@ -35,10 +31,71 @@ def taken_in(
     purpose = aim.get("purpose", held.get("purpose"))
     if purpose is not None:
         told["purpose"] = copy.deepcopy(purpose)
-    told["tasks"] = tasks
+    told["tasks"] = copy.deepcopy(held.get("tasks", []))
     told["decisions"] = list(aim["decisions"])
     told["flow"] = stages.heard(held.get("flow"), aim.get("flow"))
-    return told, ended
+    told.update({key: copy.deepcopy(held[key]) for key in _PLANNING if key in held})
+    changed = _changed(held, told)
+    return with_fact(told, f"an aim changed {', '.join(changed)}") if changed else told
+
+
+def _changed(held: Steering, told: Steering) -> list[str]:
+    """What a plan turns on, so that the planner is asked whether or not the orchestrator sees to
+    it. It reads the rest in the steering."""
+    parts = {
+        "the purpose": (held.get("purpose"), told.get("purpose")),
+        "the tree": (held.get("ost"), told.get("ost")),
+        "the flow's stages": (_taken_stages(held), _taken_stages(told)),
+    }
+    return [name for name, (before, after) in parts.items() if before != after]
+
+
+def _taken_stages(steering: Steering) -> list[tuple[str, bool]]:
+    """Those after the hearing, as opening a hearing takes none yet."""
+    stages = steering.get("flow", {}).get("stages", [])
+    return [(each["stage"], "prototype" in each) for each in stages[1:]]
+
+
+def with_fact(steering: Steering, fact: str) -> Steering:
+    marked = copy.deepcopy(steering)
+    # One that a planner was started with is taken again, as its plan may have missed this one.
+    if fact not in marked.get("facts", []):
+        marked["facts"] = [*marked.get("facts", []), fact]
+    return marked
+
+
+def held_back(steering: Steering) -> bool:
+    """Only until a planner is asked, so that planning can't be skipped, while what the last plan
+    freed goes on as the planner plans."""
+    return "facts" in steering and "asked" not in steering
+
+
+def unplanned(steering: Steering) -> bool:
+    return "facts" in steering or "asked" in steering
+
+
+def asked(steering: Steering) -> Steering:
+    """A planner that stopped left no plan, so the next gets the same facts, and what waits stays
+    for the plan after, as the one still out never got it."""
+    marked = copy.deepcopy(steering)
+    if "asked" in marked:
+        return marked
+    if "facts" not in marked:
+        raise Wrong("no fact waits for a plan; give the planner the new fact in words on stdin")
+    marked["asked"] = marked.pop("facts")
+    return marked
+
+
+def planned(
+    steering: Steering,
+    plan: dict[str, Any],
+    closed: list[dict[str, Any]],
+    stands: Mapping[str, Stand],
+) -> tuple[Steering, list[dict[str, Any]]]:
+    tasks, ended = _tasks_taken(steering["tasks"], plan["tasks"], closed, stands)
+    marked = {**copy.deepcopy(steering), "tasks": tasks, "end": plan["end"]}
+    marked.pop("asked", None)
+    return marked, ended
 
 
 def _tasks_taken(
@@ -70,18 +127,19 @@ def _tasks_taken(
 def _last_named(
     told_tasks: list[dict[str, Any]], held: dict[str, dict[str, Any]], used: int
 ) -> int:
-    """So that a task with no id takes none that the aim gives another."""
+    """So that a task with no id takes none that the plan gives another."""
     named: set[str] = set()
     for key in (each["id"] for each in told_tasks if "id" in each):
         if key not in held and int(key) <= used:
             raise Wrong(
-                f"no task left has the id {key}; give a task that's left by its id, and a new one"
+                f"no task left has the id {key}; give a task that's left by its id, none that has"
+                " closed, and a new one"
                 f" with no id or one past {used:03d}: to mend what a closed task made, a new one"
                 " whose next is fixer, and to make it again from its first Round, a new one with"
                 " no next"
             )
         if key in named:
-            raise Wrong(f"the aim gives the id {key} to two tasks; give each its own")
+            raise Wrong(f"the plan gives the id {key} to two tasks; give each its own")
         named.add(key)
     return max([used, *map(int, named)])
 

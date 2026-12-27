@@ -14,7 +14,7 @@ from fault import Wrong
 from place import WorkPlace
 
 from steering import kinds, roles, rounds
-from steering.record import Steering, aimed
+from steering.record import Steering, aimed, held_back
 
 _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
@@ -27,6 +27,11 @@ def started(
     kind beside its refactoring's, as a refactoring keeps the form that each of its kind's
     templates gives."""
     each = _task(steering, task)
+    if held_back(steering) and not rounds.begun(work, task):
+        raise Wrong(
+            f"task {task} waits for the plan, as a fact waits for the planner; ask it first, by"
+            " `steering plan`"
+        )
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)
     if role == "orchestrator":
@@ -53,6 +58,19 @@ def started(
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
     return marked, _given(role, [*given, *rests_on, *kept])
+
+
+def planner(work: WorkPlace, facts: list[str]) -> str:
+    return _given(
+        "planner",
+        [
+            ("Worktree", work.worktree),
+            ("Steering", work.steering),
+            ("Closed", work.closed),
+            *[("Fact", " ".join(each.split())) for each in facts],
+            ("Plan", work.plan),
+        ],
+    )
 
 
 def _practices(

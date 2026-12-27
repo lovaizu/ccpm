@@ -36,6 +36,10 @@ class WorkPlace:
     def tasks(self) -> str:
         return os.path.join(self.folder, "tasks")
 
+    @property
+    def plan(self) -> str:
+        return os.path.join(self.folder, "plan", "plan.json")
+
 
 def version(plugin_root: str) -> str:
     with open(os.path.join(plugin_root, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:

@@ -57,7 +57,7 @@
         "A steering that an older rn wrote is read as before: no fact waits, and no hold stands, until the next fact."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -77,7 +77,7 @@
         "The message to the user says what decides the end by the `end` that `steering due` prints."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],

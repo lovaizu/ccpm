@@ -81,12 +81,16 @@ def ost(target: bool = True) -> dict[str, Any]:
     }
 
 
-def aim(tasks: list[dict[str, Any]] | None = None, **fields: Any) -> dict[str, Any]:
-    return {
-        "ost": ost(**fields),
-        "tasks": copy.deepcopy(TASKS if tasks is None else tasks),
-        "decisions": [DECISION],
-    }
+# What the walkthrough's plan says decides when its user has it all.
+END = "The guide waits for the command, which nothing else holds up."
+
+
+def aim(**fields: Any) -> dict[str, Any]:
+    return {"ost": ost(**fields), "decisions": [DECISION]}
+
+
+def plan(tasks: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    return {"tasks": copy.deepcopy(TASKS if tasks is None else tasks), "end": END}
 
 
 def tasks(ids: tuple[str, ...] = IDS) -> list[dict[str, Any]]:
@@ -174,14 +178,9 @@ def told_flow(stages: list[dict[str, Any]] | None = None, names: Any = None) -> 
 
 
 def agreed() -> dict[str, Any]:
-    """The aim that the walkthrough's user agreed to at the hearing: its tree, the requirements'
-    task, the refactoring's, its decision, and the basic flow as they chose it."""
-    return {
-        "ost": ost(),
-        "tasks": copy.deepcopy([ARCHITECTURE, REFACTORING]),
-        "decisions": [DECISION],
-        "flow": told_flow(CHOSEN),
-    }
+    """The aim that the walkthrough's user agreed to at the hearing: its tree, its decision, and
+    the basic flow as they chose it."""
+    return {**aim(), "flow": told_flow(CHOSEN)}
 
 
 def held_flow(stages: list[dict[str, Any]], at: str | None, names: Any = None) -> dict[str, Any]:
@@ -237,16 +236,17 @@ def steering(
     """The walkthrough's steering in development and tests of an older rn's course, as this rn
     holds it, at None once its flow has ended."""
     flow = standing_at(at, word, COURSE)
-    return {**aim(tasks(ids)), "flow": flow, "rn": VERSION}
+    held = {"ost": ost(), "tasks": copy.deepcopy(tasks(ids)), "decisions": [DECISION]}
+    return {**held, "flow": flow, "rn": VERSION}
 
 
 def older(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
     """The walkthrough's steering as an older rn with no flow wrote it, its target at the stage
     given, before its hand-over where None."""
-    held = aim(
-        [{k: v for k, v in each.items() if k not in ("stage", "needs")} for each in tasks(ids)],
-        **fields,
-    )
+    unstaged = [
+        {k: v for k, v in each.items() if k not in ("stage", "needs")} for each in tasks(ids)
+    ]
+    held = {"ost": ost(**fields), "tasks": unstaged, "decisions": [DECISION]}
     if stage:
         target_of(held)["stage"] = stage
     return {**held, "rn": VERSION}

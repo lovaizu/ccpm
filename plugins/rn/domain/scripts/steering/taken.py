@@ -1,11 +1,13 @@
-"""Whether the work goes on from the result that a role ends with, and what the orchestrator is told
-where it doesn't."""
+"""Whether the work goes on from what a role ends with, and what the orchestrator is told where it
+doesn't."""
 
 from __future__ import annotations
 
 import os
+import shutil
 from typing import Any, NamedTuple
 
+import form
 from place import WorkPlace
 
 from steering import closed, flow, kept, record, rounds
@@ -17,6 +19,21 @@ class Untaken(NamedTuple):
     closed: bool
 
 
+def planned(work: WorkPlace, schemas: str) -> None:
+    with kept.alone(work):
+        plan = form.held(work.plan, os.path.join(schemas, "plan.schema.json"), "the plan")
+        held = kept.held(work, schemas)
+        steering, ended = record.planned(
+            held, plan, closed.held(work, schemas), rounds.stands(work, held["tasks"])
+        )
+        # So that a plan of no task is taken even where the flow ended while its planner ran.
+        if steering["tasks"]:
+            steering = flow.staged(steering)
+        kept.written(work, flow.moved(steering))
+        closed.added(work, ended, schemas)
+        shutil.rmtree(os.path.dirname(work.plan))
+
+
 def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | None:
     task, entry = os.path.relpath(folder, work.tasks).split(os.sep)
     with kept.alone(work):
@@ -26,8 +43,8 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
             closed.cleared(work, task)
             return Untaken(
                 f"{_not_taken(task, entry, role)} the task has closed as {how}. Where the work"
-                " still needs what the role made, found, or asks, give an aim with a new task for"
-                " it.",
+                " still needs what the role made, found, or asks, give that by `steering plan`,"
+                " for the planner to give it a new task.",
                 closed=True,
             )
         result = rounds.result(folder, role, schemas)
@@ -39,13 +56,17 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
         if why is not None:
             return Untaken(
                 f"{_not_taken(task, entry, role)} {why}. To go on from what the role left in the"
-                f" worktree, give an aim whose task {task} names as its next the role to take it,"
-                " or completed where what was made holds.",
+                f" worktree, give by `steering plan` the role to take task {task} next, or that"
+                " it's completed where what was made holds.",
                 closed=False,
             )
         steering, completed = record.moved(held, task, role, result, rounds.evaluated(work, task))
         closed.added(work, completed, schemas)
-        steering = flow.moved(steering)
+        path = os.path.join(folder, rounds.RESULTS[role][0])
+        fact = f"task {task}'s {role} ended with {result['result']}: {path}"
+        if completed:
+            fact += " (the task has closed as completed, and its Rounds are gone)"
+        steering = flow.moved(record.with_fact(steering, fact))
         if steering != held:
             kept.written(work, steering)
         return None

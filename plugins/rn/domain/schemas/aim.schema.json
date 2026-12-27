@@ -1,10 +1,9 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, its tasks, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to. A task that the steering already holds, given by its id, keeps where it is on its way, unless the aim names another role to take it next.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent from the aims that the work's first hearing gives before the user agrees to a target, as it holds only what they agreed to.",
  "type": "object",
  "required": [
-  "tasks",
   "decisions"
  ],
  "additionalProperties": false,
@@ -24,7 +23,7 @@
    "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
-   "description": "What's left to do for the target solution, in the order `steering due` names them. A task that the steering holds and the aim leaves out is canceled, and one whose next is completed is completed.",
+   "description": "The plan's tasks, as plan.schema.json takes them from here; an aim gives none, and `steering aim` refuses them. What's left to do for the target solution, in the order `steering due` names them. A task that the steering holds and the plan leaves out is canceled, and one whose next is completed is completed. A task that the steering holds, given by its id, keeps where it is on its way, unless the plan names another role to take it next.",
    "type": "array",
    "items": {
     "type": "object",
@@ -37,7 +36,7 @@
     "additionalProperties": false,
     "properties": {
      "id": {
-      "description": "The task's id, as the steering holds it, for a task it holds. For a new task, one past every id that the steering and closed.json hold, so that other tasks of the same aim can name it in their needs, or absent, for `steering aim` to give it the next.",
+      "description": "The task's id, as the steering holds it, for a task it holds. For a new task, one past every id that the steering and closed.json hold, so that other tasks of the same plan can name it in their needs, or absent, for rn to give it the next.",
       "$ref": "steering.schema.json#/definitions/task/properties/id"
      },
      "task": {
@@ -47,11 +46,11 @@
       "$ref": "steering.schema.json#/definitions/task/properties/kind"
      },
      "rests_on": {
-      "description": "What the task's deliverables alone rest on, the whole list again at each aim, as the steering keeps only what this aim gives.",
+      "description": "What the task's deliverables alone rest on, the whole list again at each plan, as the steering keeps only what this plan gives.",
       "$ref": "steering.schema.json#/definitions/task/properties/rests_on"
      },
      "needs": {
-      "description": "What the task still needs before it can start, the whole list again at each aim, empty where it needs nothing.",
+      "description": "What the task still needs before it can start, the whole list again at each plan, empty where it needs nothing.",
       "$ref": "steering.schema.json#/definitions/task/properties/needs"
      },
      "stage": {
@@ -62,7 +61,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },
      "next": {
-      "description": "Where the weighing decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started, which takes a Round or Fix of the task that holds a role's result. The role that the task's Round or Fix under way waits on, the evaluator among them, or one whose point is answered, keeps that Round or Fix, and any other role lets go of it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer, or generator for a fault that a run of a prompt showed.",
+      "description": "Where what was weighed decides what the task takes next: generator, to make it again on what was weighed, within LIMIT evaluated Rounds; fixer, to mend it; refactorer, to refactor it; completed, where what it made holds and no refactoring is left for it, to close it as completed, with no role started, which takes a Round or Fix of the task that holds a role's result. The role that the task's Round or Fix under way waits on, the evaluator among them, or one whose point is answered, keeps that Round or Fix, and any other role lets go of it. Absent, it goes on as the steering holds it, and a new task starts at its first Round, so to make again what a task made, such as when the solution it was made on changed, leave the task out and give a new task. To mend what a closed task made, give a new task whose next is fixer, or generator for a fault that a run of a prompt showed.",
       "enum": [
        "generator",
        "evaluator",
