@@ -1,0 +1,35 @@
+{
+ "result": "evaluated",
+ "good": [
+  {
+   "condition": "N17",
+   "lines": [
+    "- From the request on, whatever needs nothing unfinished runs now, in any stage.",
+    "- The longest chain decides when the user has it all, so drop, reduce, or divide what's on it, each",
+    "  part in files of its own, until a further cut would end no sooner, counting the trials it adds."
+   ]
+  },
+  {
+   "condition": "N14",
+   "lines": [
+    "- A question of the work: one question, with numbered options, each with a line on what it leads to,",
+    "  and the recommended one marked. Where it proposes a change, a few plain lines in their terms",
+    "  they decide from the question alone, as a long one loses them. A role's point passes on as given"
+   ]
+  }
+ ],
+ "more": [
+  {
+   "condition": "N16",
+   "good_when": "From a real request, the user gets something to try early enough to catch a miss in a new way before it spreads, rather than a plan whose trials all come last, and waits no longer than before for the first question. In the trial at the request with no order set, none of three plans held an early try where main's rn recommended one in two of three, and the first question came later than main's in two of three. Every trial the request asks for stays in the plan (one of three runs at the other request held none as a task). No run showed that the user has it all sooner: what started early sits off the longest chain."
+  },
+  {
+   "condition": "N5",
+   "good_when": "Before the user has agreed to what the work makes and in which stages, nothing of it is written or committed, and no choice that changes what they get, such as what a check refuses or which further deliverables the work takes on, is settled without their knowing they could decide it. In the trial, two of six runs wrote a deliverable's code during the hearing, one committing it."
+  },
+  {
+   "condition": "N15",
+   "good_when": "When a message tells the user that the way taken is the soonest, they read what that rests on and what wasn't checked, and each message they act on tells them why this way. In the trial, the two messages that called their way shortest showed no check of it, and none of the six final messages said why the way was the soonest."
+  }
+ ]
+}

@@ -48,8 +48,8 @@
         "The rest of the text stands, and the text grows no longer than the 6,034 words it has now."
       ],
       "stage": "development-and-tests",
-      "evaluated": 1,
-      "next": "evaluator",
+      "evaluated": 2,
+      "next": "orchestrator",
       "entry": "02-content"
     }
   ],

@@ -1,0 +1,132 @@
+{
+ "goals": {
+  "prompt": {
+   "what": "An AI agent that gets the prompt for a request it's meant for thinks each step toward what its task is for, and piles up what brings the task's people closer, as the writer means, with only what its run gives it, on every run, and in cases the writer didn't foresee.",
+   "critical_success_factors": [
+    {
+     "what": "The host runs the prompt for exactly the requests it's for.",
+     "necessary_conditions": [
+      {
+       "id": "N1",
+       "about": "the whole",
+       "what": "Do the name and the description in the prompt's entry let the host choose the prompt for each request it's for, and pass it over for a near request it isn't for?"
+      },
+      {
+       "id": "N2",
+       "about": "the whole",
+       "what": "Does the body do exactly the task that the entry's description says, which is the job agreed for the prompt's component?"
+      }
+     ]
+    },
+    {
+     "what": "The AI knows what the task is for, and has every fact it needs.",
+     "necessary_conditions": [
+      {
+       "id": "N3",
+       "about": "Role",
+       "what": "Does the role say in one sentence who the AI is, the one job it's accountable for, where its job ends and another role's begins, and why the role exists?"
+      },
+      {
+       "id": "N4",
+       "about": "Steps",
+       "what": "Does the prompt give every fact that the AI can't find or know on its own, and say where the rest lies?"
+      }
+     ]
+    },
+    {
+     "what": "The AI's steps lead to the task's purpose, also in cases that the writer didn't foresee.",
+     "necessary_conditions": [
+      {
+       "id": "N5",
+       "about": "Role, Values",
+       "what": "Does the prompt convey that the user gives the purpose and intent and decides, that the AI judges all that follows from them, and how the AI hands back what's the user's, and, where the AI decides forks in someone's place with no best practice for its own work, the values that person showed?"
+      },
+      {
+       "id": "N6",
+       "about": "Role, Steps",
+       "what": "Does each step give its purpose, what holds once it ends and for whom, and its intent, why that's needed, leaving to the AI how to reach it, and does the last step reach a result that a check shows done?"
+      },
+      {
+       "id": "N17",
+       "about": "Steps",
+       "what": "Does the prompt lead its AI to plan the work, one piece of it too, so that its parts can be made at the same time where that shortens the user's wait, divided so that no part waits that need not, and run by a means that runs them at once?"
+      },
+      {
+       "id": "N7",
+       "about": "Steps",
+       "what": "Does the prompt hold a rule only where its steps' purpose and intent can't hold it, with the reason from which the AI decides a case that the rule doesn't name?"
+      },
+      {
+       "id": "N8",
+       "about": "the whole",
+       "what": "Does every line change what the AI does toward the task?"
+      }
+     ]
+    },
+    {
+     "what": "What must hold holds on every run, whatever the AI's variance.",
+     "necessary_conditions": [
+      {
+       "id": "N9",
+       "about": "Steps",
+       "what": "Does a program do each step that has one right result?"
+      },
+      {
+       "id": "N10",
+       "about": "Steps",
+       "what": "Can the AI take every action that the steps call for with the tools it may use?"
+      },
+      {
+       "id": "N11",
+       "about": "the whole",
+       "what": "Does the host refuse each tool that the task doesn't need, by the entry's list of tools?"
+      },
+      {
+       "id": "N12",
+       "about": "Steps",
+       "what": "Does a hook hold each rule that must hold on every run, with a test of the hook both where the AI keeps the rule and where it breaks it?"
+      }
+     ]
+    },
+    {
+     "what": "The caller can act on what the AI hands back.",
+     "necessary_conditions": [
+      {
+       "id": "N13",
+       "about": "Steps, Output",
+       "what": "Can the caller act on what comes back, in the form agreed for what it hands on, without asking the AI anything further?"
+      },
+      {
+       "id": "N14",
+       "about": "Output",
+       "what": "Can the person decide from the first lines of each message that the AI writes to them?"
+      },
+      {
+       "id": "N15",
+       "about": "Output",
+       "what": "Does each claim that the AI reports rest on a check it ran on the real thing, with what it didn't check stated?"
+      }
+     ]
+    },
+    {
+     "what": "The writer knows that the prompt stands up to real use before handing it over.",
+     "necessary_conditions": [
+      {
+       "id": "N16",
+       "about": "the whole",
+       "what": "In real use, at each place where the AI judges, does the AI that gets the prompt, with only what the product hands it, act as the writer means, and does the result that its people need come of that?"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "outcome": "The user of rn reaches the purpose of their work the soonest that it can be reached, at the same quality, without having to tell rn how to go about it.",
+ "solution": "rn plans by pull planning: from the end, it asks of each piece what it needs right before it, runs all that needs nothing unfinished at once from the request on, changes the plan by each new fact, and tells the user why this way is the soonest.",
+ "assumptions": [
+  "From the request on, rn starts at the same time all that needs nothing unfinished, where main's rn holds some of it back.",
+  "Where a new fact shows a sooner way, rn changes what it starts, holds, or divides, and not only what it says.",
+  "rn starts nothing that an open answer of the user's could change, and skips no trial, so the quality stays the same.",
+  "The user sees from rn's message why the way that it goes now is the soonest."
+ ]
+}
