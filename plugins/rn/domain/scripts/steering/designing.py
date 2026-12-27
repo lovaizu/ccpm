@@ -57,6 +57,10 @@ def asked(steering: Steering) -> Steering:
             " words on stdin"
         )
     redesign["asked"] = facts or [NONE_YET]
+    stages = marked["flow"]["stages"]
+    # An older rn's work may have left it out, and the line to the user would go on saying so.
+    if len(stages) > 1 and all(each["stage"] != "architecture" for each in stages):
+        stages.insert(1, {"stage": "architecture"})
     return marked
 
 

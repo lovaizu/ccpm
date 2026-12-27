@@ -1114,10 +1114,10 @@ def test_the_architect_is_started_with_each_fact_and_again_after_a_stop(made: Wo
     Then each architect's start gives the fact on one line, then what's due, the design's folder is
     there, and the steering holds the fact as asked."""
     steering(made, {**rn_files.steering(), "purpose": rn_files.PURPOSE})
-    tasks_due = [make("001", "code"), GUIDE_DUE]
-    due = due_of(made, *tasks_due, end=False)
+    answers = (redesigns(made, "Print\nin yen.\n"), redesigns(made, ""))
+    due = due_of(made, make("001", "code"), GUIDE_DUE, end=False)
     want = (0, f"{architect_start(made, 'Print in yen.')}\n{due}", "")
-    assert (redesigns(made, "Print\nin yen.\n"), redesigns(made, "")) == (want, want)
+    assert answers == (want, want)
     assert os.path.isdir(os.path.dirname(made.design))
     assert held(made)["redesign"] == {"asked": ["Print\nin yen."]}
 
@@ -1268,7 +1268,7 @@ def test_a_plan_made_before_a_design_leaves_its_new_tasks_waiting_once_the_desig
     Then the new task waits for the plan made along the design."""
     out = {"asked": [DESIGNED], "redesign": {"asked": ["Print in yen."]}}
     steering(made, {**rn_files.steering((rn_files.COMMAND_ID,)), **out})
-    assert architect_ends(made, REDESIGNED) == (0, "", "")
+    assert architect_ends(made, {"design": REDESIGNED, "broken": []}) == (0, "", "")
     assert planned(made, *rn_files.tasks((rn_files.COMMAND_ID,)), rn_files.TASKS[1])[0] == 0
     assert held(made)["redesign"] == {"broken": [rn_files.GUIDE_ID]}
 
@@ -1354,3 +1354,17 @@ def test_a_plan_made_before_a_design_was_asked_for_leaves_its_new_tasks_waiting(
     assert planned(made, *rn_files.tasks((rn_files.COMMAND_ID,)), rn_files.TASKS[1])[0] == 0
     waits = {"asked": ["Print in yen."], "broken": [rn_files.GUIDE_ID]}
     assert held(made)["redesign"] == waits
+
+
+def test_a_flow_that_left_the_architecture_out_takes_it_once_an_architect_starts(
+    made: WorkPlace,
+) -> None:
+    """Given an older rn's work in the making, whose flow has no architecture stage.
+    When an architect is asked for.
+    Then the flow takes the stage, and the work stands where it stood."""
+    held_now = {**rn_files.steering((rn_files.COMMAND_ID,)), "purpose": rn_files.PURPOSE}
+    steering(made, held_now)
+    assert call(made, "design", words="Print in yen.")[0] == 0
+    flow = held(made)["flow"]
+    stages = ["purpose", "architecture", "making", "inspection"]
+    assert ([each["stage"] for each in flow["stages"]], flow["at"]) == (stages, "making")
