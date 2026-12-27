@@ -24,31 +24,54 @@
   },
   "tasks": [
     {
+      "id": "027",
+      "task": "Find why the AI that was tried as rn's refactorer skipped both role-plays of rn's one way, by the last condition (N16) of the `prompt` best practice: form hypotheses by role-playing with the prompt as it stands, verify each at its pinpoint, and report the facts, the cause, and the fix that mends the cause, changing nothing of rn.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "The deliverable is one report at /home/agent/.local/share/ccpm-344/cause.md, outside the repository, for the user to agree to a fix by: what the AI did and where in which transcript it shows, each hypothesis with its pinpoint, the state it starts from, the judgment expected, and what each run showed, then the cause, the fix at the cause, another fix only where it mends the cause too, and what no run showed.",
+        "The prompt under trial is plugins/rn/domain/refactorer.md of this branch with all that it has the AI read. The first trial's report is /home/agent/.local/share/ccpm-344/trial005/report.md, and its AI's transcript is /home/agent/.claude/projects/-tmp-rn-trial-BtifRH/008c62d9-67eb-4ef9-9af9-8270bb54b8a3.jsonl. What that report reads as the cause is untested, so it's one hypothesis among others. The transcript hides the AI's thinking, so a judgment rests on its calls and messages.",
+        "Leave /home/agent/.local/share/ccpm-344/pinpoint unread, as that experiment wasn't made by the `prompt` best practice and nothing is taken from it.",
+        "A pinpoint starts from what the steps before it would have left and ends once the AI has judged, never a run of the whole. Its scene is a real one: plugins/spot and dev/spot at 35e85df71, as the first trial's, never one made up. Where a hypothesis says that some words are the cause, the same pinpoint also runs on a throwaway copy of rn that differs in those words alone, as only that tells the cause from chance, and each side runs more than once.",
+        "Each run is by `claude -p` in a new folder, on sonnet, with `--setting-sources project`. The AI that is tried is told nothing of issue #344 or of what is looked for, and can't reach this repository, other transcripts, or /home/agent/.local/share. /home/agent/.local/share/ccpm-344-held stays unread by everyone in this task.",
+        "Each run is judged first by whether the AI acted as the prompt means, seen in its transcript, and only then by whether the result came of that."
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
       "id": "025",
-      "task": "Have the role-play with nothing there taken by an AI of its own, whose record the maker designs from, in rn's one way and the parts of the roles.",
+      "task": "Mend, at its cause, that the role-plays of rn's one way are skipped, in the prompts where the cause lies, by the fix that the user agreed to, with the pinpoint where the fault showed verified again.",
       "kind": "prompt",
       "needs": [
         {
-          "what": "the user's choice of how the role-play is made to happen"
+          "what": "the cause and the fix that mends it",
+          "task": "027"
+        },
+        {
+          "what": "the user's agreement to the fix"
         }
       ],
       "rests_on": [
-        "The one way stands in plugins/rn/domain/references/one-way.md, with the parts of the roles pointing to it."
+        "The one way stands in plugins/rn/domain/references/one-way.md, with the parts of the roles pointing to it.",
+        "The report on the cause is /home/agent/.local/share/ccpm-344/cause.md."
       ],
       "stage": "requirements",
       "next": "generator"
     },
     {
       "id": "026",
-      "task": "Try the smallest whole again on the same code, with the real history, the open issues, and the page's source at hand, against the first trial and the experiment after it.",
+      "task": "Try the smallest whole again on the same code, with the real history, the open issues, and the page's source at hand, against the first trial.",
       "kind": "general",
       "needs": [
         {
-          "what": "the role-play taken by an AI of its own",
+          "what": "the role-plays' skipping mended at its cause",
           "task": "025"
         }
       ],
       "rests_on": [
+        "The trial is judged first by whether the AI acted as intended, seen in its transcript, and only then by whether the result came of that.",
         "The AI that is tried runs by `claude -p` in a new folder, on sonnet, with `--setting-sources project`, and is told nothing of issue #344 or of what is looked for. Whoever judges it isn't the one who is tried.",
         "A closed task's Round folder goes with the task, so the report is also kept outside it."
       ],
@@ -415,10 +438,9 @@
     }
   ],
   "decisions": [
-    "The first trial of the smallest whole, at 35e85df71 on plugins/spot/server and hooks, failed: one AI as rn's refactorer read the one way, skipped both role-plays, worked through the best practices' conditions, and missed that a comment's place is decided in several places and that the life of a comment's work is split over two processes. Of three real later changes, one got cheaper, one dearer, and one stayed the same. The behavior held. So the way of having the role-play taken changes before the rest is built on it.",
-    "An experiment then compared, on the same code with its real history, open issues, and the page's source, two runs each, stopped before any change of the code: the refactorer as it is; the refactorer that must record its role-play; and a separate AI that only plays a maintainer making real later changes. The place of a comment was found by some run of each arm, so the first trial's miss may have come from the material that it lacked. No run found the split life of a comment's work in full, and only the separate player saw effects of it. The demanded record was written after the fact, so demanding it doesn't make the play happen. The separate player tried the most of real later changes, but missed the large files that the best practices led the others to. Two runs an arm show very little, and that player feeding the refactorer wasn't tried.",
-    "rn's recommendation, which the user hasn't answered: an AI of its own plays the deliverable's people before the making, with the real history, issues, and requests at hand, and gives the maker what it met, as rn already does for a prompt. It leans on weak evidence, so it's tried on the same code first.",
-    "What the trials left is kept on the computer that ran them, at /home/agent/.local/share/ccpm-344: the reports of the two trials, and the rules for ast-grep and the script of our own that refuse comments. The folder goes once the work ends.",
+    "The first trial of the smallest whole, at 35e85df71 on plugins/spot/server and hooks, failed: the AI as rn's refactorer read the one way and skipped both role-plays, while the behavior of the code held. Why it skipped them is unknown. The cause is found by the `prompt` best practice before any mend, and the rest isn't built on the way until it's mended.",
+    "Nothing is taken from the later experiment on the role-play (three arms, two runs each) as ground for a mend, as it wasn't made by the `prompt` best practice.",
+    "What the trials left is kept on the computer that ran them, at /home/agent/.local/share/ccpm-344: the first trial's report, the report on why the role-plays were skipped, and the rules for ast-grep and the script of our own that refuse comments. The folder goes once the work ends.",
     "The choice of the tool that refuses comments waits for the user. rn recommends ast-grep (MIT), pinned in mise, with about 40 lines of rules: it found every comment that the languages' parsers find in 0.07 seconds. The other way is a script of our own of about 150 lines, which found the same and stops on a file that it can't parse. The existing linters cover neither Python nor shell. Installing ast-grep by mise and in CI isn't checked yet.",
     "The UAT is a stage of its own in rn's flow, after the refactoring and before the inspection, which every work takes: rn plays the product's user on what will be merged and changes the plan where it falls short, and then the user tries it once and has the last word there, in place of the try after development and tests.",
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
@@ -429,7 +451,7 @@
     "The app that #289 and #328 name isn't named in anything new.",
     "#342 stays an issue of its own that comes after this work, and no specification is written for a story that this work doesn't touch.",
     "PRODUCT.md and ARCHITECTURE.md stand in plugins/<plugin>/ beside README.md, and a docstring outside tests counts as a comment.",
-    "A trial uses only moments of real work restored from its records. The AI that is tried is told nothing of what is known to be wrong or looked for, and someone else holds the known faults and judges by them."
+    "A trial uses only moments of real work restored from its records. The AI that is tried is told nothing of what is known to be wrong or looked for, and someone else holds the known faults and judges by them. A trial is judged first by whether the AI acted as intended, seen in its transcript, and only then by whether the result came of that."
   ],
   "flow": {
     "stages": [
