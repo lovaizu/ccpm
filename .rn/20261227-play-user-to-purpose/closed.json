@@ -1,0 +1,17 @@
+{
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Let a best practice's goal hold `at_a_loss` and `trial`, as optional lists of sentences, in dev/rn/best-practice.schema.json, and show by a unit test of plugins/rn/domain/scripts/practice.py that the evaluator gets both with the goal.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional."
+      ],
+      "stage": "requirements",
+      "next": "generator",
+      "entry": "01-content",
+      "closed": "completed"
+    }
+  ]
+}

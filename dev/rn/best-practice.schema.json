@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "best practice",
-  "description": "A kind's best practice. Its goal holds the goal's sentence and the critical success factors, the few things that must go right for the deliverable's users to reach that goal. Each factor holds its necessary conditions, each a state of the deliverable that the factor needs, written as a question such a deliverable answers yes to, and each condition holds its practice: its why, which says what the condition gives the users and the method the items come from, and its items, in the order the maker takes them. It names the template beside it, which holds the form a good deliverable of the kind takes, and whose sections each condition's about names. Its conditions name what the deliverable rests on as what it is, never as another kind's document. An evaluator gets its goal, its factors, and its conditions, without their practices.",
+  "description": "A kind's best practice. Its goal holds the goal's sentence and the critical success factors, the few things that must go right for the deliverable's users to reach that goal, and may hold what those users are at a loss with and how the deliverable's use is tried. Each factor holds its necessary conditions, each a state of the deliverable that the factor needs, written as a question such a deliverable answers yes to, and each condition holds its practice: its why, which says what the condition gives the users and the method the items come from, and its items, in the order the maker takes them. It names the template beside it, which holds the form a good deliverable of the kind takes, and whose sections each condition's about names. Its conditions name what the deliverable rests on as what it is, never as another kind's document. An evaluator gets its goal whole, its factors and conditions included, without the conditions' practices.",
   "type": "object",
   "required": [
     "goal"
@@ -18,6 +18,24 @@
       "properties": {
         "what": {
           "type": "string"
+        },
+        "at_a_loss": {
+          "description": "What the deliverable's people are at a loss with where it isn't there or fails them.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trial": {
+          "description": "How the deliverable's use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "critical_success_factors": {
           "type": "array",

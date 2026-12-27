@@ -96,6 +96,16 @@ def test_judged_gives_the_goal_and_each_condition_without_its_practice():
     assert "items" not in json.dumps(given) and '"why"' not in json.dumps(given)
 
 
+def test_judged_gives_what_the_people_are_at_a_loss_with_and_how_their_use_is_tried():
+    practice = rn_files.practice("code")
+    told = {
+        "at_a_loss": ["A change breaks a behavior, and nothing shows which."],
+        "trial": ["Play a maintainer with one behavior to change and the code alone."],
+    }
+    practice["goal"].update(told)
+    assert judged(practice) == {**rn_files.judged_by("code"), **told}
+
+
 def test_judged_by_one_kind_gives_its_goal_under_its_kind():
     """Given rn's best practice of the kind code, read from JSON
     When what an evaluator judges a Round by is asked

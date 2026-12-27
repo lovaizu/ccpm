@@ -257,7 +257,7 @@ def practice(kind: str) -> dict[str, Any]:
 def judged_by(kind: str) -> dict[str, Any]:
     goal = practice(kind)["goal"]
     return {
-        "what": goal["what"],
+        **goal,
         "critical_success_factors": [
             {
                 "what": factor["what"],
