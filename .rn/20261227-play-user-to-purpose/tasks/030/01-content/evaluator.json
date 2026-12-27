@@ -1,0 +1,78 @@
+{
+  "result": "evaluated",
+  "good": [
+    {
+      "condition": "code N1",
+      "lines": [
+        "scratch=\"$(mktemp -d)\"",
+        "held() {",
+        "STYLE = \"dev/images/figures.css\"",
+        "SCHEMA = os.path.join(TOP, \"dev\", \"rn\", \"best-practice.schema.json\")",
+        "PLUGINS = \"plugins\""
+      ]
+    },
+    {
+      "condition": "code N3",
+      "lines": [
+        "    \"\"\"Given a name that is no plugin, as a mistyped one is",
+        "    \"\"\"Given two plugins that depend on each other, so that neither could change or install alone",
+        "    \"\"\"Given no mise, and a download of its installer that fails, which a pipe into sh would hide",
+        "OWN = re.compile(r\"\\s(style|fill|stroke|color|font-[a-z]+)=\")"
+      ]
+    },
+    {
+      "condition": "code N4",
+      "lines": [
+        "  # shellcheck disable=SC2016,SC2086"
+      ]
+    },
+    {
+      "condition": "code N6",
+      "lines": [
+        "        return ran([\"sh\", \"dev/checks/check.sh\"], self.root, env)",
+        "        return ran([\"sh\", \"setup.sh\"], self.root, {**self.env, **env})",
+        "        return ran([sys.executable, script, \"check\"], self.root, apart_from_the_machines_git())"
+      ]
+    },
+    {
+      "condition": "code N8",
+      "lines": [
+        "mise install --locked \\",
+        "  bun install --cwd \"$(dirname \"$package\")\" --frozen-lockfile \"$@\"",
+        "mise exec uv -- uv sync --locked --inexact --python \"$python_that_needs_no_complexipy_build\" \\",
+        "    env[\"GIT_CONFIG_NOSYSTEM\"] = \"1\""
+      ]
+    },
+    {
+      "condition": "code N9",
+      "lines": [
+        "      echo \"tests.sh: '$name' is no plugin. The names are: $names_of_the_test_folders\" >&2",
+        "      echo \"tests.sh: '${2-}' is no runner for --only. The runners are: pytest bun playwright\" >&2",
+        "        print(\"usage: figures.py write|check\", file=sys.stderr)",
+        "        print(\"usage: standalone.py check\", file=sys.stderr)"
+      ]
+    },
+    {
+      "condition": "test-implementation N6",
+      "lines": [
+        "    \"\"\"Given a check that passes",
+        "    When it runs",
+        "    Then its output comes alone.\"\"\""
+      ]
+    }
+  ],
+  "more": [
+    {
+      "condition": "code N2",
+      "good_when": "A maintainer reads from each name what it holds or does and how to use it, without decoding a sentence or being sent the wrong way. Today these stop or mislead them. `python` (check.sh, tests.sh) holds the path of pyproject.toml, not an interpreter, beside calls of `python3`. `foldersSoThatANewOneNeedsNoEditHere` (oxlint.config.ts) says why instead of that it returns the folders in a parent. `SAME_LIMIT_AS_COMPLEXIPY_HOLDS_THE_PYTHON_TO` does not say it is the cognitive complexity limit, and claims a match with pyproject.toml that nothing holds once either number changes. `each_tool_as_an_older_install_can_lack_one`, `LOADED_BEFORE_TESTS_AND_SCRIPTS_AND_THE_COVERAGE_REPORT_OF_TESTS_SH` (reads as if the report were among what is loaded before) and `CALLING_IN_THE_ASKERS_SCOPE_UNSEEN_FROM_THEIR_NAMES` have to be reread to learn what the list is. `python_that_needs_no_complexipy_build` names a version range as a Python and leaves out why its lower end is there. In checks_doubles.py, `tracked(folder)` makes a git repository and adds every file though it reads as a question or a list, and `ran(...)` runs a command though it reads as a record of what ran, which `calls_of` also uses `ran` for."
+    },
+    {
+      "condition": "code N5",
+      "good_when": "A maintainer who breaks a behavior that only a removed comment used to state sees a test fail and name it. Today all 70 tests of the checks still pass when: figures.py stops refusing a figure that sets its own font or color; mermaid.mjs reads the session records in .rn/ and links, or never fails on a diagram that GitHub cannot draw; setup.sh skips the git hooks or the packages of the checks, or goes on after a failed tool install; check.sh exits 0 with claude missing; tests.sh ignores a failed coverage bar or a failed E2E report. The other refusals of these scripts (a figure with no <style>, a failed step of setup.sh, a missing bun, node, or claude) are likewise each said by a test's name."
+    },
+    {
+      "condition": "code N7",
+      "good_when": "A maintainer can trust that a test whose name states a behavior fails when that behavior breaks. Today `test_the_e2e_report_decides_over_playwright_whether_the_cases_held` passes when tests.sh ignores the report's failure, as its report only ever passes, and `test_a_mermaid_diagram_that_github_cannot_draw_stops_it` uses no diagram and no parser: it shows only that check.sh stops when mermaid.sh exits 1, so it passes when mermaid.mjs never fails."
+    }
+  ]
+}

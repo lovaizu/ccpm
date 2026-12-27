@@ -93,20 +93,6 @@
       "entry": "01-content"
     },
     {
-      "id": "029",
-      "task": "Take the comments out of overnight's code: plugins/overnight and dev/overnight, with what they alone said moved into names, types, structure, and tests.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
-        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
-        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "030",
       "task": "Take the comments out of the code of the repository's checks: dev/checks and setup.sh, with what they alone said moved into names, types, structure, and tests.",
       "kind": "code",
@@ -114,11 +100,13 @@
       "rests_on": [
         "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
         "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
-        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt someone unseen, and else it goes."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix"
     },
     {
       "id": "008",
@@ -253,44 +241,6 @@
       "next": "generator"
     },
     {
-      "id": "015",
-      "task": "Refuse comments in code by a check on ast-grep that lets pass only directives to tools, license notices, and the Given, When, and Then of a test, run on the folders that it's given.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "The user chose ast-grep (MIT), pinned in the repository's own mise settings, .config/mise/. The commit that adds it also holds every lock file that `mise lock` writes for Linux and macOS on x64 and arm64, and setup.sh installs it by `mise install --locked` as it stands.",
-        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test, in every language that the repository's own code takes: Python, TypeScript with TSX and mjs, shell, plugins/overnight/bin/overnight among it, and CSS. What a tool writes, such as plugins/*/dist, plugins/*/packages, and dev/spot/file-routes.d.ts, isn't the repository's own.",
-        "Rules that found every comment that the languages' parsers find lie in /home/agent/.local/share/ccpm-344/comment-check/ast-grep. They were tried on an earlier state of the code, and their run.sh names paths that are gone.",
-        "ast-grep reports no file that it can't parse, which the user knows. Try on the real tool whether a rule of its own can report such a file, such as one on the kind ERROR, and hold it where it does at no false finding. Where none can, name in the last message each kind of file here that no other check or test would catch.",
-        "A finding can't be silenced in the code, such as by `ast-grep-ignore`.",
-        "It takes the folders to check as its arguments, as spot's code still holds comments. dev/checks/check.sh isn't changed here: task 032 has it run the check once the code is without comments.",
-        "CI runs dev/checks/check.sh in .github/workflows/suites.yml on Linux with no mise, so CI's install of ast-grep at the pinned version is a part of this."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "016",
-      "task": "Take the comments out of rn's steering scripts, their tests, and the shared files of dev/rn/tests (rn_files.py, conftest.py, and repo_files.py), with what they alone said moved into names, types, structure, and tests.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "rn's steering scripts with the UAT built in",
-          "task": "007"
-        }
-      ],
-      "rests_on": [
-        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
-        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
-        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
-        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt rn's users or its maintainer unseen, and else it goes."
-      ],
-      "stage": "development-and-tests",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "032",
       "task": "Turn the check that refuses comments on for rn, dog, overnight, and dev/checks with setup.sh, in dev/checks/check.sh.",
       "kind": "code",
@@ -318,7 +268,16 @@
         {
           "what": "rn's other scripts without comments",
           "task": "031"
+        },
+        {
+          "what": "no copied code between the plugins, as check.sh stops at it",
+          "task": "033"
         }
+      ],
+      "rests_on": [
+        "The check is `python3 dev/checks/comments <folders or files>`. dev/checks/check.sh runs it on plugins/rn, plugins/dog, plugins/overnight, dev/rn, dev/dog, dev/overnight, dev/checks, and setup.sh, while spot's code, plugins/spot and dev/spot, joins them in task 017.",
+        "check.sh's type check doesn't reach dev/checks/comments/*.py yet, whose imports need that folder on its search path.",
+        "A worktree set up before ast-grep joined .config/mise/ needs `sh setup.sh` again: whoever lacks it reads so from the check's own message."
       ],
       "stage": "development-and-tests",
       "next": "generator"
@@ -479,6 +438,9 @@
           "what": "what the trial of the fault shows",
           "task": "020"
         }
+      ],
+      "rests_on": [
+        "The tests that came in place of the comments of dev/checks and setup.sh, which hold stand-ins for each tool, stay only where they guard more than they cost their keeper."
       ],
       "refactor": "refactor-code",
       "stage": "refactoring",

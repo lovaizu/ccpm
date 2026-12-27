@@ -161,6 +161,80 @@
       "entry": "01-content",
       "evaluated": 1,
       "closed": "completed"
+    },
+    {
+      "id": "015",
+      "task": "Refuse comments in code by a check on ast-grep that lets pass only directives to tools, license notices, and the Given, When, and Then of a test, run on the folders that it's given.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "The user chose ast-grep (MIT), pinned in the repository's own mise settings, .config/mise/. The commit that adds it also holds every lock file that `mise lock` writes for Linux and macOS on x64 and arm64, and setup.sh installs it by `mise install --locked` as it stands.",
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test, in every language that the repository's own code takes: Python, TypeScript with TSX and mjs, shell, plugins/overnight/bin/overnight among it, and CSS. What a tool writes, such as plugins/*/dist, plugins/*/packages, and dev/spot/file-routes.d.ts, isn't the repository's own.",
+        "Rules that found every comment that the languages' parsers find lie in /home/agent/.local/share/ccpm-344/comment-check/ast-grep. They were tried on an earlier state of the code, and their run.sh names paths that are gone.",
+        "ast-grep reports no file that it can't parse, which the user knows. Try on the real tool whether a rule of its own can report such a file, such as one on the kind ERROR, and hold it where it does at no false finding. Where none can, name in the last message each kind of file here that no other check or test would catch.",
+        "A finding can't be silenced in the code, such as by `ast-grep-ignore`.",
+        "It takes the folders to check as its arguments, as spot's code still holds comments. dev/checks/check.sh isn't changed here: task 032 has it run the check once the code is without comments.",
+        "CI runs dev/checks/check.sh in .github/workflows/suites.yml on Linux with no mise, so CI's install of ast-grep at the pinned version is a part of this."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "033",
+      "task": "Mend the copied code between rn's fault.py and dog's that the check of copies finds since their docstrings went.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Each plugin works from its own folder, so neither takes the other's code, and the check of copies keeps its settings.",
+        "What rn's commands print and exit with stays as it is.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt someone unseen, and else it goes."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "entry": "01-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "task": "Take the comments out of overnight's code: plugins/overnight and dev/overnight, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt overnight's users or its maintainer unseen, and else it goes."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "task": "Take the comments out of rn's steering scripts, their tests, and the shared files of dev/rn/tests (rn_files.py, conftest.py, and repo_files.py), with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "rn's steering scripts with the UAT built in",
+          "task": "007"
+        }
+      ],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt rn's users or its maintainer unseen, and else it goes."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
