@@ -1,0 +1,27 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "Before anything of rn is changed, the user hears how rn means to go about this work and why, and says whether it goes on so. What only reads goes on meanwhile.",
+    "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
+    "A trial uses only moments of real work, restored from its records, never a scene that an AI made up."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.19.0"
+}
