@@ -25,21 +25,20 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "task": "Have `steering` ask, on one line after what's due while a task waits, which part of a waiting task can start now, in plugins/rn/domain/scripts/steering/due.py with its unit tests in dev/rn/tests/unit/, and take that rule out of `The tasks` in plugins/rn/domain/orchestrator.md.",
-      "kind": "prompt",
+      "id": "005",
+      "task": "Show rn's orchestrator the section `The tasks` of its orchestrator.md with each background agent's report, by a `UserPromptSubmit` hook in the frontmatter of plugins/rn/skills/up/SKILL.md that runs a subcommand of plugins/rn/domain/scripts/role, with its unit tests in dev/rn/tests/unit/.",
+      "kind": "code",
       "rests_on": [
-        "The user agreed to this one line and to nothing else. In substance: which part of a waiting task needs nothing that the task waits for? Make it a task of its own, and start it now.",
-        "The cause that it mends: when a role's result comes, rn goes by what `steering` prints and by `What's due`, which never lead back to planning again, so rn patches single lines and leaves a waiting task whole though part of it needs nothing unfinished. The rule to pull again from the end works when it stands by itself at that moment, and not within the whole text, not even freshly read.",
-        "The line comes from each command that prints what's due, `due`, `aim`, and `mark`, after the `make` and `waits` lines and before the line for the user, which stays last, as rn copies that one to the user word for word. It's absent where no task waits.",
-        "It asks only for a part that can start now, as an unbounded call to divide made the plan grow from 19 tasks to 40 in one run and past 30 in another. It leads rn to start nothing that an open answer of the user's could change.",
-        "The rule leaves `The tasks`, so that it stands in one place and orchestrator.md grows no longer than its 6,153 words. What else that item holds stays: at each new fact the whole plan goes to `steering aim`, as a conversation that picks the work up reads only that. `What's due` names each form that `steering` prints, so it names this one too, in the fewest words.",
-        "The wording serves any work and names nothing of the moments that the trials use."
+        "The user chose this form on 2026-12-27: each time a role's result reaches rn's orchestrator, the section on planning is shown with it, in the form in which it worked in 11 of 12 replays. That form is the line `This part of rn's orchestrator.md holds now, as at every turn:`, an empty line, and the section word for word, from its heading to the next heading.",
+        "The section has one source, orchestrator.md of the plugin that runs. The hook reads it there at each report, and no copy of it stands anywhere. orchestrator.md isn't changed.",
+        "Seen in real sessions of Claude Code 2.1.358: `UserPromptSubmit` runs as a background agent's report comes, both while the session idles and while it's in the midst of a turn, with the whole `<task-notification>` as `prompt`. Its `hookSpecificOutput.additionalContext` reaches the AI beside the report, over 9,000 characters whole. The input names no `agent_type`.",
+        "A background agent's report holds `<result>`, and a background command's notice holds none. rn's orchestrator starts its searches and role-plays as `general-purpose` agents, so a report counts whatever its agent's type.",
+        "A hook in a skill's frontmatter runs only in a session that called the skill, seen in a real session, so the user's other sessions and prompts never meet it. It's gone after `claude --resume` until `/rn:up` is called again.",
+        "It prints nothing for the user's own prompt, for any other notice, and in a subagent, which the input's `agent_id` tells. It never stops a prompt: where it can't do its work, the prompt goes on without the section.",
+        "The least code and the least tests, which hold what the hook gives for a report, that it gives nothing for each other prompt, and that the section is found in the orchestrator.md that ships."
       ],
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "evaluated": 1,
-      "entry": "01-content"
+      "next": "generator"
     }
   ],
   "decisions": [
@@ -60,9 +59,8 @@
     "What replays of two real moments of #344's session showed, each where a role's result came: as it was, rn divided nothing in its plan again in 10 of 10. With `The tasks` alone shown again at that moment, unchanged, it did in 11 of 12. With `What's due` alone shown it did in 0 of 6, and with the whole of orchestrator.md shown, in 0 of 6. So the rule works where it stands by itself at the moment, distance from the start doesn't explain the miss, and the steps that rn goes by at a result don't hold the rule. One of the 12 divided so far that the plan went from 19 tasks to 40.",
     "The empty first plan of #344's run came in 1 of 10 runs of this text at a real request, so it's no steady fault. Why a role-play of two independent works went to one role isn't shown.",
     "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders.",
-    "The user agreed to the mend: `steering` prints one line that asks which part of a waiting task can start now, in place of that rule in `The tasks`, and nothing else. One who didn't make it verifies it once, briefly, at the two moments where the cause was found and at one real moment that wasn't used for it. No further round of replays follows: #344 then goes on for real on this rn, and its transcript shows whether rn acts as intended.",
     "The one agreed verification of the printed line, nine replays at three real moments, shows no effect that can be told from none: rn took a startable part out of a waiting task in 1 of 9, against 0 of 10 without the line at two of the moments. In 2 of the 9 rn cut the line off its own output, in 6 it had the line before it and took out no startable part, and why isn't shown. No plan grew by more than 2 tasks, and the line reached no message to the user. So being asked at the moment isn't enough by itself. What `The tasks` shown again had besides, its whole text, its place in the message, and the words that it holds now, isn't told apart.",
-    "Task 004 goes no further till the user says how it goes on, as nothing is mended until they agree to it."
+    "The user chose on 2026-12-27 to take the printed line out and to have the section on planning shown with each role's result instead, in the form that worked in 11 of 12 replays. It's checked in this order: that it comes with a result in a real session, and then once, by one who didn't make it, at the moments Q, R, and N. If it works, #344 goes on for real on it. If it doesn't, no next mend is proposed, and the user decides what becomes of #346."
   ],
   "flow": {
     "stages": [

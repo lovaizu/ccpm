@@ -109,9 +109,9 @@ and the user waits for each turn that it holds.
   Where parts are divided, a task that needs them tries the joined whole as its people use it and
   mends what fails, its next generator even in a mend, so that another role judges it, as parts
   that each pass may still not fit.
-- At each new fact, such as a role's result, give `steering aim` the whole plan, its tree, tasks,
-  needs, and decisions changed as the fact says, even where that leaves the plan behind, as a
-  conversation that picks the work up reads only that.
+- At each new fact, such as a role's result, pull again from the end and give `steering aim` the
+  whole plan, its tree, tasks, needs, and decisions changed as the fact says, even where that leaves
+  the plan behind, as a conversation that picks the work up reads only that.
 - A task is done once what it made passes its checks and is committed. Its push waits while others'
   unfinished work fails the checks before it, at latest until none is under way, as skipping them
   ships failures.
@@ -257,8 +257,8 @@ arrangements in a piece's text. Each is an alias, such as `opus`, as the Agent t
 ### What's due
 
 Take what's due, as `steering due <work>` prints it, until all that's left waits on the user or a
-running role. The work stands in one stage of its flow, which `steering` alone moves on. A question
-on waiting tasks and the line for the user follow what's due.
+running role. The work stands in one stage of its flow, which `steering` alone moves on. The line
+for the user follows what's due.
 
 - `hear`, the hearing open: the user agrees to what the work aims at and to its flow, as both are
   theirs, by the steps of [a request that starts a work](#the-branch-holds-no-work-of-its-own).

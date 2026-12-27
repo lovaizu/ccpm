@@ -609,9 +609,8 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     """Given a steering of another version whose command waits on next weigh, as an older rn
     wrote the orchestrator's weighing, in 01-content.
     When `steering due` runs, then the command's next role is started.
-    Then each task waits with its needs not named yet, the question of a waiting task's part is
-    asked once, the command's role is the orchestrator, which is given the folder of its Rounds,
-    and the steering stays as it was."""
+    Then each task waits with its needs not named yet, the command's role is the orchestrator,
+    which is given the folder of its Rounds, and the steering stays as it was."""
     value = rn_files.older()
     value["rn"] = "0.14.1"
     value["tasks"][0].update(next="weigh", entry="01-content")
@@ -620,7 +619,7 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     assert call(made, "due") == (
         0,
         "".join(f"waits\t{key}\tits needs aren't named yet\n" for key in rn_files.IDS)
-        + f"{rn_files.PART}\n{line}\n",
+        + f"{line}\n",
         "",
     )
     assert call(made, "start", rn_files.COMMAND_ID) == (

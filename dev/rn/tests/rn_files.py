@@ -61,11 +61,6 @@ TASKS = [
 COMMAND_ID = "001"
 GUIDE_ID = "002"
 IDS = (COMMAND_ID, GUIDE_ID)
-# The line that `steering` prints after what's due while a task waits.
-PART = (
-    "Which part of a waiting task needs nothing that the task waits for? "
-    "Make it a task of its own, and start it now."
-)
 
 
 def schema(name: str = "steering") -> dict[str, Any]:

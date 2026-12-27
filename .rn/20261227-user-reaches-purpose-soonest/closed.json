@@ -68,6 +68,24 @@
       "evaluated": 1,
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "task": "Have `steering` ask, on one line after what's due while a task waits, which part of a waiting task can start now, in plugins/rn/domain/scripts/steering/due.py with its unit tests in dev/rn/tests/unit/, and take that rule out of `The tasks` in plugins/rn/domain/orchestrator.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The user agreed to this one line and to nothing else. In substance: which part of a waiting task needs nothing that the task waits for? Make it a task of its own, and start it now.",
+        "The cause that it mends: when a role's result comes, rn goes by what `steering` prints and by `What's due`, which never lead back to planning again, so rn patches single lines and leaves a waiting task whole though part of it needs nothing unfinished. The rule to pull again from the end works when it stands by itself at that moment, and not within the whole text, not even freshly read.",
+        "The line comes from each command that prints what's due, `due`, `aim`, and `mark`, after the `make` and `waits` lines and before the line for the user, which stays last, as rn copies that one to the user word for word. It's absent where no task waits.",
+        "It asks only for a part that can start now, as an unbounded call to divide made the plan grow from 19 tasks to 40 in one run and past 30 in another. It leads rn to start nothing that an open answer of the user's could change.",
+        "The rule leaves `The tasks`, so that it stands in one place and orchestrator.md grows no longer than its 6,153 words. What else that item holds stays: at each new fact the whole plan goes to `steering aim`, as a conversation that picks the work up reads only that. `What's due` names each form that `steering` prints, so it names this one too, in the fewest words.",
+        "The wording serves any work and names nothing of the moments that the trials use."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "evaluated": 1,
+      "entry": "01-content",
+      "closed": "canceled"
     }
   ]
 }
