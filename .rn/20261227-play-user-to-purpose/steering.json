@@ -79,29 +79,79 @@
       "next": "generator"
     },
     {
-      "id": "006",
-      "task": "Design how rn's flow takes, at the end of every work, the user acceptance test that plays the product's user on the real thing and judges whether the work came closer to its purpose, and what changes the plan where it didn't.",
-      "kind": "software-design",
-      "needs": [
-        {
-          "what": "the user's word that the smallest whole works, by a trial on real code"
-        }
-      ],
-      "stage": "design",
-      "next": "generator"
-    },
-    {
       "id": "007",
-      "task": "Build the UAT into rn's flow: its scripts, its schemas, and their tests.",
+      "task": "Build the UAT into rn's flow as a stage of its own: rn's steering scripts, their schemas, and their tests.",
       "kind": "code",
-      "needs": [
-        {
-          "what": "the design of the UAT in the flow",
-          "task": "006"
-        }
+      "needs": [],
+      "rests_on": [
+        "The user settled its shape: a stage that every work takes, after the refactoring and before the inspection. rn plays the product's user on what will be merged and changes the plan where it falls short, then the user tries it once and has the last word there, in place of the try after development and tests. So the UAT waits on the user's word after a hand-over, and development and tests no longer does.",
+        "Its id in the records is `uat`, as other tasks name it.",
+        "Who plays the user and how is a later prompt's to say and may still change, so the scripts take no stand on it.",
+        "A task found by the UAT goes in the stage where the work stands, as the flow never moves back.",
+        "A work whose flow was agreed before this change, such as this work's own of rn 0.19.0, goes on as it was agreed.",
+        "It changes plugins/rn/domain/scripts/steering, the steering and aim schemas, and their tests alone. What domain/orchestrator.md says of the flow is task 008's to change: name in your last message each line there that the change makes untrue.",
+        "The code that it writes holds no comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. The comments already there are task 016's."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "028",
+      "task": "Take the comments out of dog's code: plugins/dog and dev/dog, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "029",
+      "task": "Take the comments out of overnight's code: plugins/overnight and dev/overnight, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "030",
+      "task": "Take the comments out of the code of the repository's checks: dev/checks and setup.sh, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "031",
+      "task": "Take the comments out of rn's code outside its steering scripts: plugins/rn/domain/scripts without steering/, and their tests in dev/rn/tests/unit, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "plugins/rn/domain/scripts/steering, the tests of steering, and dev/rn/tests/rn_files.py stay as they are, as task 007 changes them now and task 016 takes their comments out after it."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "008",
@@ -109,8 +159,11 @@
       "kind": "prompt",
       "needs": [
         {
-          "what": "how the flow names and records the UAT",
-          "task": "006"
+          "what": "the UAT in the flow",
+          "task": "007"
+        },
+        {
+          "what": "the user's word that the smallest whole works, by a trial on real code"
         }
       ],
       "stage": "development-and-tests",
@@ -243,7 +296,25 @@
     },
     {
       "id": "016",
-      "task": "Take the comments out of the code of rn, dog, overnight, and dev/checks, with what they alone said moved into names, types, structure, and tests, and turn the check on for them.",
+      "task": "Take the comments out of rn's steering scripts, their tests, and dev/rn/tests/rn_files.py, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "rn's steering scripts with the UAT built in",
+          "task": "007"
+        }
+      ],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "032",
+      "task": "Turn the check that refuses comments on for rn, dog, overnight, and dev/checks.",
       "kind": "code",
       "needs": [
         {
@@ -251,8 +322,24 @@
           "task": "015"
         },
         {
-          "what": "rn's scripts with the UAT built in",
-          "task": "007"
+          "what": "rn's steering scripts without comments",
+          "task": "016"
+        },
+        {
+          "what": "dog's code without comments",
+          "task": "028"
+        },
+        {
+          "what": "overnight's code without comments",
+          "task": "029"
+        },
+        {
+          "what": "the checks' code without comments",
+          "task": "030"
+        },
+        {
+          "what": "rn's other scripts without comments",
+          "task": "031"
         }
       ],
       "stage": "development-and-tests",
@@ -402,8 +489,8 @@
       "kind": "code",
       "needs": [
         {
-          "what": "rn's scripts without comments",
-          "task": "016"
+          "what": "the check turned on for rn, dog, overnight, and dev/checks",
+          "task": "032"
         },
         {
           "what": "spot's improved code",
@@ -445,7 +532,7 @@
     "The UAT is a stage of its own in rn's flow, after the refactoring and before the inspection, which every work takes: rn plays the product's user on what will be merged and changes the plan where it falls short, and then the user tries it once and has the last word there, in place of the try after development and tests.",
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
     "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them.",
-    "The smallest whole comes first: rn's one way with the software-design and refactor-code best practices, tried on one real part of spot. The rest is made once the user has seen what that trial showed.",
+    "The smallest whole comes first: rn's one way with the software-design and refactor-code best practices, tried on one real part of spot. The rest is made once the user has seen what that trial showed. The best practices and the orchestrator's part wait for it, as why the role-plays were skipped may change how each must say its trial. What no outcome of it changes runs now: the UAT's place in the flow, and the code's comments.",
     "The work stays one pull request, which closes #344, and is judged by the issue's own UAT: the improvement, the fault, and each best practice alone.",
     "The work starts from main and takes nothing from earlier tries at #344 or from the branch and records of #346.",
     "The app that #289 and #328 name isn't named in anything new.",

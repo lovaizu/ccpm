@@ -111,6 +111,19 @@
       "next": "generator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "task": "Design how rn's flow takes, at the end of every work, the user acceptance test that plays the product's user on the real thing and judges whether the work came closer to its purpose, and what changes the plan where it didn't.",
+      "kind": "software-design",
+      "needs": [
+        {
+          "what": "the user's word that the smallest whole works, by a trial on real code"
+        }
+      ],
+      "stage": "design",
+      "next": "generator",
+      "closed": "canceled"
     }
   ]
 }
