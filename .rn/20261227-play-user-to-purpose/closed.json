@@ -235,6 +235,23 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "030",
+      "task": "Take the comments out of the code of the repository's checks: dev/checks and setup.sh, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt someone unseen, and else it goes."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
