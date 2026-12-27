@@ -40,7 +40,7 @@
         "Nothing else changes. The text aims at the 6,034 words it has now, grows only by what bringing these back takes, and stays below main's 6,155."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],
