@@ -50,8 +50,8 @@
         "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
       ],
       "stage": "development-and-tests",
-      "next": "evaluator",
-      "evaluated": 1,
+      "next": "orchestrator",
+      "evaluated": 2,
       "entry": "02-content"
     },
     {
