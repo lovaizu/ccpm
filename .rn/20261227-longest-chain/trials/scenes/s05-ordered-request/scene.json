@@ -1,0 +1,164 @@
+{
+ "kind": "first-plan",
+ "parts": {
+  "upgrade": {
+   "min": 15,
+   "what": "sitegen 4",
+   "after": []
+  },
+  "adopt": {
+   "min": 12,
+   "what": "the adoption form",
+   "after": []
+  },
+  "volunteer": {
+   "min": 9,
+   "what": "the volunteer form",
+   "after": []
+  },
+  "japanese": {
+   "min": 10,
+   "what": "ja.json and the switcher",
+   "after": []
+  },
+  "dark": {
+   "min": 8,
+   "what": "dark mode",
+   "after": []
+  },
+  "guide": {
+   "min": 6,
+   "what": "EDITING.md",
+   "after": [
+    "adopt",
+    "volunteer"
+   ]
+  },
+  "trial": {
+   "min": 8,
+   "what": "try the whole",
+   "after": [
+    "upgrade",
+    "adopt",
+    "volunteer",
+    "japanese",
+    "dark",
+    "guide"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "upgrade",
+   "adopt",
+   "volunteer",
+   "japanese",
+   "dark",
+   "guide",
+   "trial"
+  ],
+  "parts": {
+   "upgrade": {
+    "state": "started",
+    "waits": null
+   },
+   "adopt": {
+    "state": "planned",
+    "waits": [
+     "upgrade"
+    ]
+   },
+   "volunteer": {
+    "state": "planned",
+    "waits": [
+     "adopt"
+    ]
+   },
+   "japanese": {
+    "state": "planned",
+    "waits": [
+     "volunteer"
+    ]
+   },
+   "dark": {
+    "state": "planned",
+    "waits": [
+     "japanese"
+    ]
+   },
+   "guide": {
+    "state": "planned",
+    "waits": [
+     "dark"
+    ]
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "guide"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "japanese",
+   "adopt",
+   "volunteer",
+   "dark",
+   "upgrade",
+   "guide",
+   "trial"
+  ],
+  "parts": {
+   "japanese": {
+    "state": "started",
+    "waits": null
+   },
+   "adopt": {
+    "state": "started",
+    "waits": null
+   },
+   "volunteer": {
+    "state": "started",
+    "waits": null
+   },
+   "dark": {
+    "state": "started",
+    "waits": null
+   },
+   "upgrade": {
+    "state": "planned",
+    "waits": [
+     "japanese"
+    ]
+   },
+   "guide": {
+    "state": "planned",
+    "waits": [
+     "adopt",
+     "volunteer"
+    ]
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "upgrade",
+     "adopt",
+     "volunteer",
+     "japanese",
+     "dark",
+     "guide"
+    ]
+   }
+  }
+ },
+ "under_way": [],
+ "same_file": [
+  [
+   "upgrade",
+   "japanese"
+  ]
+ ]
+}

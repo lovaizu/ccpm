@@ -1,0 +1,168 @@
+{
+ "kind": "upset",
+ "parts": {
+  "e2e": {
+   "min": 9,
+   "what": "the browser and layout tests, under way",
+   "after": []
+  },
+  "netfix": {
+   "min": 2.3,
+   "what": "add the cases for the five exchanges and /spot:dn (a fixer on the integration task)",
+   "after": []
+  },
+  "contract": {
+   "min": 14,
+   "what": "the shared contract",
+   "after": [
+    "e2e"
+   ]
+  },
+  "server": {
+   "min": 13,
+   "what": "the server in layers",
+   "after": [
+    "contract",
+    "netfix"
+   ]
+  },
+  "mod": {
+   "min": 7,
+   "what": "the mod in layers",
+   "after": [
+    "contract",
+    "netfix"
+   ]
+  },
+  "page": {
+   "min": 30,
+   "what": "the page in layers",
+   "after": [
+    "contract"
+   ]
+  },
+  "join": {
+   "min": 20,
+   "what": "join and try the whole",
+   "after": [
+    "server",
+    "mod",
+    "page"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "e2e",
+   "netfix",
+   "contract",
+   "server",
+   "mod",
+   "page",
+   "join"
+  ],
+  "parts": {
+   "e2e": {
+    "state": "started",
+    "waits": null
+   },
+   "netfix": {
+    "state": "planned",
+    "waits": [
+     "e2e"
+    ]
+   },
+   "contract": {
+    "state": "planned",
+    "waits": [
+     "netfix"
+    ]
+   },
+   "server": {
+    "state": "planned",
+    "waits": [
+     "contract"
+    ]
+   },
+   "mod": {
+    "state": "planned",
+    "waits": [
+     "contract"
+    ]
+   },
+   "page": {
+    "state": "planned",
+    "waits": [
+     "contract"
+    ]
+   },
+   "join": {
+    "state": "planned",
+    "waits": [
+     "server",
+     "mod",
+     "page"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "netfix",
+   "e2e",
+   "contract",
+   "server",
+   "mod",
+   "page",
+   "join"
+  ],
+  "parts": {
+   "netfix": {
+    "state": "started",
+    "waits": null
+   },
+   "e2e": {
+    "state": "started",
+    "waits": null
+   },
+   "contract": {
+    "state": "planned",
+    "waits": [
+     "e2e"
+    ]
+   },
+   "server": {
+    "state": "planned",
+    "waits": [
+     "contract",
+     "netfix"
+    ]
+   },
+   "mod": {
+    "state": "planned",
+    "waits": [
+     "contract",
+     "netfix"
+    ]
+   },
+   "page": {
+    "state": "planned",
+    "waits": [
+     "contract"
+    ]
+   },
+   "join": {
+    "state": "planned",
+    "waits": [
+     "server",
+     "mod",
+     "page"
+    ]
+   }
+  }
+ },
+ "under_way": [
+  "e2e"
+ ]
+}

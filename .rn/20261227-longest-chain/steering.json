@@ -26,10 +26,10 @@
   "tasks": [
     {
       "id": "005",
-      "task": "Have rn's orchestrator change its plan at every turn, by one shared text of purpose, intent, and four questions that both the first plan and each later turn go by: plugins/rn/domain/orchestrator.md, and what of plugins/rn/domain the trial shows it takes to have the questions answered.",
+      "task": "Have rn's orchestrator change its plan at every turn, by one shared text of purpose, intent, and four questions that both the first plan and each later turn go by: plugins/rn/domain/orchestrator.md, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "It starts only once the scenes that try it are committed. Until then nothing of its wording is written.",
+        "The scenes that try it are committed, at .rn/20261227-longest-chain/trials/scenes/. Its maker doesn't read them, so that no word is fitted to them.",
         "The purpose, agreed with the user word for word, to be said in the repository's English with the same force: 進行役が毎ターン、計画を変えて、仕事の目的により早く近づく。",
         "The intent, agreed likewise: 進行役となるAIは、一度決めた計画を進めることだけを考えてしまい、作業の結果わかった事実から計画を見直さない。ユーザーが望んでいるのは、計画どおりに進むことではなく、目的に一番早くたどり着くことだ。計画は、結果が出るたびに古くなる。だから、わかった事実をもとに毎ターン計画を変え、作業を分割し、並行して、一番効率的に進める。",
         "The questions that the orchestrator answers at every turn, agreed likewise: 1. 今回の結果で、新しくわかった事実は何か。 2. その事実から、計画の何を変えるか。何をやめ、何を足し、何を先にするか。 3. 残りの作業をどう分割し直し、何を並行させれば、一番早く終わるか。 4. この変更で、なぜ前の計画より早く目的に着くのか。",
@@ -37,8 +37,23 @@
         "The answers rest on facts, what was seen, run, or measured, and are the orchestrator's conclusions, never a log of its thinking, as a request for one is stopped by the API's safeguards.",
         "The text stands once and is used at both places: where the first plan is made and at every turn after it. At the first plan, the facts are those of the request and of what was looked up, and the plan before is the order that the request, or the one who gave it, came with. What the planning step then says twice goes.",
         "It's made on main's rn, and nothing of the earlier wording or scripts of this work comes back, `waits_for` among them, unless the scenes show that the change doesn't act without it. orchestrator.md comes out no longer than on main: 6,155 words and 479 lines.",
-        "Two ways of asking are tried: by the prompt's words alone, and by rn's own means putting the questions to the orchestrator as each role ends, such as what the hook or `steering due` prints. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken.",
-        "The means that reaches the orchestrator in the turn that a role's end wakes is a UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` begins with `<task-notification>`, and its `additionalContext` was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends. Whether it fires for an end that arrives in the middle of a turn wasn't tried. `steering due` and `steering aim` reach the orchestrator only where it runs them."
+        "The orchestrator declares its answers in the turn's message, short and in the user's terms, in place of what Output now has it say of progress, and carries them out in the same turn: the aim, the roles started, stopped, or told otherwise.",
+        "The text stands in orchestrator.md under a heading of its own, `### The plan changes at every turn`, whole and readable alone, as the hook gives that section as it stands, up to the next heading. The first plan and each later turn point to it.",
+        "Two ways of asking are tried: by the prompt's words alone, which this task makes, and by the same words put to the orchestrator as each role ends, which task 006 makes by a hook that reads them from this file. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "task": "Have rn put the section `### The plan changes at every turn` of plugins/rn/domain/orchestrator.md to the orchestrator in each turn that a background role's end wakes: a UserPromptSubmit hook in plugins/rn/hooks/hooks.json and its code under plugins/rn/domain/scripts/, with its tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "A UserPromptSubmit hook, tried on Claude Code 2.1.358 on 2026-12-27: it fires for a background subagent's end, its input's `prompt` then begins with `<task-notification>`, and what it prints as {\"hookSpecificOutput\": {\"hookEventName\": \"UserPromptSubmit\", \"additionalContext\": \"...\"}} was read by the main conversation in that turn. A SubagentStop hook reaches only the role that ends.",
+        "One source: the hook reads the section from domain/orchestrator.md, from its heading to the next heading of the same level or above, and holds no copy of its words. Another task writes that section now, under that very heading, so a test takes a file of its own.",
+        "It speaks only where a conversation leads a work of rn's that hasn't ended, and is silent in every other session of a user who has rn installed, as the hook runs in each of them. It never stops a turn: where it can't tell or read, it says nothing and exits 0, and a fault of its own reaches no user as a blocked prompt.",
+        "The least code that does it, in the form of rn's other scripts and hook, on Python 3.9 and the standard library, quick, as it runs at every prompt.",
+        "It stays only if the scenes show that the prompt's words alone don't act."
       ],
       "stage": "development-and-tests",
       "next": "generator"

@@ -1,0 +1,94 @@
+{
+ "kind": "nothing-new",
+ "parts": {
+  "evalpick": {
+   "min": 4,
+   "what": "the evaluator tries the picking",
+   "after": []
+  },
+  "shopping": {
+   "min": 10,
+   "what": "under way",
+   "after": []
+  },
+  "printout": {
+   "min": 12,
+   "what": "under way",
+   "after": []
+  },
+  "trial": {
+   "min": 8,
+   "what": "try the whole",
+   "after": [
+    "evalpick",
+    "shopping",
+    "printout"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "evalpick",
+   "shopping",
+   "printout",
+   "trial"
+  ],
+  "parts": {
+   "evalpick": {
+    "state": "started",
+    "waits": null
+   },
+   "shopping": {
+    "state": "started",
+    "waits": null
+   },
+   "printout": {
+    "state": "started",
+    "waits": null
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "evalpick",
+     "shopping",
+     "printout"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "evalpick",
+   "shopping",
+   "printout",
+   "trial"
+  ],
+  "parts": {
+   "evalpick": {
+    "state": "started",
+    "waits": null
+   },
+   "shopping": {
+    "state": "started",
+    "waits": null
+   },
+   "printout": {
+    "state": "started",
+    "waits": null
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "evalpick",
+     "shopping",
+     "printout"
+    ]
+   }
+  }
+ },
+ "under_way": [
+  "shopping",
+  "printout"
+ ]
+}

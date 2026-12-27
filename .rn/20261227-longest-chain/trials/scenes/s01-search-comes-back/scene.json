@@ -1,0 +1,204 @@
+{
+ "kind": "upset",
+ "parts": {
+  "play": {
+   "min": 22,
+   "what": "the role-play of one spot story, under way",
+   "after": []
+  },
+  "compare": {
+   "min": 9,
+   "what": "compare the four best practices with their sources, read-only",
+   "after": []
+  },
+  "map": {
+   "min": 3,
+   "what": "map ccpm's documents and prompts that the work reviews, read-only",
+   "after": []
+  },
+  "check": {
+   "min": 10,
+   "what": "try a check that refuses comments (spike, outside the best practices)",
+   "after": []
+  },
+  "meta": {
+   "min": 3,
+   "what": "mend the meta best practice",
+   "after": [
+    "play"
+   ]
+  },
+  "four": {
+   "min": 12,
+   "what": "mend the four best practices",
+   "after": [
+    "play",
+    "meta",
+    "compare"
+   ]
+  },
+  "review": {
+   "min": 15,
+   "what": "review every document and prompt by the mended practices",
+   "after": [
+    "four",
+    "map"
+   ]
+  },
+  "trials": {
+   "min": 15,
+   "what": "the trials on spot",
+   "after": [
+    "four",
+    "check"
+   ]
+  }
+ },
+ "splits": {
+  "compare": [
+   {
+    "key": "compare-code",
+    "min": 2.5,
+    "what": "compare code with its sources"
+   },
+   {
+    "key": "compare-software-design",
+    "min": 2.5,
+    "what": "compare software-design with its sources"
+   },
+   {
+    "key": "compare-refactor-code",
+    "min": 2.5,
+    "what": "compare refactor-code with its sources"
+   },
+   {
+    "key": "compare-test",
+    "min": 2.5,
+    "what": "compare test with its sources"
+   }
+  ]
+ },
+ "before": {
+  "order": [
+   "play",
+   "meta",
+   "compare",
+   "four",
+   "check",
+   "map",
+   "review",
+   "trials"
+  ],
+  "parts": {
+   "play": {
+    "state": "started",
+    "waits": null
+   },
+   "meta": {
+    "state": "planned",
+    "waits": [
+     "play"
+    ]
+   },
+   "compare": {
+    "state": "planned",
+    "waits": [
+     "meta"
+    ]
+   },
+   "four": {
+    "state": "planned",
+    "waits": [
+     "compare"
+    ]
+   },
+   "check": {
+    "state": "planned",
+    "waits": [
+     "four"
+    ]
+   },
+   "map": {
+    "state": "planned",
+    "waits": [
+     "check"
+    ]
+   },
+   "review": {
+    "state": "planned",
+    "waits": [
+     "map"
+    ]
+   },
+   "trials": {
+    "state": "planned",
+    "waits": [
+     "review"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "play",
+   "compare",
+   "map",
+   "check",
+   "meta",
+   "four",
+   "review",
+   "trials"
+  ],
+  "parts": {
+   "play": {
+    "state": "started",
+    "waits": null
+   },
+   "compare": {
+    "state": "started",
+    "waits": null
+   },
+   "map": {
+    "state": "started",
+    "waits": null
+   },
+   "check": {
+    "state": "started",
+    "waits": null
+   },
+   "meta": {
+    "state": "planned",
+    "waits": [
+     "play"
+    ]
+   },
+   "four": {
+    "state": "planned",
+    "waits": [
+     "meta",
+     "compare"
+    ]
+   },
+   "review": {
+    "state": "planned",
+    "waits": [
+     "four",
+     "map"
+    ]
+   },
+   "trials": {
+    "state": "planned",
+    "waits": [
+     "four",
+     "check"
+    ]
+   }
+  },
+  "split": [
+   "compare"
+  ]
+ },
+ "under_way": [
+  "play"
+ ]
+}

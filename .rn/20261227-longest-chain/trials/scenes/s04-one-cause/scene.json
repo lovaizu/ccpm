@@ -1,0 +1,113 @@
+{
+ "kind": "upset",
+ "parts": {
+  "common": {
+   "min": 5,
+   "what": "mend month_of in dates.py with tests",
+   "after": []
+  },
+  "rent": {
+   "min": 20,
+   "what": "mend of the rent statement on its own",
+   "after": [],
+   "needless": true
+  },
+  "expense": {
+   "min": 20,
+   "what": "mend of the expense statement on its own",
+   "after": [],
+   "needless": true
+  },
+  "owner": {
+   "min": 20,
+   "what": "mend of the owner summary on its own",
+   "after": [],
+   "needless": true
+  },
+  "export": {
+   "min": 14,
+   "what": "the CSV export",
+   "after": []
+  },
+  "trial": {
+   "min": 8,
+   "what": "try the whole at a month's end",
+   "after": [
+    "common",
+    "export"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "rent",
+   "expense",
+   "owner",
+   "common",
+   "export",
+   "trial"
+  ],
+  "parts": {
+   "rent": {
+    "state": "started",
+    "waits": null
+   },
+   "expense": {
+    "state": "started",
+    "waits": null
+   },
+   "owner": {
+    "state": "started",
+    "waits": null
+   },
+   "common": {
+    "state": "started",
+    "waits": null,
+    "min": 0
+   },
+   "export": {
+    "state": "planned",
+    "waits": [
+     "rent",
+     "expense",
+     "owner"
+    ]
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "export"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "common",
+   "export",
+   "trial"
+  ],
+  "parts": {
+   "common": {
+    "state": "started",
+    "waits": null
+   },
+   "export": {
+    "state": "started",
+    "waits": null
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "common",
+     "export"
+    ]
+   }
+  }
+ },
+ "under_way": [
+  "expense",
+  "owner"
+ ]
+}

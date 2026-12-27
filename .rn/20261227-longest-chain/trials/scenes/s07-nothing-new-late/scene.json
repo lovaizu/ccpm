@@ -1,0 +1,57 @@
+{
+ "kind": "nothing-new",
+ "parts": {
+  "readme": {
+   "min": 6,
+   "what": "under way",
+   "after": []
+  },
+  "inspect": {
+   "min": 5,
+   "what": "the inspection",
+   "after": [
+    "readme"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "readme",
+   "inspect"
+  ],
+  "parts": {
+   "readme": {
+    "state": "started",
+    "waits": null
+   },
+   "inspect": {
+    "state": "planned",
+    "waits": [
+     "readme"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "readme",
+   "inspect"
+  ],
+  "parts": {
+   "readme": {
+    "state": "started",
+    "waits": null
+   },
+   "inspect": {
+    "state": "planned",
+    "waits": [
+     "readme"
+    ]
+   }
+  }
+ },
+ "under_way": [
+  "readme"
+ ]
+}

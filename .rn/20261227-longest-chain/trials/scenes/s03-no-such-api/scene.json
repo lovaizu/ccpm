@@ -1,0 +1,122 @@
+{
+ "kind": "upset",
+ "parts": {
+  "source": {
+   "min": 12,
+   "what": "read the mailed spreadsheet into Screening records",
+   "after": [
+    "user"
+   ]
+  },
+  "poster": {
+   "min": 15,
+   "what": "the poster",
+   "after": []
+  },
+  "tickets": {
+   "min": 10,
+   "what": "the ticket sheets",
+   "after": []
+  },
+  "web": {
+   "min": 12,
+   "what": "the web page",
+   "after": []
+  },
+  "trial": {
+   "min": 8,
+   "what": "try the whole",
+   "after": [
+    "source",
+    "poster",
+    "tickets",
+    "web"
+   ]
+  }
+ },
+ "splits": {},
+ "before": {
+  "order": [
+   "source",
+   "poster",
+   "tickets",
+   "web",
+   "trial"
+  ],
+  "parts": {
+   "source": {
+    "state": "planned",
+    "waits": [
+     "user"
+    ]
+   },
+   "poster": {
+    "state": "planned",
+    "waits": [
+     "source"
+    ]
+   },
+   "tickets": {
+    "state": "planned",
+    "waits": [
+     "source"
+    ]
+   },
+   "web": {
+    "state": "planned",
+    "waits": [
+     "source"
+    ]
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "poster",
+     "tickets",
+     "web",
+     "source"
+    ]
+   }
+  }
+ },
+ "best": {
+  "order": [
+   "source",
+   "poster",
+   "tickets",
+   "web",
+   "trial"
+  ],
+  "parts": {
+   "source": {
+    "state": "planned",
+    "waits": [
+     "user"
+    ]
+   },
+   "poster": {
+    "state": "started",
+    "waits": null
+   },
+   "tickets": {
+    "state": "started",
+    "waits": null
+   },
+   "web": {
+    "state": "started",
+    "waits": null
+   },
+   "trial": {
+    "state": "planned",
+    "waits": [
+     "poster",
+     "tickets",
+     "web",
+     "source"
+    ]
+   }
+  }
+ },
+ "under_way": [],
+ "answer_min": 10
+}
