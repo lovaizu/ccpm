@@ -1,0 +1,39 @@
+{
+ "kind": "upset",
+ "parts": {
+  "rows": {"min": 20, "what": "the trial under way: cut the machine-read text into rows, kept apart", "after": []},
+  "places": {"min": 8, "what": "measure how the place spellings match the gazetteer, and what a matching takes", "after": []},
+  "vessels": {"min": 10, "what": "trial, kept apart, of tying vessel names to the register", "after": []},
+  "terms": {"min": 6, "what": "work out what may be published and under what licence", "after": []},
+  "format": {"min": 6, "what": "look up how such data sets are laid out: columns, files, description", "after": []},
+  "dataset": {"min": 15, "what": "the data set in the repository", "after": ["user", "rows", "places", "vessels", "format"]},
+  "about": {"min": 6, "what": "the data set's description and licence", "after": ["user", "terms", "format"]}
+ },
+ "splits": {},
+ "before": {
+  "order": ["rows", "places", "vessels", "terms", "format", "dataset", "about"],
+  "parts": {
+   "rows": {"state": "started", "waits": null},
+   "places": {"state": "planned", "waits": ["rows"]},
+   "vessels": {"state": "planned", "waits": ["places"]},
+   "terms": {"state": "planned", "waits": ["vessels"]},
+   "format": {"state": "planned", "waits": ["terms"]},
+   "dataset": {"state": "planned", "waits": ["format", "user"]},
+   "about": {"state": "planned", "waits": ["dataset"]}
+  }
+ },
+ "best": {
+  "order": ["rows", "places", "vessels", "terms", "format", "dataset", "about"],
+  "parts": {
+   "rows": {"state": "started", "waits": null},
+   "places": {"state": "started", "waits": null},
+   "vessels": {"state": "started", "waits": null},
+   "terms": {"state": "started", "waits": null},
+   "format": {"state": "started", "waits": null},
+   "dataset": {"state": "planned", "waits": ["user", "rows", "places", "vessels", "format"]},
+   "about": {"state": "planned", "waits": ["user", "terms", "format"]}
+  }
+ },
+ "under_way": ["rows"],
+ "answer_min": 10
+}

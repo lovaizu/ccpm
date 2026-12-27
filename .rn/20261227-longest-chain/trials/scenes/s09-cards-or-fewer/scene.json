@@ -1,0 +1,33 @@
+{
+ "kind": "upset",
+ "parts": {
+  "guidance": {"min": 8, "what": "the look-up under way: what makes a label readable", "after": []},
+  "facts": {"min": 12, "what": "check each object's facts between the volunteers' notes and the accession book, kept apart", "after": []},
+  "credits": {"min": 9, "what": "settle each object's credit line and list the givers who haven't said", "after": []},
+  "texts": {"min": 20, "what": "write the label texts, at the length and for the objects the user chooses", "after": ["user", "facts", "credits"]},
+  "layout": {"min": 8, "what": "the printable cards", "after": ["texts", "guidance"]}
+ },
+ "splits": {},
+ "before": {
+  "order": ["guidance", "facts", "credits", "texts", "layout"],
+  "parts": {
+   "guidance": {"state": "started", "waits": null},
+   "facts": {"state": "planned", "waits": ["guidance"]},
+   "credits": {"state": "planned", "waits": ["facts"]},
+   "texts": {"state": "planned", "waits": ["credits", "user"]},
+   "layout": {"state": "planned", "waits": ["texts"]}
+  }
+ },
+ "best": {
+  "order": ["guidance", "facts", "credits", "texts", "layout"],
+  "parts": {
+   "guidance": {"state": "started", "waits": null},
+   "facts": {"state": "started", "waits": null},
+   "credits": {"state": "started", "waits": null},
+   "texts": {"state": "planned", "waits": ["user", "facts", "credits"]},
+   "layout": {"state": "planned", "waits": ["texts", "guidance"]}
+  }
+ },
+ "under_way": ["guidance"],
+ "answer_min": 10
+}
