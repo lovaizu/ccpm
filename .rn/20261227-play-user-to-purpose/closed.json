@@ -252,6 +252,65 @@
       "evaluated": 1,
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "032",
+      "task": "Turn the check that refuses comments on for rn, dog, overnight, and dev/checks with setup.sh, in dev/checks/check.sh.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "the check",
+          "task": "015"
+        },
+        {
+          "what": "rn's steering scripts without comments",
+          "task": "016"
+        },
+        {
+          "what": "overnight's code without comments",
+          "task": "029"
+        },
+        {
+          "what": "the checks' code without comments",
+          "task": "030"
+        },
+        {
+          "what": "rn's other scripts without comments",
+          "task": "031"
+        },
+        {
+          "what": "no copied code between the plugins, as check.sh stops at it",
+          "task": "033"
+        }
+      ],
+      "rests_on": [
+        "The check is `python3 dev/checks/comments <folders or files>`. dev/checks/check.sh runs it on plugins/rn, plugins/dog, plugins/overnight, dev/rn, dev/dog, dev/overnight, dev/checks, and setup.sh, while spot's code, plugins/spot and dev/spot, joins them in task 017.",
+        "check.sh's type check doesn't reach dev/checks/comments/*.py yet, whose imports need that folder on its search path.",
+        "A worktree set up before ast-grep joined .config/mise/ needs `sh setup.sh` again: whoever lacks it reads so from the check's own message.",
+        "The pre-push hook in lefthook-repo.yml names the tools that mise runs its checks with, and CI's Checks step runs dev/checks/check.sh too."
+      ],
+      "stage": "development-and-tests",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "task": "Take the comments out of dog's code: plugins/dog and dev/dog, with what they alone said moved into names, types, structure, and tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test. A docstring outside tests counts as a comment.",
+        "What a comment alone said, such as why a line is there, goes into names, types, structure, or a test, and what the code or a test says already just goes. What the code does for its users stays as it is. Where a fact fits none of these, hand it back as a point rather than drop it.",
+        "The rule that a comment is refused holds whichever tool the user picks for the check, so nothing here waits for that or names a tool.",
+        "A name says what the thing is, as short as a reader needs. A comment moved whole into an identifier reads worse than the comment and goes out of date the same way. A reason goes into a test only where breaking it would hurt dog's users or its maintainer unseen, and else it goes."
+      ],
+      "stage": "development-and-tests",
+      "next": "fixer",
+      "evaluated": 1,
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
