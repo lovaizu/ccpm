@@ -20,8 +20,8 @@ def staged(steering: Steering) -> Steering:
     flow = marked["flow"]
     at = open_stage(flow)
     names = [each["stage"] for each in flow["stages"]]
-    if names == ["purpose"]:
-        _after_purpose(marked["tasks"])
+    if names == ["inception"]:
+        _after_inception(marked["tasks"])
         return marked
     for each in marked["tasks"]:
         stage = each.get("stage")
@@ -45,12 +45,12 @@ def open_stage(flow: Flow) -> str:
     return at
 
 
-def _after_purpose(tasks: list[dict[str, Any]]) -> None:
-    """The stages aren't settled yet, so each task may be of any after the purpose stage."""
+def _after_inception(tasks: list[dict[str, Any]]) -> None:
+    """The stages aren't settled yet, so each task may be of any after the inception."""
     for each in tasks:
-        if each["stage"] == "purpose":
+        if each["stage"] == "inception":
             raise Wrong(
-                f"task {each['id']} names the purpose stage, which is the orchestrator's alone;"
+                f"task {each['id']} names the inception, which is the orchestrator's alone;"
                 " give the task a stage of the basic flow after it"
             )
 

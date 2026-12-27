@@ -56,15 +56,17 @@ rn's rules for these steps:
   `rests_on` says so, its next generator even in a mend, so that another role judges it.
 - A task that leaves a part of its deliverable to a later one says so in its words, for its maker
   to mark it `TODO(rn@ccpm):`.
-- A task runs as soon as its needs are met, whatever its stage. The architecture stage has a task of
-  the kind `architecture` where the design's `lasting` has the architecture strategy say something
-  new, which no making waits for, and, where several makers would build code against the same
-  interface, one that makes a part's software design and test design together. One of the making
-  makes its part's code and tests together, and the refactoring has one task for each kind of
-  deliverable across the pull request.
+- A task runs as soon as its needs are met, whatever its stage. The architecture has a task of the
+  kind `architecture` where the design's `lasting` has the architecture strategy say something new,
+  which no making waits for, and, where several makers would build code against the same interface,
+  one that makes a part's software design and test design together. One of the construction makes
+  its part's code and tests together, and the refactoring has one task for each kind of deliverable
+  across the pull request.
 - While the architect designs the whole again, as a `Fact` then says, plan all that this can't
   touch, and leave each task that waits for the design as it stands. A new one that turns on it
   needs the design, a need with no `task`.
+- The user sees each task by its `name` and its `for` as it runs, so both say, in their words, what
+  the work's people get by it. Leave out a task whose `for` you can't say, as no one needs it.
 - A task's `kind` is a folder of `${CLAUDE_PLUGIN_ROOT}/domain/best-practices/` or of
   `.rn/best-practices/` in the worktree, `general` where no other fits.
 - What only the user can decide, such as a change of the purpose, what the design holds `open` and

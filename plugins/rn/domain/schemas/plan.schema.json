@@ -14,7 +14,7 @@
    "$ref": "aim.schema.json#/properties/tasks"
   },
   "end": {
-   "description": "Short: the chain of tasks and answers of the user's that decides now when the user has it all, and why it can't be divided further, in words that the user follows with no task's number, as the orchestrator tells them from it.",
+   "description": "What the parts left wait for, and so what decides when the user has it all, a short phrase in the language of the talk that the user follows with no task's number, such as `検査の道具の選択を待っています`, as they read it beside the count of those parts.",
    "type": "string",
    "minLength": 1
   }

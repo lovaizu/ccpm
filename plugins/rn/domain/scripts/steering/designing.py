@@ -10,6 +10,8 @@ from typing import Any
 
 from fault import Wrong
 
+from steering import running
+
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
 # What tells the planner that a plan made before no longer holds.
@@ -44,11 +46,6 @@ def asked(steering: Steering) -> Steering:
     """An architect that stopped left no design, so the next gets the same facts, with those that
     came since."""
     marked = copy.deepcopy(steering)
-    if "purpose" not in marked:
-        raise Wrong(
-            "the work has no purpose that the user confirmed yet, which a design rests on; give it"
-            " by `steering aim` first"
-        )
     redesign = marked.setdefault("redesign", {})
     facts = [*redesign.get("asked", []), *redesign.pop("facts", [])]
     if not facts and "design" in marked:
@@ -125,10 +122,6 @@ def is_open(steering: Steering) -> bool:
     return bool(_waits(steering))
 
 
-def is_asked(steering: Steering) -> bool:
-    return "asked" in steering.get("redesign", {})
-
-
 def stands(steering: Steering) -> bool:
     """In the inspection of a work that an older rn planned with no design, what's made stands, and
     a mend goes by it."""
@@ -136,8 +129,9 @@ def stands(steering: Steering) -> bool:
 
 
 def is_due(steering: Steering) -> bool:
-    missing = "purpose" in steering and "facts" in steering and not stands(steering)
-    return not is_asked(steering) and (is_open(steering) or missing)
+    if "purpose" not in steering or "architect" in running.ids(steering):
+        return False
+    return is_open(steering) or ("facts" in steering and not stands(steering))
 
 
 def broken(steering: Steering) -> Collection[str]:

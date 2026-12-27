@@ -32,20 +32,20 @@ def test_the_design_takes_the_software_design_and_the_test_design_in_one_task(ki
 
 
 def test_making_and_testing_take_code_and_test_implementation() -> None:
-    """Given the basic flow whole, standing in making and testing, and its task of code.
+    """Given the basic flow whole, standing in the construction, and its task of code.
     When the kinds that its roles are given are asked.
     Then they're code and test-implementation, in that order, as the task makes the code with its
     tests."""
-    flow = rn_files.standing_at("making")
-    assert given(flow, task_of("code", "making")) == [
+    flow = rn_files.standing_at("construction")
+    assert given(flow, task_of("code", "construction")) == [
         "code",
         "test-implementation",
     ]
 
 
-@pytest.mark.parametrize("stage", ["making", "inspection"])
+@pytest.mark.parametrize("stage", ["construction", "inspection"])
 def test_a_deliverable_of_a_kind_the_stage_does_not_make_takes_its_own_kind(stage: str) -> None:
-    """Given the basic flow whole, standing in making and testing or in the inspection, and a
+    """Given the basic flow whole, standing in the construction or in the inspection, and a
     task of the guide, a readme, in that stage.
     When the kinds that its roles are given are asked.
     Then it's readme alone, as the task makes only the guide."""
@@ -57,7 +57,7 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
     """Given the basic flow whole, standing in the refactoring, and its task of code.
     When the kinds that its refactorer is given are asked.
     Then they're software-design, test-design, code, and test-implementation, in that order, as
-    the architecture and making and testing made the code by them."""
+    the architecture and the construction made the code by them."""
     flow = rn_files.standing_at("refactoring")
     task = {"id": "005", **rn_files.REFACTORING}
     assert given(flow, task) == ["software-design", "test-design", "code", "test-implementation"]
@@ -68,13 +68,13 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
     [
         (
             [
-                {"stage": "purpose", "word": "given"},
-                {"stage": "making"},
+                {"stage": "inception", "word": "given"},
+                {"stage": "construction"},
                 {"stage": "refactoring"},
             ],
             ["code", "test-implementation"],
         ),
-        ([{"stage": "purpose", "word": "given"}, {"stage": "refactoring"}], ["code"]),
+        ([{"stage": "inception", "word": "given"}, {"stage": "refactoring"}], ["code"]),
     ],
     ids=["skipping-the-design", "the-refactoring-alone"],
 )
@@ -82,7 +82,7 @@ def test_code_in_a_flow_that_skips_the_design_is_refactored_by_what_made_it(
     stages: list[dict[str, Any]], kinds: list[str]
 ) -> None:
     """Given an older rn's flow with no design, standing in the refactoring, with its task of
-    code, after making and testing or alone.
+    code, after the construction or alone.
     When the kinds that its refactorer is given are asked.
     Then they're code and test-implementation, in that order, or code alone, as only the stages
     the flow took made the code."""

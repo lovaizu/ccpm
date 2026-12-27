@@ -24,6 +24,12 @@
      "id": {
       "$ref": "steering.schema.json#/definitions/task/properties/id"
      },
+     "name": {
+      "$ref": "steering.schema.json#/definitions/task/properties/name"
+     },
+     "for": {
+      "$ref": "steering.schema.json#/definitions/task/properties/for"
+     },
      "task": {
       "$ref": "steering.schema.json#/definitions/task/properties/task"
      },

@@ -6,8 +6,8 @@
   they're after.
 - As a user, I want a working version tried early, so that what doesn't serve shows before the rest
   is built.
-- As a user, I want to decide only what costs much to change later, and leave the rest of the work to
-  rn, so that I spend no time answering what my purpose already says.
+- As a user, I want to decide only what costs much to change later, and leave the rest of the work
+  to rn, so that I spend no time answering what my purpose already says.
 - As a user, I want my work to reach its purpose the soonest that it can, so that I don't wait for
   parts that could have gone on at the same time.
 - As a user, I want my work to go another way by itself once something new shows a better one, so
@@ -20,10 +20,10 @@
   on it count while changing it costs little.
 - As a user, I want to choose the AI model that each part of my work runs on, so that the judging
   keeps its quality while the rest spends less of my usage.
-- As a user, I want rn to talk in my language and write in my repository's, so that I can follow what
-  rn says, and those who read the work can read it.
-- As a user, I want to know where my work stands, so that I notice where it skips a part of the
-  development.
+- As a user, I want rn to talk in my language and write in my repository's, so that I can follow
+  what rn says, and those who read the work can read it.
+- As a user, I want to see at a glance where my work is, what goes on and what for, and what I do
+  now, so that I act at once and notice where the work skips a part of the development.
 - As a user, I want to stop the work and go on with it later, losing nothing, so that I can work
   when it suits me.
 - As a user, I want to call the work off, keeping what I choose of it, so that nothing that I no
@@ -42,17 +42,20 @@
 - rn follows [the plugin guide](../../.claude/rules/plugin-development.md), so that its parts take
   the shape that a developer knows from ccpm's other plugins of roles.
 - Each work is decided on four levels in turn, its Purpose, its Design, its Plan, and the inside of
-  each part, each with one owner, and something new sends it back to the highest level that it breaks,
-  so that nothing is made along what no longer holds.
-- Designing the whole has an AI role of its own, so that each new thing joins the purposes that stand
-  instead of being laid on top by an AI that sees only the case at hand.
+  each part, each with one owner, and something new sends it back to the highest level that it
+  breaks, so that nothing is made along what no longer holds.
+- Designing the whole has an AI role of its own, so that each new thing joins the purposes that
+  stand instead of being laid on top by an AI that sees only the case at hand.
 - Making, judging, mending, refactoring, and reviewing each have an AI role with a context of its
   own, so that no role judges a deliverable by what its maker meant.
-- Planning the tasks has an AI role of its own, so that an AI busy leading the work doesn't patch its
-  plan where it has to plan again.
+- Planning the tasks has an AI role of its own, so that an AI busy leading the work doesn't patch
+  its plan where it has to plan again.
 - Scripts do each step that has one right result, such as keeping the state of the work, and an AI
   makes each judgment, so that the work goes on the same way in any conversation and unit tests show
   that it does.
+- A script makes each message to the user from the Steering, in one form for every situation, and
+  the orchestrator adds only what the user is to do, so that no message rests on an AI's memory or
+  buries what's asked in rn's insides.
 - A best practice for each kind of deliverable holds what makes a good one, apart from the roles,
   so that a new kind changes no role.
 
@@ -71,14 +74,15 @@
 - Decision: a choice that brings the work closer to its Purpose, and that the rest of the work
   depends on.
 - Flow: the stages of development that the work goes through.
-- Stage: one step of the Flow: the purpose and intent, the architecture, the making and testing, the
-  refactoring, or the inspection.
+- Stage: one step of the Flow: the inception, the architecture, the construction, the refactoring,
+  or the inspection.
 - UAT: a try of the whole as its people would use it, which shows how near the work came to its
   Purpose.
 - Task: what to make, mend, or refactor in a Stage.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
-- Fact: something new that could change the Design or the Plan, such as the user's words or a role's Result.
+- Fact: something new that could change the Design or the Plan, such as the user's words or a role's
+  Result.
 
 ![rn's terms: how a task's deliverables are made](images/concepts-task.svg)
 
@@ -107,8 +111,8 @@
   reaching its Purpose.
 - architect (prompt, subagent): answers for the Design being made from every purpose that
   the product serves, the new one among them.
-- planner (prompt, subagent): answers for dividing the Design's parts into Tasks so that the user has it
-  soonest.
+- planner (prompt, subagent): answers for dividing the Design's parts into Tasks so that the user
+  has it soonest.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
   their aim.
 - evaluator (prompt, subagent): answers for finding where a Deliverable fails the people it's for
@@ -119,7 +123,8 @@
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
   others to review.
 - role-ended hook (script): answers for taking in the roles' Results.
-- steering (script): answers for the Steering, and for where the work stands.
+- steering (script): answers for the Steering, and for the user seeing by it where the work stands
+  and what runs.
 - repository (script): answers for finding the work in the user's repository, and for the Trial
   copies.
 - best practices (reference files): answers for what a good Deliverable of each kind is, and how
@@ -133,6 +138,7 @@ layers.
 | The Steering | steering | Until the user deletes it |
 | The Facts that no Design or Plan has taken | steering | Until one takes them |
 | The Tasks that a Fact broke | steering | Until a Plan along the new Design is taken |
+| Which parts run now | steering | Until each ends, or the work stops |
 | The Rounds and Fixes that the roles leave one another | steering | Until their Task closes |
 
 ### Flows

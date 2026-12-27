@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from steering import words
 from steering.record import solutions
 
 # An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
@@ -13,22 +14,13 @@ _RENAMED = {"weigh": "orchestrator"}
 # What an older rn called each stage. The architecture holds what its requirements settled, and the
 # plan has the least tried early, as its prototype was.
 _STAGES = {
-    "hearing": "purpose",
+    "hearing": "inception",
     "requirements": "architecture",
     "design": "architecture",
-    "development-and-tests": "making",
-}
-# In English, as an older rn's records name no language of the talk, or stages that are no more.
-ENGLISH = {
-    "purpose": "Purpose and intent",
-    "architecture": "Architecture",
-    "making": "Making and testing",
-    "refactoring": "Refactoring",
-    "inspection": "Inspection",
-    "left-out": "left out",
+    "development-and-tests": "construction",
 }
 # Those whose end waits on a word, as an older rn had more of them wait on the user's.
-_WAITED = ("purpose", "inspection")
+_WAITED = ("inception", "inspection")
 
 
 def read(value: Any) -> Any:
@@ -51,7 +43,7 @@ def read(value: Any) -> Any:
         each.pop("stage", None)
     for each in flowed["tasks"]:
         if isinstance(each, dict):
-            each.setdefault("stage", "making")
+            each.setdefault("stage", "construction")
     flowed["flow"] = _course(stage == "inspected", bool(flowed["tasks"]))
     return flowed
 
@@ -80,8 +72,8 @@ def _flow(flow: Any) -> Any:
     read = {**flow, "stages": _stages(flow["stages"])}
     if read.get("at") in _STAGES:
         read["at"] = _STAGES[read["at"]]
-    if isinstance(read.get("names"), dict) and "hearing" in read["names"]:
-        read["names"] = dict(ENGLISH)
+    if isinstance(read.get("names"), dict):
+        read["language"] = words.spoken(read.pop("names"))
     return read
 
 
@@ -101,16 +93,15 @@ def _stages(stages: list[Any]) -> list[Any]:
 
 
 def _course(inspected: bool, tasks_left: bool) -> dict[str, Any]:
-    # A task left keeps the work in the making, as the older rn made each before what
-    # followed.
+    # A task left keeps the work in the construction, as the older rn made each before the rest.
     stages = [
-        {"stage": "purpose", "word": "given"},
-        {"stage": "making"},
+        {"stage": "inception", "word": "given"},
+        {"stage": "construction"},
         {"stage": "inspection", "word": "given" if inspected else "awaited"},
     ]
-    flow: dict[str, Any] = {"stages": stages, "names": dict(ENGLISH)}
+    flow: dict[str, Any] = {"stages": stages, "language": "en"}
     if tasks_left:
-        flow["at"] = "making"
+        flow["at"] = "construction"
     elif not inspected:
         flow["at"] = "inspection"
     return flow

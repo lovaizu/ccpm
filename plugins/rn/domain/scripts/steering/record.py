@@ -8,17 +8,17 @@ from typing import Any
 
 from fault import Wrong
 
-from steering import designing, needs, roles, stages
+from steering import designing, needs, roles, running, stages, words
 from steering.designing import Steering
 from steering.rounds import Stand
 
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
-_TOLD = ("task", "kind", "needs", "rests_on", "refactor", "stage")
+_TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
 # What an aim leaves as it stands beside the tasks, as only facts, designs, and plans change it.
-_PLANNING = ("end", "facts", "asked", "design", "redesign")
+_PLANNING = ("end", "facts", "asked", "design", "redesign", "running", "cut", "asks", "untold")
 
 
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
@@ -32,9 +32,12 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
         told["purpose"] = copy.deepcopy(purpose)
     told["tasks"] = copy.deepcopy(held.get("tasks", []))
     told["decisions"] = list(aim["decisions"])
+    if "flow" in aim:
+        words.checked(aim["flow"])
     told["flow"] = stages.heard(held.get("flow"), aim.get("flow"))
     told.update({key: copy.deepcopy(held[key]) for key in _PLANNING if key in held})
     if held.get("purpose") != told.get("purpose"):
+        told["untold"] = True
         told = designing.with_fact(told, "an aim changed the purpose")
     changed = _changed(held, told)
     return with_fact(told, f"an aim changed {', '.join(changed)}") if changed else told
@@ -51,7 +54,7 @@ def _changed(held: Steering, told: Steering) -> list[str]:
 
 
 def _taken_stages(steering: Steering) -> list[str]:
-    """Those after the purpose stage, as opening a purpose stage takes none yet."""
+    """Those after the inception, as opening a purpose stage takes none yet."""
     stages = steering.get("flow", {}).get("stages", [])
     return [each["stage"] for each in stages[1:]]
 
@@ -68,8 +71,15 @@ def held_back(steering: Steering) -> bool:
     """Only until an architect or a planner is asked, so that neither can be skipped, while what
     the last plan freed and no fact breaks goes on as they design and plan. No planner can be asked
     before the first design."""
-    unasked = "facts" in steering and "asked" not in steering and designing.stands(steering)
-    return designing.is_due(steering) or unasked
+    return designing.is_due(steering) or plan_due(steering)
+
+
+def plan_due(steering: Steering) -> bool:
+    """A planner that a stop or a failure cut off has to be asked again with what it had."""
+    waits = "asked" in steering or "facts" in steering
+    if "planner" in running.ids(steering) or not waits:
+        return False
+    return designing.stands(steering)
 
 
 def unplanned(steering: Steering) -> bool:

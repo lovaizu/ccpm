@@ -9,7 +9,7 @@ from steering.stages import Flow
 # Each kind apart, as each deliverable of a stage is made by its own kind's best practice.
 _MADE = {
     "architecture": ("software-design", "test-design"),
-    "making": ("code", "test-implementation"),
+    "construction": ("code", "test-implementation"),
 }
 # In the order that the refactoring takes their best practices, as it refactors the code by each
 # that the flow made it by.

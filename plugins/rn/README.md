@@ -50,53 +50,84 @@ A command that lets our accounting team print an invoice from a statement, witho
 ```
 
 rn starts on what no answer of yours could change, looks up facts itself, such as the items that the
-law requires of an invoice, and makes you one proposal:
+law requires of an invoice, and makes you one proposal. Each message of rn's has this form: where the
+work is, what you do now, what goes on and what for, and what's left.
 
 ```text
-[Purpose and intent]
+**[Inception]** › Architecture › Construction › Refactoring › Inspection
+The purpose, the intent, and the way of going about the work are settled.
 
-I propose this work, and have started on the statement's format and the law's items.
+**For you**
+Is this what the work is for, and the way to go about it?
 
 Purpose: let the accounting team print an invoice from a statement
 Intent: they don't have to ask a developer for each invoice
-Way: architecture, making and testing, refactoring, inspection. A command that prints one plain
-invoice is tried first, then the law's items and the guide are added beside each other
+Way: all five stages. A command that prints one plain invoice is tried first, then the law's items
+and the guide are added beside each other
 
-1. Go this way (recommended)
+1. Go this way (recommended): the team has a first invoice to look at the soonest
 2. Change something: tell me what
+
+**In progress**
+- Design of the whole: so that what's new fits all that's there
+- Look at the law's items: so that each invoice holds what it has to
+
+**Left:** known once the work is divided
 ```
 
 You type `1`. rn opens a draft pull request, and asks about one selection that the rest builds on:
 
 ```text
-Purpose and intent › [Architecture] › Making and testing › Refactoring › Inspection
+Inception › **[Architecture]** › Construction › Refactoring › Inspection
+The direction and structure of the whole are looked at anew, and the architecture is updated.
 
+**For you**
 Which library writes the PDF?
 
-1. ReportLab (recommended)
-   It needs nothing beside Python, so your team installs one thing
-2. WeasyPrint
-   Its templates are HTML, which your developers know, but each computer needs more installed
+1. ReportLab (recommended): it needs nothing beside Python, so your team installs one thing
+2. WeasyPrint: its templates are HTML, which your developers know, but each computer needs more
+   installed
+
+**In progress**
+- Look at the law's items: so that each invoice holds what it has to
+
+**Left:** known once the work is divided
 ```
 
 You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
-them at the same time as it can, and AI evaluators try each. Messages meanwhile say what's left and
-what decides when you have it all. As the command has no user interface, an AI then plays your
-accounting team, printing an invoice from a statement with the guide alone. Then rn proposes the
-merge:
+them at the same time as it can, and AI evaluators try each:
 
 ```text
-Purpose and intent › Architecture › Making and testing › Refactoring › Inspection
+Inception › Architecture › **[Construction]** › Refactoring › Inspection
+The deliverables are made and tested, in line with the architecture.
+
+**For you:** nothing now
+
+**In progress**
+- The command: so that the team prints an invoice by itself
+- The guide: so that a first-time user needs no one's help
+
+**Left:** 5 parts (the first invoice, which the rest builds on)
+```
+
+As the command has no user interface, an AI then plays your accounting team, printing an invoice
+from a statement with the guide alone. Then rn proposes the merge:
+
+```text
+Inception › Architecture › Construction › Refactoring › **[Inspection]**
+The whole is tried as its users would, and checked for whether it can be merged.
+
+**For you**
+Mark the pull request ready and merge it: https://github.com/example/invoices/pull/12
 
 Your accounting team can print its own invoices, with every item that the law requires.
-
 What the try showed: with the guide alone, an invoice printed from last month's statement in one
 command, and its total matched
 What stays short: it reads only the statement format that the team uses now
 
-To take it, mark the pull request ready and merge it:
+**In progress:** nothing now
 
-  https://github.com/example/invoices/pull/12
+**Left:** 0 parts
 ```
 
 You mark the pull request ready for review and merge it.

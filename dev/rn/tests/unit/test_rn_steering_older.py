@@ -4,30 +4,31 @@ from typing import Any
 
 import pytest
 import rn_files
-from steering.older import ENGLISH, closed, read
-
-NAMES = rn_files.STARTING_NAMES
+from steering.older import closed, read
 
 
 def course(at: str | None, word: str | None = None) -> dict[str, Any]:
-    return rn_files.standing_at(at, word, rn_files.COURSE, NAMES)
+    return rn_files.standing_at(at, word, rn_files.COURSE, "en")
 
 
 def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
     # An older rn names no needs.
-    tasks = [{k: v for k, v in each.items() if k != "needs"} for each in rn_files.tasks(ids)]
+    tasks = [
+        {k: v for k, v in each.items() if k not in ("needs", "name", "for")}
+        for each in rn_files.tasks(ids)
+    ]
     return {**rn_files.aim(), "tasks": tasks, "flow": flow, "rn": rn_files.VERSION}
 
 
 @pytest.mark.parametrize(
     ("ids", "stage", "flow"),
     [
-        (rn_files.IDS, None, course("making")),
+        (rn_files.IDS, None, course("construction")),
         ((), None, course("inspection")),
         ((), "trying", course("inspection")),
         ((), "enough", course("inspection")),
         ((), "inspected", course(None)),
-        ((rn_files.COMMAND_ID,), "trying", course("making")),
+        ((rn_files.COMMAND_ID,), "trying", course("construction")),
     ],
     ids=[
         "tasks-left",
@@ -44,10 +45,9 @@ def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
     """Given a steering that an older rn wrote with no flow, with tasks left or none, its target
     before its hand-over, in the user's hands, enough, or inspected.
     When it's read.
-    Then it holds the course of the purpose stage, given, then making and testing and the
-    inspection, in English names, standing in making and testing where tasks are left, in the
-    inspection where none is, and at the end where it was inspected, each task in making and
-    testing, and no stage on the target."""
+    Then it holds the course of the inception, given, then the construction and the inspection, in
+    English, standing in the construction where tasks are left, in the inspection where none is, and
+    at the end where it was inspected, each task in the construction, and no stage on the target."""
     assert read(rn_files.older(ids, stage)) == as_read(ids, flow)
 
 
@@ -96,8 +96,7 @@ def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
     development and tests each hold a word of the user's, under its stage names.
     When it's read.
     Then each stage takes its name of now, the requirements the architecture, neither of the two
-    holds a word, the purpose stage and the inspection keep theirs, and the names are the English
-    ones."""
+    holds a word, the inception and the inspection keep theirs, and the language is Japanese."""
     then = rn_files.older_flow(
         "development-and-tests",
         [
@@ -108,7 +107,7 @@ def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
             {"stage": "inspection", "word": "awaited"},
         ],
     )
-    now = rn_files.standing_at("making", names=rn_files.STARTING_NAMES)
+    now = rn_files.standing_at("construction", language="ja")
     assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)
 
 
@@ -128,8 +127,8 @@ def test_an_older_rns_requirements_beside_a_design_are_read_as_one_architecture_
         [{**tasks[0], "stage": "requirements"}, {**tasks[1], "stage": "design"}],
         rn_files.older_flow("requirements", stages),
     )
-    now = [stages[0] | {"stage": "purpose"}, {"stage": "architecture"}, stages[3]]
-    flow = rn_files.held_flow(now, "architecture", rn_files.STARTING_NAMES)
+    now = [stages[0] | {"stage": "inception"}, {"stage": "architecture"}, stages[3]]
+    flow = rn_files.held_flow(now, "architecture", "ja")
     assert read(then) == rn_files.flowing(tasks, flow)
 
 
@@ -164,15 +163,22 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators() -> Non
 def test_a_task_out_of_any_form_is_left_to_the_schema() -> None:
     """Given a steering that an older rn wrote with no flow, whose one task isn't an object.
     When it's read.
-    Then the task stays as it was, in the course standing in making and testing, so that the
+    Then the task stays as it was, in the course standing in the construction, so that the
     schema's check names it."""
     value = {**rn_files.older(()), "tasks": [1]}
-    assert read(value) == {**as_read((), course("making")), "tasks": [1]}
+    assert read(value) == {**as_read((), course("construction")), "tasks": [1]}
 
 
-def test_an_older_works_names_are_those_that_the_user_knows() -> None:
-    """Given the English names that this rn's schema gives the stages.
-    When an older rn's names are read.
-    Then they're the same, word for word."""
-    names = rn_files.schema()["definitions"]["names"]["properties"]
-    assert all(f"`{said}` in English" in names[key]["description"] for key, said in ENGLISH.items())
+@pytest.mark.parametrize(
+    ("names", "language"),
+    [({"hearing": "ヒアリング"}, "ja"), ({"hearing": "hearing"}, "en")],
+    ids=["kana", "none"],
+)
+def test_an_older_rns_names_give_the_works_language(names: dict[str, str], language: str) -> None:
+    """Given an older rn's flow whose stages' names hold kana, or none.
+    When it's read.
+    Then it holds the language, Japanese or English, in the names' place."""
+    stages = [{"stage": "hearing", "word": "awaited"}]
+    then = {"stages": stages, "names": names, "at": "hearing"}
+    now = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception", language)
+    assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)

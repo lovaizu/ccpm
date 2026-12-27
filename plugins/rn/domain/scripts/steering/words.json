@@ -1,0 +1,50 @@
+{
+ "en": {
+  "stages": {
+   "inception": {"name": "Inception", "says": "The purpose, the intent, and the way of going about the work are settled."},
+   "architecture": {"name": "Architecture", "says": "The direction and structure of the whole are looked at anew, and the architecture is updated."},
+   "construction": {"name": "Construction", "says": "The deliverables are made and tested, in line with the architecture."},
+   "refactoring": {"name": "Refactoring", "says": "The deliverables are made easier to maintain, and what they do stays the same."},
+   "inspection": {"name": "Inspection", "says": "The whole is tried as its users would, and checked for whether it can be merged."}
+  },
+  "left_out": "left out",
+  "for_you": "For you",
+  "in_progress": "In progress",
+  "nothing": "nothing now",
+  "left": "Left",
+  "count": "{} parts",
+  "not_divided": "known once the work is divided",
+  "purpose": "Purpose",
+  "intent": "Intent",
+  "parts": {
+   "architect": {"name": "Design of the whole", "for": "so that what's new fits all that's there"},
+   "planner": {"name": "Division of the work", "for": "so that whatever can go on at once does"},
+   "inspector": {"name": "Review of the pull request", "for": "so that nothing needless or missing is merged"},
+   "uat": {"name": "Try of the whole", "for": "to see that its users reach what they're after"}
+  }
+ },
+ "ja": {
+  "stages": {
+   "inception": {"name": "方向付け", "says": "目的と意図、進め方を決めます。"},
+   "architecture": {"name": "アーキテクチャ", "says": "全体の方針と構造を見直し、アーキテクチャを更新します。"},
+   "construction": {"name": "構築", "says": "アーキテクチャに合わせて、成果物の作成とテストを進めます。"},
+   "refactoring": {"name": "リファクタリング", "says": "動きを変えずに、成果物をメンテナンスしやすく整えます。"},
+   "inspection": {"name": "インスペクション", "says": "使う人の立場で全体を試し、マージできる状態かを確かめます。"}
+  },
+  "left_out": "省略",
+  "for_you": "お願い",
+  "in_progress": "進行中",
+  "nothing": "今はありません",
+  "left": "残り",
+  "count": "{}件",
+  "not_divided": "作業を分けると分かります",
+  "purpose": "目的",
+  "intent": "意図",
+  "parts": {
+   "architect": {"name": "全体の設計", "for": "新しいことが、今あるもの全部と無理なく合うようにするため"},
+   "planner": {"name": "作業の分担", "for": "同時に進められるものを、待たせないため"},
+   "inspector": {"name": "プルリクエストの点検", "for": "余計なものや漏れを、マージしないため"},
+   "uat": {"name": "全体の試用", "for": "使う人が、したいことをできるか確かめるため"}
+  }
+ }
+}

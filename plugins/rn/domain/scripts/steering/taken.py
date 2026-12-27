@@ -10,7 +10,7 @@ from typing import Any, NamedTuple
 import form
 from place import WorkPlace
 
-from steering import closed, designing, flow, kept, record, rounds
+from steering import closed, designing, flow, kept, record, rounds, running
 
 
 class Untaken(NamedTuple):
@@ -23,6 +23,7 @@ def designed(work: WorkPlace, schemas: str) -> None:
     with kept.alone(work):
         design = form.held(work.design, os.path.join(schemas, "design.schema.json"), "the design")
         steering = designing.designed(kept.held(work, schemas), design)
+        steering = running.done(steering, "architect")
         kept.written(work, flow.moved(steering))
         shutil.rmtree(os.path.dirname(work.design))
 
@@ -34,6 +35,10 @@ def planned(work: WorkPlace, schemas: str) -> None:
         steering, ended = record.planned(
             held, plan, closed.held(work, schemas), rounds.stands(work, held["tasks"])
         )
+        steering = running.done(steering, "planner")
+        left = {each["id"] for each in steering["tasks"]}
+        for part in {each["id"] for each in held["tasks"]} - left:
+            steering = running.done(steering, part)
         # So that a plan of no task is taken even where the flow ended while its planner ran.
         if steering["tasks"]:
             steering = flow.staged(steering)
@@ -62,6 +67,9 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
         held = kept.held(work, schemas)
         why = _left(held, task, folder, role)
         if why is not None:
+            # The role that ended may be the one that the record says runs, or one before it.
+            if {"part": task, "role": role} in held.get("running", []):
+                kept.written(work, running.done(held, task))
             return Untaken(
                 f"{_not_taken(task, entry, role)} {why}. To go on from what the role left in the"
                 f" worktree, give by `steering plan` the role to take task {task} next, or that"
@@ -69,6 +77,7 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 closed=False,
             )
         steering, completed = record.moved(held, task, role, result, rounds.evaluated(work, task))
+        steering = running.done(steering, task)
         closed.added(work, completed, schemas)
         path = os.path.join(folder, rounds.RESULTS[role][0])
         fact = f"task {task}'s {role} ended with {result['result']}: {path}"

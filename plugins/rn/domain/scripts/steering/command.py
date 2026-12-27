@@ -13,7 +13,7 @@ from host import Host
 from place import WorkPlace, of_folder, version
 from repository import todo
 
-from steering import closed, designing, due, flow, kept, older, record, rounds, start
+from steering import closed, designing, due, flow, kept, older, record, rounds, running, start, view
 
 USAGE = """\
 usage: steering aim <work>   (the aim on stdin)
@@ -21,8 +21,15 @@ usage: steering aim <work>   (the aim on stdin)
                                            of the tasks that stand on what it breaks)
        steering plan <work>   (a new fact in words on stdin)
        steering start <work> <id>   (a Fix's problem in words on stdin)
+       steering aside <work> <part>   (inspector, uat, or a name for another part that no task
+                                       is; for that one, on stdin, `<name>: <what it's for>`)
+       steering done <work> <part>   (a part that ended with nothing for rn's hook to take)
+       steering stop <work>   (no part runs any more)
        steering mark <work> signed
+       steering mark <work> answered   (nothing waits for the user any more)
        steering due <work>
+       steering say <work>   (all that the user is to do now, on stdin, or empty where
+                                that stays as the last message said it)
 """
 
 
@@ -32,7 +39,7 @@ def main(
     """No subcommand commits or pushes, as the orchestrator does so."""
     if not argv or not _takes(argv[0], len(argv)):
         return 2, "", USAGE
-    if argv[0] == "mark" and argv[2] != "signed":
+    if argv[0] == "mark" and argv[2] not in ("signed", "answered"):
         return 2, "", USAGE
     if argv[0] == "due":
         return answered("steering", lambda: _due(of_folder(cwd, argv[1]), plugin_root))
@@ -41,7 +48,13 @@ def main(
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
         "start": lambda work: _start(work, argv[2], plugin_root, stdin),
-        "mark": lambda work: _mark(work, plugin_root, host),
+        "aside": lambda work: _aside(work, argv[2], plugin_root, stdin),
+        "done": lambda work: _done(work, argv[2], plugin_root),
+        "stop": lambda work: _stop(work, plugin_root),
+        "mark": lambda work: (
+            _mark(work, plugin_root, host) if argv[2] == "signed" else _answered(work, plugin_root)
+        ),
+        "say": lambda work: _say(work, plugin_root, stdin),
     }
     return answered("steering", lambda: _alone(argv[1], cwd, plugin_root, writes[argv[0]]))
 
@@ -115,13 +128,14 @@ def _design(
     # As for a plan, no design could mend this.
     flow.open_stage(held["flow"])
     fact = stdin().strip()
-    waits = designing.is_asked(held) and bool(fact or broken)
     if fact or broken:
         held = designing.with_fact(held, fact, broken)
-    if waits:
+    # The next architect gets what the one that runs didn't, and none starts before the user has
+    # confirmed the purpose that a design rests on.
+    if "architect" in running.ids(held) or "purpose" not in held:
         kept.written(work, held)
         return 0, _due_lines(work, held), ""
-    steering = designing.asked(held)
+    steering = running.begun(designing.asked(held), "architect")
     os.makedirs(os.path.dirname(work.design), exist_ok=True)
     kept.written(work, steering)
     given = start.architect(work, steering["redesign"]["asked"])
@@ -135,17 +149,55 @@ def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer
     fact = stdin().strip()
     if fact:
         held = record.with_fact(held, fact)
-    # A planner whose plan is still out never got this fact, so it waits for the next plan.
-    # Nor does a planner start before there's a design that it plans along.
-    if (fact and "asked" in held) or not designing.stands(held):
+    # The next planner gets what the one that runs didn't, and none starts before there's a design
+    # that it plans along.
+    if "planner" in running.ids(held) or not designing.stands(held):
         kept.written(work, held)
         return 0, _due_lines(work, held), ""
-    steering = record.asked(held)
+    steering = running.begun(record.asked(held), "planner")
     os.makedirs(os.path.dirname(work.plan), exist_ok=True)
     kept.written(work, steering)
     # What the last plan freed starts while the planner plans.
     due_now = _due_lines(work, steering)
     return 0, f"{start.planner(work, steering['asked'])}\n{due_now}", ""
+
+
+def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
+    held = kept.held(work, _schemas(plugin_root))
+    known = {"inspector", "uat"}
+    given = "" if part in known else stdin()
+    kept.written(work, running.aside(held, part, given, known))
+    return 0, "", ""
+
+
+def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
+    steering = flow.moved(running.ended(kept.held(work, _schemas(plugin_root)), part))
+    kept.written(work, steering)
+    return 0, _due_lines(work, steering), ""
+
+
+def _stop(work: WorkPlace, plugin_root: str) -> Answer:
+    steering = flow.moved(running.stopped(kept.held(work, _schemas(plugin_root))))
+    kept.written(work, steering)
+    return 0, _due_lines(work, steering), ""
+
+
+def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
+    steering = flow.moved(kept.held(work, _schemas(plugin_root)))
+    asks = stdin().strip()
+    if asks:
+        steering["asks"] = asks
+    said = view.message(steering)
+    steering.pop("untold", None)
+    kept.written(work, steering)
+    return 0, said, ""
+
+
+def _answered(work: WorkPlace, plugin_root: str) -> Answer:
+    steering = kept.held(work, _schemas(plugin_root))
+    steering.pop("asks", None)
+    kept.written(work, steering)
+    return 0, "", ""
 
 
 def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
@@ -186,4 +238,14 @@ def _takes(name: str, count: int) -> bool:
     return count > 1 if name == "design" else _ARGUMENTS.get(name) == count
 
 
-_ARGUMENTS = {"aim": 2, "plan": 2, "start": 3, "mark": 3, "due": 2}
+_ARGUMENTS = {
+    "aim": 2,
+    "plan": 2,
+    "start": 3,
+    "aside": 3,
+    "done": 3,
+    "stop": 2,
+    "mark": 3,
+    "due": 2,
+    "say": 2,
+}

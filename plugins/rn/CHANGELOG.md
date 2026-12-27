@@ -4,9 +4,10 @@
 
 ### Changed
 
-- rn divides your work into parts that run at the same time, divides it again as results come in, and tells you what decides when you have it all.
+- rn divides your work into parts that run at the same time, and divides it again as results come in.
 - rn designs the whole from everything it's for, old and new, before it makes, improves, or mends anything, so your product isn't patched case by case.
-- The stages of your work are now called by what each settles: purpose and intent, architecture, making and testing, refactoring, and inspection. Each message shows which of them your work leaves out, and a work that an older rn began goes on by these names.
+- Each message of rn's now has one form, so you see at a glance where your work is, what you do now, what goes on and what for, and how much is left. Ask rn for anything more, such as how it goes about the work.
+- The stages of your work are now inception, architecture, construction, refactoring, and inspection, and each message shows which of them your work leaves out.
 - rn makes you one proposal as a work starts, on its purpose and the way it goes, and asks later only about what costs much to change: a technical choice that much is built on, a change of the purpose, or an act that can't be undone.
 - rn no longer waits for your word at the end of a stage, so `/rn:ty` is only for a product with a user interface, which you try before the merge. An AI tries any other as its user would, and rn tells you the result as it proposes the merge.
 - rn makes all that your request's purpose takes, trying the smallest version that runs first, and leaves a part out only on your word.

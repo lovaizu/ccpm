@@ -13,10 +13,9 @@
   - KR1.2: the time from the user's request to the deliverable, including the user's own time
     answering rn. Shorter is better.
 
-The first key result of each objective comes first. Keep a change that improves a key result
-only if none before it gets worse.
-Key results have no targets, as a measure made a target stops being a good measure, by Goodhart's
-law. They show whether a change brought its objective closer.
+The first key result of each objective comes first. Keep a change that improves a key result only if
+none before it gets worse. Key results have no targets, as a measure made a target stops being a
+good measure, by Goodhart's law. They show whether a change brought its objective closer.
 
 ## Concept
 
@@ -33,5 +32,8 @@ everything else thoroughly.
 - The user asked only what costs much to change later, for O1\
   The user agrees to the purpose and the way, makes the technical choices that much is built on, and
   tries what has a user interface. rn judges all the rest from the purpose.
+- One glance for the user, for O1\
+  Each message shows, in one form, where the work is, what the user does now, and what goes on and
+  what for, so that the work never waits on a request that they missed.
 - Best practices in full, for O1\
   Each deliverable holds all that the best practices of its kind say its people need, and no more.

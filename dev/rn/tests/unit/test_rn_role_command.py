@@ -271,6 +271,23 @@ def test_a_result_not_taken_keeps_the_role_going_until_its_reply_says_so(
         assert json.load(f) == value
 
 
+@pytest.mark.parametrize(("runs", "left"), [("generator", False), ("evaluator", True)])
+def test_a_role_whose_result_isnt_taken_runs_no_more(
+    made: WorkPlace, runs: str, left: bool
+) -> None:
+    """Given a command that has let go of 01-content, and the record of the role that runs for it,
+    01-content's generator or the evaluator that came after.
+    When 01-content's generator ends.
+    Then the record holds the evaluator's run alone."""
+    value = working(made, entry="02-content")
+    run = [{"part": rn_files.COMMAND_ID, "role": runs}]
+    rn_files.write_json(made.steering, {**value, "running": run})
+    rn_files.write_json(result(made, "generator"), MADE)
+    assert ended("rn:generator", named(result(made, "generator")))[0] == 2
+    with open(made.steering, encoding="utf-8") as f:
+        assert ("running" in json.load(f)) is left
+
+
 def test_a_role_whose_task_closed_ends_on_its_reply_alone(made: WorkPlace) -> None:
     """Given a command that a plan left out while its generator ran in 01-content, and a result
     that the generator wrote there after, out of its form.
@@ -596,22 +613,22 @@ def test_arguments_of_another_form_give_the_usage() -> None:
 
 def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: WorkPlace) -> None:
     """Given a steering standing in the architecture, which waits on no word of the user's, whose
-    task waits on its evaluator in 01-content, and a task of making and testing, and the evaluator's
+    task waits on its evaluator in 01-content, and a task of the construction, and the evaluator's
     result with nothing more to mend.
     When the evaluator ends, then a planner is started and its plan that keeps the task left is
     taken.
     Then closed.json holds the architecture's task, completed, and the steering stands in the
-    architecture until the plan, then in making and testing."""
+    architecture until the plan, then in the construction."""
     stages = [
-        {"stage": "purpose", "word": "given"},
+        {"stage": "inception", "word": "given"},
         {"stage": "architecture"},
-        {"stage": "making"},
+        {"stage": "construction"},
     ]
     design = {**rn_files.SOFTWARE_DESIGN, "next": "evaluator", "entry": "01-content"}
     command = {
         "id": rn_files.GUIDE_ID,
         **rn_files.TASKS[0],
-        "stage": "making",
+        "stage": "construction",
         "next": "generator",
     }
     flow = rn_files.standing_at("architecture", stages=stages)
@@ -627,7 +644,7 @@ def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: Wo
     assert steering.main(argv, made.worktree, rn_files.RN, str, run)[0] == 0
     planned(made, command)
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["flow"] == rn_files.standing_at("making", stages=stages)
+        assert json.load(f)["flow"] == rn_files.standing_at("construction", stages=stages)
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]

@@ -3,7 +3,6 @@ stands."""
 
 from __future__ import annotations
 
-import copy
 import json
 import os
 from collections.abc import Callable
@@ -13,7 +12,7 @@ import practice
 from fault import Wrong
 from place import WorkPlace
 
-from steering import designing, kinds, roles, rounds
+from steering import designing, kinds, roles, rounds, running
 from steering.designing import Steering
 from steering.record import aimed, held_back
 from steering.stages import takes
@@ -48,13 +47,18 @@ def started(
     role = roles.next_role(each)
     if role == "orchestrator":
         return steering, f"orchestrator\t{root}{os.sep}\n"
+    if task in running.ids(steering):
+        raise Wrong(
+            f"task {task} runs already; where its role failed, `steering done` it first, and start"
+            " it again"
+        )
     given = [("Worktree", work.worktree), ("Task", each["task"])]
     if role == "evaluator":
         if "entry" not in each:
             raise Wrong(f"task {task} has no Round to evaluate; start its generator first")
         folder = os.path.join(root, each["entry"])
         judges = _judges_by(work, plugin_root, steering, each, folder)
-        return steering, _given(
+        return running.begun(steering, task, role=role), _given(
             role, [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         )
     practices = _practices(work, plugin_root, steering, each, role)
@@ -64,12 +68,14 @@ def started(
     if problem is not None:
         with open(os.path.join(folder, "problem.md"), "w", encoding="utf-8") as f:
             f.write(problem)
-    marked = copy.deepcopy(steering)
+    marked = running.begun(steering, task, role=role)
     _task(marked, task)["entry"] = os.path.basename(folder)
     place = "Fix" if role == "fixer" else "Round"
+    # The evaluator isn't told, as it meets the deliverable without a word of what's meant.
+    what_for = [("For", each["for"])] if "for" in each else []
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
-    return marked, _given(role, [*given, *rests_on, *kept])
+    return marked, _given(role, [*given, *what_for, *rests_on, *kept])
 
 
 def architect(work: WorkPlace, facts: list[str]) -> str:

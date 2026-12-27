@@ -28,6 +28,8 @@
    "items": {
     "type": "object",
     "required": [
+     "name",
+     "for",
      "task",
      "kind",
      "stage",
@@ -38,6 +40,12 @@
      "id": {
       "description": "The task's id, as the steering holds it, for a task it holds. For a new task, one past every id that the steering and closed.json hold, so that other tasks of the same plan can name it in their needs, or absent, for rn to give it the next.",
       "$ref": "steering.schema.json#/definitions/task/properties/id"
+     },
+     "name": {
+      "$ref": "steering.schema.json#/definitions/task/properties/name"
+     },
+     "for": {
+      "$ref": "steering.schema.json#/definitions/task/properties/for"
      },
      "task": {
       "$ref": "steering.schema.json#/definitions/task/properties/task"
@@ -54,7 +62,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/needs"
      },
      "stage": {
-      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the purpose stage, as the purpose stage is the orchestrator's alone and the work never moves back. While the purpose stage is open with no stages settled, any stage of the basic flow after it.",
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the inception, as the inception is the orchestrator's alone and the work never moves back. While the inception is open with no stages settled, any stage of the basic flow after it.",
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
      "refactor": {
@@ -78,15 +86,15 @@
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {
-   "description": "The work's flow as its purpose stage gives it: as the purpose stage starts, the purpose stage alone with the stages' names, in the language of the talk; and once the way of going about the work is settled, the stages it takes, which end the purpose stage. Once the flow has ended, the next target's stages open it anew. The names alone, given while the flow hasn't ended, name its stages anew and leave it as it stands. Absent, the work's flow stays as the steering holds it.",
+   "description": "The work's flow as its inception gives it: as the inception starts, the language of the talk alone; and once the way of going about the work is settled, the stages it takes too, which end the inception. Once the flow has ended, the next target's stages open it anew. The language alone, given while the flow hasn't ended, changes the language and leaves the flow as it stands. Absent, the work's flow stays as the steering holds it.",
    "type": "object",
    "required": [
-    "names"
+    "language"
    ],
    "additionalProperties": false,
    "properties": {
     "stages": {
-     "description": "The stages after the purpose stage that the work takes, from the design to the inspection, in the basic flow's order, given only once the user's request, their standing instructions, or their agreement settles the way of going about the work, and for a later target as it's chosen.",
+     "description": "The stages after the inception that the work takes, from the design to the inspection, in the basic flow's order, given only once the user's request, their standing instructions, or their agreement settles the way of going about the work, and for a later target as it's chosen.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -102,8 +110,11 @@
       }
      }
     },
-    "names": {
-     "$ref": "steering.schema.json#/definitions/names"
+    "language": {
+     "$ref": "steering.schema.json#/definitions/flow/properties/language"
+    },
+    "words": {
+     "$ref": "steering.schema.json#/definitions/words"
     }
    }
   }

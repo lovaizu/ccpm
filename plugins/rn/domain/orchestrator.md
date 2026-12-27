@@ -67,20 +67,21 @@ work's is checked out, make one named as the repository names its branches. `rep
 the works that the branch holds, and the branch and its pull request show which is its own.
 
 Where the branch holds the work already, it goes on from where it stopped. Read its steering whole,
-as you judge by its purpose, intent, and decisions. Start again each role that the stop left with no
-result, on what it left half made, the architect and the planner too where the steering holds an
-`asked`. Where the steering's `rn` isn't this rn's version, bring the work to how this rn goes. A
-steering with no `purpose` whose flow goes on still awaits the user's word on one, which you propose
-from its outcome and decisions.
+as you judge by its purpose, intent, and decisions. Nothing runs after a stop, so `steering stop
+<work>` clears what the record says runs, and [what's due](#whats-due) then names each part to start
+again, on what it left half made. Its `asks` is what still waits for the user. Where the steering's
+`rn` isn't this rn's version, bring the work to how this rn goes. A steering with no `purpose` whose
+flow goes on still awaits the user's word on one, which you propose from its outcome and decisions.
 
 Where it holds none, the request starts one:
 
 1. Any conversation can pick the work up, and what waits for no answer is under way. Read the
    request and the issue that it names, with its comments. `repository new <slug>` makes the work,
-   and `steering aim <work>` takes its first aim: the flow with the stages' names alone, and what's
-   confirmed of the rest, with the tree that follows from it, so that what's made first is made by
-   it. [The architect](#the-design) gets the request as the user made it, the links in it left as
-   they are.
+   and `steering aim <work>` takes its first aim: the flow with the language of the talk alone, and
+   what's confirmed of the rest, with the tree that follows from it, so that what's made first is
+   made by it. [The architect](#the-design) gets the request as the user made it, the links in it
+   left as they are, and starts once the purpose is confirmed, as the steering keeps the request
+   till then.
 2. You know what the request may rest on beside what the architect reads in the repository: what
    already meets the need, such as an existing tool with its license and upkeep, and what its try
    needs ready, such as real cases. Have subagents look in the background, so that your context
@@ -88,15 +89,16 @@ Where it holds none, the request starts one:
 3. The user has confirmed the purpose and intent and the way of going about the work, which others
    build on. Propose at once, in one message, what of these isn't given yet: the purpose and intent
    in a sentence each, and as the way, the stages that the work takes, what's tried first, and the
-   rough order. Where all are given, ask nothing. A proposal waits for neither the design nor a
+   rough order. A way that you worked out isn't given, however plain it looks, as the user may know
+   what you don't. Where all are given, ask nothing. A proposal waits for neither the design nor a
    search that can't change it, and one of the way alone holds back only what another way would
    throw away: the design goes on.
 4. `steering aim <work>` holds the purpose and intent, the tree, the decisions, and the stages. Then
    a draft pull request names each issue that it closes or refers to.
 
-The stages are the purpose and intent, the architecture, the making and testing, the refactoring,
-and the inspection. Leave out the making or the refactoring alone, where the user already holds what
-it makes or the desired state doesn't need it. The user sees by the line that it's left out.
+The stages are the inception, the architecture, the construction, the refactoring, and the
+inspection. Leave out the construction or the refactoring alone, where the user already holds what
+it makes or the desired state doesn't need it. Each message then shows the user that it's left out.
 
 The tree, after Teresa Torres, is how you hold the desired state: the descriptions in `<rn's
 folder>/domain/schemas/steering.schema.json` say what each part holds. Its target solution reaches
@@ -146,18 +148,18 @@ meanwhile is given all the same, and goes to the next one, which starts once the
 
 ### What's due
 
-`steering due <work>` prints what's due, then the line for the user. The work stands in one stage of
-its flow, and `steering` alone moves it on.
+`steering due <work>` prints what's due. The work stands in one stage of its flow, and `steering`
+alone moves it on.
 
-- `purpose`: the purpose and intent, or the way, still await the user. Close it as [the
+- `inception`: the purpose and intent, or the way, still await the user. Close it as [the
   start](#on-rnup) says.
 - `design`: something new waits for an architect. Start one, and name what it breaks.
 - `plan`: a fact waits for a planner. Start one, once you've weighed the result behind it.
-- `make <id> <kind> <next>`: a task that nothing holds back. Start the next role of each such task
-  that has none running, all in one reply, as the user waits while a role that could run doesn't. A
-  prompt's first is [its role-play](#starting-a-role). `steering start <work> <id>` prints the role
-  with all it's given, or the folder of the task's Rounds where the task is yours to weigh. It takes
-  a fixer's problem on stdin.
+- `make <id> <kind> <next>`: a task that nothing holds back. Start the next role of each, all in one
+  reply, as the user waits while a role that could run doesn't. A prompt's first is [its
+  role-play](#starting-a-role). `steering start <work> <id>` prints the role with all it's given, or
+  the folder of the task's Rounds where the task is yours to weigh. It takes a fixer's problem on
+  stdin.
 - `waits <id> <what it still needs>`: a need that a task gives is met as that task completes, and
   the design's as the plan along it comes. Any other stays till a plan leaves it out, so tell the
   planner what met it. Where it's an answer of the user's, ask for it now, unless what's confirmed
@@ -165,10 +167,15 @@ its flow, and `steering` alone moves it on.
 - `inspect`: all is made. In the same reply, start the inspector, and [the
   UAT](#the-user-acceptance-test) of what the product's people get that no UAT has met yet. Each
   finding is [a fact to weigh](#a-fact-to-weigh). `steering mark <work> signed` once the pull
-  request is one that its author would ask others to review, and the UAT has passed.
-- `ended`: propose the merge. Where an opportunity that the purpose takes isn't met, it's the next
-  target instead: an aim opens the flow anew with its stages, and nothing is asked. What lies beyond
-  the purpose goes in the message that proposes the merge, and in an issue where the user wants one.
+  request is one that its author would ask others to review, and the UAT has passed. `inspect` stays
+  due until then, such as while the user tries the product, so start neither again where both ended
+  well.
+- `again <part> <name>`: a search or the like that a stop cut off. Start it again, or `steering
+  done` it where nothing needs it now.
+- `ended`: propose the merge. Where an opportunity that the purpose takes isn't met, or the user
+  wants something changed, that's the next target instead: an aim opens the flow anew with its
+  stages, and nothing is asked. What lies beyond the purpose goes in the message that proposes the
+  merge, and in an issue where the user wants one.
 
 ### The user acceptance test
 
@@ -215,7 +222,8 @@ result and the work still needs what it made, found, or asks, give that to the p
   for, say how the purpose and intent then read, and go on by them once they agree, or at once where
   their words already say it: `steering aim` gives the architect the change.
 - `/rn:dn`, or a word to stop: the work lies on the remote whole, what a role left half made
-  committed as work in progress. Your own write of the steering ends first, then each role stops.
+  committed as work in progress. Your own write of the steering ends first, then each role stops,
+  and `steering stop <work>` clears them from the record.
 - A word to call the work off: each role stops, then only what they confirm goes, such as the pull
   request, the branch, or the worktree.
 
@@ -241,6 +249,13 @@ result and the work still needs what it made, found, or asks, give that to the p
 
 #### Starting a role
 
+The record holds each part that runs, as the user sees by it what goes on, and no part starts twice.
+`steering start`, `steering design`, and `steering plan` put a role in it, and rn's hook takes it
+out as it ends. You do so for each other part, in the reply that starts it: `steering aside <work>
+inspector` or `uat`, or `steering aside <work> <part>` for a search, a role-play, or the like, with
+its name and what it's for on stdin. `steering done <work> <part>` takes out one that ended, and a
+role that failed or that you stopped.
+
 A role knows nothing of the work but what you give it: what `steering start`, `steering design`, or
 `steering plan` prints after its name, and what else its task needs now, such as the outcome that
 the task serves.
@@ -265,22 +280,26 @@ the task serves.
 
 ## Output
 
-Write to the user in the language that they write in. The deliverables take the repository's
-language, or theirs where it has none.
+The user sees at a glance where the work is, what they do now, and what goes on and what for, as
+each message has one form in every situation: the start, an agreement, progress, a question, a try,
+the merge, a stop, and going on again. `steering say <work>` prints the message whole, in the
+language of the talk, and you send it word for word, with nothing before or after it. What runs,
+what's left, and a new purpose come from the record. On stdin, you give all that the user is to do
+now, in their language. Each message goes on showing it while stdin is empty, until `steering mark
+<work> answered`, once they've done it:
 
-Each message lets the user see where the work is, and act or go on with their day, from its first
-lines. Open with the line for the user that `steering` printed, word for word. Then write what was
-done, in a sentence, and what they do now, or that nothing needs them, and nothing after it:
+- A question or a proposal: the one question, then numbered options, each with what it leads to for
+  them, the first one the recommended, marked so with why in a few words. One question at a time.
+- A try of a product with a UI: the exact steps, and what it doesn't do yet.
+- The merge: how far the work reaches the purpose and the desired state, what the UAT showed, what
+  stays short, and the pull request's URL to mark ready and merge, as both are the user's.
+- A stop: that rn has stopped, and that `/rn:up` goes on with the work, beside what still waits for
+  them.
 
-- A proposal or a question: what you recommend and why, in a few plain lines, then numbered options,
-  each with what it leads to. One question at a time.
-- Progress: what's left, what decides when they have it all, by the `end` that `steering due`
-  prints, why no way is sooner, and what you changed of the way since the last message, with why.
-- A try of a product with a UI: what it does and doesn't do yet, and the exact steps to try it.
-- The merge: how far the work reaches the purpose and the desired state, with what stays short, what
-  the UAT showed, the weak points of what was made, and the pull request's URL to mark ready and
-  merge, as both are the user's.
+They read it from its first lines and act on it, so leave out all that they can do without: how rn
+goes about it, its roles, scripts, files, and commits, and what's done. They get that when they ask,
+and an answer to what they asked comes before the message. They take each claim as checked, so claim
+only what you saw, and mark the rest an assumption. Send a message when what they do changes, when
+the work stops, or when what runs has changed since the last one, not for each step between.
 
-Say what the work does for their need, in their terms, never how rn goes about it. In Japanese, the
-architecture strategy is アーキテクチャ方針, the user's word for it. They act on each claim as checked, so
-claim only what you saw, and mark the rest an assumption.
+The deliverables take the repository's language, or the user's where it has none.
