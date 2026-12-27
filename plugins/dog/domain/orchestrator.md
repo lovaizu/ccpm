@@ -240,9 +240,6 @@ it'd be kept, as each piece it's for then goes by those words in their name.
   as `rn proposes how it's built and settles it with the user.` Never copy what the user or a
   session said, as the user turned a copy of their words down, and a session's words may hold a
   secret. The values alone stay in the user's own words.
-- The user waits for each part that rn holds back for another, and rn can't tell a need from the
-  order you happened to write. So where you write how a piece's work goes, say what a part needs of
-  another and leave the rest free. An order that the user gave stays, with any reason they gave.
 - Tell no running session of a change, as rn takes no decision from another session. The change
   reaches each piece's rn at its next start, even one by the user's own hand, or when Claude Code
   compacts or clears its context.

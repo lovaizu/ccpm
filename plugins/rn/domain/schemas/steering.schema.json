@@ -170,17 +170,8 @@
       "minLength": 1
      }
     },
-    "waits_for": {
-     "description": "What the task waits for before it can start, a line each: a string of digits is the id of another task, which leaves the list once that task completes; any other string says in words what else is awaited, such as the user's word on a named point or a measurement under way, which leaves by the next aim. Absent where the task waits for nothing.",
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "type": "string",
-      "minLength": 1
-     }
-    },
     "stage": {
-     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it. While the hearing is open with its stages not agreed yet, it names a stage of the basic flow.",
+     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it.",
      "$ref": "#/definitions/stage/properties/stage"
     },
     "refactor": {

@@ -1,11 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
-### Changed
-
-- rn starts each part of your work as soon as nothing unfinished holds it back, from its first questions on, and tells you what runs and what waits for what.
-
 ## [0.19.0] - 2026-12-26
 
 ### Added

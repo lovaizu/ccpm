@@ -8,7 +8,7 @@ from typing import Any
 
 from fault import Wrong
 
-from steering import roles, stages, waits
+from steering import roles, stages
 from steering.rounds import Stand
 
 # A steering as `json.load` gives it, in its schema's form.
@@ -16,7 +16,7 @@ Steering = dict[str, Any]
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
-_TOLD = ("task", "kind", "rests_on", "waits_for", "refactor", "stage")
+_TOLD = ("task", "kind", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
 
 
@@ -50,7 +50,7 @@ def _tasks_taken(
     """An id is never given again."""
     held = {each["id"]: each for each in held_tasks}
     last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
-    tasks, completed, new_ids = [], [], []
+    tasks, completed = [], []
     for each in told_tasks:
         if "id" in each and each["id"] not in held:
             raise Wrong(
@@ -63,13 +63,11 @@ def _tasks_taken(
             continue
         if "id" not in each:
             last += 1
-            new_ids.append(f"{last:03d}")
         key = each.get("id", f"{last:03d}")
         tasks.append(_task({**each, "id": key}, held.get(key), stands.get(key)))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
-    done = {each["id"] for each in [*closed, *completed] if each["closed"] == "completed"}
-    return waits.settled(tasks, new_ids, done), [*completed, *canceled]
+    return tasks, [*completed, *canceled]
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -108,8 +106,6 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
             f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
             " practice of its form: refactor-code for code, refactor-doc for a document"
         )
-    # Refuses the hearing for a task that's held too, whatever its next, as for a new one.
-    roles.first(kept["stage"], None)
     if had:
         kept.update({key: had[key] for key in _WAY if key in had})
     said = told.get("next")
@@ -141,7 +137,6 @@ def moved(
     goes_to = roles.after(each, role, result)
     if goes_to is None:
         marked["tasks"].remove(each)
-        marked["tasks"] = waits.freed(marked["tasks"], {task})
         return marked, [{**each, "closed": "completed"}]
     if goes_to == "refactorer":
         each.pop("entry")

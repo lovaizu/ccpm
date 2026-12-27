@@ -30,10 +30,13 @@ def staged(steering: Steering) -> Steering:
             " flow"
         )
     names = [each["stage"] for each in flow["stages"]]
-    # Until the user agrees to the stages, a task goes by its stage of the basic flow, so that
-    # what rests on nothing starts without waiting for the hearing's end.
-    if names == ["hearing"]:
-        return marked
+    if names == ["hearing"] and marked["tasks"]:
+        raise Wrong(
+            f"task {marked['tasks'][0]['id']} is given while the work stands in a hearing whose"
+            " stages the user hasn't agreed to yet, so no stage takes it; leave each task out of"
+            " the aim that opens the hearing, as a task left out closes as canceled, and give the"
+            " target's tasks with the stages that the user agrees to"
+        )
     for each in marked["tasks"]:
         stage = each.get("stage")
         if stage not in names:
