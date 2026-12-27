@@ -1,5 +1,71 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user of rn reaches the purpose of their work the soonest that it can be reached, at the same quality, without having to tell rn how to go about it.",
+    "opportunities": [
+      {
+        "opportunity": "I wait longer than the work needs, as rn leaves a large part whole to one role and doesn't start work that waits for nothing.",
+        "solutions": [
+          {
+            "solution": "rn plans by pull planning: from the end, it asks of each piece what it needs right before it, runs all that needs nothing unfinished at once from the request on, changes the plan by each new fact, and tells the user why this way is the soonest.",
+            "target": true,
+            "assumptions": [
+              "From the request on, rn starts at the same time all that needs nothing unfinished, where main's rn holds some of it back.",
+              "Where a new fact shows a sooner way, rn changes what it starts, holds, or divides, and not only what it says.",
+              "rn starts nothing that an open answer of the user's could change, and skips no trial, so the quality stays the same.",
+              "The user sees from rn's message why the way that it goes now is the soonest."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have rn itself divide the user's work, run its parts at the same time, and change how it goes about the work with each new fact, so that its user reaches the purpose of their work the soonest that it can be reached, at the same quality.",
+    "why": "The user waits longer than the work needs in work after work, as rn is told to run work at the same time but not how to think so as to divide it."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have rn's record and scripts hold what each task needs and print every task that can start now: plugins/rn/domain/schemas/steering.schema.json and aim.schema.json, plugins/rn/domain/scripts/steering/, and their tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "The form that both parts rest on, settled between them. A task in steering.json holds `needs`, a list of objects: `what`, the exact thing it needs, in words, and `task`, the id of the task that gives it, absent where something else gives it, such as an answer of the user's. An empty list says that it needs nothing. `needs` is required on each task of an aim, and optional in the steering, as an older rn's record holds none.",
+        "An aim may give a new task an id of its own, past every id that the steering and closed.json hold, so that other tasks of the same aim can name it in their needs. A new task with no id gets the next one, as today.",
+        "A need that names a task is met once that task is completed, with nothing for the orchestrator to do. Any other need, or one that's met before its task completes, such as by one finding, is met once the orchestrator leaves it out of its next aim. `steering aim` refuses a need of a task that's canceled or that never was, and needs that go round in a circle.",
+        "What `steering due`, `steering aim`, and `steering mark` print, tab-separated, a line each: first, where the stage that the work stands in holds no task or is the hearing, the stage's own line as today, `hear`, `hand-over <stage>`, `waiting <stage>`, `inspect`, or `ended`; then `make <id> <kind> <next>` for each task whose needs are all met, of whatever stage, those under way too; then `waits <id> <what it still needs, with the id of the task that gives it>` for each other; and last the line for the user, as today. A task with no `needs` is a `waits` line that says its needs aren't named yet.",
+        "The hearing takes tasks, each of a stage of the basic flow after it, before the user has agreed to the stages or the target. An evaluator started then, with no tree yet, gets what it judges by without the outcome and the target.",
+        "Another role changes plugins/rn/domain/orchestrator.md, evaluator.md, and CHANGELOG.md at the same time on this form. Leave those alone, and hand back a point where the form is wrong.",
+        "Change no more than the form takes: no guard, command, or option beside it. Each record that an older rn wrote is still read."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "task": "Have rn plan by pull planning and say why its way is the soonest, in plugins/rn/domain/orchestrator.md, with one sentence in plugins/rn/domain/evaluator.md and a line in plugins/rn/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "The form that both parts rest on, settled between them. A task in steering.json holds `needs`, a list of objects: `what`, the exact thing it needs, in words, and `task`, the id of the task that gives it, absent where something else gives it, such as an answer of the user's. An empty list says that it needs nothing. `needs` is required on each task of an aim, and optional in the steering, as an older rn's record holds none.",
+        "An aim may give a new task an id of its own, past every id that the steering and closed.json hold, so that other tasks of the same aim can name it in their needs. A new task with no id gets the next one, as today.",
+        "A need that names a task is met once that task is completed, with nothing for the orchestrator to do. Any other need, or one that's met before its task completes, such as by one finding, is met once the orchestrator leaves it out of its next aim. `steering aim` refuses a need of a task that's canceled or that never was, and needs that go round in a circle.",
+        "What `steering due`, `steering aim`, and `steering mark` print, tab-separated, a line each: first, where the stage that the work stands in holds no task or is the hearing, the stage's own line as today, `hear`, `hand-over <stage>`, `waiting <stage>`, `inspect`, or `ended`; then `make <id> <kind> <next>` for each task whose needs are all met, of whatever stage, those under way too; then `waits <id> <what it still needs, with the id of the task that gives it>` for each other; and last the line for the user, as today. A task with no `needs` is a `waits` line that says its needs aren't named yet.",
+        "The hearing takes tasks, each of a stage of the basic flow after it, before the user has agreed to the stages or the target. An evaluator started then, with no tree yet, gets what it judges by without the outcome and the target.",
+        "The user agreed to these words in substance, for `The tasks`: Plan by pull planning. Start from the end, what the target's people must have to test its assumptions, and ask of each piece what it needs right before it, back to what needs nothing. Name in each task's `needs` the exact thing and the task or the user's answer that gives it, never all of another's work where one decision or finding would do. An order in which things were listed is no need; one that the user asks for is theirs. Two tasks that write one file need each other's turn. Whatever needs nothing unfinished runs now, from the request on and whatever its stage. The longest chain decides when the user has it all: drop, reduce, or divide what's on it, until a further cut would end no sooner. At each new fact, pull again from the end, and change the tasks and what they need, even where that leaves the plan behind.",
+        "Each progress message says what decides the end now, what changed by which fact, and why this way is the soonest.",
+        "evaluator.md gets one sentence: trials that need nothing of each other run at the same time.",
+        "These go out of orchestrator.md, replaced by the above: the bullet that opens `Plan the work, one feature or one large mend too`, with its first task that lays out all files before any part starts and its last task that takes in all that's left; the rule that only the stage's tasks run together, and the one on `steering due` naming only the first task; the hearing's first aim with no task, and the decision on how the tasks divide the work; the bullet on planning again at each role's result; and the one on progress.",
+        "These stay: a try of the joined whole by another role, as a task that needs the parts; each part in files of its own; that what rests on a deliverable the user chose to see waits for their word; what each role is told of the others beside it; the checks and commits.",
+        "What an open answer of the user's could change names that answer as its need, so that nothing is made on it early.",
+        "What shows the need, from real runs: an order given in words was kept as it came though the later work needed nothing of the earlier; a mend whose cause was known waited for an evaluator to end; a refactoring of documents waited for the code's, as `steering due` named one task; the longest of three parts was known to be the longest and wasn't divided; and rn's text dropped out at a compaction and was read again only in part.",
+        "A role that saw none of rn's text planned a real request by naming exactly what each part needs of another, or nothing. Two parts started at once, and about eight once one page was agreed. What it needed to know: the real size and files of each part, which part of an earlier result each later one reads, and how each unknown would change the plan.",
+        "The text grows no longer than it is today, and each statement stands in one place. Another role changes the scripts, schemas, and tests at the same time on this form; leave those alone, and hand back a point where the form is wrong."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator",
+      "entry": "01-content"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
@@ -9,16 +75,27 @@
     "rn plans by pull planning, a widely accepted practice (Ballard and Tommelein, 2020 Current Process Benchmark for the Last Planner System, printed pages 17 to 19), as the user sees the root in this: rn is told to run work at the same time but not how to think so as to divide it. It starts from the end and asks of each piece what it needs right before it.",
     "Whatever is independent runs at the same time, always, and not only where the plan is too long.",
     "rn itself changes the plan by each new fact.",
-    "The least that mends the causes and nothing beside it, as the user worries about the trivial many. The change goes to the user, with what leaves rn's text, before it's made."
+    "The least that mends the causes and nothing beside it, as the user worries about the trivial many: rn's text in orchestrator.md and one sentence in evaluator.md, `needs` in the record with the scripts that take and print it, their tests, and the CHANGELOG. No new role, stage, command, or hook.",
+    "Independent pieces always run at the same time, but a piece isn't cut where the cut itself makes the user wait longer.",
+    "The work divides into the scripts with their schemas and tests, and the texts, made at the same time on the settled form of the record. The trial of the texts needs both and the real moments.",
+    "What the trial showed, with what rn started and changed in each run beside main's rn, goes to the user before a real work is started on the changed rn."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
