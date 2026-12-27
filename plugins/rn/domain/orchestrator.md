@@ -87,15 +87,16 @@ of the work serve the outcome through its parent. The descriptions of
 
 The planner alone plans the tasks, as one busy leading the work patches its plan instead of planning
 again. So give no tasks yourself, and run the roles by its plan. `steering plan <work>` takes a fact
-on stdin and prints the planner's start. rn's hook takes each role's result as a fact, so give it
-each other fact that could change the plan, as it comes: the user's request as they made it, what
-they meant by each later word, what a subagent of yours found, and what you weighed of a result.
+on stdin and prints the planner's start, then what's due while it plans, which starts in the same
+reply. rn's hook takes each role's result as a fact, so give it each other fact that could change
+the plan, as it comes: the user's request as they made it, what they meant by each later word, what
+a subagent of yours found, and what you weighed of a result.
 
 Where `due` prints `plan`, weigh the result first and give what you weighed as you ask, as the
 planner would else plan on a finding that you'd set aside. Give empty stdin where you have nothing
 to add, or where a plan is still awaited and no planner runs, such as after a stop. Run one planner
-at a time, as two would write one plan: while one runs, start each task that `due` prints and still
-give each fact as it comes, but start no other planner, and ask again once it ends.
+at a time, as two would write one plan: while one runs, still give each fact as it comes, but start
+no other, and ask again once it ends.
 
 ### On `/rn:up`
 

@@ -923,10 +923,11 @@ def test_the_planner_is_started_with_each_fact_and_again_after_a_stop(made: Work
     """Given the walkthrough's steering.
     When a planner is started with a fact over two lines, then again with nothing on stdin, as a
     stop left it with no plan.
-    Then each gives the planner's start with the fact on one line, the plan's folder is there,
-    and the steering holds the fact as asked."""
+    Then each gives the planner's start with the fact on one line, then what's due, the plan's
+    folder is there, and the steering holds the fact as asked."""
     steering(made, rn_files.steering())
-    want = (0, planner_start(made, "Print in yen."), "")
+    due = due_of(made, make("001", "code"), GUIDE_DUE, end=False)
+    want = (0, f"{planner_start(made, 'Print in yen.')}\n{due}", "")
     assert (asks(made, "Print\nin yen.\n"), asks(made, "")) == (want, want)
     assert os.path.isdir(os.path.dirname(made.plan))
     assert held(made) == {**rn_files.steering(), "asked": ["Print\nin yen."]}
@@ -935,13 +936,15 @@ def test_the_planner_is_started_with_each_fact_and_again_after_a_stop(made: Work
 def test_a_fact_given_while_a_plan_is_out_is_given_to_the_next_planner(made: WorkPlace) -> None:
     """Given the walkthrough's steering and a planner started with a fact, its plan still out.
     When another fact is given, the planner's plan is taken, and a planner is started.
-    Then the second fact starts none as it's given, and the next planner is started with it
-    alone."""
+    Then the second fact starts none as it's given, giving what's due alone, and the next
+    planner is started with it alone."""
     steering(made, rn_files.steering())
     asks(made, "Print in yen.")
-    assert asks(made, "Add a second page.") == (0, "", "")
+    tasks_due = [make("001", "code"), GUIDE_DUE]
+    assert asks(made, "Add a second page.") == (0, due_of(made, *tasks_due, end=False), "")
     planned(made, *rn_files.tasks())
-    assert asks(made, "") == (0, planner_start(made, "Add a second page."), "")
+    start = planner_start(made, "Add a second page.")
+    assert asks(made, "") == (0, f"{start}\n{due_of(made, *tasks_due)}", "")
 
 
 def test_a_planner_is_not_started_with_no_fact(made: WorkPlace) -> None:

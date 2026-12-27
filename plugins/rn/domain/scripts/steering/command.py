@@ -109,11 +109,13 @@ def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer
     # A planner whose plan is still out never got this fact, so it waits for the next plan.
     if fact and "asked" in held:
         kept.written(work, held)
-        return 0, "", ""
+        return 0, _due_lines(work, held), ""
     steering = record.asked(held)
     os.makedirs(os.path.dirname(work.plan), exist_ok=True)
     kept.written(work, steering)
-    return 0, start.planner(work, steering["asked"]), ""
+    # What the last plan freed starts while the planner plans.
+    due_now = _due_lines(work, steering)
+    return 0, f"{start.planner(work, steering['asked'])}\n{due_now}", ""
 
 
 def _mark(work: WorkPlace, mark: str, plugin_root: str, host: Host) -> Answer:
