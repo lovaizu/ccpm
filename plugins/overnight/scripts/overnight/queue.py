@@ -1,7 +1,3 @@
-"""The queue's file and who may change it at a time. The queue is kept apart from the session that
-adds its works, so that a stopped queue picks up from it, and the works that a night doesn't reach
-still wait in it."""
-
 from __future__ import annotations
 
 import fcntl
@@ -15,14 +11,9 @@ from typing import Any
 
 from overnight import record, work
 
-# The queue's file, and the file whose lock lets one holder at a time read and change it, so that a
-# work added as the runner looks at the queue is neither lost nor missed. The lock lies apart from
-# the queue's file, as each change replaces that file whole.
 _QUEUE = "queue.json"
 _LOCK = "queue.lock"
-# How many works run at once where the user never gave `--jobs`: 3 carry more of a night's works
-# by morning than one, while few enough share one usage limit, as overnight's README says.
-JOBS = 3
+DEFAULT_JOBS = 3
 
 
 @dataclass(frozen=True)
@@ -38,7 +29,7 @@ class Entry:
 @dataclass
 class Queue:
     entries: list[Entry] = field(default_factory=list)
-    jobs: int = JOBS
+    jobs: int = DEFAULT_JOBS
 
 
 @contextmanager
@@ -50,7 +41,7 @@ def held() -> Iterator[Queue]:
         queue = _read(path)
         yield queue
         works = [_written(entry) for entry in queue.entries]
-        record.write_whole(path, {"jobs": queue.jobs, "works": works})
+        record.replace_whole(path, {"jobs": queue.jobs, "works": works})
 
 
 def _read(path: str) -> Queue:

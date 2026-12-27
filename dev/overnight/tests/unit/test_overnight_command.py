@@ -1,5 +1,3 @@
-"""The cases of the `overnight` command, as its user types it in Claude Code's bash mode."""
-
 from __future__ import annotations
 
 import fcntl
@@ -30,8 +28,27 @@ from overnight import command, queue, record, runner
 OVERNIGHT = os.path.join(PLUGIN, "bin", "overnight")
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 API = "Add type hints to src/, run mypy until it passes"
-# Far past the moment that a work of one run of the double takes.
-_END = 30
+_TIMEOUT_SECONDS = 30
+
+
+def test_claude_codes_shell_runs_overnight_by_name(
+    tmp_path: Any,
+) -> None:
+    """Given the plugin's bin/ on the PATH, as Claude Code puts it on that of its own shell only
+    When the user types `overnight --version` in a folder outside the plugin
+    Then it prints `overnight 0.1.0` and exits 0."""
+    path = os.path.join(PLUGIN, "bin") + os.pathsep + os.environ["PATH"]
+
+    ran = subprocess.run(
+        ["overnight", "--version"],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        env={**os.environ, "PATH": path},
+        check=False,
+    )
+
+    assert (ran.returncode, ran.stdout) == (0, "overnight 0.1.0\n")
 
 
 def test_version_names_the_plugin_and_its_version() -> None:
@@ -50,7 +67,7 @@ def test_help_says_a_prompt_adds_a_work_and_none_resumes_a_stopped_queue() -> No
     stopped queue."""
     assert (
         "prompt what the work is, as you would ask Claude, which overnight adds to its queue; with"
-        " no prompt, overnight resumes a stopped queue" in help_text()
+        " no prompt, overnight resumes a stopped queue" in unwrapped_help()
     )
 
 
@@ -61,7 +78,7 @@ def test_help_says_the_queues_works_run_up_to_its_count_at_once() -> None:
     assert (
         "Adds a work to overnight's queue, whose works run through `claude -p` apart from Claude"
         " Code, up to the queue's count at once, each retried in the same conversation after the"
-        " usage limit or an error stops it." in help_text()
+        " usage limit or an error stops it." in unwrapped_help()
     )
 
 
@@ -71,7 +88,7 @@ def test_help_says_dir_defaults_to_the_folder_overnight_is_started_in() -> None:
     Then it lists `--dir`, whose default is the folder that overnight is started in."""
     assert (
         "--dir DIR the folder the work runs in (default: the folder overnight is started in)"
-        in help_text()
+        in unwrapped_help()
     )
 
 
@@ -82,7 +99,7 @@ def test_help_says_allowed_tools_is_required() -> None:
     assert (
         "--allowed-tools TOOLS the tools that Claude may use for the work, as `claude"
         ' --allowed-tools` takes them, such as "Read,Edit,Bash(pytest:*)" (required with a'
-        " prompt)" in help_text()
+        " prompt)" in unwrapped_help()
     )
 
 
@@ -90,7 +107,9 @@ def test_help_says_retries_defaults_to_14() -> None:
     """Given overnight, installed
     When the user runs `overnight --help`
     Then it lists `--retries`, whose default is 14."""
-    assert "--retries COUNT how many times a stopped work is retried (default: 14)" in help_text()
+    assert (
+        "--retries COUNT how many times a stopped work is retried (default: 14)" in unwrapped_help()
+    )
 
 
 def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None:
@@ -101,7 +120,7 @@ def test_help_says_at_starts_a_work_at_a_time_and_defaults_to_its_turn() -> None
     assert (
         "--at HH:MM the time the work starts at, in the computer's local time, the next time the"
         " clock reads it, so that a time already past today means that time tomorrow (default: as"
-        " soon as its turn comes)" in help_text()
+        " soon as its turn comes)" in unwrapped_help()
     )
 
 
@@ -113,7 +132,7 @@ def test_help_says_jobs_is_kept_for_the_works_after_it_and_defaults_to_3() -> No
     assert (
         "--jobs COUNT how many works the queue runs at once, which it keeps for the works after"
         " it, given with a work or with no prompt, while works in the same folder run one after"
-        " another (default: 3, or the count given before)" in help_text()
+        " another (default: 3, or the count given before)" in unwrapped_help()
     )
 
 
@@ -269,6 +288,29 @@ def test_a_started_work_runs_in_a_session_apart_from_the_one_that_starts_it(
     assert double.calls()[0]["sid"] != os.getsid(0)
 
 
+def test_a_queue_that_fails_as_it_starts_writes_why_to_the_log_of_its_first_work(
+    double: claude_double.Double,
+    work_dir: str,
+    home: str,
+    tmp_path: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Given a plugin whose queue fails before it takes any work
+    When the user starts a work by overnight
+    Then the work's log ends with the error."""
+    broken = tmp_path / "broken-plugin"
+    (broken / ".claude-plugin").mkdir(parents=True)
+    (broken / ".claude-plugin" / "plugin.json").write_text('{"version": "0.0.0"}')
+    (broken / "scripts" / "overnight").mkdir(parents=True)
+    (broken / "scripts" / "overnight" / "__init__.py").write_text("")
+    monkeypatch.chdir(tmp_path)
+
+    command.main(["--dir", work_dir, "--allowed-tools", TOOLS, PROMPT], str(broken))
+
+    last = logged(the_record_dir(home), "ImportError").splitlines()[-1]
+    assert last.startswith("ImportError: cannot import name 'runner' from 'overnight'")
+
+
 def test_a_started_work_writes_its_errors_to_its_log(
     double: claude_double.Double, work_dir: str, home: str
 ) -> None:
@@ -300,16 +342,12 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
 
     record_dir = record_dir_of(ran)
     seen = (ran.returncode, ran.stdout, state_of(record_dir))
-    # The second work waits behind the first runner, so the case ends that runner and carries the
-    # queue through, for no runner to outlive the case.
-    os.kill(double.calls()[0]["sid"], signal.SIGINT)
-    runner_let_go()
-    overnight()
-    ended(record_dir)
+    end_runner_and_finish_queue(double.calls()[0]["sid"], record_dir)
     assert seen == (
         0,
         (
-            f"overnight: work {os.path.basename(record_dir)} waits its turn, to run in {api_dir}\n"
+            f"overnight: work {os.path.basename(record_dir)} waits its turn,"
+            f" to run in {api_dir}\n"
             f"overnight: state and log in {record_dir}/\n"
         ),
         {"status": "waiting", "dir": api_dir, "session_id": None, "runs": 0},
@@ -687,14 +725,19 @@ def overnight(*args: str, cwd: str | None = None) -> subprocess.CompletedProcess
     return subprocess.run([OVERNIGHT, *args], capture_output=True, text=True, cwd=cwd, check=False)
 
 
+def end_runner_and_finish_queue(runner_session: int, last_record_dir: str) -> None:
+    os.kill(runner_session, signal.SIGINT)
+    wait_for_free_runner_lock()
+    overnight()
+    ended(last_record_dir)
+
+
 def jobs() -> int:
     with queue.held() as held:
         return held.jobs
 
 
-def help_text() -> str:
-    """Its spaces and line breaks each as one space, as the width of the terminal decides where
-    the help breaks."""
+def unwrapped_help() -> str:
     ran = overnight("--help")
     assert ran.returncode == 0
     return " ".join(ran.stdout.split())
@@ -711,20 +754,17 @@ def record_dir_of(ran: subprocess.CompletedProcess[str]) -> str:
 
 
 def ended(record_dir: str) -> dict[str, Any]:
-    deadline = time.monotonic() + _END
+    deadline = time.monotonic() + _TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         state = state_of(record_dir)
         if state["status"] in ("done", "failed"):
             return state
         time.sleep(0.05)
-    raise AssertionError(f"the work of {record_dir} still runs after {_END} seconds")
+    raise AssertionError(f"the work of {record_dir} still runs after {_TIMEOUT_SECONDS} seconds")
 
 
-def runner_let_go() -> None:
-    """Waited for, as a stopped runner lets go of the queue only as its process ends, so that the
-    runner that a command starts next runs the queue instead of finding the stopped one still
-    there."""
-    deadline = time.monotonic() + _END
+def wait_for_free_runner_lock() -> None:
+    deadline = time.monotonic() + _TIMEOUT_SECONDS
     with open(os.path.join(record.folder(), "runner.lock"), "a", encoding="utf-8") as lock:
         while time.monotonic() < deadline:
             try:
@@ -734,17 +774,19 @@ def runner_let_go() -> None:
                 continue
             fcntl.flock(lock, fcntl.LOCK_UN)
             return
-    raise AssertionError(f"a runner still holds the queue after {_END} seconds")
+    raise AssertionError(f"a runner still holds the queue after {_TIMEOUT_SECONDS} seconds")
 
 
 def logged(record_dir: str, text: str) -> str:
-    deadline = time.monotonic() + _END
+    deadline = time.monotonic() + _TIMEOUT_SECONDS
     while time.monotonic() < deadline:
         log = log_of(record_dir)
         if text in log:
             return log
         time.sleep(0.05)
-    raise AssertionError(f"the log in {record_dir} still lacks {text!r} after {_END} seconds")
+    raise AssertionError(
+        f"the log in {record_dir} still lacks {text!r} after {_TIMEOUT_SECONDS} seconds"
+    )
 
 
 def refusal(ran: subprocess.CompletedProcess[str], home: str) -> tuple[int, str]:

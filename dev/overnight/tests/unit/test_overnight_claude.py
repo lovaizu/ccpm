@@ -1,6 +1,3 @@
-"""The cases of how a run is asked of Claude Code and how its reply is read, which support the cases
-of one work in test_overnight_work.py."""
-
 from __future__ import annotations
 
 import os

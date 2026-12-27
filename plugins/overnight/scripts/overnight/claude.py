@@ -1,5 +1,3 @@
-"""How a run is asked of Claude Code, and how its reply is read."""
-
 from __future__ import annotations
 
 import json
@@ -7,8 +5,6 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any
 
-# How claude's reply begins where `--resume` names a conversation that Claude Code never kept, as
-# Claude Code 2.1.332 says it.
 _NO_CONVERSATION = "No conversation found with session ID"
 
 

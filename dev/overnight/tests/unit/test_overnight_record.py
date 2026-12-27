@@ -1,8 +1,6 @@
-"""The cases of where a work's state and log lie and the form of each, which support the cases of
-the `overnight` command in test_overnight_command.py."""
-
 from __future__ import annotations
 
+import json
 import os
 
 import pytest
@@ -71,6 +69,21 @@ def test_a_work_written_again_holds_only_its_new_state(work_dir: str) -> None:
         "session_id": "8d1e5b7a",
         "runs": 6,
     }
+
+
+def test_a_reader_of_a_state_being_written_again_still_finds_the_old_state_whole(
+    work_dir: str,
+) -> None:
+    """Given a reader that has opened the state.json of a work recorded as waiting
+    When overnight records the work as running
+    Then the reader still reads the waiting state, whole."""
+    record_dir = record.start(START, work_dir)
+
+    with open(os.path.join(record_dir, "state.json"), encoding="utf-8") as reader:
+        record.write(record_dir, record.State("running", work_dir, "8d1e5b7a", 1))
+        read = json.load(reader)
+
+    assert read == {"status": "waiting", "dir": work_dir, "session_id": None, "runs": 0}
 
 
 def test_a_line_logged_goes_after_the_lines_before_it(work_dir: str) -> None:

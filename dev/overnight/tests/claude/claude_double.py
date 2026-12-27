@@ -1,9 +1,3 @@
-"""The double of `claude` that overnight's unit cases put on the PATH in its place, as the plugin
-guide's Each result of a double from a record says. Each answer is one line of a record in
-recorded/: Claude Code 2.1.332's runs of `claude -p --output-format json`, and the runs stopped
-otherwise, written by hand from Claude Code's result form and its message. A run past the answers
-it was given fails with exit 1, so that a body that runs claude once too often shows it."""
-
 from __future__ import annotations
 
 import fcntl
@@ -22,8 +16,6 @@ NO_CONVERSATION = "stopped: --resume names a conversation that isn't there"
 LIMIT = "stopped: the usage limit, exit 1"
 LIMIT_EXIT_0 = "stopped: the usage limit, exit 0"
 NO_IS_ERROR = "stopped: exit 0 with a result that doesn't say is_error"
-# Not a record: the run is killed by a signal, as the system does to a process it stops, so that
-# claude gives no word.
 KILLED = "killed"
 SESSION_ID = "6b538ff6-84dd-497c-9d36-7d705fb56125"
 LIMIT_TEXT = "You've hit your limit · resets 4am (Asia/Tokyo)"
@@ -31,7 +23,6 @@ NO_CONVERSATION_TEXT = "No conversation found with session ID: 00000000-0000-400
 FOLDER = "OVERNIGHT_CLAUDE_DOUBLE"
 _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
-# Locked, as runs in other folders come at once.
 _LOCK = "lock"
 _ANY = ""
 
@@ -54,8 +45,6 @@ class Double:
         os.makedirs(self.path)
         claude = os.path.join(self.path, "claude")
         with open(claude, "w", encoding="utf-8") as f:
-            # `-S` keeps coverage from loading by its .pth file in site-packages, as the double runs
-            # none of overnight's code, and loading it at each call took half of the cases' time.
             f.write(f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}" "$@"\n')
         os.chmod(claude, 0o755)
         self.answer()
@@ -64,7 +53,6 @@ class Double:
         self._write({_ANY: list(events)})
 
     def answer_in(self, work_dir: str, *events: str) -> None:
-        """Kept apart by folder, as works in other folders run at once in any order."""
         with open(os.path.join(self.folder, _ANSWERS), encoding="utf-8") as f:
             answers = json.load(f)
         answers[work_dir] = list(events)

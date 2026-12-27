@@ -1,24 +1,20 @@
-"""The cases of one work's runs, which support the cases of the `overnight` command in
-test_overnight_command.py."""
-
 from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from claude import claude_double
-from conftest import TOOLS, Clock, log_of, state_of
-from overnight import record, work
+from conftest import START, TOOLS, Clock, log_of, state_of
+from overnight import command, record, work
 
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 SESSION_ID = claude_double.SESSION_ID
 
 
-class Stopped(Exception):
-    """What stops overnight's process in a case, as the system stops it when the computer
-    restarts."""
+class ComputerRestarted(Exception):
+    pass
 
 
 def test_a_work_whose_first_run_ends_with_no_error_is_done_after_one_run(
@@ -74,7 +70,7 @@ def test_a_retry_asks_claude_to_go_on_in_the_conversation_of_the_stop(
     retry = double.calls()[1]
     assert (retry["args"][-2:], retry["stdin"], retry["cwd"]) == (
         ["--resume", named(double)],
-        work.GO_ON,
+        work.GO_ON_PROMPT,
         work_dir,
     )
 
@@ -159,6 +155,26 @@ def test_the_waits_are_5_then_10_then_60_minutes_each(
     )
 
 
+def test_the_default_retries_go_on_for_a_night_past_the_5_hour_limit(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work with the count of retries that the command gives by default, whose every run
+    the usage limit stops
+    When overnight carries it
+    Then it goes on for 12 hours and 15 minutes before the work fails."""
+    retries = command.DEFAULT_RETRIES
+    double.answer(*[claude_double.LIMIT] * (retries + 1))
+    clock = Clock()
+    record_dir = record.start(clock.now(), work_dir)
+
+    work.carry(record_dir, work.Work(work_dir, TOOLS, PROMPT, retries), clock.of_work())
+
+    assert (clock.time - START, state_of(record_dir)["status"]) == (
+        timedelta(hours=12, minutes=15),
+        "failed",
+    )
+
+
 def test_a_work_done_on_its_last_retry_is_done(double: claude_double.Double, work_dir: str) -> None:
     """Given a work with 1 retry, whose first run the usage limit stops
     When its one retry ends with no error
@@ -229,7 +245,10 @@ def test_a_run_stopped_before_claude_code_names_its_conversation_is_retried_in_i
     carry(work_dir, 7)
 
     retry = double.calls()[1]
-    assert (retry["args"][-2:], retry["stdin"]) == (["--resume", named(double)], work.GO_ON)
+    assert (retry["args"][-2:], retry["stdin"]) == (
+        ["--resume", named(double)],
+        work.GO_ON_PROMPT,
+    )
 
 
 def test_a_first_run_that_couldnt_start_is_retried_by_starting_its_conversation_once_claude_is_back(
@@ -292,7 +311,7 @@ def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     call = double.calls()[0]
     assert (call["args"][-2:], call["stdin"], state_of(record_dir), log_of(record_dir)) == (
         ["--resume", SESSION_ID],
-        work.GO_ON,
+        work.GO_ON_PROMPT,
         {"status": "done", "dir": work_dir, "session_id": SESSION_ID, "runs": 2},
         "23:00 run 2 started\n23:00 run 2 done\nwork 20261128-230012 done after 2 runs\n",
     )
@@ -315,9 +334,9 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
         try:
             return next(times)
         except StopIteration:
-            raise Stopped from None
+            raise ComputerRestarted from None
 
-    with pytest.raises(Stopped):
+    with pytest.raises(ComputerRestarted):
         work.carry(
             record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(stopping, clock.sleep)
         )
@@ -326,7 +345,7 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
     retry = double.calls()[1]
     assert (retry["args"][-2:], retry["stdin"], state_of(record_dir), log_of(record_dir)) == (
         ["--resume", named(double)],
-        work.GO_ON,
+        work.GO_ON_PROMPT,
         {"status": "done", "dir": work_dir, "session_id": named(double), "runs": 2},
         (
             "23:00 run 1 started\n"

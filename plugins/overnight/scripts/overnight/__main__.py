@@ -1,12 +1,8 @@
-"""overnight's entry as bin/overnight runs it: `python3 <plugin>/scripts/overnight ...`."""
-
 from __future__ import annotations
 
 import os
 import sys
 
-# Python puts this folder first on the import path. The code imports its package from scripts/,
-# this folder's parent, so that folder takes its place.
 SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[0] = SCRIPTS
 

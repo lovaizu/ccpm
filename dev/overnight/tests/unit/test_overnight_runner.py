@@ -1,6 +1,3 @@
-"""The cases of which works of the queue run when, which support the cases of the `overnight`
-command in test_overnight_command.py."""
-
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -10,7 +7,15 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, cwds, first_line, folders, run_at_once, state_of
+from conftest import (
+    Clock,
+    add_to_queue,
+    cwds,
+    first_line,
+    folders,
+    run_at_once,
+    state_of,
+)
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -58,8 +63,6 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
     clock = Clock()
 
     def add_nine_then_sleep(seconds: float) -> None:
-        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
-        # run is stopped, so the nine are added once, after its first run and before its retry.
         added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
         clock.sleep(seconds)
 
@@ -108,8 +111,6 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     seen: list[tuple[int, str]] = []
 
     def another_runner_then_sleep(seconds: float) -> None:
-        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
-        # run is stopped, so the other runner starts once, after its first run and before its retry.
         runner.run(clock.of_work())
         seen.append((len(double.calls()), state_of(api)["status"]))
         clock.sleep(seconds)
@@ -157,7 +158,7 @@ def test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation(
         status_runs(shop),
         status_runs(api),
     ) == (
-        (work_dir, ["--resume", SESSION_ID], work.GO_ON),
+        (work_dir, ["--resume", SESSION_ID], work.GO_ON_PROMPT),
         (api_dir, API),
         ("done", 2),
         ("done", 1),

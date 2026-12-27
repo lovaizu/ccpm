@@ -1,7 +1,3 @@
-"""The cases of the queue's file and who may change it at a time, with how many works it runs at
-once, which support the cases of the queue's runner in test_overnight_runner.py and of the
-`overnight` command in test_overnight_command.py."""
-
 from __future__ import annotations
 
 import threading
@@ -18,6 +14,10 @@ API = queue.Entry(
     "/home/you/.local/state/overnight/20261128-230131",
     work.Work("/home/you/work/api", "Read,Edit,Bash(mypy:*)", "Add type hints to src/", 3),
     datetime(2026, 11, 29, 4, 30),
+)
+DOCS = queue.Entry(
+    "/home/you/.local/state/overnight/20261128-230244",
+    work.Work("/home/you/work/docs", "Read,Edit", "Fix the broken links in docs/", 7),
 )
 
 
@@ -82,3 +82,33 @@ def test_a_second_holder_waits_until_the_first_lets_go() -> None:
 
     with queue.held() as held:
         assert held.entries == [SHOP, API]
+
+
+def test_a_holder_that_asks_while_one_that_had_to_wait_holds_the_queue_waits_too() -> None:
+    """Given a second holder that waited for the first to let go, and now holds the queue
+    When a third holder asks for it
+    Then the third waits until the second lets go, and the queue holds the works of all three, in
+    the order they held it."""
+
+    def add_docs() -> None:
+        with queue.held() as held:
+            held.entries.append(DOCS)
+
+    third = threading.Thread(target=add_docs)
+
+    def add_api() -> None:
+        with queue.held() as held:
+            third.start()
+            time.sleep(0.2)
+            held.entries.append(API)
+
+    second = threading.Thread(target=add_api)
+    with queue.held() as held:
+        second.start()
+        time.sleep(0.2)
+        held.entries.append(SHOP)
+    second.join()
+    third.join()
+
+    with queue.held() as held:
+        assert held.entries == [SHOP, API, DOCS]
