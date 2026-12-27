@@ -1,0 +1,4 @@
+ruleDirs: []
+languageGlobs:
+  tsx: ["*.js", "*.jsx", "*.cjs", "*.mjs"]
+  bash: ["overnight"]

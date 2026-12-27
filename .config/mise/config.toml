@@ -3,6 +3,7 @@
 # major version that the workflow Tests sets up, and Bun of the version that
 # it sets up.
 [tools]
+ast-grep = "0.51.4"
 uv = "0.13.7"
 node = "24.23.0"
 bun = "1.4.5"

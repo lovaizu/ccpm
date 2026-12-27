@@ -38,6 +38,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: Install ast-grep at the version that .config/mise/ pins
+        run: |
+          version=$(sed -n 's/^ast-grep = "\(.*\)"$/\1/p' .config/mise/config.toml)
+          uv tool install "ast-grep-cli==$version"
+          uv tool dir --bin >> "$GITHUB_PATH"
       - env:
           UV_PYTHON: ${{ steps.python.outputs.python-path }}
         run: uv sync --locked --project dev/checks/python ${{ matrix.python == '3.x' && '--group test-quality' || '' }}
