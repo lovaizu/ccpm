@@ -24,19 +24,20 @@
    "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
-   "description": "What's left to do for the target solution, in the order the tasks are worked. A task that the steering holds and the aim leaves out is canceled, and one whose next is completed is completed.",
+   "description": "What's left to do for the target solution, in the order `steering due` names them. A task that the steering holds and the aim leaves out is canceled, and one whose next is completed is completed.",
    "type": "array",
    "items": {
     "type": "object",
     "required": [
      "task",
      "kind",
-     "stage"
+     "stage",
+     "needs"
     ],
     "additionalProperties": false,
     "properties": {
      "id": {
-      "description": "The task's id, as the steering holds it, for a task it holds; absent for a new task, which `steering aim` gives the next id.",
+      "description": "The task's id, as the steering holds it, for a task it holds. For a new task, one past every id that the steering and closed.json hold, so that other tasks of the same aim can name it in their needs, or absent, for `steering aim` to give it the next.",
       "$ref": "steering.schema.json#/definitions/task/properties/id"
      },
      "task": {
@@ -49,8 +50,12 @@
       "description": "What the task's deliverables alone rest on, the whole list again at each aim, as the steering keeps only what this aim gives.",
       "$ref": "steering.schema.json#/definitions/task/properties/rests_on"
      },
+     "needs": {
+      "description": "What the task still needs before it can start, the whole list again at each aim, empty where it needs nothing.",
+      "$ref": "steering.schema.json#/definitions/task/properties/needs"
+     },
      "stage": {
-      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back.",
+      "description": "The stage of the work's flow that the task belongs to: the stage where the work stands, or one after it, never the hearing, as the hearing is the orchestrator's alone and the work never moves back. While the hearing is open with no stages agreed, any stage of the basic flow after it.",
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
      "refactor": {

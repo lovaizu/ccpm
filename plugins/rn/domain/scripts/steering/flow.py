@@ -4,6 +4,7 @@ is left to make or mend in the one it stands in and the word that stage waits on
 from __future__ import annotations
 
 import copy
+from typing import Any
 
 from fault import Wrong
 
@@ -30,13 +31,9 @@ def staged(steering: Steering) -> Steering:
             " flow"
         )
     names = [each["stage"] for each in flow["stages"]]
-    if names == ["hearing"] and marked["tasks"]:
-        raise Wrong(
-            f"task {marked['tasks'][0]['id']} is given while the work stands in a hearing whose"
-            " stages the user hasn't agreed to yet, so no stage takes it; leave each task out of"
-            " the aim that opens the hearing, as a task left out closes as canceled, and give the"
-            " target's tasks with the stages that the user agrees to"
-        )
+    if names == ["hearing"]:
+        _after_hearing(marked["tasks"])
+        return marked
     for each in marked["tasks"]:
         stage = each.get("stage")
         if stage not in names:
@@ -47,6 +44,16 @@ def staged(steering: Steering) -> Steering:
         if names.index(stage) < names.index(at):
             each["stage"] = at
     return marked
+
+
+def _after_hearing(tasks: list[dict[str, Any]]) -> None:
+    """The user hasn't agreed to the stages yet, so each task may be of any after the hearing."""
+    for each in tasks:
+        if each["stage"] == "hearing":
+            raise Wrong(
+                f"task {each['id']} names the hearing, but the hearing is the orchestrator's"
+                " alone; give the task a stage of the basic flow after it"
+            )
 
 
 def signed(steering: Steering, mark: str) -> Steering:

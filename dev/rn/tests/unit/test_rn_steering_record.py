@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -9,6 +10,12 @@ from steering.record import LIMIT, aimed, moved, taken_in
 from steering.rounds import Stand
 
 MADE_IN = Stand(entry_under_way=None, waits_on_role=None, has_result=True)
+PAGE = {
+    "task": "Print a second page.",
+    "kind": "code",
+    "stage": "development-and-tests",
+    "needs": [],
+}
 
 
 def test_a_first_aim_makes_the_steering_with_its_flow_at_the_hearing() -> None:
@@ -46,9 +53,7 @@ def test_a_new_task_takes_the_id_past_the_steering_and_the_closed_tasks() -> Non
     When an aim that keeps both and adds a task is taken in.
     Then the new task takes 006, as an id is never given again."""
     aim = rn_files.aim(rn_files.tasks())
-    aim["tasks"].append(
-        {"task": "Print a second page.", "kind": "code", "stage": "development-and-tests"}
-    )
+    aim["tasks"].append({**PAGE})
     closed = [{**rn_files.tasks()[0], "id": "005", "closed": "canceled"}]
     made, _ = taken_in(rn_files.steering(), aim, closed, {})
     assert [each["id"] for each in made["tasks"]] == ["001", "002", "006"]
@@ -135,9 +140,7 @@ def test_a_new_task_that_is_completed_is_refused() -> None:
     When an aim that keeps both and adds a task with no id whose next is completed is taken in.
     Then Wrong is raised, as a new task has made nothing to complete."""
     aim = rn_files.aim(rn_files.tasks())
-    aim["tasks"].append(
-        {"task": "Print.", "kind": "code", "stage": "development-and-tests", "next": "completed"}
-    )
+    aim["tasks"].append({**PAGE, "next": "completed"})
     with pytest.raises(Wrong) as refused:
         taken_in(rn_files.steering(), aim, [], {})
     assert str(refused.value) == (
@@ -171,6 +174,7 @@ def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> 
         "task": "Rename the command to bill.",
         "kind": "code",
         "stage": "development-and-tests",
+        "needs": [],
         "next": "fixer",
     }
     aim["tasks"].append(mend)
@@ -180,18 +184,136 @@ def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> 
     assert (made["tasks"], canceled) == ([*rn_files.tasks((rn_files.GUIDE_ID,)), mend], [])
 
 
-def test_an_id_that_names_no_task_left_is_refused() -> None:
+@pytest.mark.parametrize("key", ["004", "005"], ids=["between-them", "a-closed-tasks"])
+def test_an_id_that_names_no_task_left_and_isnt_past_every_id_is_refused(key: str) -> None:
+    """Given a steering holding 001 and 002, and a closed task 005.
+    When an aim with a task of id 004, or of the closed task's 005, is taken in.
+    Then Wrong is raised, naming the id, and telling to give a new task an id past every id or
+    none, one whose next is fixer to mend what a closed task made, and one with no next to make
+    it again from its first Round."""
+    aim = rn_files.aim([{**rn_files.TASKS[0], "id": key}])
+    closed = [{**rn_files.tasks()[0], "id": "005", "closed": "canceled"}]
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(), aim, closed, {})
+    assert str(refused.value) == (
+        f"no task left has the id {key}; give a task that's left by its id, and a new one with no"
+        " id or one past 005: to mend what a closed task made, a new one whose next is fixer,"
+        " and to make it again from its first Round, a new one with no next"
+    )
+
+
+def needing(*needs: dict[str, str], **fields: Any) -> dict[str, Any]:
+    return {**PAGE, "needs": list(needs), **fields}
+
+
+FORMAT = {"what": "the total's format", "task": "007"}
+PRINTER = {"what": "the user's answer on the printer"}
+
+
+def test_a_new_task_takes_the_id_its_aim_gives_for_others_to_need() -> None:
+    """Given a steering holding 001 and 002, and an aim that keeps both and adds a task of its own
+    id 007, one that needs what 007 gives and an answer of the user's, and one with no id.
+    When the aim is taken in.
+    Then the steering holds 007 by that id, the two others past it, and each task's needs as
+    given."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"] += [needing(FORMAT, PRINTER), needing(id="007"), needing()]
+    made, _ = taken_in(rn_files.steering(), aim, [], {})
+    assert [(each["id"], each["needs"]) for each in made["tasks"]] == [
+        ("001", []),
+        ("002", []),
+        ("008", [FORMAT, PRINTER]),
+        ("007", []),
+        ("009", []),
+    ]
+
+
+def test_an_id_given_to_two_tasks_is_refused() -> None:
     """Given a steering holding 001 and 002.
-    When an aim with a task of id 009 is taken in.
-    Then Wrong is raised, naming the id, and telling a new task whose next is fixer to mend what
-    a closed task made, and a new task with no next to make it again from its first Round."""
-    aim = rn_files.aim([{**rn_files.TASKS[0], "id": "009"}])
+    When an aim that adds two tasks, each of id 007, is taken in.
+    Then Wrong is raised, naming the id, as a need that names it would name both."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"] += [needing(id="007"), needing(id="007")]
     with pytest.raises(Wrong) as refused:
         taken_in(rn_files.steering(), aim, [], {})
+    assert str(refused.value) == "the aim gives the id 007 to two tasks; give each its own"
+
+
+def test_a_new_task_of_its_own_id_that_is_completed_is_refused() -> None:
+    """Given a steering holding the command and the guide.
+    When an aim that adds a task of id 007 whose next is completed is taken in.
+    Then Wrong is raised, as a new task has made nothing to complete."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"].append(needing(id="007", next="completed"))
+    with pytest.raises(Wrong, match="a new task has made nothing to complete"):
+        taken_in(rn_files.steering(), aim, [], {})
+
+
+@pytest.mark.parametrize(
+    ("given_by", "closed"),
+    [("002", []), ("003", [{"closed": "canceled", "id": "003"}]), ("009", [])],
+    ids=["canceled-by-this-aim", "canceled-before", "never-was"],
+)
+def test_a_need_of_a_task_that_gives_nothing_is_refused(
+    given_by: str, closed: list[dict[str, str]]
+) -> None:
+    """Given a task that needs what one gives that this aim leaves out, that was canceled before,
+    or that never was.
+    When the aim is taken in.
+    Then Wrong is raised, naming both tasks and the need."""
+    aim = rn_files.aim(rn_files.tasks((rn_files.COMMAND_ID,)))
+    aim["tasks"][0]["needs"] = [{"what": "the words of the guide", "task": given_by}]
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(), aim, [{**PAGE, **each} for each in closed], {})
     assert str(refused.value) == (
-        "no task left has the id 009; give a task that's left by its id, and a new one with no"
-        " id: to mend what a closed task made, a new one whose next is fixer, and to make it"
-        " again from its first Round, a new one with no next"
+        f"task 001 needs 'the words of the guide' from task {given_by}, which is canceled or never"
+        " was; name the task that gives it now, or leave the task out of the need"
+    )
+
+
+@pytest.mark.parametrize(
+    ("closed", "next_"),
+    [([{"closed": "completed", "id": "002"}], None), ([], "completed")],
+    ids=["completed-before", "completed-by-this-aim"],
+)
+def test_a_need_of_a_completed_task_is_taken(
+    closed: list[dict[str, str]], next_: str | None
+) -> None:
+    """Given a command that needs what the guide gives, the guide completed before this aim, or
+    by it.
+    When the aim is taken in.
+    Then the command holds the need."""
+    aim = rn_files.aim(rn_files.tasks((rn_files.COMMAND_ID,)))
+    need = {"what": "the words of the guide", "task": "002"}
+    aim["tasks"][0]["needs"] = [need]
+    held = rn_files.steering((rn_files.COMMAND_ID,))
+    if next_:
+        aim["tasks"].append({**rn_files.tasks()[1], "next": next_})
+        held = rn_files.steering()
+    made, _ = taken_in(
+        held, aim, [{**PAGE, **each} for each in closed], {rn_files.GUIDE_ID: MADE_IN}
+    )
+    assert command(made)["needs"] == [need]
+
+
+def test_needs_that_go_round_in_a_circle_are_refused() -> None:
+    """Given an aim whose task 003 needs what 004 gives, 004 what 005 gives, and 005 what 003
+    gives.
+    When the aim is taken in.
+    Then Wrong is raised, naming the circle, as none of them could ever start."""
+    aim = rn_files.aim(rn_files.tasks())
+    aim["tasks"] += [
+        needing({"what": "a", "task": "004"}, id="003"),
+        needing({"what": "b", "task": "005"}, id="004"),
+        needing({"what": "c", "task": "003"}, id="005"),
+    ]
+    with pytest.raises(Wrong) as refused:
+        taken_in(rn_files.steering(), aim, [], {})
+    assert re.fullmatch(
+        r"the needs go round in a circle: task (003 needs 004 needs 005 needs 003"
+        r"|004 needs 005 needs 003 needs 004|005 needs 003 needs 004 needs 005);"
+        r" name in each only what another gives before it",
+        str(refused.value),
     )
 
 

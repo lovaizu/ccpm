@@ -14,7 +14,9 @@ def course(at: str | None, word: str | None = None) -> dict[str, Any]:
 
 
 def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
-    return {**rn_files.aim(rn_files.tasks(ids)), "flow": flow, "rn": rn_files.VERSION}
+    # An older rn names no needs.
+    tasks = [{k: v for k, v in each.items() if k != "needs"} for each in rn_files.tasks(ids)]
+    return {**rn_files.aim(tasks), "flow": flow, "rn": rn_files.VERSION}
 
 
 @pytest.mark.parametrize(

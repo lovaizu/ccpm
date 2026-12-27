@@ -8,7 +8,7 @@ from typing import Any
 
 from fault import Wrong
 
-from steering import roles, stages
+from steering import needs, roles, stages
 from steering.rounds import Stand
 
 # A steering as `json.load` gives it, in its schema's form.
@@ -16,7 +16,7 @@ Steering = dict[str, Any]
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
-_TOLD = ("task", "kind", "rests_on", "refactor", "stage")
+_TOLD = ("task", "kind", "needs", "rests_on", "refactor", "stage")
 _WAY = ("next", "evaluated", "entry")
 
 
@@ -49,15 +49,10 @@ def _tasks_taken(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """An id is never given again."""
     held = {each["id"]: each for each in held_tasks}
-    last = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
+    used = max((int(each["id"]) for each in [*held.values(), *closed]), default=0)
+    last = _last_named(told_tasks, held, used)
     tasks, completed = [], []
     for each in told_tasks:
-        if "id" in each and each["id"] not in held:
-            raise Wrong(
-                f"no task left has the id {each['id']}; give a task that's left by its id, and a"
-                " new one with no id: to mend what a closed task made, a new one whose next is"
-                " fixer, and to make it again from its first Round, a new one with no next"
-            )
         if each.get("next") == "completed":
             completed.append(_completed(each, held, stands))
             continue
@@ -67,7 +62,28 @@ def _tasks_taken(
         tasks.append(_task({**each, "id": key}, held.get(key), stands.get(key)))
     kept = {each["id"] for each in [*tasks, *completed]}
     canceled = [{**each, "closed": "canceled"} for key, each in held.items() if key not in kept]
+    done = [*completed, *(each for each in closed if each["closed"] == "completed")]
+    needs.checked(tasks, {each["id"] for each in done})
     return tasks, [*completed, *canceled]
+
+
+def _last_named(
+    told_tasks: list[dict[str, Any]], held: dict[str, dict[str, Any]], used: int
+) -> int:
+    """So that a task with no id takes none that the aim gives another."""
+    named: set[str] = set()
+    for key in (each["id"] for each in told_tasks if "id" in each):
+        if key not in held and int(key) <= used:
+            raise Wrong(
+                f"no task left has the id {key}; give a task that's left by its id, and a new one"
+                f" with no id or one past {used:03d}: to mend what a closed task made, a new one"
+                " whose next is fixer, and to make it again from its first Round, a new one with"
+                " no next"
+            )
+        if key in named:
+            raise Wrong(f"the aim gives the id {key} to two tasks; give each its own")
+        named.add(key)
+    return max([used, *map(int, named)])
 
 
 def aimed(opportunities: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -84,7 +100,7 @@ def solutions(opportunities: list[dict[str, Any]] | None) -> list[dict[str, Any]
 def _completed(
     told: dict[str, Any], held: dict[str, dict[str, Any]], stands: Mapping[str, Stand]
 ) -> dict[str, Any]:
-    if "id" not in told:
+    if told.get("id") not in held:
         raise Wrong(
             "a new task has made nothing to complete; say completed only of a task that's left,"
             " by its id"

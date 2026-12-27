@@ -91,7 +91,7 @@ def test_a_task_the_aim_leaves_out_is_canceled_into_the_closed_tasks(made: WorkP
     steering(made, rn_files.steering())
     earlier = {**rn_files.tasks()[1], "id": "003", "closed": "completed"}
     rn_files.write_json(made.closed, {"tasks": [earlier]})
-    new = {"task": "Print.", "kind": "code", "stage": "development-and-tests"}
+    new = {"task": "Print.", "kind": "code", "stage": "development-and-tests", "needs": []}
     aim = rn_files.aim([*rn_files.tasks((rn_files.GUIDE_ID,)), new])
     code, _, _ = call(made, "aim", words=json.dumps(aim))
     assert [each["id"] for each in held(made)["tasks"]] == [rn_files.GUIDE_ID, "004"]
@@ -190,7 +190,7 @@ def test_an_aim_that_names_the_role_a_round_waits_on_keeps_the_round(
     at(made, next=next_, entry=entry)
     round_holding(made, results, entry)
     line = where.line(held(made)["flow"])
-    assert aimed_next(made, told) == (0, f"make\t001\tcode\t{told}\n{line}\n", "")
+    assert aimed_next(made, told) == (0, f"{make('001', 'code', told)}{GUIDE_DUE}{line}\n", "")
     assert command_of(made) == {**rn_files.tasks()[0], "next": told, "entry": entry}
 
 
@@ -205,7 +205,7 @@ def test_an_aim_that_names_another_role_says_the_round_it_lets_go_of(made: WorkP
         0,
         (
             "let go of 01-content of task 001, which waited on its evaluator\n"
-            f"make\t001\tcode\tfixer\n{where.line(held(made)['flow'])}\n"
+            f"{make('001', 'code', 'fixer')}{GUIDE_DUE}{where.line(held(made)['flow'])}\n"
         ),
         "",
     )
@@ -231,7 +231,8 @@ def test_an_aim_lets_go_of_nothing_where_a_rounds_findings_are_weighed(
     round_holding(made, {"generator": MADE, "evaluator": MORE})
     line = where.line(held(made)["flow"])
     aim = rn_files.aim([{**rn_files.tasks()[0], **told}, rn_files.tasks()[1]])
-    assert call(made, "aim", words=json.dumps(aim)) == (0, f"make\t001\tcode\t{due}\n{line}\n", "")
+    want = f"{make('001', 'code', due)}{GUIDE_DUE}{line}\n"
+    assert call(made, "aim", words=json.dumps(aim)) == (0, want, "")
     assert command_of(made) == {**rn_files.tasks()[0], "evaluated": 1, **kept}
 
 
@@ -277,7 +278,7 @@ def test_an_aim_that_completes_a_task_with_no_result_is_refused(made: WorkPlace)
         ("{", "the aim isn't JSON"),
         (json.dumps({}), "aim.schema.json: /tasks: is required"),
         (json.dumps(rn_files.aim([{**rn_files.tasks()[0], "next": "generator"}])), "has had its 2"),
-        (json.dumps(rn_files.aim([{**rn_files.TASKS[0], "id": "009"}])), "no task left has the id"),
+        (json.dumps(rn_files.aim([{**rn_files.TASKS[0], "id": "000"}])), "no task left has the id"),
     ],
     ids=["not-json", "schema", "refused", "no-id"],
 )
@@ -308,7 +309,7 @@ def test_whats_due_is_read_from_the_steering(made: WorkPlace) -> None:
     Then the command is due to make, then the line."""
     steering(made, rn_files.steering())
     line = where.line(rn_files.steering()["flow"])
-    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n{line}\n", "")
+    assert call(made, "due") == (0, f"{make('001', 'code')}{GUIDE_DUE}{line}\n", "")
 
 
 def test_a_steering_out_of_its_schema_is_refused(made: WorkPlace) -> None:
@@ -336,6 +337,13 @@ def test_arguments_of_another_form_give_the_usage(argv: Sequence[str]) -> None:
     When steering runs.
     Then it gives 2 with the usage."""
     assert main(argv, "/", rn_files.RN, str, run) == (2, "", USAGE)
+
+
+def make(key: str, kind: str, next_: str = "generator") -> str:
+    return f"make\t{key}\t{kind}\t{next_}\n"
+
+
+GUIDE_DUE = make(rn_files.GUIDE_ID, "readme")
 
 
 def rounds_of(work: WorkPlace) -> str:
@@ -553,7 +561,7 @@ def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_
     steering(made, value)
     now = rn_files.steering()["rn"]
     line = where.line(value["flow"])
-    assert call(made, "due") == (0, f"make\t{rn_files.COMMAND_ID}\tcode\tgenerator\n{line}\n", "")
+    assert call(made, "due") == (0, f"{make('001', 'code')}{GUIDE_DUE}{line}\n", "")
     assert held(made) == value
     assert call(made, "aim", words=json.dumps(rn_files.aim()))[0] == 0
     assert held(made)["rn"] == now
@@ -601,8 +609,8 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     """Given a steering of another version whose command waits on next weigh, as an older rn
     wrote the orchestrator's weighing, in 01-content.
     When `steering due` runs, then the command's next role is started.
-    Then the command is due to the orchestrator, which is given the folder of its Rounds, and the
-    steering stays as it was."""
+    Then each task waits with its needs not named yet, the command's role is the orchestrator,
+    which is given the folder of its Rounds, and the steering stays as it was."""
     value = rn_files.older()
     value["rn"] = "0.14.1"
     value["tasks"][0].update(next="weigh", entry="01-content")
@@ -610,7 +618,8 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     line = "hearing › [development and tests] › inspection"
     assert call(made, "due") == (
         0,
-        f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator\n{line}\n",
+        "".join(f"waits\t{key}\tits needs aren't named yet\n" for key in rn_files.IDS)
+        + f"{line}\n",
         "",
     )
     assert call(made, "start", rn_files.COMMAND_ID) == (
@@ -641,13 +650,13 @@ def test_the_aim_agreed_at_the_hearing_moves_the_work_to_its_first_task(made: Wo
     they chose it.
     When it's given to `steering aim`.
     Then the steering stands in the requirements with each task at its stage's first role, and
-    the requirements' task is due to make, then the line."""
+    both tasks are due to make, then the line."""
     steering(made, rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), False))
     aim = rn_files.agreed()
     flow = rn_files.standing_at("requirements")
     assert call(made, "aim", words=json.dumps(aim)) == (
         0,
-        f"make\t001\tarchitecture\tgenerator\n{where.line(flow)}\n",
+        f"{make('001', 'architecture')}{make('002', 'code', 'refactorer')}{where.line(flow)}\n",
         "",
     )
     tasks = [
@@ -838,3 +847,55 @@ def test_an_aim_whose_purpose_has_no_intent_is_refused(made: WorkPlace) -> None:
     aim = {**rn_files.aim(rn_files.tasks()), "purpose": {"what": rn_files.PURPOSE["what"]}}
     code, _, err = call(made, "aim", words=json.dumps(aim))
     assert (code, "/purpose/why: is required" in err, unchanged(made)) == (1, True, True)
+
+
+def at_the_hearing(made: WorkPlace) -> Any:
+    steering(made, rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), False))
+    return {"tasks": [rn_files.TASKS[0]], "decisions": []}
+
+
+def test_a_task_taken_at_the_hearing_starts_before_the_stages_are_agreed(
+    made: WorkPlace,
+) -> None:
+    """Given a work at its hearing, with no tree and no stage agreed.
+    When an aim gives it a task of development and tests, and the task's generator is started.
+    Then the hearing and the task are due, and the generator is given the best practice of the
+    task's kind, then code's of its test."""
+    aim = at_the_hearing(made)
+    line = where.line(rn_files.held_flow(rn_files.HEARING, "hearing"))
+    due = f"hear\nmake\t001\tcode\tgenerator\n{line}\n"
+    assert call(made, "aim", words=json.dumps(aim)) == (0, due, "")
+    folder = os.path.join(rounds_of(made), "01-content")
+    assert call(made, "start", rn_files.COMMAND_ID) == (
+        0,
+        given(made, "generator", *kept(made, "Round", folder)),
+        "",
+    )
+
+
+def test_an_evaluator_at_the_hearing_judges_with_no_outcome_and_no_target(
+    made: WorkPlace,
+) -> None:
+    """Given a work at its hearing with no tree, and a task it took whose 01-content is made, its
+    evaluator next.
+    When its next role is started.
+    Then judges-by.json holds the conditions alone."""
+    task = {**rn_files.TASKS[0], "next": "evaluator", "entry": "01-content"}
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
+    steering(made, rn_files.flowing([task], flow, False))
+    folder = os.path.join(rounds_of(made), "01-content")
+    os.makedirs(folder)
+    assert call(made, "start", rn_files.COMMAND_ID)[0] == 0
+    with open(os.path.join(folder, "judges-by.json"), encoding="utf-8") as f:
+        assert set(json.load(f)) == {"goals"}
+
+
+def test_an_aim_whose_task_names_no_needs_is_refused(made: WorkPlace) -> None:
+    """Given the walkthrough's steering, and an aim whose command names no needs.
+    When it's given to `steering aim`.
+    Then it gives 1 naming the needs as required, and changes nothing."""
+    steering(made, rn_files.steering())
+    aim = rn_files.aim(rn_files.tasks())
+    del aim["tasks"][0]["needs"]
+    code, _, err = call(made, "aim", words=json.dumps(aim))
+    assert (code, "/tasks/0/needs: is required" in err, unchanged(made)) == (1, True, True)

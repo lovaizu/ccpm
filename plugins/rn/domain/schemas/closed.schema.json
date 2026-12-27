@@ -36,6 +36,9 @@
      "stage": {
       "$ref": "steering.schema.json#/definitions/task/properties/stage"
      },
+     "needs": {
+      "$ref": "steering.schema.json#/definitions/task/properties/needs"
+     },
      "refactor": {
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
      },

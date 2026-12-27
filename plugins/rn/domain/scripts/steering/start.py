@@ -22,9 +22,10 @@ _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": ro
 def started(
     work: WorkPlace, steering: Steering, task: str, words: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
-    """An evaluator gets only what it judges by, with the outcome and the target, as it meets only
-    what the people would. A refactorer gets each best practice of its kind beside its
-    refactoring's, as a refactoring keeps the form that each of its kind's templates gives."""
+    """An evaluator gets only what it judges by, with the outcome and the target once the work has
+    a tree, as it meets only what the people would. A refactorer gets each best practice of its
+    kind beside its refactoring's, as a refactoring keeps the form that each of its kind's
+    templates gives."""
     each = _task(steering, task)
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)
@@ -115,12 +116,13 @@ def _judges_by(
     made_by = kinds.given(steering["flow"], each)
     read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
     held: dict[str, Any] = {"goals": practice.judged_by(read)}
-    solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}
-    held.update(
-        outcome=steering["ost"]["outcome"],
-        solution=solution["solution"],
-        assumptions=solution["assumptions"],
-    )
+    if "ost" in steering:
+        solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}
+        held.update(
+            outcome=steering["ost"]["outcome"],
+            solution=solution["solution"],
+            assumptions=solution["assumptions"],
+        )
     path = os.path.join(folder, "judges-by.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(held, f, indent=1, ensure_ascii=False)

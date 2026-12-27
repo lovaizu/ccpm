@@ -22,7 +22,9 @@ def given(flow: Flow, task: dict[str, Any]) -> list[str]:
     kind = task["kind"]
     if task["stage"] == "refactoring":
         return _refactored_by(flow, kind)
-    stage = next(each for each in flow["stages"] if each["stage"] == task["stage"])
+    # A task that the hearing took is of a stage that the flow doesn't hold yet.
+    unagreed = {"stage": task["stage"]}
+    stage = next((each for each in flow["stages"] if each["stage"] == task["stage"]), unagreed)
     made = _made(stage)
     return list(made) if kind in made else [kind]
 

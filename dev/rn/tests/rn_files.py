@@ -41,19 +41,21 @@ PURPOSE = {
 }
 
 # The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet, each in
-# development and tests.
+# development and tests and needing nothing.
 TASKS = [
     {
         "task": "Print one invoice from a statement file.",
         "kind": "code",
         "refactor": "refactor-code",
         "stage": "development-and-tests",
+        "needs": [],
     },
     {
         "task": "Tell the accountants how to print one.",
         "kind": "readme",
         "refactor": "refactor-doc",
         "stage": "development-and-tests",
+        "needs": [],
     },
 ]
 COMMAND_ID = "001"
@@ -146,17 +148,20 @@ ARCHITECTURE = {
     "task": "Lay out how the command reads a statement and prints an invoice.",
     "kind": "architecture",
     "stage": "requirements",
+    "needs": [],
 }
 DESIGN = {
     "task": "Lay out the command's parts and their test cases.",
     "kind": "software-design",
     "stage": "design",
+    "needs": [],
 }
 REFACTORING = {
     "task": "Refactor the command and its tests across the pull request.",
     "kind": "code",
     "refactor": "refactor-code",
     "stage": "refactoring",
+    "needs": [],
 }
 
 
@@ -238,7 +243,10 @@ def steering(
 def older(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
     """The walkthrough's steering as an older rn with no flow wrote it, its target at the stage
     given, before its hand-over where None."""
-    held = aim([{k: v for k, v in each.items() if k != "stage"} for each in tasks(ids)], **fields)
+    held = aim(
+        [{k: v for k, v in each.items() if k not in ("stage", "needs")} for each in tasks(ids)],
+        **fields,
+    )
     if stage:
         target_of(held)["stage"] = stage
     return {**held, "rn": VERSION}

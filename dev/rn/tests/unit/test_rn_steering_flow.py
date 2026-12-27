@@ -59,14 +59,23 @@ def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
         staged(steering)
 
 
-def test_a_task_given_while_the_hearing_opens_is_refused() -> None:
-    """Given a work whose flow holds the hearing alone, as a new target's hearing opens it anew,
-    and a task kept in development and tests.
+def test_the_hearing_takes_tasks_of_the_stages_after_it() -> None:
+    """Given a work whose flow holds the hearing alone, its stages not yet agreed, and tasks in
+    the design and in development and tests.
     When the tasks are staged.
-    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as no
-    stage of the hearing holds one."""
-    steering = rn_files.flowing([COMMAND], rn_files.held_flow(rn_files.HEARING, "hearing"))
-    with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
+    Then each keeps its stage."""
+    flow = rn_files.held_flow(rn_files.HEARING, "hearing")
+    steering = rn_files.flowing([DESIGN, COMMAND], flow)
+    assert staged(steering) == steering
+
+
+def test_a_task_of_the_hearing_itself_is_refused() -> None:
+    """Given a work at its hearing, and a task given the hearing as its stage.
+    When the tasks are staged.
+    Then Wrong is raised, as the hearing is the orchestrator's alone."""
+    task = {**COMMAND, "stage": "hearing"}
+    steering = rn_files.flowing([task], rn_files.held_flow(rn_files.HEARING, "hearing"))
+    with pytest.raises(Wrong, match="the hearing is the orchestrator's alone"):
         staged(steering)
 
 
