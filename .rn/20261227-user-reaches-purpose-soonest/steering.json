@@ -23,46 +23,7 @@
     "what": "Have rn itself divide the user's work, run its parts at the same time, and change how it goes about the work with each new fact, so that its user reaches the purpose of their work the soonest that it can be reached, at the same quality.",
     "why": "The user waits longer than the work needs in work after work, as rn is told to run work at the same time but not how to think so as to divide it."
   },
-  "tasks": [
-    {
-      "id": "007",
-      "task": "Make the planner: its prompt plugins/rn/domain/planner.md, its agent definition plugins/rn/agents/planner.md, and the form of its plan plugins/rn/domain/schemas/plan.schema.json.",
-      "kind": "prompt",
-      "rests_on": [
-        "What it's for, in the user's words: it divides the work so that it can go on in parallel. What waits for what is there because the work can't be divided to run in parallel without it, and planning again at each fact because a result can open a new division. Anything else in its prompt serves that, or it goes out. `end` names the chain of tasks that decides when the user has it all, and why it can't be divided further.",
-        "What it doesn't do: make deliverables, start roles, talk with the user, or change the purpose, the tree, or the decisions. What only the user can decide comes back in the plan as something that waits for them.",
-        "It runs on sonnet as a subagent that the orchestrator starts, at the start of a work and at each new fact. Its start names, a line each: `Worktree`, `Steering` (steering.json, with the purpose, the tree, the tasks as last planned, and the decisions), `Closed` (closed.json, the tasks completed and canceled), one `Fact` for each fact that no plan has taken, in words with the path of what a role made where one did, and `Plan`, the path of the plan to write, whose folder is its own. At the start of a work the steering has no tree and no task yet, and the fact is the user's request in their words.",
-        "The plan holds `tasks`, each in the form that aim.schema.json gives a task, the whole list again, and `end`: what decides now when the user has it all, and why no way would end sooner. plan.schema.json refers to the schemas that stand rather than say a field again.",
-        "The rule on planning is the section `The tasks` of plugins/rn/domain/orchestrator.md. The planner's prompt takes over what is the planner's of it. The orchestrator's prompt, the scripts, and the schemas that stand aren't changed here, as that is built only once the planner is seen to divide by itself.",
-        "Seen in #344 with a sonnet role: an instruction inside a sentence was read and not followed, in 0 to 1 of 12 runs, while the same one as a step of its own, with a file that shows it done, was followed in every run that reached it. So taking each task that waits apart, to find what in it needs nothing that the task waits for, is a step of its own with what it leaves on file.",
-        "Seen in replays of rn's orchestrator with the same rule: it patched single lines of the plan and left waiting tasks whole in 10 of 10. When it did divide, one run went from 19 tasks to 40, most of which let nothing start or end sooner. So a part becomes a task of its own only where it can start sooner than the whole, or the end comes sooner by it.",
-        "The trial of it uses real moments of #344. Write none of them, or anything like them, into the prompt as an example, as a prompt that holds the answer shows nothing."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "009",
-      "task": "Have the orchestrator ask the planner for the plan and run the roles by it, in plugins/rn/domain/orchestrator.md and what points to its section `The tasks`, with dev/rn/architecture-strategy.md, plugins/rn/README.md, and plugins/rn/CHANGELOG.md where this makes them untrue.",
-      "kind": "prompt",
-      "rests_on": [
-        "`steering plan <work>` starts the planner. It takes a fact in words on stdin, which may be empty where results already wait, and prints the planner's start: `planner`, then a line each for `Worktree`, `Steering`, `Closed`, one `Fact` for each fact that no plan has taken, and `Plan`, which is `<work>/plan/plan.json`. Asked again before a plan came, such as after a stop, it prints every such fact again.",
-        "A fact is each role's result as rn's hook takes it, with its path, and all that the orchestrator gives by `steering plan`: the user's request and words, a finding of an agent that is no role of rn's, or what the orchestrator weighed of a result. A fact that comes while a planner runs waits for the next plan.",
-        "The planner ends by the path of plan.json alone on its reply's last line, as rn's other roles do with their results. rn's hook checks it against plan.schema.json and takes it, or keeps the planner going with what's wrong. Taken, its tasks are the steering's tasks, with ids, needs, and `next` handled as `steering aim` handled them, its `end` stands in the steering, the facts that it was given are gone, and so is the plan's folder.",
-        "The orchestrator gives no tasks: `steering aim` takes everything but them, and leaves the tasks as they stand.",
-        "The hold: from a fact on, until a plan has been taken, `steering start` refuses each task that isn't under way, saying to ask the planner. A task under way, one with a Round begun, goes on to its next role, as waiting there would only cost the user time. Once a plan is taken, the hold is off until the next fact comes, even where a fact that came meanwhile still waits, so that results that come close together never keep new tasks from starting. A new work holds until its first plan.",
-        "`steering due` prints first `plan` where a fact waits that no planner was started with. Then come the lines as they are, but while the hold is on, a task not under way whose needs are met prints as waiting for the plan. Before the line for the user, `end <what decides the end and why no way is sooner>`, as the plan says it. The line for the user stays last.",
-        "The user decided: the orchestrator asks the planner at the start and at each turn when a result or another fact comes, runs the roles by the plan that comes back, and can't go on without it. The planner answers for the tasks alone. The talk with the user, the purpose, the tree, the decisions, the flow, weighing what was made for its quality, starting roles, and commits stay the orchestrator's.",
-        "The rule on planning leaves this prompt whole, as the planner's prompt, plugins/rn/domain/planner.md, takes it over, made at the same time. What the orchestrator needs in place of it is few words, so its prompt gets shorter than its 6,203 words.",
-        "From the request on, what waits for no answer is made meanwhile: the first plan is asked for as the hearing starts, and the hearing's questions go on while the planner and the roles run. The orchestrator starts every task that's due at once, and never waits for a plan with a role that can go on.",
-        "The message to the user says what decides the end by the `end` that `steering due` prints."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
@@ -96,7 +57,10 @@
     "The planner is judged by whether, by its plan, all that is independent runs at the same time, so that the user gets to the purpose sooner. A plan with more tasks that still wait in one line misses it, and so does a false independence, where parts that need each other start together.",
     "If the planner doesn't bring this by itself, the user hears so with what showed it, and nothing is reworded.",
     "No ready task waits while the planner plans: the hold is there so that planning can't be skipped, not so that ready work stands still, as a plan takes three to five minutes and results come closer together than that.",
-    "A question that the orchestrator asks the user is a fact for the planner, as what turns on the answer else starts before it."
+    "A question that the orchestrator asks the user is a fact for the planner, as what turns on the answer else starts before it.",
+    "What the trials showed, at real moments of #344 with no hint from anyone, judged by those who made none of it: the first planner divided the work in each of 18 runs at six moments. A part that could start and bring the end closer was new by its plan in 12, and three more held one that was free before. It mended before the cause was found in 3 of 3 runs at one moment; mended, it looked for the cause first in 3 of 3.",
+    "The joined rn, run whole at the request and at two results, asked the planner by itself, started what its plan gave at once, and told the user what decides the end. Of four runs at the request, three started four to seven tasks at once, and one held them all but one.",
+    "What stays short: two tasks that can run together later still both write one file of spot that is code and prompt in one, in 7 of 10 runs, and a step that listed the files didn't help, so it's taken out. The plans differ from run to run in how much they let start. No work was run whole to its end with the planner, so how much sooner a user has it all isn't measured."
   ],
   "flow": {
     "stages": [

@@ -1,8 +1,0 @@
-{
- "result": "made",
- "files": [
-  "plugins/rn/domain/planner.md",
-  "plugins/rn/agents/planner.md",
-  "plugins/rn/domain/schemas/plan.schema.json"
- ]
-}
