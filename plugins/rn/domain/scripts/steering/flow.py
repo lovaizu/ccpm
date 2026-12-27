@@ -33,8 +33,7 @@ def staged(steering: Steering) -> Steering:
         if stage not in names:
             raise Wrong(
                 f"task {each['id']} names the stage {stage!r}, which the flow where the work stands"
-                f" doesn't take; give each task one of its stages: {', '.join(names[1:])}, by"
-                " `steering plan` where an aim got this, as the planner alone changes a task"
+                f" doesn't take; give each task one of its stages: {', '.join(names[1:])}"
             )
         if names.index(stage) < names.index(at):
             each["stage"] = at

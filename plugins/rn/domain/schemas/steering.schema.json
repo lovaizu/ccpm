@@ -179,12 +179,12 @@
      "minLength": 1
     },
     "kind": {
-     "description": "The kind of what the task makes, by its best practice's folder name, such as readme, as the orchestrator chose it from its form.",
+     "description": "The kind of what the task makes, by its best practice's folder name, such as readme, as the planner chose it from its form.",
      "type": "string",
      "minLength": 1
     },
     "rests_on": {
-     "description": "What the task's deliverables alone rest on, such as a choice of the user's that bears on nothing else, a line each, as the last aim gave it. `steering start` gives it to the generator, the fixer, and the refactorer, never to the evaluator, as it tries a deliverable with only what its people have. It goes to closed.json with the task. Absent where the deliverables rest on nothing of their own, and in a task that an older rn wrote.",
+     "description": "What the task's deliverables alone rest on, such as a choice of the user's that bears on nothing else, a line each, as the last plan gave it. `steering start` gives it to the generator, the fixer, and the refactorer, never to the evaluator, as it tries a deliverable with only what its people have. It goes to closed.json with the task. Absent where the deliverables rest on nothing of their own, and in a task that an older rn wrote.",
      "type": "array",
      "items": {
       "type": "string",
@@ -196,14 +196,14 @@
      "$ref": "#/definitions/stage/properties/stage"
     },
     "needs": {
-     "description": "What the task needs before it can start, each thing it lacks, an empty list where it needs nothing. A need that names a task is met once that task is completed; any other, or one met before its task completes, once an aim leaves it out. Absent in a task that an older rn wrote, whose needs aren't named yet.",
+     "description": "What the task needs before it can start, each thing it lacks, an empty list where it needs nothing. A need that names a task is met once that task is completed; any other, or one met before its task completes, once a plan leaves it out. Absent in a task that an older rn wrote, whose needs aren't named yet.",
      "type": "array",
      "items": {
       "$ref": "#/definitions/need"
      }
     },
     "refactor": {
-     "description": "The refactor best practice that the task refactors by, as the orchestrator chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
+     "description": "The refactor best practice that the task refactors by, as the planner chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
@@ -257,7 +257,7 @@
    "additionalProperties": false,
    "properties": {
     "stages": {
-     "description": "The hearing, then the stages that the user chose at it, in the basic flow's order.",
+     "description": "The hearing, then the stages that the user chose at it, in the basic flow's order. Once they're chosen, no task of another stage starts, and one that the steering holds waits for the plan that puts it right.",
      "type": "array",
      "minItems": 1,
      "items": {

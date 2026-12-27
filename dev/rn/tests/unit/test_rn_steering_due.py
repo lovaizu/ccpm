@@ -168,6 +168,17 @@ def test_while_a_plan_is_out_each_task_that_the_last_plan_freed_is_due() -> None
     ]
 
 
+def test_a_task_of_a_stage_that_the_flow_leaves_out_waits_for_the_plan() -> None:
+    """Given a steering with a plan out, whose flow, agreed at its hearing, leaves out the design,
+    holding the design's task under way.
+    When what's due is asked.
+    Then the task waits for the plan."""
+    stages = [each for each in rn_files.HELD if each["stage"] != "design"]
+    flow = rn_files.standing_at("requirements", stages=stages)
+    held = {**rn_files.flowing([rn_files.DESIGN], flow), "asked": ["A fact."]}
+    assert due(held, {"001"}) == ["waits\t001\tthe plan", where.line(flow)]
+
+
 def test_what_the_plan_says_ends_the_work_comes_before_the_line() -> None:
     """Given a steering with no task left, whose last plan said what ends the work, over lines.
     When what's due is asked.

@@ -26,14 +26,11 @@ purpose is divided.
 4. The longest chain of tasks, which decides when the user has it all, is divided until a further
    cut would end the work no sooner. A part becomes a task of its own only where it can start
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
-5. `files.md`, beside `apart.md`, holds a line for each file that a task writes, with every task
-   that writes it, found from what each task changes, not from its kind, as one file can be of two
-   kinds. Of two tasks on a line, one needs the other, or gives up the file.
-6. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
+5. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again against
-   `Steering`, `Closed`, the facts, `apart.md`, and `files.md`, and mend until each of these holds:
+   `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
-   - No two tasks on a line of `files.md` can run at the same time.
+   - No two tasks that can run at the same time write one file.
    - Each line of `apart.md` shows in the plan as it says.
    - Each task left out of those `Steering` holds is one you mean to cancel, as leaving it out
      cancels it, and each task that's kept has its id and each line of its `rests_on` still true,
@@ -60,10 +57,11 @@ rn's rules for these steps:
 - What only the user can decide, such as a change of the purpose, or their word on what they're to
   try, is a need with no `task`, its `what` the question, on each task that turns on it and on no
   other.
-- Write `Plan`, `apart.md`, and `files.md` alone, as each other file has another writer.
+- Write `Plan` and `apart.md` alone, as each other file has another writer.
 
 ## Output
 
 The orchestrator acts on `Plan` and its `end` as checked, so claim only what you saw, and mark the
 rest an assumption. End your last message with the absolute path of `Plan` alone on its last line,
-after a line on what stopped you where something did.
+after a line on what stopped you where something did, and one naming each task with an `entry`
+that the plan cancels, as its role still runs.

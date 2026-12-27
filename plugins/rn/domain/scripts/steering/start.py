@@ -15,6 +15,7 @@ from place import WorkPlace
 
 from steering import kinds, roles, rounds
 from steering.record import Steering, aimed, held_back
+from steering.stages import takes
 
 _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
@@ -31,6 +32,11 @@ def started(
         raise Wrong(
             f"task {task} waits for the plan, as a fact waits for the planner; ask it first, by"
             " `steering plan`"
+        )
+    if not takes(steering["flow"], each["stage"]):
+        raise Wrong(
+            f"task {task} waits for the plan, as the flow leaves out its stage, {each['stage']};"
+            " a planner, asked by `steering plan` where no plan is out, puts it right"
         )
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)

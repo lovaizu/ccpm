@@ -60,6 +60,12 @@ def standing(flow: Flow) -> dict[str, Any] | None:
     return None
 
 
+def takes(flow: Flow, stage: str) -> bool:
+    """Any while the user hasn't agreed to the stages yet, as the flow holds the hearing alone."""
+    names = [each["stage"] for each in flow["stages"]]
+    return names == ["hearing"] or stage in names
+
+
 def _hearing_open(flow: Flow) -> bool:
     return flow.get("at") == "hearing" and flow["stages"][0].get("word") == "awaited"
 

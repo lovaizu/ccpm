@@ -43,24 +43,6 @@
       "entry": "01-content"
     },
     {
-      "id": "008",
-      "task": "Have rn's scripts hold the orchestrator to the planner: `steering plan`, the hook that takes a plan, the hold on starting, and what `due` prints, in plugins/rn/domain/scripts and plugins/rn/domain/schemas, with their tests in dev/rn/tests/unit.",
-      "kind": "code",
-      "rests_on": [
-        "`steering plan <work>` starts the planner. It takes a fact in words on stdin, which may be empty where results already wait, and prints the planner's start: `planner`, then a line each for `Worktree`, `Steering`, `Closed`, one `Fact` for each fact that no plan has taken, and `Plan`, which is `<work>/plan/plan.json`. Asked again before a plan came, such as after a stop, it prints every such fact again.",
-        "A fact is each role's result as rn's hook takes it, with its path, and all that the orchestrator gives by `steering plan`: the user's request and words, a finding of an agent that is no role of rn's, or what the orchestrator weighed of a result. A fact that comes while a planner runs waits for the next plan.",
-        "The planner ends by the path of plan.json alone on its reply's last line, as rn's other roles do with their results. rn's hook checks it against plan.schema.json and takes it, or keeps the planner going with what's wrong. Taken, its tasks are the steering's tasks, with ids, needs, and `next` handled as `steering aim` handled them, its `end` stands in the steering, the facts that it was given are gone, and so is the plan's folder.",
-        "The orchestrator gives no tasks: `steering aim` takes everything but them, and leaves the tasks as they stand.",
-        "The hold: from a fact on, until a plan has been taken, `steering start` refuses each task that isn't under way, saying to ask the planner. A task under way, one with a Round begun, goes on to its next role, as waiting there would only cost the user time. Once a plan is taken, the hold is off until the next fact comes, even where a fact that came meanwhile still waits, so that results that come close together never keep new tasks from starting. A new work holds until its first plan.",
-        "`steering due` prints first `plan` where a fact waits that no planner was started with. Then come the lines as they are, but while the hold is on, a task not under way whose needs are met prints as waiting for the plan. Before the line for the user, `end <what decides the end and why no way is sooner>`, as the plan says it. The line for the user stays last.",
-        "plan.schema.json is made at the same time by the planner's maker: an object of `tasks`, the whole list, each in the form that aim.schema.json gave a task, and `end`, a string. So the definition of a task that is told moves where plan.schema.json can refer to it, `aim.schema.json#/properties/tasks/items` as it stands today, unless its maker placed it elsewhere: look at the file.",
-        "A steering that an older rn wrote is read as before: no fact waits, and no hold stands, until the next fact."
-      ],
-      "stage": "development-and-tests",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "009",
       "task": "Have the orchestrator ask the planner for the plan and run the roles by it, in plugins/rn/domain/orchestrator.md and what points to its section `The tasks`, with dev/rn/architecture-strategy.md, plugins/rn/README.md, and plugins/rn/CHANGELOG.md where this makes them untrue.",
       "kind": "prompt",
@@ -112,7 +94,9 @@
     "No more rounds are made on the wording or the place of the rule in the orchestrator's prompt. The user decided on 2026-12-27 that rn gets a role of its own, `planner`, that only plans. It alone is what gets sharpened, at real moments of #344: the request at the start, and results coming back, with no hint of the answer.",
     "The planner's prompt, the scripts that hold the orchestrator to it, and the orchestrator's own words on it are made at the same time on the form settled in tasks 008 and 009, as neither shape waits for what the trials show. The trials at the different moments run at the same time too. If the planner fails, what was made early is thrown away.",
     "The planner is judged by whether, by its plan, all that is independent runs at the same time, so that the user gets to the purpose sooner. A plan with more tasks that still wait in one line misses it, and so does a false independence, where parts that need each other start together.",
-    "If the planner doesn't bring this by itself, the user hears so with what showed it, and nothing is reworded."
+    "If the planner doesn't bring this by itself, the user hears so with what showed it, and nothing is reworded.",
+    "No ready task waits while the planner plans: the hold is there so that planning can't be skipped, not so that ready work stands still, as a plan takes three to five minutes and results come closer together than that.",
+    "A question that the orchestrator asks the user is a fact for the planner, as what turns on the answer else starts before it."
   ],
   "flow": {
     "stages": [

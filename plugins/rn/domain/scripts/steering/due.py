@@ -1,4 +1,4 @@
-"""Decides what waits now in the work, from its steering alone."""
+"""Decides what waits now in the work, from its steering and which tasks are under way."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Any
 
 from steering import needs, roles, where
 from steering.record import Steering, held_back, unplanned
-from steering.stages import standing
+from steering.stages import Flow, standing, takes
 
 # Only these two, as steering moves the work past a stage whose word is given or that waits on none.
 _WAITS = {"awaited": "hand-over", "handed": "waiting"}
@@ -15,7 +15,7 @@ _WAITS = {"awaited": "hand-over", "handed": "waiting"}
 def due(steering: Steering, begun: set[str]) -> list[str]:
     # Each line's form is also in domain/orchestrator.md, whose steps build to it.
     plan = ["plan"] if held_back(steering) else []
-    tasks = _tasks(steering["tasks"], held_back(steering), begun)
+    tasks = _tasks(steering["tasks"], steering["flow"], held_back(steering), begun)
     end = [f"end\t{_one_line(steering['end'])}"] if "end" in steering else []
     return [*plan, *_stage(steering), *tasks, *end, where.line(steering["flow"])]
 
@@ -37,12 +37,13 @@ def _stage(steering: Steering) -> list[str]:
     return [f"{_WAITS[stage['word']]}\t{name}"]
 
 
-def _tasks(tasks: list[dict[str, Any]], hold: bool, begun: set[str]) -> list[str]:
+def _tasks(tasks: list[dict[str, Any]], flow: Flow, hold: bool, begun: set[str]) -> list[str]:
     left = {each["id"] for each in tasks}
     made, waiting = [], []
     for each in tasks:
         lacked = needs.lacked(each, left)
-        if lacked == [] and hold and each["id"] not in begun:
+        planless = not takes(flow, each["stage"]) or (hold and each["id"] not in begun)
+        if lacked == [] and planless:
             waiting.append(f"waits\t{each['id']}\tthe plan")
         elif lacked == []:
             made.append(f"make\t{each['id']}\t{each['kind']}\t{roles.next_role(each)}")

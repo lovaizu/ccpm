@@ -93,7 +93,11 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     if found:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
-    steering = flow.moved(flow.staged(record.taken_in(held, aim)))
+    steering = record.taken_in(held, aim)
+    # A task in a stage that the user's agreement left out isn't checked here, as only a plan can
+    # put it right, and the user's word is recorded meanwhile.
+    flow.open_stage(steering["flow"])
+    steering = flow.moved(steering)
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, [], schemas, aim.get("closed", []))
     return 0, _due_lines(work, steering), ""

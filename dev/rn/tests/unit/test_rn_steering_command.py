@@ -689,6 +689,32 @@ def test_a_word_marked_before_the_plan_moves_the_work_as_the_plan_is_taken(
     assert held(made)["flow"] == rn_files.standing_at("design")
 
 
+def test_an_aim_whose_stages_leave_out_a_planned_tasks_stage_is_taken(made: WorkPlace) -> None:
+    """Given a work at its hearing with a task of the design planned and under way, and the aim
+    that the user agreed to, whose stages leave the design out.
+    When it's given to `steering aim`, then the task's next role is started, before and after a
+    planner is.
+    Then the steering holds the aim's stages, the change waits as a fact, and the task waits for the
+    plan each time."""
+    design = {**rn_files.DESIGN, "entry": "01-content", "next": "generator"}
+    hearing = rn_files.held_flow(rn_files.HEARING, "hearing")
+    steering(made, rn_files.flowing([design], hearing, False))
+    os.makedirs(os.path.join(rounds_of(made), "01-content"))
+    aim = {**rn_files.aim(), "flow": rn_files.told_flow([{"stage": "development-and-tests"}])}
+    code, out, _ = call(made, "aim", words=json.dumps(aim))
+    assert (code, out.split("\n")[:3]) == (0, ["plan", "hear", "waits\t001\tthe plan"])
+    assert held(made)["facts"] == ["an aim changed the tree, the flow's stages"]
+    assert [each["stage"] for each in held(made)["flow"]["stages"]] == [
+        "hearing",
+        "development-and-tests",
+    ]
+    before = call(made, "start", "001")
+    asks(made, "")
+    after = call(made, "start", "001")
+    refused = "task 001 waits for the plan"
+    assert (before[0], refused in before[2], after[0], refused in after[2]) == (1, True, 1, True)
+
+
 def todo_left(made: WorkPlace) -> None:
     write_files(made.worktree, {rn_files.GUIDE: f"# Guide\n\n{MARK} the rules.\n"})
 

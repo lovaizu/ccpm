@@ -121,6 +121,26 @@
       "next": "generator",
       "entry": "01-content",
       "closed": "canceled"
+    },
+    {
+      "id": "008",
+      "task": "Have rn's scripts hold the orchestrator to the planner: `steering plan`, the hook that takes a plan, the hold on starting, and what `due` prints, in plugins/rn/domain/scripts and plugins/rn/domain/schemas, with their tests in dev/rn/tests/unit.",
+      "kind": "code",
+      "rests_on": [
+        "`steering plan <work>` starts the planner. It takes a fact in words on stdin, which may be empty where results already wait, and prints the planner's start: `planner`, then a line each for `Worktree`, `Steering`, `Closed`, one `Fact` for each fact that no plan has taken, and `Plan`, which is `<work>/plan/plan.json`. Asked again before a plan came, such as after a stop, it prints every such fact again.",
+        "A fact is each role's result as rn's hook takes it, with its path, and all that the orchestrator gives by `steering plan`: the user's request and words, a finding of an agent that is no role of rn's, or what the orchestrator weighed of a result. A fact that comes while a planner runs waits for the next plan.",
+        "The planner ends by the path of plan.json alone on its reply's last line, as rn's other roles do with their results. rn's hook checks it against plan.schema.json and takes it, or keeps the planner going with what's wrong. Taken, its tasks are the steering's tasks, with ids, needs, and `next` handled as `steering aim` handled them, its `end` stands in the steering, the facts that it was given are gone, and so is the plan's folder.",
+        "The orchestrator gives no tasks: `steering aim` takes everything but them, and leaves the tasks as they stand.",
+        "The hold: while a fact waits and no plan is out, `steering start` refuses each task that isn't under way, saying to ask the planner. Once `steering plan` was asked, each task that the last plan freed starts while the planner plans, and a fact that comes meanwhile doesn't bring the hold back. The flow stays on its stage while a fact waits or a plan is out. An aim that changes the purpose, the tree, or the stages is a fact by itself.",
+        "`steering due` prints first `plan` where a fact waits that no planner was started with. Then come the lines as they are, but while the hold is on, a task not under way whose needs are met prints as waiting for the plan. Before the line for the user, `end <what decides the end and why no way is sooner>`, as the plan says it. The line for the user stays last.",
+        "plan.schema.json is made at the same time by the planner's maker: an object of `tasks`, the whole list, each in the form that aim.schema.json gave a task, and `end`, a string. So the definition of a task that is told moves where plan.schema.json can refer to it, `aim.schema.json#/properties/tasks/items` as it stands today, unless its maker placed it elsewhere: look at the file.",
+        "A steering that an older rn wrote is read as before: no fact waits, and no hold stands, until the next fact."
+      ],
+      "stage": "development-and-tests",
+      "evaluated": 1,
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
     }
   ]
 }
