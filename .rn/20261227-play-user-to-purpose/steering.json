@@ -32,7 +32,8 @@
         "The form is settled: beside `what` and `critical_success_factors`, a best practice's `goal` holds `at_a_loss`, a list of what the deliverable's people are at a loss with where it isn't there or fails them, and `trial`, a list of how its use is tried for this kind: whom to play, with what in hand, and what a pinpoint of it is. Task 001 adds both to dev/rn/best-practice.schema.json as optional."
       ],
       "stage": "requirements",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -66,7 +67,8 @@
         "It serves both a design made new and the design of code that already stands."
       ],
       "stage": "requirements",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "004",
@@ -81,7 +83,8 @@
         "It asks for no comment in code: only directives to tools, license notices, and the Given, When, and Then of a test stay. What a comment held goes into names, types, structure, and tests."
       ],
       "stage": "requirements",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "005",
@@ -432,7 +435,20 @@
       "id": "022",
       "task": "Refactor the code that this work made or changed across the pull request.",
       "kind": "code",
-      "needs": [],
+      "needs": [
+        {
+          "what": "rn's scripts without comments",
+          "task": "016"
+        },
+        {
+          "what": "spot's improved code",
+          "task": "017"
+        },
+        {
+          "what": "what the trial of the fault shows",
+          "task": "020"
+        }
+      ],
       "refactor": "refactor-code",
       "stage": "refactoring",
       "next": "refactorer"
@@ -441,7 +457,16 @@
       "id": "023",
       "task": "Refactor the documents and prompts that this work made or changed across the pull request.",
       "kind": "general",
-      "needs": [],
+      "needs": [
+        {
+          "what": "the reviewed documents and prompts",
+          "task": "019"
+        },
+        {
+          "what": "what the trial of each best practice alone shows",
+          "task": "021"
+        }
+      ],
       "refactor": "refactor-doc",
       "stage": "refactoring",
       "next": "refactorer"
