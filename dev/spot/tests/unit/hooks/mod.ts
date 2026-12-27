@@ -40,8 +40,6 @@ export async function started(): Promise<Engine> {
   const engine = engineFor(register);
   engine.always("env.get SPOT_ADDRESS", "env.get SPOT_ADDRESS, unset");
   engine.always("tool.register", "tool.register");
-  engine.always("process.run git", "process.run, git branch on a branch");
-  engine.always("process.run gh", "process.run, gh pr view with no remote");
   engine.always("session.usage", "session.usage, after a turn");
   for (const path of [
     "/session",
@@ -55,6 +53,9 @@ export async function started(): Promise<Engine> {
     engine.always(`http.fetch ${path}`, "http.fetch, a post to the server");
   }
   engine.always("ui.toast", "ui.toast");
+  engine.always("session.id", "session.id");
+  engine.always("store.set", "store.set");
+  engine.always("store.delete", "store.delete");
   engine.always("http.fetch /review", "http.fetch, the commands, none");
   engine.always("session.append", "session.append, a note");
   await engine.raise("session.start", eventOf("session.start"));
@@ -77,7 +78,6 @@ export async function up(
 /** A session resumed by claude --resume, whose server the store kept as the session ended. */
 export async function resumeKept(engine: Engine): Promise<void> {
   engine.answer("store.get", "store.get, the server kept");
-  engine.answer("store.delete", "store.delete");
   engine.answer("process.hookEnv", "process.hookEnv");
   engine.answer("process.spawn", "process.spawn, the server ready, then stopped by /stop");
   await engine.raise("classic.SessionStart", eventOf("classic.SessionStart, the session resumed"));

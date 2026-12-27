@@ -8,8 +8,14 @@ import permitted from "./recorded/claude-code-2.1.341.json";
 import stopped from "./recorded/claude-code-2.1.341-stop.json";
 import worked from "./recorded/claude-code-2.1.345.json";
 import translated from "./recorded/claude-code-2.1.358.json";
+import switched from "./recorded/claude-code-2.1.358-sessions.json";
 
-const events = { ...recorded.events, ...permitted.events, ...worked.events };
+const events = {
+  ...recorded.events,
+  ...permitted.events,
+  ...worked.events,
+  ...switched.events,
+};
 const nexts = { ...recorded.next, ...permitted.next };
 const answers = {
   ...recorded.calls,
@@ -17,6 +23,7 @@ const answers = {
   ...stopped.calls,
   ...worked.calls,
   ...translated.calls,
+  ...switched.calls,
 };
 
 type Call = { call: string; args: unknown[] };
@@ -57,11 +64,6 @@ function errorOf(error: { name: string; message: string }): Error {
 
 function routeOf(call: string, args: unknown[]): string {
   if (call === "env.get") return `env.get ${String(args[0])}`;
-  if (call === "process.run") {
-    const argv = v.parse(v.array(v.string()), args[0]);
-    const script = argv[0] === "bun" ? argv[1]?.match(/scripts\/\w+\.ts$/)?.[0] : undefined;
-    return `process.run ${script ?? argv[0]}`;
-  }
   if (call === "http.fetch") return `http.fetch ${new URL(String(args[0])).pathname}`;
   return call;
 }
@@ -136,12 +138,11 @@ export function engineFor(register: Register) {
     plugin: { root: "/work/plugins/spot" },
     tool: { register: (tool: unknown) => respond("tool.register", tool) },
     process: {
-      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
-      run: (...args: unknown[]) => respond("process.run", ...args),
       spawn,
       hookEnv: () => respond("process.hookEnv"),
     },
     http: {
+      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
       fetch: (...args: unknown[]) => respond("http.fetch", ...args),
     },
     env: { get: (name: unknown) => respond("env.get", name) },
@@ -153,6 +154,7 @@ export function engineFor(register: Register) {
       call: (request: unknown) => respond("agent.call", request),
     },
     session: {
+      id: () => respond("session.id"),
       usage: () => respond("session.usage"),
       send: (request: unknown) => respond("session.send", request),
       append: (request: unknown) => respond("session.append", request),
@@ -186,6 +188,11 @@ export function engineFor(register: Register) {
   };
   register(on, {});
 
+  const stopProcesses = () => {
+    for (const stop of running) stop();
+    running.clear();
+  };
+
   return {
     $,
     calls,
@@ -193,8 +200,8 @@ export function engineFor(register: Register) {
       once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]);
     },
     /**
-     * Only for a case whose Given names what the real thing never gave, such as output of GitHub
-     * CLI that names no pull request.
+     * Only for a case whose Given names what the real thing never gave, such as a review
+     * that is no list.
      */
     answerWith: (route: string, name: CallName, more: Record<string, unknown>): void => {
       once.set(route, [...(once.get(route) ?? []), { name, more }]);
@@ -228,9 +235,20 @@ export function engineFor(register: Register) {
     during: (route: string, act: () => Promise<unknown> | unknown): void => {
       acts.set(route, act);
     },
-    stopProcesses: () => {
-      for (const stop of running) stop();
-      running.clear();
+    stopProcesses,
+    /**
+     * /exit in the order of the real engine: each process that the mod spawned ends, and only then
+     * does session.end reach the mod.
+     */
+    exit: async (): Promise<void> => {
+      stopProcesses();
+      await settle();
+      await hooks.get("session.end")?.(
+        $,
+        eventOf("session.end, /exit"),
+        async (given: unknown) => given,
+      );
+      await settle();
     },
   };
 }

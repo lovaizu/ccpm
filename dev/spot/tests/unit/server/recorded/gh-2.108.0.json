@@ -1,0 +1,26 @@
+{
+  "gh": "2.108.0",
+  "how": "Recorded from gh 2.108.0, run as `gh pr view --json baseRefName,number,url,state` in a clone of lovaizu/ccpm, its standard output, its standard error, and its exit code kept as gh wrote them: on the branch 325-spot-architecture-names-each-place, which the open pull request 329 comes from; on the branches release-spot and 278-spot-json-document-ci, made by `git checkout -b`, which a merged and a closed pull request came from; and on a branch made by `git checkout -b no-pr-here`, which no pull request comes from.",
+  "calls": {
+    "an open pull request": {
+      "exitCode": 0,
+      "stdout": "{\"baseRefName\":\"main\",\"number\":329,\"state\":\"OPEN\",\"url\":\"https://github.com/lovaizu/ccpm/pull/329\"}\n",
+      "stderr": ""
+    },
+    "a merged pull request": {
+      "exitCode": 0,
+      "stdout": "{\"baseRefName\":\"main\",\"number\":340,\"state\":\"MERGED\",\"url\":\"https://github.com/lovaizu/ccpm/pull/340\"}\n",
+      "stderr": ""
+    },
+    "a closed pull request": {
+      "exitCode": 0,
+      "stdout": "{\"baseRefName\":\"278-spot-json-document\",\"number\":309,\"state\":\"CLOSED\",\"url\":\"https://github.com/lovaizu/ccpm/pull/309\"}\n",
+      "stderr": ""
+    },
+    "a branch with no pull request": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "no pull requests found for branch \"no-pr-here\"\n"
+    }
+  }
+}

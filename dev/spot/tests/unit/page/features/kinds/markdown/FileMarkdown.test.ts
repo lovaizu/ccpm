@@ -1,14 +1,13 @@
+import { pickedFile, setLanguage, shownPage } from "../../../rig";
 import { settle } from "../../../browser";
 import { expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
+import type { FileLinks } from "../../../../../../src/elements/Markdown";
 import FileMarkdown from "../../../../../../src/features/kinds/markdown/FileMarkdown";
 import { MarkdownSheet } from "../../../../../../src/features/sheet/PickedMarkdown";
-import { setLanguage } from "../../../../../../src/i18n/language";
-import type { LineRange } from "../../../../../../src/state/feedback";
-import { headingOn, useFileLinks } from "../../../../../../src/state/picked";
-import { mount } from "../../../mount";
+import type { LineRange } from "../../../../../../../../plugins/spot/contract/thread";
+import { mountRoute } from "../../../mount";
 
 function fileOf(heading: string, paragraph: string): string {
   return [`# ${heading}`, "", paragraph, "", "```sh", "tidy --check", "```"].join("\n");
@@ -26,23 +25,18 @@ async function show(
   setLanguage("en");
   flush();
   const [come, setCome] = createSignal(translations);
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () =>
-          createComponent(FileMarkdown, {
-            path: "docs/a.md",
-            text,
-            selected: undefined,
-            onPick,
-            translationOf: translations && ((source) => come()?.[source]),
-          }),
-      },
-    ],
-    history: memoryHistory("/"),
-  });
-  const sheet = await mount(() => createComponent(Router, {}));
+  const sheet = (
+    await mountRoute("/", () =>
+      createComponent(FileMarkdown, {
+        path: "docs/a.md",
+        file: pickedFile("docs/a.md"),
+        text,
+        selected: undefined,
+        onPick,
+        translationOf: translations && ((source) => come()?.[source]),
+      }),
+    )
+  ).shown;
   return {
     sheet,
     come: (more) => {
@@ -265,25 +259,22 @@ test("Given a link to a heading of a file followed, when the file's sheet shows,
   HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
     scrolledTo.push(this.id);
   };
-  let links: ReturnType<typeof useFileLinks> | undefined;
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () => {
-          links = useFileLinks();
-          const heading = document.createElement("h2");
-          heading.id = "user-content-intro";
-          return createComponent(MarkdownSheet, { path: "docs/a.md", children: heading });
-        },
-      },
-    ],
-    history: memoryHistory("/"),
+  let links: FileLinks | undefined;
+  await mountRoute("/", () => {
+    links = shownPage().view.links;
+    const heading = document.createElement("h2");
+    heading.id = "user-content-intro";
+    return createComponent(MarkdownSheet, {
+      file: pickedFile("docs/a.md"),
+      children: heading,
+    });
   });
-  await mount(() => createComponent(Router, {}));
   links?.open("docs/a.md", "intro");
   flush();
   await settle();
   HTMLElement.prototype.scrollIntoView = scrollIntoView;
-  expect([scrolledTo, headingOn("docs/a.md")]).toEqual([["user-content-intro"], undefined]);
+  expect([scrolledTo, shownPage().view.headingOn("docs/a.md")]).toEqual([
+    ["user-content-intro"],
+    undefined,
+  ]);
 });

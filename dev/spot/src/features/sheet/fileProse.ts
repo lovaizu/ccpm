@@ -1,9 +1,29 @@
 // Which blocks of a file go to be translated from each way that a view shows it.
+import type { Block, PassageAsked } from "../../../../../plugins/spot/contract/translation";
 import type { ProseBlock } from "../../elements/translation";
 import { writtenIn } from "../../i18n/written";
-import type { FileProse } from "../../state/passages";
-import type { FitsLine } from "../../state/proseInPlace";
 import { runsOf } from "./runs";
+
+/**
+ * `lines` are those that hard line breaks part the block's text into. The ids from the block's own
+ * on are theirs, one for each.
+ */
+export type FileBlock = Block & { lines?: readonly string[] };
+
+export type FitsLine = (written: string, shown: string) => boolean;
+
+/**
+ * `blocks` go in their order down the page. `words` are a rendered file's without its marks, where
+ * most letters are prose, and left out for a source, whose code and keys would outnumber its prose.
+ * `fits` is the kind's own rule of what may show for a line of a source.
+ */
+export type FileProse = {
+  path: string;
+  form: PassageAsked["form"];
+  blocks: readonly FileBlock[];
+  words?: readonly string[];
+  fits?: FitsLine | undefined;
+};
 
 export function markdownProse(path: string, prose: readonly ProseBlock[]): FileProse {
   let lineAt = 0;

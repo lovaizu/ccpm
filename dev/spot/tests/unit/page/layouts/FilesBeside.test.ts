@@ -1,26 +1,22 @@
-import { commandIdAt, reply } from "../browser";
+import { fromApp, open, setLanguage } from "../rig";
+import { answerRead, refuseRead } from "../browser";
 import { expect, test } from "bun:test";
 import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
-import { setLanguage } from "../../../../src/i18n/language";
-import FilesBeside from "../../../../src/layouts/FilesBeside";
-import { open, settle as settleResult } from "../../../../src/state/commands";
-import { restorePreferences } from "../../../../src/state/preferences";
+import SpotLayout from "../../../../src/layouts/SpotLayout";
 import { after, mount } from "../mount";
 
 async function show(address = "/"): Promise<HTMLElement> {
   setLanguage("en");
-  restorePreferences({ language: "en" });
   open();
-  reply("POST /api/commands, tree");
-  const component = () => createComponent(FilesBeside, { children: "the file" });
+  const component = () => createComponent(SpotLayout, { ...fromApp(), children: "the file" });
   const history = memoryHistory(address);
   const Router = createRouter({ routes: [{ path: "/", component }], history });
   return mount(() => createComponent(Router, {}));
 }
 
-async function answer(result: unknown): Promise<void> {
-  settleResult(commandIdAt(-1), result);
+async function answer(body: unknown): Promise<void> {
+  answerRead(body);
   await after(() => {});
 }
 
@@ -39,32 +35,19 @@ function shownIn(page: HTMLElement) {
   };
 }
 
-test("Given the file tree shown, when the user presses its hide button, then the button stays outside the tree's pane, still focused, and shows the tree at the next press", async () => {
-  const page = await show();
-  await answer({ paths: ["docs/guide.md"] });
-  hideButton(page)?.focus();
-  reply("PUT /api/preferences");
-  await after(() => hideButton(page)?.click());
-  expect(shownIn(page)).toEqual({
-    button: "Show file list",
-    hidesWithTree: false,
-    focused: true,
-  });
-});
-
-test("Given the file tree hidden by its button, when the user presses the button again, then the button, still focused, hides the tree at the next press", async () => {
-  const page = await show();
-  await answer({ paths: ["docs/guide.md"] });
-  hideButton(page)?.focus();
-  reply("PUT /api/preferences", "PUT /api/preferences");
-  await after(() => hideButton(page)?.click());
-  await after(() => hideButton(page)?.click());
-  expect(shownIn(page)).toEqual({
-    button: "Hide file list",
-    hidesWithTree: false,
-    focused: true,
-  });
-});
+test.each([
+  { given: "shown", presses: 1, then: "shows", button: "Show file list" },
+  { given: "hidden by its button", presses: 2, then: "hides", button: "Hide file list" },
+])(
+  "Given the file tree $given, when the user presses its button, then the button stays outside the tree's pane, still focused, and $then the tree at the next press",
+  async ({ presses, button }) => {
+    const page = await show();
+    await answer({ paths: ["docs/guide.md"] });
+    hideButton(page)?.focus();
+    for (let press = 0; press < presses; press++) await after(() => hideButton(page)?.click());
+    expect(shownIn(page)).toEqual({ button, hidesWithTree: false, focused: true });
+  },
+);
 
 const treeText = (page: HTMLElement) => page.querySelector("nav")?.textContent;
 
@@ -75,8 +58,9 @@ test("Given the files not yet answered, when the page shows, then the hide butto
 
 test("Given a refusal of the files, when it comes, then the hide button shows with the reason", async () => {
   const page = await show();
-  await answer({ error: "git failed" });
-  expect([treeText(page), shownIn(page).button]).toEqual(["git failed", "Hide file list"]);
+  const why = refuseRead("GET /api/tree, git failed", "/api/tree");
+  await after(() => {});
+  expect([treeText(page), shownIn(page).button]).toEqual([why, "Hide file list"]);
 });
 
 test("Given a pull request with no changes, when it shows, then the hide button shows with the word that it has none", async () => {

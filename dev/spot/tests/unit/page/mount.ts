@@ -1,10 +1,12 @@
-// Each case starts from the page, the view, and what the browser keeps as no other case left them.
-import { commandIdAt, settle } from "./browser";
+// Each case starts from the page and what the browser keeps as no other case left them.
+import { answerRead, settle } from "./browser";
+import { app, WithPage } from "./rig";
 import { afterEach } from "bun:test";
-import { type JSX, render } from "@solidjs/web";
+import { createRouter, memoryHistory } from "@solidjs/router";
+import { createComponent, type JSX, render } from "@solidjs/web";
 import { flush } from "solid-js";
-import { settle as settleResult } from "../../../src/state/commands";
-import { keepView } from "../../../src/state/view";
+import { LanguageContext } from "../../../src/i18n/words";
+import FilePage from "../../../src/routes/index";
 
 let page: HTMLElement | undefined;
 let dispose: (() => void) | undefined;
@@ -13,7 +15,6 @@ afterEach(() => {
   dispose = undefined;
   page?.remove();
   page = undefined;
-  keepView({ open: undefined, rendered: undefined });
   flush();
   localStorage.clear();
 });
@@ -22,10 +23,33 @@ export async function mount(view: () => JSX.Element): Promise<HTMLElement> {
   const shown = document.createElement("div");
   page = shown;
   document.body.append(shown);
-  dispose = render(view, shown);
+  const { language } = app;
+  dispose = render(
+    () =>
+      createComponent(LanguageContext, {
+        value: language,
+        get children() {
+          return view();
+        },
+      }),
+    shown,
+  );
   flush();
   await settle();
   return shown;
+}
+
+/** The page's route at `address`, inside what Page hands it. */
+export async function mountRoute(
+  address: string,
+  view: () => JSX.Element = () => createComponent(FilePage, {}),
+): Promise<{ shown: HTMLElement; history: ReturnType<typeof memoryHistory> }> {
+  const history = memoryHistory(address);
+  const Router = createRouter({
+    routes: [{ path: "/", component: () => createComponent(WithPage, { view }) }],
+    history,
+  });
+  return { shown: await mount(() => createComponent(Router, {})), history };
 }
 
 export function choose(shown: HTMLElement | undefined, name: "Source" | "Rendered"): void {
@@ -50,10 +74,10 @@ export async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// Each result comes once the command before it has, as a diff waits for the pull request's base.
-export async function settleEach(results: unknown[]): Promise<void> {
-  for (const result of results) {
-    settleResult(commandIdAt(-1), result);
+// Each answer comes once the one before it has, as a diff waits for the pull request's base.
+export async function answerEach(answers: unknown[]): Promise<void> {
+  for (const answer of answers) {
+    answerRead(answer);
     await after(() => {});
   }
 }

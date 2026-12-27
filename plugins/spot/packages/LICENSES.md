@@ -1,6 +1,6 @@
 # Licenses
 
-spot's server, mod, and scripts bundle dependencies which contain the following licenses:
+spot's server and mod bundle dependencies which contain the following licenses:
 
 ## valibot - 1.6.0 (MIT)
 

@@ -7,15 +7,15 @@ import { join } from "node:path";
 export const TOP = join(import.meta.dir, "..", "..", "..", "..");
 
 export const COUNTED = [
-  "plugins/spot/server/*.ts",
-  "plugins/spot/hooks/*.ts",
-  "plugins/spot/scripts/*.ts",
+  "plugins/spot/contract/**/*.ts",
+  "plugins/spot/server/**/*.ts",
+  "plugins/spot/hooks/**/*.ts",
   "dev/spot/src/**/*.ts",
 ];
 
 // A declaration file holds types alone, which run no line.
 const COUNTED_PATH = new RegExp(
-  `^${TOP}/(?:plugins/spot/(?:server|hooks|scripts)/[^/]+|dev/spot/src/.+)(?<!\\.d)\\.ts$`,
+  `^${TOP}/(?:plugins/spot/(?:contract|server|hooks)/.+|dev/spot/src/.+)(?<!\\.d)\\.ts$`,
 );
 
 const COUNTERS = "__coverage__";

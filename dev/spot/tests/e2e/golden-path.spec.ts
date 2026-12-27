@@ -11,7 +11,7 @@ import {
   expectNoReload,
   expectStand,
   expectToItsWorker,
-  openReadme,
+  openReadmeSource,
   send,
   test,
 } from "./harness";
@@ -73,8 +73,7 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   const comment = spot.workOf(COMMENT.name);
   const reply = spot.workOf(REPLY.name);
 
-  await openReadme(page, spot);
-  await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
+  await openReadmeSource(page, spot);
   await spot.did("press line 5", () =>
     page.getByRole("button", { name: `Line ${PLACE.start}`, exact: true }).click(),
   );

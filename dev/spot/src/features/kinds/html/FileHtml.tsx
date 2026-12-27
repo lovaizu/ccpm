@@ -1,11 +1,10 @@
-// How the page shows an HTML file of the repository as a browser does, apart from the page, as
-// spot's server/html.ts keeps it, and shows it again where the user was as it or a file it loads
-// changes.
-import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
-import { language } from "../../../i18n/language";
-import { copySelected } from "../../../state/copied";
-import { hearChanges, htmlAddressOf } from "../../../state/files";
-import { useTranslationModel } from "../../../state/preferences";
+// How the page shows an HTML file of the repository as a browser does, apart from the page, as the
+// headers of spot's server/handlers/page.ts keep it, and shows it again where the user was as it or
+// a file it loads changes.
+import { type Accessor, createEffect, createSignal, onSettled, Show, untrack } from "solid-js";
+import type { Language } from "../../../../../../plugins/spot/contract/languages";
+import type { TranslationModel } from "../../../../../../plugins/spot/contract/models";
+import type { Point } from "../../../elements/CopiedNotice";
 import {
   type DrawnText,
   type Heard,
@@ -16,20 +15,13 @@ import {
   translateMessage,
   translationsMessage,
   type Translated,
-} from "./htmlPicker";
+} from "../../../../../../plugins/spot/contract/picker";
+import { htmlPartsOf } from "../../../../../../plugins/spot/contract/reads";
 
-// The form of an address is also in spot's server/html.ts, as addressOf(): the HTML path, the key
-// of the HTML file's folder, then the path from the repository's top, each part URL-encoded.
+// The path from the repository's top of an address under the key of the file that the frame shows.
 function pathAt(address: string, frameAddress: string): string | undefined {
-  const top = `${new URL(frameAddress).pathname.split("/").slice(0, 3).join("/")}/`;
-  if (!address.startsWith(top)) return undefined;
-  try {
-    return decodeURIComponent(address.slice(top.length));
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
-    return undefined;
-  }
+  const used = htmlPartsOf(address);
+  return used.key === htmlPartsOf(new URL(frameAddress).pathname).key ? used.path : undefined;
 }
 
 export default function FileHtml(props: {
@@ -37,6 +29,12 @@ export default function FileHtml(props: {
   pointing: boolean;
   translated: boolean;
   translations: readonly Translated[];
+  /** The picker translates anew as the language or the model changes. */
+  language: Language;
+  model: TranslationModel;
+  htmlAddress: (path: Accessor<string>) => Accessor<string>;
+  hearChanges: (take: (path: string | undefined) => void) => () => void;
+  onCopy: (text: string, at: Point) => void;
   /** The frame then hands all that it draws anew, where Translate is on. */
   onTranslateAnew: () => void;
   onTexts: (texts: DrawnText[]) => void;
@@ -45,7 +43,8 @@ export default function FileHtml(props: {
   onSelect: (selected: Extract<Heard, { kind: "selected" }>) => void;
   onStop: () => void;
 }) {
-  const address = createMemo(() => htmlAddressOf(props.path));
+  const useAddress = untrack(() => props.htmlAddress);
+  const address = useAddress(() => props.path);
   let frame: HTMLIFrameElement | undefined;
   // The frame's file takes an origin of no site, so the page sends to any, and hears only its frame.
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
@@ -55,10 +54,9 @@ export default function FileHtml(props: {
     props.onTranslateAnew();
     send(translateMessage(on));
   };
-  const [translationModel] = useTranslationModel();
   // The picker translates only what it shows as written, so another language or model starts anew.
   createEffect(
-    () => ({ on: props.translated, to: language(), by: translationModel() }),
+    () => ({ on: props.translated, to: props.language, by: props.model }),
     ({ on }) => startTranslating(on),
   );
   createEffect(
@@ -72,8 +70,8 @@ export default function FileHtml(props: {
   const [showing, showAgain] = createSignal({ hash: "" });
   let asked = false;
   let scrollsBack: unknown;
-  const reloadOn = (changed: string) => {
-    if (changed !== props.path && !used.has(changed)) return;
+  const reloadOn = (changed: string | undefined) => {
+    if (changed !== undefined && changed !== props.path && !used.has(changed)) return;
     asked = true;
     send(reloadMessage());
   };
@@ -89,7 +87,7 @@ export default function FileHtml(props: {
     if (heard?.kind === "picked") props.onPick(heard.marks, heard.shown);
     if (heard?.kind === "selected") {
       const box = frame.getBoundingClientRect();
-      void copySelected(heard.text, { x: box.left + heard.x, y: box.top + heard.y });
+      props.onCopy(heard.text, { x: box.left + heard.x, y: box.top + heard.y });
       props.onSelect(heard);
     }
     if (heard?.kind === "picked" || heard?.kind === "stopped") props.onStop();
@@ -105,7 +103,7 @@ export default function FileHtml(props: {
   };
   onSettled(() => {
     window.addEventListener("message", hear);
-    const stopHearing = hearChanges(reloadOn);
+    const stopHearing = props.hearChanges(reloadOn);
     return () => {
       window.removeEventListener("message", hear);
       stopHearing();

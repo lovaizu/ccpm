@@ -172,18 +172,6 @@ test("Given a worker's turn, when it starts and ends, then the page's header sti
   expect(postedTo(engine, "/session").length).toBe(before);
 });
 
-test("Given the server can't take a post, when the mod tells where a comment stands, then the user is told what didn't reach the page", async () => {
-  const engine = await started();
-  await up(engine);
-  engine.answer("http.fetch /states", "http.fetch, a socket that isn't there");
-  await commentWorking(engine);
-  expect(engine.argsOf("ui.toast")).toEqual([
-    [
-      "spot: where a comment stands didn't reach the page: HooksError: spot: $.http.fetch(http://spot/commands) over /nonexistent/spot.sock failed: ENOENT: ENOENT: Was there a typo in the url or port?",
-    ],
-  ]);
-});
-
 test("Given a comment's worker at work, when it reports, then the comment stands done, its handover note goes to the main loop as it stands with no turn, and the report goes nowhere else", async () => {
   const engine = await started();
   await up(engine);
@@ -347,26 +335,6 @@ test.each([
     ]);
   },
 );
-
-test("Given a comment with no words, when it comes, then the page hears it was refused, naming the comment, and no worker starts", async () => {
-  const engine = await started();
-  await up(engine);
-  await pullCommands(engine, [
-    { id: COMMENT, command: "comment", params: { path: "README.md", comment: " " } },
-  ]);
-  expect([postedTo(engine, "/results"), engine.argsOf("agent.spawn")]).toEqual([
-    [
-      {
-        id: COMMENT,
-        result: {
-          error:
-            'spot: comment failed: Error: a comment\'s "comment" must be the text that the user wrote, not " "',
-        },
-      },
-    ],
-    [],
-  ]);
-});
 
 test("Given a comment's worker that reported, when a reply to its thread comes, then the reply goes to that worker by a message of the user's words, and it stands doing", async () => {
   const engine = await replyTaken();

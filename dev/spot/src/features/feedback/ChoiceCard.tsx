@@ -1,10 +1,11 @@
 // How a card of questions to choose shows in its thread.
-import { createSignal, For, type ParentProps, Show } from "solid-js";
+import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
-import { t } from "../../i18n/language";
-import { reply, type Question } from "../../state/feedback";
-import { showError } from "../../state/notices";
+import { showError } from "../../elements/notices";
+import { useWords } from "../../i18n/words";
+import type { Question } from "../../../../../plugins/spot/contract/thread";
+import type { Feedback } from "./feedback";
 import { NOTHING, replyOf, withOption, withUnknown, withWritten, type Pick } from "./choices";
 
 function Tag(props: ParentProps) {
@@ -17,6 +18,7 @@ function Asked(props: {
   pick: Pick;
   onPick: (pick: Pick) => void;
 }) {
+  const t = useWords();
   const type = () => (props.question.multiSelect ? "checkbox" : "radio");
   return (
     <fieldset class="flex flex-col gap-2">
@@ -71,14 +73,17 @@ export default function ChoiceCard(props: {
   id: string;
   questions: Question[];
   isOpen: boolean;
+  feedback: Feedback;
 }) {
-  const [picks, setPicks] = createSignal<Pick[]>([]);
+  const t = useWords();
+  const draft = createMemo(() => props.feedback.draft({ card: { message: props.id } }));
+  const picks = () => draft().picks();
   const answer = () => replyOf(props.questions, picks(), t("choice.unknown"));
   const send = async () => {
     const text = answer();
     if (text === undefined) return;
-    const { taken } = await reply(props.thread, text);
-    setPicks([]);
+    const { taken } = await props.feedback.reply(props.thread, text);
+    draft().clear();
     void taken.catch(showError);
   };
   return (
@@ -93,13 +98,11 @@ export default function ChoiceCard(props: {
               question={question}
               name={`${props.id}-${index()}`}
               pick={picks()[index()] ?? NOTHING}
-              onPick={(pick) =>
-                setPicks((all) => {
-                  const next = [...all];
-                  next[index()] = pick;
-                  return next;
-                })
-              }
+              onPick={(pick) => {
+                const next = [...picks()];
+                next[index()] = pick;
+                draft().pick(next);
+              }}
             />
           )}
         </For>

@@ -1,3 +1,4 @@
+import { inEnglish } from "../english";
 import { settle } from "../browser";
 import { afterEach, beforeAll, expect, test } from "bun:test";
 import { createComponent, render } from "@solidjs/web";
@@ -18,7 +19,10 @@ afterEach(() => {
 async function show(source: string): Promise<HTMLElement> {
   const shown = document.createElement("div");
   document.body.append(shown);
-  dispose = render(() => createComponent(Diagram, { source, label: "A flow" }), shown);
+  dispose = render(
+    inEnglish(() => createComponent(Diagram, { source, label: "A flow" })),
+    shown,
+  );
   flush();
   await settle();
   flush();

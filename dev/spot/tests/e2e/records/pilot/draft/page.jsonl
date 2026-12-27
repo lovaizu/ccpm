@@ -1,0 +1,13 @@
+{"at":1798287753910,"kind":"did","name":"open the page","passed":true}
+{"at":1798287753974,"kind":"did","name":"open README.md","passed":true}
+{"at":1798287754041,"kind":"did","name":"show its source","passed":true}
+{"at":1798287754106,"kind":"did","name":"press line 7","passed":true}
+{"at":1798287754118,"kind":"did","name":"write half the comment","passed":true}
+{"at":1798287754257,"kind":"did","name":"open src/tidy/cli.py","passed":true}
+{"at":1798287754332,"kind":"did","name":"open README.md again","passed":true}
+{"at":1798287754369,"kind":"did","name":"press line 7 again","passed":true}
+{"at":1798287754374,"kind":"then","name":"the form holds the text","passed":true,"saw":"Which shell"}
+{"at":1798287754391,"kind":"did","name":"make .spot/ unwritable and send it","passed":true}
+{"at":1798287754409,"kind":"then","name":"the form keeps the text and says why, and no thread shows","passed":true,"saw":"spot: the server returned 500: spot: the change can't be kept: Error: ENOTDIR: not a directory, open '/tmp/spot-e2e-vMCGGq/tidy/.spot/state.json.new'"}
+{"at":1798287754423,"kind":"did","name":"make .spot/ writable and send it again","passed":true}
+{"at":1798287754435,"kind":"then","name":"the comment's thread shows","passed":true,"saw":"Which shell is this for?Waiting⁦Enter⁩ to send · ⁦Shift+Enter⁩ or ⁦Ctrl+J⁩ for a new lineStopResolve"}

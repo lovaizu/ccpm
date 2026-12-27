@@ -6,7 +6,7 @@ import type { Element, ElementContent, Root as HastRoot } from "hast";
 import type { Code, Root } from "mdast";
 import { find, html } from "property-information";
 import { createMemo, Show } from "solid-js";
-import { t } from "../i18n/language";
+import { useWords, type Words } from "../i18n/words";
 import Alert from "./Alert";
 import CodeBlock from "./CodeBlock";
 import Diagram from "./Diagram";
@@ -64,6 +64,7 @@ type How = {
   image?: ShowImage;
   files?: FileLinks;
   translationOf?: TranslationOf;
+  t: Words;
   prose: Map<Block, string>;
   look: Look;
   path: string;
@@ -131,7 +132,7 @@ function plainElement(
   );
 }
 
-function codeOf(code: Code): JSX.Element {
+function codeOf(code: Code, t: Words): JSX.Element {
   const drawing = drawingOf(code);
   if (drawing === "diagram") return <Diagram source={code.value} label={t("markdown.diagram")} />;
   if (drawing === "formula") return <Formula tex={code.value} block />;
@@ -144,6 +145,7 @@ function codeOf(code: Code): JSX.Element {
 }
 
 export function Unrendered(props: { code: Code }) {
+  const t = useWords();
   return (
     <Show when={unrenderedOf(props.code)}>
       {(name) => <p class="mb-1 text-small text-ink-muted">{t("markdown.unrendered", name())}</p>}
@@ -213,7 +215,7 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
     how.leaf === undefined ? rendered() : how.leaf(leaf, rendered);
   if (leaf.type === "code" || leaf.type === "math") {
     const rendered = () =>
-      leaf.type === "code" ? codeOf(leaf) : <Formula tex={leaf.value} block />;
+      leaf.type === "code" ? codeOf(leaf, how.t) : <Formula tex={leaf.value} block />;
     return <div class={classOf("pre", how.look)}>{show(rendered)}</div>;
   }
   if (leaf.type === "yaml") {
@@ -286,12 +288,13 @@ function imageOf(element: Element, how: How, source?: string): JSX.Element {
   const { src, alt, title, width, height } = attributesOf(element);
   const url = source ?? src;
   const text = alt ?? "";
-  if (url === undefined || url === "") return <UnshownImage alt={text} why={t("image.unsafe")} />;
+  if (url === undefined || url === "")
+    return <UnshownImage alt={text} why={how.t("image.unsafe")} />;
   const path = repositoryPathOf(url, how.path);
   if (path === undefined) {
     return <RemoteImage url={url} alt={text} title={title} width={width} height={height} />;
   }
-  if (how.image === undefined) return <UnshownImage alt={text} why={t("image.nowhere")} />;
+  if (how.image === undefined) return <UnshownImage alt={text} why={how.t("image.nowhere")} />;
   return how.image({ path, alt: text, title, width, height });
 }
 
@@ -402,6 +405,7 @@ export default function Markdown(props: {
   /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */
   marking?: (tree: Root) => void;
 }) {
+  const t = useWords();
   const labels = (): Labels => ({
     footnotes: t("markdown.footnotes"),
     backToReference: (reference, again) => t("markdown.backToReference", reference, again ?? 0),
@@ -456,6 +460,7 @@ export default function Markdown(props: {
             image: props.image,
             files: props.files,
             translationOf: props.translationOf,
+            t,
             prose: now.prose,
             look: look(),
             path: props.path ?? "",

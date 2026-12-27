@@ -4,9 +4,9 @@ import type { JSX } from "@solidjs/web";
 import { createUniqueId, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";
-import { t } from "../../i18n/language";
-import { actionOf, keysShown } from "../../state/keys";
-import { showError } from "../../state/notices";
+import { showError } from "../../elements/notices";
+import { useWords } from "../../i18n/words";
+import type { Feedback } from "./feedback";
 
 // Breaks the line where the caret is, as Enter does in a textarea, and tells the textarea's
 // onValueChange of it as of what the user types.
@@ -16,6 +16,7 @@ function breakLine(textarea: HTMLTextAreaElement): void {
 }
 
 function KeyList(props: { keys: string[] }) {
+  const t = useWords();
   return (
     <For each={props.keys}>
       {(key, index) => (
@@ -28,9 +29,10 @@ function KeyList(props: { keys: string[] }) {
   );
 }
 
-function KeysHint(props: { id: string }) {
+function KeysHint(props: { id: string; shown: Feedback["keysShown"] }) {
+  const t = useWords();
   const phrases = () => {
-    const keys = keysShown();
+    const keys = props.shown();
     return [
       { keys: keys.send, does: t("message.toSend") },
       { keys: keys.newline, does: t("message.toBreak") },
@@ -56,11 +58,13 @@ export default function MessageForm(props: {
   label: string;
   draft: string;
   onDraft: (draft: string) => void;
+  keys: Pick<Feedback, "actionOf" | "keysShown">;
   sendLabel: string;
   onSend: () => Promise<void>;
   onCancel?: () => void;
   actions?: JSX.Element;
 }) {
+  const t = useWords();
   // A key pressed again before the server holds the message would send it twice.
   let isSending = false;
   const hint = createUniqueId();
@@ -85,7 +89,7 @@ export default function MessageForm(props: {
         value={props.draft}
         onValueChange={(value) => props.onDraft(value)}
         onKeyDown={(event) => {
-          const action = actionOf(event);
+          const action = props.keys.actionOf(event);
           if (action === undefined) return;
           event.preventDefault();
           if (action === "send") void send();
@@ -95,12 +99,12 @@ export default function MessageForm(props: {
       />
       {/* A button that the row has no room for wraps to the row below, still at the right. */}
       <div class="mt-2 flex flex-wrap items-center justify-end gap-2">
-        <KeysHint id={hint} />
+        <KeysHint id={hint} shown={props.keys.keysShown} />
         {props.actions}
         <Show when={props.onCancel}>
           {(cancel) => <Button onClick={() => cancel()()}>{t("message.cancel")}</Button>}
         </Show>
-        <Show when={keysShown().send.length === 0}>
+        <Show when={props.keys.keysShown().send.length === 0}>
           <Button
             primary
             disabled={props.draft.trim() === ""}

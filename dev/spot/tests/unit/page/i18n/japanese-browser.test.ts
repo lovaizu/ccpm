@@ -1,8 +1,8 @@
 import "../browser";
 import { expect, test } from "bun:test";
+import { browsersLanguage } from "../../../../src/i18n/words";
 
-test("Given a browser in Japanese of Japan, when the page loads, then the document is named Japanese and the page's language is Japanese", async () => {
+test("Given a browser in Japanese of Japan, when its language is asked, then it is Japanese", () => {
   Object.defineProperty(navigator, "language", { value: "ja-JP", configurable: true });
-  const { language } = await import("../../../../src/i18n/language");
-  expect([document.documentElement.lang, language()]).toEqual(["ja", "ja"]);
+  expect(browsersLanguage()).toBe("ja");
 });

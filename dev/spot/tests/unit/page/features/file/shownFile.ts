@@ -1,35 +1,23 @@
-// A file as FileView shows it, its lines as the server answers them, in English, and again as
+// A file as the page shows it, its lines as the server answers them, in English, and again as
 // Claude Code changes it.
-import { commandIdAt, reply } from "../../browser";
-import { createRouter, memoryHistory } from "@solidjs/router";
-import { createComponent } from "@solidjs/web";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
-import FilePage from "../../../../../src/routes/index";
-import { after, mount } from "../../mount";
+import { answerRead } from "../../browser";
+import { after, mountRoute } from "../../mount";
+import { markChanged, open, setLanguage } from "../../rig";
 import { replyToTranslation } from "../../translating";
 
-/**
- * On the page's route, as a rendered Markdown file reads the address for its links. `passages` is
- * how many the case has the page send to be translated.
- */
+/** `passages` is how many the case has the page send to be translated. */
 export async function showFile(path: string, lines: string[], passages = 0): Promise<HTMLElement> {
   setLanguage("en");
   open();
-  reply("POST /api/commands, tree");
   replyToTranslation(passages);
-  const history = memoryHistory(`/?path=${encodeURIComponent(path)}`);
-  const Router = createRouter({ routes: [{ path: "/", component: FilePage }], history });
-  const page = await mount(() => createComponent(Router, {}));
-  settleResult(commandIdAt(-1), { lines });
+  const { shown } = await mountRoute(`/?path=${encodeURIComponent(path)}`);
+  answerRead({ lines }, "/api/file");
   await after(() => {});
-  return page;
+  return shown;
 }
 
 export async function changeFile(path: string, lines: string[]): Promise<void> {
-  reply("POST /api/commands, tree");
   await after(() => markChanged(path));
-  settleResult(commandIdAt(-1), { lines });
+  answerRead({ lines }, "/api/file");
   await after(() => {});
 }

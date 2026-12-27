@@ -1,0 +1,7 @@
+{"at":1798287753823,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798287754325,"kind":"took","id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","command":"comment","params":{"path":"docs/slides.html","start":19,"end":19,"seen":"16\t  <body>\n17\t    <section id=\"1\">\n18\t      <h1>tidy</h1>\n19\t      <p>Clean ends for your text files.</p>\n20\t    </section>\n21\t    <section id=\"2\">\n22\t      <h2>What it trims</h2>","comment":"Say what tidy is in this line."}}
+{"at":1798287754325,"kind":"posted","path":"/results","body":{"id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","result":{"taken":true}},"status":204}
+{"at":1798287754325,"kind":"started","id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","thread":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","agent":"unrecorded ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","asked":"A comment from spot's page on docs/slides.html, line 19:\n\nSay what tidy is in this line.","work":null}
+{"at":1798287754326,"kind":"posted","path":"/states","body":{"id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","state":"doing"},"status":204}
+{"at":1798287754575,"kind":"took","id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","command":"stop","params":{"exchanges":["ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8"]}}
+{"at":1798287754576,"kind":"posted","path":"/endings","body":{"id":"ca1ab7ed-68a2-4f09-996a-0ac84ca9dec8","stopped":true},"status":204}

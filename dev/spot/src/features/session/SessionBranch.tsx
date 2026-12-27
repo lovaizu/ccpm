@@ -2,19 +2,20 @@
 // request.
 import { Show } from "solid-js";
 import { Branch, PullRequest } from "../../elements/Icons";
-import { t } from "../../i18n/language";
-import { session } from "../../state/session";
+import { useWords } from "../../i18n/words";
+import type { Session } from "../../../../../plugins/spot/contract/session";
 
-export default function SessionBranch() {
+export default function SessionBranch(props: { session: Session }) {
+  const t = useWords();
   return (
     <span class="flex min-w-0 items-center gap-3 text-ink-muted">
-      <Show when={session()?.branch}>
+      <Show when={props.session.branch}>
         <span class="flex min-w-0 items-center gap-1.5" title={t("header.branch")}>
           <Branch />
-          <span class="truncate font-mono text-code">{session()?.branch}</span>
+          <span class="truncate font-mono text-code">{props.session.branch}</span>
         </span>
       </Show>
-      <Show when={session()?.pullRequest}>
+      <Show when={props.session.pullRequest}>
         {(pullRequest) => {
           const named = () =>
             t("header.pullRequestIn", pullRequest().number, t(`header.${pullRequest().state}`));

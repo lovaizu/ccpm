@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
   createConfirm,
 } from "@ui-sdk/solid/alert-dialog";
-import { t } from "../i18n/language";
+import { useWords } from "../i18n/words";
 import { buttonClass } from "./Button";
 
 export type Question = { title: string; agree: string };
@@ -21,6 +21,7 @@ export function createAsker(): Asker {
 }
 
 export default function Confirm(props: { asker: Asker }) {
+  const t = useWords();
   return (
     <AlertDialog controller={props.asker.controller}>
       <AlertDialogBackdrop />

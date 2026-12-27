@@ -5,8 +5,9 @@ import { flush } from "solid-js";
 import JsonDocument from "../../../../../../src/features/kinds/json/JsonDocument";
 import { partsOf } from "../../../../../../src/features/kinds/json/document";
 import { valueOf } from "../../../../../../src/features/kinds/json/parse";
-import type { LineRange } from "../../../../../../src/state/feedback";
-import { mount } from "../../../mount";
+import type { LineRange } from "../../../../../../../../plugins/spot/contract/thread";
+import { mountRoute } from "../../../mount";
+import { pickedFile } from "../../../rig";
 
 async function shownOf(
   text: string,
@@ -14,14 +15,15 @@ async function shownOf(
 ): Promise<HTMLElement> {
   const value = await valueOf(text);
   if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
-  return mount(() =>
+  const { shown } = await mountRoute("/", () =>
     createComponent(JsonDocument, {
-      path: "deep.json",
+      file: pickedFile("deep.json"),
       parts: partsOf(value),
       selected: undefined,
       onPick,
     }),
   );
+  return shown;
 }
 
 async function picksOf(text: string, lineFrom1: number): Promise<LineRange[]> {

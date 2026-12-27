@@ -3,6 +3,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, createWriteStream, existsSync, mkdirSync } from "node:fs";
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,9 +11,17 @@ import { stripVTControlCharacters } from "node:util";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
-import gh from "../unit/scripts/recorded/gh-2.105.0.json" with { type: "json" };
-import { caseOf, PLACE, PLUGIN, PULL_REQUEST, type StepName } from "./case";
+import { parsed } from "../../../../plugins/spot/contract/message";
+import gh from "../unit/server/recorded/gh-2.108.0.json" with { type: "json" };
+import {
+  caseOf,
+  KINDS,
+  PLACE,
+  PLUGIN,
+  PULL_REQUEST,
+  VIDEO_PULL_REQUEST,
+  type StepName,
+} from "./case";
 import { ModDouble } from "./mod";
 import { recordingOf, workOf, type Recording, type Work } from "./recorded";
 import { RECORDS, type PageLine, type RunRecord } from "./records";
@@ -21,7 +30,11 @@ export type Spot = {
   url: string;
   project: string;
   workOf: (name: string) => Work;
-  workAt: (index: number) => Promise<{ agent: string; work: string | null }>;
+  workAt: (index: number) => Promise<{ agent: string; work: string | null; asked: string }>;
+  commandsTaken: () => readonly string[];
+  stopServer: () => Promise<void>;
+  /** Gives the ids named to the server as the works that still run. */
+  startServer: () => Promise<string[]>;
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
   then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
 };
@@ -42,8 +55,8 @@ function serve(
   env: Record<string, string | undefined>,
   log: string,
 ): Promise<ChildProcess> {
-  const server = spawn("bun", [join(PLUGIN, "server", "index.ts")], { cwd: project, env });
-  const kept = createWriteStream(log);
+  const server = spawn("bun", [join(PLUGIN, "server", "main.ts")], { cwd: project, env });
+  const kept = createWriteStream(log, { flags: "a" });
   server.stdout.pipe(kept);
   server.stderr.pipe(kept);
   return new Promise((resolve, reject) => {
@@ -54,12 +67,28 @@ function serve(
   });
 }
 
-async function stopAll(mod: ModDouble, server: ChildProcess): Promise<void> {
-  await mod.stop();
+async function exitOf(server: ChildProcess): Promise<void> {
   const exited = new Promise((resolve) => server.once("exit", resolve));
   const late = setTimeout(() => server.kill("SIGKILL"), 5_000);
   if (server.exitCode === null) await exited;
   clearTimeout(late);
+}
+
+async function stopAll(mod: ModDouble, server: ChildProcess): Promise<void> {
+  await mod.stop();
+  await exitOf(server);
+}
+
+// As the mod stops it on /spot:dn.
+function askToStop(socket: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const sent = request({ socketPath: socket, method: "POST", path: "/stop" }, (answer) => {
+      answer.resume();
+      answer.on("end", resolve);
+    });
+    sent.on("error", reject);
+    sent.end();
+  });
 }
 
 function git(project: string, ...args: string[]): string {
@@ -75,7 +104,7 @@ function putGh(bin: string): void {
     join(bin, "gh"),
     [
       "#!/bin/sh",
-      '[ "$*" = "pr view --json baseRefName" ] || { echo "gh double: no record of gh $*" >&2; exit 2; }',
+      '[ "$*" = "pr view --json baseRefName,number,url,state" ] || { echo "gh double: no record of gh $*" >&2; exit 2; }',
       `cat '${bin}/stdout'`,
       `cat '${bin}/stderr' >&2`,
       `exit ${exitCode}`,
@@ -119,6 +148,7 @@ function tookOf(
     claudeCode: recording.claudeCode,
     model: recording.model,
     ...(hasGh ? { gh: gh.gh } : {}),
+    project,
     start: {
       head: git(project, "rev-parse", "HEAD"),
       isClean: git(project, "status", "--porcelain") === "",
@@ -160,6 +190,11 @@ export async function openReadme(page: Page, spot: Spot): Promise<void> {
   await spot.did("open README.md", () =>
     page.getByRole("treeitem", { name: new RegExp(`^${PLACE.path}`) }).click(),
   );
+}
+
+export async function openReadmeSource(page: Page, spot: Spot): Promise<void> {
+  await openReadme(page, spot);
+  await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
 }
 
 export async function expectNoReload(page: Page): Promise<string | undefined> {
@@ -255,7 +290,7 @@ export const test = base.extend<{ spot: Spot }>({
     let server: ChildProcess | undefined;
     const played = caseOf(info.title);
     const recording = recordingOf(played.slug);
-    const hasGh = played.project === PULL_REQUEST;
+    const hasGh = [PULL_REQUEST, VIDEO_PULL_REQUEST, KINDS].includes(played.project);
     try {
       spawnSync("sh", [played.project, project], { stdio: "ignore" });
       if (hasGh) putGh(bin);
@@ -269,19 +304,22 @@ export const test = base.extend<{ spot: Spot }>({
         HOME: home,
         ...(hasGh ? { PATH: `${bin}:${process.env.PATH}` } : {}),
       };
-      server = await serve(
-        project,
-        {
-          ...env,
-          SPOT_TOKEN: token,
-          SPOT_ADDRESS: "127.0.0.1",
-          SPOT_PORT: String(port),
-          SPOT_SOCKET: socket,
-          SPOT_DATA: data,
-        },
-        info.outputPath(RECORDS.server),
-      );
-      const double = new ModDouble(socket, project, env, recording, info.outputPath(RECORDS.mod));
+      const serveWith = (working: string[]) =>
+        serve(
+          project,
+          {
+            ...env,
+            SPOT_TOKEN: token,
+            SPOT_ADDRESS: "127.0.0.1",
+            SPOT_PORT: String(port),
+            SPOT_SOCKET: socket,
+            SPOT_DATA: data,
+            SPOT_WORKING: working.join(","),
+          },
+          info.outputPath(RECORDS.server),
+        );
+      server = await serveWith([]);
+      const double = new ModDouble(socket, project, recording, info.outputPath(RECORDS.mod));
       mod = double;
       await double.start();
       await use({
@@ -293,6 +331,18 @@ export const test = base.extend<{ spot: Spot }>({
           const work = double.works[index];
           if (work === undefined) throw new Error(`the double started no work ${index}`);
           return work;
+        },
+        commandsTaken: () => double.took.map(({ command }) => command),
+        stopServer: async () => {
+          if (server === undefined) return;
+          await askToStop(socket);
+          await exitOf(server);
+        },
+        startServer: async () => {
+          const working = double.working();
+          server = await serveWith(working);
+          await double.postSession();
+          return working;
         },
         did: stepper(info, "did"),
         then: stepper(info, "then"),

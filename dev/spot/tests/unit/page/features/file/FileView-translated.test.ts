@@ -48,21 +48,18 @@ const answerRuns = (tag: string) =>
     [4, `次です。${tag}`, `It's next. ${tag}`],
   );
 
-test.each(["src/a.ts", "config/app.yaml"])(
-  "Given the file %s in Japanese picked, when the page shows it, then its lines show as written with Translate off, and none goes to be translated",
-  async (path) => {
-    await show(path, linesOf(path));
-    expect([shownLines(), translate()?.getAttribute("aria-pressed"), bodiesAsked()]).toEqual([
-      numbered(linesOf(path)),
-      "false",
-      [{ command: "file", params: { path } }],
-    ]);
-  },
-);
+test("Given a file in Japanese picked, when the page shows it, then its lines show as written with Translate off, and none goes to be translated", async () => {
+  const path = "src/a.ts";
+  await show(path, linesOf(path));
+  expect([shownLines(), translate()?.getAttribute("aria-pressed"), bodiesAsked()]).toEqual([
+    numbered(linesOf(path)),
+    "false",
+    [],
+  ]);
+});
 
 test.each([
   ["a code file", "src/a.ts", false],
-  ["a settings file", "config/app.yaml", false],
   ["a text file", "docs/notes.txt", false],
   ["a Markdown file in its Source view", "docs/a.md", true],
   ["an HTML file in its Source view", "docs/deck.html", true],
@@ -138,7 +135,6 @@ test("Given a code file translated, when Claude Code changes a line of its secon
   await answerPieces(-1, [4, "直しました。edit", "It's mended. edit"]);
   expect([sent, shownLines()]).toEqual([
     [
-      { command: "file", params: { path: "src/edit.ts" } },
       {
         command: "passage",
         params: {

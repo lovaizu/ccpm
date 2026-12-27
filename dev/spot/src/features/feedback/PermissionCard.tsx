@@ -1,12 +1,14 @@
 // How a card of a permission request shows in its thread, open and once ended.
 import { For, Match, Show, Switch } from "solid-js";
 import Button from "../../elements/Button";
-import { t } from "../../i18n/language";
-import { permit, type Decision, type Permission } from "../../state/feedback";
-import { showError } from "../../state/notices";
+import { showError } from "../../elements/notices";
+import { useWords } from "../../i18n/words";
+import type { Decision, Permission } from "../../../../../plugins/spot/contract/thread";
+import type { Feedback } from "./feedback";
 import { fieldsOf } from "./permissions";
 
 function Ended(props: { permission: Permission }) {
+  const t = useWords();
   return (
     <p class="text-ink-muted italic">
       <Switch fallback={t("permission.elsewhere")}>
@@ -18,9 +20,14 @@ function Ended(props: { permission: Permission }) {
 }
 
 // The terminal may answer the request first, so the server may refuse the page's decision.
-export default function PermissionCard(props: { id: string; permission: Permission }) {
+export default function PermissionCard(props: {
+  id: string;
+  permission: Permission;
+  onPermit: Feedback["permit"];
+}) {
+  const t = useWords();
   const send = (decision: Decision) =>
-    permit(props.id, props.permission.request, decision).catch(showError);
+    props.onPermit(props.id, props.permission.request, decision).catch(showError);
   return (
     <section
       aria-label={t("permission.card")}

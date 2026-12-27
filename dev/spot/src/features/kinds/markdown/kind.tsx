@@ -2,7 +2,6 @@
 // diff as GitHub does, and translates the rendered prose, and each Source view by its lines.
 import { createMemo, Show } from "solid-js";
 import { proseBlocksOf } from "../../../elements/translation";
-import { translationOfFile } from "../../../state/translations";
 import { elementsOf } from "../../sheet/element";
 import { markdownProse } from "../../sheet/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
@@ -44,6 +43,7 @@ export const markdown: Kind = {
         selected={selected()}
         onPick={onPick}
         translationOf={translation()?.of}
+        file={handed}
       />
     );
     return {
@@ -59,7 +59,7 @@ export const markdown: Kind = {
       const both = sides();
       return both === undefined || !handed.translated()
         ? undefined
-        : translationOfFile(markdownProse(handed.path, proseOnDiff(handed.diff().diff, both)));
+        : handed.translate.file(markdownProse(handed.path, proseOnDiff(handed.diff().diff, both)));
     });
     const shown = createMemo(() => {
       const both = sides();
@@ -77,6 +77,7 @@ export const markdown: Kind = {
             selected={selected()}
             onPick={onPick}
             translationOf={translation()?.of}
+            file={handed}
           />
         )}
       </Show>

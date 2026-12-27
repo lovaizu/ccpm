@@ -1,4 +1,4 @@
-// What of valibot spot's server, mod, and scripts carry in plugins/spot/packages, as the plugin's
+// What of valibot spot's server and mod carry in plugins/spot/packages, as the plugin's
 // users get only the plugin's folder and install no package: the part that valibot.ts names, its
 // types, and its license.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,5 +31,5 @@ writeFileSync(
 // In the form of the page's plugins/spot/dist/LICENSES.md.
 writeFileSync(
   join(OUT, "LICENSES.md"),
-  `# Licenses\n\nspot's server, mod, and scripts bundle dependencies which contain the following licenses:\n\n## valibot - ${version} (${license})\n\n${readFileSync(join(FOLDER, "LICENSE.md"), "utf8").trim()}\n`,
+  `# Licenses\n\nspot's server and mod bundle dependencies which contain the following licenses:\n\n## valibot - ${version} (${license})\n\n${readFileSync(join(FOLDER, "LICENSE.md"), "utf8").trim()}\n`,
 );

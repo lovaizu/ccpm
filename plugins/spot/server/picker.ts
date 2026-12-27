@@ -1,18 +1,19 @@
 // How the user picks a part of an HTML file shown on spot's page, or selects text in it, reads its
 // text in the page's language, and keeps their place in it as the page shows the file again. spot's
 // server puts this script first into the file, so that it runs in the file's frame before the
-// file's own. The messages it trades with the page are in the page's
-// features/kinds/html/htmlPicker.ts.
+// file's own. The messages it trades with the page are in contract/picker.ts.
 //
-// html.ts bundles it with what it imports, as the frame loads nothing but the file.
-import * as v from "../packages/valibot.js";
-import { blockTextsIn, putTranslations, putWritten, type Translated } from "./frameText";
-import { MARK } from "./marks";
+// domain/marks.ts bundles it with what it imports, as the frame loads nothing but the file.
+import {
+  MARK,
+  type Scroll as KeptScroll,
+  SHOWN,
+  toPickerOf,
+  type Translated,
+} from "../contract/picker";
+import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
 (() => {
-  // The attribute of this script's element, the first in the file, that carries the source of the
-  // file that the frame shows, which html.ts puts there. Also in html.ts.
-  const SHOWN = "data-spot-shown";
   const shown = document.querySelector(`script[${SHOWN}]`)?.getAttribute(SHOWN);
   // The presses that, while Point is on, reach none of the file's own handlers, so that a slide
   // framework turns no slide and a link leads nowhere on a pick.
@@ -69,26 +70,6 @@ import { MARK } from "./marks";
     event.stopImmediatePropagation();
   };
 
-  const Scroll = v.object({
-    at: v.array(v.pipe(v.number(), v.integer())),
-    left: v.pipe(v.number(), v.finite()),
-    top: v.pipe(v.number(), v.finite()),
-  });
-
-  type Scroll = v.InferOutput<typeof Scroll>;
-
-  // The frame hears the file's own messages too, which name none of these.
-  const FromPage = v.variant("spot", [
-    v.object({ spot: v.literal("point"), on: v.boolean() }),
-    v.object({ spot: v.literal("reload") }),
-    v.object({ spot: v.literal("restore"), scrolls: v.array(Scroll) }),
-    v.object({ spot: v.literal("translate"), on: v.boolean() }),
-    v.object({
-      spot: v.literal("translations"),
-      translations: v.array(v.object({ text: v.string(), translation: v.string() })),
-    }),
-  ]);
-
   const placeOf = (element: Element): number[] => {
     const at: number[] = [];
     for (let child = element, parent = child.parentElement; parent; parent = child.parentElement) {
@@ -103,10 +84,10 @@ import { MARK } from "./marks";
       document.documentElement,
     );
 
-  let restoring: Scroll[] | undefined;
+  let restoring: KeptScroll[] | undefined;
   let restoringUntil = 0;
 
-  const scrolls = (): Scroll[] =>
+  const scrolls = (): KeptScroll[] =>
     restoring ??
     [...document.querySelectorAll("*")]
       .filter((element) => element.scrollLeft !== 0 || element.scrollTop !== 0)
@@ -117,7 +98,7 @@ import { MARK } from "./marks";
       }));
 
   // A part, or what it scrolls, that has yet to lay out doesn't reach where it goes.
-  const reach = (scroll: Scroll): boolean => {
+  const reach = (scroll: KeptScroll): boolean => {
     const element = elementAt(scroll.at);
     if (element === undefined) return false;
     element.scrollLeft = scroll.left;
@@ -135,7 +116,7 @@ import { MARK } from "./marks";
     else requestAnimationFrame(restoreStep);
   };
 
-  const restore = (back: Scroll[]) => {
+  const restore = (back: KeptScroll[]) => {
     restoring = back;
     restoringUntil = performance.now() + RESTORE_MS;
     restoreStep();
@@ -171,9 +152,8 @@ import { MARK } from "./marks";
   };
 
   window.addEventListener("message", (event: MessageEvent) => {
-    const heard = v.safeParse(FromPage, event.data);
-    if (event.source !== window.parent || !heard.success) return;
-    const message = heard.output;
+    const message = toPickerOf(event.data);
+    if (event.source !== window.parent || message === undefined) return;
     if (message.spot === "point") setPointing(message.on);
     if (message.spot === "reload") {
       window.parent.postMessage({ spot: "place", hash: location.hash, scrolls: scrolls() }, "*");

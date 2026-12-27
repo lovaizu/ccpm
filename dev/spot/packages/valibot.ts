@@ -1,4 +1,4 @@
-// What spot's server, mod, and scripts take of valibot. build.ts bundles these alone, and gives the
+// What spot's server and mod take of valibot. build.ts bundles these alone, and gives the
 // bundle types of these names alone, so that the type checker refuses a name that the bundle lacks.
 export {
   array,

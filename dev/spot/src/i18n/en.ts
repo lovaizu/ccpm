@@ -199,31 +199,16 @@ const en = {
       `spot: can't read Claude Code's keybindings. Until you fix them and reload, send with the button under the field: ${why}`,
     stay: (failed: number, all: number, why: string) =>
       `spot: couldn't delete ${failed} of ${all} threads: ${why}`,
-    notThread: "spot: each thread from the server must be of the form that spot's server writes",
-    notThreads: "spot: the server's threads must be a list",
-    badView: (why: string) => `spot: the server sent a view state that the page can't read: ${why}`,
-    badPreferences: (why: string) =>
-      `spot: the server sent preferences that the page can't read: ${why}`,
-    badSession: (why: string) => `spot: the server sent a session that the page can't read: ${why}`,
+    badAnswer: (why: string) => `spot: the server sent an answer that the page can't read: ${why}`,
     unknownEvent: (event: string) =>
       `spot: the server sent the event ${event}, which this page doesn't know. Reload the page`,
-    notEvent: (event: string) => `spot: the event ${event} must be a JSON object`,
-    notEventText: (event: string, field: string) =>
-      `spot: the event ${event}'s "${field}" must be text`,
-    notKeys: (field: string) => `spot: the keys result's "${field}" must be a list of keystrokes`,
-    notStrings: (command: string, field: string) =>
-      `spot: the ${command} result's "${field}" must be a list of strings`,
-    notText: (command: string, field: string) =>
-      `spot: the ${command} result's "${field}" must be text`,
-    notSides:
-      'spot: the diff result\'s "sides" must be null or an object of the text "old" and "new"',
+    badEvent: (event: string, why: string) =>
+      `spot: the server sent the event ${event}, which the page can't read: ${why}`,
     badTranslation: (why: string) =>
       `spot: Claude Code sent a translation that the page can't read: ${why}`,
     leftOutTranslation: "spot: Claude's translation leaves out some parts, so they show as written",
     unplacedTranslation:
       "spot: the translation of some lines doesn't fit into them, so those lines show as written",
-    came: (what: string, value: string, at: string | null) =>
-      at === null ? `${what}, not ${value}` : `${what}, not ${value} at ${at}`,
   },
 };
 

@@ -3,8 +3,8 @@
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
 import Pickable from "../../elements/Pickable";
-import { t } from "../../i18n/language";
-import type { LineRange } from "../../state/feedback";
+import { useWords } from "../../i18n/words";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "../sheet/ColoredLine";
 import { useRuns } from "../sheet/highlight";
 import { linePicker } from "../sheet/linePick";
@@ -15,6 +15,7 @@ export default function FileLines(props: {
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
 }) {
+  const t = useWords();
   const linesOf = linePicker();
   const runsAt = useRuns(
     () => props.path,

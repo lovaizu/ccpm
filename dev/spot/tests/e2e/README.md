@@ -19,7 +19,8 @@ of either moves the thread when the work ends.
 The question follows the question on no file in
 [spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
 and its reply asks what a worker can answer only with the thread before it. The question is a case
-of its own, as the golden path follows the Walkthrough, which opens a file first.
+of its own, as the golden path follows the Walkthrough, which opens a file first. It ends by
+clearing the comments, as no other case presses **Clear comments**.
 
 The pull request's diff takes PR mode's golden path, the review of a pull request that
 [How it works in spot's README](../../../../plugins/spot/README.md#how-it-works) describes, in the
@@ -31,6 +32,30 @@ The user sends the second comment at once, so that it waits while the first comm
 on the same file. The second comment names the Python version that tidy needs, as tidy's files
 state none, so that the worker makes the fix that the case checks for, where it would rightly ask
 the user which version first.
+
+The other cases stand for what else the user does on the page, one for each.
+
+- The HTML file's case points at a part of a slide and stops the work, and the JSON file's case
+  comments on a value of a list, as each kind of file has its own way to pick a part.
+- The translation's case turns Translate off and on again, as turning it on again takes no new call
+  to a model.
+- The cards' case answers a card of choices and allows a permission request, on the works of
+  [replies.json](../../video/replies.json), which hold both. Its first comment picks a paragraph of
+  the rendered file, the user's first way to comment.
+- The return's case stops the server and starts it again, as after `claude --resume`, and holds the
+  restarted server to the comment's text and the worker's message. It takes a work of
+  replies.json that writes and then takes long enough for the server to start again.
+- The draft's case writes half a comment, opens another file, and comes back, and then sends it
+  while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
+- The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 pixels wide, and
+  holds their parts, headers, and cards apart, and a rendered file to 320 pixels of text: 20
+  full-width characters, about where studies of Japanese find that reading stops getting faster.
+  It finds each part, header, and card by the role and name that the user meets, and one that isn't
+  there is a fault.
+
+The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the
+project of [kinds.sh](kinds.sh), so that tidy itself stays as the recorded works have it. A comment
+that no record holds stays Doing.
 
 A thread is beside its line where its card's top and the top of the line's element lie less than
 the element's height apart, as the lane puts the open thread's card at its element's top.
@@ -51,7 +76,8 @@ dev/spot/node_modules/.bin/playwright test -c dev/spot/tests/e2e
 bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 ```
 
-`--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times.
+`--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times. Six cases run at once,
+for the reason that [playwright.config.ts](playwright.config.ts) gives.
 
 ## Records
 
@@ -80,19 +106,23 @@ copies of the pilot's records.
 
 The double of the mod, [mod.ts](mod.ts), stands in for `hooks/register.ts`, the Claude Code
 session it runs in, and spot's workers, so that each run gets the same work, which live workers
-would vary. It holds each comment and reply by the mod's own command table and queues, so that the
+would vary. It holds each comment and reply by the mod's own prompts and queues, so that the
 comment or reply that waits is the one that the mod holds back. It replays each work at its
 recorded time from the work's start, so that each state lasts on the page as long as it did for
-the user, and a comment sent while another works on its file waits as it did.
+the user, and a comment sent while another works on its file waits as it did. It waits for the
+user's answer to a permission request, stops a work as the user asks, and answers a translation from
+the video's record, by what the page asks.
 
 The double of gh stands in for GitHub's `gh` command in the cases on a pull request, as no pull
 request on GitHub comes from the demo project. It answers by the record that the unit tests' double
-of gh, [gh.ts](../unit/scripts/gh.ts), replays.
+of gh, [gh.ts](../unit/server/gh.ts), replays.
 
-The works come from a record of each case in [recorded/](recorded/), whose `how` says how
-[record.ts](record.ts) got them. The session that records them reads none of the settings,
-plugins, or CLAUDE.md of the user who records it, so that the workers follow no instruction that a
-user of spot doesn't share.
+The works of the golden path, the question, and the pull request's diff come from a record of each
+in [recorded/](recorded/), whose `how` says how [record.ts](record.ts) got them. The session that
+records them reads none of the settings, plugins, or CLAUDE.md of the user who records it, so that
+the workers follow no instruction that a user of spot doesn't share. The cards and the translation
+take the video's [replies.json](../../video/replies.json), whose `how` says how
+[replies.ts](../../video/replies.ts) got it.
 
 Make a case's record again with the Claude Code that changes it, from the top of the repository,
 with the case's slug in `case.ts` and the script that its `project` names:
@@ -127,6 +157,13 @@ in this file's history. Its records and checks gave way to these when spot's wor
    demo project makes anew, so one run of each case on each push that reaches spot is enough.
 4. Three runs of each case, the cases side by side and beside the unit tests: each check passed, and
    the report answered yes each time, so the cases don't lean on each other.
+5. Three runs of each of the eleven cases, by `--repeat-each=3` with `--workers=5`: each check
+   passed, the report answered yes, and each Then held in all three runs of its case.
+   [records/pilot/](records/pilot/) holds a run of each case added since stage 2 in the same way.
+6. Once the server, the mod, and the page were joined, three runs of each of the twelve cases, by
+   `--repeat-each=3` with `--workers=5`: each check passed, the report answered yes, and each Then
+   held in all three runs of its case. [records/pilot/](records/pilot/) holds the first run of each
+   case.
 
 The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
 `mod.jsonl`, as the tests of the checks and of the report read them. The report on

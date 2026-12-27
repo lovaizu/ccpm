@@ -2,7 +2,7 @@
 // styles and its fonts are fetched only once a formula shows, as they're larger than the rest of
 // the page, and its fonts come from spot's server, as the page loads nothing from other sites.
 import { createDeferred, Show } from "solid-js";
-import { t } from "../i18n/language";
+import { useWords } from "../i18n/words";
 import CodeBlock from "./CodeBlock";
 import { whyOf } from "./Failure";
 
@@ -31,6 +31,7 @@ async function typesetOf(tex: string, block: boolean): Promise<Typeset> {
 }
 
 export default function Formula(props: { tex: string; block: boolean }) {
+  const t = useWords();
   const shown = createDeferred(() => typesetOf(props.tex, props.block), {
     loadingValue: undefined,
   });

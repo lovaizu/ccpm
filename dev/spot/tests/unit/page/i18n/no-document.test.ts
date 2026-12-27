@@ -1,19 +1,12 @@
 import { expect, test } from "bun:test";
-import { flush } from "solid-js";
+import { browsersLanguage, makeWords } from "../../../../src/i18n/words";
 
-test("Given no browser, as where the page renders ahead of one, when the language is picked and let go, then words follow it, English after, and nothing else is touched", async () => {
+test("Given no browser, as where the page renders ahead of one, when the browser's language is asked, then it is English, and the words are English", () => {
   Object.defineProperty(globalThis, "navigator", { value: undefined, configurable: true });
-  const { language, setLanguage, t } = await import("../../../../src/i18n/language");
-  const first = language();
-  setLanguage("ja");
-  flush();
-  const picked = [language(), t("lane.cancel")];
-  setLanguage(undefined);
-  flush();
-  expect([typeof document, first, picked, language()]).toEqual([
+  const t = makeWords(browsersLanguage);
+  expect([typeof document, browsersLanguage(), t("lane.cancel")]).toEqual([
     "undefined",
     "en",
-    ["ja", "キャンセル"],
-    "en",
+    "Cancel",
   ]);
 });

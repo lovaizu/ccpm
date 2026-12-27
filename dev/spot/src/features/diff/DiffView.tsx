@@ -1,23 +1,28 @@
 // How the page shows a file's diff with the pull request's base, with the threads on its lines
 // beside its rows, or beside the places where the file's kind lays the diff out otherwise.
-import { createMemo, createSignal } from "solid-js";
-import { t } from "../../i18n/language";
-import { useRefreshOnChange } from "../../state/files";
-import { diffOf, pullRequest } from "../../state/pullRequest";
+import { type Accessor, createMemo, createSignal, untrack } from "solid-js";
+import type { Diff } from "../../../../../plugins/spot/contract/reads";
+import { useWords } from "../../i18n/words";
+import type { Feedback } from "../feedback/feedback";
 import { kindOf } from "../kinds/registry";
 import type { DiffParts, DiffPlaces } from "../sheet/kind";
+import type { OpenFile } from "../sheet/open";
 import { newLinesOf } from "../sheet/patch";
-import Sheet, { kindBody, useKindSheet, topIn } from "../sheet/Sheet";
+import Sheet, { kindBody, type Places, useKindSheet, topIn } from "../sheet/Sheet";
 import DiffLines from "./DiffLines";
 import { rowFrom1Of, rowsOf, type Row } from "./rows";
 
-export default function DiffView(props: { path: string; onClose: () => void }) {
-  const base = createMemo(() => pullRequest().base);
-  const diff = createMemo(() => diffOf(base(), props.path));
-  useRefreshOnChange(diff, () => props.path);
+export default function DiffView(props: {
+  file: OpenFile;
+  feedback: Feedback;
+  diff: Accessor<Diff>;
+}) {
+  const t = useWords();
+  const diff = () => props.diff();
+  const file = untrack(() => props.file);
   const { parts, sheet } = useKindSheet<DiffParts>(
-    () => props.path,
-    (path, shared) => kindOf(path).diff?.({ path, diff, ...shared }) ?? {},
+    file,
+    () => kindOf(props.file.path).diff?.({ ...props.file, diff }) ?? {},
   );
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
@@ -32,20 +37,30 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
     },
     selectedOf: (lines) => lines,
   };
-  const places = () => parts().places?.() ?? onRows;
+  const diffPlaces = () => parts().places?.() ?? onRows;
+  const places = (): Places => {
+    const lines = newLinesOf(diff());
+    const shownAs = diffPlaces();
+    return {
+      lines,
+      rendered: sheet.rendered,
+      elementOn: (range) => shownAs.elementOn(range),
+    };
+  };
   return (
     <Sheet
-      path={props.path}
+      file={props.file}
+      feedback={props.feedback}
       onDiff
-      onClose={() => props.onClose()}
       loading={t("diff.loading")}
-      rendered={sheet.rendered}
       fill={sheet.fill}
       header={sheet.header}
       body={kindBody(parts, (selected, onPick) => (
         <DiffLines
-          path={props.path}
+          path={props.file.path}
           diff={parts().shown?.() ?? diff()}
+          scheme={props.file.scheme()}
+          onCopy={props.file.onCopy}
           selected={selected()}
           onPick={onPick}
           onSelect={onPick}
@@ -55,10 +70,9 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
           }}
         />
       ))}
-      sourceLines={newLinesOf(diff())}
-      elementOn={(range) => places().elementOn(range)}
+      places={places}
       topPxOf={(sheet, element) => {
-        const line = places().frameOf(sheet, element);
+        const line = diffPlaces().frameOf(sheet, element);
         if (line !== undefined) return topIn(sheet, element, line);
         // The threads on the whole file, and on each line that the diff folds until it expands, lie
         // beside the file's header.
@@ -66,7 +80,7 @@ export default function DiffView(props: { path: string; onClose: () => void }) {
         return header === null ? 0 : topIn(sheet, 0, header);
       }}
       selectedOf={(open, thread) =>
-        open?.kind === "form" ? open.range : places().selectedOf(thread?.lines)
+        open?.kind === "form" ? open.range : diffPlaces().selectedOf(thread?.lines)
       }
     />
   );

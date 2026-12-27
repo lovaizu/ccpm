@@ -1,7 +1,8 @@
 // Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,
 // as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
-import type { LineRange } from "../../../state/feedback";
+import { splitLines } from "../../../../../../plugins/spot/contract/reads";
+import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 
 /**
  * `changed` stands for a file that changed after the frame showed it, whose marks may name other
@@ -9,7 +10,7 @@ import type { LineRange } from "../../../state/feedback";
  */
 export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
-// By where each start tag starts, as `<line>:<column>`, the form of spot's server/marks.ts's MARK.
+// By where each start tag starts, as `<line>:<column>`, the form of spot's contract/picker.ts's MARK.
 function linesOfElements(
   node: DefaultTreeAdapterMap["parentNode"],
   lines: Map<string, LineRange>,
@@ -30,11 +31,8 @@ function linesOfElements(
   return lines;
 }
 
-// Split as spot's scripts/file.ts splits the file for the page.
 function holdsLines(shown: string, lines: readonly string[]): boolean {
-  const split = shown.split(/\r?\n/);
-  // The line ending of the last line starts no line of its own.
-  if (split.at(-1) === "") split.pop();
+  const split = splitLines(shown);
   return split.length === lines.length && split.every((line, index) => line === lines[index]);
 }
 

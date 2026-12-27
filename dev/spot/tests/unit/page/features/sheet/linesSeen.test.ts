@@ -1,22 +1,13 @@
 import { expect, test } from "bun:test";
-import { rangeNow, withSeen } from "../../../../../src/features/sheet/linesSeen";
+import { cut, LINES_AROUND, rangeNow } from "../../../../../src/features/sheet/linesSeen";
 
-test("Given a long pick, when its lines seen are taken, then they're the three on each side of its first line and of its last alone", () => {
-  const lines = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`);
-  expect(withSeen({ start: 5, end: 30 }, lines)).toEqual({
-    start: 5,
-    end: 30,
-    seen: [2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33]
-      .map((number) => `${number}\tline ${number}`)
-      .join("\n"),
-  });
-});
-
-test("Given a line of 501 characters beside one of 500, when the lines seen are taken, then the longer alone is cut to 500, with a mark of the cut", () => {
-  expect(withSeen({ start: 1, end: 1 }, ["a".repeat(501), "b".repeat(500)]).seen).toBe(
-    `1\t${"a".repeat(500)}…\n2\t${"b".repeat(500)}`,
+// A pick of one line with the lines seen around it, as the page's route takes them.
+function pickedAt(line: number, lines: string[]) {
+  const seen = lines.flatMap((text, index) =>
+    Math.abs(line - index - 1) <= LINES_AROUND ? [`${index + 1}\t${cut(text)}`] : [],
   );
-});
+  return { start: line, end: line, seen: seen.join("\n") };
+}
 
 test.each([
   {
@@ -68,6 +59,6 @@ test.each([
     movesTo: 4,
   },
 ])("Given $given, when its place now is taken, then $then", ({ seen, now, pick, movesTo }) => {
-  const picked = withSeen({ start: pick, end: pick }, [...seen]);
+  const picked = pickedAt(pick, [...seen]);
   expect(rangeNow(picked, [...now])).toEqual({ ...picked, start: movesTo, end: movesTo });
 });

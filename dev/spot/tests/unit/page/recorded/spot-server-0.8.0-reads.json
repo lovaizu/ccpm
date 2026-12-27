@@ -1,0 +1,75 @@
+{
+  "how": "Recorded from spot's real server, started from plugins/spot/server/main.ts on a repository of its own, on a branch with one changed file, as the page asks each read with the token. gh was a double that replays ../../server/recorded/gh-2.108.0.json: an open pull request, and then a branch with no pull request. The keybindings were then made unreadable, and the repository's .git removed. The recording's folder is named /tmp/spot-recording.",
+  "replies": {
+    "GET /api/tree": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"paths\":[\"a.md\",\"a.txt\",\"deck.html\"]}"
+    },
+    "GET /api/file": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"lines\":[\"# Demo\",\"\",\"More.\"]}"
+    },
+    "GET /api/file, a binary file": {
+      "status": 415,
+      "headers": {
+        "content-type": "text/plain;charset=utf-8"
+      },
+      "body": "spot: a.txt is a binary file; spot shows text files only"
+    },
+    "GET /api/keys": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"submit\":[\"enter\"],\"newline\":[\"shift+enter\",\"ctrl+j\"]}"
+    },
+    "GET /api/pull-request": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"base\":\"3c8eab653836cd278d45637e9824651262a26266\",\"paths\":[\"a.md\"]}"
+    },
+    "GET /api/diff": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"diff\":\"diff --git a/a.md b/a.md\\nindex 0805455..d11d6e8 100644\\n--- a/a.md\\n+++ b/a.md\\n@@ -1 +1,3 @@\\n # Demo\\n+\\n+More.\\n\",\"sides\":{\"old\":\"# Demo\\n\",\"new\":\"# Demo\\n\\nMore.\\n\"}}"
+    },
+    "GET /api/html, a page": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json;charset=utf-8"
+      },
+      "body": "{\"address\":\"/html/kdJx7LJ9SIZ9S3j1aU-L9F/deck.html\"}"
+    },
+    "GET /api/pull-request, gh failed": {
+      "status": 502,
+      "headers": {
+        "content-type": "text/plain;charset=utf-8"
+      },
+      "body": "spot: gh can't name the pull request's base branch: no pull requests found for branch \"no-pr-here\""
+    },
+    "GET /api/keys, unreadable keybindings": {
+      "status": 400,
+      "headers": {
+        "content-type": "text/plain;charset=utf-8"
+      },
+      "body": "spot: /tmp/spot-recording/home/.claude/keybindings.json isn't JSON: JSON Parse error: Expected '}'"
+    },
+    "GET /api/tree, git failed": {
+      "status": 502,
+      "headers": {
+        "content-type": "text/plain;charset=utf-8"
+      },
+      "body": "spot: git can't list the files of /tmp/spot-recording/repo: fatal: not a git repository (or any of the parent directories): .git"
+    }
+  }
+}

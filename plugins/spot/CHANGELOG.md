@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- What you're writing, such as a comment or your picks on a card, now stays as you open another file.
+- Where a file can't be read, its threads and what you're writing in them stay beside it.
+- Turning **Translate** off and on again asks again for the parts that didn't get a whole translation.
+- The file list, files, and diffs open sooner.
+
+### Fixed
+
+- While `gh` is slow to name your pull request, the context used no longer waits for it.
+- Where spot can't write in `.spot/`, the page says why and shows nothing that it didn't save.
+- A worker's answer no longer vanishes without a word when spot's server refuses it, and spot sends it again when the server didn't reply.
+- A setting that you change in one session no longer undoes one that you changed in another.
+- `claude --resume` now starts spot's page again at the same address.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

@@ -1,7 +1,7 @@
+import { restoreView, setAll } from "../../rig";
 import { bodiesAsked, reply } from "../../browser";
 import { expect, test } from "bun:test";
-import { setAll, type Thread } from "../../../../../src/state/feedback";
-import { keepView } from "../../../../../src/state/view";
+import type { Thread } from "../../../../../../../plugins/spot/contract/thread";
 import { after } from "../../mount";
 import { changeFile, showFile } from "./shownFile";
 
@@ -103,6 +103,46 @@ test("Given the comment form open on a line below a thread's, when the file shri
   ]);
 });
 
+async function send(): Promise<unknown> {
+  reply("POST /api/commands, tree");
+  await after(() =>
+    [...(page?.querySelectorAll("button") ?? [])]
+      .find((button) => button.textContent === "Send to Claude Code")
+      ?.click(),
+  );
+  return bodiesAsked().at(-1);
+}
+
+// The text of the file's `line`, which a selection starts or ends in.
+function textAt(line: number): Node {
+  const walker = document.createTreeWalker(
+    page?.querySelector(`[data-line="${line}"]`) ?? document.body,
+    NodeFilter.SHOW_TEXT,
+  );
+  let last: Node | null = null;
+  while (walker.nextNode() !== null) last = walker.currentNode;
+  if (last === null) throw new Error(`the file shows no text on line ${line}`);
+  return last;
+}
+
+test("Given lines 5 to 30 selected, when the user sends a comment on them, then it carries the three lines on each side of the first and of the last alone, a line past 500 characters cut with a mark", async () => {
+  const lines = Array.from({ length: 40 }, (_, index) =>
+    index === 1 ? "a".repeat(501) : `line ${index + 1}`,
+  );
+  await show(lines);
+  getSelection()?.setBaseAndExtent(textAt(5), 0, textAt(30), 4);
+  await after(() => textAt(30).parentElement?.click());
+  await type("Why all these?");
+  const sent = await send();
+  getSelection()?.removeAllRanges();
+  const seen = [2, 3, 4, 5, 6, 7, 8, 27, 28, 29, 30, 31, 32, 33].map(
+    (number) => `${number}\t${number === 2 ? `${"a".repeat(500)}…` : `line ${number}`}`,
+  );
+  expect(sent).toMatchObject({
+    params: { start: 5, end: 30, seen: seen.join("\n") },
+  });
+});
+
 // Its comment carries no lines seen, so its card stays at line 3, which the other card passes.
 const OLDER_THREAD: Thread = {
   id: "older",
@@ -133,7 +173,7 @@ test("Given a sent comment's thread open, when a fix adds lines above its line, 
       exchanges: [{ id: "sent", comment: "The sent one", state: "doing" }],
     },
   ]);
-  keepView({ open: { kind: "thread", id: "sent" } });
+  restoreView({ seen: [], picked: PATH, open: { kind: "thread", id: "sent" } });
   const order = () =>
     [...(page?.querySelectorAll('aside[aria-label="Threads"] .absolute') ?? [])].map((card) =>
       card.textContent.includes("The sent one") ? "sent" : "older",

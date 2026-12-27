@@ -36,4 +36,19 @@ test(QUESTION.title, async ({ page, spot }) => {
     "the reply's first word and result show in the question's thread, and the reply shows Done",
     () => expectDone(exchangeOf(thread, 1), spot.workOf(REPLY.name)),
   );
+
+  await spot.did("press Clear comments and agree", async () => {
+    await page.getByRole("button", { name: "Clear comments" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Clear comments" }).click();
+  });
+  await spot.then("Clear comments takes the thread off the page", async () => {
+    // A folded thread is hidden from its role, so the comment's own words stand for the thread.
+    const asked = page.getByText(ASKED.params.comment);
+    await expect(asked).toHaveCount(0);
+    // What the server keeps, as a reload shows it, once the files and so the threads have come.
+    await page.reload();
+    await expect(page.getByRole("treeitem").first()).toBeVisible();
+    await expect(asked).toHaveCount(0);
+    return { threads: 0 };
+  });
 });

@@ -10,25 +10,21 @@ import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/Lane";
 import PaneHeader from "../../elements/PaneHeader";
-import { t } from "../../i18n/language";
-import {
-  hasUnseenMessage,
-  type LineRange,
-  resolveAll,
-  stateOfThread,
-  type Thread,
-} from "../../state/feedback";
-import { showError } from "../../state/notices";
+import { showError } from "../../elements/notices";
+import { useWords, type Words } from "../../i18n/words";
+import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
 import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
 import { beyondOf, type View } from "./edges";
 import { namePartsOf } from "./place";
+import { type Feedback, hasUnseenMessage, stateOfThread } from "./feedback";
 import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
 
 // On one line beside the state and the arrow, which stay in view: the path gives up its room first,
 // cut short from its start, as a box written right to left puts the ellipsis there.
 function Name(props: { range: LineRange | undefined }) {
-  const parts = () => namePartsOf(props.range);
+  const t = useWords();
+  const parts = () => namePartsOf(t, props.range);
   return (
     <span class="flex min-w-0 font-semibold">
       <span class="max-w-full shrink-0 overflow-hidden text-ellipsis whitespace-pre">
@@ -43,7 +39,8 @@ function Name(props: { range: LineRange | undefined }) {
   );
 }
 
-function Row(props: { thread: Thread }) {
+function Row(props: { thread: Thread; isSeen: Feedback["isSeen"] }) {
+  const t = useWords();
   return (
     <span class="flex min-w-0 flex-1 items-center gap-2 py-2">
       <Show when={props.thread.path !== undefined}>
@@ -52,7 +49,7 @@ function Row(props: { thread: Thread }) {
       <span class="min-w-0 flex-1 truncate font-normal text-ink-muted">
         {props.thread.exchanges[0]?.comment}
       </span>
-      <Show when={hasUnseenMessage(props.thread)}>
+      <Show when={hasUnseenMessage(props.thread, props.isSeen)}>
         <span class="flex shrink-0 items-center gap-1 font-semibold text-spot">
           <Dot />
           {t("lane.newAnswer")}
@@ -65,7 +62,7 @@ function Row(props: { thread: Thread }) {
   );
 }
 
-function questionOf(count: number) {
+function questionOf(t: Words, count: number) {
   return {
     title: t("lane.askTitle", count),
     agree: t("lane.clear"),
@@ -127,7 +124,9 @@ export default function ThreadLane(props: {
   open: string | undefined;
   onOpen: (id: string | undefined) => void;
   form: { element: number; view: JSX.Element } | undefined;
+  feedback: Feedback;
 }) {
+  const t = useWords();
   const groups = createMemo(() =>
     groupsOf(props.threads, props.elementOf, props.topPxOf, props.open),
   );
@@ -162,7 +161,9 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
-  const beyond = createMemo(() => beyondOf(groups(), view(), hasUnseenMessage));
+  const beyond = createMemo(() =>
+    beyondOf(groups(), view(), (thread: Thread) => hasUnseenMessage(thread, props.feedback.isSeen)),
+  );
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
     const id = group?.threads[0]?.id;
@@ -174,8 +175,8 @@ export default function ThreadLane(props: {
   const asker = createAsker();
   const clear = async () => {
     const ids = props.threads.map((thread) => thread.id);
-    if (!(await asker(questionOf(ids.length)))) return;
-    await resolveAll(ids).catch(showError);
+    if (!(await asker(questionOf(t, ids.length)))) return;
+    await props.feedback.resolve(ids).catch(showError);
   };
   return (
     <aside
@@ -225,11 +226,15 @@ export default function ThreadLane(props: {
                       {(thread) => (
                         <Fold
                           value={thread().id}
-                          title={<Row thread={thread()} />}
+                          title={<Row thread={thread()} isSeen={props.feedback.isSeen} />}
                           foldLabel={t("lane.fold")}
                           onOpen={(id) => props.onOpen(id)}
                         >
-                          <ThreadChat thread={thread()} open={thread().id === props.open} />
+                          <ThreadChat
+                            thread={thread()}
+                            open={thread().id === props.open}
+                            feedback={props.feedback}
+                          />
                         </Fold>
                       )}
                     </For>

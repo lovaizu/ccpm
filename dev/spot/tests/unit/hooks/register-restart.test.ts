@@ -1,6 +1,16 @@
 import { expect, test } from "bun:test";
 import { eventOf, settle, type Engine } from "./engine";
-import { bodyOf, COMMENT, commentWorking, spawnedEnv, started, up } from "./mod";
+import {
+  bodyOf,
+  COMMENT,
+  commentWorking,
+  NEXT,
+  NEXT_COMMENT,
+  pullCommands,
+  spawnedEnv,
+  started,
+  up,
+} from "./mod";
 
 const THREAD_POSTS = ["http://spot/messages", "http://spot/states", "http://spot/endings"];
 
@@ -43,4 +53,17 @@ test("Given a comment's worker at work, when /spot:dn runs, the worker writes to
       ["http://spot/states", { id: COMMENT, state: "done" }],
     ],
   ]);
+});
+
+test("Given a comment that waits on the file of a comment at work, when /spot:dn and then /spot:up run, then the next server starts told that both still run", async () => {
+  const engine = await started();
+  await up(engine);
+  await commentWorking(engine);
+  engine.answer("session.append", "session.append, a note");
+  await pullCommands(engine, [NEXT_COMMENT]);
+  await down(engine);
+  await up(engine);
+  expect(String(spawnedEnv(engine, -1).SPOT_WORKING).split(",").sort()).toEqual(
+    [COMMENT, NEXT].sort(),
+  );
 });

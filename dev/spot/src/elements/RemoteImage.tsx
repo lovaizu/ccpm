@@ -1,7 +1,7 @@
 // How an image of another site shows in rendered Markdown: loaded from the site, as GitHub shows one
 // through its proxy and VS Code shows one, telling the site nothing of the page it shows on.
 import { createSignal, Show } from "solid-js";
-import { t } from "../i18n/language";
+import { useWords } from "../i18n/words";
 import UnshownImage from "./UnshownImage";
 
 /** An `http:` address isn't loaded, as it would travel unguarded. */
@@ -12,6 +12,7 @@ export default function RemoteImage(props: {
   width: string | undefined;
   height: string | undefined;
 }) {
+  const t = useWords();
   const [failed, setFailed] = createSignal(false);
   const secure = () => /^https:/i.test(props.url);
   return (

@@ -5,11 +5,19 @@
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
-import type { Ready } from "../../../../../plugins/spot/server/events";
-import { preferencesOf } from "../../../../../plugins/spot/server/preferences";
-import { sessionOf } from "../../../../../plugins/spot/server/session";
-import { Thread } from "../../../../../plugins/spot/server/thread";
-import { viewOf } from "../../../../../plugins/spot/server/view";
+import type { Ready } from "../../../../../plugins/spot/contract/events";
+import { preferencesOf } from "../../../../../plugins/spot/contract/preferences";
+import {
+  diffOf,
+  fileLinesOf,
+  htmlAddressOf,
+  keysOf,
+  pullRequestFilesOf,
+  treeOf,
+} from "../../../../../plugins/spot/contract/reads";
+import { sessionOf } from "../../../../../plugins/spot/contract/session";
+import { Thread } from "../../../../../plugins/spot/contract/thread";
+import { viewOf } from "../../../../../plugins/spot/contract/view";
 import chromium from "./recorded/chromium-160.json";
 import server from "./recorded/spot-server-0.1.0.json";
 import htmlView from "./recorded/spot-server-0.2.0-html-view.json";
@@ -17,6 +25,7 @@ import permissions from "./recorded/spot-server-0.2.0-permissions.json";
 import stop from "./recorded/spot-server-0.2.0-stop.json";
 import workers from "./recorded/spot-server-0.3.0-workers.json";
 import parts from "./recorded/spot-server-0.7.0-parts.json";
+import repository from "./recorded/spot-server-0.8.0-reads.json";
 
 export const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
 export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
@@ -40,6 +49,7 @@ const replies = {
   ...stop.replies,
   ...workers.replies,
   ...parts.replies,
+  ...repository.replies,
 };
 
 export type ReplyName = keyof typeof replies;
@@ -53,8 +63,11 @@ export type Asked = {
 
 export const asked: Asked[] = [];
 
+/** Of each command that the page sent. */
 export function bodiesAsked(): unknown[] {
-  return asked.map(({ body }): unknown => JSON.parse(body ?? "{}"));
+  return asked
+    .filter(({ path }) => path === "/api/commands")
+    .map(({ body }): unknown => JSON.parse(body ?? "{}"));
 }
 
 type Way =
@@ -69,13 +82,64 @@ type Way =
   | { fails: "the server stopped" };
 
 const ways: Way[] = [];
+type Held = { path: keyof typeof CHECKS; answer(response: Response): void };
+const reads: Held[] = [];
+let preferences: Record<string, unknown> = {};
+
+function keeps(change: Record<string, unknown>): Record<string, unknown> {
+  preferences = Object.fromEntries(
+    Object.entries({ ...preferences, ...change }).filter(([, value]) => value !== null),
+  );
+  return preferences;
+}
 const commands: { id: string; command: string }[] = [];
 
 afterEach(() => {
   asked.length = 0;
   ways.length = 0;
   commands.length = 0;
+  reads.length = 0;
+  preferences = {};
 });
+
+// The requests that the page reads the repository by. One that the case queued no reply for waits
+// until the case answers it, with the lines or paths that the case's Given names, in the form that
+// the contract checks.
+const CHECKS = {
+  "/api/tree": treeOf,
+  "/api/file": fileLinesOf,
+  "/api/keys": keysOf,
+  "/api/pull-request": pullRequestFilesOf,
+  "/api/diff": diffOf,
+  "/api/html": htmlAddressOf,
+} as const;
+
+// The read asked last of those at `path`, or of all but the keys, which each page asks of its own.
+function heldAt(path: keyof typeof CHECKS | undefined): Held {
+  const at = reads.findLastIndex((each) =>
+    path === undefined ? each.path !== "/api/keys" : each.path === path,
+  );
+  const [held] = at === -1 ? [] : reads.splice(at, 1);
+  if (held === undefined) throw new Error(`the page waits on no read of ${path ?? "a file"}`);
+  return held;
+}
+
+export function answerRead(body: unknown, path?: keyof typeof CHECKS): void {
+  const held = heldAt(path);
+  CHECKS[held.path](body);
+  held.answer(Response.json(body));
+}
+
+/** Only for a case whose Given names an answer of a shape that spot's server never sends. */
+export function answerReadBadly(body: unknown): void {
+  heldAt(undefined).answer(Response.json(body));
+}
+
+export function refuseRead(name: ReplyName, path?: keyof typeof CHECKS): string {
+  const { status, body } = replies[name];
+  heldAt(path).answer(new Response(body, { status }));
+  return body;
+}
 
 export function reply(...names: ReplyName[]): void {
   for (const name of names) ways.push({ reply: name, then: "stays open" });
@@ -225,7 +289,45 @@ async function fetchDouble(input: RequestInfo | URL, init: RequestInit = {}): Pr
     headers,
     ...(body !== undefined && { body: String(body) }),
   });
-  const way = ways.shift();
+  return served(url, init);
+}
+
+function isReadPath(path: string): path is keyof typeof CHECKS {
+  return path in CHECKS;
+}
+
+// How the case has the request answered: a read waits, unless the case queued its reply, and the
+// server's answers to what the page keeps need no reply of the case's.
+function served(url: URL, init: RequestInit): Response | Promise<Response> {
+  const method = init.method ?? "GET";
+  const path = url.pathname;
+  const [next] = ways;
+  const queued = next !== undefined && "reply" in next ? next.reply : undefined;
+  const isFailing = next !== undefined && "fails" in next;
+  if (method === "GET" && isReadPath(path)) {
+    if (!isFailing && queued?.startsWith(`GET ${path}`) !== true) {
+      return new Promise((answer) => reads.push({ path, answer }));
+    }
+  }
+  if (path === "/api/view" && !isFailing && queued?.startsWith("PUT ") !== true) {
+    // The server answers a view that the page keeps with nothing to read.
+    return new Response(null, { status: 204 });
+  }
+  if (method === "PATCH" && path === "/api/preferences" && !isFailing) {
+    return patched(queued, url, init);
+  }
+  return answered(ways.shift(), url, init);
+}
+
+// The server answers a change of the preferences with the whole of what it then keeps, unless the
+// case queued a refusal of it.
+function patched(queued: string | undefined, url: URL, init: RequestInit) {
+  if (queued?.startsWith("PUT ") === true) return answered(ways.shift(), url, init);
+  const change = v.parse(v.record(v.string(), v.unknown()), JSON.parse(String(init.body)));
+  return Response.json(keeps(change));
+}
+
+async function answered(way: Way | undefined, url: URL, init: RequestInit): Promise<Response> {
   if (way === undefined) throw new Error(`the browser's double has no reply for ${url.pathname}`);
   if ("fails" in way) throw errorOf(chromium.errors["fetch with the server stopped"]);
   await way.after;
@@ -290,16 +392,53 @@ export function fillRoom(): () => void {
   return () => put(room);
 }
 
-export async function settle(): Promise<void> {
-  for (let round = 0; round < 50; round++) await new Promise((resolve) => setTimeout(resolve, 0));
+// The rounds with nothing drawn after which the page counts as still, and the most that a case
+// waits for that, as a ring that turns may never let it be.
+const STILL_ROUNDS = 8;
+const MOST_ROUNDS = 50;
+const DRAWN: MutationObserverInit = {
+  subtree: true,
+  childList: true,
+  attributes: true,
+  characterData: true,
+};
+
+async function untilStill(nextRound: (done: () => void) => void): Promise<void> {
+  let changes = 0;
+  const observer = new MutationObserver(() => changes++);
+  const watched = new Set<Node>();
+  // A diff is drawn in a shadow root, whose changes the document's observer doesn't see.
+  const watch = (root: Document | ShadowRoot) => {
+    if (!watched.has(root)) {
+      watched.add(root);
+      observer.observe(root, DRAWN);
+      changes++;
+    }
+    for (const element of root.querySelectorAll("*")) {
+      if (element.shadowRoot !== null) watch(element.shadowRoot);
+    }
+  };
+  let still = 0;
+  for (let round = 0; round < MOST_ROUNDS && still < STILL_ROUNDS; round++) {
+    const before = changes;
+    watch(document);
+    await new Promise<void>(nextRound);
+    changes += observer.takeRecords().length;
+    still = changes === before ? still + 1 : 0;
+  }
+  observer.disconnect();
+}
+
+export function settle(): Promise<void> {
+  return untilStill((done) => setTimeout(done, 0));
 }
 
 /**
  * For a case on bun:test's fake clock, by setImmediate, which the clock leaves running. A frame's
  * load comes by the clock, so a case that shows one settles by settle().
  */
-export async function settleOnFakeClock(): Promise<void> {
-  for (let round = 0; round < 50; round++) await new Promise((resolve) => setImmediate(resolve));
+export function settleOnFakeClock(): Promise<void> {
+  return untilStill((done) => setImmediate(done));
 }
 
 export async function notices(): Promise<Array<{ type: string; title: unknown }>> {

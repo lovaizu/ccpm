@@ -6,13 +6,13 @@ import {
   parsePatchFiles,
   type OnDiffLineClickProps,
 } from "@pierre/diffs";
-import { createEffect, onSettled, Show } from "solid-js";
+import { createEffect, onSettled, Show, untrack } from "solid-js";
 import Hint from "../../elements/Hint";
-import { t } from "../../i18n/language";
-import { copySelected } from "../../state/copied";
-import type { LineRange } from "../../state/feedback";
-import { useScheme } from "../../state/preferences";
-import type { Diff } from "../../state/pullRequest";
+import { useWords } from "../../i18n/words";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
+import type { Scheme } from "../../../../../plugins/spot/contract/preferences";
+import type { Point } from "../../elements/CopiedNotice";
+import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import { THEMES } from "../sheet/highlight";
 import { languageOfDiff } from "./colors";
 import { linesSelected, type Selected } from "../sheet/textPick";
@@ -36,12 +36,14 @@ const SIDES = { old: "deletions", new: "additions" } as const;
 export default function DiffLines(props: {
   path: string;
   diff: Diff;
+  scheme: Scheme;
+  onCopy: (text: string, at: Point) => void;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
   onSelect: (range: LineRange) => void;
   onRows: (rowAt: (row: Row) => HTMLElement | undefined) => void;
 }) {
-  const [inUse] = useScheme();
+  const t = useWords();
   const linesOf = diffPicker();
   let host: HTMLDivElement | undefined;
   const shownRows = () => host?.querySelector("diffs-container")?.shadowRoot ?? undefined;
@@ -64,7 +66,7 @@ export default function DiffLines(props: {
     overflow: "scroll",
     disableFileHeader: true,
     theme: THEMES,
-    themeType: inUse(),
+    themeType: untrack(() => props.scheme),
     unsafeCSS: PAGE_LOOK,
     onLineClick: pick,
     onLineNumberClick: pick,
@@ -74,7 +76,7 @@ export default function DiffLines(props: {
     const now = selected();
     const lines = shown && now && linesSelected(now, framesOfDiff(shown));
     if (lines === undefined) return;
-    void copySelected(lines.text, { x: event.clientX, y: event.clientY });
+    props.onCopy(lines.text, { x: event.clientX, y: event.clientY });
     props.onSelect(lines);
   };
   onSettled(() => () => view.cleanUp());
@@ -118,7 +120,10 @@ export default function DiffLines(props: {
             },
       ),
   );
-  createEffect(inUse, (scheme) => view.setThemeType(scheme));
+  createEffect(
+    () => props.scheme,
+    (scheme) => view.setThemeType(scheme),
+  );
   return (
     <Show when={props.diff.diff !== ""} fallback={<Hint>{t("diff.same")}</Hint>}>
       <div

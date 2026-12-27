@@ -1,8 +1,7 @@
 // What the header tells of spot itself, as a developer tool keeps it in About.
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { Show } from "solid-js";
-import { t } from "../../i18n/language";
-import { version } from "../../state/session";
+import { useWords } from "../../i18n/words";
 
 const REPOSITORY = "https://github.com/lovaizu/ccpm";
 // The licenses of the packages that the page bundles, which its build writes beside the page.
@@ -10,7 +9,8 @@ const THIRD_PARTY = "/LICENSES.md";
 
 const LINK = "underline decoration-input underline-offset-2 hover:decoration-ink";
 
-export default function About() {
+export default function About(props: { version: string }) {
+  const t = useWords();
   return (
     <Popover>
       <PopoverTrigger
@@ -22,7 +22,7 @@ export default function About() {
       <PopoverContent align="start" class="flex w-64 flex-col gap-1 rounded-panel p-3 text-body">
         <PopoverTitle class="text-body font-semibold">
           spot
-          <Show when={version()}>
+          <Show when={props.version}>
             {(shown) => (
               <span class="font-normal text-ink-muted"> {t("about.version", shown())}</span>
             )}

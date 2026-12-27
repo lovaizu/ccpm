@@ -1,0 +1,18 @@
+{
+ "case": "Given a comment half written on README.md, when the user opens src/tidy/cli.py, comes back, and opens the form again, then sends it while .spot/ can't be written and again once it can, then the text is there, the form keeps it and says why with no thread, and then its thread shows",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "project": "/tmp/spot-e2e-vMCGGq/tidy",
+ "start": {
+  "head": "075e4986af40dac7344f95632c211cef9d792a65",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

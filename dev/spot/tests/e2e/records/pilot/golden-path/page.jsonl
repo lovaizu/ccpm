@@ -1,17 +1,17 @@
-{"at":1798120939050,"kind":"did","name":"open the page","passed":true}
-{"at":1798120939366,"kind":"did","name":"open README.md","passed":true}
-{"at":1798120939561,"kind":"did","name":"show its source","passed":true}
-{"at":1798120939599,"kind":"did","name":"press line 5","passed":true}
-{"at":1798120939643,"kind":"did","name":"press line 9 with Shift","passed":true}
-{"at":1798120939655,"kind":"did","name":"write the comment and send it","passed":true}
-{"at":1798120941962,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"Looking at what Python tidy needs and whether this section says it."}}
-{"at":1798120942985,"kind":"then","name":"the thread gains nothing to scroll while Doing's ring turns","passed":true,"saw":{"turns":1.0166140000000001,"overflowPx":0}}
-{"at":1798120952406,"kind":"then","name":"the state's line and the row under the reply field keep their heights from Doing to Done","passed":true,"saw":{"doingPx":{"state":21,"row":84},"donePx":{"state":21,"row":84}}}
-{"at":1798120952417,"kind":"then","name":"the comment's result shows in its thread, and the comment shows Done","passed":true,"saw":{"stand":"Done","messages":["Looking at what Python tidy needs and whether this section says it.","tidy doesn't set a Python version anywhere. Its pyproject.toml has no requires-python, and the code uses only basic standard library features that should work on any Python 3. Should I set a minimum and add it to this section?"]}}
-{"at":1798120952423,"kind":"then","name":"Stop keeps its place in the row, hidden, once Done","passed":true,"saw":{"stop":"hidden"}}
-{"at":1798120952436,"kind":"did","name":"write the reply and send it","passed":true}
-{"at":1798120952538,"kind":"then","name":"the reply goes to the worker of its thread","passed":true,"saw":{"worker":"a24bcab7b779b412e","agent":"a24bcab7b779b412e","work":"reply"}}
-{"at":1798120960939,"kind":"then","name":"the reply's first word and result show in the thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["I'll go with the recommended option: Python 3.11 or later, stated in this section and in pyproject.toml.","Done. The Installation section now says tidy needs Python 3.11 or later, and pyproject.toml now requires the same version, so pip won't install it on older Pythons."]}}
-{"at":1798120960947,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.11 or later. Install it with pip:","load":"first"}}
-{"at":1798120960973,"kind":"did","name":"press Resolve","passed":true}
-{"at":1798120961048,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}
+{"at":1798287753911,"kind":"did","name":"open the page","passed":true}
+{"at":1798287753972,"kind":"did","name":"open README.md","passed":true}
+{"at":1798287754041,"kind":"did","name":"show its source","passed":true}
+{"at":1798287754106,"kind":"did","name":"press line 5","passed":true}
+{"at":1798287754137,"kind":"did","name":"press line 9 with Shift","passed":true}
+{"at":1798287754152,"kind":"did","name":"write the comment and send it","passed":true}
+{"at":1798287756473,"kind":"then","name":"the comment shows Doing, with its worker's first word in its thread","passed":true,"saw":{"stand":"Doing","firstWord":"Looking at what Python tidy needs and whether this section says it."}}
+{"at":1798287757495,"kind":"then","name":"the thread gains nothing to scroll while Doing's ring turns","passed":true,"saw":{"turns":1.0165539999999997,"overflowPx":0}}
+{"at":1798287766903,"kind":"then","name":"the state's line and the row under the reply field keep their heights from Doing to Done","passed":true,"saw":{"doingPx":{"state":21,"row":63},"donePx":{"state":21,"row":63}}}
+{"at":1798287766912,"kind":"then","name":"the comment's result shows in its thread, and the comment shows Done","passed":true,"saw":{"stand":"Done","messages":["Looking at what Python tidy needs and whether this section says it.","tidy doesn't set a Python version anywhere. Its pyproject.toml has no requires-python, and the code uses only basic standard library features that should work on any Python 3. Should I set a minimum and add it to this section?"]}}
+{"at":1798287766918,"kind":"then","name":"Stop keeps its place in the row, hidden, once Done","passed":true,"saw":{"stop":"hidden"}}
+{"at":1798287766933,"kind":"did","name":"write the reply and send it","passed":true}
+{"at":1798287767287,"kind":"then","name":"the reply goes to the worker of its thread","passed":true,"saw":{"worker":"a24bcab7b779b412e","agent":"a24bcab7b779b412e","work":"reply","asked":"The user's reply in the thread:\n\nFix it so."}}
+{"at":1798287775169,"kind":"then","name":"the reply's first word and result show in the thread, and the reply shows Done","passed":true,"saw":{"stand":"Done","messages":["I'll go with the recommended option: Python 3.11 or later, stated in this section and in pyproject.toml.","Done. The Installation section now says tidy needs Python 3.11 or later, and pyproject.toml now requires the same version, so pip won't install it on older Pythons."]}}
+{"at":1798287775175,"kind":"then","name":"the fixed file shows with no reload","passed":true,"saw":{"added":"tidy needs Python 3.11 or later. Install it with pip:","load":"first"}}
+{"at":1798287775200,"kind":"did","name":"press Resolve","passed":true}
+{"at":1798287775295,"kind":"then","name":"Resolve takes the thread off the page","passed":true,"saw":{"threads":0}}

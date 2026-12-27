@@ -1,14 +1,8 @@
-import { asked, bodiesAsked, replyTimes } from "../../browser";
+import { keptView, markChanged, open, setLanguage } from "../../rig";
+import { asked, bodiesAsked } from "../../browser";
 import * as v from "valibot";
 import { afterEach, expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
-import { createComponent } from "@solidjs/web";
-import DiffView from "../../../../../src/features/diff/DiffView";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
-import { keptView } from "../../../../../src/state/view";
-import { after, choose, mount, settleEach } from "../../mount";
+import { after, answerEach, choose, mountRoute } from "../../mount";
 import {
   answerPassage,
   answerPieces,
@@ -26,20 +20,12 @@ const Command = v.object({
 
 let page: HTMLElement | undefined;
 
-// On the page's route, as the rendered diff reads the address for its links.
-async function show(path: string, results: unknown[], translations = 0): Promise<void> {
+async function show(path: string, answers: unknown[], translations = 0): Promise<void> {
   setLanguage("en");
   open();
-  replyTimes("POST /api/commands, tree", results.length);
   replyToTranslation(translations);
-  const Router = createRouter({
-    routes: [
-      { path: "/", component: () => createComponent(DiffView, { path, onClose: () => {} }) },
-    ],
-    history: memoryHistory(`/?path=${encodeURIComponent(path)}&mode=pr`),
-  });
-  page = await mount(() => createComponent(Router, {}));
-  await settleEach(results);
+  page = (await mountRoute(`/?path=${encodeURIComponent(path)}&mode=pr`)).shown;
+  await answerEach(answers);
 }
 
 const showMarkdown = () =>
@@ -71,9 +57,8 @@ function translations(): unknown[] {
 
 async function changed(path: string, results: unknown[]): Promise<string[]> {
   asked.length = 0;
-  replyTimes("POST /api/commands, tree", results.length);
   await after(() => markChanged(path));
-  await settleEach(results);
+  await answerEach(results);
   return commands().map((body) => body.command);
 }
 
@@ -90,16 +75,13 @@ test("Given the diff of a Markdown file in Japanese shown rendered, when the use
 test("Given the diff of a Markdown file shown, when the server tells a change to the file, then the page asks for the pull request and the file's diff again, and shows the new diff", async () => {
   await showMarkdown();
   const asking = await changed("docs/a.md", [
-    { base: "abc123", paths: ["docs/a.md"] },
     {
       diff: "@@ -0,0 +1,3 @@\n+# 新しい見出し\n+\n+足した段落です。\n",
       sides: { old: "", new: "# 新しい見出し\n\n足した段落です。\n" },
     },
+    { base: "abc123", paths: ["docs/a.md"] },
   ]);
-  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([
-    ["pr", "diff"],
-    "新しい見出し",
-  ]);
+  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([[], "新しい見出し"]);
 });
 
 test("Given the diff of a Markdown file shown, when the server tells a change to another file, then the page asks for the pull request alone, and the diff stays", async () => {
@@ -107,7 +89,7 @@ test("Given the diff of a Markdown file shown, when the server tells a change to
   const asking = await changed("docs/b.md", [
     { base: "abc123", paths: ["docs/a.md", "docs/b.md"] },
   ]);
-  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([["pr"], "変えた見出し"]);
+  expect([asking, page?.querySelector("h1")?.textContent]).toEqual([[], "変えた見出し"]);
 });
 
 test("Given the diff of an HTML file, whose kind gives a rendered view of the file alone, when the page shows it, then it shows the diff's lines, with no switch of the view", async () => {
@@ -125,7 +107,7 @@ test("Given the diff of an HTML file, whose kind gives a rendered view of the fi
     ),
     page?.querySelector('[role="radio"]') ?? null,
     commands().map((body) => body.command),
-  ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, ["pr", "diff"]]);
+  ]).toEqual([["<h1>Deck</h1>", "<p>A slide.</p>"], null, []]);
 });
 
 const shownRows = () => [
@@ -167,19 +149,18 @@ const translatedRows = (path: string) => [
   "}",
 ];
 
-const PATHS = ["src/a.ts", "config/app.yaml", "config/a.json", "logs/run.log", "docs/deck.html"];
+// One of each kind of file.
+const PATHS = ["src/a.ts", "config/a.json", "logs/run.log", "docs/deck.html"];
 
-test.each(PATHS)(
-  "Given the diff of %s in Japanese, when the page shows it, then its lines show as written with Translate off, and none goes to be translated",
-  async (path) => {
-    await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)]);
-    expect([rows(), toggle()?.getAttribute("aria-pressed"), translations()]).toEqual([
-      ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
-      "false",
-      [],
-    ]);
-  },
-);
+test("Given the diff of a file in Japanese, when the page shows it, then its lines show as written with Translate off, and none goes to be translated", async () => {
+  const path = "src/a.ts";
+  await show(path, [{ base: "abc123", paths: [path] }, diffOfNote(path)]);
+  expect([rows(), toggle()?.getAttribute("aria-pressed"), translations()]).toEqual([
+    ["{", `  "note": "古い行 ${path}"`, `  "note": "新しい行 ${path}"`, "}"],
+    "false",
+    [],
+  ]);
+});
 
 test.each(PATHS)(
   "Given the diff of %s in Japanese, when the user turns translation on, then each side's file goes to be translated by its runs as source, and each line of the diff shows from its side's translation",

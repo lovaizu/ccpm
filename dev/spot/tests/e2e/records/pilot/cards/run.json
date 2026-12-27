@@ -1,0 +1,19 @@
+{
+ "case": "Given tidy on a pull request that adds --tabs, when the user comments on a paragraph of README.md as rendered, picks the recommended option on the card, then comments on the last slide's commands and allows the permission card, then the reply names the option and the fix shows in the file, and the second card ends as allowed with the slide's fix",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.346",
+ "model": "claude-opus-5-5",
+ "gh": "2.108.0",
+ "project": "/tmp/spot-e2e-ulpWTy/tidy",
+ "start": {
+  "head": "30ada6a830ec4148d1bfb1c49f46eda64c914427",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

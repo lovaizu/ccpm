@@ -37,17 +37,14 @@ PORT = 7642
 # The server takes a token of 22 characters of URL-safe Base64.
 TOKEN = "WalkthroughVideo0spot0"
 ADDRESS = f"http://127.0.0.1:{PORT}/"
-# In seconds, as hooks/register.ts's PULL_MS.
+# In seconds, as hooks/lifecycle.ts's PULL_MS.
 PULL = 0.25
 # replies.ts names the demo project's folder by this stand-in, which the replay gives its own for.
 STAND_IN = "<demo project>"
-# The branch that pull-request.sh checks out. The demo project's pull request lies on no GitHub, so
-# the mod's gh answers as gh does for one.
-BRANCH = "add-tabs-option"
-PULL_REQUEST = {"number": 7, "url": "https://github.com/example/tidy/pull/7", "state": "open"}
+# The demo project's pull request lies on no GitHub, so the server's gh answers as gh does for one.
 GH = """#!/bin/sh
-[ "$*" = "pr view --json baseRefName" ] || exit 1
-echo '{"baseRefName":"main"}'
+[ "$*" = "pr view --json baseRefName,number,url,state" ] || exit 1
+echo '{"baseRefName":"main","number":7,"url":"https://github.com/example/tidy/pull/7","state":"OPEN"}'
 """
 # The video's size. The page lies above a band of the headlines, so that no headline covers it.
 WIDTH, HEIGHT, BAND = 1280, 720, 104
@@ -118,7 +115,7 @@ class UnixConnection(http.client.HTTPConnection):
 
 
 def asked_of(command):
-    """As hooks/commands.ts words them for a worker, so that the replay finds the work recorded."""
+    """As the mod words them for a worker, so that the replay finds the work recorded."""
     params = command["params"]
     said = params["comment"].strip()
     if command["command"] == "reply":
@@ -133,7 +130,7 @@ def asked_of(command):
 class Mod:
     """Stands in for spot's mod and its workers."""
 
-    def __init__(self, sock, project, replies, bin):
+    def __init__(self, sock, project, replies):
         self.sock = sock
         self.project = project
         self.works = {work["name"]: work for work in replies["works"]}
@@ -142,7 +139,6 @@ class Mod:
         self.ids = {}
         self.asking = {}
         self.running = True
-        self.env = {**os.environ, "PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
 
     def call(self, method, path, body=None):
         connection = UnixConnection(self.sock)
@@ -153,8 +149,7 @@ class Mod:
 
     def session(self):
         context = {"tokens": 41_800, "window": 200_000, "percent": 21}
-        header = {"branch": BRANCH, "pullRequest": PULL_REQUEST, "context": context}
-        self.call("POST", "/session", {"isBusy": False, **header})
+        self.call("POST", "/session", {"isBusy": False, "context": context})
 
     def take(self, command):
         asked = asked_of(command)
@@ -179,16 +174,7 @@ class Mod:
             return self.take(command)
         if name in ("passage", "names"):
             return self.translate(command)
-        ran = subprocess.run(
-            ["bun", str(PLUGIN / "scripts" / f"{name}.ts")],
-            input=json.dumps(command["params"]),
-            capture_output=True,
-            text=True,
-            cwd=self.project,
-            env=self.env,
-            check=False,
-        )
-        return json.loads(ran.stdout) if ran.returncode == 0 else {"error": ran.stderr}
+        raise RuntimeError(f"record.py carries no command {name}")
 
     def loop(self):
         while self.running:
@@ -328,7 +314,7 @@ PROMPT = '<span class="muted">❯</span> '
 
 def started():
     """Claude Code's answer to /spot:up outside a sandbox: the call of spot's tool start, its result
-    as hooks/sandbox.ts gives it, and the reply that says it, as skills/up/SKILL.md asks."""
+    as hooks/domain/sandbox.ts gives it, and the reply that says it, as skills/up/SKILL.md asks."""
     found = "spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx)."
     return (
         '<span class="dot">●</span> spot - start (MCP)\n'
@@ -793,16 +779,17 @@ def scenes(rec, mod):
     closing(rec)
 
 
-def serve(project, work, sock):
+def serve(project, work, sock, bin):
     env = {
         "SPOT_TOKEN": TOKEN,
         "SPOT_ADDRESS": "127.0.0.1",
         "SPOT_PORT": str(PORT),
         "SPOT_SOCKET": sock,
         "SPOT_DATA": str(work / "data"),
+        "PATH": f"{bin}{os.pathsep}{os.environ['PATH']}",
     }
     server = subprocess.Popen(
-        ["bun", str(PLUGIN / "server" / "index.ts")],
+        ["bun", str(PLUGIN / "server" / "main.ts")],
         cwd=project,
         env={**os.environ, **env},
         stdout=subprocess.PIPE,
@@ -821,8 +808,8 @@ def record(project, work):
     (work / "bin").mkdir()
     (work / "bin" / "gh").write_text(GH)
     (work / "bin" / "gh").chmod(0o755)
-    server = serve(project, work, sock)
-    mod = Mod(sock, project, replies, work / "bin")
+    server = serve(project, work, sock, work / "bin")
+    mod = Mod(sock, project, replies)
     thread = threading.Thread(target=mod.loop, daemon=True)
     thread.start()
     try:

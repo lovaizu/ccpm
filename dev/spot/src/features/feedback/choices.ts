@@ -1,5 +1,5 @@
 // What a card of questions to choose works out without drawing.
-import type { Question } from "../../state/feedback";
+import type { Question } from "../../../../../plugins/spot/contract/thread";
 
 export type Pick = { labels: string[]; written: string; isUnknown: boolean };
 

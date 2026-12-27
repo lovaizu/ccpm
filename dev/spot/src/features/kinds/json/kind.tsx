@@ -31,12 +31,7 @@ export const json: Kind = {
     });
     const drawn = () => (handed.rendered() ? parts() : undefined);
     const document: Body = (selected, onPick) => (
-      <JsonDocument
-        path={handed.path}
-        parts={drawn() ?? []}
-        selected={selected()}
-        onPick={onPick}
-      />
+      <JsonDocument file={handed} parts={drawn() ?? []} selected={selected()} onPick={onPick} />
     );
     return {
       renders: () => (written() === undefined ? undefined : true),

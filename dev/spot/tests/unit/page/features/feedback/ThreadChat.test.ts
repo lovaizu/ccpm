@@ -1,22 +1,16 @@
+import { feedback, open as openLink, put, setAll, setLanguage, shownPage } from "../../rig";
 import { asked, reply, settle } from "../../browser";
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { createRouter, memoryHistory } from "@solidjs/router";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import ThreadChat from "../../../../../src/features/feedback/ThreadChat";
-import { setLanguage } from "../../../../../src/i18n/language";
-import {
-  type Exchange,
-  hasUnseenMessage,
-  type Permission,
-  put,
-  setAll,
-  threadsOn,
-  type Thread,
-} from "../../../../../src/state/feedback";
-import { open as openLink } from "../../../../../src/state/commands";
-import { keepView } from "../../../../../src/state/view";
-import { mount } from "../../mount";
+import { hasUnseenMessage } from "../../../../../src/features/feedback/feedback";
+import type {
+  Exchange,
+  Permission,
+  Thread,
+} from "../../../../../../../plugins/spot/contract/thread";
+import { mountRoute } from "../../mount";
 import { answered, askedOn, toldMore } from "./threads";
 
 const ASKED = askedOn(1, "t1", "Why?");
@@ -93,31 +87,28 @@ async function show(
   others: Thread[] = [],
 ): Promise<(open: boolean) => void> {
   setLanguage("en");
-  keepView({ seen: [] });
   setAll([thread, ...others]);
   flush();
   const [opened, setOpened] = createSignal(open ? thread.id : undefined);
-  const current = () => threadsOn("README.md", false).find((each) => each.id === thread.id);
-  const Router = createRouter({
-    routes: [
-      {
-        path: "/",
-        component: () =>
-          createComponent(ThreadChat, {
-            get thread() {
-              return current() ?? thread;
-            },
-            get open() {
-              return (
-                threadsOn("README.md", false).find((each) => each.id === opened())?.id === thread.id
-              );
-            },
-          }),
+  const current = () =>
+    feedback()
+      .on("README.md", false)
+      .find((each) => each.id === thread.id);
+  await mountRoute("/", () =>
+    createComponent(ThreadChat, {
+      get thread() {
+        return current() ?? thread;
       },
-    ],
-    history: memoryHistory("/"),
-  });
-  await mount(() => createComponent(Router, {}));
+      get open() {
+        return (
+          feedback()
+            .on("README.md", false)
+            .find((each) => each.id === opened())?.id === thread.id
+        );
+      },
+      feedback: feedback(),
+    }),
+  );
   scrolledTo = [];
   return (now) => {
     setOpened(now ? thread.id : undefined);
@@ -126,7 +117,9 @@ async function show(
 }
 
 function unseen(): boolean {
-  return threadsOn("README.md", false).some(hasUnseenMessage);
+  return feedback()
+    .on("README.md", false)
+    .some((thread) => hasUnseenMessage(thread, shownPage().view.isSeen));
 }
 
 test("Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {

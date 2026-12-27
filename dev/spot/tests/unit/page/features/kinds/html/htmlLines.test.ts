@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { partOf, spanOf } from "../../../../../../src/features/kinds/html/htmlLines";
-import { markedHtml } from "../../../../../../../../plugins/spot/server/marks";
+import { markedHtml } from "../../../../../../../../plugins/spot/server/domain/marks";
 
 const LINES = [
   "<!DOCTYPE html>",

@@ -1,7 +1,7 @@
 // What a translation may change on a line of a JSON file: the text of its string values alone, so
 // that the file still parses, and a comment on a translated part names the path that the part has in
 // the file as written.
-import type { FitsLine } from "../../../state/proseInPlace";
+import type { FitsLine } from "../../sheet/fileProse";
 import { isStrictJson } from "./parse";
 
 // A string of JSON never runs over lines, so each line holds its strings whole.

@@ -3,7 +3,7 @@
 // Markdown.
 import type { Element, ElementContent } from "hast";
 import type { Accessor } from "solid-js";
-import { createLasting } from "../state/lasting";
+import { createLasting } from "./lasting";
 
 const FRONT_MATTER = /^---\r?\n/;
 

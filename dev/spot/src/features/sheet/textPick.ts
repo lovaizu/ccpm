@@ -1,6 +1,6 @@
 // What a mouse selection of text on a view of a file names for a comment on the words that the user
 // selected: its lines, its text, and the part of a JSON file that holds it.
-import type { LineRange } from "../../state/feedback";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 export type Frame = {
   element: Element;

@@ -408,7 +408,7 @@ test("Given a JSON file in Japanese drawn as a document, when the page shows it,
       ["note", "開いてすぐ読めます。off"],
     ],
     "false",
-    [{ command: "file", params: { path: PATH } }],
+    [],
   ]);
 });
 

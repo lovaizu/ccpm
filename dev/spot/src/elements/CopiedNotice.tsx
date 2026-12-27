@@ -1,8 +1,10 @@
 import { Show } from "solid-js";
-import { t } from "../i18n/language";
-import type { Point } from "../state/copied";
+import { useWords } from "../i18n/words";
+
+export type Point = { x: number; y: number };
 
 export default function CopiedNotice(props: { at: Point | undefined }) {
+  const t = useWords();
   return (
     <Show when={props.at}>
       {(at) => (

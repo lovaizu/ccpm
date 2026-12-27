@@ -1,14 +1,15 @@
 {
  "case": "Given tidy on a pull request that installs it with pipx, when the user opens README.md's diff in PR mode, rendered, and comments on a removed block and at once on an added block, then each thread sits beside its block, the second waits for the first, and the fix shows in the rendered diff",
- "spot": "0.3.0",
+ "spot": "0.8.0",
  "bun": "1.4.5",
  "playwright": "1.66.0",
  "chromium": "160.0.8195.19",
  "claudeCode": "2.1.345",
  "model": "claude-opus-5-5",
- "gh": "2.105.0",
+ "gh": "2.108.0",
+ "project": "/tmp/spot-e2e-tWCAWh/tidy",
  "start": {
-  "head": "01a2267730818a7a6e6afbda58294018ee69b5dd",
+  "head": "f3cb0ef30c1263cc235ae79953f2a4781d9624e8",
   "isClean": true,
   "isWorkKept": false
  },

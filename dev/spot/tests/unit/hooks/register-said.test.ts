@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Thread } from "../../../../../plugins/spot/server/thread";
+import type { Thread } from "../../../../../plugins/spot/contract/thread";
 import { eventOf, settle, type Engine } from "./engine";
 import {
   chooseModel,
@@ -184,7 +184,7 @@ test("Given the server whose review can't be read, when /spot:dn stops it, then 
     },
     [
       [
-        "spot: the review wasn't read before the server stopped, so work that waits behind another work on its file starts with the review as spot read it earlier: the server's review must be the list of the threads that it keeps, not {}",
+        "spot: the review wasn't read before the server stopped, so work that waits behind another work on its file starts with the review as spot read it earlier: threads must be a list of threads, not {}",
       ],
     ],
   ]);
@@ -214,6 +214,52 @@ test("Given a comment's worker that started with the review and reported, when a
       },
     ],
   ]);
+});
+
+const LATER: Thread = {
+  ...EARLIER,
+  exchanges: [
+    ...EARLIER.exchanges,
+    { id: "r0", comment: "Nor before 'and' in a title.", state: "done" },
+  ],
+};
+
+const REPLIED_WITH_NEWS = {
+  to: { agentId: WORKER },
+  text: "What was said in spot's page's other threads since you last heard from the page:\n\n<review>\n<thread>\nOn docs/guide.md, line 8, resolved.\n\n<user>\nNor before 'and' in a title.\n</user>\n</thread>\n</review>\n\nThe user's reply in the thread:\n\nMake it 42.",
+};
+
+/** A comment whose worker reported, after which another thread got feedback. */
+async function newsAfterTheWorker(): Promise<Engine> {
+  const engine = await started();
+  await up(engine);
+  reviewIs(engine, [EARLIER, OWN]);
+  await commentWorking(engine);
+  await reports(engine);
+  return engine;
+}
+
+test("Given a reply that the worker didn't take, with another thread's feedback, when the next reply comes, then the worker is given that feedback again", async () => {
+  const engine = await newsAfterTheWorker();
+  reviewIs(engine, [LATER, OWN]);
+  engine.answer("session.send", "session.send, to no agent");
+  await pullCommands(engine, [REPLY_TO_COMMENT]);
+  reviewIs(engine, [LATER, OWN]);
+  engine.answer("session.send", "session.send, delivered to a worker that ended");
+  await pullCommands(engine, [REPLY_TO_COMMENT]);
+  expect(engine.argsOf("session.send")).toEqual([[REPLIED_WITH_NEWS], [REPLIED_WITH_NEWS]]);
+});
+
+test("Given a comment sent again whose new worker didn't start, with another thread's feedback, when a reply comes, then the thread's worker is given that feedback", async () => {
+  const engine = await newsAfterTheWorker();
+  reviewIs(engine, [LATER, OWN]);
+  chooseModel(engine);
+  engine.answer("agent.spawn", "agent.spawn, no such agent");
+  await pull(engine, "http.fetch, the commands, a comment");
+  reviewIs(engine, [LATER, OWN]);
+  engine.answer("session.send", "session.send, delivered to a worker that ended");
+  await pullCommands(engine, [REPLY_TO_COMMENT]);
+  expect(engine.argsOf("session.send")).toEqual([[REPLIED_WITH_NEWS]]);
 });
 
 const REVIEW_TOLD = `What was said on spot's page in this working tree, each thread in the order it opened, its talk in the order said:\n\n<review>\n${EARLIER_WORDS}\n</review>`;
@@ -280,7 +326,7 @@ test("Given the server whose review can't be read, when the conversation is clea
   expect([engine.argsOf("ui.toast"), toldMainLoop(engine)]).toEqual([
     [
       [
-        "spot: what was said on the page didn't reach the session: the server's review must be the list of the threads that it keeps, not {}",
+        "spot: what was said on the page didn't reach the session: threads must be a list of threads, not {}",
       ],
     ],
     [],

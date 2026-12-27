@@ -1,30 +1,16 @@
-// The frame loads the file from spot's own server/html.ts, with the picker that it puts in, so
+// The frame loads the file from spot's own server/domain/marks.ts, with the picker that it puts in, so
 // that the pick that the page hears is the one the browser would carry from the frame.
-import {
-  asked,
-  bodiesAsked,
-  browserSettings,
-  commandIdAt,
-  fetchSettings,
-  notices,
-  reply,
-  TOKEN,
-} from "../../browser";
+import { keptView, markChanged, open, restorePreferences, setLanguage } from "../../rig";
+import { answerRead, asked, browserSettings, fetchSettings, notices, reply } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createComponent } from "@solidjs/web";
+
 import * as v from "valibot";
-import { htmlFileOf } from "../../../../../../../plugins/spot/server/html";
-import FileView from "../../../../../src/features/file/FileView";
-import { setLanguage } from "../../../../../src/i18n/language";
-import { open, settle as settleResult } from "../../../../../src/state/commands";
-import { markChanged } from "../../../../../src/state/files";
-import { restorePreferences } from "../../../../../src/state/preferences";
-import { keptView } from "../../../../../src/state/view";
+import { markedHtml, pickerFor } from "../../../../../../../plugins/spot/server/domain/marks";
 import { displayAsInBrowser } from "../../../displays";
 import { newFolder } from "../../../folders";
-import { after, choose as chooseIn, mount, toggleNamed } from "../../mount";
+import { after, choose as chooseIn, mountRoute, toggleNamed } from "../../mount";
 import { answerPassage, partComes, passagesAsked, replyToTranslation } from "../../translating";
 
 const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
@@ -48,7 +34,7 @@ beforeEach(() => {
 });
 
 // happy-dom loads a frame and runs its scripts only once told to. The frame's address goes to
-// spot's server/html.ts, as the browser asks spot's server for it. The warning of happy-dom's
+// spot's marks.ts, as the browser asks spot's server for it. The warning of happy-dom's
 // insecure environment is for code from outside, and the frame runs only the deck above and spot's
 // picker.
 Object.assign(browserSettings, {
@@ -59,10 +45,11 @@ Object.assign(browserSettings, {
 Object.assign(fetchSettings, {
   interceptor: {
     async beforeAsyncRequest({ request }: { request: Request }) {
-      const answer = htmlFileOf(new URL(request.url).pathname, top, TOKEN);
-      return new Response(await answer.text(), {
-        status: answer.status,
-        headers: Object.fromEntries(answer.headers),
+      // Past the address's `/html/` and its key.
+      const path = decodeURIComponent(new URL(request.url).pathname.split("/").slice(3).join("/"));
+      const source = readFileSync(join(top, path), "utf-8");
+      return new Response(markedHtml(source, pickerFor(source)), {
+        headers: { "content-type": "text/html;charset=utf-8" },
       });
     },
   },
@@ -89,11 +76,8 @@ function replyAddress(): void {
 async function showDeck(lines: string[] = DECK): Promise<void> {
   open();
   replyAddress();
-  reply("POST /api/commands, tree");
-  page = await mount(() =>
-    createComponent(FileView, { path: "docs/deck.html", onClose: () => {} }),
-  );
-  settleResult(commandIdAt(-1), { lines });
+  page = (await mountRoute("/?path=docs%2Fdeck.html")).shown;
+  answerRead({ lines }, "/api/file");
   await after(() => {});
   postsAsTheFrame();
 }
@@ -123,19 +107,10 @@ async function changeBeside(text: string, path: string): Promise<void> {
   await after(() => {});
 }
 
-// The new frame's texts may go to be translated before the case answers for the file's lines.
-function fileCommandFromEnd(): number {
-  const bodies = bodiesAsked();
-  return bodies.findLastIndex((body) => v.is(FileCommand, body)) - bodies.length;
-}
-
-const FileCommand = v.object({ command: v.literal("file") });
-
 async function changeDeck(text: string): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), text);
-  reply("POST /api/commands, tree");
   await after(() => markChanged("docs/deck.html"));
-  settleResult(commandIdAt(fileCommandFromEnd()), { lines: text.split("\n").slice(0, -1) });
+  answerRead({ lines: text.split("\n").slice(0, -1) }, "/api/file");
   await after(() => {});
 }
 
@@ -159,7 +134,7 @@ test("Given an HTML file picked, when the page shows it, then a frame at the add
     point: point()?.textContent,
     pointing: isPointing(),
     view: page?.querySelector('[role="radio"][aria-checked="true"]')?.textContent,
-    asked: asked.map((each) => each.path),
+    asked: asked.map((each) => each.path).filter((path) => /\/api\/(file|html)/.test(path)),
   }).toEqual({
     address: `${FOLDER}docs/deck.html`,
     title: "docs/deck.html",
@@ -168,7 +143,7 @@ test("Given an HTML file picked, when the page shows it, then a frame at the add
     point: "Point",
     pointing: false,
     view: "Rendered",
-    asked: ["/api/html?path=docs%2Fdeck.html", "/api/commands"],
+    asked: ["/api/file?path=docs%2Fdeck.html", "/api/html?path=docs%2Fdeck.html"],
   });
 });
 
@@ -463,14 +438,13 @@ test("Given an HTML file in Japanese shown rendered, when the user turns transla
 test("Given an HTML file translated by Sonnet, when the user picks Haiku and then Sonnet again, then the frame shows Haiku's translation once it comes, and then Sonnet's with nothing asked", async () => {
   await translateDeck("model");
   asked.length = 0;
-  reply("PUT /api/preferences", "POST /api/commands, tree");
+  reply("POST /api/commands, tree");
   await after(() => modelButton()?.click());
   const waiting = frameTexts()[0];
   await answerPassage(-1, translationsOf("model", " by Haiku"), NAMES);
   const byHaiku = frameTexts();
   const toHaiku = paramsAsked();
   asked.length = 0;
-  reply("PUT /api/preferences");
   await after(() => modelButton()?.click());
   await after(() => {});
   const bySonnet = frameTexts();

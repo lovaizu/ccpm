@@ -5,23 +5,23 @@ import { createMemo, Show } from "solid-js";
 import BelowHeader from "../../elements/BelowHeader";
 import Hint from "../../elements/Hint";
 import Tree from "../../elements/Tree";
-import { t } from "../../i18n/language";
-import { countsByPath, pathsWithUnseenMessage } from "../../state/feedback";
+import { useWords } from "../../i18n/words";
 import { foldersHolding } from "./folders";
 
 export default function FileTree(props: {
   paths: string[];
   onDiff: boolean;
   picked: string | undefined;
+  /** The threads not yet resolved on each file. */
+  counts: ReadonlyMap<string, number>;
+  /** The files where an answer waits that the user hasn't seen. */
+  unseen: ReadonlySet<string>;
   onPick: (path: string) => void;
 }) {
   const files = createMemo(() => new Set(props.paths));
-  const counts = createMemo(() => countsByPath(props.onDiff));
-  const marked = createMemo(() => foldersHolding(counts().keys()));
-  const fresh = createMemo(() => {
-    const files = pathsWithUnseenMessage(props.onDiff);
-    return new Set([...files, ...foldersHolding(files)]);
-  });
+  const t = useWords();
+  const marked = createMemo(() => foldersHolding(props.counts.keys()));
+  const fresh = createMemo(() => new Set([...props.unseen, ...foldersHolding(props.unseen)]));
   return (
     <Show
       when={!props.onDiff || props.paths.length > 0}
@@ -41,7 +41,7 @@ export default function FileTree(props: {
         onChoose={(path) => {
           if (files().has(path)) props.onPick(path);
         }}
-        counts={counts()}
+        counts={props.counts}
         marked={marked()}
         countLabel={(count) => t("files.threads", count)}
         markLabel={t("files.holdsThreads")}

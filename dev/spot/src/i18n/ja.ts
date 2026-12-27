@@ -201,29 +201,15 @@ const ja: Messages = {
       `spot: Claude Code のキーバインドを読めません。直してページを再読み込みするまでは、入力欄の下のボタンで送信してください: ${why}`,
     stay: (failed, all, why) =>
       `spot: ${all} 件中 ${failed} 件のスレッドを削除できませんでした: ${why}`,
-    notThread: "spot: サーバーからのスレッドは spot のサーバーが書く形でなければなりません",
-    notThreads: "spot: サーバーからのスレッドは一覧でなければなりません",
-    badView: (why) => `spot: サーバーから読み取れない表示状態が届きました: ${why}`,
-    badPreferences: (why) => `spot: サーバーから読み取れない設定が届きました: ${why}`,
-    badSession: (why) => `spot: サーバーから読み取れないセッションが届きました: ${why}`,
+    badAnswer: (why) => `spot: サーバーから読み取れない応答が届きました: ${why}`,
     unknownEvent: (event) =>
       `spot: このページの知らないイベント ${event} がサーバーから届きました。ページを再読み込みしてください`,
-    notEvent: (event) => `spot: イベント ${event} は JSON オブジェクトでなければなりません`,
-    notEventText: (event, field) =>
-      `spot: イベント ${event} の "${field}" は文字列でなければなりません`,
-    notKeys: (field) => `spot: keys の結果の "${field}" はキー操作の一覧でなければなりません`,
-    notStrings: (command, field) =>
-      `spot: ${command} の結果の "${field}" は文字列の一覧でなければなりません`,
-    notText: (command, field) =>
-      `spot: ${command} の結果の "${field}" は文字列でなければなりません`,
-    notSides:
-      'spot: diff の結果の "sides" は null か、文字列の "old" と "new" を持つオブジェクトでなければなりません',
+    badEvent: (event, why) =>
+      `spot: サーバーから読み取れないイベント ${event} が届きました: ${why}`,
     badTranslation: (why) => `spot: Claude Code から読み取れない訳が届きました: ${why}`,
     leftOutTranslation: "spot: Claude の訳に抜けた部分があるため、その部分を書かれたまま表示します",
     unplacedTranslation:
       "spot: 一部の行は、届いた訳がその行に当てはまらないため、書かれたまま表示します",
-    came: (what, value, at) =>
-      at === null ? `${what}。届いたのは ${value}` : `${what}。${at} に届いたのは ${value}`,
   },
 };
 

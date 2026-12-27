@@ -1,66 +1,80 @@
-import { createDeferred, createSignal, onCleanup, Show } from "solid-js";
+// How a file of the repository that's an image shows.
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  Errored,
+  Loading,
+  onCleanup,
+  Show,
+  untrack,
+} from "solid-js";
+import { Unshown, useWords } from "../i18n/words";
 import { whyOf } from "./Failure";
 import UnshownImage from "./UnshownImage";
-import { t } from "../i18n/language";
-import { imageOf, useRefreshOnChange, Unshown } from "../state/files";
 
-type Shown = { source: string } | { why: () => string };
+export type ReadImage = (path: Accessor<string>) => Accessor<Blob>;
 
-async function shownOf(path: string): Promise<Shown> {
-  // The address is let go only once another takes its place or the image leaves the page, so that
-  // the image stays on the page while it's read again. The letting go is set before the first await,
-  // as only there the computation that runs this owns it.
-  let source: string | undefined;
-  onCleanup(() => {
-    if (source !== undefined) URL.revokeObjectURL(source);
-  });
-  try {
-    source = URL.createObjectURL(await imageOf(path));
-    return { source };
-  } catch (error) {
-    if (error instanceof Unshown) return { why: error.why };
-    // An address with no token, whose notice stays in the language it came in.
-    return { why: () => whyOf(error) };
-  }
-}
-
-export default function FileImage(props: {
-  path: string;
+type Attributes = {
   alt: string;
   title: string | undefined;
   width?: string | undefined;
   height?: string | undefined;
-}) {
-  const shown = createDeferred(() => shownOf(props.path), { loadingValue: undefined });
-  useRefreshOnChange(shown, () => props.path);
+};
+
+function Shown(props: Attributes & { blob: Accessor<Blob> }) {
+  const t = useWords();
+  // The address is let go only once another takes its place or the image leaves the page, so that
+  // the image stays on the page while it's read again.
+  const source = createMemo(() => {
+    const address = URL.createObjectURL(props.blob());
+    onCleanup(() => URL.revokeObjectURL(address));
+    return address;
+  });
   const [unreadable, setUnreadable] = createSignal<string>();
-  const source = () => {
-    const now = shown();
-    return now !== undefined && "source" in now ? now.source : undefined;
-  };
-  const why = () => {
-    const now = shown();
-    if (now !== undefined && "why" in now) return now.why;
-    return source() !== undefined && source() === unreadable()
-      ? () => t("image.unreadable")
-      : undefined;
-  };
   return (
-    <>
-      <Show when={source() !== unreadable() && source()}>
-        {(image) => (
-          <img
-            class="inline max-w-full"
-            src={image()}
-            alt={props.alt}
-            title={props.title}
-            width={props.width}
-            height={props.height}
-            onError={() => setUnreadable(image())}
-          />
-        )}
-      </Show>
-      <Show when={why()}>{(reason) => <UnshownImage alt={props.alt} why={reason()()} />}</Show>
-    </>
+    <Show
+      when={source() !== unreadable()}
+      fallback={<UnshownImage alt={props.alt} why={t("image.unreadable")} />}
+    >
+      <img
+        class="inline max-w-full"
+        src={source()}
+        alt={props.alt}
+        title={props.title}
+        width={props.width}
+        height={props.height}
+        onError={() => setUnreadable(source())}
+      />
+    </Show>
+  );
+}
+
+export default function FileImage(props: Attributes & { path: string; read: ReadImage }) {
+  const useRead = untrack(() => props.read);
+  const blob = useRead(() => props.path);
+  return (
+    <Errored
+      fallback={(error) => (
+        <UnshownImage
+          alt={props.alt}
+          why={(() => {
+            const now = error();
+            // An address with no token, whose notice stays in the language it came in.
+            return now instanceof Unshown ? now.why() : whyOf(now);
+          })()}
+        />
+      )}
+    >
+      <Loading>
+        <Shown
+          blob={blob}
+          alt={props.alt}
+          title={props.title}
+          width={props.width}
+          height={props.height}
+        />
+      </Loading>
+    </Errored>
   );
 }

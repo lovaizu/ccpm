@@ -8,7 +8,7 @@ import {
   treeOf,
 } from "../../elements/leaves";
 import { renderedOf } from "../../elements/rendered";
-import type { LineRange } from "../../state/feedback";
+import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 // The words of the rendered elements, which show nowhere here, as only which leaves show counts.
 const NO_LABELS = { footnotes: "", backToReference: () => "" };

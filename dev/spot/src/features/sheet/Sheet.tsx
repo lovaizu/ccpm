@@ -2,6 +2,7 @@
 // pane's parts a file's kind gives in place of the pane's own.
 import type { JSX } from "@solidjs/web";
 import {
+  createEffect,
   createMemo,
   createSignal,
   Errored,
@@ -13,8 +14,11 @@ import {
 } from "solid-js";
 import {
   MODEL_TRAITS,
+  nextTranslationModel,
   type TranslationModel,
-} from "../../../../../plugins/spot/server/translationModel";
+} from "../../../../../plugins/spot/contract/models";
+import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
+import type { Open } from "../../../../../plugins/spot/contract/view";
 import BelowHeader from "../../elements/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
@@ -26,24 +30,16 @@ import { Pane, PaneBorder, Panes } from "../../elements/Panes";
 import Segments from "../../elements/Segments";
 import Spinner from "../../elements/Spinner";
 import Toggle from "../../elements/Toggle";
-import { t } from "../../i18n/language";
-import { copySelected } from "../../state/copied";
-import { threadsOn, type LineRange, type Thread } from "../../state/feedback";
-import {
-  keepWidthPx,
-  nextTranslationModel,
-  useFilesHidden,
-  useTranslationModel,
-  widthPxOf,
-} from "../../state/preferences";
-import { keepView, keptView, type Open } from "../../state/view";
+import { useWords, type Words } from "../../i18n/words";
 import CommentForm from "../feedback/CommentForm";
+import type { Feedback } from "../feedback/feedback";
 import ThreadLane from "../feedback/ThreadLane";
 import type { Body, Parts } from "./kind";
-import { rangeNow, withSeen } from "./linesSeen";
+import { rangeNow } from "./linesSeen";
+import type { OpenFile } from "./open";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
-function views() {
+function views(t: Words) {
   return [
     { value: "source", name: t("file.source") },
     { value: "rendered", name: t("file.rendered") },
@@ -52,26 +48,25 @@ function views() {
 
 // A file and its diff start as written, so that none of the prose goes to a model until the
 // developer asks.
-function TranslateToggle(props: {
-  when: boolean;
-  isTranslating: boolean;
-  pressed: boolean;
-  onPressed: (on: boolean) => void;
-}) {
-  const [model, turnModel] = useTranslationModel();
+function TranslateToggle(props: { when: boolean; isTranslating: boolean; file: OpenFile }) {
+  const t = useWords();
   const nameOf = (name: TranslationModel) => MODEL_TRAITS[name].name;
   return (
     <Show when={props.when}>
       <div class="flex items-center gap-0.5">
-        <Toggle pressed={props.pressed} onPressed={props.onPressed}>
+        <Toggle pressed={props.file.translated()} onPressed={(on) => props.file.onTranslated(on)}>
           <Show when={props.isTranslating} fallback={t("file.translate")}>
             <Spinner label={t("file.translate")} inheritsColor />
           </Show>
         </Toggle>
         <IconButton
-          label={t("file.translationModel", nameOf(model()), nameOf(nextTranslationModel(model())))}
-          code={nameOf(model())}
-          onClick={turnModel}
+          label={t(
+            "file.translationModel",
+            nameOf(props.file.model()),
+            nameOf(nextTranslationModel(props.file.model())),
+          )}
+          code={nameOf(props.file.model())}
+          onClick={() => void props.file.onModel()}
         >
           <Bot />
         </IconButton>
@@ -80,14 +75,15 @@ function TranslateToggle(props: {
   );
 }
 
-function ViewSwitch(props: { when: boolean; rendered: boolean }) {
+function ViewSwitch(props: { when: boolean; file: OpenFile }) {
+  const t = useWords();
   return (
     <Show when={props.when}>
       <Segments
         label={t("file.view")}
-        options={views()}
-        value={props.rendered ? "rendered" : "source"}
-        onChoose={(view) => keepView({ rendered: view === "rendered" })}
+        options={views(t)}
+        value={props.file.rendered() ? "rendered" : "source"}
+        onChoose={(view) => props.file.onRendered(view === "rendered")}
       />
     </Show>
   );
@@ -95,14 +91,19 @@ function ViewSwitch(props: { when: boolean; rendered: boolean }) {
 
 // The file and the lane scroll as one, so that each card stays beside its element. A rendered file
 // lies on the chrome's gray, as MarkdownSheet sets it on a sheet of its own.
-function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: boolean }) {
-  const [isFilesHidden] = useFilesHidden();
+function FileAndLane(props: {
+  file: JSX.Element;
+  lane: JSX.Element;
+  rendered?: boolean;
+  of: Pick<OpenFile, "lane" | "filesHidden">;
+}) {
+  const t = useWords();
   return (
     <Panes
       together
-      hiddenBeside={isFilesHidden()}
-      widthsPx={{ lane: widthPxOf("lane") }}
-      onWidthPx={(_, widthPx) => keepWidthPx("lane", widthPx)}
+      hiddenBeside={props.of.filesHidden()}
+      widthsPx={{ lane: props.of.lane.widthPx() }}
+      onWidthPx={(_, widthPx) => props.of.lane.onWidthPx(widthPx)}
     >
       <Pane min="20rem" class={props.rendered === true ? "bg-canvas" : undefined}>
         {props.file}
@@ -111,7 +112,11 @@ function FileAndLane(props: { file: JSX.Element; lane: JSX.Element; rendered?: b
       {/* At the width the user picked, where the page already has it as the lane opens. */}
       <Pane
         id="lane"
-        size={widthPxOf("lane") === undefined ? 35 : (`${widthPxOf("lane") ?? 0}px` as const)}
+        size={
+          props.of.lane.widthPx() === undefined
+            ? 35
+            : (`${props.of.lane.widthPx() ?? 0}px` as const)
+        }
         min="18rem"
         class="bg-canvas"
       >
@@ -125,21 +130,17 @@ function useCards(
   path: Accessor<string | undefined>,
   onDiff: Accessor<boolean>,
   threads: Accessor<Thread[]>,
-  kept: Accessor<Open | undefined>,
+  of: Pick<OpenFile, "card" | "onCard">,
+  feedback: Feedback,
   elementOn: (range: LineRange | undefined) => number,
 ) {
   // A memo, so that what reads it runs again only as the card changes, not as each answer is seen.
-  const open = createMemo(kept);
-  const setOpen = (card: Open | undefined) => keepView({ open: card });
-  const [draft, setDraft] = createSignal("");
+  const open = createMemo(() => of.card());
   const openThread = (): Thread | undefined => {
     const now = open();
     return now?.kind === "thread" ? threads().find((thread) => thread.id === now.id) : undefined;
   };
-  const close = () => {
-    setOpen(undefined);
-    setDraft("");
-  };
+  const close = () => of.onCard(undefined);
   // Made once for each form that opens, as a change of the file's lines moves only its place, so
   // that the caret and the text that an input method still converts stay.
   const formView = createMemo(() => {
@@ -150,12 +151,8 @@ function useCards(
         path={path()}
         range={now.range}
         onDiff={onDiff()}
-        draft={draft()}
-        onDraft={setDraft}
-        onSent={(id) => {
-          setDraft("");
-          setOpen({ kind: "thread", id });
-        }}
+        feedback={feedback}
+        onSent={(id) => of.onCard({ kind: "thread", id })}
         onCancel={close}
       />
     );
@@ -169,8 +166,8 @@ function useCards(
     open,
     openThread,
     onOpen: (id: string | undefined) =>
-      id === undefined ? close() : setOpen({ kind: "thread", id }),
-    openForm: (range?: LineRange) => setOpen({ kind: "form", ...(range && { range }) }),
+      id === undefined ? close() : of.onCard({ kind: "thread", id }),
+    openForm: (range?: LineRange) => of.onCard({ kind: "form", ...(range && { range }) }),
     form,
   };
 }
@@ -188,30 +185,21 @@ function useResized(): { observe: (element: Element) => void; resized: Accessor<
 // the view shows for every file. The kind's parts are made anew for each file alone, as they keep
 // their own state while the file is open.
 export function useKindSheet<P extends Parts>(
-  path: () => string,
-  partsOf: (
-    path: string,
-    shared: { rendered: Accessor<boolean>; translated: Accessor<boolean> },
-  ) => P,
+  file: OpenFile,
+  partsOf: () => P,
   ownHeader?: (parts: P) => JSX.Element,
 ) {
-  const [translated, setTranslated] = createSignal(false);
-  const rendered = () => keptView().rendered !== false;
-  const parts = createMemo(() => {
-    const shown = path();
-    return untrack(() => partsOf(shown, { rendered, translated }));
-  });
+  const parts = createMemo(() => untrack(partsOf));
   const look = () => parts().look?.() ?? "written";
   const header = () => (
     <>
       <TranslateToggle
         when={parts().translates?.() === true}
         isTranslating={parts().isTranslating?.() === true}
-        pressed={translated()}
-        onPressed={setTranslated}
+        file={file}
       />
       {ownHeader?.(parts())}
-      <ViewSwitch when={parts().renders?.() === true} rendered={rendered()} />
+      <ViewSwitch when={parts().renders?.() === true} file={file} />
     </>
   );
   return {
@@ -258,15 +246,16 @@ function FileHeader(props: {
   path: string;
   marked: boolean;
   onClose: () => void;
+  filesHidden: boolean;
   children?: JSX.Element;
 }) {
-  const [isFilesHidden] = useFilesHidden();
+  const t = useWords();
   return (
     <PaneHeader
       class={[
         "gap-3 pr-2",
         // Clear of the button that shows the file tree again, which lies here while it's hidden.
-        isFilesHidden() ? "pl-11" : "pl-4",
+        props.filesHidden ? "pl-11" : "pl-4",
         props.marked ? "bg-mark" : "bg-sheet",
       ]}
       data-line={0}
@@ -280,47 +269,81 @@ function FileHeader(props: {
   );
 }
 
-// The card open in the lane is kept, so that the page of the server's next run opens it again.
+/** What the lane reads of the file. */
+export type Places = {
+  /** The file's own, whatever the view shows, a line that the page doesn't have being a hole. */
+  lines: string[];
+  rendered: boolean;
+  elementOn: (range: LineRange | undefined) => number;
+};
+
+// Of a file that can't be read, every thread lies at the sheet's top.
+const UNREAD: Places = { lines: [], rendered: false, elementOn: () => 0 };
+
+// Copied by an effect that takes the failure, as a computation that read the file would fail with
+// it, and with it the lane, which lies outside the file's boundary. Undefined until the file comes.
+function createPlaces(places: () => Places): Accessor<Places | undefined> {
+  const [held, setHeld] = createSignal<Places | undefined>(undefined);
+  createEffect(places, {
+    effect: (read) => {
+      setHeld(() => read);
+    },
+    error: () => {
+      setHeld(() => UNREAD);
+    },
+  });
+  return held;
+}
+
+// The card open in the lane is kept, so that the page of the server's next run opens it again. The
+// file fails apart from its threads.
 export default function Sheet(props: {
-  path: string;
+  file: OpenFile;
+  feedback: Feedback;
   onDiff: boolean;
-  onClose: () => void;
   loading: string;
-  rendered?: boolean;
   fill?: boolean;
   header?: JSX.Element;
   body: Body;
-  /** The file's own, whatever the view shows, a line that the page doesn't have being a hole. */
-  sourceLines: string[];
-  elementOn: (range: LineRange | undefined) => number;
+  places: () => Places;
   topPxOf: (sheet: HTMLElement, element: number) => number;
-  selectedOf: (open: Open | undefined, thread: Thread | undefined) => LineRange | undefined;
+  selectedOf: (
+    open: Open | undefined,
+    thread: Thread | undefined,
+    elementOn: Places["elementOn"],
+  ) => LineRange | undefined;
 }) {
-  const threads = () => threadsOn(props.path, props.onDiff);
-  const now = (range: LineRange | undefined) => rangeNow(range, props.sourceLines);
-  const elementOn = (range: LineRange | undefined) => props.elementOn(now(range));
+  const threads = () => props.feedback.on(props.file.path, props.onDiff);
+  const places = createPlaces(() => props.places());
+  const now = (range: LineRange | undefined) => rangeNow(range, places()?.lines ?? []);
+  const elementOn = (range: LineRange | undefined) => places()?.elementOn(now(range)) ?? 0;
   const { open, openThread, onOpen, openForm, form } = useCards(
-    () => props.path,
+    () => props.file.path,
     () => props.onDiff,
     threads,
-    () => keptView().open,
+    untrack(() => props.file),
+    untrack(() => props.feedback),
     elementOn,
   );
-  // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
-  const pick = (range: LineRange) => openForm(withSeen(range, props.sourceLines));
   // A memo, as each line of the file reads it, and each search for where the lines now lie reads the
   // whole file.
   const selected = createMemo(() => {
+    const read = places();
+    if (read === undefined) return undefined;
     const [card, thread] = [open(), openThread()];
     return props.selectedOf(
       card?.kind === "form" ? { ...card, range: now(card.range) } : card,
       thread && { ...thread, lines: now(thread.lines) },
+      read.elementOn,
     );
   });
+  const pick = (range: LineRange) => openForm(range);
   let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
   const topPxOf = (element: number): number => {
     resized();
+    // Read, so that the lane measures each place again once the file changes.
+    places();
     return sheet === undefined ? 0 : props.topPxOf(sheet, element);
   };
   const openOnSelection = (event: MouseEvent & { currentTarget: HTMLElement }) => {
@@ -328,21 +351,22 @@ export default function Sheet(props: {
     const selected = selection === null ? undefined : selectedOf(selection);
     const range = selected && linesSelected(selected, framesIn(event.currentTarget, props.onDiff));
     if (range === undefined) return;
-    void copySelected(range.text, { x: event.clientX, y: event.clientY });
+    props.file.onCopy(range.text, { x: event.clientX, y: event.clientY });
     pick(range);
   };
   return (
     <section class="h-full">
-      <Errored
-        fallback={(error) => (
-          <BelowHeader>
-            <Failure error={error} />
-          </BelowHeader>
-        )}
-      >
-        <FileAndLane
-          rendered={props.rendered}
-          file={
+      <FileAndLane
+        of={props.file}
+        rendered={places()?.rendered === true}
+        file={
+          <Errored
+            fallback={(error) => (
+              <BelowHeader>
+                <Failure error={error} />
+              </BelowHeader>
+            )}
+          >
             <Loading
               fallback={
                 <BelowHeader>
@@ -359,47 +383,53 @@ export default function Sheet(props: {
                 onClick={openOnSelection}
               >
                 <FileHeader
-                  path={props.path}
+                  path={props.file.path}
                   marked={isOnWhole(open(), openThread(), selected())}
-                  onClose={() => props.onClose()}
+                  filesHidden={props.file.filesHidden()}
+                  onClose={() => props.file.onClose()}
                 >
                   {props.header}
                 </FileHeader>
                 {props.body(selected, pick)}
               </div>
             </Loading>
-          }
-          // The lane lays its threads out once the file's lines are there to lie beside.
-          lane={
-            <Loading>
-              <ThreadLane
-                path={props.path}
-                onPick={() => openForm()}
-                threads={threads()}
-                elementOf={(thread) => elementOn(thread.lines)}
-                topPxOf={topPxOf}
-                open={openThread()?.id}
-                onOpen={onOpen}
-                form={form()}
-              />
-            </Loading>
-          }
-        />
-      </Errored>
+          </Errored>
+        }
+        // The lane lays its threads out once the file's lines are there to lie beside.
+        lane={
+          <Show when={places() !== undefined}>
+            <ThreadLane
+              path={props.file.path}
+              onPick={() => openForm()}
+              threads={threads()}
+              elementOf={(thread) => elementOn(thread.lines)}
+              topPxOf={topPxOf}
+              open={openThread()?.id}
+              onOpen={onOpen}
+              form={form()}
+              feedback={props.feedback}
+            />
+          </Show>
+        }
+      />
     </section>
   );
 }
 
+export type NoFileProps = { feedback: Feedback } & Pick<
+  OpenFile,
+  "card" | "onCard" | "lane" | "filesHidden"
+>;
+
 // A file's own threads lie beside its header, so the questions on no file lie beside the file pane's.
-export function NoFile() {
-  const threads = () => threadsOn(undefined, false);
-  // A card kept while a file is kept as picked is that file's, which the page opens next, so the
-  // lane on no file opens none.
+export function NoFile(props: NoFileProps) {
+  const threads = () => props.feedback.on(undefined, false);
   const { openThread, onOpen, openForm, form } = useCards(
     () => undefined,
     () => false,
     threads,
-    () => (keptView().picked === undefined ? keptView().open : undefined),
+    untrack(() => ({ card: props.card, onCard: props.onCard })),
+    untrack(() => props.feedback),
     () => 0,
   );
   // Measured as the page lays the file pane's header out, as the header has no height yet when the
@@ -411,6 +441,7 @@ export function NoFile() {
   onSettled(() => () => observer.disconnect());
   return (
     <FileAndLane
+      of={props}
       file={<PaneHeader ref={(element) => observer.observe(element)} />}
       lane={
         <ThreadLane
@@ -422,6 +453,7 @@ export function NoFile() {
           open={openThread()?.id}
           onOpen={onOpen}
           form={form()}
+          feedback={props.feedback}
         />
       }
     />

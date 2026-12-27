@@ -14,19 +14,22 @@ const QUESTION_PILOT = join(PILOTS, "question");
 const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
 const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 const LANE_WIDTH_PILOT = join(PILOTS, "lane-width");
+const HTML_FILE_PILOT = join(PILOTS, "html-file");
+const TRANSLATION_PILOT = join(PILOTS, "translation");
+const CARDS_PILOT = join(PILOTS, "cards");
 
 // A case changes a line as it pleases, so a line is read with all its fields, of any form.
 const Line = v.record(v.string(), v.unknown());
 type Line = v.InferOutput<typeof Line>;
 
-function pilotCopy(): string {
+function pilotCopy(pilot = PILOT): string {
   const folder = newFolder();
-  cpSync(PILOT, folder, { recursive: true });
+  cpSync(pilot, folder, { recursive: true });
   return folder;
 }
 
-function broken(file: string, change: (lines: Line[]) => unknown[]): string {
-  const folder = pilotCopy();
+function broken(file: string, change: (lines: Line[]) => unknown[], pilot = PILOT): string {
+  const folder = pilotCopy(pilot);
   const path = join(folder, file);
   const lines = readFileSync(path, "utf-8")
     .split("\n")
@@ -240,4 +243,102 @@ test("Given a comment on other lines, which no recorded worker took, started and
     ];
   });
   expect(found(folder)).toEqual([]);
+});
+
+test("Given the HTML file's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(HTML_FILE_PILOT)).toEqual([]);
+});
+
+test("Given the JSON file's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "json-file"))).toEqual([]);
+});
+
+test("Given the translation's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(TRANSLATION_PILOT)).toEqual([]);
+});
+
+test("Given the cards' pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(CARDS_PILOT)).toEqual([]);
+});
+
+test("Given the return's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "return"))).toEqual([]);
+});
+
+test("Given the layout's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "layout"))).toEqual([]);
+});
+
+test("Given the draft's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "draft"))).toEqual([]);
+});
+
+test("Given a permission request that the server refused, when the checks read the run, then the replay fails at that post", () => {
+  let index = -1;
+  const folder = broken(
+    "mod.jsonl",
+    (lines) => {
+      index = at(lines, (line) => line.path === "/permissions");
+      lines[index] = { ...lines[index], status: 204 };
+      return lines;
+    },
+    CARDS_PILOT,
+  );
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
+});
+
+test("Given a work that ended as stopped with no stop taken for it, when the checks read the run, then the replay fails at the ending", () => {
+  let index = -1;
+  const folder = broken(
+    "mod.jsonl",
+    (lines) => {
+      const left = lines.filter((line) => line.command !== "stop");
+      index = at(left, (line) => line.path === "/endings");
+      return left;
+    },
+    HTML_FILE_PILOT,
+  );
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
+});
+
+test("Given a stop whose work the double never ended, when the checks read a run that passed, then the replay fails at the stop", () => {
+  let index = -1;
+  const folder = broken(
+    "mod.jsonl",
+    (lines) => {
+      index = at(lines, (line) => line.command === "stop");
+      return lines.filter((line) => line.path !== "/endings");
+    },
+    HTML_FILE_PILOT,
+  );
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
+});
+
+test("Given a translation that lost one of its recorded parts, when the checks read a run that passed, then the replay fails at the command", () => {
+  let index = -1;
+  const folder = broken(
+    "mod.jsonl",
+    (lines) => {
+      index = at(lines, (line) => line.command === "passage");
+      const part = at(lines, (line) => line.path === "/parts");
+      return lines.filter((_, each) => each !== part);
+    },
+    TRANSLATION_PILOT,
+  );
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
+});
+
+test("Given a translation asked in other words than the recorded, when the checks read the run, then the replay fails at the command", () => {
+  let index = -1;
+  const folder = broken(
+    "mod.jsonl",
+    (lines) => {
+      index = at(lines, (line) => line.command === "passage");
+      const params = v.parse(v.record(v.string(), v.unknown()), lines[index]?.params);
+      lines[index] = { ...lines[index], params: { ...params, language: "ja" } };
+      return lines;
+    },
+    TRANSLATION_PILOT,
+  );
+  expect(found(folder)).toEqual([{ check: CHECKS.replay, place: `mod.jsonl:${index + 1}` }]);
 });

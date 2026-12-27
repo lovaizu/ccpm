@@ -7,7 +7,7 @@ import { createInstrumenter } from "istanbul-lib-instrument";
 import { createContext } from "istanbul-lib-report";
 import { create } from "istanbul-reports";
 import * as v from "valibot";
-import { parsed } from "../../../../plugins/spot/server/message";
+import { parsed } from "../../../../plugins/spot/contract/message";
 import { COUNTED, TOP } from "./instrument";
 
 const folder = process.argv[2];
