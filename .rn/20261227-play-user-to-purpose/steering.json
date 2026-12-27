@@ -150,7 +150,7 @@
         "plugins/rn/domain/scripts/steering, the tests of steering, and dev/rn/tests/rn_files.py stay as they are, as task 007 changes them now and task 016 takes their comments out after it."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -284,19 +284,25 @@
     },
     {
       "id": "015",
-      "task": "Refuse comments in every plugin's code by a check that lets pass only directives to tools, license notices, and the Given, When, and Then of a test, turned on for each plugin as its code loses them.",
+      "task": "Refuse comments in code by a check on ast-grep that lets pass only directives to tools, license notices, and the Given, When, and Then of a test, run on the folders that it's given.",
       "kind": "code",
-      "needs": [
-        {
-          "what": "the user's choice of the tool that refuses comments"
-        }
+      "needs": [],
+      "rests_on": [
+        "The user chose ast-grep (MIT), pinned in the repository's own mise settings, .config/mise/. The commit that adds it also holds every lock file that `mise lock` writes for Linux and macOS on x64 and arm64, and setup.sh installs it by `mise install --locked` as it stands.",
+        "A comment is any comment or docstring but a directive to a tool, a license notice, and the Given, When, and Then of a test, in every language that the repository's own code takes: Python, TypeScript with TSX and mjs, shell, plugins/overnight/bin/overnight among it, and CSS. What a tool writes, such as plugins/*/dist, plugins/*/packages, and dev/spot/file-routes.d.ts, isn't the repository's own.",
+        "Rules that found every comment that the languages' parsers find lie in /home/agent/.local/share/ccpm-344/comment-check/ast-grep. They were tried on an earlier state of the code, and their run.sh names paths that are gone.",
+        "ast-grep reports no file that it can't parse, which the user knows. Try on the real tool whether a rule of its own can report such a file, such as one on the kind ERROR, and hold it where it does at no false finding. Where none can, name in the last message each kind of file here that no other check or test would catch.",
+        "A finding can't be silenced in the code, such as by `ast-grep-ignore`.",
+        "It takes the folders to check as its arguments, as spot's code still holds comments. dev/checks/check.sh isn't changed here: task 032 has it run the check once the code is without comments.",
+        "CI runs dev/checks/check.sh in .github/workflows/suites.yml on Linux with no mise, so CI's install of ast-grep at the pinned version is a part of this."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "016",
-      "task": "Take the comments out of rn's steering scripts, their tests, and dev/rn/tests/rn_files.py, with what they alone said moved into names, types, structure, and tests.",
+      "task": "Take the comments out of rn's steering scripts, their tests, and the shared files of dev/rn/tests (rn_files.py, conftest.py, and repo_files.py), with what they alone said moved into names, types, structure, and tests.",
       "kind": "code",
       "needs": [
         {
@@ -314,7 +320,7 @@
     },
     {
       "id": "032",
-      "task": "Turn the check that refuses comments on for rn, dog, overnight, and dev/checks.",
+      "task": "Turn the check that refuses comments on for rn, dog, overnight, and dev/checks with setup.sh, in dev/checks/check.sh.",
       "kind": "code",
       "needs": [
         {
@@ -527,8 +533,8 @@
   "decisions": [
     "The first trial of the smallest whole, at 35e85df71 on plugins/spot/server and hooks, failed: the AI as rn's refactorer read the one way and skipped both role-plays, while the behavior of the code held. Why it skipped them is unknown. The cause is found by the `prompt` best practice before any mend, and the rest isn't built on the way until it's mended.",
     "Nothing is taken from the later experiment on the role-play (three arms, two runs each) as ground for a mend, as it wasn't made by the `prompt` best practice.",
-    "What the trials left is kept on the computer that ran them, at /home/agent/.local/share/ccpm-344: the first trial's report, the report on why the role-plays were skipped, and the rules for ast-grep and the script of our own that refuse comments. The folder goes once the work ends.",
-    "The choice of the tool that refuses comments waits for the user. rn recommends ast-grep (MIT), pinned in mise, with about 40 lines of rules: it found every comment that the languages' parsers find in 0.07 seconds. The other way is a script of our own of about 150 lines, which found the same and stops on a file that it can't parse. The existing linters cover neither Python nor shell. Installing ast-grep by mise and in CI isn't checked yet.",
+    "What the trials left is kept on the computer that ran them, at /home/agent/.local/share/ccpm-344: the first trial's report, the report on why the role-plays were skipped, and the first rules for ast-grep that refuse comments. The folder goes once the work ends.",
+    "The user chose ast-grep as the tool that refuses comments in code, knowing that it doesn't report a file that it can't parse.",
     "The UAT is a stage of its own in rn's flow, after the refactoring and before the inspection, which every work takes: rn plays the product's user on what will be merged and changes the plan where it falls short, and then the user tries it once and has the last word there, in place of the try after development and tests.",
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
     "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them.",
