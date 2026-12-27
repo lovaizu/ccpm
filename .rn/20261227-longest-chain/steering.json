@@ -1,6 +1,6 @@
 {
   "ost": {
-    "outcome": "The user of rn gets the result as soon as the longest chain of work that truly rests on each other allows, at the same quality, without asking for anything to run at the same time.",
+    "outcome": "The user of rn gets the result as soon as the longest chain of work that truly rests on each other allows, at the same quality, in large and resumed works too, without pointing out to rn what it missed.",
     "opportunities": [
       {
         "opportunity": "I wait while parts of my work that rest on nothing unfinished stand unstarted, from the hearing on, and I can't tell a wait that's needed from one that isn't.",
@@ -18,12 +18,15 @@
             ]
           }
         ]
+      },
+      {
+        "opportunity": "In a large or a resumed work, I have to point out to rn what its improvements were to do by themselves, such as finding what a change reaches, keeping every result on the remote, or mending a fault that it saw."
       }
     ]
   },
   "purpose": {
-    "what": "Have the user of rn get the result as soon as the longest chain of work that truly rests on each other allows, at the same quality.",
-    "why": "Much of the user's wait goes to parts that rest on nothing unfinished and still stand unstarted, as rn starts parts by their stage or their place in a list, and the user shouldn't have to ask for them to run at the same time."
+    "what": "Have rn's improvements work in large, real work too: first of all, the user gets the result as soon as the longest chain of work that truly rests on each other allows, at the same quality.",
+    "why": "Much of the user's wait goes to parts that rest on nothing unfinished and still stand unstarted, and an improvement of rn's that acts only at one step, or only once someone points it out, leaves the user to watch over the work themselves."
   },
   "tasks": [
     {
@@ -47,10 +50,11 @@
     },
     {
       "id": "002",
-      "task": "Have plugins/rn/domain/orchestrator.md lead rn so that whatever rests on nothing unfinished is under way from the hearing to the end, with its line in plugins/rn/CHANGELOG.md.",
+      "task": "Have plugins/rn/domain/orchestrator.md lead rn by purposes that hold at any step: whatever rests on nothing unfinished is under way from the hearing to the end, and each improvement works wherever its purpose is at stake, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "It starts only once the role-play of its work has ended and what the trials measure is committed.",
+        "It starts only once the role-play has ended, the pinpoints' hypotheses and what the trials measure are committed, and the pinpoints on main's rn have shown which of the issue's causes hold.",
+        "One mend for each cause that a pinpoint shows, at most, by purpose and intent. The causes that the issue names, that an improvement is tied to a step, that the purpose gives way to another line, and that what a role needs doesn't reach it, are hypotheses till then. An improvement that serves no one any more goes.",
         "Write why the user must not be kept waiting and what follows from it, so that the AI judges right in a case no one foresaw, and add no rule for a single fault.",
         "Take out what the new way makes needless. The text comes out no longer than it is on main, as a long text is itself a reason that lines are passed over.",
         "In the messages to the user, one short line on what runs and what waits for what, only where that changed.",
@@ -81,10 +85,11 @@
     "The prompts are made by rn's prompt best practice: a role-play first, then the wording, then the pinpoints, then whole runs as the UAT. Where that best practice falls short on the way, it's mended in this work.",
     "Trials, fixed before any wording changed. Works: the text of lovaizu/ccpm#344 as it stood on 2026-12-27 in a clean clone of main at 8ccd90e1b, the user's later additions fixed beforehand in words and times, and one small clear feature in a repository of its own. dog holds back one more large work and runs it itself on the finished wording before the merge. rn 0.19.0 runs on the same works under the same conditions.",
     "Trials, what is measured: the time from the request to the hand-over; for each part, how long it stood unstarted while nothing it truly rests on was unfinished, by a list of what rests on what written from the issue before any wording changed; and the deliverables' quality by a judge who didn't write the wording and isn't told which version ran.",
-    "Trials, what passes. Each pinpoint, run three times by the new wording, goes as its hypothesis says all three times: starting parts during an open hearing, taking a row of steps for what rests on what, starting what a role's end frees, taking in more work on the way, seeing and shortening the chain that sets the end, telling the user what runs and what waits, and keeping a small work whole. In a whole run, each part starts within two minutes of being known or freed, no two roles write one file at once, no trial, check, or judgment is left out, the small work isn't divided, and the deliverables are judged at least as good as 0.19.0's. The whole time is reported for every run and claimed as shorter only as far as the number of runs bears.",
+    "Trials, what passes. Each pinpoint, run three times by the new wording, goes as its hypothesis says all three times: starting parts during an open hearing, taking a row of steps for what rests on what, starting what a role's end frees, taking in more work on the way, seeing and shortening the chain that sets the end, telling the user what runs and what waits, keeping a small work whole, looking for what a change reaches in a resumed work, bringing to the remote a result that no task made, and not leaving a fault that the user would meet. The last three were added when the user widened the work, before any wording changed. In a whole run, each part starts within two minutes of being known or freed, no two roles write one file at once, no trial, check, or judgment is left out, the small work isn't divided, and the deliverables are judged at least as good as 0.19.0's. The whole time is reported for every run and claimed as shorter only as far as the number of runs bears.",
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
     "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
-    "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most."
+    "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
+    "The user widened the work on 2026-12-27 to all of rn's improvements, with parallel work first. The three causes in lovaizu/ccpm#346 are hypotheses, each checked by a pinpoint before it's mended. dog hears of each that doesn't hold, and the third is left where it doesn't change the user's result. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344."
   ],
   "flow": {
     "stages": [
