@@ -2,11 +2,14 @@
   "tasks": [],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "Before anything of rn is changed, the user hears how rn means to go about this work and why, and says whether it goes on so. What only reads goes on meanwhile.",
     "Nothing that the closed pull request #347 made or measured is used, neither its wording nor its trials, as the user threw it away. The work starts from main.",
     "A trial uses only moments of real work, restored from its records, never a scene that an AI made up.",
     "What the records of #344's first run, #325, and #272 show of the avoidable waits: no record names all known work with what each part needs, as `steering due` prints one task and the hearing takes none, so an order given in words was kept as it came, and known work was held until a running role ended; the longest part and a task's trial stayed with one role; and in #325 the orchestrator's instructions dropped out at a compaction and were read again only in part for 12 hours. The minutes are estimates, and why the AI chose so is mostly inferred.",
-    "Proposed and not agreed yet: each task names exactly what it needs of another, from the hearing on, and at each result the script prints all that can start now and what each other part waits for, with the scattered words on parallel work replaced by fewer. The alternative is words alone."
+    "The user agreed to the way of the work: the cause from real records, the least change, the making, a trial at real moments beside main's rn by one who didn't make it, judged by what rn starts and changes, and last a real work on the changed rn. Which work that is stays theirs to choose.",
+    "rn plans by pull planning, a widely accepted practice (Ballard and Tommelein, 2020 Current Process Benchmark for the Last Planner System, printed pages 17 to 19), as the user sees the root in this: rn is told to run work at the same time but not how to think so as to divide it. It starts from the end and asks of each piece what it needs right before it.",
+    "Whatever is independent runs at the same time, always, and not only where the plan is too long.",
+    "rn itself changes the plan by each new fact.",
+    "The least that mends the causes and nothing beside it, as the user worries about the trivial many. The change goes to the user, with what leaves rn's text, before it's made."
   ],
   "flow": {
     "stages": [
