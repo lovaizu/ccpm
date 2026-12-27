@@ -7,6 +7,9 @@ pyproject=dev/checks/python/pyproject.toml
 held design ruff check --config "$pyproject" .
 ruff format --config "$pyproject" --check .
 
+python3 dev/checks/comments plugins/rn plugins/dog plugins/overnight \
+  dev/rn dev/dog dev/overnight dev/checks setup.sh
+
 own_python=$(git ls-files '*.py' | while read -r file; do
   [ -L "$file" ] || echo "$file"
 done)
@@ -31,7 +34,8 @@ else
 fi
 
 held design pyrefly check -c "$pyproject" --search-path dev/checks/scripts \
-  --search-path plugins/rn/domain/scripts dev/checks/scripts/*.py
+  --search-path dev/checks/comments --search-path plugins/rn/domain/scripts \
+  dev/checks/scripts/*.py dev/checks/comments/*.py
 
 for plugin in plugins/*/; do
   plugin=$(basename "$plugin")
