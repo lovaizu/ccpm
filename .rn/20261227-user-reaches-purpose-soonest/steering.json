@@ -38,8 +38,8 @@
       ],
       "stage": "development-and-tests",
       "next": "orchestrator",
-      "entry": "01-content",
-      "evaluated": 1
+      "evaluated": 1,
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -60,7 +60,9 @@
     "What replays of two real moments of #344's session showed, each where a role's result came: as it was, rn divided nothing in its plan again in 10 of 10. With `The tasks` alone shown again at that moment, unchanged, it did in 11 of 12. With `What's due` alone shown it did in 0 of 6, and with the whole of orchestrator.md shown, in 0 of 6. So the rule works where it stands by itself at the moment, distance from the start doesn't explain the miss, and the steps that rn goes by at a result don't hold the rule. One of the 12 divided so far that the plan went from 19 tasks to 40.",
     "The empty first plan of #344's run came in 1 of 10 runs of this text at a real request, so it's no steady fault. Why a role-play of two independent works went to one role isn't shown.",
     "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders.",
-    "The user agreed to the mend: `steering` prints one line that asks which part of a waiting task can start now, in place of that rule in `The tasks`, and nothing else. One who didn't make it verifies it once, briefly, at the two moments where the cause was found and at one real moment that wasn't used for it. No further round of replays follows: #344 then goes on for real on this rn, and its transcript shows whether rn acts as intended."
+    "The user agreed to the mend: `steering` prints one line that asks which part of a waiting task can start now, in place of that rule in `The tasks`, and nothing else. One who didn't make it verifies it once, briefly, at the two moments where the cause was found and at one real moment that wasn't used for it. No further round of replays follows: #344 then goes on for real on this rn, and its transcript shows whether rn acts as intended.",
+    "The one agreed verification of the printed line, nine replays at three real moments, shows no effect that can be told from none: rn took a startable part out of a waiting task in 1 of 9, against 0 of 10 without the line at two of the moments. In 2 of the 9 rn cut the line off its own output, in 6 it had the line before it and took out no startable part, and why isn't shown. No plan grew by more than 2 tasks, and the line reached no message to the user. So being asked at the moment isn't enough by itself. What `The tasks` shown again had besides, its whole text, its place in the message, and the words that it holds now, isn't told apart.",
+    "Task 004 goes no further till the user says how it goes on, as nothing is mended until they agree to it."
   ],
   "flow": {
     "stages": [
