@@ -1,19 +1,104 @@
 {
-  "tasks": [],
+  "ost": {
+    "outcome": "The user of rn gets the result as soon as the longest chain of work that truly rests on each other allows, at the same quality, without asking for anything to run at the same time.",
+    "opportunities": [
+      {
+        "opportunity": "I wait while parts of my work that rest on nothing unfinished stand unstarted, from the hearing on, and I can't tell a wait that's needed from one that isn't.",
+        "solutions": [
+          {
+            "solution": "From the hearing on, rn's record holds each known part of the work as a task that names what it waits for. rn starts each that waits for nothing, shortens the chain that sets the end, takes an order it's given as what each step rests on, and shows the user what runs and what waits for what. dog gives a piece what rests on what.",
+            "target": true,
+            "assumptions": [
+              "From the hearing to the end, a part that rests on nothing unfinished starts within about two minutes of being known or freed, with no one asking for it.",
+              "rn takes a row of steps for what each step rests on, and asks only where it can't tell.",
+              "rn sees from what waits for what which chain sets the end, and shortens that one first.",
+              "A small work stays whole, and no trial, check, or judgment is left out, so that the deliverables are as good as main's.",
+              "The user sees from rn's messages what runs, what waits, and for what.",
+              "A work that an older rn recorded still opens and goes on."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "Have the user of rn get the result as soon as the longest chain of work that truly rests on each other allows, at the same quality.",
+    "why": "Much of the user's wait goes to parts that rest on nothing unfinished and still stand unstarted, as rn starts parts by their stage or their place in a list, and the user shouldn't have to ask for them to run at the same time."
+  },
+  "tasks": [
+    {
+      "id": "001",
+      "task": "Have rn's steering hold, from the hearing on, tasks that name what they wait for, and have `steering due` print each task that can start now and each that waits with what it waits for: plugins/rn/domain/schemas/ and plugins/rn/domain/scripts/steering/, with their tests in dev/rn/tests/unit/.",
+      "kind": "code",
+      "rests_on": [
+        "The smallest form that does it, as dog settled. No estimate of time and no longest chain in the script, as a guess of each part's time would show a wrong order as a fact.",
+        "A task takes an optional `waits_for`, a list of at least one string where it's there, each never empty. A string of digits is the id of another task; any other string says in words what else is awaited, such as the user's word on a named point or a measurement under way. A task without it waits for nothing.",
+        "A task that waits on a task is freed when that task completes, with no aim needed for it. An awaited thing in words leaves by the next aim, which gives the whole list again. An aim is refused, with a message that says how to mend it, where an id is no task that's left or completed, or where tasks wait for each other in a circle. A task canceled while another waits for it must not free that one silently.",
+        "An aim must be able to have one new task of it wait for another new task of the same aim, though new tasks have no id until the aim is taken. Choose the least way, and say it in aim.schema.json's description.",
+        "Tasks can be held and started while the hearing is open and its stages aren't agreed yet: each names its stage of the basic flow, which gives its roles, and the aim that gives the agreed stages is refused as today where a task's stage isn't among them. Mind that at the hearing the steering may hold no `ost` and no `purpose`, while starting an evaluator reads `ost`.",
+        "`steering due` keeps its first line's state and its last line for the user as they are where no task is due, and prints one `make` line for each task that waits for nothing, whatever its stage, then one line for each that waits, with what it waits for. At an open hearing, `hear` stays, beside those lines. The script can't know which roles run, so it doesn't claim to.",
+        "A record of an older rn, with tasks that hold no `waits_for`, still opens and reads as it did.",
+        "domain/orchestrator.md and the prompts are another task's: change none of them. Tell in your last message the exact lines that `due` and `aim` print, as the prompt's maker rests on them.",
+        "The repository holds 100% statement and branch coverage of the code, and each test's docstring states its Given, When, and Then."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "002",
+      "task": "Have plugins/rn/domain/orchestrator.md lead rn so that whatever rests on nothing unfinished is under way from the hearing to the end, with its line in plugins/rn/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "It starts only once the role-play of its work has ended and what the trials measure is committed.",
+        "Take out what the new way makes needless, so that the text doesn't grow.",
+        "In the messages to the user, one short line on what runs and what waits for what, only where that changed.",
+        "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    },
+    {
+      "id": "003",
+      "task": "Have dog give a piece what rests on what, not a row of steps: plugins/dog/domain/orchestrator.md, with its line in plugins/dog/CHANGELOG.md.",
+      "kind": "prompt",
+      "rests_on": [
+        "It starts only once the role-play of its work has ended.",
+        "No passage of dog's prompt has it write an order today, and what it gives a piece is the request with what the user said of it, and the piece's arrangements. On 2026-12-27 dog still gave a piece a row of steps in these, and rn kept to it. Change the least that has dog give what each step rests on instead."
+      ],
+      "stage": "development-and-tests",
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
-    "The user named the scope in lovaizu/ccpm#346, whose desired state and what shows that it works lead this work. It's done before lovaizu/ccpm#344, which starts anew once this is released.",
     "What the user would be asked goes first to dog's session by SendMessage, one question at a time with a recommendation and its grounds. What the purpose and the desired state leave only one sensible answer to is taken and reported in one line.",
-    "The private app that lovaizu/ccpm#289 and #328 name isn't named in anything new."
+    "The private app that lovaizu/ccpm#289 and #328 name isn't named in anything new.",
+    "This work is released before lovaizu/ccpm#344 starts anew.",
+    "rn's record holds what each task waits for, in its smallest form, and the orchestrator judges the longest chain from it. The script takes the chain in only if a whole run shows that the orchestrator can't see it. Words alone were tried in #341, and Claude Code's own task list is off by default on newer models.",
+    "The work divides by files: the scripts and schemas, rn's orchestrator prompt, and dog's prompt, each made on the form of `waits_for` settled in the first task's rests_on. The whole is tried joined at the end.",
+    "The prompts are made by rn's prompt best practice: a role-play first, then the wording, then the pinpoints, then whole runs as the UAT. Where that best practice falls short on the way, it's mended in this work.",
+    "Trials, fixed before any wording changed. Works: the text of lovaizu/ccpm#344 as it stood on 2026-12-27 in a clean clone of main at 8ccd90e1b, the user's later additions fixed beforehand in words and times, and one small clear feature in a repository of its own. dog holds back one more large work and runs it itself on the finished wording before the merge. rn 0.19.0 runs on the same works under the same conditions.",
+    "Trials, what is measured: the time from the request to the hand-over; for each part, how long it stood unstarted while nothing it truly rests on was unfinished, by a list of what rests on what written from the issue before any wording changed; and the deliverables' quality by a judge who didn't write the wording and isn't told which version ran.",
+    "Trials, what passes. Each pinpoint, run three times by the new wording, goes as its hypothesis says all three times: starting parts during an open hearing, taking a row of steps for what rests on what, starting what a role's end frees, taking in more work on the way, seeing and shortening the chain that sets the end, telling the user what runs and what waits, and keeping a small work whole. In a whole run, each part starts within two minutes of being known or freed, no two roles write one file at once, no trial, check, or judgment is left out, the small work isn't divided, and the deliverables are judged at least as good as 0.19.0's. The whole time is reported for every run and claimed as shorter only as far as the number of runs bears.",
+    "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
+    "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts."
   ],
   "flow": {
     "stages": [
       {
         "stage": "hearing",
+        "word": "given"
+      },
+      {
+        "stage": "development-and-tests",
+        "word": "awaited"
+      },
+      {
+        "stage": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "hearing",
+    "at": "development-and-tests",
     "names": {
       "hearing": "ヒアリング",
       "requirements": "要件",
