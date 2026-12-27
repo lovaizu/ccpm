@@ -24,6 +24,38 @@
   },
   "tasks": [
     {
+      "id": "025",
+      "task": "Have the role-play with nothing there taken by an AI of its own, whose record the maker designs from, in rn's one way and the parts of the roles.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "the user's choice of how the role-play is made to happen"
+        }
+      ],
+      "rests_on": [
+        "The one way stands in plugins/rn/domain/references/one-way.md, with the parts of the roles pointing to it."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
+      "id": "026",
+      "task": "Try the smallest whole again on the same code, with the real history, the open issues, and the page's source at hand, against the first trial and the experiment after it.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "the role-play taken by an AI of its own",
+          "task": "025"
+        }
+      ],
+      "rests_on": [
+        "The AI that is tried runs by `claude -p` in a new folder, on sonnet, with `--setting-sources project`, and is told nothing of issue #344 or of what is looked for. Whoever judges it isn't the one who is tried.",
+        "A closed task's Round folder goes with the task, so the report is also kept outside it."
+      ],
+      "stage": "requirements",
+      "next": "generator"
+    },
+    {
       "id": "006",
       "task": "Design how rn's flow takes, at the end of every work, the user acceptance test that plays the product's user on the real thing and judges whether the work came closer to its purpose, and what changes the plan where it didn't.",
       "kind": "software-design",
@@ -384,6 +416,10 @@
   ],
   "decisions": [
     "The first trial of the smallest whole, at 35e85df71 on plugins/spot/server and hooks, failed: one AI as rn's refactorer read the one way, skipped both role-plays, worked through the best practices' conditions, and missed that a comment's place is decided in several places and that the life of a comment's work is split over two processes. Of three real later changes, one got cheaper, one dearer, and one stayed the same. The behavior held. So the way of having the role-play taken changes before the rest is built on it.",
+    "An experiment then compared, on the same code with its real history, open issues, and the page's source, two runs each, stopped before any change of the code: the refactorer as it is; the refactorer that must record its role-play; and a separate AI that only plays a maintainer making real later changes. The place of a comment was found by some run of each arm, so the first trial's miss may have come from the material that it lacked. No run found the split life of a comment's work in full, and only the separate player saw effects of it. The demanded record was written after the fact, so demanding it doesn't make the play happen. The separate player tried the most of real later changes, but missed the large files that the best practices led the others to. Two runs an arm show very little, and that player feeding the refactorer wasn't tried.",
+    "rn's recommendation, which the user hasn't answered: an AI of its own plays the deliverable's people before the making, with the real history, issues, and requests at hand, and gives the maker what it met, as rn already does for a prompt. It leans on weak evidence, so it's tried on the same code first.",
+    "What the trials left is kept on the computer that ran them, at /home/agent/.local/share/ccpm-344: the reports of the two trials, and the rules for ast-grep and the script of our own that refuse comments. The folder goes once the work ends.",
+    "The choice of the tool that refuses comments waits for the user. rn recommends ast-grep (MIT), pinned in mise, with about 40 lines of rules: it found every comment that the languages' parsers find in 0.07 seconds. The other way is a script of our own of about 150 lines, which found the same and stops on a file that it can't parse. The existing linters cover neither Python nor shell. Installing ast-grep by mise and in CI isn't checked yet.",
     "The UAT is a stage of its own in rn's flow, after the refactoring and before the inspection, which every work takes: rn plays the product's user on what will be merged and changes the plan where it falls short, and then the user tries it once and has the last word there, in place of the try after development and tests.",
     "The talk is in Japanese, and the deliverables are written in English, as the repository is.",
     "The issue https://github.com/lovaizu/ccpm/issues/344 holds the purpose, the intent, and the desired state as the user settled them.",
