@@ -61,7 +61,7 @@ def test_a_value_of_the_wrong_type_at_the_top_is_named_by_a_slash() -> None:
 def test_a_bool_is_no_integer() -> None:
     """Given true where the steering's schema takes a count of evaluated Rounds.
     When it's checked.
-    Then it's named, as JSON holds a bool apart from a number."""
+    Then it's named, as JSON holds a bool apart from a number, though Python takes it for an int."""
     held = rn_files.steering()
     held["tasks"][0]["evaluated"] = True
     assert faults(held, STEERING) == ["/tasks/0/evaluated: takes integer"]
@@ -95,7 +95,8 @@ def test_a_reference_to_another_schema_beside_it_is_followed(tmp_path: Any) -> N
 def test_a_schema_with_a_keyword_it_does_not_check_is_refused(tmp_path: Any) -> None:
     """Given a schema that uses `maximum`.
     When a value is checked against it.
-    Then the check refuses the schema, naming the keyword, rather than pass it unchecked."""
+    Then the check refuses the schema as a fault of rn's own, not of the input, naming the keyword,
+    rather than pass it unchecked."""
     path = schema(tmp_path, {"type": "integer", "maximum": 3})
     with pytest.raises(ValueError, match="maximum"):
         faults(5, path)

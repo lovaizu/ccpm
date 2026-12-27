@@ -83,7 +83,8 @@ def test_a_roles_result_moves_its_task_on_in_the_steering(made: WorkPlace) -> No
     """Given a steering whose command works in 01-content, and the generator's result made there.
     When the generator ends, naming its result last.
     Then the steering has the command's evaluator next, not committed, as the orchestrator
-    commits, and no task is closed."""
+    commits, and no task is closed: the hook does it, so that no instruction to a role or restart
+    of one holds what must happen each time a role ends."""
     value = rn_files.steering()
     value["tasks"][0]["entry"] = "01-content"
     rn_files.write_json(made.steering, value)
@@ -131,8 +132,7 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
     assert nexts(made) == ["orchestrator", "evaluator"]
 
 
-def working(work: WorkPlace, **fields: Any) -> dict[str, Any]:
-    """The steering written with the command at 01-content, as the fields say."""
+def command_at_01_content(work: WorkPlace, **fields: Any) -> dict[str, Any]:
     value = rn_files.steering()
     value["tasks"][0].update({"entry": "01-content", **fields})
     rn_files.write_json(work.steering, value)
@@ -144,7 +144,7 @@ def test_a_role_that_ends_again_with_the_same_result_changes_nothing(made: WorkP
     generator's result there.
     When the generator ends again.
     Then it gives 0, changes nothing in the steering, and commits nothing."""
-    value = working(made, next="evaluator")
+    value = command_at_01_content(made, next="evaluator")
     rn_files.committed_steering(made.worktree, made.name, value)
     rn_files.write_json(result(made, "generator"), MADE)
     before = git(made.worktree, "rev-parse", "HEAD")
@@ -158,7 +158,7 @@ def test_what_a_generator_makes_on_the_answer_to_its_point_counts(made: WorkPlac
     """Given a command whose generator's point in 01-content waits on the orchestrator.
     When the generator, given the answer, ends with its result made.
     Then the command has its evaluator next."""
-    working(made)
+    command_at_01_content(made)
     rn_files.write_json(result(made, "generator"), POINT)
     assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
     assert nexts(made)[0] == "orchestrator"
@@ -171,7 +171,7 @@ def test_a_round_whose_evaluator_ends_twice_counts_once(made: WorkPlace) -> None
     """Given a command that waits on its evaluator in 01-content, with findings.
     When the evaluator ends twice.
     Then the command waits on the orchestrator, one Round evaluated."""
-    working(made, next="evaluator")
+    command_at_01_content(made, next="evaluator")
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), MORE)
     said = named(result(made, "evaluator"))
@@ -192,7 +192,7 @@ def test_a_result_counts_after_an_aim_that_copied_its_tasks_next(made: WorkPlace
     copied the command's next, generator, from the steering and added a task.
     When the generator ends, its result made.
     Then it gives 0, and the command has its evaluator next."""
-    working(made, next="generator")
+    command_at_01_content(made, next="generator")
     os.makedirs(os.path.dirname(result(made, "generator")))
     command, guide = rn_files.tasks()
     aimed(made, {**command, "next": "generator"}, guide, rn_files.TASKS[0])
@@ -231,8 +231,9 @@ def test_a_result_not_taken_keeps_the_role_going_until_its_reply_says_so(
     When 01-content's generator ends, then ends again, its reply carrying the steering's words
     broken over lines.
     Then the first end gives 2 with the words, why, and the aim that goes on, and the second gives
-    0, with the steering as it was."""
-    value = working(made, **fields)
+    0, with the steering as it was. The words go by the reply, as Claude Code hands what the hook
+    says to the role that ends, not to the orchestrator."""
+    value = command_at_01_content(made, **fields)
     for role, given in results.items():
         rn_files.write_json(result(made, role), given)
     path = result(made, "generator")
@@ -260,7 +261,7 @@ def test_a_role_whose_task_closed_ends_on_its_reply_alone(made: WorkPlace) -> No
     When the generator ends, then ends again, its reply carrying the steering's words.
     Then the first end gives 2 with the words and asks for what it made in the reply, and no
     result file, the second gives 0, and nothing of the command's Rounds is left."""
-    working(made, next="generator")
+    command_at_01_content(made, next="generator")
     aimed(made, rn_files.tasks()[1])
     path = result(made, "generator")
     rn_files.write_json(path, {})
@@ -305,7 +306,8 @@ def test_a_reply_that_names_no_result_keeps_the_role_going(
     When the generator ends with no words, with words but no path last, or naming last a relative
     path, a result that isn't there, another role's result, a file of its name outside the
     task's Rounds, or one outside rn's work.
-    Then it gives 2 saying to end the reply with its result's path, and the steering stays."""
+    Then it gives 2 saying to end the reply with its result's path, and the steering stays, as
+    Claude Code tells the hook of the work that the role served only by its reply."""
     rn_files.write_json(made.steering, rn_files.steering())
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), GOOD)
@@ -509,7 +511,7 @@ def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_pat
     role is still writing its result.
     When the command's generator ends, naming its result.
     Then it gives 0, leaving the other's result unchecked."""
-    working(made)
+    command_at_01_content(made)
     rn_files.write_json(result(made, "generator"), MADE)
     other = WorkPlace(
         rn_files.worktree_of(top(made), str(tmp_path / "rules"), "rules"), "20261127-invoice-rules"
@@ -524,7 +526,7 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
     out of its schema.
     When the generator ends, naming its result in the work.
     Then it gives 0, leaving both unchecked and their steering as it was."""
-    working(made)
+    command_at_01_content(made)
     rn_files.write_json(result(made, "generator"), MADE)
     done = WorkPlace(made.worktree, "20261125-print")
     rn_files.write_json(done.steering, rn_files.steering(ids=(), at=None))
@@ -546,7 +548,7 @@ def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
     folder.
     When the command's evaluator ends, naming its result.
     Then it gives 0, the command's trial's folder is gone, and the guide's stays as it was."""
-    working(made, next="evaluator")
+    command_at_01_content(made, next="evaluator")
     rn_files.write_json(result(made, "evaluator"), GOOD)
     trials = os.path.join(temp, f"rn-trial-{made.name}")
     command = f"{rn_files.COMMAND_ID}-01-content"
@@ -562,7 +564,8 @@ def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
 def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> None:
     """Given the work whose worktree holds a change.
     When the inspector ends.
-    Then it gives 0, and commits nothing, as it writes no result to move the work on."""
+    Then it gives 0, and commits nothing, as it gives its findings in its reply alone and writes
+    no result to move the work on."""
     rn_files.write_json(made.steering, rn_files.steering())
     before = git(made.worktree, "rev-parse", "HEAD")
     assert ended("rn:inspector", "no findings") == (0, "", "")

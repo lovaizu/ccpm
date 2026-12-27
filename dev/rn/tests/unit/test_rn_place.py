@@ -22,7 +22,8 @@ def test_the_work_is_named_by_its_day_and_slug() -> None:
 def test_a_slug_of_another_form_is_refused(slug: str) -> None:
     """Given a slug with a capital, of six words, empty, or joined by `_`.
     When the work is named.
-    Then Wrong is raised, naming the slug and the form it takes."""
+    Then Wrong is raised, naming the slug and the form it takes, whose five words at most keep the
+    name of the work's folder short enough to read."""
     with pytest.raises(Wrong, match="one to five lower-case English words"):
         named(date(2026, 11, 26), slug)
 

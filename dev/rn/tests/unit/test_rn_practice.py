@@ -1,6 +1,3 @@
-"""dev/checks/scripts/practices.py, not these cases, holds each of rn's best practices to its
-schema."""
-
 from __future__ import annotations
 
 import json
@@ -23,8 +20,7 @@ def rns_kinds() -> dict[str, str]:
     }
 
 
-def normalized(found: dict[str, str]) -> dict[str, str]:
-    """Normalized, so that a closing `/` tells nothing apart."""
+def without_closing_slashes(found: dict[str, str]) -> dict[str, str]:
     return {kind: os.path.normpath(folder) for kind, folder in found.items()}
 
 
@@ -32,7 +28,7 @@ def test_kinds_are_rns_best_practices_by_their_folders_names() -> None:
     """Given rn's folder
     When the kinds are asked
     Then each is rn's, by its folder's name"""
-    assert normalized(kinds(rn_files.RN)) == normalized(rns_kinds())
+    assert without_closing_slashes(kinds(rn_files.RN)) == without_closing_slashes(rns_kinds())
 
 
 def test_kinds_leave_out_a_folder_with_no_best_practice_json(tmp_path: Any) -> None:
@@ -46,19 +42,24 @@ def test_kinds_leave_out_a_folder_with_no_best_practice_json(tmp_path: Any) -> N
     os.makedirs(os.path.join(top, "readme"))
     with open(os.path.join(top, "readme", "template.md"), "w", encoding="utf-8") as f:
         f.write("# notes\n")
-    assert normalized(kinds(str(tmp_path))) == {"general": os.path.join(top, "general")}
+    assert without_closing_slashes(kinds(str(tmp_path))) == {
+        "general": os.path.join(top, "general")
+    }
 
 
 def test_kinds_take_the_repositorys_own_before_rns(tmp_path: Any) -> None:
     """Given a worktree whose .rn/best-practices holds general, and batch, a kind rn hasn't
     When the kinds are asked with the worktree
-    Then batch is a kind, and general is the repository's, beside each other kind of rn's"""
+    Then batch is a kind, and general is the repository's, beside each other kind of rn's, as a
+    project's own rules come before any other's"""
     top = os.path.join(str(tmp_path), ".rn", "best-practices")
     for kind in ("general", "batch"):
         rn_files.write_json(os.path.join(top, kind, _FILE), rn_files.practice("general"))
     expected = {**rns_kinds(), "general": os.path.join(top, "general")}
     expected["batch"] = os.path.join(top, "batch")
-    assert normalized(kinds(rn_files.RN, str(tmp_path))) == normalized(expected)
+    assert without_closing_slashes(kinds(rn_files.RN, str(tmp_path))) == without_closing_slashes(
+        expected
+    )
 
 
 def test_read_gives_the_best_practice_json():
@@ -90,7 +91,8 @@ def test_judged_gives_the_goal_and_each_condition_without_its_practice():
     """Given rn's best practice of the kind readme, read from JSON
     When what an evaluator judges by is asked
     Then it gives the goal's what and each factor, each condition with its id, about, and what
-    alone, in the best practice's order, with no why and no item"""
+    alone, in the best practice's order, with no why and no item, as an evaluator judges what the
+    people get, not how it was made"""
     given = judged(rn_files.practice("readme"))
     assert given == rn_files.judged_by("readme")
     assert "items" not in json.dumps(given) and '"why"' not in json.dumps(given)

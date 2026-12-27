@@ -5,12 +5,19 @@ from fault import Answer, CantRun, Missing, Wrong, answered, end
 
 
 @pytest.mark.parametrize(
-    ("fault", "code"), [(Wrong, 1), (Missing, 1), (CantRun, 2)], ids=["wrong", "missing", "cant"]
+    ("fault", "code"),
+    [(Wrong, 1), (Missing, 1), (CantRun, 2)],
+    ids=[
+        "wrong-input-that-its-runner-can-mend",
+        "missing-outside-the-work-that-the-user-can-clear",
+        "cant-run-so-that-nothing-undone-is-claimed",
+    ],
 )
 def test_answered_gives_each_faults_exit_code_with_what_it_says(fault: type, code: int) -> None:
     """Given a call that raises a fault.
     When it's answered for a script.
-    Then it gives the fault's exit code, with the script's name and what the fault says."""
+    Then it gives the fault's exit code, with the script's name and what the fault says, so that
+    whoever ran it knows who can clear it."""
 
     def call() -> Answer:
         raise fault("git can't clone")
@@ -33,7 +40,8 @@ def test_end_of_a_main_that_raises_an_unexpected_error_exits_2_with_its_tracebac
 ):
     """Given a command's main that raises an error that no fault names, a KeyError
     When the command ends with it
-    Then it raises SystemExit with 2, as a role reads 2 as a check that couldn't check, having
+    Then it raises SystemExit with 2, as a role reads 2 as a check that couldn't check, mends
+    only a fault of its input, and would gain nothing by a rerun, having
     written nothing on stdout and the error's traceback on stderr"""
 
     def main() -> Answer:

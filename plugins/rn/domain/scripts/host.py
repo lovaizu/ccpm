@@ -1,6 +1,3 @@
-"""How rn's code reaches git and gh, the only programs outside rn that it runs, so that a test can
-put a double of them in their place."""
-
 from __future__ import annotations
 
 import os

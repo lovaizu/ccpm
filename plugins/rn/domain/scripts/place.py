@@ -1,5 +1,3 @@
-"""Where rn's work and its records lie, what the work is called, and which rn writes them."""
-
 from __future__ import annotations
 
 import json
@@ -10,9 +8,11 @@ from datetime import date
 
 from fault import Wrong
 
-# The work's slug, at most five words, so that its folder's name stays short enough to read.
-_SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
-_FOLDER = re.compile(r"(.+)/\.rn/([0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4})")
+_SLUG_OF_AT_MOST_FIVE_WORDS = r"[a-z0-9]+(?:-[a-z0-9]+){0,4}"
+_SLUG = re.compile(_SLUG_OF_AT_MOST_FIVE_WORDS)
+_DAY_AND_SLUG = rf"[0-9]{{8}}-{_SLUG_OF_AT_MOST_FIVE_WORDS}"
+WORK_NAME = re.compile(_DAY_AND_SLUG)
+_FOLDER = re.compile(rf"(.+)/\.rn/({_DAY_AND_SLUG})")
 
 
 @dataclass(frozen=True)

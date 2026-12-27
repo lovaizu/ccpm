@@ -75,7 +75,9 @@ def test_the_starting_state_holds_the_worktree_as_it_stands_without_rns_folder(
     """Given a folder of the Round left there from before, holding a stray file.
     When the starting state is made.
     Then it holds a git clone of the worktree with the draft, the README as changed, and the
-    command, and neither rn's folder, the note deleted, the log git ignores, nor the stray file."""
+    command, and neither rn's folder, the note deleted, the log git ignores, nor the stray file.
+    An evaluator tries the deliverable there as its people would meet it, and can start before the
+    orchestrator commits, such as while another role still runs."""
     stale = folder(made, round_of(made))
     write_files(stale, {"stray.txt": "old\n"})
     made_at = starting_state(made, round_of(made), run)
@@ -90,7 +92,8 @@ def test_a_file_renamed_or_deleted_in_the_index_is_gone_by_its_old_name(made: Wo
     """Given the command renamed by `git mv`, and the ignore list removed by `git rm`, neither
     committed.
     When the starting state is made.
-    Then it holds the command by its new name alone, and no ignore list, as the worktree holds."""
+    Then it holds the command by its new name alone, and no ignore list, as the worktree holds,
+    though git, listing a rename as one, would leave the old name in the clone."""
     git(made.worktree, "mv", rn_files.COMMAND, "invoice/print.py")
     git(made.worktree, "rm", "-q", ".gitignore")
     made_at = starting_state(made, round_of(made), run)
@@ -140,7 +143,8 @@ def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
     """Given a best practice committed, the work's steering committed, a record of its Round and
     another work's steering not yet committed, and a file of rn's folder outside any work.
     When the starting state is made.
-    Then rn's folder there holds the best practices' folder alone."""
+    Then rn's folder there holds the best practices' folder alone, so that no work's records reach
+    the one who tries it."""
     committed_practice(made)
     write_files(
         made.worktree,
@@ -157,7 +161,8 @@ def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
 def test_the_rounds_trial_is_removed_and_another_rounds_stays(made: WorkPlace) -> None:
     """Given the trial of the command's Round made, and a trial of the guide's Round.
     When the command's Round's trial is removed.
-    Then the command's Round's folder is gone, and the guide's stays as it was."""
+    Then the command's Round's folder is gone, and the guide's stays as it was, as its roles may
+    still try in it."""
     starting_state(made, round_of(made), run)
     guide = os.path.join(made.tasks, rn_files.GUIDE_ID, "01-content")
     write_files(folder(made, guide), {"kept.txt": "kept\n"})

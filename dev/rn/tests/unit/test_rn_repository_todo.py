@@ -9,6 +9,7 @@ from fault import Missing
 from host import run
 from place import WorkPlace
 from repo_files import git, write_files
+from repository import todo
 from repository.todo import MARK, left
 
 NAME = "20261126-invoice-from-statement"
@@ -47,6 +48,24 @@ def test_a_plain_todo_that_the_work_adds_is_passed_over(made: WorkPlace) -> None
     When the TODOs left are asked.
     Then there are none, as only rn's own mark is a part that a later task makes."""
     committed(made, {"site/mermaid.js": "// TODO: Fix this hack\n"})
+    assert left(made.worktree, run) == []
+
+
+def test_a_mark_that_names_rn_without_its_repository_is_passed_over(made: WorkPlace) -> None:
+    """Given a line marked `TODO(rn):` committed on the work's branch.
+    When the TODOs left are asked.
+    Then there are none, as a bare `rn` can be someone's nickname."""
+    committed(made, {"invoice/__main__.py": "# TODO(rn): ask about the totals\n"})
+    assert left(made.worktree, run) == []
+
+
+def test_the_source_that_defines_the_mark_holds_it_on_no_line(made: WorkPlace) -> None:
+    """Given the work that adds the source of rn's own that defines the mark, as a work that
+    changes rn does.
+    When the TODOs left are asked.
+    Then there are none, as a line that held the mark whole would stop that work's hand-over."""
+    with open(todo.__file__, encoding="utf-8") as f:
+        committed(made, {"todo.py": f.read()})
     assert left(made.worktree, run) == []
 
 

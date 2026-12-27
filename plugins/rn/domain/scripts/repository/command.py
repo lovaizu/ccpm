@@ -1,6 +1,3 @@
-"""repository's command line, by which the orchestrator and each role act on the user's
-repository."""
-
 from __future__ import annotations
 
 import os

@@ -1,16 +1,10 @@
-"""Where the work lies in the worktree that rn runs in, so that it's found again."""
-
 from __future__ import annotations
 
 import os
-import re
 
 from fault import Missing, Wrong
 from host import Host
-from place import WorkPlace
-
-# The name of a piece of work's folder, as `place.named` gives it.
-_NAME = re.compile(r"[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4}")
+from place import WORK_NAME, WorkPlace
 
 
 def top(cwd: str, host: Host) -> str:
@@ -37,6 +31,6 @@ def works(cwd: str, host: Host) -> list[WorkPlace]:
     found = [
         each
         for each in names
-        if _NAME.fullmatch(each) and os.path.isdir(os.path.join(folder, each))
+        if WORK_NAME.fullmatch(each) and os.path.isdir(os.path.join(folder, each))
     ]
     return [WorkPlace(worktree, each) for each in sorted(found, reverse=True)]
