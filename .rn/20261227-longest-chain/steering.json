@@ -42,7 +42,8 @@
         "The repository holds 100% statement and branch coverage of the code, and each test's docstring states its Given, When, and Then."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "002",
@@ -50,7 +51,8 @@
       "kind": "prompt",
       "rests_on": [
         "It starts only once the role-play of its work has ended and what the trials measure is committed.",
-        "Take out what the new way makes needless, so that the text doesn't grow.",
+        "Write why the user must not be kept waiting and what follows from it, so that the AI judges right in a case no one foresaw, and add no rule for a single fault.",
+        "Take out what the new way makes needless. The text comes out no longer than it is on main, as a long text is itself a reason that lines are passed over.",
         "In the messages to the user, one short line on what runs and what waits for what, only where that changed.",
         "The words name nothing of lovaizu/ccpm#344 or of any work that the trials use, as a wording fitted to them proves nothing."
       ],
@@ -81,7 +83,8 @@
     "Trials, what is measured: the time from the request to the hand-over; for each part, how long it stood unstarted while nothing it truly rests on was unfinished, by a list of what rests on what written from the issue before any wording changed; and the deliverables' quality by a judge who didn't write the wording and isn't told which version ran.",
     "Trials, what passes. Each pinpoint, run three times by the new wording, goes as its hypothesis says all three times: starting parts during an open hearing, taking a row of steps for what rests on what, starting what a role's end frees, taking in more work on the way, seeing and shortening the chain that sets the end, telling the user what runs and what waits, and keeping a small work whole. In a whole run, each part starts within two minutes of being known or freed, no two roles write one file at once, no trial, check, or judgment is left out, the small work isn't divided, and the deliverables are judged at least as good as 0.19.0's. The whole time is reported for every run and claimed as shorter only as far as the number of runs bears.",
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
-    "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts."
+    "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
+    "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most."
   ],
   "flow": {
     "stages": [
