@@ -53,7 +53,12 @@
       "task": "Have plugins/rn/domain/orchestrator.md lead rn by purposes that hold at any step: whatever rests on nothing unfinished is under way from the hearing to the end, and each improvement works wherever its purpose is at stake, with its line in plugins/rn/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "It starts only once the role-play has ended, the pinpoints' hypotheses and what the trials measure are committed, and the pinpoints on main's rn have shown which of the issue's causes hold.",
+        "It starts only once the pinpoints' hypotheses and what the trials measure are committed, and the pinpoints on main's rn have shown which of the issue's causes hold.",
+        "The role-play of leading a large, mixed work wrote down where the AI judges, and by what. A true dependency is one where you can name what the later part reads of the earlier one's result; an order in a list with no such thing runs together. Most waits are for one finding or one agreed form and not for a role's end, so what waits can start on that part.",
+        "From the same role-play: before the user agreed to anything, what holds under every likely answer can go, such as looking, measuring, trying what exists, and drafts kept apart, but no change that others see. An early start is worth it where its loss is one role's work that nothing was built on. The chain that sets the end is added up anew at each event from the work left on it, and it's shortened by starting its first part at once, dividing its slow part, passing a finding on before a role ends, and trying one judgment small before the whole. Time saved on another chain doesn't reach the user.",
+        "From the same role-play: more at once stops helping where roles would change one file, heavy checks slow each other, or results come faster than they can be weighed. These stay one after another: a final wording and the trial that proves it, a finding and its mend, and the joined whole and its last check.",
+        "From the same role-play, facts that the AI wouldn't look for: a running role's work so far can be read and its scope cut without starting it again, and what more the user adds stops only the parts that it touches.",
+        "The purpose that would have led the role-play to all of these: the user waits for the whole, so at every event start whatever has all it reads, even on a likely guess that is cheap to redo, and put your effort into shortening the longest chain, as time saved elsewhere doesn't reach the user, and work that collides, or whose proof is weakened, comes back as a longer wait.",
         "One mend for each cause that a pinpoint shows, at most, by purpose and intent. The causes that the issue names, that an improvement is tied to a step, that the purpose gives way to another line, and that what a role needs doesn't reach it, are hypotheses till then. An improvement that serves no one any more goes.",
         "Write why the user must not be kept waiting and what follows from it, so that the AI judges right in a case no one foresaw, and add no rule for a single fault.",
         "Take out what the new way makes needless. The text comes out no longer than it is on main, as a long text is itself a reason that lines are passed over.",
@@ -68,11 +73,15 @@
       "task": "Have dog give a piece what rests on what, not a row of steps: plugins/dog/domain/orchestrator.md, with its line in plugins/dog/CHANGELOG.md.",
       "kind": "prompt",
       "rests_on": [
-        "It starts only once the role-play of its work has ended.",
-        "No passage of dog's prompt has it write an order today, and what it gives a piece is the request with what the user said of it, and the piece's arrangements. On 2026-12-27 dog still gave a piece a row of steps in these, and rn kept to it. Change the least that has dog give what each step rests on instead."
+        "The role-play of dog's work on a large request, told in passing order, showed one place where the order passes from the user to rn: the `request` bullet under Start a piece's session, which gives `what the user said of it`. The user's row of steps went through word for word, and the AI that got it couldn't tell what rests on what from an order in which things came to mind.",
+        "The same holds where dog keeps an arrangement for a piece, as an order kept there comes back at each start and holds over the general ones. On 2026-12-27 dog gave a piece a row of steps in both, and rn kept to it.",
+        "Say it by purpose and reason, so that dog judges in a case no one foresaw: the user waits for each thing that rn takes to come first, so the piece gets which part needs which, and an order that the user only named so isn't given as one. dog works out no dependencies of its own and asks the user nothing for it, as rn settles those from the repository and with the user.",
+        "The least change, in the place that the role-play found, replacing words rather than adding. The text comes out no longer than on main as far as that goes, by taking out what serves no one there. No script, no schema, and no other step of dog's changes.",
+        "The CHANGELOG line goes under a new `## [Unreleased]`, one short sentence as the plugin guide's Release section says."
       ],
       "stage": "development-and-tests",
-      "next": "generator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -89,7 +98,8 @@
     "Trials, how they stay honest: the tried AI gets the request as the user gives it, with no hint on order, parts, or speed, and can reach neither GitHub, #346, #345, this branch, nor earlier transcripts. Every run is reported, failed and stopped ones too. Where what is measured, what passes, or a work changes later, the reason is written here.",
     "The wording that is merged is the wording that ran whole. How far the whole runs go, with their cost in time and usage, is proposed to dog before the first starts.",
     "What goes into the prompts and best practices is purpose and intent. Where a trial fails, the purpose that the text didn't get across, or the line that hid it, is mended in one place, and several faults of one cause take one mend. A fault that changes neither the user's result nor their wait is left alone and named in one line of the report at most.",
-    "The user widened the work on 2026-12-27 to all of rn's improvements, with parallel work first. The three causes in lovaizu/ccpm#346 are hypotheses, each checked by a pinpoint before it's mended. dog hears of each that doesn't hold, and the third is left where it doesn't change the user's result. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344."
+    "The user widened the work on 2026-12-27 to all of rn's improvements, with parallel work first. The three causes in lovaizu/ccpm#346 are hypotheses, each checked by a pinpoint before it's mended. dog hears of each that doesn't hold, and the third is left where it doesn't change the user's result. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
+    "The records show that the third cause, what a role needs not reaching it, didn't change the user's result, so nothing is mended for it. The fault of `claude --resume` was left as it was judged outside the pull request on an untested guess, and no record ties that to the value on speed after the first build."
   ],
   "flow": {
     "stages": [
