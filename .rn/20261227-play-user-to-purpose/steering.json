@@ -38,7 +38,10 @@
       ],
       "rests_on": [
         "The one way stands in plugins/rn/domain/references/one-way.md, with the parts of the roles pointing to it.",
-        "The report on the cause is /home/agent/.local/share/ccpm-344/cause.md."
+        "The report on the cause is /home/agent/.local/share/ccpm-344/cause.md.",
+        "The cause: plugins/rn/domain/refactorer.md asks for the role-plays only as the reason inside a sentence of step 1, while each end that the AI can check off is something else, so it works to those. The sentence reworded gave a play in 1 of 12 runs, and with a file named in it, 1 of 3. The output asking where people are at a loss gave a filled table with no play. A step of its own, with what holds once it's done and a file under `<round>/`, gave a play in each of the 9 runs that went that far.",
+        "The user is asked, through dog too, how many plays the refactorer gets as steps of their own. A, recommended: two, one before the change, of a maintainer who has to make a later change to the code as it stands, and one after it on the new code, with each place that may still fail them tested at its pinpoint. B: three, with one more before the code is opened, of where its people are at a loss without the work. No run compared the two.",
+        "generator.md and fixer.md hold the same kind of sentence and weren't tried, so each is tried at its own pinpoint before it's changed."
       ],
       "stage": "requirements",
       "next": "generator"
