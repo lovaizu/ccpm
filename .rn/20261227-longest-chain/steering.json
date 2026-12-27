@@ -1,0 +1,27 @@
+{
+  "tasks": [],
+  "decisions": [
+    "The talk is in Japanese and the deliverables in English, as the user's instructions say.",
+    "The user named the scope in lovaizu/ccpm#346, whose desired state and what shows that it works lead this work. It's done before lovaizu/ccpm#344, which starts anew once this is released.",
+    "What the user would be asked goes first to dog's session by SendMessage, one question at a time with a recommendation and its grounds. What the purpose and the desired state leave only one sensible answer to is taken and reported in one line.",
+    "The private app that lovaizu/ccpm#289 and #328 name isn't named in anything new."
+  ],
+  "flow": {
+    "stages": [
+      {
+        "stage": "hearing",
+        "word": "awaited"
+      }
+    ],
+    "at": "hearing",
+    "names": {
+      "hearing": "ヒアリング",
+      "requirements": "要件",
+      "design": "設計",
+      "development-and-tests": "開発とテスト",
+      "refactoring": "リファクタリング",
+      "inspection": "検査"
+    }
+  },
+  "rn": "0.19.0"
+}
