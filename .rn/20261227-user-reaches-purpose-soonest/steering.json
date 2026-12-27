@@ -6,7 +6,7 @@
         "opportunity": "I wait longer than the work needs, as rn leaves a large part whole to one role and doesn't start work that waits for nothing.",
         "solutions": [
           {
-            "solution": "A role of rn's own, the planner, alone plans the work: from the purpose back, what is dropped and divided, what each part really waits for, and so what runs at the same time. The orchestrator asks it at the start and at each new fact, runs the roles by the plan that comes back, can't go on without it, and tells the user what decides the end.",
+            "solution": "A role of rn's own, the planner, divides the work so that it can go on in parallel. The orchestrator asks it at the start and at each new fact, runs the roles by the plan that comes back, can't go on without it, and tells the user what decides the end.",
             "target": true,
             "assumptions": [
               "From the request on, rn starts at the same time all that needs nothing unfinished, where main's rn holds some of it back.",
@@ -29,7 +29,7 @@
       "task": "Make the planner: its prompt plugins/rn/domain/planner.md, its agent definition plugins/rn/agents/planner.md, and the form of its plan plugins/rn/domain/schemas/plan.schema.json.",
       "kind": "prompt",
       "rests_on": [
-        "What it answers for, as the user decided: the plan that brings the user to their purpose soonest, kept true to the latest facts, from the purpose back: what is dropped, what is divided, what each part really waits for, and so what runs at the same time. It says what decides the end, so that the orchestrator can tell the user why this way is the soonest.",
+        "What it's for, in the user's words: it divides the work so that it can go on in parallel. What waits for what is there because the work can't be divided to run in parallel without it, and planning again at each fact because a result can open a new division. Anything else in its prompt serves that, or it goes out. `end` names the chain of tasks that decides when the user has it all, and why it can't be divided further.",
         "What it doesn't do: make deliverables, start roles, talk with the user, or change the purpose, the tree, or the decisions. What only the user can decide comes back in the plan as something that waits for them.",
         "It runs on sonnet as a subagent that the orchestrator starts, at the start of a work and at each new fact. Its start names, a line each: `Worktree`, `Steering` (steering.json, with the purpose, the tree, the tasks as last planned, and the decisions), `Closed` (closed.json, the tasks completed and canceled), one `Fact` for each fact that no plan has taken, in words with the path of what a role made where one did, and `Plan`, the path of the plan to write, whose folder is its own. At the start of a work the steering has no tree and no task yet, and the fact is the user's request in their words.",
         "The plan holds `tasks`, each in the form that aim.schema.json gives a task, the whole list again, and `end`: what decides now when the user has it all, and why no way would end sooner. plan.schema.json refers to the schemas that stand rather than say a field again.",
@@ -39,7 +39,7 @@
         "The trial of it uses real moments of #344. Write none of them, or anything like them, into the prompt as an example, as a prompt that holds the answer shows nothing."
       ],
       "stage": "development-and-tests",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {

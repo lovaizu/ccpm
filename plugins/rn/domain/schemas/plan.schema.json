@@ -1,0 +1,22 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "plan",
+ "description": "What the planner writes at the path its start names `Plan`: the work's tasks, divided to go on in parallel on the facts now, and what decides when the user has it all.",
+ "type": "object",
+ "required": [
+  "tasks",
+  "end"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "tasks": {
+   "description": "The whole list again, in the form that aim.schema.json gives the aim's tasks, with what each of its descriptions says of a field.",
+   "$ref": "aim.schema.json#/properties/tasks"
+  },
+  "end": {
+   "description": "Short: the chain of tasks and answers of the user's that decides now when the user has it all, and why it can't be divided further, in words that the user follows with no task's number, as the orchestrator tells them from it.",
+   "type": "string",
+   "minLength": 1
+  }
+ }
+}
