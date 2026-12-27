@@ -1,6 +1,3 @@
-"""Cases of tests.sh that end before any test runs or run one suite that a double stands in for.
-The cases that run the real suites take minutes, so CI checks them."""
-
 from __future__ import annotations
 
 import os
@@ -10,12 +7,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from checks_doubles import RECORDING, write_program
 
 REPOSITORY = Path(__file__).resolve().parents[4]
 NAMES = ["checks", "dog", "overnight", "rn", "spot"]
-
-# Each tool that runs a test records its call instead, so that a case sees what would have run.
-DOUBLE = '#!/bin/sh\necho "$(basename "$0") $*" >> "$TESTS_SH_RAN"\n'
 
 
 class Run:
@@ -25,7 +20,6 @@ class Run:
         self.ran = ran
 
     def calls(self) -> list[str]:
-        """Each run keeps its records in a folder of its own, so its path reads as RECORDS."""
         return [re.sub(r"(report\.ts) .+", r"\1 RECORDS", line) for line in self.ran.splitlines()]
 
     def pytest_folders(self) -> list[str]:
@@ -44,19 +38,15 @@ def tests_sh(tmp_path: Path):
     for name in NAMES:
         (tmp_path / "dev" / name / "tests").mkdir(parents=True, exist_ok=True)
     playwright = tmp_path / "dev/spot/node_modules/.bin/playwright"
-    playwright.parent.mkdir(parents=True)
-    playwright.write_text(DOUBLE)
-    playwright.chmod(0o755)
+    write_program(playwright)
     tools = tmp_path / "tools"
-    tools.mkdir()
     for tool in ["coverage", "bun", "pytest"]:
-        (tools / tool).write_text(DOUBLE)
-        (tools / tool).chmod(0o755)
+        write_program(tools / tool)
     ran = tmp_path / "ran"
 
     def run(*names: str) -> Run:
         env = dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}")
-        env["TESTS_SH_RAN"] = str(ran)
+        env["DOUBLES_RAN"] = str(ran)
         done = subprocess.run(
             ["sh", "dev/checks/tests.sh", *names],
             cwd=tmp_path,
@@ -76,9 +66,10 @@ def tests_sh(tmp_path: Path):
 
 
 def test_a_name_that_is_no_plugin_stops_it_before_any_test_runs(tests_sh) -> None:
-    """Given a name that is no plugin
+    """Given a name that is no plugin, as a mistyped one is
     When tests.sh takes it
-    Then it exits nonzero, names that name, and runs no test."""
+    Then it exits nonzero, names that name, and runs no test, so that the mistake never passes as a
+    run of nothing."""
     result = tests_sh("dogs")
     assert result.code != 0
     assert "dogs" in result.said
@@ -169,7 +160,9 @@ def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh
 def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> None:
     """Given the names of two plugins
     When tests.sh takes them
-    Then each folder has its own pytest, their data is combined once, and both are reported."""
+    Then each folder has its own pytest, as overnight's tests import `conftest` by that name, which
+    in one pytest with another folder's would be theirs, their data is combined once, and both are
+    reported, each held to the bar alone, so that a plugin's tests alone pass it."""
     result = tests_sh("rn", "dog")
     assert result.code == 0
     runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
@@ -202,7 +195,7 @@ E2E_TESTS = ["playwright test -c dev/spot/tests/e2e", "bun dev/spot/tests/e2e/re
 
 
 def test_only_bun_runs_the_unit_tests_of_spot_without_its_e2e_tests(tests_sh) -> None:
-    """Given spot and --only bun
+    """Given spot and --only bun, as a caller that runs the suites side by side names one
     When tests.sh takes them
     Then the unit tests and their report run, and Playwright doesn't."""
     result = tests_sh("--only", "bun", "spot")
@@ -247,7 +240,8 @@ def test_only_pytest_with_no_name_runs_every_python_plugin_and_the_checks(tests_
 
 
 def test_a_runner_that_no_named_plugin_has_tests_of_passes_and_says_so(tests_sh) -> None:
-    """Given only a Python plugin and --only bun
+    """Given only a Python plugin and --only bun, as a caller that gives every step the same names
+    does
     When tests.sh takes them
     Then no test runs, and it says so and passes."""
     result = tests_sh("--only", "bun", "rn")
@@ -275,3 +269,31 @@ def test_only_without_a_valid_runner_stops_it_and_lists_the_runners(
     for runner in ["pytest", "bun", "playwright"]:
         assert runner in result.said
     assert result.calls() == []
+
+
+def test_the_e2e_report_reads_the_records_in_the_folder_that_the_caller_names(
+    tests_sh, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Given SPOT_E2E_RECORDS, as CI sets it to keep the records of a failed run
+    When tests.sh runs spot's E2E tests
+    Then their report reads that folder."""
+    monkeypatch.setenv("SPOT_E2E_RECORDS", "/kept/by/ci")
+    result = tests_sh("--only", "playwright", "spot")
+    assert "bun dev/spot/tests/e2e/report.ts /kept/by/ci" in result.ran.splitlines()
+
+
+@pytest.mark.parametrize(
+    "report_code",
+    [pytest.param(0, id="the report passes"), pytest.param(1, id="the report fails")],
+)
+def test_the_e2e_report_decides_over_playwright_whether_the_cases_held(
+    tests_sh, tmp_path: Path, report_code: int
+) -> None:
+    """Given Playwright fails, and the report of its records passes or fails
+    When tests.sh runs spot's E2E tests
+    Then the report still runs, and its result is the run's."""
+    write_program(tmp_path / "dev/spot/node_modules/.bin/playwright", RECORDING + "exit 1\n")
+    write_program(tmp_path / "tools/bun", RECORDING + f"exit {report_code}\n")
+    result = tests_sh("--only", "playwright", "spot")
+    assert result.code == report_code
+    assert result.calls() == E2E_TESTS

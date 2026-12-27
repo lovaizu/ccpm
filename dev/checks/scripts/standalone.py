@@ -1,13 +1,3 @@
-"""Keeps each plugin of plugins/ working from its own folder.
-
-Claude Code copies only a plugin's folder when it installs the plugin, so a link, a path, or a file
-link that leads out of the folder finds nothing there, as .claude/rules/plugin-development.md says
-of a folder that holds all the plugin needs. Only a symbolic link into a plugin that it depends on
-comes with the install. A plugin may use another plugin only where its plugin.json names that plugin
-in `dependencies`, and two plugins never depend on each other, as neither could then change or
-install alone. Each plugin carries the repository's LICENSE, so a person given the folder alone has
-its license."""
-
 from __future__ import annotations
 
 import json
@@ -18,12 +8,10 @@ import sys
 from typing import Any
 
 PLUGINS = "plugins"
-# A fenced code block's text links nothing, and neither does a target that names another site or a
-# place in the same page.
 LINK = re.compile(r"(!?)(\[[^\]]*\]\()([^)\s]+)(\))")
 FENCE = re.compile(r"(?ms)(^```.*?^```)")
-KEPT = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)")
-OTHER = re.compile(r"(?:^|/)plugins/([a-z0-9-]+)/")
+EXTERNAL_OR_ANCHOR = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|#)")
+PLUGIN_PATH = re.compile(r"(?:^|/)plugins/([a-z0-9-]+)/")
 
 
 def texts(value: Any) -> list[str]:
@@ -36,7 +24,7 @@ def texts(value: Any) -> list[str]:
     return []
 
 
-def held(folder: str) -> list[str]:
+def tracked_files(folder: str) -> list[str]:
     listed = subprocess.run(
         ["git", "ls-files", folder], capture_output=True, text=True, check=True
     ).stdout
@@ -56,7 +44,7 @@ def dependencies(plugin: str) -> list[str]:
 
 def faults_of(plugin: str, uses: list[str]) -> list[str]:
     found = []
-    for path in held(plugin):
+    for path in tracked_files(plugin):
         if os.path.islink(path):
             found += link_faults(plugin, path, uses)
             continue
@@ -69,7 +57,7 @@ def faults_of(plugin: str, uses: list[str]) -> list[str]:
 
 def link_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
     gone = outside(plugin, path, os.readlink(path))
-    into = OTHER.match(gone + "/") if gone else None
+    into = PLUGIN_PATH.match(gone + "/") if gone else None
     if gone and not (into and into.group(1) in uses):
         return [f"{path}: links to {gone}, outside the plugin"]
     return []
@@ -85,18 +73,18 @@ def json_faults(plugin: str, path: str) -> list[str]:
 def text_faults(plugin: str, path: str, uses: list[str]) -> list[str]:
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    bare = "".join(
+    outside_code_blocks = "".join(
         p if n % 2 == 0 else "\n" * p.count("\n") for n, p in enumerate(FENCE.split(text))
     )
     found = []
-    for number, line in enumerate(bare.split("\n"), 1):
+    for number, line in enumerate(outside_code_blocks.split("\n"), 1):
         if path.endswith(".md"):
             targets = [link.group(3) for link in LINK.finditer(line)]
-            gone = [outside(plugin, path, t) for t in targets if not KEPT.match(t)]
+            gone = [outside(plugin, path, t) for t in targets if not EXTERNAL_OR_ANCHOR.match(t)]
             found += [
                 f"{path}:{number}: links to {each}, outside the plugin" for each in gone if each
             ]
-        for other in OTHER.findall(line):
+        for other in PLUGIN_PATH.findall(line):
             if other != os.path.basename(plugin) and other not in uses:
                 found.append(
                     f"{path}:{number}: uses {other}, which {plugin}/.claude-plugin/plugin.json"

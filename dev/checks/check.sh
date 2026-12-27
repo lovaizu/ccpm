@@ -1,26 +1,16 @@
 #!/bin/sh
-# The checks that take seconds, which CI and the hook before each push run, so that a push waits
-# only for them. The tests take minutes, so they lie in tests.sh, which CI runs.
 set -e
 . dev/checks/scripts/findings.sh
 . dev/checks/scripts/scratch.sh
 
-# The Python tools take their settings from pyproject.toml, by its path, as none of them finds it
-# from the top of the repository.
-python=dev/checks/python/pyproject.toml
-held design ruff check --config "$python" .
-ruff format --config "$python" --check .
+pyproject=dev/checks/python/pyproject.toml
+held design ruff check --config "$pyproject" .
+ruff format --config "$pyproject" --check .
 
-# A link is the file it points to, so the list leaves links out.
 own_python=$(git ls-files '*.py' | while read -r file; do
   [ -L "$file" ] || echo "$file"
 done)
 
-# A fix to code copied between files lands in one and leaves the other wrong, so the repository
-# keeps code more than one file needs once, as Code kept once of
-# .claude/rules/plugin-development.md says. Two modules that import each other can't change or be
-# tested apart, so each architecture strategy's Test strategy checks for import cycles too. The
-# check reads every file at once, as a copy or a cycle can lie in any two.
 if command -v pylint >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
     | held design xargs pylint --disable=all --enable=duplicate-code,cyclic-import --score=no
@@ -29,45 +19,38 @@ else
     "with pyproject.toml's test-quality group, on Python 3.11 or later"
 fi
 
-# Code that nothing uses still asks its maintainer to read it and keep it in line with the rest, so
-# the repository keeps none.
-held design vulture --config "$python"
+held design vulture --config "$pyproject"
 
-# A function whose maintainer must hold more in mind at once than one reading gives, by how deep its
-# branches and loops nest, does more than one thing.
 if command -v complexipy >/dev/null 2>&1; then
   printf '%s\n' "$own_python" \
-    | held design xargs complexipy --config "$python" --failed --plain \
+    | held design xargs complexipy --config "$pyproject" --failed --plain \
       --cache-dir "$scratch/complexipy"
 else
   echo "check.sh: how deep each function nests goes unchecked, as complexipy isn't installed. It"\
     "comes with pyproject.toml's test-quality group, on Python 3.11 or later"
 fi
 
-# A type that doesn't fit across a call is a fault that no test may reach.
-held design pyrefly check -c "$python" --search-path dev/checks/scripts \
+held design pyrefly check -c "$pyproject" --search-path dev/checks/scripts \
   --search-path plugins/rn/domain/scripts dev/checks/scripts/*.py
 
 for plugin in plugins/*/; do
   plugin=$(basename "$plugin")
   code=$(git ls-files "plugins/$plugin/*.py" "dev/$plugin/tests/*.py")
   [ -n "$code" ] || continue
-  # So that the type checker finds each import where the plugin's tests find it.
   tests="dev/$plugin/tests"
-  paths=""
-  [ ! -f "$tests/conftest.py" ] || paths=$(python3 -c '
+  search_paths=""
+  [ ! -f "$tests/conftest.py" ] || search_paths=$(python3 -c '
 import sys
 before = list(sys.path)
 sys.path.insert(0, sys.argv[1])
 import conftest
 print(" ".join("--search-path " + folder for folder in sys.path if folder not in before))
 ' "$tests")
-  held design pyrefly check -c "$python" $paths $code
+  held design pyrefly check -c "$pyproject" $search_paths $code
 done
 
 typescript=dev/checks/typescript
 tools=$typescript/node_modules/.bin
-# A checkout installed before a tool joined package.json lacks that tool alone.
 for tool in oxlint tsgolint oxfmt knip jscpd; do
   if ! command -v bun >/dev/null 2>&1 || [ ! -x "$tools/$tool" ]; then
     echo "check.sh: can't check the TypeScript, as bun or $tools/$tool is missing. Fix: install" \
@@ -75,33 +58,25 @@ for tool in oxlint tsgolint oxfmt knip jscpd; do
     exit 1
   fi
 done
-# What a tool writes, which no check reads: the page as built, the packages that the server and the mod
-# carry as built, and the routes' types that the build generates. Oxlint and oxfmt
-# take it here, as each reads a pattern of its settings only inside the settings' folder. Oxlint
-# looks for its type-aware linter, tsgolint, only in node_modules/.bin of the folder it runs in.
+built_page='plugins/*/dist/**'
+built_packages='plugins/*/packages/**'
+generated_route_types=dev/spot/file-routes.d.ts
 held design env OXLINT_TSGOLINT_PATH="$tools/tsgolint" "$tools/oxlint" \
-  -c "$typescript/oxlint.config.ts" --ignore-pattern 'plugins/*/dist/**' \
-  --ignore-pattern 'plugins/*/packages/**' --ignore-pattern dev/spot/file-routes.d.ts \
+  -c "$typescript/oxlint.config.ts" --ignore-pattern "$built_page" \
+  --ignore-pattern "$built_packages" --ignore-pattern "$generated_route_types" \
   --deny-warnings .
-"$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' '!plugins/*/dist/**' \
-  '!plugins/*/packages/**' '!dev/spot/file-routes.d.ts'
+"$tools/oxfmt" -c "$typescript/.oxfmtrc.json" --check '**/*.{ts,tsx,js,mjs}' "!$built_page" \
+  "!$built_packages" "!$generated_route_types"
 bun check -b -p "$typescript"
 held design "$tools/knip" -D "$typescript" --no-progress
 held design "$tools/jscpd" -c "$typescript/.jscpd.json" --silent
 
-# Each of rn's best practices holds to its schema, as every role reads it by that form.
 python3 dev/checks/scripts/practices.py plugins/rn/domain/best-practices/*/best-practice.json
 
-# Every figure carries the one style of dev/images/figures.css and sets no font or color of its own,
-# so the figures look alike and one place changes a look, as .claude/rules/figures.md says.
 python3 dev/checks/scripts/figures.py check
 
-# Claude Code installs only a plugin's folder, so each plugin works from its own, and uses another
-# plugin one way only, by its dependencies, as the plugin guide says of a plugin's folder.
 python3 dev/checks/scripts/standalone.py check
 
-# A Mermaid diagram GitHub can't parse shows as an error in its place, unseen until someone opens
-# the page, so Mermaid's own parser parses each.
 sh dev/checks/mermaid/mermaid.sh
 
 if ! command -v claude >/dev/null 2>&1; then
@@ -111,7 +86,6 @@ if ! command -v claude >/dev/null 2>&1; then
     "put dev/checks/claude-code/node_modules/.bin on the PATH" >&2
   exit 1
 fi
-# A malformed manifest fails every user at install.
 for manifest in plugins/*/.claude-plugin/plugin.json; do
   claude plugin validate "${manifest%/.claude-plugin/plugin.json}" --strict
 done

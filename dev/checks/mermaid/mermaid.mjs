@@ -1,21 +1,23 @@
-// Each Mermaid diagram that GitHub can't draw, found by Mermaid's own parser.
-//
-// The session records in .rn/ hold what people said, not what a page shows, and a link is the file
-// it points to, so the check leaves out both.
-
 import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 
-const LEFT_OUT = /^\.rn\//;
+const SESSION_RECORDS = /^\.rn\//;
 
-// Mermaid cleans what it draws with DOMPurify, which needs a window to load.
-const { window } = new JSDOM("");
-globalThis.window = window;
-globalThis.document = window.document;
+function isLeftOut(path) {
+  return SESSION_RECORDS.test(path) || lstatSync(path).isSymbolicLink();
+}
+
+function defineBrowserGlobals() {
+  const { window } = new JSDOM("");
+  globalThis.window = window;
+  globalThis.document = window.document;
+}
+
+defineBrowserGlobals();
 const { default: mermaid } = await import("mermaid");
 
-function blocks(text) {
+function mermaidBlocks(text) {
   const found = [];
   let open = null;
   text.split("\n").forEach((line, i) => {
@@ -33,11 +35,11 @@ function blocks(text) {
 
 const files = execFileSync("git", ["ls-files", "*.md"], { encoding: "utf8" })
   .split("\n")
-  .filter((path) => path && !LEFT_OUT.test(path) && !lstatSync(path).isSymbolicLink());
+  .filter((path) => path && !isLeftOut(path));
 let read = 0;
 let failed = 0;
 for (const path of files) {
-  for (const block of blocks(readFileSync(path, "utf8"))) {
+  for (const block of mermaidBlocks(readFileSync(path, "utf8"))) {
     read += 1;
     try {
       await mermaid.parse(block.source);

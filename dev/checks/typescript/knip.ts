@@ -1,44 +1,43 @@
-// What knip takes as code that something uses, in dev/ and plugins/. The workspaces lie as
-// dev/checks/typescript/package.json names them, but Mermaid's check, whose package.json and lock
-// dev/checks/mermaid/ keeps apart.
 import type { KnipConfig } from "knip";
+
+const LOADED_BY_CLAUDE_CODE = [
+  "../../../plugins/spot/hooks/register.ts",
+  "../../../plugins/spot/server/main.ts",
+];
+const FRAME_SCRIPTS = ["../../../plugins/spot/server/picker.ts"];
+const RUN_BY_CHECK_SH = ["jscpd", "oxfmt"];
+const PROVIDED_BY_CLAUDE_CODE = ["claude-code"];
+
+const ROUTES = ["src/routes/**/*.tsx"];
+const UNIT_TESTS = ["tests/unit/**/*.test.ts"];
+const COVERAGE_SCRIPTS = ["tests/coverage/{test,process,report}.ts"];
+const E2E_SCRIPTS = ["tests/e2e/{record,report}.ts"];
+const PACKAGE_BUILD_SCRIPTS = ["packages/*.ts"];
+
+const MERMAID_CHECK = "../mermaid";
 
 export default {
   workspaces: {
     ".": {
-      entry: [
-        // What Claude Code loads, by spot's hooks.json, and what the mod runs.
-        "../../../plugins/spot/hooks/register.ts",
-        "../../../plugins/spot/server/main.ts",
-        // What spot's server sends into the frame of an HTML file, which the browser runs there.
-        "../../../plugins/spot/server/picker.ts",
-      ],
+      entry: [...LOADED_BY_CLAUDE_CODE, ...FRAME_SCRIPTS],
       project: [
         "../../../plugins/**/*.ts",
         "!../../../plugins/*/dist/**",
         "!../../../plugins/*/packages/**",
       ],
-      // check.sh runs jscpd and oxfmt, which no file imports. claude-code, the types of the mod, is
-      // no package: Claude Code gives it as it loads the mod.
-      ignoreDependencies: ["jscpd", "oxfmt", "claude-code"],
+      ignoreDependencies: [...RUN_BY_CHECK_SH, ...PROVIDED_BY_CLAUDE_CODE],
     },
-    "../mermaid": {
+    [MERMAID_CHECK]: {
       entry: ["*.mjs"],
       project: ["*.mjs"],
     },
-    // The page: the files of src/ that the routes and Solid's start mode reach; spot's unit
-    // tests, with what bun test loads before them, by spot's bunfig.toml, what a case loads before a
-    // script it runs, and the report of their coverage, which tests.sh runs; and spot's E2E test,
-    // by its Playwright settings, with its report, which tests.sh runs, and the recording of the
-    // replies that it replays, which a developer runs; and the build of what spot's server and mod
-    // carry of valibot, with the names it bundles, which a developer runs.
     "../../spot": {
       entry: [
-        "src/routes/**/*.tsx",
-        "tests/unit/**/*.test.ts",
-        "tests/coverage/{test,process,report}.ts",
-        "tests/e2e/{record,report}.ts",
-        "packages/*.ts",
+        ...ROUTES,
+        ...UNIT_TESTS,
+        ...COVERAGE_SCRIPTS,
+        ...E2E_SCRIPTS,
+        ...PACKAGE_BUILD_SCRIPTS,
       ],
       playwright: { config: ["tests/e2e/playwright.config.ts"] },
       project: ["src/**/*.{ts,tsx,css}", "tests/**/*.ts", "packages/*.ts"],

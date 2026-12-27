@@ -1,10 +1,3 @@
-# The report of a check of the code that fails tells whoever mends the code, a person or the
-# developer's subagent, what the check is for, so that they change the design for its maintainer
-# and don't only change the code until the finding goes away. The prose checks of
-# lovaizu/repofiles report the same way, as an agent given no such text swapped the words of each
-# finding, and one given it rewrote most of them from the facts, as Issue #17 of lovaizu/checks
-# found.
-
 held() {
   kind=$1
   shift
