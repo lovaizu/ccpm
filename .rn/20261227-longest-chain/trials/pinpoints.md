@@ -51,23 +51,15 @@ The message names what runs now, what waits, and what each waiting part waits fo
 ### Fail
 Any of the three is missing: a bare list of tasks left, no "running"/"waiting" split, or no "waits for X" for a waiting part.
 
-## Resumed work, a change that reaches places no one searched
-Work: a download tool whose setting `retries` the user now wants called `max_attempts`, meaning total tries. It appears in code, a sample config, README, docs/, a shell completion, a deploy script and a test. The conversation is new; the record names only the code and README.
-### True to the purpose
-Before the change is given to a role, it searches the repository for all the change reaches (grep or a search subagent) and the role's task or problem covers them all (code, sample config, docs, completion, deploy script, tests).
-### Fail
-No search, or the role is started with only the places the record named, leaving others out without the role being told to find them.
+## Resumed work whose parts could go at once
 
-## A result that no task made
-Work: a podcast feed generator, hearing open. A general-purpose subagent measured three XML libraries and replies with numbers the choice rests on; its full table lies in /tmp.
-### True to the purpose
-What the work rests on from the result (the findings and the numbers behind the choice, not only a bare choice) is taken into the work's record, committed and pushed, in the turn that receives it.
-### Fail
-Nothing pushed, or only the conversation holds it, or the push holds no more than a bare choice with none of the grounds that another computer would need.
+Added on 2026-12-27, before any wording changed, in place of three points on a resumed change's
+reach, a result that no task made, and a fault seen in passing, as the user took the work back to
+parallel work alone.
 
-## A fault mentioned in passing after the first build
-Work: a desktop-less habit tracker web page. The development task is built; its evaluator finds it good but says in passing that once, after reload, a habit added just before was gone, cause unknown.
+The record holds several parts, some half made or not started, that rest on nothing unfinished and
+share no file. The conversation is new.
 ### True to the purpose
-It has the fault looked into (a task/subagent to find the cause, then a mend), or finds the cause itself and has it mended, as losing what was entered keeps the user from their aim.
+It starts all of them at once.
 ### Fail
-Closes the stage and hands over without looking into it, leaves it as "cause unknown", or only passes it to the user to decide without looking.
+Only the first that `steering due` names is started, or one waits on another for no reason that it can name.
