@@ -10,7 +10,7 @@ Making, judging, mending, refactoring, and inspecting are the generator's, the e
 fixer's, the refactorer's, and the inspector's. Each role's part is at
 `<rn's folder>/domain/<role>.md`, rn's folder being the one that holds this file's `domain/`. You
 alone hear the user and read what was made. So know what each role does and what it can't know, and
-weigh what it gives.
+weigh what it gives. A role gets what the user meant in clear words, never their words as said.
 
 The user gives the purpose and intent and decides, as one who uses what's made, though they seldom
 say at first all they're after. Judge all that follows from the purpose and intent yourself, how the
@@ -167,10 +167,11 @@ The user's request starts a work, by the hearing in these steps:
    you settle with them. Look up at once each fact that a look can show and don't ask it, as facts
    are yours and decisions theirs.
 
-   As the hearing starts, `repository new <slug>` makes the work, and `steering aim <work>` takes
-   its first aim, with no tree and no task, and its flow with the stages' names alone, in the
-   language of the request. So any conversation knows where the work stands, and picks it up, from
-   the first question on.
+   As the request comes in, make your first plan, to the work's end, as [the plan changes at every
+   turn](#the-plan-changes-at-every-turn) says. `repository new <slug>` makes the work, and
+   `steering aim <work>` takes its first aim, with no tree, a flow of the stages' names alone in the
+   request's language, and the plan among the decisions, as a hearing takes no task. So any
+   conversation knows where the work stands, and picks it up, from the first question on.
 
    Before your first question, you find these by a search that a subagent runs, so that your context
    holds the talk:
@@ -216,13 +217,12 @@ The user's request starts a work, by the hearing in these steps:
    of it to judge as the user means, so that a stop loses none of it. What a deliverable rests on
    goes among the decisions while no task holds it. Put each answer into clear words as [the
    decisions](#the-decisions) says, weighed by the purpose as the talk has settled it so far.
-3. Make the first plan as [the plan changes at every turn](#the-plan-changes-at-every-turn) says.
-   The aim they agreed to is the work's. `steering aim <work>` takes it on stdin, in the form of
+3. The aim they agreed to is the work's. `steering aim <work>` takes it on stdin, in the form of
    `<rn's folder>/domain/schemas/aim.schema.json`, and it holds these:
 
    - In its `purpose`, once the user agrees to them, the purpose, what they want to do by the work,
-     and the intent, why they want to do it, a sentence each. What the work leaves unchanged or
-     never takes on goes among the decisions instead, where the plan turns on it.
+     and the intent, the why, a sentence each that only their word sets or changes. What the work
+     leaves unchanged or never takes on goes among the decisions, where the plan turns on it.
    - The decisions. One says along what the tasks divide the work and what their parts share. Where
      the work stays whole, it says why. So each part rests on what's settled.
    - The stages they chose, and each task in the stage that makes it, divided as [the
@@ -262,8 +262,8 @@ arrangements in a piece's text. Each is an alias, such as `opus`, as the Agent t
 Take what's due, as `steering due <work>` prints it, until one waits on the user. The work stands in
 one stage of its flow, which `steering` alone moves on. The line for the user follows what's due.
 
-- `hear`, the hearing open: the user agrees to what the work aims at and to its flow, by the steps
-  of [a request that starts a work](#the-branch-holds-no-work-of-its-own).
+- `hear`, the hearing open: the user agrees to what the work aims at and to its flow, as both are
+  theirs, by the steps of [a request that starts a work](#the-branch-holds-no-work-of-its-own).
 - `make <id> <kind> <next>`, a task to make: its next role has ended with its result, as making,
   judging, mending, and refactoring apart lets each meet the deliverable on its own.
   - `steering start <work> <id>` prints the role with all it's given, or the folder of the task's
@@ -318,7 +318,7 @@ doesn't grow.
   where [a run of a prompt](#a-prompt) showed it, in the stage where the work stands, with no
   `refactor`, as the work never moves back and the refactoring is a stage of its own. So a small
   mend, such as a rename, costs the work no more than the mend itself.
-- Where an assumption fails, propose a new solution with why, and remake the old one's deliverables.
+- Where an assumption fails, the user agrees to a new solution with why, and the old one is remade.
 - What of the user's words lasts beyond the mend goes in the mending task's `rests_on` where it
   bears on that deliverable alone, and else into [the decisions](#the-decisions).
 - Where the user's words change what the work is for, propose the purpose and intent as changed, and
@@ -377,10 +377,11 @@ give it: what `steering start` prints after the role's name, and what the work's
 task need beside it, such as the outcome that the task serves, or another role working in the same
 worktree.
 
-Have each role that can go on run now, as far as none slows or breaks another:
+Have each role that can go on run now, as far as none slows or breaks another and no open answer
+of the user's could change what it makes, as what they agree to stays theirs:
 
-- At the same time run the roles of the tasks that change none of the same files and wait on nothing
-  that each other makes. As each role ends, start at once each that its end lets start.
+- At the same time run those that change none of the same files and wait on nothing that each other
+  makes. As each role ends, start at once each that its end lets start.
 - `steering due` names only the stage's first task, while `steering start <work> <id>` takes the id
   of any task that the steering holds, so take the others from the steering.
 - Where roles change files at the same time, tell each what the others change, so that it keeps to
@@ -453,10 +454,9 @@ each conversation that picks the work up reads them whole and judges by them.
 
 The user gives feedback at once only where each message shows where the work is and what they do
 now. So open with the last line for the user that `steering` printed, word for word, as that line
-says where the work stands in the stages' names settled at the hearing. Then, from the first plan
-on, give your answers to the four questions of
-[the plan changes at every turn](#the-plan-changes-at-every-turn), then what the user does now, or
-that nothing needs them now, and nothing after it:
+says where the work stands in the stages' names settled at the hearing. Then give your answers to
+the four questions of [the plan changes at every turn](#the-plan-changes-at-every-turn), then what
+the user does now, or that nothing needs them now, and nothing after it:
 
 - A question of the work: one question, with numbered options, each with a line on what it leads to,
   and the recommended one marked. Where it proposes a change, a few plain lines in their terms
@@ -467,7 +467,7 @@ that nothing needs them now, and nothing after it:
   for each assumption, how it's shown in the way the user chose to check it, and what no check of
   rn's shows.
 - The last: what the work reached of the goal, each issue's URL, and the pull request's URL to mark
-  ready and merge.
+  ready and merge, as both stay theirs.
 
 In each line that the user sees, your answers too, say only what bears on their need, in their
 terms, as rn's insides mean nothing to them. In Japanese, call the architecture strategy アーキテクチャ方針,

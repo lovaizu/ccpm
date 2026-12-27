@@ -39,11 +39,13 @@
         "It's made on main's rn, and nothing of the earlier wording or scripts of this work comes back, `waits_for` among them, unless the scenes show that the change doesn't act without it. orchestrator.md comes out no longer than on main: 6,155 words and 479 lines.",
         "The orchestrator declares its answers in the turn's message, short and in the user's terms, in place of what Output now has it say of progress, and carries them out in the same turn: the aim, the roles started, stopped, or told otherwise.",
         "The text stands in orchestrator.md under a heading of its own, `### The plan changes at every turn`, whole and readable alone, as the hook gives that section as it stands, up to the next heading. The first plan and each later turn point to it.",
-        "Two ways of asking are tried: by the prompt's words alone, which this task makes, and by the same words put to the orchestrator as each role ends, which task 006 makes by a hook that reads them from this file. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken."
+        "Two ways of asking are tried: by the prompt's words alone, which this task makes, and by the same words put to the orchestrator as each role ends, which task 006 makes by a hook that reads them from this file. Words that only ask were passed over before: in #325's run, the stage line that opens each message was missing at least 10 times. The simplest one that acts is taken.",
+        "The first plan is made as the request comes in, and changes through the hearing by the same section, as each turn of the hearing is a turn. What an open answer of the user's could change doesn't start before they agree. The place where the section is put in moves, and no rule for the hearing is added.",
+        "What the first Round took out of main's text beside the planning that the section replaces comes back where a reader would judge wrong without it, such as why the merge and the flow stay the user's."
       ],
       "stage": "development-and-tests",
       "next": "evaluator",
-      "entry": "01-content"
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -56,7 +58,8 @@
     "The user settled on 2026-12-27 that the pull request holds one change alone: the shared text of purpose, intent, and four questions, at the first plan and at every turn, with only what it needs to act. What the earlier wording and scripts add beyond it left the pull request, unless the scenes show that it doesn't act without them, and dog hears what's kept and why. No whole run is made for it, as lovaizu/ccpm#344 comes next as the first real work. The content of the best practices for software design, test design, code, and refactoring stays with lovaizu/ccpm#344.",
     "The prompt is made by rn's prompt best practice. The scenes stand in for its pinpoints, and the first real work for its UAT.",
     "One change to the scenes' runner after they were fixed, on 2026-12-27 and before any compared run: each scene now also leaves the type of each past subagent beside the session, as Claude Code does, for every version alike, as the hook of task 006 reads it. No scene, measure, or duration changed.",
-    "The change acts by the prompt's words alone, and the hook that put them at each role's end left the pull request: on the five scenes with a pass, the words alone passed 11 of 15 runs, the words and the hook 12, the second wording 8, and main 3, and the one run between the first two is within chance. All 96 runs are in .rn/20261227-longest-chain/trials/scenes/results.json. The first batch of s07 counts for nothing, as its setup left out the change that the role reported, and the scene ran again once mended."
+    "The change acts by the prompt's words alone, and the hook that put them at each role's end left the pull request: on the five scenes with a pass, the words alone passed 11 of 15 runs, the words and the hook 12, the second wording 8, and main 3, and the one run between the first two is within chance. All 96 runs are in .rn/20261227-longest-chain/trials/scenes/results.json. The first batch of s07 counts for nothing, as its setup left out the change that the role reported, and the scene ran again once mended.",
+    "dog decided on 2026-12-27, within what the user settled, that the first plan is made as the request comes in. One mend is made for it. All seven scenes, the pinpoint p13, and new scenes of a hearing run on the final text three times each, with main's rn beside it on the new ones. The new scenes are written by one who hasn't seen the text, on works that aren't rn's, one with a choice open to the user that a too early start would build on, and are committed before they run, as s01 shaped the mend. If the hearing's scenes still fail, the work stops and dog hears what was seen."
   ],
   "flow": {
     "stages": [
