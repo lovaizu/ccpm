@@ -25,23 +25,19 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "task": "Have rn's first plan put the least that the user can try first, its first question wait only for what the search can change, and every message say why the way is the soonest, in plugins/rn/domain/orchestrator.md.",
+      "id": "004",
+      "task": "Have `steering` ask, on one line after what's due while a task waits, which part of a waiting task can start now, in plugins/rn/domain/scripts/steering/due.py with its unit tests in dev/rn/tests/unit/, and take that rule out of `The tasks` in plugins/rn/domain/orchestrator.md.",
       "kind": "prompt",
       "rests_on": [
-        "A need that names a task is met once that task is completed, with nothing for the orchestrator to do. Any other need, or one that's met before its task completes, such as by one finding, is met once the orchestrator leaves it out of its next aim. `steering aim` refuses a need of a task that's canceled or that never was, and needs that go round in a circle.",
-        "The user agreed to these words in substance, for `The tasks`: Plan by pull planning. Start from the end, what the target's people must have to test its assumptions, and ask of each piece what it needs right before it, back to what needs nothing. Name in each task's `needs` the exact thing and the task or the user's answer that gives it, never all of another's work where one decision or finding would do. An order in which things were listed is no need; one that the user asks for is theirs. Two tasks that write one file need each other's turn. Whatever needs nothing unfinished runs now, from the request on and whatever its stage. The longest chain decides when the user has it all: drop, reduce, or divide what's on it, until a further cut would end no sooner. At each new fact, pull again from the end, and change the tasks and what they need, even where that leaves the plan behind.",
-        "What an open answer of the user's could change names that answer as its need, so that nothing is made on it early.",
-        "What the second trial showed on a real request with no order set beforehand, in three runs: every plan made all the best practices first and tried them on the real product last, so that a miss in the new way shows only after everything rests on it, where main's rn recommended a small try first in two of three, one of which had seen this work's own branch. The first question on the work came at 292 and 358 seconds and not at all in the third, against 175 to 207 for main's, though two plans named that answer as a need at 71 and 91 seconds. No last message said why the way is the soonest. The causes are read from the text and not proven.",
-        "The mend that dog agreed to on the user's behalf, in the three lines that led there. First, bring back what the text on main had in `The tasks` and lost, `back to the first task: the least that runs, through every kind of deliverable the solution takes`, rather than word something new beside it: the plan is pulled first from the least that the user can try that shows whether the new way works, and only then from the request's end. The lines `Start from what ends the request, such as a trial it asks for` pulled everything before the first try. Second, `Before your first question, you find these by a search` held back each question: each question that the plan needs and the search can't change is asked at once, one at a time, and only one that rests on the search waits for it. Third, `a sentence each where there is one` let the reason be left out: what decides when they have it all and why this way is the soonest are in every message, and only what changed is said where something did.",
-        "Every trial that the request asks for stays in the plan as a task.",
-        "The wording serves any work, and names nothing of the two requests that the trials use, so that it isn't fitted to them.",
-        "Two things that main's `The tasks` held went out without the user having agreed to it: the first task that puts each deliverable that the purpose takes in its place, holding the least that passes the checks, with later tasks that fill it, so that what runs reaches the user early; and the mark `TODO(rn@ccpm):` for each part that a later task makes. evaluator.md, fixer.md, generator.md, and refactorer.md still rest on that mark, while nothing tells the orchestrator of it. For each, keep what it did for the user where it's still needed, in the fewest words, or hand back why it isn't. The whole of a deliverable's files laid out before any part starts did make independent parts wait, and the user agreed that this goes out, so it doesn't come back as a turn that every task waits for.",
-        "Nothing else changes. The text aims at the 6,034 words it has now, grows only by what bringing these back takes, and stays below main's 6,155."
+        "The user agreed to this one line and to nothing else. In substance: which part of a waiting task needs nothing that the task waits for? Make it a task of its own, and start it now.",
+        "The cause that it mends: when a role's result comes, rn goes by what `steering` prints and by `What's due`, which never lead back to planning again, so rn patches single lines and leaves a waiting task whole though part of it needs nothing unfinished. The rule to pull again from the end works when it stands by itself at that moment, and not within the whole text, not even freshly read.",
+        "The line comes from each command that prints what's due, `due`, `aim`, and `mark`, after the `make` and `waits` lines and before the line for the user, which stays last, as rn copies that one to the user word for word. It's absent where no task waits.",
+        "It asks only for a part that can start now, as an unbounded call to divide made the plan grow from 19 tasks to 40 in one run and past 30 in another. It leads rn to start nothing that an open answer of the user's could change.",
+        "The rule leaves `The tasks`, so that it stands in one place and orchestrator.md grows no longer than its 6,153 words. What else that item holds stays: at each new fact the whole plan goes to `steering aim`, as a conversation that picks the work up reads only that. `What's due` names each form that `steering` prints, so it names this one too, in the fewest words.",
+        "The wording serves any work and names nothing of the moments that the trials use."
       ],
       "stage": "development-and-tests",
-      "next": "orchestrator",
-      "evaluated": 1,
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],
@@ -62,7 +58,8 @@
     "The user has this work find why #344's first real run on it kept only part of what the change means, and mend the cause, judged first by whether rn acts as intended in the transcript, and only then by whether the result follows. The mend isn't built before the user agrees to it.",
     "What replays of two real moments of #344's session showed, each where a role's result came: as it was, rn divided nothing in its plan again in 10 of 10. With `The tasks` alone shown again at that moment, unchanged, it did in 11 of 12. With `What's due` alone shown it did in 0 of 6, and with the whole of orchestrator.md shown, in 0 of 6. So the rule works where it stands by itself at the moment, distance from the start doesn't explain the miss, and the steps that rn goes by at a result don't hold the rule. One of the 12 divided so far that the plan went from 19 tasks to 40.",
     "The empty first plan of #344's run came in 1 of 10 runs of this text at a real request, so it's no steady fault. Why a role-play of two independent works went to one role isn't shown.",
-    "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders."
+    "A replay runs in a box that lets it write in its own folder alone and ends all its processes with it, as earlier ones changed the computer outside their folders.",
+    "The user agreed to the mend: `steering` prints one line that asks which part of a waiting task can start now, in place of that rule in `The tasks`, and nothing else. One who didn't make it verifies it once, briefly, at the two moments where the cause was found and at one real moment that wasn't used for it. No further round of replays follows: #344 then goes on for real on this rn, and its transcript shows whether rn acts as intended."
   ],
   "flow": {
     "stages": [

@@ -10,6 +10,11 @@ from steering.stages import standing
 
 # Only these two, as steering moves the work past a stage whose word is given or that waits on none.
 _WAITS = {"awaited": "hand-over", "handed": "waiting"}
+# Asked with what's due, as a rule read earlier doesn't lead back to the plan when a result comes.
+_PART = (
+    "Which part of a waiting task needs nothing that the task waits for? "
+    "Make it a task of its own, and start it now."
+)
 
 
 def due(steering: Steering) -> list[str]:
@@ -40,7 +45,7 @@ def _tasks(tasks: list[dict[str, Any]]) -> list[str]:
             made.append(f"make\t{each['id']}\t{each['kind']}\t{roles.next_role(each)}")
         else:
             waiting.append(f"waits\t{each['id']}\t{_said(lacked)}")
-    return [*made, *waiting]
+    return [*made, *waiting, *([_PART] if waiting else [])]
 
 
 def _said(lacked: list[dict[str, str]] | None) -> str:

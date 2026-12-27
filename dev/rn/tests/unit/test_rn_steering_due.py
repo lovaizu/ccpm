@@ -37,7 +37,7 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
     whose guide needs nothing.
     When what's due is asked.
     Then the guide is due to make, then the command waits, with each thing it needs and the task
-    that gives it, then the line."""
+    that gives it, then the question of which part of a waiting task can start, then the line."""
     held = rn_files.steering()
     held["tasks"][0]["needs"] = [
         {"what": "the guide's words", "task": rn_files.GUIDE_ID},
@@ -46,6 +46,7 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
     assert due(held) == [
         "make\t002\treadme\tgenerator",
         "waits\t001\tthe guide's words (from task 002); the user's answer on the printer",
+        rn_files.PART,
         where.line(held["flow"]),
     ]
 
@@ -62,11 +63,12 @@ def test_a_need_of_a_task_that_left_the_steering_is_met() -> None:
 def test_a_task_whose_needs_arent_named_waits() -> None:
     """Given a steering that an older rn wrote, whose command names no needs.
     When what's due is asked.
-    Then the command waits, saying that its needs aren't named yet."""
+    Then the command waits, saying that its needs aren't named yet, then the question of its
+    part, then the line."""
     held = rn_files.steering((rn_files.COMMAND_ID,))
     del held["tasks"][0]["needs"]
     line = "waits\t001\tits needs aren't named yet"
-    assert due(held) == [line, where.line(held["flow"])]
+    assert due(held) == [line, rn_files.PART, where.line(held["flow"])]
 
 
 def test_a_stage_with_no_task_says_its_line_before_the_later_stages_tasks() -> None:
