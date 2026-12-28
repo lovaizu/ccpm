@@ -40,7 +40,7 @@
     "Trials on 2026-12-28 of an AI that played spot's users against rn 0.19.0's evaluator found 6 and 6, 7 and 7, 10 and 7, and in another work 7 and 10 against 9 and 8, so that playing the user finds more isn't shown yet.",
     "A role-play asked for inside a sentence of a step was skipped, and one that is a step of its own with a file that shows it was done, as /home/agent/.local/share/ccpm-344/cause.md tells.",
     "The user's, 2026-12-28: the whole structure, the role-play and the pinpoint tests in separate starts, the role-play by user story, and the way of going about the work, as /home/agent/.claude/plugins/data/dog-ccpm/design-344.md holds.",
-    "dog's, 2026-12-28: what goes and what joins in the best practices, by the design's list. The user asked for `software-design`, `test-design`, `code`, and `refactor-code` to be looked at again, so these four go on by it after the roles and the one way. The change of the other eight kinds by the list isn't begun until the user answers, through dog, whether it goes for them.",
+    "dog's, 2026-12-28: the list of what goes and joins in the best practices is withdrawn, as it cut down what stands rather than building each anew from its purpose. No change of any of the twelve kinds begins until dog brings how the user wants them looked at again.",
     "dog's, for the user, 2026-12-28: the work stops before its acceptance test and tells dog, and the acceptance test is done once, on a real work of ccpm."
   ],
   "flow": {
@@ -134,7 +134,7 @@
       },
       {
         "part": "plugins/rn/domain/best-practices/ (each kind)",
-        "answers_for": "What is its own deliverable's: who uses it, what they're at a loss with, how it's tried (`trial`, as the issue asks), and what makes it good. It says what it needs by its content, never by another deliverable's name, and how to find that out. Conditions and items go or join by the list in `between`; the same condition in two kinds stays where one who reads that kind alone needs it."
+        "answers_for": "What is its own deliverable's: who uses it, what they're at a loss with, how it's tried (`trial`, as the issue asks), and what makes it good. It says what it needs by its content, never by another deliverable's name, and how to find that out. How they change is still to come from the user."
       },
       {
         "part": "plugins/rn/README.md, ARCHITECTURE.md, CHANGELOG.md, dev/rn/, .claude/rules/plugin-development.md",
@@ -148,11 +148,8 @@
       "A deliverable's people are those who use it directly, as its kind's best practice names them. The people whom the work's outcome names are played in a user story's role-play and in the acceptance test.",
       "A user story's role-play is a task of the plan that makes nothing: it needs each task that makes a part of the story, says the story, and starts at the evaluator. What it finds goes to the orchestrator to weigh, like any other Round's.",
       "No kind's name changes, and no condition's id is given again or renumbered.",
-      "Conditions that join, with what the one that goes asked for kept in the question that stays: `prompt` N12 into N11; `architecture` N6 into N5, and N10 into N4; `refactor-code` N6 into N3, N9 into N8, and N11 into N7; `refactor-doc` N12 into N10. `readme` N5 goes, as the template sets the order.",
-      "Items that go or shrink: `readme` N2 (the eight steps to find what the product doesn't do) and N8 (the steps to gather problems and doubts); `meta` N5 (the fine steps of making a template); `code` N5 (the item that counts calls to the outside) and N6 (the steps of running in mixed order many times, with the question kept); `prompt` N7 (its steps, with the condition kept); `refactor-code` N1 and N3 (steps that say the usual way again). In every kind, each item that says a step of the one way again goes.",
-      "Every condition of `product-vision`, `test-design`, `software-design`, `code`, `general`, and `test-implementation` stays.",
-      "The best practices are made after the roles, the one way, and the scripts, as the user is still looking at the list of what goes there.",
-      "A fact by which a part can't be made as this design says stops the making of that part and goes to dog's session, with nothing patched on."
+      "A fact by which a part can't be made as this design says stops the making of that part and goes to dog's session, with nothing patched on.",
+      "What changes in the best practices, all twelve, isn't settled: how each is looked at again from its purpose comes from the user, through dog, and nothing there is changed before."
     ],
     "lasting": [
       "rn, ARCHITECTURE.md, Core strategy: an order that must hold between an AI's steps is held by separate starts.",
