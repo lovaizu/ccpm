@@ -54,6 +54,17 @@
      {
       "id": "N4",
       "about": "the whole",
+      "what": "Do the folders and the names in them lead whoever has a change in mind to the files where it belongs, and past the rest?",
+      "why": "Whoever comes with a change sees the tree before any code, and opens what its names promise. By the [common closure principle](https://en.wikipedia.org/wiki/Package_principles), what changes for the same reasons lies together, so one folder opened holds the change.",
+      "items": [
+       "So that you see where the tree leads and not where you know the code to be, take changes from the history that between them reach every folder, and for each, pick from the names alone which files to open. Compare your picks with the files that the change's commit touched.",
+       "So that a folder is chosen or passed by as one, write for each folder in one phrase what its files have in common that would change together. Where the phrase is only their technical form, such as `components` or `utils`, or holds several such reasons, divide the files by what they serve, each group in a folder with that name.",
+       "So that a file lies where its change is looked for, move each file that serves one part alone beside that part, and keep in a shared folder only what several parts use, within the direction in which the layers depend on one another."
+      ]
+     },
+     {
+      "id": "N5",
+      "about": "the whole",
       "what": "Does the code do each kind of thing one way throughout, with the reason for each difference told by a name or a test?",
       "why": "Whoever learned the way once reads it everywhere, and a difference tells them of a real one. [PEP 8](https://peps.python.org/pep-0008/) likewise holds consistency within a project above consistency with a style guide.",
       "items": [
@@ -63,7 +74,7 @@
       ]
      },
      {
-      "id": "N5",
+      "id": "N6",
       "about": "the whole",
       "what": "Do no two places of the code, its messages and help texts among them, state one fact differently?",
       "why": "A reader who finds two answers acts on the one they read, and the people who use the code get two answers. By the [DRY principle](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself), each piece of knowledge has one authoritative representation.",
@@ -74,7 +85,7 @@
       ]
      },
      {
-      "id": "N6",
+      "id": "N7",
       "about": "the whole",
       "what": "Does each thing have one name throughout the code, the one that the choices for the whole code use, and does each name refer to one thing?",
       "why": "A reader who meets two names takes them for two things, and one name for two things merges them, so a change misses a place or reaches a wrong one. This is the [ubiquitous language](https://martinfowler.com/bliki/UbiquitousLanguage.html) of domain-driven design.",
@@ -90,7 +101,7 @@
     "what": "The code holds only what the whole of it needs.",
     "necessary_conditions": [
      {
-      "id": "N7",
+      "id": "N8",
       "about": "the whole",
       "what": "Does each module, class, function, parameter, and kind of data serve a behavior or a choice for the whole code, with none that only works around another or passes a call on?",
       "why": "Each element that serves nothing is one more thing to read and keep in line on each change. The last of Kent Beck's [rules of simple design](https://martinfowler.com/bliki/BeckDesignRules.html) asks for the fewest elements.",
@@ -103,7 +114,7 @@
       ]
      },
      {
-      "id": "N8",
+      "id": "N9",
       "about": "the whole",
       "what": "Does each check, branch, exception handler, fallback, and log line handle a case that a caller or an input of the code can bring?",
       "why": "Each handler tells the reader that its case happens, so one for a case that no caller brings sends them looking for it, and only the callers across the code show which it is. [Yagni](https://martinfowler.com/bliki/Yagni.html) counts what carrying code that no one needs costs each later change.",
@@ -120,7 +131,7 @@
     "what": "Whoever reads a part understands it in one reading, and why it's so.",
     "necessary_conditions": [
      {
-      "id": "N9",
+      "id": "N10",
       "about": "the whole",
       "what": "Can a person follow each function in one reading from the top?",
       "why": "A reader keeps only about four things in mind at once, as [Cowan's review](https://doi.org/10.1017/S0140525X01003922) finds, so a function that asks for more is misread and then changed wrongly.",
@@ -131,7 +142,7 @@
       ]
      },
      {
-      "id": "N10",
+      "id": "N11",
       "about": "the whole",
       "what": "Does each name say, where it's used, what it holds or does?",
       "why": "A name that sends its reader to the definition breaks their reading at each use, and one that says otherwise than the code does leads them to a wrong change. [Rename Variable](https://refactoring.com/catalog/renameVariable.html) rests on the same ground.",
@@ -141,7 +152,7 @@
       ]
      },
      {
-      "id": "N11",
+      "id": "N12",
       "about": "the whole",
       "what": "Does a name or a test tell the reason for each piece of code, and each state it keeps, that a reader would otherwise straighten or take out?",
       "why": "Whoever doesn't know why a roundabout line or a kept value is there takes it out and brings back the fault it was for, or leaves it for good out of fear. [Chesterton's fence](https://abseil.io/resources/swe-book/html/ch03.html), as Software Engineering at Google applies it to code, asks for the reason before the change. The reason stands in a name or a test and not in a comment, as a comment stays silent when the code beside it changes.",
@@ -149,16 +160,16 @@
        "So that you find what a reader would straighten, read the files that change most as one who knows the language but not the purpose, and mark each piece of code that looks wrong, roundabout, or more than it needs, such as a wait before a retry, and each value kept after a call returns that could be read or worked out again.",
        "So that only a reason that holds is told, look for the reason of each in the commit that brought it, such as by `git log -L 40,42:sync.py`, in the tests, and in the choices for the whole code.",
        "So that whoever undoes it learns of it, write a test that fails without it, whose name says the case it's for, or move it into a function or a constant whose name says the reason, such as `wait_out_rate_limit()`.",
-       "Where nothing tells a reason, take a kept value out as N7 does an element that nothing needs, once the tests and a run without it show no difference, and leave any other piece as it is, and ask the person who owns the code why it's there."
+       "Where nothing tells a reason, take a kept value out as N8 does an element that nothing needs, once the tests and a run without it show no difference, and leave any other piece as it is, and ask the person who owns the code why it's there."
       ]
      }
     ]
    }
   ]
  },
- "at_a_loss": "Without a good refactoring, whoever changes the code next changes a rule in one place and finds later that it still holds elsewhere, meets two names or two ways and takes them for a real difference, and reads layers and checks that no caller needs, though no single part looks wrong.",
+ "at_a_loss": "Without a good refactoring, whoever changes the code next changes a rule in one place and finds later that it still holds elsewhere, meets two names or two ways and takes them for a real difference, looks for the place of a change among files that have nothing to do with it, and reads layers and checks that no caller needs, though no single part looks wrong.",
  "trial": {
-  "play": "As a maintainer who didn't write the code, take two or three changes that are likely to be asked next, such as from its history, and make each in a throwaway copy with only the request and the repository, noting each place you had to open, each you missed until something broke, and each difference you couldn't explain. As its callers, run what they run before and after the refactoring.",
+  "play": "As a maintainer who didn't write the code, take changes that are likely to be asked next, such as from its history, that between them reach each part of the code, and make each in a throwaway copy with only the request and the repository, starting from the names of its folders and files alone, noting each place you had to open, each you missed until something broke, and each difference you couldn't explain. As its callers, run what they run before and after the refactoring.",
   "pinpoint": "For a doubt that a behavior changed, run one test or command with that input before and after, and compare. For a doubt that a rule has a second copy, change it in one place in a throwaway copy, and run the call that reaches the other. For a doubt that a part is unneeded, remove it in a throwaway copy, and run the tests and the call that would need it."
  }
 }
