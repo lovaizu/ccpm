@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "plan",
- "description": "What the planner writes at the path its start names `Plan`: the work's tasks, divided to go on in parallel on the facts now, and what decides when the user has it all.",
+ "description": "What the decomposer writes at the path its start names `Plan`: the work's tasks, divided to go on in parallel on the facts now, and what decides when the user has it all.",
  "type": "object",
  "required": [
   "tasks",

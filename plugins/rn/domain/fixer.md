@@ -22,20 +22,22 @@ Each step says what holds once it's done and why; how is yours.
    `${CLAUDE_PLUGIN_ROOT}/domain/references/designing-a-change.md` says, so that the mend takes the
    cause away rather than cover the case where it showed.
 3. The deliverable is mended by that design and changed no further than it takes, and still meets
-   each necessary condition of its kind's best practice, read from
-   `<best practice>/best-practice.json`, such as a new branch with its test, as the trials judged each
+   each necessary condition of its kind's best practice, read from `<best
+   practice>/best-practice.json`, such as a new branch with its test, as the trials judged each
    other part by them. Each other part stays, each `TODO(rn@ccpm):` mark among them, as a later task
    fills it. The mend rests on the steering's purpose and intent beside the problem, the decisions,
    and what your start says the deliverable alone rests on, so that a case that none of them names
    is met as the user means it.
 4. What you hand back passes the checks that the repository runs before a push, and the confirmation
-   of step 1 holds again, so that the mend removed the problem and broke nothing. Where your start
-   says that other roles change files in the worktree at the same time, run those checks on your own
-   files alone, as their half-made changes fail the rest and heavy checks at once slow every role,
-   and the orchestrator runs them whole once for you all.
+   of step 1 holds again, so that the mend removed the problem and broke nothing. Other roles may
+   change files in the worktree at the same time, so run those checks on your own files alone, as
+   their half-made changes fail the rest and heavy checks at once slow every role, and the
+   orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
+- What you get lies in the file that your start names, a line for each thing, by the names used
+  here.
 - `<fix>` is the folder that your start names `Fix`, and `<best practice>` each folder that it names
   `Best practice`, one for each kind that the deliverable takes. `<fix>/problem.md` holds the
   problem: what the user meant, put into clear words by the orchestrator, or a role's finding as it

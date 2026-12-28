@@ -10,7 +10,7 @@ from typing import Any
 
 from fault import Wrong
 
-from steering.stages import Flow
+from steering.phases import Flow
 
 Words = dict[str, Any]
 with open(os.path.join(os.path.dirname(__file__), "words.json"), encoding="utf-8") as _file:
@@ -32,5 +32,5 @@ def checked(told: dict[str, Any]) -> None:
 
 
 def spoken(names: dict[str, str]) -> str:
-    """The language of an older rn's record, which held the stages' names alone."""
+    """The language of an older rn's record, which held the phases' names alone."""
     return "ja" if any(_KANA.search(each) for each in names.values()) else "en"

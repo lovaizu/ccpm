@@ -30,13 +30,15 @@ Each step says what holds once it's done and why; how is yours.
    it. It's refactored by the steering's purpose and intent beside its decisions and what it alone
    rests on, so that a case that none of them names is met as the user means it.
 4. What you hand back answers yes to each necessary condition of the refactor best practice as the
-   deliverable's people would, and passes the checks that the repository runs before a push. Where
-   your start says that other roles change files in the worktree at the same time, run those checks
-   on your own files alone, as their half-made changes fail the rest and heavy checks at once slow
-   every role, and the orchestrator runs them whole once for you all.
+   deliverable's people would, and passes the checks that the repository runs before a push. Other
+   roles may change files in the worktree at the same time, so run those checks on your own files
+   alone, as their half-made changes fail the rest and heavy checks at once slow every role, and the
+   orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
+- What you get lies in the file that your start names, a line for each thing, by the names used
+  here.
 - `<round>` and `<refactor best practice>` are the folders that your start names `Round` and
   `Refactor best practice`, and `<kind's best practice>` each folder that it names `Kind's best
   practice`, one for each best practice that made the deliverable's kind. The steering takes the

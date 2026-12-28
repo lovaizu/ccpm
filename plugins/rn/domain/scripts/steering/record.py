@@ -8,14 +8,14 @@ from typing import Any
 
 from fault import Wrong
 
-from steering import designing, needs, roles, running, stages, words
+from steering import designing, needs, phases, roles, running, words
 from steering.designing import Steering
 from steering.rounds import Stand
 
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
-_TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "stage")
+_TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase")
 _WAY = ("next", "evaluated", "entry")
 # What an aim leaves as it stands beside the tasks, as only facts, designs, and plans change it.
 _PLANNING = ("end", "facts", "asked", "design", "redesign", "running", "cut", "asks", "untold")
@@ -34,7 +34,7 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
     told["decisions"] = list(aim["decisions"])
     if "flow" in aim:
         words.checked(aim["flow"])
-    told["flow"] = stages.heard(held.get("flow"), aim.get("flow"))
+    told["flow"] = phases.heard(held.get("flow"), aim.get("flow"))
     told.update({key: copy.deepcopy(held[key]) for key in _PLANNING if key in held})
     if held.get("purpose") != told.get("purpose"):
         told["untold"] = True
@@ -44,40 +44,40 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
 
 
 def _changed(held: Steering, told: Steering) -> list[str]:
-    """What a plan turns on, so that the planner is asked whether or not the orchestrator sees to
+    """What a plan turns on, so that the decomposer is asked whether or not the orchestrator sees to
     it. It reads the rest in the steering."""
     parts = {
         "the tree": (held.get("ost"), told.get("ost")),
-        "the flow's stages": (_taken_stages(held), _taken_stages(told)),
+        "the flow's phases": (_taken_phases(held), _taken_phases(told)),
     }
     return [name for name, (before, after) in parts.items() if before != after]
 
 
-def _taken_stages(steering: Steering) -> list[str]:
-    """Those after the inception, as opening a purpose stage takes none yet."""
-    stages = steering.get("flow", {}).get("stages", [])
-    return [each["stage"] for each in stages[1:]]
+def _taken_phases(steering: Steering) -> list[str]:
+    """Those after the inception, as opening a purpose phase takes none yet."""
+    phases = steering.get("flow", {}).get("phases", [])
+    return [each["phase"] for each in phases[1:]]
 
 
 def with_fact(steering: Steering, fact: str) -> Steering:
     marked = copy.deepcopy(steering)
-    # One that a planner was started with is taken again, as its plan may have missed this one.
+    # One that a decomposer was started with is taken again, as its plan may have missed this one.
     if fact not in marked.get("facts", []):
         marked["facts"] = [*marked.get("facts", []), fact]
     return marked
 
 
 def held_back(steering: Steering) -> bool:
-    """Only until an architect or a planner is asked, so that neither can be skipped, while what
-    the last plan freed and no fact breaks goes on as they design and plan. No planner can be asked
+    """Only until an architect or a decomposer is asked, so that neither can be skipped, while what
+    the last plan freed and no fact breaks goes on as they design and plan. No decomposer can start
     before the first design."""
     return designing.is_due(steering) or plan_due(steering)
 
 
 def plan_due(steering: Steering) -> bool:
-    """A planner that a stop or a failure cut off has to be asked again with what it had."""
+    """A decomposer that a stop or a failure cut off has to be asked again with what it had."""
     waits = "asked" in steering or "facts" in steering
-    if "planner" in running.ids(steering) or not waits:
+    if "decomposer" in running.ids(steering) or not waits:
         return False
     return designing.stands(steering)
 
@@ -87,12 +87,12 @@ def unplanned(steering: Steering) -> bool:
 
 
 def asked(steering: Steering) -> Steering:
-    """A planner that stopped left no plan, so the next gets the same facts, with those that came
+    """A decomposer that stopped left no plan, so the next gets the same facts, with those that came
     since."""
     marked = copy.deepcopy(steering)
     facts = [*marked.get("asked", []), *marked.pop("facts", [])]
     if not facts:
-        raise Wrong("no fact waits for a plan; give the planner the new fact in words on stdin")
+        raise Wrong("no fact waits for a plan; give the decomposer the new fact in words on stdin")
     return designing.told(marked, facts)
 
 
@@ -186,7 +186,7 @@ def _completed(
 def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None) -> dict[str, Any]:
     kept = {"id": told["id"]}
     kept.update({key: told[key] for key in _TOLD if key in told})
-    if kept["stage"] == "refactoring" and "refactor" not in kept:
+    if kept["phase"] == "refactoring" and "refactor" not in kept:
         raise Wrong(
             f"task {kept['id']} of the refactoring names no refactor; give it the refactor best"
             " practice of its form: refactor-code for code, refactor-doc for a document"
@@ -197,7 +197,7 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
     if stand is not None and said is not None and said == stand.waits_on_role:
         return {**kept, "next": said}
     if said is not None or had is None:
-        said = roles.first(told["stage"], said)
+        said = roles.first(told["phase"], said)
     if said is None:
         return kept
     for key in ("next", "entry"):

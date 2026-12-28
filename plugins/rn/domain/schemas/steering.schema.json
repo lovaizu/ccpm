@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "steering",
- "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the design that all it makes goes by, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the stages it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
+ "description": "The steering of one piece of work, at .rn/<work>/steering.json: the opportunity solution tree that the work serves, its purpose and intent, the design that all it makes goes by, the tasks to the solution it aims at, the decisions that bring it closer to its purpose now, and its flow: the phases it goes through and the one it stands in, which rn's scripts alone write, as the orchestrator gives them to `steering aim`. It lives for the work alone, and git keeps the history of each point.",
  "type": "object",
  "required": [
   "tasks",
@@ -56,7 +56,7 @@
    }
   },
   "design": {
-   "description": "The work's design, as the last architect settled it from the purposes that the product already serves and the work's own, by which every role but the evaluator goes: the direction and the structure of the whole that the work changes, and what's settled between its parts, whatever its kinds, such as code, documents, tests, or prompts. The inside of each part is its maker's, and the division and the order the planner's. Absent until the first, and in a work that an older rn planned with none.",
+   "description": "The work's design, as the last architect settled it from the purposes that the product already serves and the work's own, by which every role but the evaluator goes: the direction and the structure of the whole that the work changes, and what's settled between its parts, whatever its kinds, such as code, documents, tests, or prompts. The inside of each part is its maker's, and the division and the order the decomposer's. Absent until the first, and in a work that an older rn planned with none.",
    "type": "object",
    "required": [
     "purposes",
@@ -150,7 +150,7 @@
    }
   },
   "tasks": {
-   "description": "What's left to do for the target solution, in the order `steering due` names them, as the planner planned it back from that solution: each task ends where its people can test the solution's assumptions. The planner adds and drops tasks as the facts show what the solution takes, and a task goes to closed.json once it's completed or canceled.",
+   "description": "What's left to do for the target solution, in the order `steering due` names them, as the decomposer planned it back from that solution: each task ends where its people can test the solution's assumptions. The decomposer adds and drops tasks as the facts show what the solution takes, and a task goes to closed.json once it's completed or canceled.",
    "type": "array",
    "items": {
     "$ref": "#/definitions/task"
@@ -165,7 +165,7 @@
    }
   },
   "flow": {
-   "description": "The work's one flow: the inception, then the stages that it takes, in the basic flow's order. It holds the inception alone from the inception's start until the way of the work is settled, and once it has ended, a new target's stages open it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
+   "description": "The work's one flow: the inception, then the phases that it takes, in the basic flow's order. It holds the inception alone from the inception's start until the way of the work is settled, and once it has ended, a new target's phases open it anew in its place. A steering that an older rn wrote with no flow is read as holding that rn's course.",
    "$ref": "#/definitions/flow"
   },
   "end": {
@@ -174,7 +174,7 @@
    "minLength": 1
   },
   "facts": {
-   "description": "Each fact that no planner was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, what an aim changed of the tree or the flow's stages, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
+   "description": "Each fact that no decomposer was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, what an aim changed of the tree or the flow's phases, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
    "type": "array",
    "items": {
     "type": "string",
@@ -182,7 +182,7 @@
    }
   },
   "asked": {
-   "description": "Each fact that a planner was started with whose plan is still out. Absent where none is.",
+   "description": "Each fact that a decomposer was started with whose plan is still out. Absent where none is.",
    "type": "array",
    "items": {
     "type": "string",
@@ -211,14 +211,14 @@
      }
     },
     "broken": {
-     "description": "The ids of the tasks that stand on what a fact broke, as the orchestrator or the architect named them, and of those that a planner who knew nothing of that fact added. `steering start` starts none of them until a plan made along the new design is taken, while each other task goes on.",
+     "description": "The ids of the tasks that stand on what a fact broke, as the orchestrator or the architect named them, and of those that a decomposer who knew nothing of that fact added. `steering start` starts none of them until a plan made along the new design is taken, while each other task goes on.",
      "type": "array",
      "items": {
       "$ref": "#/definitions/task/properties/id"
      }
     },
     "unaware": {
-     "description": "true while the planner whose plan is out was started before a design was asked for or settled, so that the new tasks of its plan wait for the next one.",
+     "description": "true while the decomposer whose plan is out was started before a design was asked for or settled, so that the new tasks of its plan wait for the next one.",
      "const": true
     }
    }
@@ -239,7 +239,7 @@
     "additionalProperties": false,
     "properties": {
      "part": {
-      "description": "The task's id, architect, planner, inspector, uat, or the orchestrator's own name for another part, such as a search.",
+      "description": "The task's id, architect, decomposer, inspector, acceptance-tester, or the orchestrator's own name for another part, such as a search.",
       "type": "string",
       "minLength": 1
      },
@@ -341,7 +341,7 @@
     "id",
     "task",
     "kind",
-    "stage"
+    "phase"
    ],
    "additionalProperties": false,
    "properties": {
@@ -366,7 +366,7 @@
      "minLength": 1
     },
     "kind": {
-     "description": "The kind of what the task makes, by its best practice's folder name, such as readme, as the planner chose it from its form.",
+     "description": "The kind of what the task makes, by its best practice's folder name, such as readme, as the decomposer chose it from its form.",
      "type": "string",
      "minLength": 1
     },
@@ -378,9 +378,9 @@
       "minLength": 1
      }
     },
-    "stage": {
-     "description": "The stage of the work's flow that the task belongs to, which decides the roles that take it.",
-     "$ref": "#/definitions/stage/properties/stage"
+    "phase": {
+     "description": "The phase of the work's flow that the task belongs to, which decides the roles that take it.",
+     "$ref": "#/definitions/phase/properties/phase"
     },
     "needs": {
      "description": "What the task needs before it can start, each thing it lacks, an empty list where it needs nothing. A need that names a task is met once that task is completed; any other, or one met before its task completes, once a plan leaves it out. Absent in a task that an older rn wrote, whose needs aren't named yet.",
@@ -390,7 +390,7 @@
      }
     },
     "refactor": {
-     "description": "The refactor best practice that the task refactors by, as the planner chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
+     "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
@@ -438,22 +438,22 @@
   "flow": {
    "type": "object",
    "required": [
-    "stages",
+    "phases",
     "language"
    ],
    "additionalProperties": false,
    "properties": {
-    "stages": {
-     "description": "The inception, then the stages that the work takes, in the basic flow's order. Once they're settled, no task of another stage starts, and one that the steering holds waits for the plan that puts it right.",
+    "phases": {
+     "description": "The inception, then the phases that the work takes, in the basic flow's order. Once they're settled, no task of another phase starts, and one that the steering holds waits for the plan that puts it right.",
      "type": "array",
      "minItems": 1,
      "items": {
-      "$ref": "#/definitions/stage"
+      "$ref": "#/definitions/phase"
      }
     },
     "at": {
-     "description": "The stage where the work stands, which steering alone moves on; absent once the flow has ended.",
-     "$ref": "#/definitions/stage/properties/stage"
+     "description": "The phase where the work stands, which steering alone moves on; absent once the flow has ended.",
+     "$ref": "#/definitions/phase/properties/phase"
     },
     "language": {
      "description": "The language of the talk, by its code, such as ja.",
@@ -465,15 +465,15 @@
     }
    }
   },
-  "stage": {
+  "phase": {
    "type": "object",
    "required": [
-    "stage"
+    "phase"
    ],
    "additionalProperties": false,
    "properties": {
-    "stage": {
-     "description": "One of the basic flow's five stages, in its order: inception, in which the user confirms the purpose, the intent, and the way of going about the work; architecture, the design of the whole, which every work takes, with each document or skeleton in code that it goes in; construction, the making and testing of each part, of whatever kind; refactoring; and inspection, with the user acceptance test.",
+    "phase": {
+     "description": "One of the basic flow's five phases, in its order: inception, in which the user confirms the purpose, the intent, and the way of going about the work; architecture, the design of the whole, which every work takes, with each document or skeleton in code that it goes in; construction, the making and testing of each part, of whatever kind; refactoring; and inspection, with the user acceptance test.",
      "enum": [
       "inception",
       "architecture",
@@ -483,7 +483,7 @@
      ]
     },
     "word": {
-     "description": "Where the word that ends the inception or the inspection stands: awaited, or given, once the aim that gives the flow's stages settled the inception, or `steering mark` gave the inspection its pass. Absent on every other stage, which ends with its last task.",
+     "description": "Where the word that ends the inception or the inspection stands: awaited, or given, once the aim that gives the flow's phases settled the inception, or `steering mark` gave the inspection its pass. Absent on every other phase, which ends with its last task.",
      "enum": [
       "awaited",
       "given"
@@ -499,7 +499,7 @@
    "description": "Each word of what the user sees, where the talk is in a language that rn doesn't know, in the form and the meaning of those that `scripts/steering/words.json` holds.",
    "type": "object",
    "required": [
-    "stages",
+    "phases",
     "left_out",
     "for_you",
     "in_progress",
@@ -513,7 +513,7 @@
    ],
    "additionalProperties": false,
    "properties": {
-    "stages": {
+    "phases": {
      "type": "object",
      "required": [
       "inception",
@@ -638,9 +638,9 @@
      "type": "object",
      "required": [
       "architect",
-      "planner",
+      "decomposer",
       "inspector",
-      "uat"
+      "acceptance-tester"
      ],
      "additionalProperties": false,
      "properties": {
@@ -660,7 +660,7 @@
         }
        }
       },
-      "planner": {
+      "decomposer": {
        "type": "object",
        "required": [
         "name",
@@ -692,7 +692,7 @@
         }
        }
       },
-      "uat": {
+      "acceptance-tester": {
        "type": "object",
        "required": [
         "name",

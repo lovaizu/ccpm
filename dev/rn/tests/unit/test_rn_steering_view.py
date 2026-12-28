@@ -37,10 +37,10 @@ def held(work: WorkPlace) -> Any:
         return json.load(f)
 
 
-def test_the_inception_asks_its_question_and_shows_no_stage_as_left_out(made: WorkPlace) -> None:
-    """Given a work at its inception, with no stage, task, or purpose yet.
+def test_the_inception_asks_its_question_and_shows_no_phase_as_left_out(made: WorkPlace) -> None:
+    """Given a work at its inception, with no phase, task, or purpose yet.
     When `steering say` is given a question for the user.
-    Then the message is the line with every stage, none left out, the inception's sentence, the
+    Then the message is the line with every phase, none left out, the inception's sentence, the
     question, nothing in progress, and that what's left isn't known yet."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     value = rn_files.flowing([], flow, with_ost=False)
@@ -117,7 +117,7 @@ def test_a_task_that_an_older_rn_named_nothing_is_shown_by_its_words(made: WorkP
     tasks = [{k: v for k, v in each.items() if k != "name"} for each in rn_files.TASKS]
     del tasks[0]["for"]
     value = rn_files.flowing(tasks, rn_files.standing_at("construction"))
-    value["running"] = [{"part": each} for each in ("001", "002", "planner", "gone")]
+    value["running"] = [{"part": each} for each in ("001", "002", "decomposer", "gone")]
     assert say(made, value, "").split("\n\n")[2] == (
         "**進行中**\n"
         "- Print one invoice from a statement file.\n"
@@ -126,12 +126,39 @@ def test_a_task_that_an_older_rn_named_nothing_is_shown_by_its_words(made: WorkP
     )
 
 
-def test_a_stage_that_the_flow_leaves_out_is_marked_so() -> None:
-    """Given a flow with its stages settled, with no refactoring, standing in the architecture.
+def test_each_phase_in_which_a_part_runs_is_marked_beside_where_the_work_stands(
+    made: WorkPlace,
+) -> None:
+    """Given the walkthrough's work in construction, with the architect, the guide's task, and the
+    acceptance-tester running.
+    When `steering say` is given nothing to ask.
+    Then the line marks the architecture, the construction, and the inspection, with a sentence
+    for each, and the parts are named."""
+    value = rn_files.flowing(rn_files.TASKS, rn_files.standing_at("construction"))
+    value["running"] = [{"part": each} for each in ("architect", "002", "acceptance-tester")]
+    assert say(made, value, "") == (
+        "方向付け › **[アーキテクチャ]** › **[構築]** › リファクタリング › **[インスペクション]**\n"
+        "全体の方針と構造を見直し、アーキテクチャを更新します。\n"
+        "アーキテクチャに合わせて、成果物の作成とテストを進めます。\n"
+        "使う人の立場で全体を試し、マージできる状態かを確かめます。\n"
+        "\n"
+        "**お願い:** 今はありません\n"
+        "\n"
+        "**進行中**\n"
+        "- 全体の設計: 新しいことが、今あるもの全部と無理なく合うようにするため\n"
+        "- 印刷の手順書: 初めての人が、迷わず印刷できるようにするため\n"
+        "- 全体の試用: 使う人が、したいことをできるか確かめるため\n"
+        "\n"
+        "**残り:** 4件\n"
+    )
+
+
+def test_a_phase_that_the_flow_leaves_out_is_marked_so() -> None:
+    """Given a flow with its phases settled, with no refactoring, standing in the architecture.
     When the message is built.
     Then the line marks the refactoring as left out."""
-    stages = [each for each in rn_files.HELD if each["stage"] != "refactoring"]
-    value = rn_files.flowing([], rn_files.standing_at("architecture", stages=stages))
+    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    value = rn_files.flowing([], rn_files.standing_at("architecture", phases=phases))
     assert view.message(value).startswith(
         "方向付け › **[アーキテクチャ]** › 構築 › リファクタリング (省略) › インスペクション\n"
         "全体の方針と構造を見直し、アーキテクチャを更新します。\n"
@@ -148,7 +175,7 @@ def test_a_language_that_rn_does_not_know_is_shown_in_the_words_that_the_flow_ho
 
 
 def test_what_the_user_is_to_do_stays_until_they_have_done_it(made: WorkPlace) -> None:
-    """Given a question that the last message put to the user, and a new fact for the planner.
+    """Given a question that the last message put to the user, and a new fact for the decomposer.
     When `steering say` is given nothing, then again once the question is marked answered.
     Then the first message asks it still, and the second asks nothing, and neither says what the
     last plan waited for, as that may be over."""

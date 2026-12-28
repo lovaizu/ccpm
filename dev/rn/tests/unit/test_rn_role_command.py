@@ -200,7 +200,7 @@ def test_a_round_whose_evaluator_ends_twice_counts_once(made: WorkPlace) -> None
 
 def planned(work: WorkPlace, *tasks: dict[str, Any]) -> None:
     rn_files.write_json(work.plan, rn_files.plan(list(tasks)))
-    assert ended("rn:planner", work.plan) == (0, "", "")
+    assert ended("rn:decomposer", work.plan) == (0, "", "")
 
 
 def test_a_result_counts_after_a_plan_that_copied_its_tasks_next(made: WorkPlace) -> None:
@@ -301,7 +301,7 @@ def test_a_role_whose_task_closed_ends_on_its_reply_alone(made: WorkPlace) -> No
     words = (
         "The steering didn't take the generator's result in 01-content of task 001, as the task"
         " has closed as canceled. Where the work still needs what the role made, found, or asks,"
-        " give that by `steering plan`, for the planner to give it a new task."
+        " give that by `steering plan`, for the decomposer to give it a new task."
     )
     assert ended("rn:generator", named(path)) == (
         2,
@@ -594,14 +594,34 @@ def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
         assert f.read() == "# Guide\n"
 
 
-def test_the_inspector_that_writes_no_result_is_left_alone(made: WorkPlace) -> None:
-    """Given the work whose worktree holds a change.
-    When the inspector ends.
-    Then it gives 0, and commits nothing, as it writes no result to move the work on."""
-    rn_files.write_json(made.steering, rn_files.steering())
+@pytest.mark.parametrize("role", ["inspector", "acceptance-tester"])
+def test_a_role_that_answers_in_its_reply_alone_runs_no_more_once_it_names_the_work(
+    made: WorkPlace, role: str
+) -> None:
+    """Given the record of the inspector or the acceptance-tester running.
+    When it ends with no path last, then naming the work's folder last.
+    Then the first end gives 2 saying to name the folder, and the second takes the role out of
+    what runs, committing nothing."""
+    rn_files.write_json(made.steering, {**rn_files.steering(), "running": [{"part": role}]})
     before = git(made.worktree, "rev-parse", "HEAD")
-    assert ended("rn:inspector", "no findings") == (0, "", "")
+    code, _, err = ended(f"rn:{role}", "no findings")
+    assert (code, "the path that your start names `Work`" in err) == (2, True)
+    assert ended(f"rn:{role}", f"no findings\n{made.folder}\n") == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == rn_files.steering()
     assert git(made.worktree, "rev-parse", "HEAD") == before
+
+
+def test_a_fork_that_names_no_design_ends_and_changes_nothing(made: WorkPlace) -> None:
+    """Given the work with the architect running.
+    When a fork whose reply doesn't end with a design's path ends.
+    Then it gives 0, and the steering stays as it was, as the fork gives its judgment to the
+    orchestrator."""
+    value = {**rn_files.steering(), "running": [{"part": "architect"}]}
+    rn_files.write_json(made.steering, value)
+    assert ended("fork", "The total is right.") == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
 
 
 def test_arguments_of_another_form_give_the_usage() -> None:
@@ -611,27 +631,27 @@ def test_arguments_of_another_form_give_the_usage() -> None:
     assert main([], "{}", rn_files.RN) == (2, "", USAGE)
 
 
-def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: WorkPlace) -> None:
+def test_a_task_that_ends_its_phase_moves_the_work_on_only_once_planned(made: WorkPlace) -> None:
     """Given a steering standing in the architecture, which waits on no word of the user's, whose
     task waits on its evaluator in 01-content, and a task of the construction, and the evaluator's
     result with nothing more to mend.
-    When the evaluator ends, then a planner is started and its plan that keeps the task left is
+    When the evaluator ends, then a decomposer is started and its plan that keeps the task left is
     taken.
     Then closed.json holds the architecture's task, completed, and the steering stands in the
     architecture until the plan, then in the construction."""
-    stages = [
-        {"stage": "inception", "word": "given"},
-        {"stage": "architecture"},
-        {"stage": "construction"},
+    phases = [
+        {"phase": "inception", "word": "given"},
+        {"phase": "architecture"},
+        {"phase": "construction"},
     ]
     design = {**rn_files.SOFTWARE_DESIGN, "next": "evaluator", "entry": "01-content"}
     command = {
         "id": rn_files.GUIDE_ID,
         **rn_files.TASKS[0],
-        "stage": "construction",
+        "phase": "construction",
         "next": "generator",
     }
-    flow = rn_files.standing_at("architecture", stages=stages)
+    flow = rn_files.standing_at("architecture", phases=phases)
     rn_files.write_json(made.steering, rn_files.flowing([design, command], flow))
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "evaluator"), GOOD)
@@ -640,11 +660,11 @@ def test_a_task_that_ends_its_stage_moves_the_work_on_only_once_planned(made: Wo
         ended_on = json.load(f)
     closing = [f"{fact(made, 'evaluator', 'evaluated')}{CLOSED}"]
     assert (ended_on["flow"], ended_on["facts"]) == (flow, closing)
-    argv = ["plan", f".rn/{NAME}"]
+    argv = ["start", f".rn/{NAME}", "decomposer"]
     assert steering.main(argv, made.worktree, rn_files.RN, str, run)[0] == 0
     planned(made, command)
     with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["flow"] == rn_files.standing_at("construction", stages=stages)
+        assert json.load(f)["flow"] == rn_files.standing_at("construction", phases=phases)
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]

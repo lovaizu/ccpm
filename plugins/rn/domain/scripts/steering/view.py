@@ -8,8 +8,8 @@ from typing import Any
 
 from steering import running
 from steering.designing import Steering
+from steering.phases import BASIC
 from steering.record import unplanned
-from steering.stages import BASIC, Flow
 from steering.words import Words, of
 
 # The look of the line, which the user judges when they try the work.
@@ -21,7 +21,7 @@ def message(steering: Steering) -> str:
     first."""
     words = of(steering["flow"])
     parts = [
-        _where(steering["flow"], words),
+        _where(steering, words),
         _titled(words["for_you"], steering.get("asks", ""), words),
         _titled(words["in_progress"], _list(running.shown(steering, words)), words),
         f"**{words['left']}:** {_left(steering, words)}",
@@ -34,19 +34,30 @@ def message(steering: Steering) -> str:
     return "\n\n".join(parts) + "\n"
 
 
-def _where(flow: Flow, words: Words) -> str:
-    taken = [each["stage"] for each in flow["stages"]]
+def _where(steering: Steering, words: Words) -> str:
+    flow = steering["flow"]
+    taken = [each["phase"] for each in flow["phases"]]
     # The merge that an ended flow awaits is still the inspection's to the user.
-    at = flow.get("at", BASIC[-1])
-    # What the work skips is known only once its stages are settled.
+    now = {flow.get("at", BASIC[-1]), *_running(steering)}
+    # What the work skips is known only once its phases are settled.
     settled = len(taken) > 1
-    line = _BETWEEN.join(_said(each, words, not settled or each in taken, at) for each in BASIC)
-    return f"{line}\n{words['stages'][at]['says']}"
+    line = _BETWEEN.join(_said(each, words, not settled or each in taken, now) for each in BASIC)
+    return "\n".join([line, *(words["phases"][each]["says"] for each in BASIC if each in now)])
 
 
-def _said(stage: str, words: Words, taken: bool, at: str) -> str:
-    name = words["stages"][stage]["name"]
-    if stage == at:
+def _running(steering: Steering) -> set[str]:
+    of_rn = {
+        "architect": "architecture",
+        "inspector": "inspection",
+        "acceptance-tester": "inspection",
+    }
+    phases = {**of_rn, **{each["id"]: each["phase"] for each in steering["tasks"]}}
+    return {phases[each] for each in running.ids(steering) if each in phases}
+
+
+def _said(phase: str, words: Words, taken: bool, now: set[str]) -> str:
+    name = words["phases"][phase]["name"]
+    if phase in now:
         return f"**[{name}]**"
     return name if taken else f"{name} ({words['left_out']})"
 

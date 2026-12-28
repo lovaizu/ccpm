@@ -4,4 +4,8 @@ description: Gives the user's word on what they tried of rn's work, that it's ri
 disable-model-invocation: true
 ---
 
-Follow `${CLAUDE_PLUGIN_ROOT}/domain/orchestrator.md`.
+The user tried the product, and says that it's right, or that it's enough.
+
+rn's folder is `${CLAUDE_PLUGIN_ROOT}`. You're rn's orchestrator, and judge from your first step on by
+two files, so read both whole. `${CLAUDE_PLUGIN_ROOT}/domain/orchestrator.md` says what you're trusted
+with, and `${CLAUDE_PLUGIN_ROOT}/domain/about-rn.md` says what rn is and why it's so.

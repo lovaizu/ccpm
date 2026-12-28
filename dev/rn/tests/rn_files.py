@@ -53,14 +53,14 @@ SETTLED = {
 
 # The walkthrough's tasks as the orchestrator's first aim gives them, with no id yet, each in
 # the construction and needing nothing.
-TASKS = [
+TASKS: list[dict[str, Any]] = [
     {
         "name": "印刷コマンド",
         "for": "開発者を待たずに請求書を印刷できるようにするため",
         "task": "Print one invoice from a statement file.",
         "kind": "code",
         "refactor": "refactor-code",
-        "stage": "construction",
+        "phase": "construction",
         "needs": [],
     },
     {
@@ -69,7 +69,7 @@ TASKS = [
         "task": "Tell the accountants how to print one.",
         "kind": "readme",
         "refactor": "refactor-doc",
-        "stage": "construction",
+        "phase": "construction",
         "needs": [],
     },
 ]
@@ -119,26 +119,26 @@ def target_of(value: dict[str, Any]) -> dict[str, Any]:
 # The walkthrough's flow as its user chose it at the inception, in the aim's form: the basic
 # flow whole.
 CHOSEN = [
-    {"stage": "architecture"},
-    {"stage": "construction"},
-    {"stage": "refactoring"},
-    {"stage": "inspection"},
+    {"phase": "architecture"},
+    {"phase": "construction"},
+    {"phase": "refactoring"},
+    {"phase": "inspection"},
 ]
-# The same flow as the steering holds it once the stages are settled, the inspection awaiting its
+# The same flow as the steering holds it once the phases are settled, the inspection awaiting its
 # pass.
 HELD = [
-    {"stage": "inception", "word": "given"},
-    {"stage": "architecture"},
-    {"stage": "construction"},
-    {"stage": "refactoring"},
-    {"stage": "inspection", "word": "awaited"},
+    {"phase": "inception", "word": "given"},
+    {"phase": "architecture"},
+    {"phase": "construction"},
+    {"phase": "refactoring"},
+    {"phase": "inspection", "word": "awaited"},
 ]
-INCEPTION_OPEN = [{"stage": "inception", "word": "awaited"}]
+INCEPTION_OPEN = [{"phase": "inception", "word": "awaited"}]
 # The course that an older rn led each work along, with no flow, as this rn reads it.
 COURSE = [
-    {"stage": "inception", "word": "given"},
-    {"stage": "construction"},
-    {"stage": "inspection", "word": "awaited"},
+    {"phase": "inception", "word": "given"},
+    {"phase": "construction"},
+    {"phase": "inspection", "word": "awaited"},
 ]
 
 # The walkthrough's tasks in a flow, as the aim that its user agreed to gives them, with no id yet.
@@ -147,7 +147,7 @@ ARCHITECTURE = {
     "for": "作る人が同じ構造に沿えるようにするため",
     "task": "Lay out how the command reads a statement and prints an invoice.",
     "kind": "architecture",
-    "stage": "architecture",
+    "phase": "architecture",
     "needs": [],
 }
 SOFTWARE_DESIGN = {
@@ -155,7 +155,7 @@ SOFTWARE_DESIGN = {
     "for": "直しやすい形を先に決めるため",
     "task": "Lay out the command's parts and their test cases.",
     "kind": "software-design",
-    "stage": "architecture",
+    "phase": "architecture",
     "needs": [],
 }
 REFACTORING = {
@@ -164,12 +164,12 @@ REFACTORING = {
     "task": "Refactor the command and its tests across the pull request.",
     "kind": "code",
     "refactor": "refactor-code",
-    "stage": "refactoring",
+    "phase": "refactoring",
     "needs": [],
 }
 
 
-# The stages' names as an older rn's flow held them.
+# The names of an older rn's flow, which called each phase a stage.
 OLDER_NAMES = {
     "hearing": "ヒアリング",
     "requirements": "要件",
@@ -185,11 +185,11 @@ def older_flow(at: str, stages: list[dict[str, Any]]) -> dict[str, Any]:
     return {"stages": copy.deepcopy(stages), "names": dict(OLDER_NAMES), "at": at}
 
 
-def told_flow(stages: list[dict[str, Any]] | None = None, language: str = "ja") -> dict[str, Any]:
-    """A flow as an aim gives it: the inception alone where no stages are given."""
+def told_flow(phases: list[dict[str, Any]] | None = None, language: str = "ja") -> dict[str, Any]:
+    """A flow as an aim gives it: the inception alone where no phases are given."""
     told: dict[str, Any] = {"language": language}
-    if stages is not None:
-        told["stages"] = copy.deepcopy(stages)
+    if phases is not None:
+        told["phases"] = copy.deepcopy(phases)
     return told
 
 
@@ -199,9 +199,9 @@ def agreed() -> dict[str, Any]:
     return {**aim(), "flow": told_flow(CHOSEN)}
 
 
-def held_flow(stages: list[dict[str, Any]], at: str | None, language: str = "ja") -> dict[str, Any]:
+def held_flow(phases: list[dict[str, Any]], at: str | None, language: str = "ja") -> dict[str, Any]:
     """A flow as the steering holds it; at None, the flow has ended."""
-    held: dict[str, Any] = {"stages": copy.deepcopy(stages), "language": language}
+    held: dict[str, Any] = {"phases": copy.deepcopy(phases), "language": language}
     if at is not None:
         held["at"] = at
     return held
@@ -210,14 +210,14 @@ def held_flow(stages: list[dict[str, Any]], at: str | None, language: str = "ja"
 def standing_at(
     at: str | None,
     word: str | None = None,
-    stages: list[dict[str, Any]] | None = None,
+    phases: list[dict[str, Any]] | None = None,
     language: str = "ja",
 ) -> dict[str, Any]:
-    """A flow as the steering holds it once the work stands at a stage, its word as given there,
-    the word of each stage before it given, and each after it as the inception left it: the
-    walkthrough's flow where no stages are given."""
-    held = copy.deepcopy(HELD if stages is None else stages)
-    names_held = [each["stage"] for each in held]
+    """A flow as the steering holds it once the work stands at a phase, its word as given there,
+    the word of each phase before it given, and each after it as the inception left it: the
+    walkthrough's flow where no phases are given."""
+    held = copy.deepcopy(HELD if phases is None else phases)
+    names_held = [each["phase"] for each in held]
     passed = held if at is None else held[: names_held.index(at)]
     for each in passed:
         if "word" in each:
@@ -257,11 +257,11 @@ def steering(
 def older(ids: tuple[str, ...] = IDS, stage: str | None = None, **fields: Any) -> dict[str, Any]:
     """The walkthrough's steering as an older rn with no flow wrote it, its target at the stage
     given, before its hand-over where None."""
-    unstaged = [
-        {k: v for k, v in each.items() if k not in ("stage", "needs", "name", "for")}
+    unphased = [
+        {k: v for k, v in each.items() if k not in ("phase", "needs", "name", "for")}
         for each in tasks(ids)
     ]
-    held = {"ost": ost(**fields), "tasks": unstaged, "decisions": [DECISION]}
+    held = {"ost": ost(**fields), "tasks": unphased, "decisions": [DECISION]}
     if stage:
         target_of(held)["stage"] = stage
     return {**held, "rn": VERSION}

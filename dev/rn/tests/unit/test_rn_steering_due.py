@@ -8,27 +8,31 @@ from steering.due import due
 
 ARCHITECTURE = {**rn_files.ARCHITECTURE, "next": "generator"}
 SOFTWARE_DESIGN = {**rn_files.SOFTWARE_DESIGN, "next": "generator"}
+AGREE = "agree\tthe purpose, the intent, or the way with the user"
+COMMAND_DUE = f"start\t001\tgenerator\t{rn_files.TASKS[0]['name']}"
+GUIDE_DUE = f"start\t002\tgenerator\t{rn_files.TASKS[1]['name']}"
+DESIGN_DUE = f"start\t001\tgenerator\t{SOFTWARE_DESIGN['name']}"
 
 
 def test_the_inception_is_due_while_it_waits_on_the_users_agreement() -> None:
     """Given a steering with no tree, whose flow holds the inception alone, its agreement awaited.
     When what's due is asked.
-    Then the inception is due."""
+    Then the agreement is due."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
-    assert due(rn_files.flowing([], flow, with_ost=False), set()) == ["inception"]
+    assert due(rn_files.flowing([], flow, with_ost=False), set()) == [AGREE]
 
 
-def test_each_task_that_needs_nothing_is_due_to_make_whatever_its_stage() -> None:
+def test_each_task_that_needs_nothing_is_due_to_make_whatever_its_phase() -> None:
     """Given a steering standing in the architecture, holding the software design's task, then the
     architecture's, neither needing anything.
     When what's due is asked.
-    Then both are due to make, in their order, by id, with kind and next role, with no line of the
-    stage's own."""
+    Then both are due to start, in their order, by id, with next role and name, with no line of the
+    phase's own."""
     flow = rn_files.standing_at("architecture")
     held = rn_files.flowing([SOFTWARE_DESIGN, ARCHITECTURE], flow)
     assert due(held, set()) == [
-        "make\t001\tsoftware-design\tgenerator",
-        "make\t002\tarchitecture\tgenerator",
+        DESIGN_DUE,
+        f"start\t002\tgenerator\t{ARCHITECTURE['name']}",
     ]
 
 
@@ -36,7 +40,7 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
     """Given a steering whose command needs what the guide gives and an answer of the user's, and
     whose guide needs nothing.
     When what's due is asked.
-    Then the guide is due to make, then the command waits, with each thing it needs and the task
+    Then the guide is due to start, then the command waits, with each thing it needs and the task
     that gives it."""
     held = rn_files.steering()
     held["tasks"][0]["needs"] = [
@@ -44,7 +48,7 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
         {"what": "the user's answer\non the printer"},
     ]
     assert due(held, set()) == [
-        "make\t002\treadme\tgenerator",
+        GUIDE_DUE,
         "waits\t001\tthe guide's words (from task 002); the user's answer on the printer",
     ]
 
@@ -52,10 +56,10 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
 def test_a_need_of_a_task_that_left_the_steering_is_met() -> None:
     """Given a steering whose command needs what the guide gave, the guide completed and gone.
     When what's due is asked.
-    Then the command is due to make."""
+    Then the command is due to start."""
     held = rn_files.steering((rn_files.COMMAND_ID,))
     held["tasks"][0]["needs"] = [{"what": "the guide's words", "task": rn_files.GUIDE_ID}]
-    assert due(held, set()) == ["make\t001\tcode\tgenerator"]
+    assert due(held, set()) == [COMMAND_DUE]
 
 
 def test_a_task_whose_needs_arent_named_waits() -> None:
@@ -71,11 +75,10 @@ def test_a_task_whose_needs_arent_named_waits() -> None:
 def test_a_task_under_way_whose_needs_arent_named_is_due_to_its_next_role() -> None:
     """Given a steering that an older rn wrote, whose command is under way and names no needs.
     When what's due is asked.
-    Then the command is due to make."""
+    Then the command is due to start."""
     held = rn_files.steering((rn_files.COMMAND_ID,))
     del held["tasks"][0]["needs"]
-    want = ["make\t001\tcode\tgenerator"]
-    assert due(held, {rn_files.COMMAND_ID}) == want
+    assert due(held, {rn_files.COMMAND_ID}) == [COMMAND_DUE]
 
 
 def test_the_inspection_is_due_beside_no_task_of_its_own() -> None:
@@ -83,20 +86,24 @@ def test_the_inspection_is_due_beside_no_task_of_its_own() -> None:
     When what's due is asked.
     Then the mend is due and the inspection isn't."""
     flow = rn_files.standing_at("inspection")
-    mend = {**SOFTWARE_DESIGN, "stage": "inspection", "next": "fixer"}
+    mend = {**SOFTWARE_DESIGN, "phase": "inspection", "next": "fixer"}
     assert due(rn_files.flowing([mend], flow), set()) == [
-        "make\t001\tsoftware-design\tfixer",
+        f"start\t001\tfixer\t{SOFTWARE_DESIGN['name']}",
     ]
 
 
-def test_a_settled_inception_that_waits_for_the_plan_of_its_stages_is_not_due() -> None:
-    """Given a steering at its inception, its stages settled, and a plan out.
+def test_a_settled_inception_that_waits_for_the_plan_of_its_phases_is_not_due() -> None:
+    """Given a steering at its inception, its phases settled, and a plan out.
     When what's due is asked.
     Then nothing is due, the inception neither, as nothing is left to settle in it."""
     flow = rn_files.held_flow(rn_files.HELD, "inception")
     assert (
         due(
-            {**rn_files.flowing([], flow), "asked": ["A fact."], "running": [{"part": "planner"}]},
+            {
+                **rn_files.flowing([], flow),
+                "asked": ["A fact."],
+                "running": [{"part": "decomposer"}],
+            },
             set(),
         )
         == []
@@ -106,11 +113,11 @@ def test_a_settled_inception_that_waits_for_the_plan_of_its_stages_is_not_due() 
 def test_the_inception_is_due_beside_the_tasks_it_took() -> None:
     """Given a steering at its inception, holding the architecture's task.
     When what's due is asked.
-    Then the inception is due, then the task to make."""
+    Then the agreement is due, then the task to start."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     assert due(rn_files.flowing([SOFTWARE_DESIGN], flow, with_ost=False), set()) == [
-        "inception",
-        "make\t001\tsoftware-design\tgenerator",
+        AGREE,
+        DESIGN_DUE,
     ]
 
 
@@ -121,43 +128,48 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     held = rn_files.steering()
     held["tasks"][0]["next"] = "orchestrator"
     assert due(held, set()) == [
-        f"make\t{rn_files.COMMAND_ID}\tcode\torchestrator",
-        f"make\t{rn_files.GUIDE_ID}\treadme\tgenerator",
+        f"weigh\t001\t{rn_files.TASKS[0]['name']}",
+        GUIDE_DUE,
     ]
 
 
 @pytest.mark.parametrize(
-    ("at", "line"),
-    [("inspection", "inspect"), (None, "ended")],
-    ids=["inspect", "ended"],
+    ("at", "lines"),
+    [
+        ("inspection", ["start\tinspector", "start\tacceptance-tester"]),
+        (None, ["merge\tpropose it to the user"]),
+    ],
+    ids=["inspection", "merge"],
 )
-def test_once_no_task_is_left_the_inspection_then_the_end_is_due(at: str | None, line: str) -> None:
+def test_once_no_task_is_left_the_inspection_then_the_merge_is_due(
+    at: str | None, lines: list[str]
+) -> None:
     """Given a steering with no task left, standing in the inspection, its pass awaited, or with its
     flow ended.
     When what's due is asked.
-    Then the inspection, or the flow's end, is due."""
+    Then the inspector and the acceptance-tester, or the merge, are due."""
     flow = rn_files.standing_at(at)
-    assert due(rn_files.flowing([], flow), set()) == [line]
+    assert due(rn_files.flowing([], flow), set()) == lines
 
 
-def test_a_fact_no_planner_was_started_with_makes_the_plan_due_first() -> None:
+def test_a_fact_no_decomposer_was_started_with_makes_the_plan_due_first() -> None:
     """Given a steering at its inception with a fact that waits.
     When what's due is asked.
-    Then the plan is due first, then the inception."""
+    Then the decomposer is due first, then the agreement."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     held = {**rn_files.flowing([], flow, with_ost=False), "facts": ["A fact."]}
-    assert due(held, set()) == ["plan", "inception"]
+    assert due(held, set()) == ["start\tdecomposer", AGREE]
 
 
 def test_while_a_fact_waits_and_no_plan_is_out_only_a_task_under_way_is_due() -> None:
     """Given a steering with a fact that waits and no plan out, whose command is under way and
     whose guide isn't, both needing nothing.
     When what's due is asked.
-    Then the plan is due, the command is due to make, and the guide waits for the plan."""
+    Then the decomposer is due, the command is due to start, and the guide waits for the plan."""
     held: dict[str, Any] = {**rn_files.steering(), "facts": ["A fact."]}
     assert due(held, {rn_files.COMMAND_ID}) == [
-        "plan",
-        "make\t001\tcode\tgenerator",
+        "start\tdecomposer",
+        COMMAND_DUE,
         "waits\t002\tthe plan",
     ]
 
@@ -165,52 +177,56 @@ def test_while_a_fact_waits_and_no_plan_is_out_only_a_task_under_way_is_due() ->
 def test_while_a_plan_is_out_each_task_that_the_last_plan_freed_is_due() -> None:
     """Given a steering with a plan out and a fact that came since, neither task under way.
     When what's due is asked.
-    Then no plan is due, and both tasks are due to make."""
+    Then no decomposer is due, and both tasks are due to start."""
     held: dict[str, Any] = {
         **rn_files.steering(),
         "asked": ["A fact."],
-        "running": [{"part": "planner"}],
+        "running": [{"part": "decomposer"}],
         "facts": ["Another."],
     }
     assert due(held, set()) == [
-        "make\t001\tcode\tgenerator",
-        "make\t002\treadme\tgenerator",
+        COMMAND_DUE,
+        GUIDE_DUE,
     ]
 
 
-def test_a_task_of_a_stage_that_the_flow_leaves_out_waits_for_the_plan() -> None:
+def test_a_task_of_a_phase_that_the_flow_leaves_out_waits_for_the_plan() -> None:
     """Given a steering with a plan out, whose flow, agreed at its inception, leaves out the
     refactoring, holding the refactoring's task under way.
     When what's due is asked.
     Then the task waits for the plan."""
-    stages = [each for each in rn_files.HELD if each["stage"] != "refactoring"]
-    flow = rn_files.standing_at("architecture", stages=stages)
+    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    flow = rn_files.standing_at("architecture", phases=phases)
     held = {
         **rn_files.flowing([rn_files.REFACTORING], flow),
         "asked": ["A fact."],
-        "running": [{"part": "planner"}],
+        "running": [{"part": "decomposer"}],
     }
     assert due(held, {"001"}) == ["waits\t001\tthe plan"]
 
 
-def test_while_a_plan_is_out_no_stage_is_said_due() -> None:
+def test_while_a_plan_is_out_no_phase_is_said_due() -> None:
     """Given a steering standing in the inspection, its pass awaited, with no task, and a plan out.
     When what's due is asked.
     Then nothing is due, the inspection neither."""
     flow = rn_files.standing_at("inspection")
     assert (
         due(
-            {**rn_files.flowing([], flow), "asked": ["A fact."], "running": [{"part": "planner"}]},
+            {
+                **rn_files.flowing([], flow),
+                "asked": ["A fact."],
+                "running": [{"part": "decomposer"}],
+            },
             set(),
         )
         == []
     )
 
 
-def test_a_planner_that_was_asked_and_runs_no_longer_is_due_again() -> None:
-    """Given a steering whose planner was asked, with nothing running, as a stop or a failure cut
+def test_a_decomposer_that_was_asked_and_runs_no_longer_is_due_again() -> None:
+    """Given a steering whose decomposer was asked, with nothing running, as a stop or a failure cut
     it off.
     When what's due is asked.
-    Then the plan is due first."""
+    Then the decomposer is due first."""
     held = {**rn_files.steering(), "asked": ["A fact."]}
-    assert due(held, set())[0] == "plan"
+    assert due(held, set())[0] == "start\tdecomposer"

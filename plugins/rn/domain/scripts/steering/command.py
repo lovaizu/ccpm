@@ -16,20 +16,23 @@ from repository import todo
 from steering import closed, designing, due, flow, kept, older, record, rounds, running, start, view
 
 USAGE = """\
-usage: steering aim <work>   (the aim on stdin)
-       steering design <work> [<id>...]   (a new purpose, fact, or fault in words on stdin; the ids
-                                           of the tasks that stand on what it breaks)
-       steering plan <work>   (a new fact in words on stdin)
-       steering start <work> <id>   (a Fix's problem in words on stdin)
-       steering aside <work> <part>   (inspector, uat, or a name for another part that no task
-                                       is; for that one, on stdin, `<name>: <what it's for>`)
-       steering done <work> <part>   (a part that ended with nothing for rn's hook to take)
+usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
+       steering design <work> [<id>...]   (on stdin, what's new for the architect; the ids of the
+                                           tasks that stand on what it breaks, which wait)
+       steering plan <work>   (on stdin, what's new for the decomposer)
+       steering due <work>   (what can start or be settled now)
+       steering start <work> <part>...   (each as `due` names it; prints for each the agent, its
+                                          model, and the prompt to start it with, as it stands;
+                                          a fixer takes on stdin the problem to mend)
+       steering aside <work> <part>   (another part that you start, such as a search, by a name of
+                                       your own; on stdin, `<name>: <what it's for>`, as the user
+                                       sees them)
+       steering done <work> <part>   (an aside that ended, or any part that failed or was stopped)
        steering stop <work>   (no part runs any more)
-       steering mark <work> signed
-       steering mark <work> answered   (nothing waits for the user any more)
-       steering due <work>
-       steering say <work>   (all that the user is to do now, on stdin, or empty where
-                                that stays as the last message said it)
+       steering say <work>   (prints the message for the user; on stdin, all that they're to do now,
+                              or empty where that stays as it was)
+       steering mark <work> answered   (they've done it)
+       steering mark <work> signed   (the inspection has passed)
 """
 
 
@@ -47,7 +50,7 @@ def main(
         "aim": lambda work: _aim(work, plugin_root, stdin),
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
-        "start": lambda work: _start(work, argv[2], plugin_root, stdin),
+        "start": lambda work: _start(work, argv[2:], plugin_root, stdin),
         "aside": lambda work: _aside(work, argv[2], plugin_root, stdin),
         "done": lambda work: _done(work, argv[2], plugin_root),
         "stop": lambda work: _stop(work, plugin_root),
@@ -104,7 +107,7 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         raise Wrong(f"the aim isn't JSON: {error}") from None
     if isinstance(aim, dict) and "tasks" in aim:
         raise Wrong(
-            "the aim gives tasks, which the planner alone plans; leave them out, and give what"
+            "the aim gives tasks, which the decomposer alone plans; leave them out, and give what"
             " calls for a change of them by `steering plan`"
         )
     found = form.faults(aim, os.path.join(schemas, "aim.schema.json"))
@@ -112,9 +115,9 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
     steering = record.taken_in(held, aim)
-    # A task in a stage that the flow leaves out isn't checked here, as only a plan can put it
+    # A task in a phase that the flow leaves out isn't checked here, as only a plan can put it
     # right.
-    flow.open_stage(steering["flow"])
+    flow.open_phase(steering["flow"])
     steering = flow.moved(steering)
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, [], schemas, aim.get("closed", []))
@@ -126,47 +129,30 @@ def _design(
 ) -> Answer:
     held = flow.moved(kept.held(work, _schemas(plugin_root)))
     # As for a plan, no design could mend this.
-    flow.open_stage(held["flow"])
+    flow.open_phase(held["flow"])
     fact = stdin().strip()
-    if fact or broken:
-        held = designing.with_fact(held, fact, broken)
-    # The next architect gets what the one that runs didn't, and none starts before the user has
-    # confirmed the purpose that a design rests on.
-    if "architect" in running.ids(held) or "purpose" not in held:
-        kept.written(work, held)
-        return 0, _due_lines(work, held), ""
-    steering = running.begun(designing.asked(held), "architect")
-    os.makedirs(os.path.dirname(work.design), exist_ok=True)
+    if not fact and not broken:
+        raise Wrong("nothing new is given; give the architect what's new in words on stdin")
+    steering = designing.with_fact(held, fact, broken)
     kept.written(work, steering)
-    given = start.architect(work, steering["redesign"]["asked"])
-    return 0, f"{given}\n{_due_lines(work, steering)}", ""
+    return 0, _due_lines(work, steering), ""
 
 
 def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = flow.moved(kept.held(work, _schemas(plugin_root)))
-    # A planner couldn't mend this, so it's refused before one starts.
-    flow.open_stage(held["flow"])
+    # A decomposer couldn't mend this, so it's refused before one starts.
+    flow.open_phase(held["flow"])
     fact = stdin().strip()
-    if fact:
-        held = record.with_fact(held, fact)
-    # The next planner gets what the one that runs didn't, and none starts before there's a design
-    # that it plans along.
-    if "planner" in running.ids(held) or not designing.stands(held):
-        kept.written(work, held)
-        return 0, _due_lines(work, held), ""
-    steering = running.begun(record.asked(held), "planner")
-    os.makedirs(os.path.dirname(work.plan), exist_ok=True)
+    if not fact:
+        raise Wrong("nothing new is given; give the decomposer what's new in words on stdin")
+    steering = record.with_fact(held, fact)
     kept.written(work, steering)
-    # What the last plan freed starts while the planner plans.
-    due_now = _due_lines(work, steering)
-    return 0, f"{start.planner(work, steering['asked'])}\n{due_now}", ""
+    return 0, _due_lines(work, steering), ""
 
 
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
-    known = {"inspector", "uat"}
-    given = "" if part in known else stdin()
-    kept.written(work, running.aside(held, part, given, known))
+    kept.written(work, running.aside(held, part, stdin()))
     return 0, "", ""
 
 
@@ -211,17 +197,23 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
     return 0, _due_lines(work, steering), ""
 
 
-def _start(work: WorkPlace, task: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    held = kept.held(work, _schemas(plugin_root))
-    marked, line = start.started(work, held, task, stdin, plugin_root)
-    if marked != held:
-        kept.written(work, marked)
-    return 0, line, ""
+def _start(
+    work: WorkPlace, parts: Sequence[str], plugin_root: str, stdin: Callable[[], str]
+) -> Answer:
+    """All or none, as a part marked as running that the answer doesn't name would never start."""
+    steering = flow.moved(kept.held(work, _schemas(plugin_root)))
+    lines = []
+    # A task waits while a design or a plan is due, so those that make them start first.
+    for part in sorted(parts, key=lambda each: (each not in running.OF_RN, parts.index(each))):
+        steering, line = start.started(work, steering, part, stdin, plugin_root)
+        lines.append(line)
+    kept.written(work, steering)
+    return 0, "".join(lines), ""
 
 
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
     _aligned(work, plugin_root)
-    # A record of an older rn may stand at a word of the user's that no stage waits on now.
+    # A record of an older rn may stand at a word of the user's that no phase waits on now.
     return 0, _due_lines(work, flow.moved(kept.held(work, _schemas(plugin_root)))), ""
 
 
@@ -235,13 +227,15 @@ def _schemas(plugin_root: str) -> str:
 
 
 def _takes(name: str, count: int) -> bool:
-    return count > 1 if name == "design" else _ARGUMENTS.get(name) == count
+    least = _AT_LEAST.get(name)
+    return count >= least if least else _ARGUMENTS.get(name) == count
 
 
+# Those that take any number of ids or parts.
+_AT_LEAST = {"design": 2, "start": 3}
 _ARGUMENTS = {
     "aim": 2,
     "plan": 2,
-    "start": 3,
     "aside": 3,
     "done": 3,
     "stop": 2,

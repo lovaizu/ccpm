@@ -14,7 +14,7 @@ from steering import running
 
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
-# What tells the planner that a plan made before no longer holds.
+# What tells the decomposer that a plan made before no longer holds.
 DESIGNED = "the architect settled the design, in the steering's `design`"
 NONE_YET = "the work has no design yet"
 _OUT = "the architect designs the whole again, so what stands on this waits for the design: "
@@ -55,17 +55,17 @@ def asked(steering: Steering) -> Steering:
             " words on stdin"
         )
     redesign["asked"] = facts or [NONE_YET]
-    stages = marked["flow"]["stages"]
+    phases = marked["flow"]["phases"]
     # An older rn's work may have left it out, and the line to the user would go on saying so.
-    if len(stages) > 1 and all(each["stage"] != "architecture" for each in stages):
-        stages.insert(1, {"stage": "architecture"})
+    if len(phases) > 1 and all(each["phase"] != "architecture" for each in phases):
+        phases.insert(1, {"phase": "architecture"})
     if marked["flow"].get("at") not in (None, "inception"):
         marked["flow"]["at"] = "architecture"
     return marked
 
 
 def designed(steering: Steering, told: dict[str, Any]) -> Steering:
-    """What the architect was given goes on to the planner, as a design says how the parts stand,
+    """What the architect was given goes on to the decomposer, as a design says how the parts stand,
     not what's new for the plan. The tasks that the architect found to stand on what no longer holds
     wait beside those that the orchestrator named."""
     marked = copy.deepcopy(steering)
@@ -80,7 +80,7 @@ def designed(steering: Steering, told: dict[str, Any]) -> Steering:
 
 
 def told(steering: Steering, facts: list[str]) -> Steering:
-    """A planner started now knows of each design asked for or settled, so that it plans what one
+    """A decomposer started now knows of each design asked for or settled, so that it plans what one
     still out can't touch."""
     marked = copy.deepcopy(steering)
     redesign = marked.pop("redesign", {})
@@ -95,7 +95,7 @@ def told(steering: Steering, facts: list[str]) -> Steering:
 
 def planned(steering: Steering, marked: Steering) -> Steering:
     """Which tasks wait for the design once a plan is taken: none after the plan made along the last
-    design, and else those that waited, with each that a planner who didn't know of it added."""
+    design, and else those that waited, with each that a decomposer who didn't know of it added."""
     marked = copy.deepcopy(marked)
     redesign = marked.pop("redesign", {})
     broken = set(redesign.get("broken", []))

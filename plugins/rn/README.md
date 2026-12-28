@@ -62,7 +62,7 @@ Is this what the work is for, and the way to go about it?
 
 Purpose: let the accounting team print an invoice from a statement
 Intent: they don't have to ask a developer for each invoice
-Way: all five stages. A command that prints one plain invoice is tried first, then the law's items
+Way: all five phases. A command that prints one plain invoice is tried first, then the law's items
 and the guide are added beside each other
 
 1. Go this way (recommended): the team has a first invoice to look at the soonest
@@ -157,9 +157,9 @@ Yes. rn talks in the language that you write in, and writes the work in your rep
 
 Yes, for a work at any time by telling rn. The orchestrator, which talks with you and judges, runs
 on your conversation's model, which you choose with `/model`, and Opus suits it. The architect,
-planner, generator, evaluator, fixer, refactorer, and inspector run on Sonnet, to spend less of your
-usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model
-instead.
+which works by all that you said, takes the same model. The decomposer, generator, evaluator, fixer,
+refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your usage. If you set
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model instead.
 
 ### "Each change is patched on, and the whole gets messy."
 

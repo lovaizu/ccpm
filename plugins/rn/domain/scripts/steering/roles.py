@@ -1,4 +1,4 @@
-"""Which role takes a task next in each stage of the flow."""
+"""Which role takes a task next in each phase of the flow."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Any
 
 from fault import Wrong
 
-# A fixer's mend closes its task in any stage, and the inception is the orchestrator's alone.
+# A fixer's mend closes its task in any phase, and the inception is the orchestrator's alone.
 _RUNS = {
     "architecture": ("generator", "fixer"),
     "construction": ("generator", "fixer"),
@@ -20,18 +20,18 @@ def next_role(task: dict[str, Any]) -> str:
     return str(task.get("next", "generator"))
 
 
-def first(stage: str, told: str | None) -> str:
-    runs = _RUNS.get(stage)
+def first(phase: str, told: str | None) -> str:
+    runs = _RUNS.get(phase)
     if runs is None:
         raise Wrong(
-            f"the {stage} takes no task, as it's the orchestrator's alone; give the task a stage"
+            f"the {phase} takes no task, as it's the orchestrator's alone; give the task a phase"
             f" of the flow after it: {', '.join(_RUNS)}"
         )
     if told is None:
         return runs[0]
     if told not in runs:
         raise Wrong(
-            f"no task in the {stage} starts at the {told}; give it {' or '.join(runs)} as its next"
+            f"no task in the {phase} starts at the {told}; give it {' or '.join(runs)} as its next"
         )
     return told
 

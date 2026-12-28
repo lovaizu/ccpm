@@ -15,7 +15,7 @@ PAGE = {
     "for": "長い明細も印刷できるようにするため",
     "task": "Print a second page.",
     "kind": "code",
-    "stage": "construction",
+    "phase": "construction",
     "needs": [],
 }
 
@@ -175,7 +175,7 @@ def test_a_new_task_that_mends_what_a_closed_task_made_starts_at_its_fixer() -> 
     mend = {
         "task": "Rename the command to bill.",
         "kind": "code",
-        "stage": "construction",
+        "phase": "construction",
         "needs": [],
         "next": "fixer",
     }
@@ -430,11 +430,11 @@ def at_the_purpose() -> dict[str, Any]:
     )
 
 
-def test_a_plan_at_the_inception_starts_each_task_at_its_stages_first_role() -> None:
+def test_a_plan_at_the_inception_starts_each_task_at_its_phases_first_role() -> None:
     """Given a steering whose flow holds the inception alone, and a plan of the architecture's
     task and the refactoring's.
     When the plan is taken in.
-    Then the steering holds each task with its id from 001 and its stage's first role, the
+    Then the steering holds each task with its id from 001 and its phase's first role, the
     generator, then the refactorer, what the plan says ends the work, and the flow as it stood."""
     plan = rn_files.plan([rn_files.ARCHITECTURE, rn_files.REFACTORING])
     made, canceled = planned(at_the_purpose(), plan, [], {})
@@ -474,7 +474,7 @@ def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
     When the aim is taken in.
     Then the steering holds the purpose and intent as given, beside the tree, the tasks, the
     decisions, and the chosen flow, and the new purpose waits for the architect, the rest for the
-    planner."""
+    decomposer."""
     held = rn_files.flowing(
         [], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"), with_ost=False
     )
@@ -488,10 +488,10 @@ def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
         "tasks": [],
         "decisions": [rn_files.DECISION],
         "flow": rn_files.held_flow(
-            [{"stage": "inception", "word": "given"}, *rn_files.HELD[1:]], "inception"
+            [{"phase": "inception", "word": "given"}, *rn_files.HELD[1:]], "inception"
         ),
         "redesign": {"facts": ["an aim changed the purpose"]},
-        "facts": ["an aim changed the tree, the flow's stages"],
+        "facts": ["an aim changed the tree, the flow's phases"],
     }
     assert made == want
 
@@ -514,7 +514,7 @@ def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
     user agreed once their words changed what the work is for.
     When the aim is taken in.
     Then the steering holds the purpose and intent as the aim gives them, and the change waits for
-    the architect, none for the planner."""
+    the architect, none for the decomposer."""
     held = {**rn_files.steering(), "purpose": rn_files.PURPOSE}
     made = taken_in(held, {**rn_files.aim(), "purpose": CHANGED})
     changed = {
@@ -528,7 +528,7 @@ def test_an_aim_with_the_purpose_changed_replaces_the_one_held() -> None:
 
 
 def test_an_aim_leaves_the_tasks_and_what_waits_on_a_design_or_plan_as_they_stand() -> None:
-    """Given a steering with tasks, a fact that waits, one a planner was started with, one
+    """Given a steering with tasks, a fact that waits, one a decomposer was started with, one
     that waits for a design, and what the last plan says ends the work.
     When an aim that changes the decisions and the language alone is taken in.
     Then the steering holds each of them as it stood."""
@@ -548,16 +548,16 @@ def test_a_fact_that_waits_is_taken_once() -> None:
     assert with_fact(held, "a") == held
 
 
-def test_a_planner_started_again_is_given_what_it_had_and_what_came_since() -> None:
-    """Given a steering with a fact that a planner was started with and one that came since.
-    When a planner is started.
+def test_a_decomposer_started_again_is_given_what_it_had_and_what_came_since() -> None:
+    """Given a steering with a fact that a decomposer was started with and one that came since.
+    When a decomposer is started.
     Then it's started with both, and none waits for the plan after."""
     held = {**rn_files.steering(), "asked": ["a"], "facts": ["b"]}
     assert asked(held) == {**rn_files.steering(), "asked": ["a", "b"]}
 
 
-def test_a_plan_takes_the_facts_its_planner_had() -> None:
-    """Given a steering with a fact that a planner was started with and one that came since.
+def test_a_plan_takes_the_facts_its_decomposer_had() -> None:
+    """Given a steering with a fact that a decomposer was started with and one that came since.
     When a plan is taken in.
     Then the fact it had is gone, and the one that came since still waits."""
     held = {**rn_files.steering(), "asked": ["a"], "facts": ["b"]}

@@ -24,10 +24,10 @@ Each step says what holds once it's done and why; how is yours.
    mend what no one meets. The deliverable stays as it was. A prompt is met by the AI that runs on
    it, so you try one by the items of the last condition of
    `${CLAUDE_PLUGIN_ROOT}/domain/best-practices/prompt/best-practice.json`, each hypothesis at its
-   pinpoint, as the run of the whole is the work's acceptance test. `<round>/trial.md` holds, before your first run,
-   each hypothesis with the state that its run starts from and the judgment that ends it, and after
-   each run what its transcript showed, so that rn's orchestrator can tell what each run was to show
-   from what it showed.
+   pinpoint, as the run of the whole is the work's acceptance test. `<round>/trial.md` holds, before
+   your first run, each hypothesis with the state that its run starts from and the judgment that
+   ends it, and after each run what its transcript showed, so that rn's orchestrator can tell what
+   each run was to show from what it showed.
 4. Each necessary condition that the trial reached has its answer, so that the next Round of this
    deliverable mends what its people meet in it. What they miss that another file promises, or that
    lies behind a `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short:
@@ -35,6 +35,8 @@ Each step says what holds once it's done and why; how is yours.
 
 rn's rules for these steps:
 
+- What you get lies in the file that your start names, a line for each thing, by the names used
+  here.
 - `<work>` and `<round>` are the folders that your start names `Work` and `Round`, and what you
   judge by is the file it names `Judges by`, which holds under `goals` the goal of each kind that
   the deliverable takes, by its kind. The people have nothing else of the work, so read nothing

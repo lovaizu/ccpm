@@ -68,7 +68,7 @@
   <rect class="box" x="330" y="460" width="200" height="60" rx="0"/>
   <text class="name mid" x="430" y="495" text-anchor="middle">Task</text>
   <rect class="box" x="620" y="460" width="200" height="60" rx="0"/>
-  <text class="name mid" x="720" y="495" text-anchor="middle">Stage</text>
+  <text class="name mid" x="720" y="495" text-anchor="middle">Phase</text>
   <rect class="box" x="910" y="460" width="200" height="60" rx="0"/>
   <text class="name mid" x="1010" y="495" text-anchor="middle">UAT</text>
   <rect class="box" x="40" y="600" width="200" height="60" rx="0"/>

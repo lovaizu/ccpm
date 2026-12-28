@@ -11,8 +11,8 @@ from steering.record import solutions
 # An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
 # takes the task next.
 _RENAMED = {"weigh": "orchestrator"}
-# What an older rn called each stage. The architecture holds what its requirements settled, and the
-# plan has the least tried early, as its prototype was.
+# What an older rn called each phase, which it called a stage. The architecture holds what its
+# requirements settled, and the plan has the least tried early, as its prototype was.
 _STAGES = {
     "hearing": "inception",
     "requirements": "architecture",
@@ -43,7 +43,7 @@ def read(value: Any) -> Any:
         each.pop("stage", None)
     for each in flowed["tasks"]:
         if isinstance(each, dict):
-            each.setdefault("stage", "construction")
+            each.setdefault("phase", "construction")
     flowed["flow"] = _course(stage == "inspected", bool(flowed["tasks"]))
     return flowed
 
@@ -61,15 +61,17 @@ def _task(each: Any) -> Any:
     read = dict(each)
     if read.get("next") in _RENAMED:
         read["next"] = _RENAMED[read["next"]]
-    if read.get("stage") in _STAGES:
-        read["stage"] = _STAGES[read["stage"]]
+    if "stage" in read:
+        stage = read.pop("stage")
+        read["phase"] = _STAGES.get(stage, stage)
     return read
 
 
 def _flow(flow: Any) -> Any:
     if not isinstance(flow, dict) or not isinstance(flow.get("stages"), list):
         return flow
-    read: dict[str, Any] = {**flow, "stages": _stages(flow["stages"])}
+    read: dict[str, Any] = {**flow, "phases": _phases(flow["stages"])}
+    del read["stages"]
     if read.get("at") in _STAGES:
         read["at"] = _STAGES[read["at"]]
     if isinstance(read.get("names"), dict):
@@ -77,29 +79,29 @@ def _flow(flow: Any) -> Any:
     return read
 
 
-def _stages(stages: list[Any]) -> list[Any]:
+def _phases(stages: list[Any]) -> list[Any]:
     read: list[Any] = []
     for each in stages:
-        if not isinstance(each, dict) or each.get("stage") not in _STAGES:
+        if not isinstance(each, dict) or "stage" not in each:
             read.append(each)
             continue
-        stage = {**each, "stage": _STAGES[each["stage"]]}
-        stage.pop("prototype", None)
-        if stage["stage"] not in _WAITED:
-            stage.pop("word", None)
-        if stage not in read:
-            read.append(stage)
+        phase = {key: held for key, held in each.items() if key not in ("stage", "prototype")}
+        phase["phase"] = _STAGES.get(each["stage"], each["stage"])
+        if phase["phase"] not in _WAITED:
+            phase.pop("word", None)
+        if phase not in read:
+            read.append(phase)
     return read
 
 
 def _course(inspected: bool, tasks_left: bool) -> dict[str, Any]:
     # A task left keeps the work in the construction, as the older rn made each before the rest.
-    stages = [
-        {"stage": "inception", "word": "given"},
-        {"stage": "construction"},
-        {"stage": "inspection", "word": "given" if inspected else "awaited"},
+    phases = [
+        {"phase": "inception", "word": "given"},
+        {"phase": "construction"},
+        {"phase": "inspection", "word": "given" if inspected else "awaited"},
     ]
-    flow: dict[str, Any] = {"stages": stages, "language": "en"}
+    flow: dict[str, Any] = {"phases": phases, "language": "en"}
     if tasks_left:
         flow["at"] = "construction"
     elif not inspected:

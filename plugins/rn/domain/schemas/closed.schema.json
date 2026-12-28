@@ -39,8 +39,8 @@
      "rests_on": {
       "$ref": "steering.schema.json#/definitions/task/properties/rests_on"
      },
-     "stage": {
-      "$ref": "steering.schema.json#/definitions/task/properties/stage"
+     "phase": {
+      "$ref": "steering.schema.json#/definitions/task/properties/phase"
      },
      "needs": {
       "$ref": "steering.schema.json#/definitions/task/properties/needs"

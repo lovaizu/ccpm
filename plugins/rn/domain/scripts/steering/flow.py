@@ -1,4 +1,4 @@
-"""Where the work stands in its flow, which moves on to the next stage once nothing is left to make
+"""Where the work stands in its flow, which moves on to the next phase once nothing is left to make
 or mend in the one it stands in, and past the inspection once it has passed. Only a new design takes
 it back, to the architecture."""
 
@@ -10,74 +10,74 @@ from typing import Any
 from fault import Wrong
 
 from steering.designing import Steering
+from steering.phases import BASIC, Flow, standing
 from steering.record import unplanned
-from steering.stages import BASIC, Flow, standing
 
 
-def staged(steering: Steering) -> Steering:
-    """A mend found after its stage ended goes in the stage where the work stands, as a mend
+def phased(steering: Steering) -> Steering:
+    """A mend found after its phase ended goes in the phase where the work stands, as a mend
     alone takes the work back to none."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
-    at = open_stage(flow)
-    names = [each["stage"] for each in flow["stages"]]
+    at = open_phase(flow)
+    names = [each["phase"] for each in flow["phases"]]
     if names == ["inception"]:
         _after_inception(marked["tasks"])
         return marked
     for each in marked["tasks"]:
-        stage = each.get("stage")
-        if stage not in names:
+        phase = each.get("phase")
+        if phase not in names:
             raise Wrong(
-                f"task {each['id']} names the stage {stage!r}, which the flow where the work stands"
-                f" doesn't take; give each task one of its stages: {', '.join(names[1:])}"
+                f"task {each['id']} names the phase {phase!r}, which the flow where the work stands"
+                f" doesn't take; give each task one of its phases: {', '.join(names[1:])}"
             )
-        if names.index(stage) < names.index(at):
-            each["stage"] = at
+        if names.index(phase) < names.index(at):
+            each["phase"] = at
     return marked
 
 
-def open_stage(flow: Flow) -> str:
+def open_phase(flow: Flow) -> str:
     at = flow.get("at")
     if at is None:
         raise Wrong(
-            "the work's flow has ended, so no stage takes a task; open it anew with an aim whose"
-            " flow gives the stages that the next target takes"
+            "the work's flow has ended, so no phase takes a task; open it anew with an aim whose"
+            " flow gives the phases that the next target takes"
         )
     return at
 
 
 def _after_inception(tasks: list[dict[str, Any]]) -> None:
-    """The stages aren't settled yet, so each task may be of any after the inception."""
+    """The phases aren't settled yet, so each task may be of any after the inception."""
     for each in tasks:
-        if each["stage"] == "inception":
+        if each["phase"] == "inception":
             raise Wrong(
                 f"task {each['id']} names the inception, which is the orchestrator's alone;"
-                " give the task a stage of the basic flow after it"
+                " give the task a phase of the basic flow after it"
             )
 
 
 def signed(steering: Steering) -> Steering:
     marked = copy.deepcopy(steering)
-    stage = standing(marked["flow"]) or {}
-    name, word = stage.get("stage"), stage.get("word")
+    phase = standing(marked["flow"]) or {}
+    name, word = phase.get("phase"), phase.get("word")
     if (name, word) != ("inspection", "awaited"):
         stands = f"in the {name}" if name else "where its flow has ended"
         raise Wrong(
             f"only an inspection that awaits its pass is signed, and the work stands {stands};"
             " take what `steering due` prints first"
         )
-    stage["word"] = "given"
+    phase["word"] = "given"
     return marked
 
 
 def moved(steering: Steering) -> Steering:
     """Each write of the steering ends with it, so that whichever write meets the condition moves
     the work, and no part but steering decides where the work stands. While a fact isn't planned
-    yet, a stage's tasks may be missing, so the work stays. The purpose
-    stage holds none, so once it's settled, the line shows the architect at work."""
+    yet, a phase's tasks may be missing, so the work stays. The purpose
+    phase holds none, so once it's settled, the line shows the architect at work."""
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
-    names = [each["stage"] for each in flow["stages"]]
+    names = [each["phase"] for each in flow["phases"]]
     while _done(marked, flow) and (not unplanned(marked) or flow["at"] == BASIC[0]):
         after = names.index(flow["at"]) + 1
         if after == len(names):
@@ -88,7 +88,7 @@ def moved(steering: Steering) -> Steering:
 
 
 def _done(steering: Steering, flow: Flow) -> bool:
-    stage = standing(flow)
-    if stage is None or stage.get("word", "given") != "given":
+    phase = standing(flow)
+    if phase is None or phase.get("word", "given") != "given":
         return False
-    return all(each.get("stage") != stage["stage"] for each in steering["tasks"])
+    return all(each.get("phase") != phase["phase"] for each in steering["tasks"])

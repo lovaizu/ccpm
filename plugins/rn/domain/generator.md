@@ -34,12 +34,14 @@ Each step says what holds once it's done and why; how is yours.
 4. What you hand back answers yes to each necessary condition as its people would, from what it says
    or does alone, a part marked `TODO(rn@ccpm):` being one not made yet, and passes the checks that
    the repository runs before a push, as the evaluator asks the same questions and each no or failed
-   check costs a Round. Where your start says that other roles change files in the worktree at the
-   same time, run those checks on your own files alone, as their half-made changes fail the rest and
-   heavy checks at once slow every role, and the orchestrator runs them whole once for you all.
+   check costs a Round. Other roles may change files in the worktree at the same time, so run those
+   checks on your own files alone, as their half-made changes fail the rest and heavy checks at once
+   slow every role, and the orchestrator runs them whole once for you all.
 
 rn's rules for these steps:
 
+- What you get lies in the file that your start names, a line for each thing, by the names used
+  here.
 - `<round>` is the folder that your start names `Round`, and `<best practice>` each folder that it
   names `Best practice`, one for each kind that the deliverable takes. The steering takes the form
   of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the other Rounds unread but

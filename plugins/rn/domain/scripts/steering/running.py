@@ -11,6 +11,7 @@ from fault import Wrong
 
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
+OF_RN = ("architect", "decomposer", "inspector", "acceptance-tester")
 
 
 def begun(steering: Steering, part: str, **said: str) -> Steering:
@@ -48,14 +49,12 @@ def ids(steering: Steering) -> Collection[str]:
     return {each["part"] for each in steering.get("running", [])}
 
 
-def aside(steering: Steering, part: str, words: str, known: Collection[str]) -> Steering:
-    """A part that writes no result of its own, such as a search, a role-play, or a try."""
-    if part.isdigit():
-        raise Wrong(f"{part} is a task's id; start a task by `steering start`")
+def aside(steering: Steering, part: str, words: str) -> Steering:
+    """A part that writes no result of its own, such as a search or a role-play."""
+    if part.isdigit() or part in OF_RN:
+        raise Wrong(f"{part} is a part of rn's own; start it by `steering start`")
     if part in ids(steering):
         raise Wrong(f"{part} runs already; where it failed, `steering done` it first")
-    if part in known:
-        return begun(steering, part)
     # Japanese writes the colon at full width.
     name, _, what_for = (
         each.strip() for each in " ".join(words.split()).replace("\uff1a", ": ", 1).partition(": ")
