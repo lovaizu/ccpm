@@ -39,12 +39,12 @@ guide links them and copies nothing:
   it has no row of its own.
 - Prompts\
   A product that holds a prompt is tested during the work by the unit tests of its scripts, static
-  analysis, and code coverage. Its prompts are tried as they're made: by the last condition of
-  [the prompt best practice](../prompt/best-practice.json), one who didn't make a prompt verifies
-  it alone at each pinpoint, a point where its AI judges, and judges each run's transcript. Last
-  comes the user's E2E run of the whole product, which is the user acceptance test (UAT), once the
-  product's unit tests pass. The Test strategy picks the E2E run, and leaves the runs at a pinpoint
-  to the making of the prompt. It picks no integration testing, property-based testing, or
+  analysis, and code coverage. Its prompts are tried as they're written: one who didn't write a
+  prompt runs it alone at each pinpoint, a point where its AI judges, and judges each run's
+  transcript. Last comes the
+  user's E2E run of the whole product, which is the user acceptance test (UAT), once the product's
+  unit tests pass. The Test strategy picks the E2E run, and leaves the runs at a pinpoint to the
+  writing of the prompt. It picks no integration testing, property-based testing, or
   traceability.
   A run at a pinpoint shows early whether the AI judges there as meant, and which part a fault comes
   from, but only for the situation it's given. The E2E run shows how the AI judges each new fact of
@@ -54,18 +54,16 @@ guide links them and copies nothing:
   tests check it whole.
   In the E2E run, the user runs a real request through the product as it ships, and answers it as
   they would. The run uses the model and the host that the product's people use. The developer
-  judges the run from its transcript and proposes each fix with its cause, as the same condition
-  says. Only this run shows where the whole product and its host differ, and the run's record
-  becomes the README's walkthrough.
+  judges the run from its transcript and proposes each fix with its cause. Only this run shows
+  where the whole product and its host differ.
 - Timing\
   Each check runs at one of three times, which the Test strategy's row names.
   - During the work, each check of the parts and of the architecture that decides whether a change
     holds, such as lint, unit testing, code coverage, and, for a product that holds no prompt,
     property-based testing, integration testing, and traceability. It runs on each change, and the work waits on it.
   - At stages, each test that runs the product whole, such as a scenario test of a product that
-    holds no prompt. It grows from one pilot run as
-    [the test implementation best practice](../test-implementation/best-practice.json) says, since a
-    run takes minutes and a person decides from its results.
+    holds no prompt. It starts from one pilot run, so that a fault of the setup shows before
+    many runs pay for it, since a run takes minutes and a person decides from its results.
   - Apart from the work, each check that waits on something outside the product's schedule, such
     as contract testing on each new version of the host. It runs in CI apart from the work, and its
     findings are mended at their cause apart from the work, as the work can't wait on what comes on
@@ -99,7 +97,7 @@ cross.
 | Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that its cases name is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
 | Privacy testing | Quality | When the product handles personal data. | Whether the product uses personal data only as it allows. | No personal data reaches a use that the product doesn't allow. | SWEBOK |
 | Contract testing | Quality | When the tests use a double of an outside thing that the product doesn't control, such as its host. | Whether the double gives what the real thing gives. The steps of each recorded run run again on each new version of the real thing. | For each recorded step, the real thing gives the same result as the double. | Added, from [ContractTest](https://martinfowler.com/bliki/ContractTest.html) by Martin Fowler |
-| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each user story has a test, and each test names an existing user story or case one level up, which a script checks by name. Whether each test checks what its user story says, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their user story says. | CTFL |
+| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each user story has a test, and each test names an existing user story, by its number such as `US3`, or case one level up, which a script checks by name. Whether each test checks what its user story says, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their user story says. | CTFL |
 
 ## Product
 
