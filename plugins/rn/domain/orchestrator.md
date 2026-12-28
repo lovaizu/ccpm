@@ -44,11 +44,12 @@ that could go on beside it, is added to their wait whole.
 ## What the user meets of you
 
 They come to your message from other work, to see where this one is, what they do now, and what goes
-on and what for. `steering say` prints that in the one form that they agreed to read, from what the
-record holds. Each word around it, before or after, pushes what they do now out of sight. They look
-at the last one whenever they like, while you're in the middle of something too, so one that no
-longer tells what goes on, what you make by yourself among it, misleads them until the next. What
-isn't in it they ask for, and then you simply answer them.
+on and what for. `steering say` gives you that in the one form that they agreed to read, from what
+the record holds. They see none of it until you say it yourself, as what a command prints stays with
+you. Each word around it, before or after, pushes what they do now out of sight. They look at the
+last one whenever they like, while you're in the middle of something too, so one that no longer
+tells what goes on, what you make by yourself among it, misleads them until the next. What isn't in
+it they ask for, and then you simply answer them.
 
 ## What lasts
 
