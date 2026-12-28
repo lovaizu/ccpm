@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from collections.abc import Sequence
 from typing import Any
 
@@ -14,7 +15,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import LEARNED, MERGE_ASKED, TO_KNOW, USAGE, main
+from steering.command import AGREED, LEARNED, MERGE_ASKED, TO_KNOW, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
@@ -405,7 +406,13 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
     work = [("Work", made.folder)] if role == "evaluator" else []
     what_for = [] if role == "evaluator" else [("For", rn_files.TASKS[0]["for"])]
     task = ("Task", rn_files.TASKS[0]["task"])
-    return text_of([*work, ("Worktree", made.worktree), task, *what_for, *things])
+    place = [("Worktree", made.worktree), ("Scratch", scratch_of(made, rn_files.COMMAND_ID))]
+    return text_of([*work, *place, task, *what_for, *things])
+
+
+def scratch_of(work: WorkPlace, part: str) -> str:
+    folder = os.path.join(tempfile.gettempdir(), f"rn-{work.name}", part)
+    return f"{folder} (all that you make outside `Worktree` goes in here, and rn removes it)"
 
 
 def text_of(lines: Sequence[tuple[str, str]]) -> str:
@@ -714,7 +721,10 @@ def test_a_phase_that_the_agreeing_aim_takes_is_not_skipped_before_its_plan(
     phases = [{"phase": "architecture"}, {"phase": "construction"}, {"phase": "inspection"}]
     aim = {**rn_files.aim(), "flow": rn_files.told_flow(phases)}
     code, out, _ = call(made, "aim", words=json.dumps(aim))
-    assert (code, out.split("\n")[:2]) == (0, ["start\tdecomposer", "waits\t001\tthe plan"])
+    assert (code, out.split("\n")[:3]) == (
+        0,
+        [AGREED.rstrip("\n"), "start\tdecomposer", "waits\t001\tthe plan"],
+    )
     assert held(made)["facts"] == ["an aim changed the tree, the flow's phases"]
     asks(made, "")
     assert planned(made, {"id": "001", **rn_files.TASKS[0]}, rn_files.SOFTWARE_DESIGN) == (
@@ -740,7 +750,10 @@ def test_an_aim_whose_phases_leave_out_a_planned_tasks_phase_is_taken(made: Work
     phases = [{"phase": each} for each in names]
     aim = {**rn_files.aim(), "flow": rn_files.told_flow(phases)}
     code, out, _ = call(made, "aim", words=json.dumps(aim))
-    assert (code, out.split("\n")[:2]) == (0, ["start\tdecomposer", "waits\t001\tthe plan"])
+    assert (code, out.split("\n")[:3]) == (
+        0,
+        [AGREED.rstrip("\n"), "start\tdecomposer", "waits\t001\tthe plan"],
+    )
     assert held(made)["facts"] == ["an aim changed the tree, the flow's phases"]
     assert [each["phase"] for each in held(made)["flow"]["phases"]] == [
         "inception",
@@ -817,6 +830,73 @@ def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPl
     assert call(made, "mark", "signed")[0] == 0
 
 
+def test_the_scratch_of_the_work_is_gone_once_its_inspection_is_signed(made: WorkPlace) -> None:
+    """Given a work in its inspection whose acceptance-tester left a copy in its scratch folder.
+    When the acceptance-tester is done and the inspection is signed.
+    Then the copy is there until it's signed, and nothing of the work's scratch is after."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "acceptance-tester")
+    root = os.path.join(tempfile.gettempdir(), f"rn-{made.name}")
+    write_files(root, {"acceptance-tester/copy/a.txt": "x"})
+    call(made, "done", "acceptance-tester")
+    assert os.path.isfile(os.path.join(root, "acceptance-tester/copy/a.txt"))
+    assert call(made, "mark", "signed")[0] == 0
+    assert not os.path.exists(root)
+
+
+LIBRARY = {"question": "Which library writes the PDF?", "recommended": "ReportLab, as it's one."}
+
+
+def test_a_question_the_design_leaves_to_the_user_is_due_until_they_settle_it(
+    made: WorkPlace,
+) -> None:
+    """Given an inspection whose design holds a question open, and a task that needs its answer.
+    When what's due is asked, the inspection signed, and then the user's answer taken.
+    Then the question is due first, nothing is signed before the answer, and after it the decisions
+    hold the answer, the plan takes it as a fact, and no question is due."""
+    need = {"what": LIBRARY["question"]}
+    value = rn_files.steering()
+    value["design"] = {**value["design"], "open": [LIBRARY]}
+    value["tasks"][1]["needs"] = [need]
+    steering(made, value)
+    ask = f"ask\t1\t{LIBRARY['question']}\t{LIBRARY['recommended']}\n"
+    assert call(made, "due")[1].startswith(ask)
+    code, _, err = call(made, "mark", "signed")
+    assert (code, LIBRARY["question"] in err) == (1, True)
+    code, out, _ = call(made, "settle", "1", words="WeasyPrint.\n")
+    decided = f"The user's, asked {LIBRARY['question']!r}: WeasyPrint."
+    assert (code, "ask\t" in out, held(made)["decisions"][-1]) == (0, False, decided)
+    assert held(made)["facts"] == [decided]
+
+
+def test_an_answer_that_no_task_waits_for_calls_for_no_plan(made: WorkPlace) -> None:
+    """Given a design that holds a question open, which no task needs.
+    When the user's answer is taken.
+    Then the decisions hold it, and no plan is called for."""
+    value = rn_files.steering()
+    value["design"] = {**value["design"], "open": [LIBRARY]}
+    steering(made, value)
+    assert call(made, "settle", "1", words="ReportLab.")[0] == 0
+    assert ("facts" in held(made), held(made)["design"]["open"]) == (False, [])
+
+
+@pytest.mark.parametrize(
+    ("number", "words", "says"),
+    [("2", "ReportLab.", "no question '2' is open"), ("1", " ", "the answer is empty")],
+)
+def test_an_answer_to_no_open_question_or_with_no_words_is_refused(
+    made: WorkPlace, number: str, words: str, says: str
+) -> None:
+    """Given a design that holds one question open.
+    When an answer is given to a second one, or with no words.
+    Then it gives 1 and says why, and the steering stays as it was."""
+    value = rn_files.steering()
+    value["design"] = {**value["design"], "open": [LIBRARY]}
+    steering(made, value)
+    code, _, err = call(made, "settle", number, words=words)
+    assert (code, says in err, held(made)) == (1, True, value)
+
+
 def test_an_inspection_beside_a_task_leaves_what_waits_for_a_plan(made: WorkPlace) -> None:
     """Given a work with a task left and a fact that waits for a plan.
     When the inspector starts.
@@ -872,6 +952,7 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     kinds = ("software-design", "test-design", "code", "test-implementation")
     lines = [
         ("Worktree", made.worktree),
+        ("Scratch", scratch_of(made, "001")),
         ("Task", rn_files.REFACTORING["task"]),
         ("For", rn_files.REFACTORING["for"]),
         ("Steering", made.steering),
@@ -900,6 +981,7 @@ def test_a_round_of_the_design_takes_the_software_design_and_the_test_design(
     folder = in_the_design(made, next="generator")
     lines = [
         ("Worktree", made.worktree),
+        ("Scratch", scratch_of(made, "001")),
         ("Task", rn_files.SOFTWARE_DESIGN["task"]),
         ("For", rn_files.SOFTWARE_DESIGN["for"]),
         ("Steering", made.steering),
@@ -924,6 +1006,7 @@ def test_a_round_of_the_design_is_judged_by_each_of_its_kinds(made: WorkPlace) -
     lines = [
         ("Work", made.folder),
         ("Worktree", made.worktree),
+        ("Scratch", scratch_of(made, "001")),
         ("Task", rn_files.SOFTWARE_DESIGN["task"]),
         ("Round", folder),
         ("Judges by", judges),
@@ -1505,7 +1588,11 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     acceptance-tester isn't due while it runs, and it's due again after."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     assert call(made, "start", "acceptance-tester")[0] == 0
-    assert aside(made, "search", "調査：作り直さないため\n") == (0, "", "")
+    assert aside(made, "search", "調査：作り直さないため\n") == (
+        0,
+        f"Scratch: {scratch_of(made, 'search')}\n",
+        "",
+    )
     code, _, err = call(made, "start", "acceptance-tester")
     assert (code, "acceptance-tester runs already" in err) == (1, True)
     assert aside(made, "search", "2回目の調査: 1回目で見つからなかったため") == (0, "", "")
@@ -1522,18 +1609,19 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
     """Given a work in its inspection with a purpose and no task left.
     When the inspector and the acceptance-tester are started at once.
     Then the inspector's line gives the work, the worktree, and the steering, and the
-    acceptance-tester's the purpose, the intent, and the outcome in the steering's place, as it
-    knows nothing of how the product was made."""
+    acceptance-tester's the purpose, the intent, the outcome, and its scratch folder in the
+    steering's place, as it knows nothing of how the product was made."""
     value = rn_files.flowing([], rn_files.standing_at("inspection"))
     steering(made, {**value, "purpose": rn_files.PURPOSE})
     work = f"Work: {made.folder}; Worktree: {made.worktree}"
     purpose = rn_files.PURPOSE
     asked = f"Purpose: {purpose['what']}; Intent: {purpose['why']}; Outcome: {rn_files.OUTCOME}"
+    scratch = f"Scratch: {scratch_of(made, 'acceptance-tester')}"
     assert call(made, "start", "inspector", "acceptance-tester") == (
         0,
         (
             f"rn:inspector\tsonnet\t{work}; Steering: {made.steering}\n"
-            f"rn:acceptance-tester\tsonnet\t{work}; {asked}\n"
+            f"rn:acceptance-tester\tsonnet\t{work}; {asked}; {scratch}\n"
         ),
         TO_KNOW,
     )
@@ -1578,12 +1666,12 @@ def test_what_the_way_tries_first_is_due_until_it_begins_and_shows_as_constructi
     assert call(made, "aim", words=json.dumps(aim))[0] == 0
     first = f"first\t{way['what']}\n"
     assert call(made, "due")[1].startswith(f"{first}start\tarchitect\n")
-    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため") == (0, "", "")
+    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため")[0] == 0
     assert first not in call(made, "due")[1]
     said = call(made, "say")[1]
     assert "› **[構築]** ›" in said.splitlines()[0]
     assert "- 一枚の下書き: 早く確かめるため" in said
-    assert call(made, "make", "draft", words="2回目の下書き: 1回目は字が欠けたため") == (0, "", "")
+    assert call(made, "make", "draft", words="2回目の下書き: 1回目は字が欠けたため")[0] == 0
     said = call(made, "say")[1]
     assert ("› **[構築]** ›" in said, "- 2回目の下書き: 1回目は字が欠けたため" in said) == (
         True,
@@ -1598,7 +1686,7 @@ def test_the_message_tells_what_the_record_may_lack_before_it_is_said(made: Work
     Then it's told to put in what waits for an answer only while nothing is asked, and each time to
     say anew what the draft is for where that has changed."""
     steering(made, rn_files.steering())
-    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため") == (0, "", "")
+    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため")[0] == 0
     told = [call(made, "say", words=words)[2] for words in ("", "円で印刷しますか?", "")]
     assert ["nothing waits for an answer" in each for each in told] == [True, False, False]
     assert all("It gives draft as said when last named" in each for each in told)
@@ -1612,7 +1700,8 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     Then the task runs with no role to start, then closes as completed, with no decomposer due, and
     what waited for it can start."""
     steering(made, rn_files.steering())
-    assert call(made, "make", rn_files.COMMAND_ID) == (0, "", "")
+    scratch = f"Scratch: {scratch_of(made, rn_files.COMMAND_ID)}\n"
+    assert call(made, "make", rn_files.COMMAND_ID) == (0, scratch, "")
     assert held(made)["running"] == [{"part": rn_files.COMMAND_ID, "role": "orchestrator"}]
     code, _, err = call(made, "make", rn_files.COMMAND_ID)
     assert (code, "runs already" in err) == (1, True)

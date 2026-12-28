@@ -125,6 +125,28 @@ def is_open(steering: Steering) -> bool:
     return bool(_waits(steering))
 
 
+def undecided(steering: Steering) -> list[dict[str, str]]:
+    return list(steering.get("design", {}).get("open", []))
+
+
+def settled(steering: Steering, number: str, answer: str) -> Steering:
+    """The design stands on the recommended answer, so another one is a new fact for the architect,
+    which the orchestrator gives with the tasks that it breaks."""
+    left = undecided(steering)
+    if not number.isdigit() or not 1 <= int(number) <= len(left):
+        raise Wrong(f"no question {number!r} is open; name one as `steering due` numbers it")
+    if not answer:
+        raise Wrong("the answer is empty; give what the user decided in words on stdin")
+    marked = copy.deepcopy(steering)
+    question = " ".join(marked["design"]["open"].pop(int(number) - 1)["question"].split())
+    decided = f"The user's, asked {question!r}: {answer}"
+    marked["decisions"] = [*marked["decisions"], decided]
+    # Only a plan frees a task from a need that no other task meets.
+    if any("task" not in need for each in marked["tasks"] for need in each.get("needs", [])):
+        marked["facts"] = [*marked.get("facts", []), decided]
+    return marked
+
+
 def stands(steering: Steering) -> bool:
     """In the inspection of a work that an older rn planned with no design, what's made stands, and
     a mend goes by it."""

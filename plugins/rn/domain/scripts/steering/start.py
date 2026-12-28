@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import Any
 
 import practice
+import scratch
 from fault import Wrong
 from place import WorkPlace
 
@@ -68,6 +69,7 @@ def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
         purpose = steering.get("purpose", {})
         given += [("Purpose", purpose.get("what", "")), ("Intent", purpose.get("why", ""))]
         given.append(("Outcome", steering.get("ost", {}).get("outcome", "")))
+        given.append(("Scratch", scratch.given(work, role)))
     said = "; ".join(f"{name}: {' '.join(value.split())}" for name, value in given if value)
     return f"{_AGENT.format(role)}\t{said}\n"
 
@@ -84,7 +86,11 @@ def _task_started(
     role = roles.next_role(each)
     if role == "orchestrator":
         raise Wrong(f"task {task} is yours to weigh, by the Rounds in {root}")
-    given = [("Worktree", work.worktree), ("Task", each["task"])]
+    given = [
+        ("Worktree", work.worktree),
+        ("Scratch", scratch.given(work, task)),
+        ("Task", each["task"]),
+    ]
     if role == "evaluator":
         if "entry" not in each:
             raise Wrong(f"task {task} has no Round to evaluate; start its generator first")

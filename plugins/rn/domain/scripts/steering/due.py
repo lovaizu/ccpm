@@ -13,7 +13,13 @@ from steering.record import held_back, plan_due, unplanned
 def due(steering: Steering, begun: set[str]) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
-    return [*_tried_first(steering), *_asked_first(steering), *_phase(steering), *cut, *tasks]
+    # First, as the user's answer is the slowest of all to come.
+    asks = [
+        f"ask\t{number}\t{_one_line(each['question'])}\t{_one_line(each['recommended'])}"
+        for number, each in enumerate(designing.undecided(steering), 1)
+    ]
+    first = [*asks, *_tried_first(steering), *_asked_first(steering)]
+    return [*first, *_phase(steering), *cut, *tasks]
 
 
 def _tried_first(steering: Steering) -> list[str]:

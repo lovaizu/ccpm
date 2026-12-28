@@ -124,7 +124,7 @@
      }
     },
     "open": {
-     "description": "Each technical decision or selection that much is built on and that the user hasn't made, such as a language, a library, an outside service, or the form in which data is kept. The design stands on the recommended answer till then. Empty where none is open.",
+     "description": "Each technical decision or selection that much is built on and that the user hasn't made, such as a language, a library, an outside service, or the form in which data is kept. The design stands on the recommended answer till then, when `steering settle` takes theirs into the decisions. Empty where none is open.",
      "type": "array",
      "items": {
       "type": "object",

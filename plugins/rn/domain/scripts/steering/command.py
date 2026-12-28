@@ -9,6 +9,7 @@ import shutil
 from collections.abc import Callable, Sequence
 
 import form
+import scratch
 from fault import Answer, Wrong, answered
 from host import Host
 from place import WorkPlace, of_folder, version
@@ -22,6 +23,9 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
                                            tasks that stand on what it breaks, which wait)
        steering plan <work>   (on stdin, what's new for the decomposer)
        steering due <work>   (what can start or be settled now)
+       steering settle <work> <number>   (on stdin, what the user decided of the question that `due`
+                                          names `ask` by this number, with the answer that you
+                                          recommend, as only they can decide it)
        steering start <work> <part>...   (each as `due` names it; prints for each the agent, its
                                           model, and the prompt to start it with, as it stands;
                                           a fixer takes on stdin the problem to mend)
@@ -42,7 +46,7 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
                               each option changes for them and which you recommend; or empty where
                               that stays as it was)
        steering mark <work> answered   (they've done it)
-       steering mark <work> signed   (the inspection has passed)
+       steering mark <work> signed   (the inspection has passed; removes the work's `Scratch`)
 """
 
 
@@ -50,8 +54,8 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
 # summary of its own, which left out what waited for them.
 UNSEEN = (
     "The user hasn't seen this yet, as what a command prints stays with you. They look at what your"
-    " last turn ended with, so while the work goes on each turn ends with this, as it stands then:"
-    " words of your own in its place hide what waits for them.\n"
+    " last turn ended with, so while the work goes on this alone is what each turn ends with, as it"
+    " stands then: words of your own before it, or in its place, hide what waits for them.\n"
 )
 # Each stays true to a reader only as long as the record is, and an AI that had asked something, or
 # had met a result, went on without a look at what the message still said.
@@ -73,8 +77,12 @@ OF_THEN = (
 TO_KNOW = (
     "The merge waits for the slowest of all that has to be known before it: this, and whatever else"
     " it rests on, such as the whole of the repository's own checks. None of it waits for another."
-    " Each tells of the work as it stands now, and nothing of what's mended after. A review reads"
-    " the pull request, and CI runs on one, so both wait until there is one.\n"
+    " Each tells of the work as it stands now, and nothing of what's mended after.\n"
+)
+# One opened as the inspection began left the reviewer nothing to read and had CI start last.
+AGREED = (
+    "The work is under way. With its pull request open as a draft from now on, they can read it as"
+    " it grows, and CI runs beside the making in place of after it.\n"
 )
 # In what the command answers with, as an AI threw away what it printed beside that.
 # A conversation cut off had kept what its own trial showed to itself, so the next made the trial
@@ -86,9 +94,11 @@ LEARNED = (
 )
 MERGE_ASKED = (
     "The work stands at its inspection, and no part of it runs now. Where they're asked for its"
-    " merge, they decide on it from this alone: first what changes for the people it's for, how far"
-    " that reaches the purpose, and where it falls short, then what's weak in it. How it was made"
-    " and checked they've left to you. The pull request is a draft until they mark it ready. What's"
+    " merge, they decide on it from this alone: first what changes for the people it's for; what"
+    " was tried in those people's place, what they reached by it, and what a new try showed after a"
+    " mend; how far that reaches the purpose, and where it falls short; then what's weak in it. The"
+    " steps that it went through, such as a review or a check that passed, they've left to you. The"
+    " pull request is a draft until they mark it ready. What's"
     " said has to be known of the work as the remote holds it now, not as it was before the last"
     " mend, and whatever you or a part of yours left behind is yours to clear, never theirs.\n"
 )
@@ -118,6 +128,7 @@ def main(
         "aim": lambda work: _aim(work, plugin_root, stdin),
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
+        "settle": lambda work: _settle(work, argv[2], plugin_root, stdin),
         "start": lambda work: _start(work, argv[2:], plugin_root, stdin),
         "weigh": lambda work: _weigh(work, argv[2], argv[3], plugin_root),
         "make": lambda work: _make(work, argv[2:], plugin_root, stdin),
@@ -191,7 +202,8 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     steering = flow.moved(steering)
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, [], schemas, aim.get("closed", []))
-    return 0, _due_lines(work, steering), ""
+    agreed = "phases" in aim.get("flow", {})
+    return 0, (AGREED if agreed else "") + _due_lines(work, steering), ""
 
 
 def _design(
@@ -204,6 +216,12 @@ def _design(
     if not fact and not broken:
         raise Wrong("nothing new is given; give the architect what's new in words on stdin")
     steering = designing.with_fact(held, fact, broken)
+    kept.written(work, steering)
+    return 0, _due_lines(work, steering), ""
+
+
+def _settle(work: WorkPlace, number: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
+    steering = designing.settled(kept.held(work, _schemas(plugin_root)), number, stdin().strip())
     kept.written(work, steering)
     return 0, _due_lines(work, steering), ""
 
@@ -235,7 +253,11 @@ def _make(
     else:
         raise Wrong("give the ids of tasks alone, or one part by a name of your own")
     kept.written(work, steering)
-    return 0, "", ""
+    return 0, _scratch(work, parts), ""
+
+
+def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:
+    return "".join(f"Scratch: {scratch.given(work, each)}\n" for each in parts)
 
 
 def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
@@ -268,7 +290,7 @@ def _after(work: WorkPlace, steering: record.Steering, schemas: str) -> Answer:
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
     kept.written(work, running.aside(held, part, stdin()))
-    return 0, "", ""
+    return 0, _scratch(work, [part]), ""
 
 
 def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
@@ -322,12 +344,20 @@ def _answered(work: WorkPlace, plugin_root: str) -> Answer:
 
 def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
+    undecided = [each["question"] for each in designing.undecided(held)]
+    if undecided:
+        raise Wrong(
+            "the design stands on what only the user decides, and they haven't yet: "
+            + "; ".join(undecided)
+            + "; ask them, then give each answer by `steering settle`"
+        )
     steering = flow.moved(flow.signed(flow.moved(held)))
     left = todo.left(work.worktree, host)
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     kept.written(work, steering)
+    scratch.removed(work)
     return 0, MERGE_ASKED + _due_lines(work, steering), ""
 
 
@@ -396,6 +426,7 @@ _ARGUMENTS = {
     "aim": 2,
     "plan": 2,
     "aside": 3,
+    "settle": 3,
     "weigh": 4,
     "done": 3,
     "stop": 2,
