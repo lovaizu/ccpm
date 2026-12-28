@@ -1021,8 +1021,8 @@ def test_the_evaluator_judges_a_refactoring_by_its_refactor_best_practice(
 
 
 def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPlace) -> None:
-    """Given a task of the refactoring and a file not yet committed, which its refactorer then
-    changes.
+    """Given a task of the refactoring and a file not yet committed, which its refactorer changes
+    before a stop cuts it off, and which is then started again.
     When the refactoring's evaluator is started.
     Then what it gets names a commit that holds the file as it stood before the refactorer."""
     path = os.path.join(made.worktree, "invoice.md")
@@ -1034,6 +1034,8 @@ def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPla
     starts(made, "refactorer", folder)
     with open(path, "w", encoding="utf-8") as f:
         f.write("after\n")
+    assert call(made, "stop")[0] == 0
+    starts(made, "refactorer", folder)
     task = {**task, "next": "evaluator", "entry": "01-refactor"}
     steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
     said = dict(
@@ -1041,6 +1043,21 @@ def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPla
     )
     commit = said["Before the refactoring"].split()[2]
     assert rn_files.git(made.worktree, "show", f"{commit}:invoice.md").strip() == "before"
+
+
+def test_a_refactorer_is_not_started_where_what_stands_cannot_be_recorded(
+    made: WorkPlace,
+) -> None:
+    """Given a task of the refactoring, on a branch that holds no commit.
+    When its refactorer is started.
+    Then it's refused with what git said, and leaves no folder of its own."""
+    task = {**rn_files.REFACTORING, "next": "refactorer"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
+    rn_files.git(made.worktree, "checkout", "-q", "--orphan", "bare")
+    code, printed, said = call(made, "start", rn_files.COMMAND_ID)
+    assert (code, printed) == (1, "")
+    assert f"git read-tree can't record {made.worktree} as it stands: fatal" in said
+    assert not os.path.exists(os.path.join(rounds_of(made), "01-refactor"))
 
 
 def in_the_design(made: WorkPlace, **fields: Any) -> str:
