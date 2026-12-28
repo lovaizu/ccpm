@@ -10,6 +10,8 @@ from typing import Any
 from fault import Wrong
 
 _FILE = "best-practice.json"
+# Absent from a best practice of the older form, such as a project's own.
+_OF_THE_USE = ("at_a_loss", "trial")
 
 # A best practice as its best-practice.json holds it, in the form of
 # dev/rn/best-practice.schema.json.
@@ -47,8 +49,10 @@ def read(folder: str) -> Practice:
 
 
 def judged(practice: Practice) -> dict[str, Any]:
-    """An evaluator judges what the people get, not how it was made."""
+    """An evaluator judges what the people get, not how it was made, so it takes what they're at a
+    loss with and how their use is tried."""
     goal = copy.deepcopy(practice["goal"])
+    goal.update({key: copy.deepcopy(practice[key]) for key in _OF_THE_USE if key in practice})
     for condition in conditions(goal):
         del condition["why"], condition["items"]
     return goal

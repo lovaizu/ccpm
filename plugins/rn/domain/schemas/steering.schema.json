@@ -426,14 +426,14 @@
      ]
     },
     "refactor": {
-     "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
+     "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once the trial of its Round of content finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round, or the Round of refactoring; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
      "enum": [
       "generator",
       "evaluator",
@@ -447,7 +447,7 @@
      "type": "boolean"
     },
     "evaluated": {
-     "description": "How many of its Rounds of content an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",
+     "description": "How many of its Rounds of content and of refactoring an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",
      "type": "integer"
     },
     "entry": {

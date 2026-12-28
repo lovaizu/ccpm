@@ -218,7 +218,8 @@ def _practice(work: WorkPlace, plugin_root: str, kind: str) -> str:
 def _judges_by(
     work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], folder: str
 ) -> str:
-    made_by = kinds.given(steering["flow"], each)
+    refactoring = roles.judges_a_refactoring(each)
+    made_by = [each["refactor"]] if refactoring else kinds.given(steering["flow"], each)
     read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
     held: dict[str, Any] = {"goals": practice.judged_by(read)}
     if "ost" in steering:

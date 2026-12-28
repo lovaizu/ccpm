@@ -7,7 +7,7 @@ import pytest
 import rn_files
 from fault import Wrong
 from place import WorkPlace
-from steering.rounds import entries, faults, folder_of
+from steering.rounds import entries, evaluated, faults, folder_of, given
 
 MADE = {"result": "made", "files": [rn_files.COMMAND]}
 
@@ -55,3 +55,29 @@ def test_each_result_of_the_work_out_of_its_schema_is_named(tmp_path: Any) -> No
     rn_files.write_json(bad, {"result": "x"})
     found = faults(work, rn_files.SCHEMAS)
     assert (len(found), bad in found[0]) == (1, True)
+
+
+GOOD = {"result": "evaluated", "good": [], "more": []}
+
+
+def test_the_evaluators_result_is_the_later_in_a_refactorings_round(tmp_path: Any) -> None:
+    """Given a task's folder with 01-refactor holding the refactorer's and the evaluator's
+    results.
+    When the roles whose results it holds are asked.
+    Then they're the refactorer, then the evaluator, the order in which they gave them."""
+    folder = os.path.join(str(tmp_path), "01-refactor")
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(folder, "refactorer.json"), MADE)
+    assert given(folder) == ["refactorer", "evaluator"]
+
+
+def test_a_refactorings_evaluated_round_counts_toward_the_limit(tmp_path: Any) -> None:
+    """Given a task with an evaluator's result in 01-content and in 02-refactor, and a
+    03-fix.
+    When its evaluated Rounds are counted.
+    Then there are two."""
+    work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
+    for name in ("01-content", "02-refactor"):
+        rn_files.write_json(os.path.join(folder_of(work, "001"), name, "evaluator.json"), GOOD)
+    os.makedirs(os.path.join(folder_of(work, "001"), "03-fix"))
+    assert evaluated(work, "001") == 2

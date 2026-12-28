@@ -16,13 +16,13 @@ from place import WorkPlace
 from steering import roles
 
 CONTENT = "content"
-REFACTOR = "refactor"
+REFACTOR = roles.REFACTOR
 FIX = "fix"
 # In the order in which the roles of one entry give their results.
 RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
-    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
     "refactorer": ("refactorer.json", "generator-round.schema.json"),
+    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
     "fixer": ("fixer.json", "generator-round.schema.json"),
 }
 _NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
@@ -91,7 +91,10 @@ def given(folder: str) -> list[str]:
 def evaluated(work: WorkPlace, task: str) -> int:
     """Counted from the Rounds, so that one whose evaluator ends again counts once."""
     file, _ = RESULTS["evaluator"]
-    return len(glob.glob(os.path.join(folder_of(work, task), f"*-{CONTENT}", file)))
+    return sum(
+        len(glob.glob(os.path.join(folder_of(work, task), f"*-{sort}", file)))
+        for sort in (CONTENT, REFACTOR)
+    )
 
 
 def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]]) -> dict[str, Stand]:

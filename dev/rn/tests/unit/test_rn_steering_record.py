@@ -353,6 +353,18 @@ def test_a_round_past_the_limit_is_refused() -> None:
         planned(held, told("generator"), [], {})
 
 
+def test_a_refactoring_past_the_limit_is_refused() -> None:
+    """Given a steering whose refactoring task has its LIMIT Rounds evaluated.
+    When a plan that has it refactored again is taken in.
+    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
+    task = {**rn_files.REFACTORING, "id": "001", "next": "orchestrator", "entry": "02-refactor"}
+    held = {**rn_files.steering(), "tasks": [{**task, "evaluated": LIMIT}]}
+    held["flow"] = rn_files.standing_at("refactoring")
+    plan = rn_files.plan([{**task, "next": "refactorer"}])
+    with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
+        planned(held, plan, [], {})
+
+
 def test_a_weighing_that_says_nothing_of_its_task_leaves_it_waiting() -> None:
     """Given a steering whose command waits on the orchestrator's weighing.
     When an plan that says nothing of what the command takes next is taken in.
@@ -384,8 +396,9 @@ FIXED = {"result": "made", "files": []}
             {"next": "orchestrator", "evaluated": 1},
         ),
         ({"next": "fixer"}, "fixer", POINT, 0, {"next": "orchestrator"}),
+        ({"next": "refactorer"}, "refactorer", MADE, 0, {"next": "evaluator"}),
     ],
-    ids=["made", "point", "made-on-the-answer", "more", "more-again", "fix-point"],
+    ids=["made", "point", "made-on-the-answer", "more", "more-again", "fix-point", "refactored"],
 )
 def test_each_result_moves_its_task_on(
     fields: dict[str, Any], role: str, result: dict[str, Any], evaluated: int, kept: dict[str, Any]
@@ -414,19 +427,20 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_takes_it_to_its_refacto
 
 @pytest.mark.parametrize(
     ("role", "result"),
-    [("refactorer", MADE), ("fixer", FIXED)],
-    ids=["refactored", "fixed"],
+    [("evaluator", GOOD), ("fixer", FIXED)],
+    ids=["refactoring-tried", "fixed"],
 )
 def test_a_task_that_ends_is_completed(role: str, result: dict[str, Any]) -> None:
     """Given a steering in the construction whose command, which names refactor-code, works
-    in 01-content, refactored or mended.
+    in 01-refactor, its refactoring tried or its mend made.
     When the steering is moved on.
     Then the command's task goes, the guide's is left, and the command comes back completed, as a
     mend goes back to the user with no refactoring after it."""
-    held = holding(entry="01-content", next=role)
+    held = holding(entry="01-refactor", next=role)
     made, completed = moved(held, rn_files.COMMAND_ID, role, result, 0)
     assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
-    assert completed == [{**command(held), "closed": "completed"}]
+    counted = {"evaluated": 0} if role == "evaluator" else {}
+    assert completed == [{**command(held), **counted, "closed": "completed"}]
 
 
 def at_the_purpose() -> dict[str, Any]:

@@ -12,7 +12,7 @@ from steering import designing, needs, phases, roles, running, words
 from steering.designing import Steering
 from steering.rounds import Stand
 
-# How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
+# How many evaluated Rounds a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
 _TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase", "coarse")
@@ -265,7 +265,7 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
         return kept
     for key in ("next", "entry"):
         kept.pop(key, None)
-    if said == "generator" and kept.get("evaluated", 0) >= LIMIT:
+    if said in ("generator", "refactorer") and kept.get("evaluated", 0) >= LIMIT:
         raise Wrong(
             f"task {kept['id']} has had its {LIMIT} evaluated Rounds; say fixer to mend what they"
             " left, or leave it out and give a new task to make it again from its first Round"

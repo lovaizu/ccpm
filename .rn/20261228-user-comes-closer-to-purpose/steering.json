@@ -26,21 +26,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "name": "rnの進行の仕組みの変更",
-      "for": "頼んだ人の仕事が、目的に近づいたと判定されるまで進むようにするため",
-      "task": "Change rn's scripts in plugins/rn/domain/scripts/ with domain/schemas/ and their tests in dev/rn/tests/ as the design says: a refactoring goes to the evaluator, a construction task of code gets the best practice `code` alone, practice.py hands at_a_loss and trial to judges-by.json, and the acceptance test's result changes the plan or goes with the merge request.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, dev/rn/tests/. Other tasks write the prompts, the best practices and dev/rn/best-practice.schema.json.",
-        "The folder best-practices/test-implementation is removed by another task at the same time, so no test depends on it."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "003",
       "name": "ベストプラクティスの新しい形とコードの基準",
       "for": "どの成果物も、誰が使い何に困るかから作られ試されるようにする形を、まず一つで確かめるため",
@@ -53,20 +38,6 @@
         "scripts/, their tests and dev/checks/ are other tasks'."
       ],
       "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "006",
-      "name": "dogの目的と設計の文書の移動",
-      "for": "dogを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
-      "task": "Move dog's product vision and architecture strategy from dev/dog/ to plugins/dog/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of dog.",
-      "kind": "architecture",
-      "needs": [],
-      "rests_on": [
-        "Own files: the moved documents and figures, plugins/dog/README.md's pointers and any dev/dog/README.md. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
-      ],
-      "phase": "architecture",
       "next": "evaluator",
       "entry": "01-content"
     },
@@ -82,7 +53,7 @@
         "Every lock file for Linux and macOS on x64 and arm64 goes in the same commit."
       ],
       "phase": "construction",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -180,7 +151,8 @@
         "Own files: plugins/rn/ code, dev/rn/tests/, plugins/rn/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "013",
@@ -198,7 +170,8 @@
         "Own files: plugins/dog/ code, dev/dog/tests/, plugins/dog/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "014",
@@ -649,7 +622,7 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "construction",
     "way": {
       "what": "まず、使う人になりきって試す新しいやり方を小さく作り、spotの過去のコードで、使う人が困る不具合を今までのrnより多く見つけられるかを比べます。それが確かめられたら、そのやり方をrn全体とベストプラクティスに行き渡らせ、ccpmの文書とコードをそれで直し、最後に実物で目的に近づいたかを判定します。結果を待たなくてよいコメント禁止のチェックなどは、並行して進めます。",
       "why": "使う人になりきれば不具合を多く見つけられるかは、これまでの小さな試行では差がはっきりせず、まだ分かっていません。ここが外れると、その上に作るベストプラクティスも文書やコードの見直しも、すべてやり直しになるからです。",
@@ -795,18 +768,6 @@
       "phase": "construction"
     },
     {
-      "part": "001",
-      "role": "generator"
-    },
-    {
-      "part": "003",
-      "role": "generator"
-    },
-    {
-      "part": "007",
-      "role": "generator"
-    },
-    {
       "part": "008",
       "role": "generator"
     },
@@ -824,6 +785,14 @@
     },
     {
       "part": "015",
+      "role": "generator"
+    },
+    {
+      "part": "012",
+      "role": "generator"
+    },
+    {
+      "part": "013",
       "role": "generator"
     }
   ]

@@ -1,0 +1,17 @@
+{
+  "result": "made",
+  "files": [
+    "dev/checks/ast-grep/sgconfig.yml",
+    "dev/checks/ast-grep/rules/no-comment-python.yml",
+    "dev/checks/ast-grep/rules/no-comment-typescript.yml",
+    "dev/checks/ast-grep/rules/no-comment-shell.yml",
+    "dev/checks/ast-grep/rules/no-comment-css.yml",
+    "dev/checks/ast-grep/tests/no-comment-python-test.yml",
+    "dev/checks/ast-grep/tests/no-comment-typescript-test.yml",
+    "dev/checks/ast-grep/tests/no-comment-shell-test.yml",
+    "dev/checks/ast-grep/tests/no-comment-css-test.yml",
+    ".config/mise/config.toml",
+    ".config/mise/mise.lock",
+    "setup.sh"
+  ]
+}

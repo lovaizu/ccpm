@@ -25,7 +25,7 @@
    "architect": {"name": "Architecture design", "for": "so that the change fits the existing architecture"},
    "decomposer": {"name": "Task breakdown", "for": "so that tasks that can run in parallel do"},
    "inspector": {"name": "Review of the pull request", "for": "to find needless changes and gaps before the merge"},
-   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users can do what they came to do, from start to end"}
+   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users come closer to what they're after than without this work"}
   }
  },
  "ja": {
@@ -54,7 +54,7 @@
    "architect": {"name": "アーキテクチャ設計", "for": "変更を既存の構成と矛盾なく組み込むため"},
    "decomposer": {"name": "タスク分割", "for": "並行できるタスクを待たせずに進めるため"},
    "inspector": {"name": "プルリクエストのレビュー", "for": "不要な変更や漏れをマージ前に見つけるため"},
-   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者が目的の操作を最後までできるか確かめるため"}
+   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者がこの作業の前より目的に近づくかを確かめるため"}
   }
  }
 }

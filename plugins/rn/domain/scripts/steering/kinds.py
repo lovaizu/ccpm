@@ -9,11 +9,11 @@ from steering.phases import Flow
 # Each kind apart, as each deliverable of a phase is made by its own kind's best practice.
 _MADE = {
     "architecture": ("software-design", "test-design"),
-    "construction": ("code", "test-implementation"),
+    "construction": ("code",),
 }
 # In the order that the refactoring takes their best practices, as it refactors the code by each
 # that the flow made it by.
-_OF_CODE = ("software-design", "test-design", "code", "test-implementation")
+_OF_CODE = ("software-design", "test-design", "code")
 
 
 def given(flow: Flow, task: dict[str, Any]) -> list[str]:

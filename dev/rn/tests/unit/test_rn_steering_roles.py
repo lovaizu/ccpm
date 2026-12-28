@@ -105,24 +105,47 @@ def test_a_good_trial_closes_a_task_that_names_no_refactoring() -> None:
     assert after(task_in("construction"), "evaluator", GOOD) is None
 
 
+def test_a_refactoring_made_goes_to_its_trial() -> None:
+    """Given a task of the refactoring at its refactorer.
+    When the refactorer ends, its Round made.
+    Then the task goes on to its evaluator."""
+    assert after(task_in("refactoring"), "refactorer", MADE) == "evaluator"
+
+
+def test_a_trial_of_a_refactoring_that_finds_more_goes_to_the_orchestrators_weighing() -> None:
+    """Given a task of the refactoring whose evaluator tried 01-refactor.
+    When the evaluator ends, finding more to do.
+    Then the task goes on to the orchestrator's weighing."""
+    task = {**task_in("refactoring"), "refactor": "refactor-code", "entry": "01-refactor"}
+    assert after(task, "evaluator", MORE) == "orchestrator"
+
+
+@pytest.mark.parametrize("phase", ["refactoring", "construction"], ids=["in-a-flow", "older-rn"])
+def test_a_good_trial_of_a_refactoring_closes_its_task(phase: str) -> None:
+    """Given a task that names refactor-code, of the refactoring or of an older rn's
+    construction, whose evaluator tried 01-refactor.
+    When the evaluator ends, finding nothing more.
+    Then the task closes."""
+    task = {**task_in(phase), "refactor": "refactor-code", "entry": "02-refactor"}
+    assert after(task, "evaluator", GOOD) is None
+
+
 @pytest.mark.parametrize(
     ("phase", "role"),
     [
-        ("refactoring", "refactorer"),
         ("architecture", "fixer"),
         ("construction", "fixer"),
         ("inspection", "fixer"),
     ],
     ids=[
-        "the-refactoring",
         "a-mend-of-the-architecture",
         "a-mend-in-the-users-try",
         "a-mend-in-the-inspection",
     ],
 )
-def test_a_refactoring_or_a_mend_closes_its_task_once_made(phase: str, role: str) -> None:
-    """Given a task of the refactoring at its refactorer, or a task at its fixer in the
-    design, in the construction while the user tries the work, or in the inspection.
+def test_a_mend_closes_its_task_once_made(phase: str, role: str) -> None:
+    """Given a task at its fixer in the design, in the construction while the user tries the work,
+    or in the inspection.
     When the role ends, its work made.
     Then the task closes, as a mend in any phase goes back to the user with no Round of
     evaluation and no refactoring after it."""
@@ -133,7 +156,7 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer(
     """Given a task of the construction that names refactor-code, at its evaluator.
     When the evaluator ends, finding nothing more.
     Then the task goes on to its refactorer, as an older rn's records hold such tasks part way."""
-    task = {**task_in("construction"), "refactor": "refactor-code"}
+    task = {**task_in("construction"), "refactor": "refactor-code", "entry": "01-content"}
     assert after(task, "evaluator", GOOD) == "refactorer"
 
 

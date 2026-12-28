@@ -535,31 +535,28 @@ def test_a_start_and_a_roles_end_at_once_each_land(made: WorkPlace) -> None:
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(
     made: WorkPlace,
 ) -> None:
-    """Given a steering whose command waits on its refactorer in 01-content, which holds the
+    """Given a steering whose command waits on its refactorer in 01-refactor, which holds the
     refactorer's result, and whose guide waits on its generator in 01-content, which holds the
     generator's result.
     When the guide's generator ends, then the command's refactorer, each naming its result.
-    Then each gives 0, the steering holds the guide alone with its evaluator next, and closed.json
-    holds the command, completed."""
+    Then each gives 0, and the steering holds both with their evaluators next."""
     value = rn_files.steering()
-    value["tasks"][0].update(next="refactorer", entry="01-content", evaluated=1)
+    value["tasks"][0].update(next="refactorer", entry="01-refactor")
     value["tasks"][1]["entry"] = "01-content"
     rn_files.write_json(made.steering, value)
-    rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), GOOD)
-    rn_files.write_json(result(made, "refactorer"), MADE)
+    refactored = os.path.join(made.tasks, rn_files.COMMAND_ID, "01-refactor", "refactorer.json")
+    rn_files.write_json(refactored, MADE)
     guide = result(made, "generator", rn_files.GUIDE_ID)
     rn_files.write_json(guide, MADE)
     first = ended("rn:generator", named(guide))
-    then = ended("rn:refactorer", named(result(made, "refactorer")))
+    then = ended("rn:refactorer", named(refactored))
     assert (first, then) == ((0, "", ""), (0, "", ""))
+    command, other = rn_files.tasks()
     with open(made.steering, encoding="utf-8") as f:
         assert json.load(f)["tasks"] == [
-            {**rn_files.tasks((rn_files.GUIDE_ID,))[0], "entry": "01-content", "next": "evaluator"}
+            {**command, "entry": "01-refactor", "next": "evaluator"},
+            {**other, "entry": "01-content", "next": "evaluator"},
         ]
-    with open(made.closed, encoding="utf-8") as f:
-        closed = json.load(f)["tasks"]
-    assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
 
 
 def test_the_hook_leaves_work_in_another_worktree_alone(made: WorkPlace, tmp_path: Any) -> None:

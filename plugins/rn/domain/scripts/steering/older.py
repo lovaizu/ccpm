@@ -11,6 +11,8 @@ from steering.record import solutions
 # An older rn named the orchestrator's weighing `weigh`, while each value of next now names who
 # takes the task next.
 _RENAMED = {"weigh": "orchestrator"}
+# An older rn made the tests of code by a kind apart, which the code's best practice now takes in.
+_KINDS = {"test-implementation": "code"}
 # What an older rn called each phase, which it called a stage. The architecture holds what its
 # requirements settled, and the plan has the least tried early, as its prototype was.
 _STAGES = {
@@ -91,6 +93,8 @@ def _task(each: Any) -> Any:
     if not isinstance(each, dict):
         return each
     read = dict(each)
+    if read.get("kind") in _KINDS:
+        read["kind"] = _KINDS[read["kind"]]
     if read.get("next") in _RENAMED:
         read["next"] = _RENAMED[read["next"]]
     if "stage" in read:

@@ -6,6 +6,8 @@ from typing import Any
 
 from fault import Wrong
 
+REFACTOR = "refactor"
+
 # A fixer's mend closes its task in any phase, and the inception is the orchestrator's alone.
 _RUNS = {
     "architecture": ("generator", "fixer"),
@@ -36,16 +38,21 @@ def first(phase: str, told: str | None) -> str:
     return told
 
 
+def judges_a_refactoring(task: dict[str, Any]) -> bool:
+    return str(task.get("entry", "")).endswith(f"-{REFACTOR}")
+
+
 def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
-    """A task that names a refactor goes to its refactorer once its trial finds it good, as an
-    older rn refactored each task's deliverables once they settled, and its records hold such tasks
-    part way; in a flow, only the refactoring's tasks name one."""
+    """A task that names a refactor goes to its refactorer once the trial of what was made finds it
+    good, as an older rn refactored each task's deliverables once they settled, and its records hold
+    such tasks part way. The trial of a refactoring ends the task, as another refactoring would
+    come to no end."""
     if result["result"] == "point":
         return "orchestrator"
-    if role == "generator":
+    if role in ("generator", "refactorer"):
         return "evaluator"
     if role == "evaluator" and result["more"]:
         return "orchestrator"
-    if role == "evaluator" and "refactor" in task:
+    if role == "evaluator" and "refactor" in task and not judges_a_refactoring(task):
         return "refactorer"
     return None

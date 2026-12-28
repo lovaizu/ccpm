@@ -219,3 +219,13 @@ def test_an_older_rns_names_give_the_works_language(names: dict[str, str], langu
     then = {"stages": stages, "names": names, "at": "hearing"}
     now = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception", language)
     assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)
+
+
+def test_an_older_rns_task_of_the_tests_of_code_is_read_as_code() -> None:
+    """Given a steering that an older rn wrote with a flow, whose task is of the kind
+    test-implementation.
+    When it's read.
+    Then the task is of the kind code."""
+    task = {**rn_files.tasks()[0], "kind": "test-implementation"}
+    value = {**rn_files.steering(), "tasks": [task]}
+    assert read(value)["tasks"] == [{**task, "kind": "code"}]

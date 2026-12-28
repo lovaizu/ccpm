@@ -98,7 +98,11 @@ LEARNED = (
     " request.\n"
 )
 MERGE_ASKED = (
-    "The work stands at its inspection, and no part of it runs now. Where they're asked for its"
+    "The work stands at its inspection, and no part of it runs now. Its merge goes by whether the"
+    " acceptance test found the people it's for closer to the work's purpose than without it. Where"
+    " it didn't, give what it saw by `steering plan`, or by `steering design` where that breaks the"
+    " design, and ask for no merge. Where it did, and the product has a user interface, they try it"
+    " themselves before they're asked for the merge. Where they're asked for its"
     " merge, they decide on it from this alone: first what changes for the people it's for; what"
     " was tried in those people's place, what they reached by it, and what a new try showed after a"
     " mend; how far that reaches the purpose, and where it falls short; then what's weak in it. The"

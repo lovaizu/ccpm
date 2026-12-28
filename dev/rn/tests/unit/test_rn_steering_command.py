@@ -440,16 +440,14 @@ def kept(made: WorkPlace, place: str, folder: str) -> list[tuple[str, str]]:
         ("Kind", "code"),
         (place, folder),
         ("Best practice", practice_of("code")),
-        ("Best practice", practice_of("test-implementation")),
     ]
 
 
 def test_a_round_of_content_starts_in_a_new_folder_and_again_in_the_same(made: WorkPlace) -> None:
     """Given the walkthrough's steering, its command not started.
     When its next role is started, then again once `steering stop` says that a stop cut it off.
-    Then each gives its generator, 01-content, and the best practices of code and
-    test-implementation, as the construction makes both, and the steering holds 01-content
-    as its entry."""
+    Then each gives its generator, 01-content, and the best practice of code, and the steering
+    holds 01-content as its entry."""
     at(made)
     folder = os.path.join(rounds_of(made), "01-content")
     want = given(made, "generator", *kept(made, "Round", folder))
@@ -495,8 +493,8 @@ def test_the_evaluator_judges_its_round_by_the_conditions_alone(made: WorkPlace)
     """Given a command whose 01-content is made, its evaluator next.
     When its next role is started.
     Then it gives the evaluator, the work, 01-content, and judges-by.json there, holding the
-    conditions of code and of test-implementation, each under its kind, the outcome, and the
-    target solution with its assumptions."""
+    conditions of code, under its kind, the outcome, and the target solution with its
+    assumptions."""
     at(made, next="evaluator", entry="01-content")
     folder = os.path.join(rounds_of(made), "01-content")
     os.makedirs(folder)
@@ -506,10 +504,7 @@ def test_the_evaluator_judges_its_round_by_the_conditions_alone(made: WorkPlace)
     solution = rn_files.ost()["opportunities"][0]["solutions"][0]
     with open(judges, encoding="utf-8") as f:
         assert json.load(f) == {
-            "goals": {
-                "code": rn_files.judged_by("code"),
-                "test-implementation": rn_files.judged_by("test-implementation"),
-            },
+            "goals": {"code": rn_files.judged_by("code")},
             "outcome": rn_files.OUTCOME,
             "solution": rn_files.SOLUTION,
             "assumptions": solution["assumptions"],
@@ -530,8 +525,8 @@ def test_a_weighing_is_the_orchestrators_and_starts_nothing(made: WorkPlace) -> 
 def test_a_fix_starts_with_the_problem_in_its_words(made: WorkPlace) -> None:
     """Given a command that the orchestrator keeps to mend, its 01-content made.
     When its next role is started with the problem's words on stdin.
-    Then it gives the fixer, 02-fix, and the best practices of code and test-implementation, with
-    problem.md holding them."""
+    Then it gives the fixer, 02-fix, and the best practice of code, with problem.md holding
+    them."""
     at(made, next="fixer")
     os.makedirs(os.path.join(rounds_of(made), "01-content"))
     folder = os.path.join(rounds_of(made), "02-fix")
@@ -989,11 +984,11 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
     on its refactorer.
     When its next role is started.
     Then it gives the refactorer, 01-refactor, refactor-code, and the best practices of
-    software-design, test-design, code, and test-implementation, each as the kind's."""
+    software-design, test-design, and code, each as the kind's."""
     task = {**rn_files.REFACTORING, "next": "refactorer"}
     steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
     folder = os.path.join(rounds_of(made), "01-refactor")
-    kinds = ("software-design", "test-design", "code", "test-implementation")
+    kinds = ("software-design", "test-design", "code")
     lines = [
         ("Worktree", made.worktree),
         ("Scratch", scratch_of(made, "001")),
@@ -1006,6 +1001,23 @@ def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(
         *[("Kind's best practice", practice_of(kind)) for kind in kinds],
     ]
     assert starts(made, "refactorer", folder) == text_of(lines)
+
+
+@pytest.mark.parametrize("phase", ["refactoring", "construction"], ids=["in-a-flow", "older-rn"])
+def test_the_evaluator_judges_a_refactoring_by_its_refactor_best_practice(
+    made: WorkPlace, phase: str
+) -> None:
+    """Given a task of code that names refactor-code, of the refactoring or of an older rn's
+    construction, its 01-refactor made and its evaluator next.
+    When its next role is started.
+    Then judges-by.json holds the goal of refactor-code alone."""
+    task = {**rn_files.REFACTORING, "phase": phase, "next": "evaluator", "entry": "01-refactor"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at(phase)))
+    folder = os.path.join(rounds_of(made), "01-refactor")
+    os.makedirs(folder)
+    starts(made, "evaluator", folder)
+    with open(os.path.join(folder, "judges-by.json"), encoding="utf-8") as f:
+        assert json.load(f)["goals"] == {"refactor-code": rn_files.judged_by("refactor-code")}
 
 
 def in_the_design(made: WorkPlace, **fields: Any) -> str:
