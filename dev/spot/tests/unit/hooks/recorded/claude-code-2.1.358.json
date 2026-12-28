@@ -1,624 +1,624 @@
 {
-  "claudeCode": "2.1.358",
-  "how": "Recorded from sessions of claude -p 2.1.358 with --model sonnet, in a git repository of their own that held nothing, with --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded them, beside a mod of its own, loaded by --plugin-dir, that, as the session started, made each call and wrote what came back. The calls model.stream are what passageRequest(), or namesRequest() for the names, of spot's hooks/translate.ts makes of each one's \"asked\", before a passage's request told the model to write its reply straight away, their chunks as the stream gave them and their result as its end gave it; the one cut short went with timeoutMs 1600. The passages of a JSON file hold lines 8 to 12 of plugins/rn/domain/best-practices/code/best-practice.json, and the same lines with their \"what\" and \"why\" in Japanese. The calls http.fetch took the commands from spot's server, which had them posted as the page posts them: a passage of a Markdown file, the names of that file, and two passages that the page never sends, one of no block and one of a language that the page doesn't show.",
-  "calls": {
-    "model.stream, a passage of a Markdown file, by Sonnet": {
-      "asked": {
-        "language": "ja",
-        "form": "markdown",
-        "model": "sonnet",
-        "blocks": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          },
-          {
-            "id": 2,
-            "text": "A pick names its lines."
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\""
-        },
-        {
-          "text": "blocks\":[{\""
-        },
-        {
-          "text": "id\":0,\""
-        },
-        {
-          "text": "text\":\"# メモ\"},{\""
-        },
-        {
-          "text": "id\":1,\""
-        },
-        {
-          "text": "text\":\"メモは 1 件ずつすべて保持されます。\"}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"blocks\":[{\"id\":0,\"text\":\"# メモ\"},{\"id\":1,\"text\":\"メモは 1 件ずつすべて保持されます。\"}]}",
-        "usage": {
-          "input_tokens": 110,
-          "output_tokens": 175,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 1168
-        },
-        "model": "claude-sonnet-5-6",
-        "isSchemaApplied": true
-      }
+ "claudeCode": "2.1.358",
+ "how": "Recorded from sessions of claude -p 2.1.358 with --model sonnet, in a git repository of their own that held nothing, with --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded them, beside a mod of its own, loaded by --plugin-dir, that, as the session started, made each call and wrote what came back. The calls model.stream are what passageRequest(), or namesRequest() for the names, of spot's hooks/translate.ts makes of each one's \"asked\", before a passage's request told the model to write its reply straight away, their chunks as the stream gave them and their result as its end gave it; the one cut short went with timeoutMs 1600. The passages of a JSON file hold lines 8 to 12 of plugins/rn/domain/best-practices/code/best-practice.json, and the same lines with their \"what\" and \"why\" in Japanese. The calls http.fetch took the commands from spot's server, which had them posted as the page posts them: a passage of a Markdown file, the names of that file, and two passages that the page never sends, one of no block and one of a language that the page doesn't show.",
+ "calls": {
+  "model.stream, a passage of a Markdown file, by Sonnet": {
+   "asked": {
+    "language": "ja",
+    "form": "markdown",
+    "model": "sonnet",
+    "blocks": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     },
+     {
+      "id": 2,
+      "text": "A pick names its lines."
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\""
     },
-    "model.stream, a passage of a Markdown file with its names, by Haiku": {
-      "asked": {
-        "language": "ja",
-        "form": "markdown",
-        "model": "haiku",
-        "blocks": [
-          {
-            "id": 2,
-            "text": "A pick names its lines."
-          }
-        ],
-        "names": [
-          {
-            "written": "note",
-            "name": "メモ"
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          },
-          {
-            "id": 2,
-            "text": "A pick names its lines."
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\"blocks\":["
-        },
-        {
-          "text": "{\"id\":2,"
-        },
-        {
-          "text": "\"text\":\"「ピ"
-        },
-        {
-          "text": "ック」は、その行に"
-        },
-        {
-          "text": "名前を付けます。"
-        },
-        {
-          "text": "\"}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"blocks\":[{\"id\":2,\"text\":\"「ピック」は、その行に名前を付けます。\"}]}",
-        "usage": {
-          "input_tokens": 129,
-          "output_tokens": 312,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 1141
-        },
-        "model": "claude-haiku-5-5",
-        "isSchemaApplied": true
-      }
+    {
+     "text": "blocks\":[{\""
     },
-    "model.stream, a passage of a code file, by Sonnet": {
-      "asked": {
-        "language": "ja",
-        "form": "source",
-        "model": "sonnet",
-        "names": [
-          {
-            "written": "note",
-            "name": "メモ"
-          }
-        ],
-        "blocks": [
-          {
-            "id": 12,
-            "text": "// It keeps each note.\nrun();"
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "src/notes.ts"
-          },
-          {
-            "id": 9,
-            "text": "// Notes"
-          },
-          {
-            "id": 12,
-            "text": "// It keeps each note.\nrun();"
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\""
-        },
-        {
-          "text": "translations\":[{\""
-        },
-        {
-          "text": "lineNumber\":12,\""
-        },
-        {
-          "text": "prose\":\"It keeps each note.\",\""
-        },
-        {
-          "text": "translation\":\"各メモを保持します。\"}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"translations\":[{\"lineNumber\":12,\"prose\":\"It keeps each note.\",\"translation\":\"各メモを保持します。\"}]}",
-        "usage": {
-          "input_tokens": 151,
-          "output_tokens": 105,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 1582
-        },
-        "model": "claude-sonnet-5-6",
-        "isSchemaApplied": true
-      }
+    {
+     "text": "id\":0,\""
     },
-    "model.stream, a passage of a JSON file in English into Japanese, by Haiku": {
-      "asked": {
-        "language": "ja",
-        "form": "source",
-        "model": "haiku",
-        "blocks": [
-          {
-            "id": 8,
-            "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\n      \"why\": \"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\","
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "best-practices/code/best-practice.json"
-          },
-          {
-            "id": 8,
-            "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\n      \"why\": \"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\","
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{"
-        },
-        {
-          "text": "\"translations\":[{\"l"
-        },
-        {
-          "text": "ineNumber\":10,\""
-        },
-        {
-          "text": "prose\":\"Module opening"
-        },
-        {
-          "text": "\",\"translation\":\"モジュ"
-        },
-        {
-          "text": "ールの冒頭\"},"
-        },
-        {
-          "text": "{\"lineNumber\":"
-        },
-        {
-          "text": "11,\"prose\":\""
-        },
-        {
-          "text": "Does each module say, where the ma"
-        },
-        {
-          "text": "intainer first meets it,"
-        },
-        {
-          "text": " the one thing it alone dec"
-        },
-        {
-          "text": "ides?\",\"translation\":\"各"
-        },
-        {
-          "text": "モジュールは、保守"
-        },
-        {
-          "text": "担当者が最初に目"
-        },
-        {
-          "text": "にする場所で、その"
-        },
-        {
-          "text": "モジュールだけが決"
-        },
-        {
-          "text": "める一つのことを明示"
-        },
-        {
-          "text": "していますか？\"},{\""
-        },
-        {
-          "text": "lineNumber\":12,"
-        },
-        {
-          "text": "\"prose\":\"A maint"
-        },
-        {
-          "text": "ainer with one behavior to"
-        },
-        {
-          "text": " change finds the one module to open"
-        },
-        {
-          "text": " from what the modules say at their"
-        },
-        {
-          "text": " top, without reading a body,"
-        },
-        {
-          "text": " and changes the code in that one"
-        },
-        {
-          "text": " place.\",\"translation\":\"変"
-        },
-        {
-          "text": "更したい振る舞い"
-        },
-        {
-          "text": "が一つだけある保守"
-        },
-        {
-          "text": "担当者は、本体を"
-        },
-        {
-          "text": "読まずに、モジュ"
-        },
-        {
-          "text": "ールの冒頭に書"
-        },
-        {
-          "text": "かれた内容から開く"
-        },
-        {
-          "text": "べき一つのモジュ"
-        },
-        {
-          "text": "ールを見つけ、そ"
-        },
-        {
-          "text": "のたった一か所でコ"
-        },
-        {
-          "text": "ードを変更できます。\""
-        },
-        {
-          "text": "}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"translations\":[{\"lineNumber\":10,\"prose\":\"Module opening\",\"translation\":\"モジュールの冒頭\"},{\"lineNumber\":11,\"prose\":\"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\"translation\":\"各モジュールは、保守担当者が最初に目にする場所で、そのモジュールだけが決める一つのことを明示していますか？\"},{\"lineNumber\":12,\"prose\":\"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\",\"translation\":\"変更したい振る舞いが一つだけある保守担当者は、本体を読まずに、モジュールの冒頭に書かれた内容から開くべき一つのモジュールを見つけ、そのたった一か所でコードを変更できます。\"}]}",
-        "usage": {
-          "input_tokens": 222,
-          "output_tokens": 902,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 1638
-        },
-        "model": "claude-haiku-5-5",
-        "isSchemaApplied": true
-      }
+    {
+     "text": "text\":\"# メモ\"},{\""
     },
-    "model.stream, a passage of a JSON file in Japanese into English, by Haiku": {
-      "asked": {
-        "language": "en",
-        "form": "source",
-        "model": "haiku",
-        "blocks": [
-          {
-            "id": 8,
-            "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\n      \"why\": \"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\","
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "best-practices/code/best-practice.json"
-          },
-          {
-            "id": 8,
-            "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\n      \"why\": \"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\","
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\"translations\":"
-        },
-        {
-          "text": "[{\"lineNumber"
-        },
-        {
-          "text": "\":11,\"prose\":\""
-        },
-        {
-          "text": "各モジュールは、保"
-        },
-        {
-          "text": "守する人が最初に"
-        },
-        {
-          "text": "目にする場所で、"
-        },
-        {
-          "text": "そのモジュールだ"
-        },
-        {
-          "text": "けが決めることを一"
-        },
-        {
-          "text": "つ述べているか。"
-        },
-        {
-          "text": "\",\"translation\":\"Does"
-        },
-        {
-          "text": " each module state, in the first place"
-        },
-        {
-          "text": " a maintainer sees,"
-        },
-        {
-          "text": " one thing that only that module dec"
-        },
-        {
-          "text": "ides?\"},{\"line"
-        },
-        {
-          "text": "Number\":12,\"pr"
-        },
-        {
-          "text": "ose\":\"変えたい振"
-        },
-        {
-          "text": "る舞いが一つある"
-        },
-        {
-          "text": "保守する人は、本文"
-        },
-        {
-          "text": "を読まずに、各モ"
-        },
-        {
-          "text": "ジュールが冒頭"
-        },
-        {
-          "text": "で述べることから開くモ"
-        },
-        {
-          "text": "ジュールを見つけ"
-        },
-        {
-          "text": "、その一か所でコード"
-        },
-        {
-          "text": "を変える。\",\"translation\":"
-        },
-        {
-          "text": "\"A maintainer who w"
-        },
-        {
-          "text": "ants to change one beh"
-        },
-        {
-          "text": "avior finds the"
-        },
-        {
-          "text": " module to open by re"
-        },
-        {
-          "text": "ading what each module states at"
-        },
-        {
-          "text": " its top, without reading"
-        },
-        {
-          "text": " the body, and changes"
-        },
-        {
-          "text": " the code in that one place"
-        },
-        {
-          "text": ".\"}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"translations\":[{\"lineNumber\":11,\"prose\":\"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\"translation\":\"Does each module state, in the first place a maintainer sees, one thing that only that module decides?\"},{\"lineNumber\":12,\"prose\":\"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\",\"translation\":\"A maintainer who wants to change one behavior finds the module to open by reading what each module states at its top, without reading the body, and changes the code in that one place.\"}]}",
-        "usage": {
-          "input_tokens": 255,
-          "output_tokens": 486,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 1449
-        },
-        "model": "claude-haiku-5-5",
-        "isSchemaApplied": true
-      }
+    {
+     "text": "id\":1,\""
     },
-    "model.stream, the names of a Markdown file": {
-      "asked": {
-        "language": "ja",
-        "form": "markdown",
-        "whole": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          },
-          {
-            "id": 2,
-            "text": "A pick names its lines."
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\""
-        },
-        {
-          "text": "names\":[{\""
-        },
-        {
-          "text": "written\":\"note\",\""
-        },
-        {
-          "text": "name\":\"メモ\"}]}"
-        }
-      ],
-      "result": {
-        "isAnswered": true,
-        "text": "{\"names\":[{\"written\":\"note\",\"name\":\"メモ\"}]}",
-        "usage": {
-          "input_tokens": 1259,
-          "output_tokens": 76,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 0
-        },
-        "model": "claude-sonnet-5-6",
-        "isSchemaApplied": true
-      }
-    },
-    "model.stream, a passage of a Markdown file, cut short after its heading": {
-      "asked": {
-        "language": "ja",
-        "form": "markdown",
-        "model": "sonnet",
-        "blocks": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          }
-        ],
-        "whole": [
-          {
-            "id": 0,
-            "text": "Notes",
-            "headingLevel": 1
-          },
-          {
-            "id": 1,
-            "text": "It keeps each note."
-          },
-          {
-            "id": 2,
-            "text": "A pick names its lines."
-          }
-        ]
-      },
-      "chunks": [
-        {
-          "text": "{\"blocks\":[{\""
-        },
-        {
-          "text": "id\":0,\""
-        },
-        {
-          "text": "text\":\"# メモ\"},{\""
-        },
-        {
-          "text": "id\":1,\""
-        }
-      ],
-      "result": {
-        "isAnswered": false,
-        "reason": "aborted",
-        "usage": {
-          "input_tokens": 0,
-          "output_tokens": 0,
-          "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 0
-        },
-        "model": "claude-sonnet-5-6"
-      }
-    },
-    "http.fetch, the commands, a passage": {
-      "result": {
-        "status": 200,
-        "ok": true,
-        "headers": {
-          "content-length": "350",
-          "content-type": "application/json;charset=utf-8",
-          "date": "Thu, 24 Dec 2026 13:13:29 GMT"
-        },
-        "text": "[{\"id\":\"5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21\",\"command\":\"passage\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"}],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
-      }
-    },
-    "http.fetch, the commands, the names of a file": {
-      "result": {
-        "status": 200,
-        "ok": true,
-        "headers": {
-          "content-length": "241",
-          "content-type": "application/json;charset=utf-8",
-          "date": "Thu, 24 Dec 2026 13:13:29 GMT"
-        },
-        "text": "[{\"id\":\"7c9e2d14-58ab-4e06-b3f7-91d0c4a65e88\",\"command\":\"names\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
-      }
-    },
-    "http.fetch, the commands, passages of no block and of no language of the page": {
-      "result": {
-        "status": 200,
-        "ok": true,
-        "headers": {
-          "content-length": "621",
-          "content-type": "application/json;charset=utf-8",
-          "date": "Thu, 24 Dec 2026 13:13:30 GMT"
-        },
-        "text": "[{\"id\":\"0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47\",\"command\":\"passage\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}},{\"id\":\"e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33\",\"command\":\"passage\",\"params\":{\"language\":\"fr\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"}],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
-      }
+    {
+     "text": "text\":\"メモは 1 件ずつすべて保持されます。\"}]}"
     }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"blocks\":[{\"id\":0,\"text\":\"# メモ\"},{\"id\":1,\"text\":\"メモは 1 件ずつすべて保持されます。\"}]}",
+    "usage": {
+     "input_tokens": 110,
+     "output_tokens": 175,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 1168
+    },
+    "model": "claude-sonnet-5-6",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, a passage of a Markdown file with its names, by Haiku": {
+   "asked": {
+    "language": "ja",
+    "form": "markdown",
+    "model": "haiku",
+    "blocks": [
+     {
+      "id": 2,
+      "text": "A pick names its lines."
+     }
+    ],
+    "names": [
+     {
+      "written": "note",
+      "name": "メモ"
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     },
+     {
+      "id": 2,
+      "text": "A pick names its lines."
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\"blocks\":["
+    },
+    {
+     "text": "{\"id\":2,"
+    },
+    {
+     "text": "\"text\":\"「ピ"
+    },
+    {
+     "text": "ック」は、その行に"
+    },
+    {
+     "text": "名前を付けます。"
+    },
+    {
+     "text": "\"}]}"
+    }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"blocks\":[{\"id\":2,\"text\":\"「ピック」は、その行に名前を付けます。\"}]}",
+    "usage": {
+     "input_tokens": 129,
+     "output_tokens": 312,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 1141
+    },
+    "model": "claude-haiku-5-5",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, a passage of a code file, by Sonnet": {
+   "asked": {
+    "language": "ja",
+    "form": "source",
+    "model": "sonnet",
+    "names": [
+     {
+      "written": "note",
+      "name": "メモ"
+     }
+    ],
+    "blocks": [
+     {
+      "id": 12,
+      "text": "// It keeps each note.\nrun();"
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "src/notes.ts"
+     },
+     {
+      "id": 9,
+      "text": "// Notes"
+     },
+     {
+      "id": 12,
+      "text": "// It keeps each note.\nrun();"
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\""
+    },
+    {
+     "text": "translations\":[{\""
+    },
+    {
+     "text": "lineNumber\":12,\""
+    },
+    {
+     "text": "prose\":\"It keeps each note.\",\""
+    },
+    {
+     "text": "translation\":\"各メモを保持します。\"}]}"
+    }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"translations\":[{\"lineNumber\":12,\"prose\":\"It keeps each note.\",\"translation\":\"各メモを保持します。\"}]}",
+    "usage": {
+     "input_tokens": 151,
+     "output_tokens": 105,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 1582
+    },
+    "model": "claude-sonnet-5-6",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, a passage of a JSON file in English into Japanese, by Haiku": {
+   "asked": {
+    "language": "ja",
+    "form": "source",
+    "model": "haiku",
+    "blocks": [
+     {
+      "id": 8,
+      "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\n      \"why\": \"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\","
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "best-practices/code/best-practice.json"
+     },
+     {
+      "id": 8,
+      "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\n      \"why\": \"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\","
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{"
+    },
+    {
+     "text": "\"translations\":[{\"l"
+    },
+    {
+     "text": "ineNumber\":10,\""
+    },
+    {
+     "text": "prose\":\"Module opening"
+    },
+    {
+     "text": "\",\"translation\":\"モジュ"
+    },
+    {
+     "text": "ールの冒頭\"},"
+    },
+    {
+     "text": "{\"lineNumber\":"
+    },
+    {
+     "text": "11,\"prose\":\""
+    },
+    {
+     "text": "Does each module say, where the ma"
+    },
+    {
+     "text": "intainer first meets it,"
+    },
+    {
+     "text": " the one thing it alone dec"
+    },
+    {
+     "text": "ides?\",\"translation\":\"各"
+    },
+    {
+     "text": "モジュールは、保守"
+    },
+    {
+     "text": "担当者が最初に目"
+    },
+    {
+     "text": "にする場所で、その"
+    },
+    {
+     "text": "モジュールだけが決"
+    },
+    {
+     "text": "める一つのことを明示"
+    },
+    {
+     "text": "していますか？\"},{\""
+    },
+    {
+     "text": "lineNumber\":12,"
+    },
+    {
+     "text": "\"prose\":\"A maint"
+    },
+    {
+     "text": "ainer with one behavior to"
+    },
+    {
+     "text": " change finds the one module to open"
+    },
+    {
+     "text": " from what the modules say at their"
+    },
+    {
+     "text": " top, without reading a body,"
+    },
+    {
+     "text": " and changes the code in that one"
+    },
+    {
+     "text": " place.\",\"translation\":\"変"
+    },
+    {
+     "text": "更したい振る舞い"
+    },
+    {
+     "text": "が一つだけある保守"
+    },
+    {
+     "text": "担当者は、本体を"
+    },
+    {
+     "text": "読まずに、モジュ"
+    },
+    {
+     "text": "ールの冒頭に書"
+    },
+    {
+     "text": "かれた内容から開く"
+    },
+    {
+     "text": "べき一つのモジュ"
+    },
+    {
+     "text": "ールを見つけ、そ"
+    },
+    {
+     "text": "のたった一か所でコ"
+    },
+    {
+     "text": "ードを変更できます。\""
+    },
+    {
+     "text": "}]}"
+    }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"translations\":[{\"lineNumber\":10,\"prose\":\"Module opening\",\"translation\":\"モジュールの冒頭\"},{\"lineNumber\":11,\"prose\":\"Does each module say, where the maintainer first meets it, the one thing it alone decides?\",\"translation\":\"各モジュールは、保守担当者が最初に目にする場所で、そのモジュールだけが決める一つのことを明示していますか？\"},{\"lineNumber\":12,\"prose\":\"A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.\",\"translation\":\"変更したい振る舞いが一つだけある保守担当者は、本体を読まずに、モジュールの冒頭に書かれた内容から開くべき一つのモジュールを見つけ、そのたった一か所でコードを変更できます。\"}]}",
+    "usage": {
+     "input_tokens": 222,
+     "output_tokens": 902,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 1638
+    },
+    "model": "claude-haiku-5-5",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, a passage of a JSON file in Japanese into English, by Haiku": {
+   "asked": {
+    "language": "en",
+    "form": "source",
+    "model": "haiku",
+    "blocks": [
+     {
+      "id": 8,
+      "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\n      \"why\": \"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\","
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "best-practices/code/best-practice.json"
+     },
+     {
+      "id": 8,
+      "text": "     {\n      \"id\": \"N1\",\n      \"about\": \"Module opening\",\n      \"what\": \"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\n      \"why\": \"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\","
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\"translations\":"
+    },
+    {
+     "text": "[{\"lineNumber"
+    },
+    {
+     "text": "\":11,\"prose\":\""
+    },
+    {
+     "text": "各モジュールは、保"
+    },
+    {
+     "text": "守する人が最初に"
+    },
+    {
+     "text": "目にする場所で、"
+    },
+    {
+     "text": "そのモジュールだ"
+    },
+    {
+     "text": "けが決めることを一"
+    },
+    {
+     "text": "つ述べているか。"
+    },
+    {
+     "text": "\",\"translation\":\"Does"
+    },
+    {
+     "text": " each module state, in the first place"
+    },
+    {
+     "text": " a maintainer sees,"
+    },
+    {
+     "text": " one thing that only that module dec"
+    },
+    {
+     "text": "ides?\"},{\"line"
+    },
+    {
+     "text": "Number\":12,\"pr"
+    },
+    {
+     "text": "ose\":\"変えたい振"
+    },
+    {
+     "text": "る舞いが一つある"
+    },
+    {
+     "text": "保守する人は、本文"
+    },
+    {
+     "text": "を読まずに、各モ"
+    },
+    {
+     "text": "ジュールが冒頭"
+    },
+    {
+     "text": "で述べることから開くモ"
+    },
+    {
+     "text": "ジュールを見つけ"
+    },
+    {
+     "text": "、その一か所でコード"
+    },
+    {
+     "text": "を変える。\",\"translation\":"
+    },
+    {
+     "text": "\"A maintainer who w"
+    },
+    {
+     "text": "ants to change one beh"
+    },
+    {
+     "text": "avior finds the"
+    },
+    {
+     "text": " module to open by re"
+    },
+    {
+     "text": "ading what each module states at"
+    },
+    {
+     "text": " its top, without reading"
+    },
+    {
+     "text": " the body, and changes"
+    },
+    {
+     "text": " the code in that one place"
+    },
+    {
+     "text": ".\"}]}"
+    }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"translations\":[{\"lineNumber\":11,\"prose\":\"各モジュールは、保守する人が最初に目にする場所で、そのモジュールだけが決めることを一つ述べているか。\",\"translation\":\"Does each module state, in the first place a maintainer sees, one thing that only that module decides?\"},{\"lineNumber\":12,\"prose\":\"変えたい振る舞いが一つある保守する人は、本文を読まずに、各モジュールが冒頭で述べることから開くモジュールを見つけ、その一か所でコードを変える。\",\"translation\":\"A maintainer who wants to change one behavior finds the module to open by reading what each module states at its top, without reading the body, and changes the code in that one place.\"}]}",
+    "usage": {
+     "input_tokens": 255,
+     "output_tokens": 486,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 1449
+    },
+    "model": "claude-haiku-5-5",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, the names of a Markdown file": {
+   "asked": {
+    "language": "ja",
+    "form": "markdown",
+    "whole": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     },
+     {
+      "id": 2,
+      "text": "A pick names its lines."
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\""
+    },
+    {
+     "text": "names\":[{\""
+    },
+    {
+     "text": "written\":\"note\",\""
+    },
+    {
+     "text": "name\":\"メモ\"}]}"
+    }
+   ],
+   "result": {
+    "isAnswered": true,
+    "text": "{\"names\":[{\"written\":\"note\",\"name\":\"メモ\"}]}",
+    "usage": {
+     "input_tokens": 1259,
+     "output_tokens": 76,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-sonnet-5-6",
+    "isSchemaApplied": true
+   }
+  },
+  "model.stream, a passage of a Markdown file, cut short after its heading": {
+   "asked": {
+    "language": "ja",
+    "form": "markdown",
+    "model": "sonnet",
+    "blocks": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     }
+    ],
+    "whole": [
+     {
+      "id": 0,
+      "text": "Notes",
+      "headingLevel": 1
+     },
+     {
+      "id": 1,
+      "text": "It keeps each note."
+     },
+     {
+      "id": 2,
+      "text": "A pick names its lines."
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "text": "{\"blocks\":[{\""
+    },
+    {
+     "text": "id\":0,\""
+    },
+    {
+     "text": "text\":\"# メモ\"},{\""
+    },
+    {
+     "text": "id\":1,\""
+    }
+   ],
+   "result": {
+    "isAnswered": false,
+    "reason": "aborted",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0
+    },
+    "model": "claude-sonnet-5-6"
+   }
+  },
+  "http.fetch, the commands, a passage": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "350",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 24 Dec 2026 13:13:29 GMT"
+    },
+    "text": "[{\"id\":\"5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21\",\"command\":\"passage\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"}],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
+   }
+  },
+  "http.fetch, the commands, the names of a file": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "241",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 24 Dec 2026 13:13:29 GMT"
+    },
+    "text": "[{\"id\":\"7c9e2d14-58ab-4e06-b3f7-91d0c4a65e88\",\"command\":\"names\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
+   }
+  },
+  "http.fetch, the commands, passages of no block and of no language of the page": {
+   "result": {
+    "status": 200,
+    "ok": true,
+    "headers": {
+     "content-length": "621",
+     "content-type": "application/json;charset=utf-8",
+     "date": "Thu, 24 Dec 2026 13:13:30 GMT"
+    },
+    "text": "[{\"id\":\"0d8f4b8e-37a4-4d55-8f0e-0c9b1f6a2d47\",\"command\":\"passage\",\"params\":{\"language\":\"ja\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}},{\"id\":\"e2a6c1d9-4b7f-4c3e-a8d0-6f5e2b9c1a33\",\"command\":\"passage\",\"params\":{\"language\":\"fr\",\"form\":\"markdown\",\"model\":\"sonnet\",\"blocks\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"}],\"whole\":[{\"id\":0,\"text\":\"Notes\",\"headingLevel\":1},{\"id\":1,\"text\":\"It keeps each note.\"},{\"id\":2,\"text\":\"A pick names its lines.\"}]}}]"
+   }
   }
+ }
 }
