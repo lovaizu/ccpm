@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
 import form
+import practice
 import scratch
 from fault import Answer, Wrong, answered
 from host import Host
@@ -60,7 +61,8 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
                                               plan: completed, or who takes it next, generator,
                                               fixer, refactorer, or evaluator)
        steering make <work> <task>...   (what you make by yourself of the tasks that `due` names;
-                                         prints for each the best practice to make it by)
+                                         prints for each the best practice to make it by,
+                                         and what it asks)
        steering make <work> <part> <kind>   (a part that no plan holds yet, by a name of your own,
                                              and the kind of what it makes, such as code, with
                                              `<name>: <what it's for>` on stdin, as the user sees
@@ -234,10 +236,16 @@ def _make(work: WorkPlace, call: _Call) -> Answer:
         )
     kept.written(work, steering)
     lines = [
-        _scratch(work, [part]) + "".join(f"{name}: {path}\n" for name, path in practices)
+        _scratch(work, [part]) + "".join(_held_to(name, path) for name, path in practices)
         for part, practices in by.items()
     ]
     return 0, "".join(lines), ""
+
+
+def _held_to(name: str, path: str) -> str:
+    asked = practice.conditions(practice.read(path)["goal"])
+    says = "how to meet each of these lies there, and what you make answers yes to each"
+    return f"{name}: {path} ({says})\n" + "".join(f"- {each['what']}\n" for each in asked)
 
 
 def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:

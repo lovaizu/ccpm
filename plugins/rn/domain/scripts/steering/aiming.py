@@ -19,6 +19,8 @@ _KEPT_ACROSS_AIMS = (
     "asks",
     "awaited",
     "untold",
+    "made",
+    "inspected",
 )
 
 

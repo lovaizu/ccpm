@@ -394,6 +394,13 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
     return text_of([*work, *place, task, *what_for, *things])
 
 
+def held_to(folder: str, practice: dict[str, Any]) -> str:
+    says = "how to meet each of these lies there, and what you make answers yes to each"
+    factors = practice["goal"]["critical_success_factors"]
+    asked = [each["what"] for factor in factors for each in factor["necessary_conditions"]]
+    return "\n".join([f"Best practice: {folder} ({says})", *(f"- {each}" for each in asked), ""])
+
+
 def scratch_of(work: WorkPlace, part: str) -> str:
     folder = os.path.join(temporary(work, "rn"), part)
     return f"{folder} (all that you make outside `Worktree` goes in here, and rn removes it)"
@@ -1817,7 +1824,7 @@ def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
     made: WorkPlace,
 ) -> None:
     """Given a work in its inspection, whose inspector has ended.
-    When what's due is asked, a mend is committed, the work is signed, and the inspector is started
+    When what's due is asked, a mend is committed, an aim adds a decision, the work is signed, and the inspector is started
     and ends again.
     Then the inspector is due only from the mend until its new end, the signing is refused in
     between, naming the mended file, and the second start names the commit that the first read, so
@@ -1829,6 +1836,7 @@ def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
     tester = (0, "start\tacceptance-tester\n", "")
     assert call(made, "due") == tester
     committed(made, {"src/total.py": "TOTAL = 1\n"})
+    assert call(made, "aim", words=json.dumps({"decisions": ["Print in yen."]}))[0] == 0
     assert call(made, "due") == (0, INSPECT, "")
     code, _, err = call(made, "mark", "signed")
     assert (code, "the inspection: src/total.py;" in err) == (1, True)
@@ -1875,11 +1883,14 @@ def test_the_maker_and_the_inspector_get_the_best_practice_of_each_kind_the_user
 ) -> None:
     """Given a closed task of the kind code, a canceled one of the kind prompt, one of a kind that
     rn no longer has, and the user's own best practice for the kind readme.
-    When the orchestrator makes a readme that no plan holds, and then the inspector starts.
+    When the orchestrator makes a readme that no plan holds, an aim adds a decision, and then the
+    inspector starts.
     Then the orchestrator gets the user's best practice, and the inspector gets the code's of rn and
     the user's for the readme alone."""
     own = os.path.join(made.worktree, ".rn", "best-practices", "readme")
-    write_files(own, {"best-practice.json": "{}"})
+    readme = rn_files.practice("readme")
+    readme["goal"]["critical_success_factors"][0]["necessary_conditions"][0]["what"] = "Ours?"
+    rn_files.write_json(os.path.join(own, "best-practice.json"), readme)
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     task = {**rn_files.tasks()[0], "kind": "code", "closed": "completed"}
     others = [
@@ -1889,8 +1900,10 @@ def test_the_maker_and_the_inspector_get_the_best_practice_of_each_kind_the_user
     rn_files.write_json(made.closed, {"tasks": [task, *others]})
     given = call(made, "make", "guide", "readme", words="案内: 使い方を伝えるため")
     scratch = f"Scratch: {scratch_of(made, 'guide')}\n"
-    assert given == (0, f"{scratch}Best practice: {own}\n", "")
+    assert given == (0, f"{scratch}{held_to(own, readme)}", "")
     call(made, "done", "guide")
+    decided = {"decisions": ["Print in yen."]}
+    assert call(made, "aim", words=json.dumps(decided))[0] == 0
     line = call(made, "start", "inspector")[1]
     kinds = f"Best practice: {practice_of('code')}; Best practice: {own}\n"
     assert line.endswith(f"; Steering: {made.steering}; {kinds}")
@@ -1976,7 +1989,7 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     what waited for it can start."""
     steering(made, rn_files.steering())
     scratch = f"Scratch: {scratch_of(made, rn_files.COMMAND_ID)}\n"
-    code = f"Best practice: {practice_of('code')}\n"
+    code = held_to(practice_of("code"), rn_files.practice("code"))
     assert call(made, "make", rn_files.COMMAND_ID) == (0, scratch + code, "")
     assert rn_files.held_steering(made)["running"] == [
         {"part": rn_files.COMMAND_ID, "role": "orchestrator"}
