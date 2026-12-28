@@ -23,7 +23,7 @@ under `As a role that makes a deliverable` what holds of your work beside these.
    purposes, those it has already with the new one, and meets each loss in `<round>/before.md` that
    lies in its part, so that it's of one piece, not a new thing laid on top of the old.
 3. The deliverable brings its people to the outcome by what the task says, made along that design
-   and by `<best practice>/best-practice.json` with the template it names. What the last Round's
+   and by `<best practice>/best-practice.json` with any template it names. What the last Round's
    `evaluator.json` found short, and the remedies the steering holds, are mended, and each part that
    its people already use or a trial found serving them stays as it is, as they rely on it. Each
    thing it says or does holds in the repository as it stands, or is marked `TODO(rn@ccpm):` in the
