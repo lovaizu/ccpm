@@ -6,17 +6,15 @@ Answer = tuple[int, str, str]
 
 
 class Refused(Exception):
-    pass
+    exit_code = 1
 
 
 class CantRun(Exception):
-    pass
+    exit_code = 2
 
 
 def answered(script: str, call: Callable[[], Answer]) -> Answer:
     try:
         return call()
-    except Refused as refused:
-        return 1, "", f"{script}: {refused}\n"
-    except CantRun as stopped:
-        return 2, "", f"{script}: {stopped}\n"
+    except (Refused, CantRun) as stopped:
+        return stopped.exit_code, "", f"{script}: {stopped}\n"
