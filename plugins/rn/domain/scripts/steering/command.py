@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from collections.abc import Callable, Sequence
 
 import form
@@ -203,12 +204,26 @@ def _start(
     """All or none, as a part marked as running that the answer doesn't name would never start."""
     steering = flow.moved(kept.held(work, _schemas(plugin_root)))
     lines = []
-    # A task waits while a design or a plan is due, so those that make them start first.
-    for part in sorted(parts, key=lambda each: (each not in running.OF_RN, parts.index(each))):
-        steering, line = start.started(work, steering, part, stdin, plugin_root)
-        lines.append(line)
+    before = _folders(work, parts)
+    try:
+        # A task waits while a design or a plan is due, so those that make them start first.
+        for part in sorted(parts, key=lambda each: (each not in running.OF_RN, parts.index(each))):
+            steering, line = start.started(work, steering, part, stdin, plugin_root)
+            lines.append(line)
+    except Wrong:
+        # A task with a folder of its own counts as begun, so none stays of a start refused.
+        for folder in _folders(work, parts) - before:
+            shutil.rmtree(folder, ignore_errors=True)
+        raise
     kept.written(work, steering)
     return 0, "".join(lines), ""
+
+
+def _folders(work: WorkPlace, parts: Sequence[str]) -> set[str]:
+    """Each task's own, and those of its Rounds."""
+    roots = [rounds.folder_of(work, each) for each in parts if each.isdigit()]
+    inside = [each.path for root in roots if os.path.isdir(root) for each in os.scandir(root)]
+    return {*(root for root in roots if os.path.isdir(root)), *inside}
 
 
 def _due(work: WorkPlace, plugin_root: str) -> Answer:

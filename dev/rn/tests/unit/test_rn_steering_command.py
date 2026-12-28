@@ -1481,6 +1481,16 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
     )
 
 
+def test_a_start_refused_leaves_no_task_begun(made: WorkPlace) -> None:
+    """Given the walkthrough's steering, whose command can start.
+    When the command is started with an id that no task has.
+    Then it gives 1, and the command has no folder, which would count as begun."""
+    steering(made, rn_files.steering())
+    code, _, err = call(made, "start", rn_files.COMMAND_ID, "009")
+    assert (code, "no task has the id" in err) == (1, True)
+    assert not os.path.exists(os.path.join(made.tasks, rn_files.COMMAND_ID))
+
+
 def test_parts_started_at_once_start_all_or_none_those_that_plan_first(made: WorkPlace) -> None:
     """Given the walkthrough's steering with a fact that waits for a plan.
     When a decomposer is started with an id that no task has, then the guide with a decomposer named
