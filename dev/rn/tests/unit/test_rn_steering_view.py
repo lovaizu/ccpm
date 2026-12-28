@@ -8,6 +8,7 @@ import pytest
 import rn_files
 from host import run
 from place import WorkPlace
+from repo_files import git
 from steering import running, view, words
 from steering.command import main
 
@@ -124,10 +125,12 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
 
 
 def test_the_merge_after_the_flow_ended_stands_in_the_inspection(made: WorkPlace) -> None:
-    """Given a work whose flow has ended, with no task left.
+    """Given a work whose flow has ended, with no task left and both parts of its inspection over.
     When `steering say` is given the merge to ask for.
     Then the line stands in the inspection, and none is left, with nothing it waits for."""
-    value = {**rn_files.flowing([], rn_files.standing_at(None)), "end": END}
+    head = git(made.worktree, "rev-parse", "HEAD").strip()
+    over = {"end": END, "inspected": head, "judged": head}
+    value = {**rn_files.flowing([], rn_files.standing_at(None)), **over}
     assert say(made, value, "マージしてください。") == (
         "方向付け › アーキテクチャ › 構築 › リファクタリング › **[インスペクション]**\n"
         "使う人の立場で全体を試し、マージできる状態かを確かめます。\n"
@@ -240,7 +243,7 @@ def test_the_inspection_alone_is_left_once_the_plan_is_done_before_the_way_is_ag
     merge, and doesn't say that the work isn't divided yet."""
     value = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"))
     value = {**value, "end": END, "planned": {"completed": 0, "decisions": 1}}
-    assert view.message(value).endswith("**残り:** 2件\n")
+    assert view.message(value, running.INSPECTS).endswith("**残り:** 2件\n")
 
 
 @pytest.mark.parametrize("language", sorted(words.KNOWN))

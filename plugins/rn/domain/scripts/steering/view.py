@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
 from steering import designing, running
@@ -11,7 +12,7 @@ from steering.words import Words, of
 _BETWEEN_PHASES = " › "
 
 
-def message(steering: Steering, seen: bool = False) -> str:
+def message(steering: Steering, lacks: Collection[str] = ()) -> str:
     words = of(steering["flow"])
     proposed = _proposal(steering, words) if proposes(steering) else ""
     count = len(designing.undecided(steering))
@@ -20,9 +21,9 @@ def message(steering: Steering, seen: bool = False) -> str:
     parts = [
         _where(steering, words),
         _titled(words["for_you"], asks, words),
-        *_as_it_is(steering, seen, words),
+        *_as_it_is(steering, lacks, words),
         _titled(words["in_progress"], _list(_shown(steering, words)), words),
-        f"**{words['left']}:** {_left(steering, seen, words)}",
+        f"**{words['left']}:** {_left(steering, lacks, words)}",
     ]
     if "untold" in steering and not proposed:
         purpose = steering["purpose"]
@@ -101,26 +102,26 @@ def _list(parts: list[dict[str, Any]]) -> str:
     )
 
 
-def _as_it_is(steering: Steering, seen: bool, words: Words) -> list[str]:
-    if "left" not in steering or _to_do(steering, seen):
+def _as_it_is(steering: Steering, lacks: Collection[str], words: Words) -> list[str]:
+    if "left" not in steering or _to_do(steering, lacks):
         return []
     return [_titled(words["as_it_is"], "\n".join(f"- {each}" for each in steering["left"]), words)]
 
 
-def _to_do(steering: Steering, seen: bool) -> set[str]:
+def _to_do(steering: Steering, lacks: Collection[str]) -> set[str]:
     return {
         *(each["id"] for each in [*steering["tasks"], *steering.get("findings", [])]),
         *running.ids(steering),
-        *running.to_inspect(steering, seen),
+        *lacks,
     }
 
 
-def _left(steering: Steering, seen: bool, words: Words) -> str:
+def _left(steering: Steering, lacks: Collection[str], words: Words) -> str:
     tasks, open_plan = {each["id"] for each in steering["tasks"]}, unplanned(steering)
     before_a_plan = "planned" not in steering and steering["flow"].get("at") in BASIC[:2]
     if not tasks and (open_plan or before_a_plan):
         return words["not_divided"]
     coarse = any("coarse" in each for each in steering["tasks"])
-    said = words["count_so_far" if coarse else "count"].format(len(_to_do(steering, seen)))
+    said = words["count_so_far" if coarse else "count"].format(len(_to_do(steering, lacks)))
     waits = "" if open_plan else " ".join(steering.get("end", "").split())
     return f"{said} ({waits})" if tasks and waits else said

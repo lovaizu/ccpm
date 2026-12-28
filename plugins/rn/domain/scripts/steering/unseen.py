@@ -8,6 +8,7 @@ from place import WorkPlace
 
 from steering.designing import Steering
 
+READ_AT = {"inspector": "inspected", "acceptance-tester": "judged"}
 _LOCKS = (":(exclude,glob)**/*.lock", ":(exclude,glob)**/*-lock.*")
 _MADE_BY_A_PROGRAM = "linguist-generated"
 _SET = ("set", "true")
@@ -27,9 +28,16 @@ def inspected(work: WorkPlace, steering: Steering, host: Host) -> str | None:
     return str(commit) if held.code == 0 else None
 
 
-def left(work: WorkPlace, steering: Steering, host: Host) -> list[str] | None:
-    if "inspected" not in steering:
-        return None
+def waits(work: WorkPlace, steering: Steering, host: Host) -> dict[str, str]:
+    lacks = {part: "none has ended" for part, read in READ_AT.items() if read not in steering}
+    if "inspector" not in lacks:
+        unread = _unread(work, steering, host)
+        if unread:
+            lacks["inspector"] = f"none has read what changed since: {', '.join(unread)}"
+    return {part: lacks[part] for part in READ_AT if part in lacks}
+
+
+def _unread(work: WorkPlace, steering: Steering, host: Host) -> list[str]:
     commit = inspected(work, steering, host)
     if commit is None:
         return ["all of it, as the branch no longer holds the commit that the inspector read"]

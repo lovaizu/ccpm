@@ -32,6 +32,11 @@ LEARNED = (
     " alone until `decisions` holds it, for whoever goes on from the record and for the merge's"
     " request.\n"
 )
+FOUND = (
+    "What you leave of the findings stands word for word in the message that asks for the merge,"
+    " the one place where the user reads of it. What costs less to mend than to read there is"
+    " mended.\n"
+)
 MERGE_ASKED = (
     "The work stands at its inspection, and no part of it runs now. Its merge goes by whether"
     " the acceptance test found the people it's for closer to the work's purpose than without"
@@ -44,9 +49,10 @@ MERGE_ASKED = (
     " Where they're asked for its merge, they decide on it from this alone: first what changes"
     " for the people it's for; what was tried in those people's place, what they reached by it,"
     " and what a new try showed after a mend; how far that reaches the purpose, and where it"
-    " falls short; then what's weak in it. The steps that it went through, such as a review or a"
-    " check that passed, they've left to you. The pull request is a draft until they mark it"
-    " ready. What's said has to be known of the work as the remote holds it now, not as it was"
+    " falls short; then what's weak in it, but for the findings that you left, which `steering say`"
+    " lists below your words. The steps that it went through, such as a review or a check that"
+    " passed, they've left to you. The pull request stays a draft, as only they mark it ready."
+    " What's said has to be known of the work as the remote holds it now, not as it was"
     " before the last mend, and whatever you or a part of yours left behind is yours to clear,"
     " never theirs.\n"
 )

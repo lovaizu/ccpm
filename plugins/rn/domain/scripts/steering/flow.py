@@ -63,6 +63,15 @@ def signed(steering: Steering) -> Steering:
     return marked
 
 
+def inspected_again(steering: Steering) -> Steering:
+    marked = copy.deepcopy(steering)
+    if "at" not in marked["flow"]:
+        last = marked["flow"]["phases"][-1]
+        last["word"] = "awaited"
+        marked["flow"]["at"] = last["phase"]
+    return marked
+
+
 def advanced(steering: Steering) -> Steering:
     marked = copy.deepcopy(steering)
     flow = marked["flow"]

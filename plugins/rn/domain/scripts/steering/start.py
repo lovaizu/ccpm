@@ -17,6 +17,7 @@ from steering import (
     closed,
     designing,
     findings,
+    flow,
     kinds,
     pending,
     planning,
@@ -85,7 +86,8 @@ def inspection_started(
     findings.cleared(work, role)
     said = _said(role, [*given, ("Findings", work.findings(role))])
     commit = unseen.head(work, host)
-    return running.begun(pending.undivided(steering), role, commit=commit), said
+    marked = flow.inspected_again(pending.undivided(steering))
+    return running.begun(marked, role, commit=commit), said
 
 
 def _of_the_change(

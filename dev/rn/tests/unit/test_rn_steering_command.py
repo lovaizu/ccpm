@@ -14,7 +14,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import AGREED, LEARNED, MERGE_ASKED, THEIRS_GONE, TO_KNOW, USAGE, main
+from steering.command import AGREED, FOUND, LEARNED, MERGE_ASKED, THEIRS_GONE, TO_KNOW, USAGE, main
 
 FOLDER = f".rn/{rn_files.NAME}"
 NAMED = {"name": "2ページ目", "for": "長い明細も印刷できるようにするため"}
@@ -366,6 +366,8 @@ COMMAND_DUE = task_line(rn_files.COMMAND_ID, rn_files.TASKS[0]["name"])
 GUIDE_DUE = task_line(rn_files.GUIDE_ID, rn_files.TASKS[1]["name"])
 AGREE = "agree\tthe purpose, the intent, or the way with the user\n"
 INSPECT = "start\tinspector\nstart\tacceptance-tester\n"
+MERGE = f"{MERGE_ASKED}merge\tpropose it to the user\n"
+SIGN = f"{MERGE_ASKED}merge\t`steering mark <work> signed`, then propose it to the user\n"
 
 
 def rounds_of(work: WorkPlace) -> str:
@@ -822,26 +824,84 @@ def todo_left(made: WorkPlace) -> None:
 
 
 def test_a_claim_of_the_work_whole_with_a_todo_left_is_refused(made: WorkPlace) -> None:
-    """Given a steering standing in the inspection, with no task left, and the work's guide still
-    holding a `TODO(rn@ccpm):`.
+    """Given a steering standing in the inspection, with its two parts over and no task left, and
+    the work's guide still holding a `TODO(rn@ccpm):`.
     When the work is marked signed.
     Then it gives 1 naming the TODO's place, and changes nothing, as nothing reaches the user as
     whole while a part of it is missing."""
     todo_left(made)
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    inspected(made)
+    before = rn_files.held_steering(made)
     code, _, err = call(made, "mark", "signed")
     named = f"marked `{MARK}`, at {rn_files.GUIDE}:3: {MARK} the rules." in err
-    assert (code, named, unchanged(made)) == (1, True, True)
+    assert (code, named, rn_files.held_steering(made)) == (1, True, before)
 
 
 def test_the_inspections_pass_ends_the_flow(made: WorkPlace) -> None:
-    """Given a steering standing in the inspection, its pass awaited, with no task left.
-    When the work is marked signed.
-    Then the flow has ended, and the merge is due."""
+    """Given a work in its inspection, both parts of which have ended, with no task left.
+    When what's due is asked, then the work is marked signed.
+    Then the merge is due with what its request takes, the pull request staying a draft among it, at
+    first by way of the sign, and the flow has ended after."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
-    flow = rn_files.standing_at(None)
-    assert call(made, "mark", "signed") == (0, MERGE_ASKED + "merge\tpropose it to the user\n", "")
-    assert rn_files.held_steering(made) == rn_files.flowing([], flow)
+    inspected(made)
+    assert call(made, "due") == (0, SIGN, "")
+    assert "stays a draft, as only they mark it ready" in SIGN
+    assert call(made, "mark", "signed") == (0, MERGE, "")
+    assert rn_files.held_steering(made)["flow"] == rn_files.standing_at(None)
+
+
+@pytest.mark.parametrize("at", ["inspection", None])
+def test_an_inspection_that_never_ended_holds_the_merge_back(
+    made: WorkPlace, at: str | None
+) -> None:
+    """Given a work with no task left, in its inspection, or with a flow that an older rn ended.
+    When its inspector and acceptance-tester start and are closed as failed, and what's due, the
+    sign, and the message are asked.
+    Then both are due again and no merge is, the sign is refused naming both, and the message counts
+    them as left."""
+    steering(made, rn_files.flowing([], rn_files.standing_at(at)))
+    call(made, "start", "inspector", "acceptance-tester")
+    call(made, "done", "inspector")
+    assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
+    code, _, err = call(made, "mark", "signed")
+    both = "inspector: none has ended; acceptance-tester: none has ended" in err
+    assert (code, both) == (1, True)
+    assert call(made, "say")[1].endswith("**残り:** 2件\n")
+
+
+def test_a_mend_after_the_merge_was_asked_is_read_before_it_is_asked_anew(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose inspection was signed, with the merge asked for.
+    When the orchestrator makes a mend that the user asked for, commits it, and says it's done, and
+    then the inspector starts and ends.
+    Then no merge is due while the mend is made, the inspector alone is due after it and counted as
+    left, reading only what came since, and the merge is due once more after its end."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    inspected(made)
+    read = rn_files.held_steering(made)["inspected"]
+    call(made, "mark", "signed")
+    call(made, "make", "fix", "code", words="合計の直し: 円で出すため")
+    assert call(made, "due") == (0, "", "")
+    committed(made, {"src/total.py": "TOTAL = 1\n"})
+    assert call(made, "done", "fix") == (0, f"{LEARNED}start\tinspector\n", "")
+    assert call(made, "say")[1].endswith("**残り:** 1件\n")
+    assert f"; Inspected before: {read}; " in call(made, "start", "inspector")[1]
+    inspector_ends(made)
+    assert call(made, "due") == (0, SIGN, "")
+    assert call(made, "mark", "signed") == (0, MERGE, "")
+
+
+def test_the_inspection_of_a_work_whose_closed_tasks_name_no_phase_starts(made: WorkPlace) -> None:
+    """Given a work whose closed task an rn wrote before tasks had a phase.
+    When the inspector and the acceptance-tester start.
+    Then both do, with the best practice of what the task made."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    task = {"id": "001", "task": "Print one invoice.", "kind": "code", "closed": "completed"}
+    rn_files.write_json(made.closed, {"tasks": [task]})
+    code, out, _ = call(made, "start", "inspector", "acceptance-tester")
+    assert (code, f"Best practice: {practice_of('code')}; " in out) == (0, True)
 
 
 def test_a_new_target_after_the_flow_ended_opens_its_inception_in_its_place(
@@ -868,10 +928,10 @@ def test_a_new_target_after_the_flow_ended_opens_its_inception_in_its_place(
 def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPlace) -> None:
     """Given a designed work whose facts wait for a plan, and no task, as the orchestrator made it
     whole.
-    When the inspector starts, and the message is asked, then once it ended, asked again.
+    When the inspector starts and fails, then both parts of the inspection end.
     Then the work stands in the inspection with no fact, as no plan would ever take it and the work
     would else stand still before its inspection, what the merge needs known is told at the start,
-    what the merge's request is to say only once nothing inspects, and it can be signed."""
+    and once both parts of the inspection ended it can be signed."""
     at = rn_files.standing_at("architecture")
     steering(made, {**rn_files.flowing([], at), "facts": ["A fact."]})
     assert "slowest of all" in call(made, "start", "inspector")[2]
@@ -879,9 +939,8 @@ def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPl
         "facts" in rn_files.held_steering(made),
         rn_files.held_steering(made)["flow"]["at"],
     ) == (False, "inspection")
-    assert "its merge" not in call(made, "say")[2]
-    assert call(made, "done", "inspector") == (0, MERGE_ASKED + INSPECT, "")
-    assert "its merge" in call(made, "say", words="Merge it?")[2]
+    assert call(made, "done", "inspector") == (0, INSPECT, "")
+    inspected(made)
     assert call(made, "mark", "signed")[0] == 0
 
 
@@ -899,7 +958,7 @@ def test_the_scratch_of_the_work_alone_is_gone_once_its_inspection_is_signed(
     other = temporary(WorkPlace(str(tmp_path / "another"), made.name), "rn")
     write_files(other, {"001/kept.txt": "kept"})
     write_files(root, {"acceptance-tester/copy/a.txt": "x"})
-    call(made, "done", "acceptance-tester")
+    inspected(made)
     assert os.path.isfile(os.path.join(root, "acceptance-tester/copy/a.txt"))
     assert call(made, "mark", "signed")[0] == 0
     assert not os.path.exists(root)
@@ -1036,7 +1095,8 @@ def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
         False,
     )
     ended = rn_files.standing_at(None, phases=rn_files.OLDER_COURSE, language="ja")
-    assert call(made, "mark", "signed") == (0, MERGE_ASKED + "merge\tpropose it to the user\n", "")
+    inspected(made)
+    assert call(made, "mark", "signed") == (0, MERGE, "")
     assert rn_files.held_steering(made)["flow"] == ended
 
 
@@ -1777,7 +1837,7 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
     assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
-    assert call(made, "done", "search") == (0, LEARNED + MERGE_ASKED + INSPECT, "")
+    assert call(made, "done", "search") == (0, LEARNED + INSPECT, "")
     assert "running" not in rn_files.held_steering(made)
 
 
@@ -1815,6 +1875,13 @@ def ends(work: WorkPlace, role: str = "inspector") -> tuple[int, str, str]:
     return role_main(["ended"], json.dumps(given), rn_files.RN)
 
 
+def inspected(work: WorkPlace) -> None:
+    for role in ("inspector", "acceptance-tester"):
+        if role not in runs(work):
+            call(work, "start", role)
+        inspector_ends(work, role=role)
+
+
 def committed(work: WorkPlace, files: dict[str, str]) -> None:
     write_files(work.worktree, files)
     git(work.worktree, "add", "-A")
@@ -1840,10 +1907,12 @@ def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
     assert call(made, "aim", words=json.dumps({"decisions": ["Print in yen."]}))[0] == 0
     assert call(made, "due") == (0, INSPECT, "")
     code, _, err = call(made, "mark", "signed")
-    assert (code, "the inspection: src/total.py;" in err) == (1, True)
+    assert (code, "none has read what changed since: src/total.py;" in err) == (1, True)
     assert f"; Inspected before: {first}; Findings: " in call(made, "start", "inspector")[1]
     inspector_ends(made)
     assert call(made, "due") == tester
+    call(made, "start", "acceptance-tester")
+    inspector_ends(made, role="acceptance-tester")
     assert call(made, "mark", "signed")[0] == 0
 
 
@@ -1867,7 +1936,7 @@ def test_each_finding_waits_until_it_is_mended_or_left_with_what_the_user_reads(
     inspector_ends(made, SLOW, role="acceptance-tester")
     slow = "They wait a minute. (the first print)\n"
     due = f"weigh\tf1\tComments go stale. (src/a.py:1, src/b.py:2)\nweigh\tf2\t{slow}"
-    assert call(made, "due") == (0, f"{due}weigh\tf3\t{slow}", "")
+    assert call(made, "due") == (0, f"{FOUND}{due}weigh\tf3\t{slow}", "")
     assert not os.path.exists(made.findings("inspector"))
     code, _, err = call(made, "mark", "signed")
     assert (code, "f1\tComments go stale." in err) == (1, True)

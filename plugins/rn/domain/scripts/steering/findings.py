@@ -9,11 +9,10 @@ import form
 from fault import Wrong
 from place import WorkPlace
 
-from steering import running
+from steering import running, unseen
 from steering.designing import Steering
 
 SETTLES = ("mended", "left")
-_READ_AT = {"inspector": "inspected", "acceptance-tester": "judged"}
 
 
 def taken_in(work: WorkPlace, steering: Steering, role: str, schemas: str) -> Steering:
@@ -27,7 +26,7 @@ def taken_in(work: WorkPlace, steering: Steering, role: str, schemas: str) -> St
     found = form.held(path, schema, "what you found")["findings"]
     marked = running.done(steering, role)
     if "commit" in started:
-        marked[_READ_AT[role]] = started["commit"]
+        marked[unseen.READ_AT[role]] = started["commit"]
     waiting = marked.pop("findings", [])
     after = max((int(each["id"][1:]) for each in waiting), default=0)
     new = [{"id": f"f{after + at}", "by": role, **each} for at, each in enumerate(found, 1)]

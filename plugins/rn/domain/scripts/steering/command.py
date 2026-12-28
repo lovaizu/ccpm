@@ -35,6 +35,7 @@ from steering.designing import Steering
 from steering.notices import (
     AGREED,
     AS_BEGUN,
+    FOUND,
     LEARNED,
     MERGE_ASKED,
     NOTHING_ASKED,
@@ -63,7 +64,7 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering weigh <work> <finding>... <mended|left>   (what became of the findings that `due`
                                                            names, one answer for all that share it;
                                                            for left, on stdin, what stays as it is
-                                                           and why, as the user reads it)
+                                                           and why, which `say` shows the user)
        steering make <work> <task>...   (what you make by yourself of the tasks that `due` names;
                                          prints for each the best practice to make it by)
        steering make <work> <part> <kind>   (a part that no plan holds yet, by a name of your own,
@@ -277,7 +278,7 @@ def _after(work: WorkPlace, steering: Steering, call: _Call) -> Answer:
     lines = _due_lines(work, steering, call.host)
     idle = all(each.startswith("waits\t") for each in lines.splitlines())
     told = _as_planned(work, steering, call.schemas) if idle else ""
-    return 0, (MERGE_ASKED if _nears_the_merge(steering) else "") + lines, told
+    return 0, lines, told
 
 
 def _aside(work: WorkPlace, call: _Call) -> Answer:
@@ -320,22 +321,16 @@ def _say(work: WorkPlace, call: _Call) -> Answer:
             f"the user would read that nothing waits for them, while this does: {undecided}; run"
             " this again with the first that they can decide now on stdin, in their language"
         )
-    said = view.message(steering, _seen(work, steering, call.host))
+    said = view.message(steering, unseen.waits(work, steering, call.host))
     steering.pop("untold", None)
     kept.written(work, steering)
     told = UNSEEN + (OPENS_WITH if "asks" in steering else NOTHING_ASKED)
-    if _nears_the_merge(steering):
-        told += MERGE_ASKED
     named = [each["part"] for each in steering.get("running", []) if "name" in each]
     return 0, said, told + (AS_BEGUN.format(", ".join(named)) if named else "")
 
 
 def _undecided(steering: Steering) -> str:
     return "; ".join(each["question"] for each in designing.undecided(steering))
-
-
-def _nears_the_merge(steering: Steering) -> bool:
-    return steering["flow"].get("at") in (None, "inspection") and not running.ids(steering)
 
 
 def _mark(work: WorkPlace, call: _Call) -> Answer:
@@ -361,19 +356,17 @@ def _signed(work: WorkPlace, call: _Call) -> Answer:
     if "findings" in held:
         waiting = "; ".join(findings.lines(held))
         raise Wrong(f"no one has said by `steering weigh` what became of a finding: {waiting}")
-    changed = unseen.left(work, held, call.host)
-    if changed:
-        raise Wrong(
-            f"no one but its maker has met what changed since the inspection: {', '.join(changed)};"
-            " start the inspector again, which reads that alone"
-        )
+    lacks = unseen.waits(work, held, call.host)
+    if lacks:
+        said = "; ".join(f"{part}: {why}" for part, why in lacks.items())
+        raise Wrong(f"the inspection isn't over, so start what it lacks: {said}")
     left = todo.left(work.worktree, call.host)
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     kept.written(work, steering)
     scratch.removed(work)
-    return 0, MERGE_ASKED + _due_lines(work, steering, call.host), ""
+    return 0, _due_lines(work, steering, call.host), ""
 
 
 def _start(work: WorkPlace, call: _Call) -> Answer:
@@ -422,13 +415,13 @@ def _as_planned(work: WorkPlace, steering: Steering, schemas: str) -> str:
     return OF_THEN.format(*since)
 
 
-def _seen(work: WorkPlace, steering: Steering, host: Host) -> bool:
-    return unseen.left(work, steering, host) == []
-
-
 def _due_lines(work: WorkPlace, steering: Steering, host: Host) -> str:
     begun = {each["id"] for each in steering["tasks"] if rounds.begun(work, each["id"])}
-    return "".join(f"{each}\n" for each in due.due(steering, begun, _seen(work, steering, host)))
+    lines = due.due(steering, begun, unseen.waits(work, steering, host))
+    told = FOUND if "findings" in steering else ""
+    if any(each.startswith(due.MERGE) for each in lines):
+        told = MERGE_ASKED
+    return told + "".join(f"{each}\n" for each in lines)
 
 
 _SUBCOMMANDS = {

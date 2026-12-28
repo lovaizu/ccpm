@@ -133,24 +133,16 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     ]
 
 
-@pytest.mark.parametrize(
-    ("at", "lines"),
-    [
-        ("inspection", ["start\tinspector", "start\tacceptance-tester"]),
-        (None, ["merge\tpropose it to the user"]),
-    ],
-    ids=["inspection", "merge"],
-)
-def test_once_no_task_is_left_the_inspection_then_the_merge_is_due(
-    at: str | None, lines: list[str]
+@pytest.mark.parametrize("at", ["inspection", None])
+def test_once_no_task_is_left_what_the_inspection_lacks_is_due_before_the_merge(
+    at: str | None,
 ) -> None:
-    """Given a steering with no task left, standing in the inspection, its pass awaited, or with its
-    flow ended.
-    When what's due is asked.
-    Then the inspector and the acceptance-tester, or the merge, are due, each part of the inspection
-    due until it's signed, as the record can't tell whether it ended well."""
-    flow = rn_files.standing_at(at)
-    assert due(rn_files.flowing([], flow), set()) == lines
+    """Given a steering with no task left, standing in the inspection, or with its flow ended.
+    When what's due is asked while the inspection lacks its inspector, and once it lacks nothing.
+    Then the inspector is due alone, and the merge after."""
+    held = rn_files.flowing([], rn_files.standing_at(at))
+    assert due(held, set(), ["inspector"]) == ["start\tinspector"]
+    assert [each.partition("\t")[0] for each in due(held, set())] == ["merge"]
 
 
 def test_a_fact_no_decomposer_was_started_with_makes_the_plan_due_first() -> None:
