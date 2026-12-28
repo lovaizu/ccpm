@@ -9,7 +9,7 @@
       "id": "N11",
       "about": "the whole",
       "what": "Does each line serve a newcomer's decision on the product, their start with it, or, as a link, where they go next?",
-      "why": "A newcomer comes to the README to decide and to start, and each line that serves neither buries one that does. A README that takes in a line for each change of the product grows with the product, not with what a newcomer asks.",
+      "why": "A newcomer comes to the README to decide and to start, and each line that serves neither buries one that does. A README that takes in a line for each change of the product grows with the product, not with what a newcomer asks. [GitHub's page on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) likewise keeps in a README only what's needed to get started, but counts contributing too, which here takes a link at most, as a newcomer neither decides nor starts by it.",
       "items": [
        "To hold the README to the reader's decision and start, name for each line, new or already there, what a newcomer decides by it, does with it to start, or opens by it next, and keep only the lines for which you can name one.",
        "Leave what a reader needs only once they use the product, such as how to change a setting or what happens in a rare case, to the product as it's used and to the documents that the README links, and how its inside works, such as which CI job waits for which, to the code that shows it.",
@@ -18,47 +18,46 @@
      },
      {
       "id": "N1",
-      "about": "the opening",
+      "about": "`<Product>`",
       "what": "Does the opening say what the product is, who it's for, and what it lets them achieve?",
-      "why": "Most readers decide from the opening alone whether to read on, so it lets a newcomer tell within a few sentences whether the product is for them.",
+      "why": "Most readers decide from the opening alone whether to read on, so it lets a newcomer tell within a few sentences whether the product is for them. [GitHub's page on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) asks a README to say what the project does and why it's useful, and [Nielsen Norman Group's study of page visits](https://www.nngroup.com/articles/how-long-do-users-stay-on-web-pages/) found that people often leave a page within 10 to 20 seconds, and stay far longer on one that states its value clearly.",
       "items": [
-       "Take from the decisions agreed for the README the people the product is for, named by the work they want done, narrowly enough that a reader outside the role can tell it isn't for them, such as `you keep a Python library that others install` in place of `you write Python`.",
-       "Take from that role's objective what they achieve with the product, as an end they reach in their own work, not a feature, such as `release without breaking the code of those who use your library` in place of `checks for semantic versioning`.",
-       "Take from the concept's one way the one thing the product gives the reader, in words the reader already uses, such as `finds each change in a release that breaks code that calls it`.",
+       "To name whom the opening speaks to, read whatever there says who the product is for, such as an issue, the manifest's description, or the product's documents, and ask where nothing says it. Name them by the work they want done, narrowly enough that a reader outside the role can tell it isn't for them, such as `you keep a Python library that others install` in place of `you write Python`.",
+       "To name what they gain, take what they want to reach in their own work, not a feature, such as `release without breaking the code of those who use your library` in place of `checks for semantic versioning`.",
+       "To name what the product gives for that, take the one way by which it brings them there, from how it works and what is said of it, in words the reader already uses, such as `finds each change in a release that breaks code that calls it`.",
        "Open the product's manifest, such as plugin.json or pyproject.toml.",
        "Name the kind of thing the reader installs, as the manifest shows it, by the word they already use for things of that kind, such as a command-line tool or a Claude Code plugin, so that they have something to compare it with.",
        "Write the opening by the template from these, each sentence on the reader's work and what the product gives them in it, as the reader decides from these and How it works holds the parts.",
-       "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, and what they achieve with it. Where it does, delete that sentence.",
-       "Read the opening as someone outside the role, such as, for a tool for those who publish libraries, a developer of an app who publishes none. If they couldn't tell that the product isn't for them, name the role's work more narrowly."
+       "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, and what they achieve with it. Where it does, delete that sentence."
       ]
      },
      {
       "id": "N2",
       "about": "Non-goals",
       "what": "Does the README list each thing that a reader bringing the role's work would count on the product to do but it doesn't, and only those whose lack would turn away a reader who needs them?",
-      "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it.",
+      "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it. No standard for READMEs asks for it. It takes the non-goals of [design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), things that could reasonably be goals but are chosen not to be, to the reader, who otherwise expects them.",
       "items": [
        "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader bringing the role's work to this product would count on too.",
        "Add what the opening's benefit leads a reader to expect on the way to that end, such as undoing its changes, from a tool that edits files.",
        "Where the product has an issue tracker, add each request it closed without doing, such as one labeled `wontfix`.",
        "For each expectation, find whether the product meets it, in its commands and settings in the manifest and code, or by trying it.",
        "For each expectation it doesn't meet, ask whether a reader who needs it would decide against the product, and keep only those.",
-       "For each expectation kept that the agreed decisions neither give the users nor rule out, end with `point`, asking `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
-       "Keep each expectation that the agreed decisions rule out or the user answers no to for Non-goals. Take each that the user answers yes to out of Non-goals, as what doesn't work yet for the opening's status.",
+       "For each expectation kept that nothing there says the product will meet or leave out, ask the user `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
+       "Keep each expectation that the repository already rules out or the user answers no to for Non-goals. Take each that the user answers yes to out of Non-goals, as what doesn't work yet for the opening's status.",
        "List each kept expectation as a thing the product doesn't do.",
        "Where the product meets the need another way, say so in the same item, such as `doesn't undo its changes: commit before you run it, and git brings them back`."
       ]
      },
      {
       "id": "N3",
-      "about": "the opening",
+      "about": "`<Product>`",
       "what": "Does the README say at the top where the product isn't ready for use yet?",
-      "why": "A reader who builds on a product that isn't ready finds out before their work depends on it, not after.",
+      "why": "A reader who builds on a product that isn't ready finds out before their work depends on it, not after. [Make a README](https://www.makeareadme.com/) asks for a note at the top once development slows or stops, and [Semantic Versioning](https://semver.org/) holds that anything may change in a version below 1.0.",
       "items": [
        "Take the product's version from the manifest and from its releases, such as the tags of its repository: a version below 1.0, or no release, means what it does may still change.",
-       "For each objective of the product's users, find the product's test of its role's use toward it, such as an end-to-end test, and check that it passes, or try the use where there's no test.",
+       "To learn what works, for each thing that the product's users want to reach, find the product's test of their use toward it, such as an end-to-end test, and check that it passes, or try the use where there's no test.",
        "Where the repository's archived mark or a notice in it says that no one keeps the product up, take that.",
-       "Decide that the product is ready where it has a release of 1.0 or later, the use toward each objective works, it meets each expectation that the user said it should, and someone keeps it up. Otherwise, take what works now and what doesn't.",
+       "Decide that the product is ready where it has a release of 1.0 or later, the use toward each of those works, it meets each expectation that the user said it should, and someone keeps it up. Otherwise, take what works now and what doesn't.",
        "Where the product isn't ready, write at the top what works now and what a reader gets who installs it today, such as `In development: it checks a release's functions, not yet its classes.`"
       ]
      },
@@ -66,26 +65,24 @@
       "id": "N4",
       "about": "License",
       "what": "Does the README name the license and link its full text?",
-      "why": "Some readers rule a product in or out by its license alone, so they find it at once and recognize it.",
+      "why": "Some readers rule a product in or out by its license alone, so they find it at once and recognize it. The [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) asks for the license by its SPDX identifier. It also asks for the owner, which the linked full text holds.",
       "items": [
        "Open the product's license file, such as LICENSE in the product's folder, and read which license it holds.",
-       "Name the license by its identifier in the [Software Package Data Exchange (SPDX) License List](https://spdx.org/licenses/), which readers and their tools recognize, such as MIT or Apache-2.0. Where the text matches no license on the list, end with `point`, asking which it is.",
+       "Name the license by its identifier in the [Software Package Data Exchange (SPDX) License List](https://spdx.org/licenses/), which readers and their tools recognize, such as MIT or Apache-2.0. Where the text matches no license on the list, ask the user which it is.",
        "Search the product's folder for the license files and notices of others' work, such as a copied library's own LICENSE, and list each work whose license differs from the product's, with its license's identifier and the path of its file.",
-       "Write the License section by the template: the product's license, linked by its file's path from the README's folder, and below it each work of others with its license.",
-       "Follow each link from the README's folder, and check that it opens the license file that the README names beside it."
+       "Write the License section by the template: the product's license, linked by its file's path from the README's folder, and below it each work of others with its license."
       ]
      },
      {
       "id": "N5",
       "about": "the whole",
       "what": "Does the README answer each question in the order a reader comes to ask it?",
-      "why": "Readers come with questions in a typical order and leave when the next answer isn't where they look, so each answer stands where its question comes, and each reader stops once they have what they came for.",
+      "why": "Readers come with questions in a typical order and leave when the next answer isn't where they look, so each answer stands where its question comes, and each reader stops once they have what they came for. The [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) likewise fixes the order of a README's sections, from the description through install and usage to the license.",
       "items": [
        "Keep the sections in the template's order, which answers the questions in the order readers ask them: what the product is and whether it's for them, what it doesn't do, how to install it, what it gives in work like theirs, how it gives it, and where to go next.",
        "Within each section, put first what every reader of it needs, and after it what only some need, such as the one install command before the steps for another platform.",
-       "Read the README from the top as a newcomer in the role that the opening names, and after each section, write down the question you have next.",
-       "Where a section answers a question that a newcomer asks only later, move that answer to the section of that question.",
-       "Where the next section doesn't answer the question you wrote, and a newcomer needs the answer to decide or to start, add it at its start."
+       "Where a section answers a question that a newcomer asks only after a later one, move that answer to the section of that question.",
+       "Where a newcomer needs an answer to decide or to start and no section holds it, add it where its question comes."
       ]
      }
     ]
@@ -97,16 +94,15 @@
       "id": "N6",
       "about": "Walkthrough",
       "what": "Does the walkthrough show a real run on typical work that delivers what the product promises by the key results of its users' objectives, in a form the reader can see, by only the exchanges they need to follow how it got there?",
-      "why": "A reader trusts a benefit they've seen happen in work like their own more than one they only read about, so the walkthrough shows it happen.",
+      "why": "A reader trusts a benefit they've seen happen in work like their own more than one they only read about, so the walkthrough shows it happen. [Make a README](https://www.makeareadme.com/) asks for examples used liberally, with their output. This departs to one run from start to result, as each more example is read before a newcomer knows whether the product is theirs.",
       "items": [
-       "Take as the use the objective of the role that the opening names, as agreed, or, where the role has several, the one whose use most readers come for, by the issues they open where the product has a tracker, and else the first.",
-       "Choose the task from the work that readers bring to that use: the issues and questions they open, where the product has a tracker, or else the role's job, as agreed. Take one like most of theirs, small enough to show from start to end, and whose result shows the benefit the opening promises, such as, for a release checker, one release of a small library with one change that breaks its callers.",
-       "For each key result of that objective, decide what in the run shows it. For how well, show the result in use as its users would use it, such as the caller's test that fails on the broken release. For how fast, show what the reader spent, such as the questions they answered.",
+       "To choose the use to show, take what the role that the opening names wants to reach with the product, read from whatever there says it, such as an issue or the product's documents, and ask where nothing does. Where the role wants several things, show the one that most readers come for, by the issues they open where the product has a tracker.",
+       "Choose the task from the work that readers bring to that use: the issues and questions they open, where the product has a tracker, or else the role's job. Take one like most of theirs, small enough to show from start to end, and whose result shows the benefit the opening promises, such as, for a release checker, one release of a small library with one change that breaks its callers.",
+       "To show what the product promises, for each key result of what they want to reach, such as how well or how fast they reach it, decide what in the run shows it. For how well, show the result in use as its users would use it, such as the caller's test that fails on the broken release. For how fast, show what the reader spent, such as the questions they answered.",
        "Decide the cut: keep the exchanges by which the reader sees what they give, what the product does with it, and the result they keep, and cut the rest, such as progress lines or a second question of a kind that the run already showed. Where an exchange that you keep rests on one that you cut, say in a sentence what happened between them.",
-       "Take a recorded run where one ran the same task on the version that the manifest names, such as an end-to-end test's record, as it shows what readers get today. Otherwise run the task with the product from a fresh start, such as in a throwaway copy of the repository with an empty home folder. Keep each input and output as it came. Where the product doesn't run yet, write the run as the agreed use gives it, step by step, as the image that the work builds toward, and take it again from a recorded run once the product runs.",
+       "Take a recorded run where one ran the same task on the version that the manifest names, such as an end-to-end test's record, as it shows what readers get today. Otherwise run the task with the product from a fresh start, such as in a throwaway copy of the repository with an empty home folder. Keep each input and output as it came. Where the product doesn't run yet, write the run step by step as the product is meant to go, and take it again from a recorded run once the product runs.",
        "Write each exchange that you keep in the form the reader meets it: text as a code block, and a screen as an image from the run, kept in images/.",
-       "Write the result first, so that the reader knows where the run goes.",
-       "Check that a newcomer can say, after reading, what the product would give them on their own work."
+       "Write the result first, so that the reader knows where the run goes."
       ]
      }
     ]
@@ -118,34 +114,32 @@
       "id": "N7",
       "about": "How it works",
       "what": "Does How it works state first, in the reader's words, the one way by which the product brings its users to their objectives, and build the rest of its explanation from it?",
-      "why": "A reader trusts a product they can explain to themselves, and they explain it from one idea, not from a list of parts.",
+      "why": "A reader trusts a product they can explain to themselves, and they explain it from one idea, not from a list of parts. It's the single main idea, with each supporting idea derived below it, of [Barbara Minto's pyramid principle](https://en.wikipedia.org/wiki/Barbara_Minto).",
       "items": [
-       "Take the one way by which the product brings its users to their objectives, as agreed, which is what the product values most.",
+       "To find the idea that the rest follows from, take the one way by which the product brings its users to what they want to reach, from whatever there says it, such as its documents or the code, and ask where nothing does.",
        "Say it in the reader's words, as what they see the product do in their work, in one sentence, such as `It copies each file the moment you save it` in place of `continuous data protection`.",
-       "Put that sentence first in How it works, before the figure and the answers, so that each answer after it reads as following from it.",
-       "Check that a newcomer who reads only that sentence can say the one way back in their own words."
+       "Put that sentence first in How it works, before the figure and the answers, so that each answer after it reads as following from it."
       ]
      },
      {
       "id": "N8",
       "about": "How it works",
       "what": "Does How it works answer the problems and doubts over which a newcomer would otherwise turn away, and only those, each by the part of the product that answers it and how that part follows from the one way?",
-      "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust.",
+      "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust. Amazon's [PR/FAQ](https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes) likewise follows the announcement of a product with answers to what its customers would ask before they take it up.",
       "items": [
-       "For each objective of the product's users, as agreed, write the problem its role has in that work today, in their words, such as, for a backup tool, `my backups fail without warning`.",
-       "For each key result, write the doubt a reader would raise about whether the product gives it, in their words, such as `does it work with my network drive?`",
-       "Where the product has an issue tracker or discussions, read there what people raised before they used the product, and add a problem or doubt only where it bears on an objective or a key result and the list doesn't hold it yet.",
+       "To find their problems, for each thing that the product's users want to reach, write the problem they have with it in their work today, in their words, such as, for a backup tool, `my backups fail without warning`.",
+       "To find their doubts, for each key result of what they want to reach, such as how well or how fast, write the doubt a reader would raise about whether the product gives it, in their words, such as `does it work with my network drive?`",
+       "Where the product has an issue tracker or discussions, read there what people raised before they used the product, and add a problem or doubt only where it bears on what they want to reach and the list doesn't hold it yet.",
        "Keep only those over which a newcomer would turn away if the README left them open, and drop each that the walkthrough already settles or that comes up only once they use the product, such as how to change a setting.",
-       "For each one left, take from the concept the idea that answers it.",
-       "Where the concept has none, tell what's missing: an idea that matters to the users, where the answer would change what they do or get, or only the way to make it work, where they'd do and get the same.",
-       "Where an idea that matters to the users is missing, end with `point`, asking the user to add it to the ideas by which the product brings its users to their objectives.",
-       "Where only the way to make it work is missing, hand it back as a requirement on how the product works, such as with rn's `point`.",
+       "For each one left, find the part of the product that answers it, in its code, commands, and documents, and the idea by which that part does.",
+       "Where no part answers it, tell what's missing: something that would change what the users do or get, or only the way to make it work.",
+       "Where what's missing would change what they do or get, ask the user whether the product is to do it.",
+       "Where only the way to make it work is missing, ask for it as a change to the product.",
        "Put those parts together as one mechanism below the one way, and say for each part how it follows from that way.",
        "Write each answer only as far as it settles its problem or doubt: what the product does there, and what the reader gets from it.",
        "Where the answers alone leave the mechanism unclear, show it in one figure, with each problem and doubt beside the part that answers it, and what the reader gets from that part.",
        "Label each part in the reader's words.",
-       "Where a part has a name of the product's own, explain the part in a few words.",
-       "Check that a newcomer can say back how the product gives them what it promises, and why they can trust that it does."
+       "Where a part has a name of the product's own, explain the part in a few words."
       ]
      }
     ]
@@ -157,32 +151,36 @@
       "id": "N9",
       "about": "Requirements, Installation",
       "what": "Can a reader with nothing set up install the product by the README alone, and see that it works?",
-      "why": "A reader who can't install the product never gets to use it, and the author's own setup hides what a newcomer lacks.",
+      "why": "A reader who can't install the product never gets to use it, and the author's own setup hides what a newcomer lacks. The [review checklist of the Journal of Open Source Software](https://joss.readthedocs.io/en/latest/review_checklist.html) likewise asks whether the dependencies are clearly listed and the installation proceeds as documented.",
       "items": [
        "List each requirement and install command that the manifest and the code show, such as `engines` in package.json or `requires-python` in pyproject.toml, since a list from memory holds the author's setup in place of what a newcomer lacks.",
        "For each install command, list what it needs on a machine with nothing on it, such as the tool it calls or an account it signs in to, and add each to the requirements.",
        "For each requirement, choose a command whose output shows the reader they have it, such as `git --version`.",
        "Write each install step as a command the reader can copy.",
        "End the steps with a sign the reader can see that the product works, such as the version it prints or its first command answering.",
-       "Run each check and install command exactly as the README writes it, on a machine with nothing the product needs, such as a throwaway copy with an empty home folder. Where a step fails or needs something the README doesn't name, add it, and start again. Where the product isn't released yet, write the steps that its release takes, and run them once it's out."
+       "To find what the author's setup hides, run each check and install command exactly as the README writes it, on a machine with nothing the product needs, such as a throwaway copy with an empty home folder. Where a step fails or needs something the README doesn't name, add it, and start again. Where the product isn't released yet, write the steps that its release takes, and run them once it's out."
       ]
      },
      {
       "id": "N10",
       "about": "Documentation",
       "what": "Does the README link where to go for fuller use and for help?",
-      "why": "The README stays short only if each later need has its own place to go, so a reader who has started finds where to go for fuller use and for help.",
+      "why": "The README stays short only if each later need has its own place to go, so a reader who has started finds where to go for fuller use and for help. [GitHub's page on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) asks a README to say where users get help, and to leave longer documentation outside it.",
       "items": [
        "List what the product has for a reader who has started: the documents in its folder, such as a docs folder, and the place for help that its manifest names, such as `bugs.url` in package.json or the issues of `repository` in plugin.json.",
        "Keep each that a reader who has started goes to next, for fuller use or for help.",
-       "Where help has no place, end with `point`, asking where readers go for it.",
-       "Give one link for each, by its path from the README's folder or by its URL, with whom it's for and what it gives.",
-       "Open each link from the README's folder, and check that it opens the page it names."
+       "Where help has no place, ask the user where readers go for it.",
+       "Give one link for each, by its path from the README's folder or by its URL, with whom it's for and what it gives."
       ]
      }
     ]
    }
   ]
+ },
+ "at_a_loss": "Without a good README, a newcomer can't tell whether the product is for their work or what it won't do, so they pass over one that would serve them, or find out only after their work depends on it that it can't. One who does try it stops at an install step that needs something no one named, and doesn't know where to ask.",
+ "trial": {
+  "play": "As a newcomer in the role that the README names, read it from the top, and after each section write what you'd decide and what you ask next. Then start by the README alone: run each check and install command as written on a machine with nothing the product needs, do the walkthrough's task on work of your own, and open each link from the README's folder. Read the opening again as someone outside the role, who should be able to tell that it isn't for them.",
+  "pinpoint": "For a doubt about a command, a link, or a shown result, run that one command, open that one link from the README's folder, or repeat that one exchange with the product in a fresh place. For a doubt that a reader takes a passage wrong or misses an answer, give one who hasn't seen the product only what they've read by then, and ask what they'd decide or do."
  },
  "template": "template.md"
 }

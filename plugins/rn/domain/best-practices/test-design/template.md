@@ -1,68 +1,33 @@
-# Test cases
+# Test design
 
-## E2E cases
+## Cases
 
-`<e2e-cases>`
-
-> [!NOTE]
-> DELETE_TEMPLATE_COMMENT:
-> - `<e2e-cases>`: one test for each key result, named by what the users get, with the key result
->   it supports, such as `KR1.1`, and its Given, When, and Then stated in the test, or no test
->   where the product holds a prompt, as the user's E2E run tries it whole.
-
-## Integration cases
-
-`<integration-cases>`
+`<cases>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<integration-cases>`: for each user story, one test in which its role gets what they want,
->   and one for each way that its role would see it stopped or turned back, named by what it shows,
->   with the story it supports, by its sentence, and its Given, When, and Then stated in the test,
->   or `None.` where the agreed testing names no integration testing.
+> - `<cases>`: tests in the repository's test code, one for each case, with no list of them beside
+>   it. Each states its Given, When, and Then in the user's terms where the language's tests keep
+>   them, `Given any` for what must hold over many inputs, and names the aim it serves, such as
+>   `US3`.
 
-## Unit cases
+## Real-thing trials
 
-`<unit-cases>`
-
-> [!NOTE]
-> DELETE_TEMPLATE_COMMENT:
-> - `<unit-cases>`: one test for each variation that an interface's requirements name: each class
->   of what it takes and gives, each refusal, each bound, and each transition that the product's
->   use brings about where its result depends on what came before. Each test is named by what it
->   shows, with its Given, When, and Then stated in the test. Its Then is the whole of what the
->   interface gives and changes.
-
-## Properties
-
-`<properties>`
+`<real-thing-trials>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<properties>`: one test for each invariant that the requirements state, as agreed, of one kind
->   of John Hughes's, with a generator of the inputs that the product's use can bring. Each test is
->   named by what holds, with the user story or the key result it rests on, and its Given any,
->   When, and Then stated in the test, or `None.` where the agreed testing names no property-based
->   testing.
+> - `<real-thing-trials>`: one entry for each trial that only the real thing allows, where the
+>   repository says how it's tried, or else beside its tests: what's installed and run for real,
+>   then its Given, When, and Then, the Then saying what the one who tries looks for, and the aim
+>   it serves. `None.` where no failure needs one.
 
-## Trace
+## Not tried
 
-`<trace>`
-
-> [!NOTE]
-> DELETE_TEMPLATE_COMMENT:
-> - `<trace>`: the script that checks the trace, and how to run it, such as
->   `python3 <path> check <product>`, or `None.` where the agreed testing names no traceability.
-
-## Gaps
-
-`<gaps>`
+`<not-tried>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<gaps>`: a list, one gap a line, each naming what to mend and what the cases can't show
->   because of it: a user story, a component, or a handoff of the architecture, where the product's
->   scope, a role, or the structure is off, such as `architecture, payments: no component answers
->   for the order of refunds, so no case can show it`, and else a module or an interface of the
->   skeleton, such as `skeleton, orders.place: gives no reason for a refusal`. It holds only the
->   gaps not yet mended.
+> - `<not-tried>`: told to whoever asked for the test design, one line for each gap: the aim, what's
+>   untried or what the product can't bring about, why, and what you'd do about it. It holds only
+>   the gaps not yet settled. `None.` where there's none.
