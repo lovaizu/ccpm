@@ -7,7 +7,18 @@ from typing import Any, NamedTuple
 import form
 from place import WorkPlace
 
-from steering import closed, designing, flow, kept, planning, progress, roles, rounds, running
+from steering import (
+    closed,
+    designing,
+    findings,
+    flow,
+    kept,
+    planning,
+    progress,
+    roles,
+    rounds,
+    running,
+)
 
 
 class Untaken(NamedTuple):
@@ -37,6 +48,7 @@ def planned(work: WorkPlace, schemas: str) -> None:
             steering = running.done(steering, part)
         if steering["tasks"]:
             steering = flow.phased(steering)
+            steering.pop("judged", None)
         kept.written(work, flow.advanced(steering))
         closed.added(work, ended, schemas)
         shutil.rmtree(os.path.dirname(work.plan))
@@ -44,9 +56,8 @@ def planned(work: WorkPlace, schemas: str) -> None:
 
 def found(work: WorkPlace, role: str, schemas: str) -> None:
     with kept.alone(work):
-        held = kept.held(work, schemas)
-        inspects = role == "inspector"
-        kept.written(work, running.inspected(held) if inspects else running.done(held, role))
+        kept.written(work, findings.taken_in(work, kept.held(work, schemas), role, schemas))
+        findings.cleared(work, role)
 
 
 def untaken(work: WorkPlace, folder: str, record: str, schemas: str) -> Untaken | None:

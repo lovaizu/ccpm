@@ -21,7 +21,9 @@ _KEPT_ACROSS_AIMS = (
     "untold",
     "made",
     "inspected",
+    "findings",
 )
+_OF_ONE_TARGET = ("judged", "left")
 
 
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
@@ -38,7 +40,9 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
     if "flow" in aim:
         words.checked(aim["flow"])
     told["flow"] = phases.heard(held.get("flow"), aim.get("flow"))
-    told.update({key: copy.deepcopy(held[key]) for key in _KEPT_ACROSS_AIMS if key in held})
+    goes_on = "at" in held.get("flow", {})
+    keeps = [*_KEPT_ACROSS_AIMS, *(_OF_ONE_TARGET if goes_on else ())]
+    told.update({key: copy.deepcopy(held[key]) for key in keeps if key in held})
     if held.get("purpose") != told.get("purpose"):
         told["untold"] = True
         told = designing.with_fact(told, "an aim changed the purpose")

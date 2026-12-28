@@ -1,0 +1,36 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "findings",
+ "description": "What the inspector or the acceptance-tester found, at the path that its start names `Findings`. rn takes each into the steering, where it waits until the orchestrator has it mended or leaves it with a reason that the user reads.",
+ "type": "object",
+ "required": ["findings"],
+ "additionalProperties": false,
+ "properties": {
+  "findings": {
+   "description": "The gravest first. Empty where nothing was found.",
+   "type": "array",
+   "items": {"$ref": "#/definitions/finding"}
+  }
+ },
+ "definitions": {
+  "finding": {
+   "description": "One trouble, however many places it lies in, as one decision settles it.",
+   "type": "object",
+   "required": ["what", "where"],
+   "additionalProperties": false,
+   "properties": {
+    "what": {
+     "description": "What's wrong, and who meets what by it.",
+     "type": "string",
+     "minLength": 1
+    },
+    "where": {
+     "description": "Each place where it lies, as the mend goes by this list: `<path>:<line>`, the pull request's title or description, the name of what's missing, or the step of the use.",
+     "type": "array",
+     "minItems": 1,
+     "items": {"type": "string", "minLength": 1}
+    }
+   }
+  }
+ }
+}

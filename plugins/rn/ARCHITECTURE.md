@@ -276,7 +276,9 @@ sequenceDiagram
   U->>C: Problem
   C->>O: Problem
   E->>O: Result
-  I->>O: Problem
+  I->>H: Problem
+  H->>S: Problem
+  S->>O: Problem
   O->>S: Task, Problem
   S->>O: Fix, Best practice
   O->>F: Fix, Best practice

@@ -96,9 +96,9 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
     """Given the walkthrough's work in construction with a new purpose, its command and a search
     running, and its guide left.
     When `steering say` is given nothing to ask, twice.
-    Then the first message names what runs and what for, counts every part left with what they wait
-    for, and ends with the purpose and intent, as what the user does now has to be seen first, and
-    the second has all but the purpose and intent."""
+    Then the first message names what runs and what for, counts every part left, the inspection's
+    among them, with what they wait for, and ends with the purpose and intent, as what the user does
+    now has to be seen first, and the second has all but the purpose and intent."""
     search = {"part": "search", "name": "既存の道具の調査", "for": "作り直さないため"}
     value = {
         **rn_files.flowing(rn_files.TASKS, rn_files.standing_at("construction")),
@@ -117,7 +117,7 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
         "- 印刷コマンド: 開発者を待たずに請求書を印刷できるようにするため\n"
         "- 既存の道具の調査: 作り直さないため\n"
         "\n"
-        "**残り:** 3件 (印刷コマンドの 完成を待っています)\n"
+        "**残り:** 5件 (印刷コマンドの 完成を待っています)\n"
     )
     assert say(made, value, "") == f"{said}\n{PURPOSE_SHOWN}\n"
     assert say(made, rn_files.held_steering(made), "") == said
@@ -182,7 +182,7 @@ def test_each_phase_in_which_a_part_runs_is_marked_beside_where_the_work_stands(
         "- 印刷の手順書: 初めての人が、迷わず印刷できるようにするため\n"
         "- 受け入れテスト: 利用者がこの作業の前より目的に近づくかを確かめるため\n"
         "\n"
-        "**残り:** 4件\n"
+        "**残り:** 5件\n"
     )
 
 
@@ -221,7 +221,7 @@ def test_what_the_user_is_to_do_stays_until_they_have_done_it(made: WorkPlace) -
     second = say(made, rn_files.held_steering(made), "")
     assert "**お願い**\nどちらの形にしますか。\n" in first
     assert "**お願い:** 今はありません\n" in second
-    assert first.endswith("**残り:** 2件\n") and second.endswith("**残り:** 2件\n")
+    assert first.endswith("**残り:** 4件\n") and second.endswith("**残り:** 4件\n")
 
 
 def test_what_is_left_is_not_known_while_the_whole_is_designed_again(made: WorkPlace) -> None:
@@ -233,13 +233,14 @@ def test_what_is_left_is_not_known_while_the_whole_is_designed_again(made: WorkP
     assert view.message(value).endswith("**残り:** タスク分割後に表示します\n")
 
 
-def test_nothing_is_left_once_all_that_was_planned_is_done_before_the_way_is_agreed() -> None:
+def test_the_inspection_alone_is_left_once_the_plan_is_done_before_the_way_is_agreed() -> None:
     """Given a work that still awaits the word on its way, with every task of its plan made.
     When the message is built.
-    Then it says that no task is left, not that the work isn't divided yet."""
+    Then it counts the inspection's two parts, as the user would else take the work for ready to
+    merge, and doesn't say that the work isn't divided yet."""
     value = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"))
     value = {**value, "end": END, "planned": {"completed": 0, "decisions": 1}}
-    assert view.message(value).endswith("**残り:** 0件\n")
+    assert view.message(value).endswith("**残り:** 2件\n")
 
 
 @pytest.mark.parametrize("language", sorted(words.KNOWN))

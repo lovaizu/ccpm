@@ -41,8 +41,11 @@ change nothing of it, and what becomes of your judgment and findings is the orch
 
 The orchestrator changes the plan by your message or asks the user to merge on it, without asking
 you more. Your message says first whether those people came closer to `Purpose` with the work than
-without it, then the case you took and what they have each way, which shows it. Then comes a line
-for each place where they still fall short of their aim or stumble, the gravest first: what they
-were doing, what happened, and what it kept them from. Then each part of their use that you couldn't
-try, and why. Claim only what you saw, as the orchestrator acts on it as checked. End it with the
-path that your start names `Work`, alone on its last line.
+without it, then the case you took and what they have each way, which shows it. Then comes each part
+of their use that you couldn't try, and why. Claim only what you saw, as the orchestrator acts on it
+as checked. End it with the path that your start names `Work`, alone on its last line.
+
+You write each place where they still fall short of their aim or stumble in `Findings`, as
+`schemas/findings.schema.json`, beside this file, says: what they were doing, what happened, and
+what it kept them from. Each waits there until it's mended or left with a reason that the user
+reads, so what has one cause is one finding.

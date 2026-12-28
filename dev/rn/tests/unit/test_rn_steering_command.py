@@ -394,13 +394,6 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
     return text_of([*work, *place, task, *what_for, *things])
 
 
-def held_to(folder: str, practice: dict[str, Any]) -> str:
-    says = "how to meet each of these lies there, and what you make answers yes to each"
-    factors = practice["goal"]["critical_success_factors"]
-    asked = [each["what"] for factor in factors for each in factor["necessary_conditions"]]
-    return "\n".join([f"Best practice: {folder} ({says})", *(f"- {each}" for each in asked), ""])
-
-
 def scratch_of(work: WorkPlace, part: str) -> str:
     folder = os.path.join(temporary(work, "rn"), part)
     return f"{folder} (all that you make outside `Worktree` goes in here, and rn removes it)"
@@ -1779,7 +1772,8 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     assert (code, "acceptance-tester runs already" in err) == (1, True)
     assert aside(made, "search", "2回目の調査: 1回目で見つからなかったため") == given
     search = {"part": "search", "name": "2回目の調査", "for": "1回目で見つからなかったため"}
-    assert rn_files.held_steering(made)["running"] == [{"part": "acceptance-tester"}, search]
+    runs = rn_files.held_steering(made)["running"]
+    assert ([each["part"] for each in runs], runs[1]) == (["acceptance-tester", "search"], search)
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
     assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
@@ -1802,16 +1796,23 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
     assert call(made, "start", "inspector", "acceptance-tester") == (
         0,
         (
-            f"rn:inspector\tsonnet\t{work}; Steering: {made.steering}\n"
-            f"rn:acceptance-tester\tsonnet\t{work}; {asked}; {scratch}\n"
+            f"rn:inspector\tsonnet\t{work}; Steering: {made.steering};"
+            f" Findings: {made.findings('inspector')}\n"
+            f"rn:acceptance-tester\tsonnet\t{work}; {asked}; {scratch};"
+            f" Findings: {made.findings('acceptance-tester')}\n"
         ),
         TO_KNOW,
     )
 
 
-def inspector_ends(work: WorkPlace) -> None:
-    given = {"agent_type": "rn:inspector", "last_assistant_message": f"none\n{work.folder}"}
-    assert role_main(["ended"], json.dumps(given), rn_files.RN) == (0, "", "")
+def inspector_ends(work: WorkPlace, *found: dict[str, Any], role: str = "inspector") -> None:
+    rn_files.write_json(work.findings(role), {"findings": list(found)})
+    assert ends(work, role) == (0, "", "")
+
+
+def ends(work: WorkPlace, role: str = "inspector") -> tuple[int, str, str]:
+    given = {"agent_type": f"rn:{role}", "last_assistant_message": f"Done.\n{work.folder}"}
+    return role_main(["ended"], json.dumps(given), rn_files.RN)
 
 
 def committed(work: WorkPlace, files: dict[str, str]) -> None:
@@ -1840,10 +1841,155 @@ def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
     assert call(made, "due") == (0, INSPECT, "")
     code, _, err = call(made, "mark", "signed")
     assert (code, "the inspection: src/total.py;" in err) == (1, True)
-    assert f"; Inspected before: {first}\n" in call(made, "start", "inspector")[1]
+    assert f"; Inspected before: {first}; Findings: " in call(made, "start", "inspector")[1]
     inspector_ends(made)
     assert call(made, "due") == tester
     assert call(made, "mark", "signed")[0] == 0
+
+
+COMMENTS = {"what": "Comments go stale.", "where": ["src/a.py:1", "src/b.py:2"]}
+SLOW = {"what": "They wait a minute.", "where": ["the first print"]}
+
+
+def test_each_finding_waits_until_it_is_mended_or_left_with_what_the_user_reads(
+    made: WorkPlace,
+) -> None:
+    """Given a work in its inspection, whose inspector found two things and whose acceptance-tester
+    one.
+    When the merge is signed, the message asked, one answer leaves two of them, first with no
+    words, an aim adds a decision, and the last is mended.
+    Then each is due with its places, none is signed or shown as left while one waits, a finding is
+    left only with words, and once none waits, the message tells the user what's left as it is and
+    that nothing is left to do, and the inspection can be signed."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector", "acceptance-tester")
+    inspector_ends(made, COMMENTS, SLOW)
+    inspector_ends(made, SLOW, role="acceptance-tester")
+    slow = "They wait a minute. (the first print)\n"
+    due = f"weigh\tf1\tComments go stale. (src/a.py:1, src/b.py:2)\nweigh\tf2\t{slow}"
+    assert call(made, "due") == (0, f"{due}weigh\tf3\t{slow}", "")
+    assert not os.path.exists(made.findings("inspector"))
+    code, _, err = call(made, "mark", "signed")
+    assert (code, "f1\tComments go stale." in err) == (1, True)
+    code, _, err = call(made, "weigh", "f2", "f3", "left")
+    assert (code, "the user would see nothing" in err) == (1, True)
+    reason = "印刷に1分かかる: 前からで、\n急ぐ人がいないため"
+    assert call(made, "weigh", "f2", "f3", "left", words=reason)[0] == 0
+    said = call(made, "say", words="Merge it?")[1]
+    assert ("直さずに残すこと" in said, said.endswith("**残り:** 1件\n")) == (False, True)
+    assert call(made, "aim", words=json.dumps({"decisions": ["Print in yen."]}))[0] == 0
+    assert call(made, "weigh", "f1", "mended")[0] == 0
+    said = call(made, "say", words="Merge it?")[1]
+    left = "**見つけて、直さずに残すこと**\n- 印刷に1分かかる: 前からで、 急ぐ人がいないため\n"
+    assert (left in said, said.endswith("**残り:** 0件\n")) == (True, True)
+    assert call(made, "mark", "signed")[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("argv", "says"),
+    [
+        (("f1", "f9", "mended"), "no finding f9 waits; name those that do: f1"),
+        (("f1", "completed"), "mended or left, not 'completed'"),
+        (("001", "002", "completed"), "one task, or the findings"),
+    ],
+    ids=["unknown", "another-answer", "two-tasks"],
+)
+def test_an_answer_that_settles_no_finding_is_refused_and_changes_nothing(
+    made: WorkPlace, argv: tuple[str, ...], says: str
+) -> None:
+    """Given a work with one finding that waits.
+    When an answer names a finding that doesn't wait, one that a finding doesn't take, or two tasks.
+    Then it gives 1 and says why, and changes nothing."""
+    value = {**rn_files.steering(), "findings": [{"id": "f1", "by": "inspector", **COMMENTS}]}
+    steering(made, value)
+    code, _, err = call(made, "weigh", *argv)
+    assert (code, says in err, unchanged(made)) == (1, True, True)
+
+
+def test_an_inspector_that_failed_or_wrote_wrong_findings_can_be_started_again(
+    made: WorkPlace,
+) -> None:
+    """Given a work in its inspection, whose inspector has started.
+    When it ends with no findings written, then with some that aren't in their form, then is said
+    done as failed, and another starts and ends with none.
+    Then the first two ends keep it going and say what to write, the failed one leaves the inspector
+    due, and the new one finds nothing of the old file and leaves only the acceptance test due."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    code, _, err = ends(made)
+    assert (code, f"{made.findings('inspector')} isn't there" in err) == (2, True)
+    write_files(made.folder, {os.path.basename(made.findings("inspector")): "{"})
+    code, _, err = ends(made)
+    assert (code, "what you found" in err) == (2, True)
+    assert "start\tinspector\n" in call(made, "done", "inspector")[1]
+    call(made, "start", "inspector")
+    assert not os.path.exists(made.findings("inspector"))
+    inspector_ends(made)
+    assert call(made, "due") == (0, "start\tacceptance-tester\n", "")
+
+
+def test_what_an_inspector_finds_when_asked_again_after_its_end_waits_too(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose inspector ended with one finding.
+    When the orchestrator asks it more, and it ends again with another.
+    Then both wait, each by a name of its own."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    inspector_ends(made, COMMENTS)
+    inspector_ends(made, SLOW)
+    held = rn_files.held_steering(made)["findings"]
+    assert [(each["id"], each["what"]) for each in held] == [
+        ("f1", COMMENTS["what"]),
+        ("f2", SLOW["what"]),
+    ]
+
+
+def test_an_inspection_that_an_older_rn_started_ends_with_no_findings_file(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose inspector and acceptance-tester an rn started before the findings had a
+    file.
+    When each ends, with its findings in its reply alone.
+    Then both end, and both are due once more, as no one could tell which commit they read."""
+    value = rn_files.flowing([], rn_files.standing_at("inspection"))
+    value["running"] = [{"part": "inspector"}, {"part": "acceptance-tester"}]
+    steering(made, value)
+    assert (ends(made), ends(made, "acceptance-tester")) == ((0, "", ""), (0, "", ""))
+    assert call(made, "due") == (0, INSPECT, "")
+
+
+def test_the_inspection_is_due_before_the_merge_is_asked_while_the_way_awaits_its_word(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose way still awaits the user's word, with all that was planned made.
+    When what's due is asked, then again once both parts of the inspection ended.
+    Then both are due beside the word at first, and the word alone after."""
+    flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
+    steering(made, {**rn_files.flowing([], flow), "planned": {"completed": 0, "decisions": 1}})
+    assert call(made, "due") == (0, AGREE + INSPECT, "")
+    call(made, "start", "inspector", "acceptance-tester")
+    inspector_ends(made)
+    inspector_ends(made, role="acceptance-tester")
+    assert call(made, "due") == (0, AGREE, "")
+
+
+def test_new_tasks_call_for_a_new_acceptance_test_and_a_new_target_starts_with_none_left(
+    made: WorkPlace,
+) -> None:
+    """Given a work that was judged and left something as it is, in its inspection, then with its
+    flow ended.
+    When a plan gives it a task, and when an aim gives its next target.
+    Then the plan takes out the judgment and keeps what's left, and the aim takes out both."""
+    held = {"judged": "abc", "left": ["遅い: 急がないため"]}
+    steering(made, {**rn_files.steering(at="inspection"), **held})
+    assert planned(made, *rn_files.tasks((rn_files.GUIDE_ID,)))[0] == 0
+    now = rn_files.held_steering(made)
+    assert ("judged" in now, now["left"]) == (False, held["left"])
+    steering(made, {**rn_files.flowing([], rn_files.standing_at(None)), **held})
+    aim = {"decisions": [], "flow": rn_files.told_flow()}
+    assert call(made, "aim", words=json.dumps(aim))[0] == 0
+    assert not {"judged", "left"} & set(rn_files.held_steering(made))
 
 
 def test_what_no_one_wrote_for_the_product_calls_for_no_new_inspection(made: WorkPlace) -> None:
@@ -1888,9 +2034,7 @@ def test_the_maker_and_the_inspector_get_the_best_practice_of_each_kind_the_user
     Then the orchestrator gets the user's best practice, and the inspector gets the code's of rn and
     the user's for the readme alone."""
     own = os.path.join(made.worktree, ".rn", "best-practices", "readme")
-    readme = rn_files.practice("readme")
-    readme["goal"]["critical_success_factors"][0]["necessary_conditions"][0]["what"] = "Ours?"
-    rn_files.write_json(os.path.join(own, "best-practice.json"), readme)
+    write_files(own, {"best-practice.json": "{}"})
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     task = {**rn_files.tasks()[0], "kind": "code", "closed": "completed"}
     others = [
@@ -1900,13 +2044,13 @@ def test_the_maker_and_the_inspector_get_the_best_practice_of_each_kind_the_user
     rn_files.write_json(made.closed, {"tasks": [task, *others]})
     given = call(made, "make", "guide", "readme", words="案内: 使い方を伝えるため")
     scratch = f"Scratch: {scratch_of(made, 'guide')}\n"
-    assert given == (0, f"{scratch}{held_to(own, readme)}", "")
+    assert given == (0, f"{scratch}Best practice: {own}\n", "")
     call(made, "done", "guide")
     decided = {"decisions": ["Print in yen."]}
     assert call(made, "aim", words=json.dumps(decided))[0] == 0
     line = call(made, "start", "inspector")[1]
-    kinds = f"Best practice: {practice_of('code')}; Best practice: {own}\n"
-    assert line.endswith(f"; Steering: {made.steering}; {kinds}")
+    kinds = f"Best practice: {practice_of('code')}; Best practice: {own}"
+    assert f"; Steering: {made.steering}; {kinds}; Findings: " in line
 
 
 def test_a_start_refused_leaves_no_task_begun(made: WorkPlace) -> None:
@@ -1989,7 +2133,7 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     what waited for it can start."""
     steering(made, rn_files.steering())
     scratch = f"Scratch: {scratch_of(made, rn_files.COMMAND_ID)}\n"
-    code = held_to(practice_of("code"), rn_files.practice("code"))
+    code = f"Best practice: {practice_of('code')}\n"
     assert call(made, "make", rn_files.COMMAND_ID) == (0, scratch + code, "")
     assert rn_files.held_steering(made)["running"] == [
         {"part": rn_files.COMMAND_ID, "role": "orchestrator"}
@@ -2077,7 +2221,7 @@ def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: Work
     guide.update(coarse=True, needs=[need])
     steering(made, value)
     call(made, "make", rn_files.COMMAND_ID)
-    assert "2" in call(made, "say")[1].split("**残り:**")[1]
+    assert "4件" in call(made, "say")[1].split("**残り:**")[1]
     assert "増える見込み" in call(made, "say")[1]
     due = call(made, "done", rn_files.COMMAND_ID)[1].removeprefix(LEARNED)
     assert due == f"start\tdecomposer\nwaits\t{rn_files.GUIDE_ID}\tits division\n"

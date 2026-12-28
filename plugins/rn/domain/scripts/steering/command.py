@@ -7,7 +7,6 @@ from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
 import form
-import practice
 import scratch
 from fault import Answer, Wrong, answered
 from host import Host
@@ -19,6 +18,7 @@ from steering import (
     closed,
     designing,
     due,
+    findings,
     flow,
     kept,
     older,
@@ -60,9 +60,12 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering weigh <work> <task> <next>   (what you make of its result, taken at once with no
                                               plan: completed, or who takes it next, generator,
                                               fixer, refactorer, or evaluator)
+       steering weigh <work> <finding>... <mended|left>   (what became of the findings that `due`
+                                                           names, one answer for all that share it;
+                                                           for left, on stdin, what stays as it is
+                                                           and why, as the user reads it)
        steering make <work> <task>...   (what you make by yourself of the tasks that `due` names;
-                                         prints for each the best practice to make it by,
-                                         and what it asks)
+                                         prints for each the best practice to make it by)
        steering make <work> <part> <kind>   (a part that no plan holds yet, by a name of your own,
                                              and the kind of what it makes, such as code, with
                                              `<name>: <what it's for>` on stdin, as the user sees
@@ -236,16 +239,10 @@ def _make(work: WorkPlace, call: _Call) -> Answer:
         )
     kept.written(work, steering)
     lines = [
-        _scratch(work, [part]) + "".join(_held_to(name, path) for name, path in practices)
+        _scratch(work, [part]) + "".join(f"{name}: {path}\n" for name, path in practices)
         for part, practices in by.items()
     ]
     return 0, "".join(lines), ""
-
-
-def _held_to(name: str, path: str) -> str:
-    asked = practice.conditions(practice.read(path)["goal"])
-    says = "how to meet each of these lies there, and what you make answers yes to each"
-    return f"{name}: {path} ({says})\n" + "".join(f"- {each['what']}\n" for each in asked)
 
 
 def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:
@@ -254,7 +251,14 @@ def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:
 
 def _weigh(work: WorkPlace, call: _Call) -> Answer:
     held = flow.advanced(kept.held(work, call.schemas))
-    task, says = call.rest
+    *found, says = call.rest
+    if findings.names(held, found) or says in findings.SETTLES:
+        steering = findings.settled(held, found, says, call.stdin() if says == "left" else "")
+        kept.written(work, steering)
+        return _after(work, steering, call)
+    if len(found) != 1:
+        raise Wrong("give one task, or the findings that one answer settles")
+    task = found[0]
     progress.task_of(held, task)
     if task in running.ids(held):
         raise Wrong(
@@ -316,7 +320,7 @@ def _say(work: WorkPlace, call: _Call) -> Answer:
             f"the user would read that nothing waits for them, while this does: {undecided}; run"
             " this again with the first that they can decide now on stdin, in their language"
         )
-    said = view.message(steering)
+    said = view.message(steering, _seen(work, steering, call.host))
     steering.pop("untold", None)
     kept.written(work, steering)
     told = UNSEEN + (OPENS_WITH if "asks" in steering else NOTHING_ASKED)
@@ -354,6 +358,9 @@ def _signed(work: WorkPlace, call: _Call) -> Answer:
             " ask them, then give each answer by `steering settle`"
         )
     steering = flow.advanced(flow.signed(flow.advanced(held)))
+    if "findings" in held:
+        waiting = "; ".join(findings.lines(held))
+        raise Wrong(f"no one has said by `steering weigh` what became of a finding: {waiting}")
     changed = unseen.left(work, held, call.host)
     if changed:
         raise Wrong(
@@ -376,9 +383,9 @@ def _start(work: WorkPlace, call: _Call) -> Answer:
     before = _folders(work, parts)
     try:
         for part in _rns_own_first(parts):
-            if part == "inspector":
+            if part in running.INSPECTS:
                 steering, line = start.inspection_started(
-                    work, steering, call.plugin_root, call.host
+                    work, steering, part, call.plugin_root, call.host
                 )
             else:
                 steering, line = start.started(work, steering, part, call.stdin, call.plugin_root)
@@ -415,10 +422,13 @@ def _as_planned(work: WorkPlace, steering: Steering, schemas: str) -> str:
     return OF_THEN.format(*since)
 
 
+def _seen(work: WorkPlace, steering: Steering, host: Host) -> bool:
+    return unseen.left(work, steering, host) == []
+
+
 def _due_lines(work: WorkPlace, steering: Steering, host: Host) -> str:
     begun = {each["id"] for each in steering["tasks"] if rounds.begun(work, each["id"])}
-    seen = unseen.left(work, steering, host) == []
-    return "".join(f"{each}\n" for each in due.due(steering, begun, seen))
+    return "".join(f"{each}\n" for each in due.due(steering, begun, _seen(work, steering, host)))
 
 
 _SUBCOMMANDS = {
@@ -428,7 +438,7 @@ _SUBCOMMANDS = {
     "due": _Subcommand(_due, 1, writes=False),
     "settle": _Subcommand(_settle, 2),
     "start": _Subcommand(_start, 2, or_more=True),
-    "weigh": _Subcommand(_weigh, 3),
+    "weigh": _Subcommand(_weigh, 3, or_more=True),
     "make": _Subcommand(_make, 2, or_more=True),
     "aside": _Subcommand(_aside, 2),
     "done": _Subcommand(_done, 2),

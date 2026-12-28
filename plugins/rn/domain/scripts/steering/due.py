@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from steering import designing, needs, roles, running
+from steering import designing, findings, needs, roles, running
 from steering.designing import Steering
 from steering.pending import held_back, plan_due, unplanned
 from steering.phases import standing, takes
 
 
-def due(steering: Steering, begun: set[str], inspected: bool = False) -> list[str]:
+def due(steering: Steering, begun: set[str], seen: bool = False) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
     asks = [
@@ -16,7 +16,7 @@ def due(steering: Steering, begun: set[str], inspected: bool = False) -> list[st
         for number, each in enumerate(designing.undecided(steering), 1)
     ]
     first = [*asks, *_tried_first(steering), *_asked_first(steering)]
-    return [*first, *_phase(steering, inspected), *cut, *tasks]
+    return [*first, *findings.lines(steering), *_phase(steering, seen), *cut, *tasks]
 
 
 def _tried_first(steering: Steering) -> list[str]:
@@ -31,20 +31,31 @@ def _asked_first(steering: Steering) -> list[str]:
     return [*design, "start\tdecomposer"] if plan_due(steering) else design
 
 
-def _phase(steering: Steering, inspected: bool) -> list[str]:
+def _phase(steering: Steering, seen: bool) -> list[str]:
     phase = standing(steering["flow"])
     if phase is not None and phase["phase"] == "inception":
         agree = "agree\tthe purpose, the intent, or the way with the user"
-        return [agree] if phase["word"] == "awaited" else []
+        if phase["word"] != "awaited":
+            return []
+        return [agree, *(_starts(steering, seen) if _all_made(steering) else [])]
     if unplanned(steering):
         return []
     if phase is None:
-        return ["merge\tpropose it to the user"]
+        return [] if "findings" in steering else ["merge\tpropose it to the user"]
     left = any(each["phase"] == "inspection" for each in steering["tasks"])
     if phase["phase"] != "inspection" or left:
         return []
-    over = {*running.ids(steering), *(["inspector"] if inspected else [])}
-    return [f"start\t{each}" for each in running.INSPECTS if each not in over]
+    return _starts(steering, seen)
+
+
+def _all_made(steering: Steering) -> bool:
+    began = "planned" in steering or "made" in steering
+    return began and not steering["tasks"] and not unplanned(steering)
+
+
+def _starts(steering: Steering, seen: bool) -> list[str]:
+    runs = running.ids(steering)
+    return [f"start\t{each}" for each in running.to_inspect(steering, seen) if each not in runs]
 
 
 def _tasks(steering: Steering, begun: set[str]) -> list[str]:

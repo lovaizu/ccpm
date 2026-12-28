@@ -99,11 +99,15 @@ def _of_the_whole(role: str, reply: str, schemas: str) -> Answer:
 
 
 def _found(role: str, reply: str, schemas: str) -> Answer:
+    says = "end your reply with the path that your start names `Work`, alone on its last line"
     try:
-        taken.found(of_folder(os.sep, _last_line(reply)), role, schemas)
+        work = of_folder(os.sep, _last_line(reply))
     except Wrong:
-        says = "end your reply with the path that your start names `Work`, alone on its last line"
         return _KEEPS_THE_ROLE_GOING, "", f"role: {says}, as your Output says\n"
+    try:
+        taken.found(work, role, schemas)
+    except Wrong as why:
+        return _KEEPS_THE_ROLE_GOING, "", f"role: {why}; then {says}\n"
     return 0, "", ""
 
 

@@ -16,6 +16,7 @@ from repository import worktree
 from steering import (
     closed,
     designing,
+    findings,
     kinds,
     pending,
     planning,
@@ -62,9 +63,6 @@ def started(
         marked = planning.asked(steering)
         given = _of_the_whole(work, marked["asked"], ("Plan", work.plan))
         return running.begun(marked, part), _line(part, os.path.dirname(work.plan), given)
-    if part in running.OF_RN:
-        marked = pending.undivided(steering)
-        return running.begun(marked, part), _of_what_is_made(work, steering)
     return _task_started(work, steering, part, stdin, plugin_root)
 
 
@@ -77,19 +75,29 @@ def _refused_while_running(steering: Steering, part: str) -> None:
 
 
 def inspection_started(
-    work: WorkPlace, steering: Steering, plugin_root: str, host: Host
+    work: WorkPlace, steering: Steering, role: str, plugin_root: str, host: Host
 ) -> tuple[Steering, str]:
-    _refused_while_running(steering, "inspector")
-    commit, earlier = unseen.head(work, host), unseen.inspected(work, steering, host)
-    given = [
+    _refused_while_running(steering, role)
+    if role == "inspector":
+        given = _of_the_change(work, steering, plugin_root, host)
+    else:
+        given = _of_what_is_made(work, steering)
+    findings.cleared(work, role)
+    said = _said(role, [*given, ("Findings", work.findings(role))])
+    commit = unseen.head(work, host)
+    return running.begun(pending.undivided(steering), role, commit=commit), said
+
+
+def _of_the_change(
+    work: WorkPlace, steering: Steering, plugin_root: str, host: Host
+) -> list[tuple[str, str]]:
+    return [
         ("Work", work.folder),
         ("Worktree", work.worktree),
         ("Steering", work.steering),
         *[("Best practice", each) for each in _of_all_made(work, steering, plugin_root)],
-        ("Inspected before", earlier or ""),
+        ("Inspected before", unseen.inspected(work, steering, host) or ""),
     ]
-    marked = running.begun(pending.undivided(steering), "inspector", commit=commit)
-    return marked, _said("inspector", given)
 
 
 def _of_all_made(work: WorkPlace, steering: Steering, plugin_root: str) -> list[str]:
@@ -101,18 +109,16 @@ def _of_all_made(work: WorkPlace, steering: Steering, plugin_root: str) -> list[
     return [found[each] for each in held if each in found]
 
 
-def _of_what_is_made(work: WorkPlace, steering: Steering) -> str:
-    role = "acceptance-tester"
+def _of_what_is_made(work: WorkPlace, steering: Steering) -> list[tuple[str, str]]:
     purpose = steering.get("purpose", {})
-    given = [
+    return [
         ("Work", work.folder),
         ("Worktree", work.worktree),
         ("Purpose", purpose.get("what", "")),
         ("Intent", purpose.get("why", "")),
         ("Outcome", steering.get("ost", {}).get("outcome", "")),
-        ("Scratch", scratch.given(work, role)),
+        ("Scratch", scratch.given(work, "acceptance-tester")),
     ]
-    return _said(role, given)
 
 
 def _said(role: str, given: list[tuple[str, str]]) -> str:

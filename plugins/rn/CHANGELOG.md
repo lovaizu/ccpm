@@ -11,6 +11,7 @@
 - rn has an AI try what it refactors, as it does what it makes.
 - rn tries each mend again where the problem showed, before it takes the mend as done.
 - Before rn asks you to merge, an AI that made none of it holds the whole pull request against the best practices, yours in `.rn/best-practices/` included. It reads again only what changes after that.
+- What that AI and the one that uses your product find is mended, or rn's message shows it to you as left, with the reason, before you merge.
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
 - rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.
@@ -24,7 +25,7 @@
 
 ### Fixed
 
-- If rn finishes every task before you agree to the way, its message now counts 0 tasks left, instead of saying that it hasn't divided the work yet.
+- If rn finishes every task before you agree to the way, its message now counts what's left to check before the merge, instead of saying that it hasn't divided the work yet.
 
 ## [0.20.0] - 2026-12-28
 

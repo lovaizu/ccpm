@@ -34,7 +34,9 @@ sight of what it isn't doing at the moment.
   - acceptance-tester: finds whether the work brought the product's users closer to its purpose,
     by using the product as they would.
 - Weighing the results: takes no finding at face value, and has only the few that matter mended,
-  each at a cause that's known.
+  each at a cause that's known. What the inspector and the acceptance-tester find waits in the
+  steering until it's mended or left with a reason that the user reads, as one passed over in
+  silence would reach them unseen.
 
 Steering the work and weighing the results are the orchestrator's own judgment, as only it holds
 what the user meant.
@@ -95,7 +97,7 @@ than the thing. Otherwise the orchestrator makes and mends by itself.
 | refactorer, in a Refactoring phase | What was made fast and became hard to change |
 
 A change that touches neither the structure nor what its people meet, such as a mended typo, can do
-without the decomposer and the inspector too, with why in the decisions. The architect and the
+without the decomposer too, with why in the decisions. The architect, the inspector, and the
 acceptance-tester always come, as whatever its size, a change is seen against the structure and all
-the purposes before it's made, and judged by what its people get once it is. On a small work each
-takes a moment.
+the purposes before it's made, and read by one who didn't make it and judged by what its people get
+once it is. On a small work each takes a moment.

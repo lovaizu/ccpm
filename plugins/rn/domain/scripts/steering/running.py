@@ -64,12 +64,11 @@ def of_its_own(steering: Steering, part: str) -> bool:
     return named or by_itself(steering, part)
 
 
-def inspected(steering: Steering) -> Steering:
-    marked = done(steering, "inspector")
-    for each in steering.get("running", []):
-        if each["part"] == "inspector" and "commit" in each:
-            marked["inspected"] = each["commit"]
-    return marked
+def to_inspect(steering: Steering, seen: bool) -> list[str]:
+    if "at" not in steering["flow"]:
+        return []
+    over = {"inspector": seen, "acceptance-tester": "judged" in steering}
+    return [each for each in INSPECTS if not over[each]]
 
 
 def aside(steering: Steering, part: str, words: str, phase: str | None = None) -> Steering:

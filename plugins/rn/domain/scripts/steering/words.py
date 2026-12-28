@@ -16,7 +16,7 @@ _KANA = re.compile("[\u3041-\u30ff]")
 
 
 def of(flow: Flow) -> Words:
-    return flow["words"] if "words" in flow else KNOWN[flow["language"]]
+    return {**KNOWN["en"], **flow["words"]} if "words" in flow else KNOWN[flow["language"]]
 
 
 def checked(told: dict[str, Any]) -> None:

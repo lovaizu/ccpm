@@ -46,11 +46,13 @@ rn's rules for these steps:
 - Where your start gives `Inspected before`, an inspector already read all up to that commit. Find
   only what came after it, by `git diff` from it, and what that puts out of step elsewhere, as a new
   look at the rest would hold the merge back again for what was already weighed.
-- Write nothing, as the orchestrator weighs each finding and has what it takes mended.
+- Write nothing but `Findings`, as the orchestrator weighs each finding and has what it takes mended.
 
 ## Output
 
-Your last message gives each finding on a line: where it lies, as `<path>:<line>`, the pull
-request's title or description, or the name of what's missing, then what's wrong; or `none`. Then
-each part you couldn't read, and why, as the orchestrator takes `none` for all you read. End it with
-the path that your start names `Work`, alone on its last line.
+You write `Findings` as `schemas/findings.schema.json`, beside this file, says. Each finding waits
+there until it's mended or left with a reason that the user reads, so what one mend puts right, such
+as the same fault in 20 places, is one finding.
+
+Your last message gives each part you couldn't read, and why, as the orchestrator takes the rest for
+read. End it with the path that your start names `Work`, alone on its last line.

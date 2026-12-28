@@ -42,6 +42,9 @@ class WorkPlace:
     def design(self) -> str:
         return os.path.join(self.folder, DESIGN)
 
+    def findings(self, role: str) -> str:
+        return os.path.join(self.folder, f"findings-{role}.json")
+
     @property
     def plan(self) -> str:
         return os.path.join(self.folder, PLAN)
