@@ -24,28 +24,24 @@ Each step says what holds once it's done and why; how is yours.
    you judge by names. The solution says what the deliverable is for in the work.
 3. `<round>/play.md` holds a role-play of each of those people, from their start to what they're
    after, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says: what they do at each moment,
-   what they see and have then, what they take from it, and where you can't tell what they'd meet.
-   Write each moment there as you go through it, before you read any of the deliverable that they
-   don't, such as a program's source, as reading leads you to what the code suggests, and a
-   role-play written afterwards to what you then know. The first people's comes first and is the
+   what they see and have then, and what they take from it, with each thing there that only a run
+   would tell. Write each moment there as you go through it, before you read any of the deliverable
+   that they don't, such as a program's source, as reading leads you to what the code suggests, and
+   a role-play written afterwards to what you then know. The first people's comes first and is the
    fullest. You meet the deliverable only by the moves their use leads to, as a fault that no one
    meets costs a Round to mend, and one that only their use shows is missed by reading.
-4. `<round>/trial.md` holds, before anything runs, each hypothesis of where the deliverable fails
-   them: each place where a role-play stopped them, gave them other than what they're after, or
-   couldn't tell what they'd meet, and what the inside of the parts that the role-plays went through
-   adds, those that keep them furthest from their aim first. The inside settles most of them, so
-   each that it settles says how, by `path:line`, and only one that it leaves in doubt has a
-   pinpoint, with the state that its run starts from and the judgment that ends it, so that the user
-   waits for no run whose answer was there to read, and what a run was to show is told from what it
-   showed. The deliverable's maker has run the repository's own checks, so running them again tells
-   you nothing new. Where your start gives `Before the refactoring`, a commit of the worktree as it
-   stood then, the people relied on what it did. So once the role-plays end, compare the two, and
-   take each fact or behavior that they had and lost as a hypothesis too.
-5. `<round>/trial.md` holds for each hypothesis left in doubt what you ran, what you saw, where its
-   record lies, and whether it bears out, tested as the one way says, each by a run of its own from
-   just before its pinpoint, so that no doubt passes for a fault. One that you couldn't run says
-   why, and what you know of it by reading. Tests that don't depend on each other run at the same
-   time, as the user waits for you.
+4. `<round>/trial.md` holds, once the role-plays end and before your first test, each hypothesis of
+   where the deliverable fails them: each place where a role-play stopped them, gave them other than
+   what they're after, or couldn't tell what they'd meet, and what the inside of the parts that the
+   role-plays went through adds, those that keep them furthest from their aim first. Each has its
+   pinpoint, the state that its run starts from, and the judgment that ends it, so that what a run
+   was to show is told from what it showed. Where your start gives `Before the refactoring`, a
+   commit of the worktree as it stood then, compare the two only after the role-plays, for a fact or
+   a behavior that the people had and lost, as they rely on it.
+5. `<round>/trial.md` holds for each hypothesis what settled it, what's there or a run, what you
+   saw, where a run's record lies, and whether it bears out, tested as the one way says, so that no
+   doubt passes for a fault. One that you couldn't run says why, and what you know of it by reading.
+   Tests that don't depend on each other run at the same time, as the user waits for you.
 6. `<round>/findings.md` holds only what bears out, the gravest first: what the people were doing,
    what happened, what it keeps them from, what shows it, a run or `path:line`, and its cause.
 7. `<round>/evaluator.json` answers each necessary condition that your role-play and tests reached,

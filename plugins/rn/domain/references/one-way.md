@@ -88,9 +88,8 @@ Each place where they may fall short of their aim is a hypothesis: what they do,
 meet, and what it keeps them from. So is each place where thinking can't tell what they'd meet, such
 as how a screen looks and moves, how an AI judges, which varies from run to run, or what a tool that
 isn't yours does. Now read the inside of each part that the role-play went through, for whether it
-can happen and what else can go wrong for them at that moment, as that settles most hypotheses, and
-each that it settles needs no run. Before anything runs, write for each that's left what they'd get
-there if it served them, so that a run is judged by that and not by how its result looks.
+can happen and what else can go wrong for them at that moment. Write for each what they'd get there
+if it served them, so that a run is judged by that and not by how its result looks.
 
 ## Test each hypothesis at its pinpoint
 
