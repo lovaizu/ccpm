@@ -63,6 +63,7 @@ def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
     else:
         purpose = steering.get("purpose", {})
         given += [("Purpose", purpose.get("what", "")), ("Intent", purpose.get("why", ""))]
+        given += [("Story", story) for story in purpose.get("stories", [])]
         given.append(("Outcome", steering.get("ost", {}).get("outcome", "")))
         given.append(("Scratch", scratch.given(work, role)))
     said = "; ".join(f"{name}: {' '.join(value.split())}" for name, value in given if value)

@@ -16,9 +16,10 @@ their own way.
 
 1. You know what's new and what stands: each `Fact`, with what lies at the path or behind the link
    that it names; in `Steering` the purpose, the tree, the decisions, and the `design` that stands;
-   `Closed`; and in `Worktree` the repository's rules, the product's vision and architecture
-   strategy where it keeps them, and the parts that what's new may reach, as they are, with why they
-   came to be so, as their commits tell. Look only as far as could change the structure.
+   `Closed`; and in `Worktree` the repository's rules, the product's vision with its user stories
+   and architecture strategy where it keeps them, and the parts that what's new may reach, as they
+   are, with why they came to be so, as their commits tell. Look only as far as could change the
+   structure.
 2. `Design` holds, before you decide anything, its `purposes` alone: what those parts are for
    already, beside what's new, as a design made from what's new alone forgets what the rest is for.
    Where a design stands, its list is where you start.
@@ -44,6 +45,8 @@ rn's rules for these steps:
 - What outlasts the work goes in `lasting`, for a task to bring the architecture strategy to it.
   That document changes only where the product's scope, its components' roles, or its structure
   does, or a line there becomes untrue, as each finer line costs its upkeep at every later change.
+- A story of the steering's `purpose` that the product doesn't hold yet makes the product vision one
+  of the `parts`, as the tests name each story by its number there.
 - A technical decision that much is built on is the user's, so it goes in `open`, and you design on
   the answer that you recommend. All else you decide.
 - What you get lies in the file that your start names, a line for each thing, by the names used

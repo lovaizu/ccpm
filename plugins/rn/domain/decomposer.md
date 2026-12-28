@@ -72,6 +72,14 @@ rn's rules for these steps:
   one that makes a part's software design and test design together. One of the construction makes
   its part's code and tests together, and the refactoring has one task for each kind of deliverable
   across the pull request.
+- A task that changes what a product does names in its words the user story, by its number, that it
+  serves, and has what must hold for that story settled before the code: the cases that the story's
+  tests lack, each a failing test with its Given, When, and Then. A mend of a fault does too, as
+  the story's tests let it through. What a case must hold that neither the story nor the user's
+  words settle is a need with no `task`.
+- A test that runs the product whole, such as an E2E or a performance test, whose harness, records,
+  or report is to be made or changed, is a task of the kind `test-implementation`. Each other test
+  of code goes with its code, of the kind `code`.
 - While the architect designs the whole again, as a `Fact` then says, plan all that this can't
   touch, and leave each task that waits for the design as it stands. A new one that turns on it
   needs the design, a need with no `task`.

@@ -1132,6 +1132,16 @@ def test_an_aim_whose_purpose_has_no_intent_is_refused(made: WorkPlace) -> None:
     assert (code, "/purpose/why: is required" in err, unchanged(made)) == (1, True, True)
 
 
+def test_an_aim_whose_purpose_names_no_story_is_refused(made: WorkPlace) -> None:
+    """US1. Given the walkthrough's steering, and an aim whose purpose names no user story.
+    When it's given to `steering aim`.
+    Then it gives 1 asking for the stories that the work serves, and changes nothing."""
+    steering(made, rn_files.steering())
+    purpose = {key: rn_files.PURPOSE[key] for key in ("what", "why")}
+    code, _, err = call(made, "aim", words=json.dumps({**rn_files.aim(), "purpose": purpose}))
+    assert (code, "names no user story" in err, unchanged(made)) == (1, True, True)
+
+
 def test_a_task_planned_at_the_inception_starts_before_the_phases_are_agreed(
     made: WorkPlace,
 ) -> None:
@@ -1701,13 +1711,16 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
     """Given a work in its inspection with a purpose and no task left.
     When the inspector and the acceptance-tester are started at once.
     Then the inspector's line gives the work, the worktree, and the steering, and the
-    acceptance-tester's the purpose, the intent, the outcome, and its scratch folder in the
-    steering's place, as it knows nothing of how the product was made."""
+    acceptance-tester's the purpose, the intent, the user story, the outcome, and its scratch
+    folder in the steering's place, as it knows nothing of how the product was made."""
     value = rn_files.flowing([], rn_files.standing_at("inspection"))
     steering(made, {**value, "purpose": rn_files.PURPOSE})
     work = f"Work: {made.folder}; Worktree: {made.worktree}"
     purpose = rn_files.PURPOSE
-    asked = f"Purpose: {purpose['what']}; Intent: {purpose['why']}; Outcome: {rn_files.OUTCOME}"
+    asked = (
+        f"Purpose: {purpose['what']}; Intent: {purpose['why']}; Story: {purpose['stories'][0]};"
+        f" Outcome: {rn_files.OUTCOME}"
+    )
     scratch = f"Scratch: {scratch_of(made, 'acceptance-tester')}"
     assert call(made, "start", "inspector", "acceptance-tester") == (
         0,
@@ -1755,7 +1768,7 @@ def test_what_the_way_tries_first_is_due_until_it_begins_and_shows_as_constructi
     way is."""
     way = {"what": "まず一枚だけ印刷する。", "why": "規則に合うかがまだ分からないため。"}
     aim = {**rn_files.aim(), "flow": {"language": "ja", "way": way}}
-    aim["purpose"] = {"what": "任せたい。", "why": "待っているため。"}
+    aim["purpose"] = {"what": "任せたい。", "why": "待っているため。", "stories": ["US1"]}
     assert call(made, "aim", words=json.dumps(aim))[0] == 0
     first = f"first\t{way['what']}\n"
     assert call(made, "due")[1].startswith(f"{first}start\tarchitect\n")

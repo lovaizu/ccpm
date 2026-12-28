@@ -15,6 +15,7 @@ NAME = "20261126-invoice-from-statement"
 PURPOSE = {
     "what": "請求書の印刷を経理担当者に任せたい。",
     "why": "月末のたびに開発者の手を待っているため。",
+    "stories": ["US1"],
 }
 PURPOSE_SHOWN = f"**目的:** {PURPOSE['what']}\n\n**意図:** {PURPOSE['why']}"
 END = "印刷コマンドの\n完成を待っています"

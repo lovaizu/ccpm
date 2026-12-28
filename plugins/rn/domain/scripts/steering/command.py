@@ -163,6 +163,11 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     found = form.faults(aim, os.path.join(schemas, "aim.schema.json"))
     if found:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
+    if "stories" not in aim.get("purpose", {"stories": []}):
+        raise Wrong(
+            "the purpose names no user story; give in its `stories` each one that the work serves,"
+            " as the product holds it, or as the work is to add it"
+        )
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
     steering = aiming.taken_in(held, aim)
     flow.open_phase(steering["flow"])
