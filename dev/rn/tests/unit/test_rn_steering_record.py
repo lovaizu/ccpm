@@ -9,6 +9,11 @@ from fault import Wrong
 from steering.record import LIMIT, aimed, asked, moved, planned, taken_in, with_fact
 from steering.rounds import Stand
 
+# What the record holds of a plan just taken, with no task completed.
+PLANNED = {
+    "end": rn_files.END,
+    "planned": {"completed": 0, "decisions": len(rn_files.steering()["decisions"])},
+}
 MADE_IN = Stand(waits_on_role=None, has_result=True)
 PAGE = {
     "name": "2ページ目",
@@ -442,7 +447,7 @@ def test_a_plan_at_the_inception_starts_each_task_at_its_phases_first_role() -> 
         {"id": "001", **rn_files.ARCHITECTURE, "next": "generator"},
         {"id": "002", **rn_files.REFACTORING, "next": "refactorer"},
     ]
-    assert (made, canceled) == ({**at_the_purpose(), "tasks": tasks, "end": rn_files.END}, [])
+    assert (made, canceled) == ({**at_the_purpose(), "tasks": tasks, **PLANNED}, [])
 
 
 def test_a_target_deep_in_the_tree_is_found() -> None:
@@ -562,4 +567,4 @@ def test_a_plan_takes_the_facts_its_decomposer_had() -> None:
     Then the fact it had is gone, and the one that came since still waits."""
     held = {**rn_files.steering(), "asked": ["a"], "facts": ["b"]}
     made, _ = planned(held, rn_files.plan(rn_files.tasks()), [], {})
-    assert made == {**rn_files.steering(), "facts": ["b"], "end": rn_files.END}
+    assert made == {**rn_files.steering(), "facts": ["b"], **PLANNED}

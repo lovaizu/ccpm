@@ -173,6 +173,23 @@
    "type": "string",
    "minLength": 1
   },
+  "planned": {
+   "description": "How many tasks had completed and how many decisions stood as the last plan was taken, by which `steering due` tells how much that plan knew nothing of. Absent until the first plan.",
+   "type": "object",
+   "required": [
+    "completed",
+    "decisions"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "completed": {
+     "type": "integer"
+    },
+    "decisions": {
+     "type": "integer"
+    }
+   }
+  },
   "facts": {
    "description": "Each fact that no decomposer was started with yet, in words: what the orchestrator gave `steering plan`, that a task's end freed what waited on it whole, what an aim changed of the tree or the flow's phases, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
    "type": "array",

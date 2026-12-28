@@ -1049,7 +1049,31 @@ def test_a_plan_is_taken_into_the_steering(made: WorkPlace) -> None:
     assert planned(made, rn_files.tasks()[1], new) == (0, "", "")
     want: dict[str, Any] = {**rn_files.steering((rn_files.GUIDE_ID,)), "end": rn_files.END}
     want["tasks"].append({"id": "003", **new, "next": "generator"})
+    want["planned"] = {"completed": 0, "decisions": len(want["decisions"])}
     assert (held(made), os.path.exists(os.path.dirname(made.plan))) == (want, False)
+
+
+def test_what_a_plan_knew_nothing_of_is_told_where_what_is_next_is_looked_at(
+    made: WorkPlace,
+) -> None:
+    """Given a plan of the command and of a guide that waits for a word of the user's, just taken.
+    When what's due is asked, then the command is made and done, a decision added, and what's due
+    asked again.
+    Then nothing is told of the plan at first, and as the command's end frees nothing, that a task
+    completed since is told, then the decision too."""
+    steering(made, rn_files.steering())
+    asks(made, "A fact.")
+    command, guide = rn_files.tasks()
+    assert planned(made, command, {**guide, "needs": [{"what": "The user's word."}]})[0] == 0
+    assert call(made, "due")[2] == ""
+    assert call(made, "make", rn_files.COMMAND_ID)[0] == 0
+    assert (
+        "before 1 of its tasks completed and 0 more" in call(made, "done", rn_files.COMMAND_ID)[2]
+    )
+    decisions = [*held(made)["decisions"], "Print in yen."]
+    aim = {**rn_files.aim(), "decisions": decisions}
+    assert call(made, "aim", words=json.dumps(aim))[0] == 0
+    assert "before 1 of its tasks completed and 1 more" in call(made, "due")[2]
 
 
 def test_a_plan_of_no_task_is_taken_once_the_flow_has_ended(made: WorkPlace) -> None:

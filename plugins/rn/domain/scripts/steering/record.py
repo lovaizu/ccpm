@@ -18,7 +18,18 @@ LIMIT = 2
 _TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase", "coarse")
 _WAY = ("next", "evaluated", "entry")
 # What an aim leaves as it stands beside the tasks, as only facts, designs, and plans change it.
-_PLANNING = ("end", "facts", "asked", "design", "redesign", "running", "cut", "asks", "untold")
+_PLANNING = (
+    "end",
+    "planned",
+    "facts",
+    "asked",
+    "design",
+    "redesign",
+    "running",
+    "cut",
+    "asks",
+    "untold",
+)
 
 
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
@@ -110,7 +121,25 @@ def planned(
     marked = {**copy.deepcopy(steering), "tasks": tasks, "end": plan["end"]}
     marked = designing.planned(steering, marked)
     marked.pop("asked", None)
+    marked["planned"] = {
+        "completed": _completed_among([*closed, *ended]),
+        "decisions": len(steering["decisions"]),
+    }
     return marked, ended
+
+
+def learned(steering: Steering, closed: list[dict[str, Any]]) -> tuple[int, int] | None:
+    """How many tasks have completed and how many decisions were added since the plan was taken, or
+    none where no plan stands."""
+    then = steering.get("planned")
+    if then is None:
+        return None
+    ended = _completed_among(closed) - then["completed"]
+    return ended, max(0, len(steering["decisions"]) - then["decisions"])
+
+
+def _completed_among(tasks: list[dict[str, Any]]) -> int:
+    return sum(each["closed"] == "completed" for each in tasks)
 
 
 def _on_its_way(steering: Steering, told: dict[str, Any]) -> dict[str, Any]:

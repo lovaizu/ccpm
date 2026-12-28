@@ -61,6 +61,13 @@ NOTHING_ASKED = (
     " enough to decide from it alone, as neither they nor whoever goes on from the record would"
     " else know of it.\n"
 )
+# The record reads as settled, so an AI that took it over went on with its next line, though what
+# was learned since spoke against it.
+OF_THEN = (
+    "This is the plan as it was made, before {} of its tasks completed and {} more decisions were"
+    " taken. What waits, and what's tried next, stands as it looked then: no part of rn has asked"
+    " since whether it's still the soonest.\n"
+)
 AS_BEGUN = (
     "It gives {} as said when last named. Where a result has since changed what one is for, first"
     " say it anew by `steering make` or `steering aside`, then run this again.\n"
@@ -214,8 +221,11 @@ def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
     steering, over = record.weighed(held, task, says, stand)
     steering = flow.moved(steering)
     kept.written(work, steering)
-    closed.added(work, over, _schemas(plugin_root))
-    return 0, _due_lines(work, steering), ""
+    schemas = _schemas(plugin_root)
+    closed.added(work, over, schemas)
+    lines = _due_lines(work, steering)
+    idle = all(each.startswith("waits\t") for each in lines.splitlines())
+    return 0, lines, _as_planned(work, steering, schemas) if idle else ""
 
 
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
@@ -231,14 +241,18 @@ def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
         steering, over = record.made(steering, part)
     steering = flow.moved(steering)
     kept.written(work, steering)
-    closed.added(work, over, _schemas(plugin_root))
-    return 0, _due_lines(work, steering), ""
+    schemas = _schemas(plugin_root)
+    closed.added(work, over, schemas)
+    lines = _due_lines(work, steering)
+    idle = all(each.startswith("waits\t") for each in lines.splitlines())
+    return 0, lines, _as_planned(work, steering, schemas) if idle else ""
 
 
 def _stop(work: WorkPlace, plugin_root: str) -> Answer:
-    steering = flow.moved(running.stopped(kept.held(work, _schemas(plugin_root))))
+    schemas = _schemas(plugin_root)
+    steering = flow.moved(running.stopped(kept.held(work, schemas)))
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), ""
+    return 0, _due_lines(work, steering), _as_planned(work, steering, schemas)
 
 
 def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
@@ -304,7 +318,18 @@ def _folders(work: WorkPlace, parts: Sequence[str]) -> set[str]:
 def _due(work: WorkPlace, plugin_root: str) -> Answer:
     _aligned(work, plugin_root)
     # A record of an older rn may stand at a word of the user's that no phase waits on now.
-    return 0, _due_lines(work, flow.moved(kept.held(work, _schemas(plugin_root)))), ""
+    schemas = _schemas(plugin_root)
+    steering = flow.moved(kept.held(work, schemas))
+    return 0, _due_lines(work, steering), _as_planned(work, steering, schemas)
+
+
+def _as_planned(work: WorkPlace, steering: record.Steering, schemas: str) -> str:
+    """Told where the orchestrator looks at what's next, or a step frees nothing, not after each
+    step, as a plan asked about at each small one would never be carried out."""
+    since = record.learned(steering, closed.held(work, schemas))
+    if since is None or not any(since) or not steering["tasks"]:
+        return ""
+    return OF_THEN.format(*since)
 
 
 def _due_lines(work: WorkPlace, steering: record.Steering) -> str:
