@@ -45,8 +45,9 @@ rn's rules for these steps:
 - What outlasts the work goes in `lasting`, for a task to bring the architecture strategy to it.
   That document changes only where the product's scope, its components' roles, or its structure
   does, or a line there becomes untrue, as each finer line costs its upkeep at every later change.
-- A story of the steering's `purpose` that the product doesn't hold yet makes the product vision one
-  of the `parts`, as the tests name each story by its number there.
+- Where the product keeps its user stories, or is new, one of the steering's `purpose` that it doesn't
+  hold yet makes the place that holds them one of the `parts`, as the tests name each story by its
+  number there.
 - A technical decision that much is built on is the user's, so it goes in `open`, and you design on
   the answer that you recommend. All else you decide.
 - What you get lies in the file that your start names, a line for each thing, by the names used

@@ -1132,14 +1132,26 @@ def test_an_aim_whose_purpose_has_no_intent_is_refused(made: WorkPlace) -> None:
     assert (code, "/purpose/why: is required" in err, unchanged(made)) == (1, True, True)
 
 
-def test_an_aim_whose_purpose_names_no_story_is_refused(made: WorkPlace) -> None:
-    """US1. Given the walkthrough's steering, and an aim whose purpose names no user story.
+def test_an_aim_whose_purpose_is_silent_on_stories_is_refused(made: WorkPlace) -> None:
+    """US1. Given the walkthrough's steering, and an aim whose purpose doesn't say which user
+    stories it serves.
     When it's given to `steering aim`.
     Then it gives 1 asking for the stories that the work serves, and changes nothing."""
     steering(made, rn_files.steering())
     purpose = {key: rn_files.PURPOSE[key] for key in ("what", "why")}
     code, _, err = call(made, "aim", words=json.dumps({**rn_files.aim(), "purpose": purpose}))
-    assert (code, "names no user story" in err, unchanged(made)) == (1, True, True)
+    assert (code, "which user stories the work serves" in err, unchanged(made)) == (1, True, True)
+
+
+def test_a_work_that_serves_no_story_goes_on_without_one(made: WorkPlace) -> None:
+    """US1. Given the walkthrough's steering, and an aim whose purpose says that the work serves no
+    user story, as one that makes an article does.
+    When it's given to `steering aim`.
+    Then the steering takes it, with no story."""
+    steering(made, rn_files.steering())
+    purpose = {**rn_files.PURPOSE, "stories": []}
+    assert call(made, "aim", words=json.dumps({**rn_files.aim(), "purpose": purpose}))[0] == 0
+    assert held(made)["purpose"]["stories"] == []
 
 
 def test_a_task_planned_at_the_inception_starts_before_the_phases_are_agreed(

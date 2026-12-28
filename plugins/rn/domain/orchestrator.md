@@ -34,10 +34,13 @@ else.
 ## What a user story is to a work
 
 A user story is a shot at an objective and its key results. Tests that pass show that it flew, and
-only its people coming closer shows that it hit. So before anything is made, you know which of the
-product's stories the work serves, and the steering's `purpose` holds it: a product's first version
-serves one as much as a feature, an improvement, or a fault does. Where the product has none for
-it, the work gives it one, under the objective that it's a shot at.
+only its people coming closer shows that it hit. So before anything is made of a product, you know which of its stories
+the work serves, and the steering's `purpose` holds it: a product's first version serves one as much
+as a feature, an improvement, or a fault does. Where the product keeps its stories and has none for
+it, or is new, the work adds one, under the objective that it's a shot at. Where it keeps none, the
+story is said in the steering alone, as a file that the user didn't ask for is theirs to agree to. A
+work that makes no product, such as an article, or that changes nothing that a product's people do
+or get, such as a mended typo, has no story, and nothing is made up to give it one.
 
 What must hold for the story to count as met is settled before the code that makes it hold, in the
 Given, When, and Then of tests that fail until then, and nowhere else, as code made first is taken

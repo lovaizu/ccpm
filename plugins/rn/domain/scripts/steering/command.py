@@ -165,8 +165,9 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         raise Wrong("the aim leaves its schema, aim.schema.json: " + "; ".join(found))
     if "stories" not in aim.get("purpose", {"stories": []}):
         raise Wrong(
-            "the purpose names no user story; give in its `stories` each one that the work serves,"
-            " as the product holds it, or as the work is to add it"
+            "the purpose doesn't say which user stories the work serves; give in its `stories` each"
+            " one, as the product holds it or as the work is to add it, or an empty list where the"
+            " work changes nothing that a product's people do or get"
         )
     held = kept.held(work, schemas) if os.path.isfile(work.steering) else None
     steering = aiming.taken_in(held, aim)
