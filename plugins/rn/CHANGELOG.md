@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.20.0] - 2026-12-28
 
 ### Changed
 
@@ -13,7 +13,10 @@
 - rn makes all that your request's purpose takes, trying the smallest version that runs first, and leaves a part out only on your word.
 - rn no longer asks which languages and models to use. It talks in the language you write in, writes in your repository's, and runs its roles on Sonnet unless you name another.
 - If you start a work on your default branch, rn makes a branch for it without asking.
+- rn opens your work's draft pull request right after you agree to its proposal, so you can read the work as it grows.
+- In a work that you started with an older rn, a question that it asked you still waits for your answer after you update.
 - rn mends a fault that a run of a prompt showed without asking you first.
+- rn clears the copies and tools that its parts put in your system's temporary folder once your work has passed its inspection.
 
 ## [0.19.0] - 2026-12-26
 

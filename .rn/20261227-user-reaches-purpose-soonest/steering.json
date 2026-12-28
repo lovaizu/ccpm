@@ -46,7 +46,8 @@
     "The user's, 2026-12-28: what the user reads is in words that any engineer knows, by the prompt's intent and with no list of words.",
     "The user's, 2026-12-28: every AI that this work starts runs on Sonnet, named at each start, but the orchestrator under trial, on Opus, and the architect, a fork.",
     "The user's, 2026-12-28: a needless repeat of a comparison is recorded and not mended.",
-    "A whole run of #307 with a stop midway, the short trials after it, and #344's real change of scope are judged from their transcripts. What they left short goes in the pull request."
+    "A whole run of #307 with a stop midway, the short trials after it, and #344's real change of scope are judged from their transcripts. What they left short goes in the pull request.",
+    "The user's, through dog, 2026-12-28: pull request #349 releases rn 0.20.0 too. Once they've merged it, rn makes the tag by `claude plugin tag --push` and the GitHub Release `rn 0.20.0`, with the version's CHANGELOG section as its notes."
   ],
   "flow": {
     "stages": [
