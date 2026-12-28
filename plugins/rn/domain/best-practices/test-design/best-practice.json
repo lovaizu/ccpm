@@ -7,7 +7,7 @@
     "necessary_conditions": [
      {
       "id": "N1",
-      "about": "Cases, Real-thing trials",
+      "about": "the whole",
       "what": "For each thing that the users want to reach, is there a case for the main way they get it, and one for each failure that would keep them from it at a cost they wouldn't accept?",
       "why": "The effort goes where the users would otherwise fail, not where a test is easy to write. It's the product risk analysis of the [ISTQB Foundation Level syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), section 5.2, which weighs each risk by its likelihood and impact, with the users' aim as what's at risk.",
       "items": [
@@ -20,14 +20,13 @@
      },
      {
       "id": "N2",
-      "about": "Cases, Real-thing trials",
+      "about": "the whole",
       "what": "Does each case state, as Given, When, and Then, what the user starts with, what they do, and all that they must then get, and name the aim that it serves?",
       "why": "A case in the user's terms says what must hold however the product is built, and whoever breaks it learns which aim they broke. It's Dan North's [behavior-driven development](https://dannorth.net/blog/introducing-bdd/), and the syllabus's scenario form of acceptance criteria, section 4.5.2.",
       "items": [
        "To say what must hold and leave open how it's built, write Given as the state the user is in, When as what they do or what happens to them, and Then as what they can observe, such as `the comment is still there`, in place of an inner step such as `the store's save is called`, as [Cucumber's reference](https://cucumber.io/docs/gherkin/reference/) says.",
        "So that a wrong result can't pass, write in Then the whole of what the user gets and what must stay as it was, such as both comments, each at its own place, where a Then of `a comment is sent` also passes when the first is lost.",
-       "Where you can't say what the Then is, ask it as a question, with the answer you recommend and why it serves the user best, in place of copying what the product does now, which passes its faults. It's the question card of [example mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/).",
-       "So that a reader finds what a case is for, name in it the aim it serves, by its number where the aims are numbered, such as `US3`."
+       "Where you can't say what the Then is, ask it as a question, with the answer you recommend and why it serves the user best, in place of copying what the product does now, which passes its faults. It's the question card of [example mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/)."
       ]
      }
     ]
@@ -37,11 +36,10 @@
     "necessary_conditions": [
      {
       "id": "N3",
-      "about": "Cases",
+      "about": "the whole",
       "what": "Is each case tried at one place only, the smallest that still runs everything its failure can come from?",
       "why": "A small test is fast, seldom flaky, and points at its fault, while a test that stands a double in for where the fault lies passes with the fault there. It's the [test pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), which pushes each test as far down as it can go, with the warning on unfaithful doubles of [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch14.html).",
       "items": [
-       "To know what the tests can run with, read the levels, tools, and folders already agreed or in use, such as the settings of the test runner, and take them.",
        "To choose the place, ask of each case where its failure can come from: one part's decision, the handoff between parts, or the whole as the user runs it. Take the smallest run that holds all of that for real, with a double only for what's slow or outside the product and can't be where the fault is.",
        "To keep one statement of each case, look through the tests there are for one that already checks it, and take that one as the case, adding only what its Then lacks.",
        "To keep the tries few, leave to a part's own tests each variation that no aim turns on, and drop a case that fails only when a smaller one does.",
@@ -51,7 +49,7 @@
      },
      {
       "id": "N4",
-      "about": "Cases",
+      "about": "the whole",
       "what": "Is each case that isn't a real-thing trial a test that the repository runs, seen to fail while what it checks is absent or broken?",
       "why": "A case kept as a test is run on each change, and a test never seen failing may pass whatever the product does. It's the red step of [test-driven development](https://newsletter.kentbeck.com/p/canon-tdd).",
       "items": [
@@ -68,7 +66,7 @@
     "necessary_conditions": [
      {
       "id": "N5",
-      "about": "Real-thing trials",
+      "about": "the whole",
       "what": "Does each failure that no automated test can show have a trial on the real thing, which says what's run for real, what the one who tries does, and what they look for?",
       "why": "Some faults show only where the product runs as its users get it: how it's set up and installed, a service or a model that a double stands in for, how it feels under real load, how a screen looks, and what no one foresaw. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch14.html) names all but the look of a screen as what larger and exploratory tests are for, and the syllabus's section 4.4.2 guides an exploratory session by a charter.",
       "items": [
@@ -85,7 +83,7 @@
     "necessary_conditions": [
      {
       "id": "N6",
-      "about": "Not tried",
+      "about": "the whole",
       "what": "Does the design list each failure that nothing tries, and each case that the product as planned or built can't pass or offer a way to try, with what would settle it?",
       "why": "A failure left out unsaid reads as tried, and a gap found before anything rests on it is cheap to mend. Risk acceptance in the syllabus's section 5.2.4 is likewise a decision that's taken, not an omission.",
       "items": [
@@ -102,6 +100,5 @@
  "trial": {
   "play": "As a developer with only the test design and the product, go through making or changing what it covers until the tests would pass, then the real-thing trials, and then the use of the product as one of its users, toward their aim, with only what they have. The design fails where the user is stopped or gets the wrong thing though everything it asks for passes, and where a test had to be mended though what users get didn't change.",
   "pinpoint": "For a doubt that a fault gets through, put that fault into a throwaway copy of the product and run the one case that should catch it, or, where none should, all of them, and see whether any fails. For a doubt that a case is brittle, change the product's inside in a throwaway copy, keeping what the user gets, and run that case. For a doubt about a real-thing trial, run that trial alone on the real thing."
- },
- "template": "template.md"
+ }
 }

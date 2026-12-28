@@ -7,7 +7,7 @@
     "necessary_conditions": [
      {
       "id": "N1",
-      "about": "Tests",
+      "about": "the whole",
       "what": "Does each thing that a caller expects of the code, its edges and refusals included, have one test whose name says it?",
       "why": "The list of what a caller expects, written before the code, is what the code is built to and checked by, and a test that fails says by its name which expectation broke. It's the test list of Kent Beck's [Canon TDD](https://newsletter.kentbeck.com/p/canon-tdd), one behavior to a test as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) has it.",
       "items": [
@@ -19,7 +19,7 @@
      },
      {
       "id": "N2",
-      "about": "Interface, Body",
+      "about": "the whole",
       "what": "Does each behavior of the code answer something that its caller expects?",
       "why": "Every behavior that no one expects is code to read, keep working, and pay for in each later change, as Fowler's [Yagni](https://martinfowler.com/bliki/Yagni.html) counts. Writing no more than makes the next failing test pass, as Robert C. Martin's [three rules of TDD](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd) say, keeps it out and leaves little to redo.",
       "items": [
@@ -31,7 +31,7 @@
      },
      {
       "id": "N3",
-      "about": "Body",
+      "about": "the whole",
       "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?",
       "why": "Whoever ran the code fixes the input from the message alone, and never finds their data half changed. The items follow [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/) and Google's [course on error messages](https://developers.google.com/tech-writing/error-messages).",
       "items": [
@@ -49,7 +49,7 @@
     "necessary_conditions": [
      {
       "id": "N4",
-      "about": "Tests",
+      "about": "the whole",
       "what": "Do the tests call the code only as its callers do, through its interfaces?",
       "why": "Such a test fails only where a caller would break, so the maintainer changes a body without rewriting tests, as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) says under testing via public APIs.",
       "items": [
@@ -59,7 +59,7 @@
      },
      {
       "id": "N5",
-      "about": "Body, Tests",
+      "about": "the whole",
       "what": "Would breaking any behavior that a caller expects make a test fail?",
       "why": "The maintainer trusts a passing run only where each break fails one, so each test asserts its whole result and no line runs untested, as [Canon TDD](https://newsletter.kentbeck.com/p/canon-tdd) warns against a test that runs code without asserting.",
       "items": [
@@ -71,7 +71,7 @@
      },
      {
       "id": "N6",
-      "about": "Manifest, Tests",
+      "about": "the whole",
       "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?",
       "why": "When a test fails, the maintainer looks for the cause in the code, never in the machine or the order, as Fowler's [Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html) argues.",
       "items": [
@@ -87,7 +87,7 @@
     "necessary_conditions": [
      {
       "id": "N7",
-      "about": "Interface",
+      "about": "the whole",
       "what": "Does each name that the code offers tell its caller how to call it, by the name and its types?",
       "why": "A caller who learns it from the name calls it right without reading the body. It's `reveals intention` of [Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html).",
       "items": [
@@ -98,7 +98,7 @@
      },
      {
       "id": "N8",
-      "about": "Body, Tests",
+      "about": "the whole",
       "what": "Is each piece of knowledge stated once in the code, with nothing left that neither a test nor a reader needs?",
       "why": "A fact stated twice is changed in one place and left wrong in the other, and an extra part is one more to understand. They are `no duplication` and `fewest elements` of [Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html).",
       "items": [
@@ -108,7 +108,7 @@
      },
      {
       "id": "N9",
-      "about": "Body, Tests",
+      "about": "the whole",
       "what": "Is the code free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
       "why": "This departs from [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), which holds comments that say why as useful: a comment is a second statement that nothing runs or checks, so it goes out of date as the code changes and misleads whoever trusts it.",
       "items": [
@@ -119,7 +119,7 @@
      },
      {
       "id": "N10",
-      "about": "Body",
+      "about": "the whole",
       "what": "Can a person follow each function in one reading from the top?",
       "why": "A person who can sum up a function after one reading changes it without opening what it calls or what calls it. A reader holds only about four chunks in mind at once, as [Nelson Cowan's review of short-term memory](https://doi.org/10.1017/S0140525X01003922) found.",
       "items": [
@@ -137,6 +137,5 @@
  "trial": {
   "play": "As each caller, take what they want done and follow the call for it that they'd write, wrong and edge inputs among them, to what they'd get. Then, as its maintainer, go through the change that's likely to be asked next, noting each place where you'd stop to read or guess.",
   "pinpoint": "For a doubt of a wrong result or a useless message, run one test or command with that input. For a doubt that no test would catch a break, break that one line in a throwaway copy and run the tests. For a doubt that no one needs a part, remove it in a throwaway copy, and run the tests and the call that would need it."
- },
- "template": "template.md"
+ }
 }
