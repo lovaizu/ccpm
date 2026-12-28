@@ -40,6 +40,11 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
 """
 
 
+UNSEEN = (
+    "The user hasn't seen this yet, as what a command prints stays with you: say it to them now.\n"
+)
+
+
 def main(
     argv: Sequence[str], cwd: str, plugin_root: str, stdin: Callable[[], str], host: Host
 ) -> Answer:
@@ -204,7 +209,9 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     said = view.message(steering)
     steering.pop("untold", None)
     kept.written(work, steering)
-    return 0, said, ""
+    # Apart from the message, and told where it's needed: an AI that ran this took the user to have
+    # read it, and went on with its next command.
+    return 0, said, UNSEEN
 
 
 def _answered(work: WorkPlace, plugin_root: str) -> Answer:

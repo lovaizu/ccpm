@@ -29,7 +29,8 @@ def made(tmp_path: Any) -> WorkPlace:
 def say(work: WorkPlace, value: dict[str, Any], asks: str) -> str:
     rn_files.write_json(work.steering, value)
     code, out, err = main(["say", work.folder], work.worktree, rn_files.RN, lambda: asks, run)
-    assert (code, err) == (0, "")
+    assert code == 0
+    assert "hasn't seen this yet" in err
     return out
 
 
