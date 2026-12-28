@@ -73,7 +73,15 @@ OF_THEN = (
 TO_KNOW = (
     "The merge waits for the slowest of all that has to be known before it: this, and whatever else"
     " it rests on, such as the whole of the repository's own checks. None of it waits for another."
-    " Each tells of the work as it stands now, and nothing of what's mended after.\n"
+    " Each tells of the work as it stands now, and nothing of what's mended after. A review reads"
+    " the pull request, and CI runs on one, so both wait until there is one.\n"
+)
+# A conversation cut off had kept what its own trial showed to itself, so the next made the trial
+# again, and what a user should have weighed before the merge was left out, as it was only read.
+LEARNED = (
+    "What this showed, and what any part found that you leave as it is, stands in this conversation"
+    " alone until `decisions` holds it, for whoever goes on from the record and for the merge's"
+    " request.\n"
 )
 MERGE_ASKED = (
     "The work stands at its inspection, and no part of it runs now. Where they're asked for its"
@@ -271,7 +279,8 @@ def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
     kept.written(work, steering)
     schemas = _schemas(plugin_root)
     closed.added(work, over, schemas)
-    return _after(work, steering, schemas)
+    code, lines, told = _after(work, steering, schemas)
+    return code, lines, LEARNED + told if running.of_its_own(held, part) else told
 
 
 def _stop(work: WorkPlace, plugin_root: str) -> Answer:

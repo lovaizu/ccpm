@@ -14,7 +14,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import MERGE_ASKED, TO_KNOW, USAGE, main
+from steering.command import LEARNED, MERGE_ASKED, TO_KNOW, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
@@ -1504,7 +1504,7 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
     assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
-    assert call(made, "done", "search") == (0, INSPECT, MERGE_ASKED)
+    assert call(made, "done", "search") == (0, INSPECT, LEARNED + MERGE_ASKED)
     assert "running" not in held(made)
 
 
@@ -1606,7 +1606,7 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     assert held(made)["running"] == [{"part": rn_files.COMMAND_ID, "role": "orchestrator"}]
     code, _, err = call(made, "make", rn_files.COMMAND_ID)
     assert (code, "runs already" in err) == (1, True)
-    assert call(made, "done", rn_files.COMMAND_ID) == (0, GUIDE_DUE, "")
+    assert call(made, "done", rn_files.COMMAND_ID) == (0, GUIDE_DUE, LEARNED)
     assert [each["id"] for each in held(made)["tasks"]] == [rn_files.GUIDE_ID]
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]

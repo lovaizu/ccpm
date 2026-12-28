@@ -64,6 +64,12 @@ def by_itself(steering: Steering, part: str) -> bool:
     return {"part": part, "role": BY_ITSELF} in steering.get("running", [])
 
 
+def of_its_own(steering: Steering, part: str) -> bool:
+    """No role's result tells what came of it, so only the orchestrator can."""
+    named = any("name" in each for each in steering["running"] if each["part"] == part)
+    return named or by_itself(steering, part)
+
+
 def aside(steering: Steering, part: str, words: str, phase: str | None = None) -> Steering:
     """A part that writes no result of its own, such as a search or a role-play, or that makes
     something of the work before any plan holds it, in the phase given. Named again while it runs,
