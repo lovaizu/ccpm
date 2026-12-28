@@ -70,25 +70,147 @@
     },
     "language": "ja"
   },
-  "facts": [
-    "an aim changed the tree",
-    "an aim changed the flow's phases"
-  ],
-  "redesign": {
-    "asked": [
-      "an aim changed the purpose"
-    ]
+  "rn": "0.20.0",
+  "design": {
+    "purposes": [
+      "NEW: whoever asks rn for a work gets what its people were seen, on the real thing, to come closer to their aim by, not only what runs right (issue #344) - the one way answers for each deliverable, the acceptance-tester for the product.",
+      "NEW: what a best practice says holds in any work, whichever phases it skips (issue #344, `Each works alone`) - each best practice.",
+      "NEW: a developer finds each fact in its one place: why in PRODUCT.md, the whole's choices in ARCHITECTURE.md, what must hold in a test's Given, When, and Then, how in the code (issue #344, `Where each thing stands`) - the documents, the tests, and the comment check.",
+      "NEW: ccpm itself shows that the best practices work, on spot's code and on each document and prompt (issue #344, `Used on ccpm itself`) - the refactoring of ccpm.",
+      "The user has the work the soonest, as parts that need nothing of one another go on at once (dev/rn/product-vision.md, plugins/rn/domain/about-rn.md) - decomposer and steering, unchanged; so the way adds a trial only where it finds what its maker can't.",
+      "The user decides only what costs much to change later (dev/rn/product-vision.md, orchestrator.md) - orchestrator; so the acceptance test is rn's own, and only the feel of a UI goes to the user.",
+      "Whoever judges a deliverable isn't told what was meant, as a maker reads in it what they meant (about-rn.md, `Who sees the conversation`) - evaluator and acceptance-tester; so each still gets the people and what they're after, and never the design.",
+      "The whole is designed from every purpose before a part is made (about-rn.md, designing-a-change.md, #349) - architect for the whole, each maker for the inside of its part.",
+      "A work goes on in any conversation, and a record that an older rn wrote is read without loss (rn's Test strategy, `Data compatibility testing`) - steering's scripts.",
+      "A project's own best practice in .rn/best-practices/ comes before rn's (scripts/practice.py) - practice.py; so one written in the old form still works.",
+      "A step with one right result is a script's, and each judgment an AI's (rn's Core strategy) - steering, repository, and the comment check.",
+      "What only developers need isn't in dev/ by habit but because an install copies the plugin's folder (plugin-development.md, `Directory structure`) - plugins/<plugin>/ against dev/<plugin>/; PRODUCT.md and ARCHITECTURE.md leave dev/ on the issue's word, as they tell what the product is.",
+      "spot's user points at what catches their eye and gets it fixed as meant, loses no feedback, and has their code reach no one else (dev/spot/product-vision.md, architecture-strategy.md) - spot's page, server, and mod, whose behavior stays as it is.",
+      "A developer of spot changes one part without breaking another (spot's last user story) - spot's layers, its table of states, and the linter's direction rules.",
+      "dog's user says once what holds for every piece, and it's reviewed by that (dev/dog/product-vision.md) - dog's prompts, whose behavior stays as it is.",
+      "A push waits only for checks of seconds, and one setup.sh readies a worktree (dev/README.md, #339, #322) - dev/checks/check.sh, .config/mise, setup.sh, and CI's suites."
+    ],
+    "direction": "Everything that rn makes is led by its people's use. Before making it, its maker plays their use as things stand, and once it's made, another who isn't told what was meant plays it again and tests each doubt where it would show; at the end the product's user is played on the real thing, and only that decides whether the work came closer. rn holds this way once. What differs by kind, which is only who uses it, where they're at a loss, how it's tried, and what makes it good, lies in that kind's best practice, which reads what it needs from whatever is there. Each fact has one home, chosen by what it is: why in PRODUCT.md, the choices of the whole in ARCHITECTURE.md, what must hold in the tests, how in the code. This rules out a way of trying that belongs to one kind, a best practice that waits for another's deliverable, a second statement of a fact, a comment that keeps what a name, a test, or ARCHITECTURE.md should say, and a line added for one fault. Where the way pulls against the user's wait, it's done at the size of the thing: a small thing is played in a moment, and none is skipped unsaid. Where taking out pulls against keeping what its people rely on, what they rely on stays, and the rest goes.",
+    "parts": [
+      {
+        "part": "plugins/rn/domain/references/one-way.md (new)",
+        "answers_for": "The one way for a deliverable of any kind: play its use as things stand, design and make it, play its use with what was made and write hypotheses of where it fails its people, test each at its pinpoint. It says too that test-driven development is this way in small steps. It takes in all of references/designing-a-change.md, which goes, as designing is the way's second step, and what the prompt best practice's N16 says of trying at a pinpoint and of reading a transcript."
+      },
+      {
+        "part": "plugins/rn/domain/references/generating-with-best-practices.md and evaluating-with-best-practices.md",
+        "answers_for": "How a maker, and one who judges, uses each part of a best practice, the two new ones among them; nothing of the way itself."
+      },
+      {
+        "part": "plugins/rn/domain/generator.md, refactorer.md, fixer.md",
+        "answers_for": "Making, refactoring, and mending a part by the way's first two steps, each a step of the prompt with the file that shows it done. The fixer plays the use where the problem showed, and plays it again after the mend, as a mend has no trial of its own."
+      },
+      {
+        "part": "plugins/rn/domain/evaluator.md",
+        "answers_for": "The way's third and fourth steps for every kind alike, after a making and after a refactoring; what it says of a prompt alone goes."
+      },
+      {
+        "part": "plugins/rn/domain/acceptance-tester.md",
+        "answers_for": "Judging whether the work brought the product's people closer to its purpose, against what they meet without it, at the end of every work."
+      },
+      {
+        "part": "plugins/rn/domain/about-rn.md and orchestrator.md",
+        "answers_for": "What rn is for and why each part is there, and what the orchestrator is trusted with. They take in that a work ends on the acceptance test's judgment, that no work goes without it, and that a product with a UI then has the user's last word."
+      },
+      {
+        "part": "plugins/rn/domain/scripts/ (steering, repository, practice.py) with domain/schemas/",
+        "answers_for": "The order of the roles and what each gets: a refactoring goes to the evaluator as a making does, judged by its refactor best practice; an acceptance test that found the work no closer to its purpose is a fact for the plan, and one that passed goes with the proposal to merge."
+      },
+      {
+        "part": "plugins/rn/domain/best-practices/<kind>/ (each of rn's), with dev/rn/best-practice.schema.json",
+        "answers_for": "What is its own kind's alone: who uses the deliverable and for what, what they're at a loss with, how it's tried, and what makes it good, each condition resting on a widely accepted source or saying why it departs from one. The schema holds that form."
+      },
+      {
+        "part": "best-practices/test-design",
+        "answers_for": "From what the users want to reach, what to try and how, and what only the real thing shows. It gives the cases as tests' Given, When, and Then."
+      },
+      {
+        "part": "best-practices/software-design",
+        "answers_for": "What changes together standing in one place: modules, why each state is held and by whom, files, packages, the direction of dependencies, where the product is extended, and the structure of the test code, its doubles and speed among it."
+      },
+      {
+        "part": "best-practices/code",
+        "answers_for": "The least code that does what its caller expects, by a failing test, the least that passes it, and a small tidy-up, with no comments. It takes in the tests of the code; best-practices/test-implementation goes, as what's tried on the real thing is test design's and the acceptance test's."
+      },
+      {
+        "part": "best-practices/refactor-code",
+        "answers_for": "What shows only across the whole code, put right with the behavior unchanged; what one part shows alone is code's and software design's."
+      },
+      {
+        "part": "best-practices/product-vision and architecture",
+        "answers_for": "PRODUCT.md with the user stories, which come to it, and ARCHITECTURE.md, which they leave. The folders keep their names, as records and plans name the kinds by them."
+      },
+      {
+        "part": "best-practices/meta and prompt",
+        "answers_for": "How a best practice of this form is made; and what is a prompt's own, with its way of trying gone to one-way.md."
+      },
+      {
+        "part": "plugins/{rn,dog,spot}/PRODUCT.md and ARCHITECTURE.md (from dev/<plugin>/product-vision.md and architecture-strategy.md, with the figures)",
+        "answers_for": "Why the product is, with its objectives, key results, and user stories; and the choices that hold for the whole product. overnight has neither today and gets none here."
+      },
+      {
+        "part": "dev/checks/ast-grep/ (new: its rules and their tests), entered by dev/checks/check.sh, the tool pinned in .config/mise/",
+        "answers_for": "Refusing a comment in ccpm's code, a Python docstring among them, wherever git tracks code and no build wrote it. Only a directive to a tool, a license notice, and a test's Given, When, and Then pass."
+      },
+      {
+        "part": "The code of rn, dog, overnight, and spot, and of dev/checks",
+        "answers_for": "How it's made. Each comment goes, and what it alone told goes to a name, a type, a test's case, or ARCHITECTURE.md, or nowhere where no one needs it."
+      },
+      {
+        "part": "spot's code (plugins/spot, dev/spot)",
+        "answers_for": "spot's behavior, unchanged, in a structure that's easy to change. What makes it hard to change now is for rn's own roles to find by the new way, so this design names none of it."
+      },
+      {
+        "part": "Every README, dev/spot/DESIGN.md, .claude/rules/*.md, and the prompts of rn, dog, and spot",
+        "answers_for": "Each what its own readers need and no other place holds. plugin-development.md's tree, its Test section, and its pointer to the prompt best practice follow the new places. Past CHANGELOG entries stay."
+      }
+    ],
+    "between": [
+      "The best practice's form: `goal` stays as it is, with `what` saying who uses the deliverable and what they achieve, and two fields join beside it, required in rn's own: `at_a_loss`, what those people are at a loss with without a good one, and `trial`, how a use of it is played and how a hypothesis is tested at its pinpoint for this kind.",
+      "scripts/practice.py hands `at_a_loss` and `trial` to the evaluator in judges-by.json beside each kind's goal, and still leaves out `why` and `items`. A best practice without the two fields, such as a user's own, is read as before.",
+      "The files of the way in a Round or Fix: `before.md`, the maker's play of the use as things stand; `design.md`, as now; `trial.md`, the evaluator's hypotheses, written before the first run, each with its pinpoint and what it showed. The evaluator reads neither `before.md` nor `design.md`.",
+      "one-way.md says what each step is and why, and the role's prompt gives the step, what holds once it's done, and the file, as a play asked for only inside a sentence was skipped in the trials that cause.md tells of.",
+      "No best practice names another kind, another's deliverable, a phase, or a role of rn's. It says what it needs, such as `what its users want to reach`, to be read from what's there, looked up, or asked. Handing one deliverable on to the next is steering's, in kinds.py.",
+      "kinds.py gives a construction task of code the best practice `code` alone, and a task of the kind `test-implementation` in an older record is taken as `code`.",
+      "A refactoring's Round holds the refactorer's result and then the evaluator's. What was found short goes to the orchestrator to weigh, as after a making, and good closes the task. An older record's task that goes from its evaluator to a refactorer still does.",
+      "The acceptance-tester's result says first whether the people came closer to the purpose, then the rest as now. Not closer: the orchestrator gives it as a fact by `steering plan`, or `steering design` where it breaks the design. Closer: it goes in the request to merge, after the user's own try where the product has a UI.",
+      "A user story keeps its form `As a ..., I want ..., so that ...` and stands in PRODUCT.md under the objective that it's a shot at, with a number of its own, `US<n>`, never given again. A test's case names the story that it serves by that number. Existing tests get theirs only as their story is next touched.",
+      "PRODUCT.md and ARCHITECTURE.md lie beside plugins/<plugin>/README.md, their figures in plugins/<plugin>/images/, and ARCHITECTURE.md's title is `<Product> architecture strategy`. A repository of rn's user that keeps such documents elsewhere keeps them there.",
+      "The Given, When, and Then stay where each language's tests have them now: the docstring in pytest, the test's name in bun's tests.",
+      "Why a state is held, and why a second copy of one stays, stands in ARCHITECTURE.md's table of states, as no module's comment can say it any more. A state for which neither the table nor a test's case gives a reason goes.",
+      "The comment check is ast-grep's own scan with its rule tests, run by check.sh as each other check, with no script around it that a rule can do. The check goes on in the same change that leaves no comment for it to find.",
+      "Configuration, such as YAML and TOML, isn't code, so its comments stay. So do files that lovaizu/repofiles puts.",
+      "In a trial that shows whether this works, the AI that's tried gets only what a user's run would, and the known faults, taken from the later history of the code tried, stay with whoever judges and are named in no file that the tried AI can reach, this record's among them."
+    ],
+    "lasting": [
+      "rn, ARCHITECTURE.md, Core strategy: every deliverable is made and tried by one way, led by its people's use, that rn holds once; a best practice holds only what is its kind's and works with no other; every work ends on whether the product's people came closer to its purpose.",
+      "rn, ARCHITECTURE.md, Components, State, and Flows: the evaluator tries a refactoring too, and the acceptance-tester's judgment changes the plan or goes with the merge.",
+      "rn, spot, and dog, ARCHITECTURE.md: the user stories leave for PRODUCT.md, and Directory structure shows both documents in the plugin's folder.",
+      "spot, ARCHITECTURE.md, Components: the table of states alone gives the reason for each state that outlives a part's drawing, in place of the module that holds it.",
+      "rn, dog, and spot, ARCHITECTURE.md, Test strategy: the lint refuses comments in code."
+    ],
+    "open": []
   },
+  "asked": [
+    "an aim changed the tree",
+    "an aim changed the flow's phases",
+    "an aim changed the purpose",
+    "the architect settled the design, in the steering's `design`",
+    "What's tried first runs now, made by the orchestrator as first-trial: an AI that plays spot's users against rn 0.19.0's evaluator on spot 0.3.0 (aeaebd202), three runs a side, results in about 40 minutes. If playing doesn't find more, only the evaluator's part of the way (evaluator.md and the trial half of one-way.md) changes, so all that doesn't rest on that part can start before it ends.\nAt most about four roles beside the trial run well on this machine at once, as it has 10 cores and each role runs the checks."
+  ],
   "running": [
-    {
-      "part": "architect"
-    },
     {
       "part": "first-trial",
       "name": "新しいやり方の比較試行",
       "for": "使う人になりきって試すやり方が、spotの過去のコードで不具合を今までより多く見つけられるかを確かめるため",
       "phase": "construction"
+    },
+    {
+      "part": "decomposer"
     }
-  ],
-  "rn": "0.20.0"
+  ]
 }
