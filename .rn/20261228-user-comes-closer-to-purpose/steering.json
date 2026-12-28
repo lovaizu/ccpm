@@ -27,9 +27,9 @@
   "tasks": [
     {
       "id": "028",
-      "name": "コード全体の構造の見直し",
-      "for": "開発者が、他を壊さずに一部分を直せるようにするため",
-      "task": "Refactor ccpm's code as a whole, spot's above all, by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "name": "spotのコード全体の構造の見直し",
+      "for": "spotを開発する人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor spot's code (plugins/spot and dev/spot) as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
       "kind": "code",
       "needs": [
         {
@@ -47,11 +47,44 @@
       ],
       "rests_on": [
         "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
-        "Seen already: spot's linesOf in plugins/spot/hooks/domain/prompts.ts has the same wording as features/feedback/place.ts."
+        "Own files: the code in plugins/spot/ and dev/spot/ with what a build writes from it, the root tsconfig.json and dev/checks/typescript/. The code of rn, dog and overnight, the rest of dev/checks/ and setup.sh are another task's, which runs at the same time: name in the result what needs a change there.",
+        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's.",
+        "Of .rn/, read only the file your start is in and the steering's `design`."
       ],
       "refactor": "refactor-code",
       "phase": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
+    },
+    {
+      "id": "036",
+      "name": "spot以外のコード全体の構造の見直し",
+      "for": "rn・dog・overnightと検査を開発する人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor the code of rn, dog, overnight and dev/checks, and setup.sh, as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        },
+        {
+          "what": "コメントのないコードと検査",
+          "task": "027"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
+        "Own files: the code and tests of rn, dog and overnight (plugins/ and dev/), dev/checks/ outside dev/checks/typescript/, and setup.sh. plugins/spot/, dev/spot/, the root tsconfig.json and dev/checks/typescript/ are another task's, which runs at the same time: name in the result what needs a change there.",
+        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "029",
@@ -61,8 +94,12 @@
       "kind": "architecture",
       "needs": [
         {
-          "what": "見直し後のコード",
+          "what": "見直し後のspotのコード",
           "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
         }
       ],
       "rests_on": [
@@ -80,8 +117,12 @@
       "kind": "readme",
       "needs": [
         {
-          "what": "見直し後のコード",
+          "what": "見直し後のspotのコード",
           "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
         }
       ],
       "rests_on": [
@@ -109,11 +150,13 @@
         }
       ],
       "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's. Best practice files are another task's."
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Best practice files are another task's.",
+        "Own files: the Markdown prompts. Code files are other tasks', the text in them that an AI reads among it: name in the result what needs a change there."
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "032",
@@ -136,7 +179,8 @@
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "033",
@@ -155,7 +199,8 @@
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     },
     {
       "id": "034",
@@ -165,8 +210,12 @@
       "kind": "general",
       "needs": [
         {
-          "what": "見直し後のコード",
+          "what": "見直し後のspotのコード",
           "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
         }
       ],
       "rests_on": [
@@ -347,9 +396,31 @@
     ],
     "open": []
   },
-  "end": "試す手順の完成と二つの試行、その後のコードと文書の見直しを待っています",
+  "end": "コードとプロンプトなどの見直しと、その後の文書の見直しを待っています",
   "planned": {
-    "completed": 23,
+    "completed": 28,
     "decisions": 15
-  }
+  },
+  "running": [
+    {
+      "part": "031",
+      "role": "refactorer"
+    },
+    {
+      "part": "032",
+      "role": "refactorer"
+    },
+    {
+      "part": "033",
+      "role": "refactorer"
+    },
+    {
+      "part": "028",
+      "role": "refactorer"
+    },
+    {
+      "part": "036",
+      "role": "refactorer"
+    }
+  ]
 }
