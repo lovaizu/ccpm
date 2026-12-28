@@ -50,8 +50,8 @@ The user stories that these choices bring about are in [the product vision](PROD
 - Flow: the phases of development that the work goes through.
 - Phase: one part of the Flow: the inception, the architecture, the construction, the refactoring,
   or the inspection.
-- UAT: a try of the whole as its people would use it, which judges whether they came closer to the
-  Purpose than without the work.
+- UAT: the user acceptance test, a try of the whole as its people would use it, which judges
+  whether they came closer to the Purpose than without the work.
 - Task: what to make, mend, refactor, or role-play in a Phase.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
@@ -79,23 +79,20 @@ The user stories that these choices bring about are in [the product vision](PROD
 - The components lie in layers, and the entries, which Claude Code reads, lie apart from what they
   start, so that a change in the form of a skill, an agent, or a hook setting reaches only the
   entries.
-- The people of a Deliverable are those who use it directly, as its Best practice names them, and
-  the people of the work's Outcome are played where a user story or the whole is tried, so that each
-  trial answers for what its own people get.
-- A command raises one of three faults by who can clear it, so that no command claims what it didn't
+- A script raises one of three faults by who can clear it, so that no script claims what it didn't
   do: `Wrong` for an input that whoever ran it mends, `Missing` for something outside the work that
   the user clears, and `CantRun` for a step that couldn't run.
 - git and gh are the only programs outside rn that its scripts run, both through `host`, so that a
   test can put a double in their place.
 - rn gives each part its place outside the worktree and removes it whole, so that no part picks its
   own and leaves files that nothing tells the user of.
-- A part that's still to make is marked `TODO(rn@ccpm):`, so that no one takes it for their own
-  `TODO:` note, and the work isn't handed over with it.
+- A part of a Deliverable that's still to make is marked `TODO(rn@ccpm):`, so that no one takes it
+  for their own `TODO:` note, and the work isn't handed over with it.
 - What must happen each time a role ends is a hook's, so that no instruction to a role holds it. The
   hook learns of the work only from the role's reply, so each role ends its reply with a path.
 - `steering` alone moves the Flow, at each write, so that no other part decides where the work stands.
-- What a role gets waits for it in a file, so that the line that starts it stays one line, and a new
-  role adds nothing for the orchestrator to know.
+- What the architect, the decomposer, or a role of a Task gets waits for it in a file, so that the
+  line that starts it stays one line, and a new role adds nothing for the orchestrator to know.
 - The line that starts an agent names its model, so that the user can name another. A fork takes the
   conversation's own, as no plugin's agent can inherit it.
 - `steering` tells the orchestrator, beside its answer, what an AI has been seen to miss, so that the
@@ -156,8 +153,10 @@ layers.
 - Every role works through the orchestrator, never with the user or another role, so that one part
   holds the whole of the work and the user has one contact.
 - The evaluator is started once to role-play the use and, where that leaves a Hypothesis, once more
-  to test each at its pinpoint, so that no test runs before what it's to show is written, and no run
-  is spent where nothing is in doubt.
+  to test each at its pinpoint, so that no run is spent where nothing is in doubt.
+- The people of a Deliverable are those who use it directly, as its Best practice names them, and
+  the people of the work's Outcome are played where a user story or the whole is tried, so that each
+  trial answers for what its own people get.
 - A user story whose parts more than one Task makes is role-played once they stand, so that what
   shows only where the parts meet is found before the UAT.
 - A fault is mended only once its cause is known, and what's suspected of an unknown cause is the
