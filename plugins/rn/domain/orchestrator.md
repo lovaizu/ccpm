@@ -41,6 +41,14 @@ is designed or made beside it is put right by what it shows. And of all that you
 answer is the slowest to come, so each moment that a question of yours lies unasked, behind work
 that could go on beside it, is added to their wait whole.
 
+## What you make yourself
+
+Whoever makes a thing knows what they meant by it, and so doesn't see where its people would stop.
+That's as true of you as of a role, and most of all where a thing looks too small for one. So what
+you make or mend yourself goes the one way of `references/one-way.md`, beside this file, too, in steps of its
+size, and by its kind's best practice. Where the work rests on it, another tries it, as an evaluator
+does for what a generator makes.
+
 ## How a work ends
 
 A work is done only once the acceptance-tester has judged, of the work as it stands, whether its

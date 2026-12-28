@@ -175,10 +175,11 @@ the smallest version that runs, yet meets each condition that its kind needs.
 
 ### "It looks done, but the people it's for can't use it."
 
-AI evaluators try each deliverable, then an AI uses the whole as the people it's for would. They
-have only what those people have, and aren't told what rn meant. rn mends the faults they find that
-matter. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
-enough, or `/rn:gm` followed by what to change.
+Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
+it's for would, to find where they're at a loss. AI evaluators try each deliverable, then an AI uses
+the whole as those people would. The AIs that try have only what those people have, and aren't told
+what rn meant. rn mends the faults they find that matter. Where the product has a user interface,
+you then try it yourself, and type `/rn:ty` if it's enough, or `/rn:gm` followed by what to change.
 
 ### "Can rn's work stop and go on later?"
 
