@@ -23,8 +23,8 @@
   - `KR<n>.<m>`: `<key result>`. `<direction>`.
   - `US<n>`. As a `<role>`, I want `<want>`, so that `<why>`.
 
-The first key result of each objective comes first. Keep a change that improves a key result
-only if none before it gets worse.
+The first key result of each objective comes first. Keep a change that brings a user story about or
+improves a key result only if no first key result gets worse.
 Key results have no targets, as a measure made a target stops being a good measure, by Goodhart's
 law. They show whether a change brought its objective closer.
 Each user story stands under the objective that it serves. Its number names it, such as in a

@@ -162,7 +162,7 @@
        "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
        "So that the deliverable can be made whatever was made before it, say where its maker reads each thing it rests on, from whatever there holds it, such as an issue or the code, and to look it up or ask where nothing does.",
        "Read each string of the best practice for the name of another kind, another's deliverable, a stage of the work, or a role that someone takes in it, and write in its place what is needed from it.",
-       "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
+       "Where you change a best practice that exists, read the rest of it and its template for each line that now says otherwise, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
       ]
      }
     ]

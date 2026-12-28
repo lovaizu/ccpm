@@ -130,6 +130,8 @@ sequenceDiagram
 |---|---|---|---|---|
 | `<check>` | `<target>` | `<kind>` | `<when>` | `<criterion or measure>` |
 
+To run these checks, see `<commands>`.
+
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
 > - `<check>`, `<target>`: each check of [the test strategy guide](test-strategy-guide.md) to pick
@@ -140,4 +142,5 @@ sequenceDiagram
 >   timing gives it, with why where the row changes it.
 > - `<criterion or measure>`: for a quality, what passes, as the guide recommends unless the row
 >   says why not, or the policy that sets it where a check's configuration holds the number; for a
->   benchmark, what it measures. No tool and no means.
+>   benchmark, what it measures. No tool and no means. A check that doesn't run yet says so here.
+> - `<commands>`: the file that holds their commands, as a link with its name as the text.

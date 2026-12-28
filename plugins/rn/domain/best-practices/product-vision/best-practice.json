@@ -75,8 +75,9 @@
        "To show how well, make the first key result the share of those tasks in which the role reaches the result, or, where a use shows the failures, the share that fails, such as `the share of the deliverables handed over that their readers couldn't use`.",
        "To show how fast, where the result is no use once late, add the time from the task's start to its result, the role's own time included, or, where it hangs mostly on things outside the product, the role's own effort, such as the questions they answer.",
        "To say which way is closer, give each key result the direction that's better, such as `Lower is better.`, and no target, since developers who aim at a number improve the number in place of the users' result.",
-       "To settle a trade, rank how well before how fast, so that a developer keeps a change that improves one only if none ranked before it gets worse.",
-       "To check that it can be read, name what a record of one end-to-end (E2E) run of the task would hold that a developer counts the key result from, such as the times at which it starts and ends, and rewrite a key result that no such record shows."
+       "To settle a trade, rank how well before how fast, so that a developer keeps a change that brings a story about or improves a key result only if no role reaches its objective less well by it.",
+       "To check that it can be read, name what a record of one end-to-end (E2E) run of the task would hold that a developer counts the key result from, such as the times at which it starts and ends, and rewrite a key result that no such record shows.",
+       "To have it decide while a change is being made, count it once with what the developers have today, such as one use of the product before a change and one after, and rewrite a key result that needs data which nothing collects."
       ]
      }
     ]

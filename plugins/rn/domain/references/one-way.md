@@ -56,8 +56,9 @@ part, along it. Where the inside can't serve its purposes without another direct
 answer, or another handoff, hand that back as a point, as a way round it would leave the whole at
 odds.
 
-Write what you settled in `design.md`, in the folder of your Round or Fix, before you change a file
-of the deliverable, in the fewest lines that hold it: each purpose of the part, old and new, the
+Write what you settled in `design.md`, before you change a file of the deliverable, in the folder of
+your Round or Fix, or, where you have none, in a temporary folder outside the repository, in the
+fewest lines that hold it: each purpose of the part, old and new, the
 form that serves them all, and what you change, take out, and leave of what stands. What you then
 make goes by it.
 

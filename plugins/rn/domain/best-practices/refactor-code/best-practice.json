@@ -12,7 +12,7 @@
       "why": "Whoever relies on the code can take the change without judging its behavior again. This is [refactoring](https://refactoring.com), which alters a body of code's internal structure without changing its external behavior, by a series of small steps that each keep it.",
       "items": [
        "So that you have a command that shows each behavior held, take the one that the repository gives, else the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest`.",
-       "So that each test can tell a step that broke something, run the command before any step, and if a test fails, change nothing, and report the test and its failure to the person who owns the code.",
+       "So that each test can tell a step that broke something, run the command before any step. Where a test fails for the machine, such as a tool that isn't installed, note it and expect the same failure after each step. Where one fails for the code, change nothing, and report the test and its failure to the person who owns the code.",
        "So that a step that broke something is the only one to undo, take each change as the smallest step after which the tests can run again, such as renaming one name or moving one function.",
        "So that each behavior that a step reaches has a test to show it kept, search the tests before the step for each function or class that it reaches, such as by `grep -rn parse_date tests/`, and where a behavior, such as a branch or a refusal, has no test, write one that pins what the code does now: assert a value you know is wrong, run it, and put into the assertion the value that the failure shows.",
        "So that no changed expectation hides a changed behavior, where a step renames or moves a name that a test calls, change only the test's call, and leave each expected result as it was.",
@@ -47,7 +47,8 @@
        "So that only what changes together becomes one, ask of each find whether a change of the rule would have to change every copy, and leave apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "So that the reader finds each rule where its job says, choose the module that keeps it: the one whose job the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
        "So that a change of the rule reaches one place, move it into that module, such as by Move Function, Extract Function, or Introduce Parameter Object, and have each other place use it from there.",
-       "Where the places that need a rule can't read one definition, such as a Python module and a shell script, write a test that fails when the copies differ, so that a change of one copy points to the others."
+       "Where the places that need a rule can't read one definition, such as a Python module and a shell script, write a test that fails when the copies differ, so that a change of one copy points to the others.",
+       "So that the refactoring brings what it was asked for, make each change that the request says should become easy, such as one more file format, in a throwaway copy once your steps are taken, and list the files it edits. Where one of them is still shared with a change of another such thing, go on until it isn't, or tell whoever asked which stays and why."
       ]
      },
      {

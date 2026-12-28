@@ -242,3 +242,5 @@ dev/dog/                     what only dog's developers need
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not dog whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux, and each case of how a session runs passes both with herdr and without it. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run dog | The host's validator of plugins finds 0 faults. |
 | Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md). |
+
+To run these checks, see [ccpm's developer guide](../../dev/README.md).

@@ -285,3 +285,5 @@ dev/spot/                    what only spot's developers need
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
 | Performance testing | Product | Benchmark | At stages | The wait and the cost of what the user asks for, such as a Translation. |
 | Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md). |
+
+To run these checks, see [ccpm's developer guide](../../dev/README.md).
