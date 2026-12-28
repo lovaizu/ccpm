@@ -68,32 +68,6 @@
       "entry": "01-content"
     },
     {
-      "id": "027",
-      "name": "コメント禁止の検査の有効化",
-      "for": "今後もコードにコメントが戻らないようにするため",
-      "task": "Enter the ast-grep scan and its rule tests in dev/checks/check.sh, remove check.sh's own comments, remove whatever comment the scan still finds, make ast-grep available wherever check.sh runs, and remove the TODOs that wait for this check from the ARCHITECTURE.md of rn, dog, and spot.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "spotのコメント整理と確認",
-          "task": "011"
-        },
-        {
-          "what": "TODOを一部除いたrnの設計文書",
-          "task": "018"
-        }
-      ],
-      "rests_on": [
-        "Own files: dev/checks/check.sh, dev/checks/ast-grep/, .github/workflows/, lefthook-repo.yml, the lint rows of the three ARCHITECTURE.md and the TODO comment on this check in rn's.",
-        "The check goes on in the same change that leaves no comment for it to find, with no script around it that a rule can do.",
-        "The commands are `ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden` and `ast-grep test -c dev/checks/ast-grep/sgconfig.yml --skip-snapshot-tests`. CI runs check.sh in .github/workflows/suites.yml, which has no mise step, so ast-grep has to be installed there; lefthook-repo.yml names the tools of its `mise exec`.",
-        "A trailing `# ast-grep-ignore` can hide a comment, and a shell script without an extension has to be named in languageGlobs."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "028",
       "name": "コード全体の構造の見直し",
       "for": "開発者が、他を壊さずに一部分を直せるようにするため",
@@ -427,10 +401,6 @@
     },
     {
       "part": "035",
-      "role": "generator"
-    },
-    {
-      "part": "027",
       "role": "generator"
     }
   ]

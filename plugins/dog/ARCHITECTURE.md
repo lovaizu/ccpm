@@ -251,7 +251,7 @@ dev/dog/                     what only dog's developers need
 
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
-| Lint | Parts | Quality | During the work | 0 findings, where a comment in code is one, unless it's a directive to a tool, a license notice, or a test's Given, When, and Then. TODO(rn@ccpm): the ast-grep scan that finds comments, run by `dev/checks/check.sh`. |
+| Lint | Parts | Quality | During the work | 0 findings, where a comment in code is one, unless it's a directive to a tool, a license notice, or a test's Given, When, and Then. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | Every case passes. |

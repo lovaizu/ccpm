@@ -367,5 +367,3 @@ The unit tests take their shared values from the walkthrough of [the README](REA
 `dev/rn/tests/rn_files.py`, and write what rn's documents name, nothing of how its code reads it, so
 that a case calls rn only through its interfaces. `dev/checks/scripts/practices.py`, not these
 tests, holds each best practice to its schema, whose shape `dev/rn/best-practice.schema.json` gives.
-
-<!-- TODO(rn@ccpm): the lint's check that refuses comments in code. -->
