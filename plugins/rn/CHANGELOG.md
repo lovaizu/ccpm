@@ -15,7 +15,7 @@
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
 - rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.
-- The code that rn writes has no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then.
+- rn aims to write code with no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then. It may still follow the comments of your code, and its message then tells you why before you merge.
 - The design that rn makes for code puts what changes together in one place.
 - A design that rn makes moves your existing code, still working, into its new form, and leaves only new parts to write.
 - When you ask for a change to a part of a README, a best practice, or a test of the whole product, rn leaves the rest as it stands.
