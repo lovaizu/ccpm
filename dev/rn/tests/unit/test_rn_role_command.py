@@ -597,7 +597,7 @@ def test_the_hook_leaves_the_work_ended_and_an_earlier_rns_alone(made: WorkPlace
 
 
 def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
-    made: WorkPlace, temp: str
+    made: WorkPlace,
 ) -> None:
     """Given a command that waits on its evaluator in 01-content, the evaluator's result, and a
     trial's folder of the command's Round and one of the guide's Round left in the temporary
