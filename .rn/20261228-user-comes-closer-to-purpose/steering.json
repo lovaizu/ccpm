@@ -31,24 +31,7 @@
       "for": "spotの利用者が今までどおり使え、開発者が状態の理由を一か所で読めるようにするため",
       "task": "Put into the table of states in spot's ARCHITECTURE.md the reason for each state that only a removed comment gave, then try the whole of spot as its user does and mend what the comment removal broke.",
       "kind": "code",
-      "needs": [
-        {
-          "what": "移動後のspotの設計文書",
-          "task": "004"
-        },
-        {
-          "what": "コメントを除いた画面コード",
-          "task": "008"
-        },
-        {
-          "what": "コメントを除いたサーバー側コード",
-          "task": "009"
-        },
-        {
-          "what": "コメントを除いたテストと道具",
-          "task": "010"
-        }
-      ],
+      "needs": [],
       "rests_on": [
         "Read the removed comments on the main branch. A state for which neither the table nor a test's case gives a reason goes.",
         "Three tasks removed comments apart (page, server and hooks and contract, tests and tools), so this one tries the joined whole; its next role is the generator even to mend, so that another judges it."
@@ -61,19 +44,37 @@
       "id": "018",
       "name": "使う人になりきって試す手順",
       "for": "評価する人が、使う人が困る不具合を見つけられるようにするため",
-      "task": "Write the trial half of one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint and reading a transcript, and make evaluator.md carry it out for every kind, after a making and a refactoring, as the comparison trial's result shows.",
+      "task": "Write the third and fourth steps of plugins/rn/domain/references/one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint and reading a transcript (read it on the main branch), make plugins/rn/domain/evaluator.md carry them out for every kind, after a making and a refactoring, and remove the TODOs that wait for this.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: references/one-way.md, evaluator.md, agents/evaluator.md, the Test section of .claude/rules/plugin-development.md, and in plugins/rn/ARCHITECTURE.md the three TODO comments on the one way, the parts to come and the scripts. Its TODO on the check that refuses comments, and every lint row, are a later task's.",
+        "A comparison trial showed that these steps find far more of users' troubles than rn 0.19.0's evaluator: the people first, then the play, the hypotheses, the pinpoint tests, and only then the findings, each step a step of the prompt with a file of its own. The hypotheses' file is the design's trial.md. The prototype is /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/first-trial/proto/domain/player.md.",
+        "What the prototype missed: runs that put a stand-in in place of the real thing, or didn't notice that the product's instructions never reached it, and troubles of how a page looks and moves as its user works in it, such as in a window of another size. So the play runs the real thing with no stand-in where one can run, and looks at the real screen where the product has one.",
+        "The evaluator still answers each condition of the best practice beside the play. Its step 3 points to a last condition of the prompt best practice that is gone."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "035",
+      "name": "別の版のspotでの不具合発見の試行",
+      "for": "rnに頼んだ人が、どんな成果物でも使う人の困る不具合を見つけてもらえると確かめるため",
+      "task": "Try the worktree's evaluator on an earlier version of spot other than 0.3.0, such as at commit 8edd89d5f, beside rn 0.19.0's evaluator on the same code, and mend in evaluator.md and one-way.md what keeps it from finding users' troubles.",
       "kind": "prompt",
       "needs": [
         {
-          "what": "新しいやり方の比較試行の結果"
-        },
-        {
-          "what": "作る側の手順を書いたone-way.md",
-          "task": "002"
+          "what": "試す側の手順",
+          "task": "018"
         }
       ],
+      "rests_on": [
+        "Own files: plugins/rn/domain/evaluator.md and references/one-way.md. Another task tries rn whole at the same time and leaves these two alone.",
+        "The first trial's prototype was written after its author had seen spot's later issues, so its result may lean to spot 0.3.0; this one shows whether it holds elsewhere.",
+        "The AI tried is told nothing of known faults. They are taken from the later history of the code tried, stay with whoever judges, and are named in no file that the tried AI can reach."
+      ],
       "phase": "construction",
-      "coarse": true,
       "next": "generator"
     },
     {
@@ -84,53 +85,14 @@
       "kind": "prompt",
       "needs": [
         {
-          "what": "rnのコメント整理の完了",
-          "task": "012"
-        },
-        {
-          "what": "作る側の手順",
-          "task": "002"
-        },
-        {
-          "what": "受け入れ判定の手順",
-          "task": "016"
-        },
-        {
-          "what": "基準の使い方の説明",
-          "task": "017"
-        },
-        {
           "what": "試す側の手順",
           "task": "018"
-        },
-        {
-          "what": "テスト設計の基準",
-          "task": "019"
-        },
-        {
-          "what": "ソフトウェア設計の基準",
-          "task": "020"
-        },
-        {
-          "what": "目的と設計の文書の基準",
-          "task": "021"
-        },
-        {
-          "what": "プロンプトの基準",
-          "task": "022"
-        },
-        {
-          "what": "全体の見直しの基準",
-          "task": "023"
-        },
-        {
-          "what": "READMEと一般の基準",
-          "task": "024"
         }
       ],
       "rests_on": [
         "Many tasks made rn's parts apart, so this one tries the joined whole; its next role is the generator even to mend, so that another judges it.",
-        "A trial uses only moments of real work restored from its records; the AI tried is told nothing of known faults, and no file it can reach names them."
+        "A trial uses only moments of real work restored from its records; the AI tried is told nothing of known faults, and no file it can reach names them.",
+        "Not own while other tasks run: evaluator.md and references/one-way.md (name a fault of theirs in the result instead), every ARCHITECTURE.md, PRODUCT.md and README.md, dev/checks/, .github/, lefthook-repo.yml and spot. Code written here has no comments."
       ],
       "phase": "construction",
       "next": "generator"
@@ -139,40 +101,23 @@
       "id": "027",
       "name": "コメント禁止の検査の有効化",
       "for": "今後もコードにコメントが戻らないようにするため",
-      "task": "Enter the ast-grep scan and its rule tests in dev/checks/check.sh, remove check.sh's own comments, and remove whatever comment the scan still finds.",
+      "task": "Enter the ast-grep scan and its rule tests in dev/checks/check.sh, remove check.sh's own comments, remove whatever comment the scan still finds, make ast-grep available wherever check.sh runs, and remove the TODOs that wait for this check from the ARCHITECTURE.md of rn, dog, and spot.",
       "kind": "code",
       "needs": [
-        {
-          "what": "検査の規則",
-          "task": "007"
-        },
         {
           "what": "spotのコメント整理と確認",
           "task": "011"
         },
         {
-          "what": "rnのコメント整理",
-          "task": "012"
-        },
-        {
-          "what": "dogのコメント整理",
-          "task": "013"
-        },
-        {
-          "what": "overnightのコメント整理",
-          "task": "014"
-        },
-        {
-          "what": "共通の検査コードのコメント整理",
-          "task": "015"
-        },
-        {
-          "what": "通し試行で直し終えたrnのコード",
-          "task": "026"
+          "what": "TODOを一部除いたrnの設計文書",
+          "task": "018"
         }
       ],
       "rests_on": [
-        "The check goes on in the same change that leaves no comment for it to find, with no script around it that a rule can do."
+        "Own files: dev/checks/check.sh, dev/checks/ast-grep/, .github/workflows/, lefthook-repo.yml, the lint rows of the three ARCHITECTURE.md and the TODO comment on this check in rn's.",
+        "The check goes on in the same change that leaves no comment for it to find, with no script around it that a rule can do.",
+        "The commands are `ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden` and `ast-grep test -c dev/checks/ast-grep/sgconfig.yml --skip-snapshot-tests`. CI runs check.sh in .github/workflows/suites.yml, which has no mise step, so ast-grep has to be installed there; lefthook-repo.yml names the tools of its `mise exec`.",
+        "A trailing `# ast-grep-ignore` can hide a comment, and a shell script without an extension has to be named in languageGlobs."
       ],
       "phase": "construction",
       "next": "generator"
@@ -189,12 +134,17 @@
           "task": "026"
         },
         {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        },
+        {
           "what": "コメントのないコードと検査",
           "task": "027"
         }
       ],
       "rests_on": [
-        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's."
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
+        "Seen already: spot's linesOf in plugins/spot/hooks/domain/prompts.ts has the same wording as features/feedback/place.ts."
       ],
       "refactor": "refactor-code",
       "phase": "refactoring",
@@ -232,7 +182,8 @@
         }
       ],
       "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's. Past CHANGELOG entries stay."
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Past CHANGELOG entries stay.",
+        "rn's README answer under \"It looks done, but the people it's for can't use it\" doesn't yet tell of trying first with nothing there."
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
@@ -248,6 +199,10 @@
         {
           "what": "通しで確かめた新しいやり方",
           "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
         }
       ],
       "rests_on": [
@@ -267,6 +222,10 @@
         {
           "what": "通しで確かめた新しいやり方",
           "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
         }
       ],
       "rests_on": [
@@ -284,24 +243,12 @@
       "kind": "product-vision",
       "needs": [
         {
-          "what": "通しで確かめた新しいやり方",
-          "task": "026"
-        },
-        {
-          "what": "移動後のspotの文書",
-          "task": "004"
-        },
-        {
-          "what": "移動後のrnの文書",
-          "task": "005"
-        },
-        {
-          "what": "移動後のdogの文書",
-          "task": "006"
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
         }
       ],
       "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Own files: the three PRODUCT.md."
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
@@ -314,10 +261,6 @@
       "task": "Refactor .claude/rules/*.md so that each holds what its readers need and no other place holds.",
       "kind": "general",
       "needs": [
-        {
-          "what": "参照先を直した開発者向け案内",
-          "task": "025"
-        },
         {
           "what": "見直し後のコード",
           "task": "028"
@@ -501,20 +444,18 @@
     ],
     "open": []
   },
-  "end": "比較試行の結果を受けた新しいrnの通し試行と、その後のコードと文書の見直しを待っています",
+  "end": "試す手順の完成と二つの試行、その後のコードと文書の見直しを待っています",
   "planned": {
-    "completed": 0,
+    "completed": 23,
     "decisions": 15
   },
   "running": [
     {
-      "part": "first-trial",
-      "name": "新しいやり方の比較試行",
-      "for": "使う人になりきって試すやり方が、spotの過去のコードで不具合を今までより多く見つけられるかを確かめるため",
-      "phase": "construction"
+      "part": "011",
+      "role": "generator"
     },
     {
-      "part": "011",
+      "part": "018",
       "role": "generator"
     }
   ]
