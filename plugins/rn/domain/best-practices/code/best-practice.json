@@ -135,7 +135,7 @@
  },
  "at_a_loss": "Without good code, its caller gets a wrong result, or an error they can't act on, for something they expected it to do, and whoever changes it next reads code that no one asked for, can't tell what a part is for, and learns only from its users that a change broke something.",
  "trial": {
-  "play": "As each caller, take what they want done and call or run the code for it as they would, with wrong and edge inputs among them. Then, as its maintainer, make the change that's likely to be asked next in a throwaway copy, noting each place where you stop to read or guess.",
+  "play": "As each caller, take what they want done and follow the call for it that they'd write, wrong and edge inputs among them, to what they'd get. Then, as its maintainer, go through the change that's likely to be asked next, noting each place where you'd stop to read or guess.",
   "pinpoint": "For a doubt of a wrong result or a useless message, run one test or command with that input. For a doubt that no test would catch a break, break that one line in a throwaway copy and run the tests. For a doubt that no one needs a part, remove it in a throwaway copy, and run the tests and the call that would need it."
  },
  "template": "template.md"

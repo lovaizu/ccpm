@@ -15,7 +15,7 @@ what it leaves open or what stops you.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. Before you change anything, you've played the people that the goal of `<refactor best practice>`
+1. Before you change anything, you've role-played the people that the goal of `<refactor best practice>`
    names in their use as things stand, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says,
    such as a maintainer who didn't write the code and has to make a later change: uses that are
    likely to come and between them reach each part of the deliverable, each followed from what

@@ -4,17 +4,19 @@ What runs right may still not get its people to their aim, and its maker, who kn
 doesn't see where those people would stop. So every deliverable of any kind goes through one way
 that the people's use leads:
 
-1. Play the use as things stand.
+1. Role-play the use as things stand.
 2. Design it and make it.
-3. Play the use of what you made, and write hypotheses of where it fails its people.
+3. Role-play the use of what you made, and write hypotheses of where it fails its people.
 4. Test each hypothesis at its pinpoint.
 
 Test-driven development is this way in small, quick steps: a failing test is a hypothesis, and
-running it is the pinpoint. Each step takes the size of the thing, so you play a small one in a
+running it is the pinpoint. Being the people in your mind finds most of what would stop them, in
+minutes. A run of the whole makes everyone wait many times as long and shows one course alone. So
+role-play comes first, and what it leaves in doubt is all that's worth a run. Each step takes the size of the thing, so you play a small one in a
 moment. Don't skip a step without saying so. Where you can't take one, say so, with the reason, in
 the file or message that holds the step's result.
 
-## Play the use as things stand
+## Role-play the use as things stand
 
 Before you design or change anything, be the people who use the deliverable and meet what they're at
 a loss with. A maker who hasn't met it makes for what the request names and what they already know.
@@ -22,10 +24,12 @@ a loss with. A maker who hasn't met it makes for what the request names and what
 The `goal` of the best practice that you work by says who they are and what they achieve, and where
 it has `at_a_loss` and `trial`, what they're at a loss with and how a use of it is played. Take a
 use that really comes up, from what you're given or what the repository records, not one made up
-to fit what you'd make. Go through it as they would, toward their aim, with only what they have
-when they start, making only the moves that what's there leads them to, and write where they're
-at a loss as you meet it. Where nothing is there yet, play how they get by without it. Troubles
-listed from reading what's there aren't a play, as they hold only what you already had in mind.
+to fit what you'd make. Go through it in your mind as they would, toward their aim, with only what
+they have when they start, making only the moves that what's there leads them to, and write where
+they're at a loss as you meet it. Where nothing is there yet, go through how they get by without it.
+Troubles listed from reading what's there aren't a role-play, as they hold only what you already had
+in mind. Where your design turns on what only a run would show, such as what a tool does with an
+input, test that one point at its pinpoint, as below.
 
 ## Design it and make it
 
@@ -61,18 +65,38 @@ your Round or Fix, or, where you have none, in a temporary folder outside the re
 fewest lines that hold it: each purpose of the part, old and new, the form that serves them all, and
 what you change, take out, and leave of what stands. What you then make goes by it.
 
-## Play the use of what you made
+## Role-play the use of what you made
 
-What you made does what you had in mind, which its people don't have. Be them again, use it toward
-their aim, and see where it may fail them. A maker reads in the thing what they meant, so where
-another who wasn't told that can take this step and the next, they're theirs.
+What you made does what you had in mind, which its people don't have. Be them again, and go in your
+mind from where they start to their aim, with only what they have and by what they'd meet there, to
+see where it may fail them. A maker reads in the thing what they meant, so where another who wasn't
+told that can take this step and the next, they're theirs.
 
-Play it on the real thing, as the best practice's `trial` says in `play`, and take each thing that
-was asked for to its end in it. Checking what you wrote against its source, or running the tests, is
-no play, as it meets only what you had in mind. Play a day of theirs rather than a demonstration,
-which leaves out what they did before, what goes on beside them while they act, and what they do
-next. Write the play down beside `design.md` before you read the inside of the deliverable, as a
-play written afterwards holds what the reading suggested, not what its people meet.
+The best practice's `trial` says in `play` who they are and what they go through, and each thing that
+was asked for is taken to its end in it. Live a day of theirs rather than one scene or a
+demonstration: what they did before, what goes on beside them while they act, and what they do next,
+as parts that each do right alone fail one another there. Checking the words you wrote, or what you
+wrote against its source, is no role-play, as it meets only what you had in mind. Write the role-play
+down beside `design.md` before you read the inside of the deliverable, as one written afterwards
+holds what the reading suggested, not what its people meet.
+
+Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
+meet, and what it keeps them from. So is each place where thinking can't tell what they'd meet, such
+as how a screen looks and moves, how an AI judges, which varies from run to run, or what a tool that
+isn't yours does. Now read the inside of each part that the role-play went through, for whether it
+can happen and what else can go wrong for them at that moment. Write for each what they'd get there
+if it served them, so that a run is judged by that and not by how its result looks.
+
+## Test each hypothesis at its pinpoint
+
+A doubt isn't yet a fault: what reads as broken may work, and each mend of a fault that isn't there
+costs its people's wait. Where what's there settles it for certain, such as a promised command that
+doesn't exist, no run is needed. For the rest, the pinpoint is the one point where the hypothesis
+shows, and the `pinpoint` of the best practice's `trial` says how to reach it: the smallest run of the
+real thing that starts from what would stand just before that point, and ends at what its people
+would meet. A run of the whole mixes in how every step before went, so it can't tell whether the
+hypothesis held. Start the run with only what its people would have. An earlier answer or a setting
+of your own left in it would carry the run where they'd stop.
 
 - A stand-in does only what its writer believes the real thing does, so it hides each fault that
   lies in the difference, as a test that replays recorded answers does. Put none where the real
@@ -82,23 +106,6 @@ play written afterwards holds what the reading suggested, not what its people me
   they're for, as a use goes on without them and may still look right.
 - Where its people meet it on a screen, look at the screen itself while you work in it, such as in
   a window of another size. How it looks and moves shows nowhere in its text.
-
-Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
-meet, and what it keeps them from. Now read the inside of each part that the play went through, for
-whether it can happen and what else can go wrong for them at that moment. Write for each, before
-any run, what they'd get there if it served them, so that you judge the run by that and not by how
-its result looks.
-
-## Test each hypothesis at its pinpoint
-
-A doubt isn't yet a fault: what reads as broken may work, and each mend of a fault that isn't there
-costs its people's wait. The pinpoint is the one point where the hypothesis shows, and the
-`pinpoint` of the best practice's `trial` says how to reach it: the smallest run of the real thing
-that starts from what would stand just before that point, and ends at what its people would meet. A
-run of the whole mixes in how every step before went, so it can't tell whether the hypothesis held.
-Keep out what its people wouldn't have, such as an earlier answer or a setting of your own, as the
-run would rest on it. Where what's there settles it for certain, such as a promised command that
-doesn't exist, no run is needed.
 
 Read the record of each run, such as an AI's transcript, before you take its result: first, whether
 each part did what its purpose means, by whatever path, with only what it was given, and then

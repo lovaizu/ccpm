@@ -135,7 +135,7 @@
  },
  "at_a_loss": "Without a good software design, a developer asked for one change edits many places and misses one, reads far past the change to learn who holds a value and why, and learns of a break late, from users or from tests too slow to run or too faked to trust.",
  "trial": {
-  "play": "As a developer who wasn't told why the code is shaped so, take a change that's likely to be asked next, and make it in a throwaway copy, with only what's there, down to its tests. Where bodies aren't written yet, name the files and interfaces that you'd change. Note each file you open and each you edit, and each place where you stop or guess.",
+  "play": "As a developer who wasn't told why the code is shaped so, take a change that's likely to be asked next, and go through making it with only what's there, down to its tests. Note each file you'd open and each you'd edit, each test and double that would no longer hold, and each place where you'd stop or guess.",
   "pinpoint": "For a doubt that a change spreads, make that one change in a throwaway copy and list the files it edits. For a doubt that a dependency can break the direction, add that one import and run the check. For a doubt that a double differs from the real thing, run one case against both. For a doubt about speed, time that one test file."
  },
  "template": "template.md"

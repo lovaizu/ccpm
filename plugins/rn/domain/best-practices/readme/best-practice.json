@@ -179,7 +179,7 @@
  },
  "at_a_loss": "Without a good README, a newcomer can't tell whether the product is for their work or what it won't do, so they pass over one that would serve them, or find out only after their work depends on it that it can't. One who does try it stops at an install step that needs something no one named, and doesn't know where to ask.",
  "trial": {
-  "play": "As a newcomer in the role that the README names, read it from the top, and after each section write what you'd decide and what you ask next. Then start by the README alone: run each check and install command as written on a machine with nothing the product needs, do the walkthrough's task on work of your own, and open each link from the README's folder. Read the opening again as someone outside the role, who should be able to tell that it isn't for them.",
+  "play": "As a newcomer in the role that the README names, read it from the top, and after each section write what you'd decide and what you ask next. Then go through starting by the README alone: each check and install command as written, on a machine with nothing the product needs, the walkthrough's task on work of your own, and each link as opened from the README's folder. Read the opening again as someone outside the role, who should be able to tell that it isn't for them.",
   "pinpoint": "For a doubt about a command, a link, or a shown result, run that one command, open that one link from the README's folder, or repeat that one exchange with the product in a fresh place. For a doubt that a reader takes a passage wrong or misses an answer, give one who hasn't seen the product only what they've read by then, and ask what they'd decide or do."
  },
  "template": "template.md"

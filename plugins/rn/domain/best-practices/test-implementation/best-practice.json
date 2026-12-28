@@ -98,7 +98,7 @@
  },
  "at_a_loss": "Without a good test of the whole product, the developers get a pass, a failure, or a number that they can't trace to what happened: a run that went astray counts as one that ran, a judge or a stand-in erred unseen, and hours of runs are spent before anyone sees that the test itself was at fault.",
  "trial": {
-  "play": "As a developer who has to decide by the report, run the test by the command that it gives, from a machine set up as it says, and decide from the report alone. Then trace two of its values back to the records, one of them unwelcome, and mend one thing in the harness, noting each place where you guess.",
+  "play": "As a developer who has to decide by the report, go from a machine set up as the test says, by the command that it gives, to the report, and decide from what the report would say alone. Then trace two of its values back to the records, one of them unwelcome, and go through mending one thing in the harness, noting each place where you guess.",
   "pinpoint": "For a doubt that a value is wrong, count it by hand from one run's records. For a doubt that a run astray would count, break a copy of one run's records in that way, and run the checks on it. For a doubt about a judge or a stand-in, give it one kept record whose answer is known."
  },
  "template": "template.md"

@@ -17,7 +17,7 @@ Each step says what holds once it's done and why; how is yours.
    holds after the mend, confirmed that way before you touch it, so that you know what held. The
    orchestrator settled that the problem is worth mending, so where what stands now shows that it no
    longer holds, hand that back as a point, with what shows it, rather than drop the mend yourself.
-2. Before you change a file of the deliverable, you've played the use where the problem showed, on
+2. Before you change a file of the deliverable, you've role-played the use where the problem showed, on
    what stands, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, and
    `<fix>/before.md` holds that use and where its people were at a loss, so that you mend what stops
    them, not only what the problem's words name.
@@ -35,7 +35,7 @@ Each step says what holds once it's done and why; how is yours.
    fills it. The mend rests on the steering's purpose and intent beside the problem, the decisions,
    and what your start says the deliverable alone rests on, so that a case that none of them names
    is met as the user means it.
-5. Once it's mended, you've played the use of step 2 again on what you made, and `<fix>/after.md`
+5. Once it's mended, you've role-played the use of step 2 again on what you made, and `<fix>/after.md`
    holds how far its people now get and where they're still at a loss, none of them stopped by the
    problem any more, so that you see the mend get them past it, as a mend has no trial of its
    own.
@@ -66,7 +66,7 @@ rn's rules for these steps:
 Write `<fix>/fixer.json` in the form of
 `${CLAUDE_PLUGIN_ROOT}/domain/schemas/generator-round.schema.json`. Your last message is its
 `result`, then how you confirmed that what was there still holds, and each other loss that the
-play after the mend met, as the orchestrator weighs it. Write a point as one question in the
+role-play after the mend met, as the orchestrator weighs it. Write a point as one question in the
 people's terms, where it proposes a change with a few plain lines of what you weighed of it, only as
 far as the answer turns on them, then `I recommend <the option>, as <its ground>.`, so that the
 orchestrator settles it, or the user with a yes. End your last message with the result's

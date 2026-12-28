@@ -15,9 +15,9 @@ their purpose, handing back as a point only what it leaves open or what stops yo
 
 Each step says what holds once it's done and why; how is yours.
 
-1. Before you design or make anything, you've played the deliverable's people in their use as
+1. Before you design or make anything, you've role-played the deliverable's people in their use as
    things stand, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, and
-   `<round>/before.md` holds each use that you played and where they were at a loss, so that you
+   `<round>/before.md` holds each use that you went through and where they were at a loss, so that you
    make it for where they stop, not only for what the task names.
 2. You make the deliverable by every part of `<best practice>/best-practice.json` and the template
    it names, as `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says,

@@ -100,7 +100,7 @@
  },
  "at_a_loss": "Without a good test design, developers try what comes to mind and is easy to run: every test passes, and their users then find that they can't reach what they came for, at a step no test took, with an input no one tried, or on the real thing that a double stood in for. Or piles of checks of small parts must be mended with each change and still miss it.",
  "trial": {
-  "play": "As a developer with only the test design and the product, make or change what it covers until the tests pass, then run the real-thing trials, and then use the product for real as one of its users would, toward their aim, with only what they have. The design fails where the user is stopped or gets the wrong thing though everything it asks for passes, and where a test had to be mended though what users get didn't change.",
+  "play": "As a developer with only the test design and the product, go through making or changing what it covers until the tests would pass, then the real-thing trials, and then the use of the product as one of its users, toward their aim, with only what they have. The design fails where the user is stopped or gets the wrong thing though everything it asks for passes, and where a test had to be mended though what users get didn't change.",
   "pinpoint": "For a doubt that a fault gets through, put that fault into a throwaway copy of the product and run the one case that should catch it, or, where none should, all of them, and see whether any fails. For a doubt that a case is brittle, change the product's inside in a throwaway copy, keeping what the user gets, and run that case. For a doubt about a real-thing trial, run that trial alone on the real thing."
  },
  "template": "template.md"

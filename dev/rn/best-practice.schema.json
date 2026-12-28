@@ -45,7 +45,7 @@
       "additionalProperties": false,
       "properties": {
         "play": {
-          "description": "How a use of the deliverable is played as its users would use it.",
+          "description": "How a use of the deliverable is role-played, in the mind, as its users would go through it.",
           "type": "string",
           "minLength": 1
         },

@@ -192,7 +192,7 @@
  },
  "at_a_loss": "Without a good architecture strategy, a developer can't tell which part a change belongs to or what it must keep, developers of different parts settle the same choice each in their own way so that the parts don't fit, and what a document says of the code turns out untrue.",
  "trial": {
-  "play": "As developers of different parts of the product, take changes that really came up, such as open issues, and by the document alone say for each which part and folder it goes in, what it gets from and hands to the others, what it must keep, and which check shows it works, and set the product up and start it. Note each place where you guess.",
+  "play": "As developers of different parts of the product, take changes that really came up, such as open issues, and by the document alone say for each which part and folder it goes in, what it gets from and hands to the others, what it must keep, and which check shows it works, and how they'd set the product up and start it. Note each place where you guess.",
   "pinpoint": "For a doubt that parts won't fit, ask two readers the one question it turns on, such as who holds a state, from the document alone, and compare their answers. For a doubt that a line is untrue, open the code or run the command that it speaks of."
  },
  "template": "template.md"

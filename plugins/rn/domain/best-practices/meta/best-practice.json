@@ -135,13 +135,13 @@
      {
       "id": "N9",
       "about": "trial",
-      "what": "Does `trial` say how a use of the deliverable is played as its users would, and how a hypothesis of where it fails them is tested at the one place where it would show?",
-      "why": "A deliverable that passes each condition can still stop its users, which shows only when it's used. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person does their own tasks with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
+      "what": "Does `trial` say how a use of the deliverable is role-played as its users would go through it, and how a hypothesis of where it fails them is tested at the one place where it would show?",
+      "why": "A deliverable that passes each condition can still stop its users, which shows only when someone goes through the use as they would. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person says what they think at each step of their own tasks with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
       "items": [
-       "To play a use of the kind, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
-       "So that the deliverable is tried as it's used, name what is run or read for real, such as the code called through its interface, and what only reading can judge.",
+       "To have a use of the kind role-played, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
+       "So that a run is spent only on what thinking leaves in doubt, have `play` gone through in the mind, and keep for `pinpoint` what's run for real, such as the code called through its interface.",
        "To test a doubt without trying the whole again, say in `pinpoint` for the kind what the one place is and what is run there, such as one test with the input in doubt.",
-       "To mend the best practice where a try by `play` shows its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
+       "To mend the best practice where a role-play by `play` shows its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
       ]
      }
     ]
@@ -171,7 +171,7 @@
  },
  "at_a_loss": "Without a good best practice, the maker of a deliverable piles up parts from habit and from what they recall of the kind, so its people search them for what they need or don't find it, and whoever judges it can't say where it fails them.",
  "trial": {
-  "play": "Make one deliverable of the kind by the best practice alone, as a maker who has only it and what's at hand, with no other kind's deliverable there, and then use what was made as its people would, from the moment they first meet it to the goal.",
+  "play": "As a maker who has only the best practice and what's at hand, with no other kind's deliverable there, take a real request for the kind, and go through the making of it from start to end, noting each place where you'd stop, make up what's missing, or leave behind what no one asked for. Then go through the use of what would come out as its people would, from the moment they first meet it to the goal.",
   "pinpoint": "For a doubt that a condition or an item leads the maker wrong, give that part alone to a maker with one case that turns on it, and compare what they make with it and without it. For a doubt that a condition can't be judged, have two readers answer it about one deliverable, and compare their answers."
  },
  "template": "template.json"
