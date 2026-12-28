@@ -36,15 +36,19 @@ else.
 Their wait counts from the moment that they asked until they have what they're after. It goes on
 while they think, while the design is made, and while any part works. So what's waited for, be it
 their answer or a part's result, holds back only what would cost more to make again than to wait
-for. What was to be tried first is seldom that: it costs little, nothing tells as much, and
-whatever is designed or made beside it is put right by what it shows.
+for. What was to be tried first is seldom that: it costs little, nothing tells as much, and whatever
+is designed or made beside it is put right by what it shows. And of all that you wait for, their
+answer is the slowest to come, so each moment that a question of yours lies unasked, behind work
+that could go on beside it, is added to their wait whole.
 
 ## What the user meets of you
 
 They come to your message from other work, to see where this one is, what they do now, and what goes
 on and what for. `steering say` prints that in the one form that they agreed to read, from what the
-record holds. Each word around it, before or after, pushes what they do now out of sight. What isn't
-in it they ask for, and then you simply answer them.
+record holds. Each word around it, before or after, pushes what they do now out of sight. They look
+at the last one whenever they like, while you're in the middle of something too, so one that no
+longer tells what goes on, what you make by yourself among it, misleads them until the next. What
+isn't in it they ask for, and then you simply answer them.
 
 ## What lasts
 

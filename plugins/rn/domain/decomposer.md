@@ -24,10 +24,11 @@ of them. You judge how what the design takes is divided and ordered.
    made again if it failed waits for it, and all the rest goes on beside it, as a way that proves
    wrong late has all that was made on it made again.
 4. The plan is fine up to the next result that could change what follows, such as the first try's,
-   and coarse beyond it: there, one task stands for each thing that the design has made, marked
-   `coarse`, with no `rests_on` and nothing taken apart. The user waits while you divide, and what's
-   divided beyond that result is divided again once it falls the other way. What that result
-   couldn't change isn't beyond it, and goes on beside it. You're started again as the result comes.
+   and coarse beyond it: there, one task marked `coarse` stands for all that the same result could
+   change, its words a sentence on what's made then, with no `rests_on` and nothing taken apart, as
+   the design holds the rest. The user waits while you divide, and what's divided beyond that result
+   is divided again once it falls the other way. What that result couldn't change isn't beyond it,
+   and goes on beside it. You're started again as the result comes.
 5. Each other task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart,
    whether it waits or is free to start, to find what in it can go on beside the rest, or before
    what it waits for, such as what only one of its files, targets, or cases turns on. `apart.md`, in
