@@ -43,12 +43,20 @@ def test_a_new_task_starts_at_its_phases_first_role(phase: str, role: str) -> No
         ("construction", "fixer"),
         ("refactoring", "refactorer"),
         ("inspection", "generator"),
+        ("construction", "evaluator"),
     ],
-    ids=["made-again", "a-mend", "a-refactoring", "what-the-last-try-found-missing"],
+    ids=[
+        "made-again",
+        "a-mend",
+        "a-refactoring",
+        "what-the-last-try-found-missing",
+        "a-storys-role-play",
+    ],
 )
 def test_a_role_told_that_its_phase_runs_is_taken(phase: str, told: str) -> None:
     """Given a task in the architecture told to make again, one in the construction told to mend,
-    one in the refactoring told to refactor, or one in the inspection told to make.
+    one in the refactoring told to refactor, one in the inspection told to make, or one in the
+    construction, which makes nothing, told to start at its evaluator.
     When its first role is asked.
     Then it's the role told, and the inspection makes what its last try finds missing, as the
     work never moves back."""
@@ -131,26 +139,12 @@ def test_a_good_trial_of_a_refactoring_closes_its_task(phase: str) -> None:
     assert after(task, "evaluator", GOOD) is None
 
 
-@pytest.mark.parametrize(
-    ("phase", "role"),
-    [
-        ("architecture", "fixer"),
-        ("construction", "fixer"),
-        ("inspection", "fixer"),
-    ],
-    ids=[
-        "a-mend-of-the-architecture",
-        "a-mend-in-the-users-try",
-        "a-mend-in-the-inspection",
-    ],
-)
-def test_a_mend_closes_its_task_once_made(phase: str, role: str) -> None:
-    """Given a task at its fixer in the design, in the construction while the user tries the work,
-    or in the inspection.
-    When the role ends, its work made.
-    Then the task closes, as a mend in any phase goes back to the user with no Round of
-    evaluation and no refactoring after it."""
-    assert after(task_in(phase), role, MADE) is None
+@pytest.mark.parametrize("phase", ["architecture", "construction", "inspection"])
+def test_a_made_mend_goes_to_its_test(phase: str) -> None:
+    """Given a task at its fixer in the architecture, the construction, or the inspection.
+    When the fixer ends, its mend made.
+    Then the task goes on to its evaluator, which tests the problem again."""
+    assert after(task_in(phase), "fixer", MADE) == "evaluator"
 
 
 def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer() -> None:
@@ -161,12 +155,39 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer(
     assert after(task, "evaluator", GOOD) == "refactorer"
 
 
-def test_a_mend_of_a_task_that_names_a_refactoring_closes_it() -> None:
-    """Given a task of the construction that names refactor-code, at its fixer.
-    When the fixer ends, its mend made.
+def test_a_good_test_of_a_mend_closes_a_task_that_names_a_refactoring() -> None:
+    """Given a task of the construction that names refactor-code, whose evaluator tested 02-fix.
+    When the evaluator ends, finding nothing more.
     Then the task closes, as a mend goes back to the user with no refactoring after it."""
-    task = {**task_in("construction"), "refactor": "refactor-code"}
-    assert after(task, "fixer", MADE) is None
+    task = {**task_in("construction"), "refactor": "refactor-code", "entry": "02-fix"}
+    assert after(task, "evaluator", GOOD) is None
+
+
+def played(*hypotheses: str) -> dict[str, Any]:
+    found = [{"hypothesis": each, "if_served": "x", "pinpoint": "x"} for each in hypotheses]
+    return {"result": "played", "experience": ["I printed it."], "hypotheses": found}
+
+
+def test_a_play_with_a_hypothesis_goes_to_its_test() -> None:
+    """Given a task at its evaluator, and a play with a hypothesis.
+    When the play ends.
+    Then the task stays with the evaluator, for the start that tests."""
+    assert after(task_in("construction"), "play", played("The total is cut off.")) == "evaluator"
+
+
+@pytest.mark.parametrize(
+    ("fields", "goes_to"),
+    [({}, None), ({"refactor": "refactor-code", "entry": "01-content"}, "refactorer")],
+    ids=["no-refactoring", "a-refactoring-to-take"],
+)
+def test_a_play_with_no_hypothesis_goes_on_as_a_trial_found_good(
+    fields: dict[str, Any], goes_to: str | None
+) -> None:
+    """Given a task at its evaluator that names a refactoring or none, and a play with no
+    hypothesis.
+    When the play ends.
+    Then the task goes on as one whose trial found nothing to mend."""
+    assert after({**task_in("construction"), **fields}, "play", played()) == goes_to
 
 
 def test_a_point_goes_to_the_orchestrator() -> None:

@@ -18,9 +18,11 @@ One part answers for the whole, and each other part for one thing, as one that d
 sight of what it isn't doing at the moment.
 
 - Facing the user
-  - orchestrator: agrees the purpose and the intent with them, and takes in what their words mean.
+  - orchestrator: agrees the purpose, the intent, and the way with them, and takes in what their
+    words mean.
 - Setting the direction
-  - steering the work: settles, by each new fact, what goes on, what stops, and what's done again.
+  - steering the work: takes each new request back to the design, and settles, by each new fact,
+    what goes on, what stops, and what's done again.
   - architect: decides the direction and the structure of the whole from all its purposes.
   - decomposer: divides the work so that it goes on in parallel.
 - Making the deliverables
@@ -30,7 +32,8 @@ sight of what it isn't doing at the moment.
   - inspector: finds what's missing or out of step in the change, as its developers would.
   - acceptance-tester: finds whether the work brought the product's users closer to its purpose,
     by using the product as they would.
-- Weighing the results: takes no finding at face value, and has only the few that matter mended.
+- Weighing the results: takes no finding at face value, and has only the few that matter mended,
+  each at a cause that's known.
 
 Steering the work and weighing the results are the orchestrator's own judgment, as only it holds
 what the user meant.
@@ -47,6 +50,10 @@ What a part knows decides what it can judge.
 
 One who made a thing reads in it what they meant, not what it says. So whoever judges it is never
 told what was meant.
+
+The evaluator starts once to play the people's use and write where it may fail them, and again, only
+where that play left a hypothesis, to test each at its pinpoint. An AI asked for both at once runs
+its tests before it has written what they're to show, so the separate starts hold the order.
 
 ## What the steering is for
 

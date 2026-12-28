@@ -176,11 +176,17 @@ the smallest version that runs, yet meets each condition that its kind needs.
 ### "It looks done, but the people it's for can't use it."
 
 Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
-it's for would, to find where they're at a loss. AI evaluators try each deliverable that the work
-rests on, then an AI uses the whole as those people would. The AIs that try have only what those
-people have, and aren't told what rn meant. rn mends the faults they find that matter. Where the
-product has a user interface, you then try it yourself, and type `/rn:ty` if it's enough, or
-`/rn:gm` followed by what to change.
+it's for would, to find where they're at a loss. After rn makes a deliverable that the work rests
+on, an AI evaluator that isn't told what rn meant goes through its use with only what those people
+have. It runs nothing yet, and writes down where it may fail them. Only where it has such a doubt
+does an evaluator start again, to test each one just where it would show. Where several tasks make
+what one use needs, such as a command and its guide, an evaluator also goes through that use after
+those tasks finish.
+
+rn mends the faults that matter once it knows their cause, and tests them again. At the end of the
+work, an AI uses the whole as those people would, and judges whether it brought them closer to your
+purpose. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
+enough, or `/rn:gm` followed by what to change.
 
 ### "Can rn's work stop and go on later?"
 

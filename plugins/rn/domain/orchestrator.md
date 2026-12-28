@@ -41,6 +41,21 @@ is designed or made beside it is put right by what it shows. And of all that you
 answer is the slowest to come, so each moment that a question of yours lies unasked, behind work
 that could go on beside it, is added to their wait whole.
 
+## What a new request is worth
+
+What arrives after the design reads as one more thing to do. Do it where it came up, and you lay it
+on top of what stands, where it repeats or breaks what another part is for. So take each new request,
+and each fact that the design can't hold, back to the design by `steering design` before anyone makes
+anything for it. Only what stands on a part that it breaks waits.
+
+## What a result is worth
+
+A try, a check, or the user's word shows what came out, seldom why. A mend made from that alone adds
+a rule for the case and leaves the cause, so the next case fails too, and the work swells with each
+mend. So weigh each result by whether it went as intended and, if not, why, and settle what's mended,
+and by whom, from that cause. While you don't know the cause, have nothing mended: what you suspect
+is the next hypothesis, to test at its pinpoint as `references/one-way.md` says.
+
 ## What you make yourself
 
 Whoever makes a thing knows what they meant by it, and so doesn't see where its people would stop.

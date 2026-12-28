@@ -11,6 +11,9 @@ The user stories that these choices bring about are in [the product vision](PROD
   its parts take the shape that a developer knows from ccpm's other plugins of roles.
 - Every deliverable is made and tried by one way, led by the use that its people make of it, which
   rn holds once, so that no kind of deliverable is made or tried with less.
+- An order that an AI's steps must keep is held by starting them apart, not by a sentence that asks
+  for it, as an AI skips such a sentence, so that no step runs before the record that it rests on is
+  written.
 - Every work ends on whether the product's people came closer to its purpose, so that a product that
   runs but doesn't bring them there isn't taken as done.
 - One part leads the work by judgment, bound only by the Purpose that the user agreed to and by what
@@ -49,7 +52,7 @@ The user stories that these choices bring about are in [the product vision](PROD
   or the inspection.
 - UAT: a try of the whole as its people would use it, which judges whether they came closer to the
   Purpose than without the work.
-- Task: what to make, mend, or refactor in a Phase.
+- Task: what to make, mend, refactor, or role-play in a Phase.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
 - Fact: something new that could change the Design or the Plan, such as the user's words or a role's
@@ -60,9 +63,13 @@ The user stories that these choices bring about are in [the product vision](PROD
 - Deliverable: what the work makes in the user's repository for the people it's for, such as a
   README.
 - Best practice: what practitioners know of making a Deliverable of one kind.
-- Round: one making or refactoring of a Task's Deliverables, with its trial.
+- Round: one making or refactoring of a Task's Deliverables with its trial, or the trial alone of a
+  user story.
 - Problem: what the user or a role found wrong in a Deliverable.
-- Fix: one mending of a Task's Deliverables that removes a Problem.
+- Fix: one mending of a Task's Deliverables that removes a Problem, with the test of that Problem on
+  the mended Deliverables.
+- Hypothesis: a doubt of whether a Deliverable serves its people, or of what causes a fault, settled
+  at its pinpoint, the one point where it shows.
 - Trial copy: a throwaway copy of the user's repository, for trying a Deliverable in.
 - Result: what a role hands back at the end of its part of a Round or a Fix.
 - Point: a question that a role can't settle.
@@ -72,6 +79,9 @@ The user stories that these choices bring about are in [the product vision](PROD
 - The components lie in layers, and the entries, which Claude Code reads, lie apart from what they
   start, so that a change in the form of a skill, an agent, or a hook setting reaches only the
   entries.
+- The people of a Deliverable are those who use it directly, as its Best practice names them, and
+  the people of the work's Outcome are played where a user story or the whole is tried, so that each
+  trial answers for what its own people get.
 - A command raises one of three faults by who can clear it, so that no command claims what it didn't
   do: `Wrong` for an input that whoever ran it mends, `Missing` for something outside the work that
   the user clears, and `CantRun` for a step that couldn't run.
@@ -105,8 +115,8 @@ The user stories that these choices bring about are in [the product vision](PROD
   has it soonest.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
   their aim.
-- evaluator (prompt, subagent): answers for finding where a Deliverable, made or refactored, fails
-  the people it's for when they use it.
+- evaluator (prompt, subagent): answers for finding where a Deliverable, made, refactored, or
+  mended, fails the people it's for when they use it.
 - fixer (prompt, subagent): answers for mending a Problem in a Deliverable.
 - refactorer (prompt, subagent): answers for making a Deliverable easy for a person to read and
   change.
@@ -121,7 +131,10 @@ The user stories that these choices bring about are in [the product vision](PROD
   for the Trial copies.
 - what rn is (reference file): answers for why rn is divided as it is and what each part gives, for
   the orchestrator to judge by.
-- one way (reference file): answers for how a Deliverable of any kind is made and tried.
+- one way (reference file): answers for how a Deliverable of any kind is made and tried, and what
+  the roles that make, mend, or refactor one share.
+- best practice use (reference files): answers for how each part of a best practice is used to make
+  and to try a Deliverable.
 - best practices (reference files): answers for who uses a Deliverable of each kind, where they're
   at a loss, how it's tried, and what makes it good.
 
@@ -142,6 +155,19 @@ layers.
 
 - Every role works through the orchestrator, never with the user or another role, so that one part
   holds the whole of the work and the user has one contact.
+- The evaluator is started once to role-play the use and, where that leaves a Hypothesis, once more
+  to test each at its pinpoint, so that no test runs before what it's to show is written, and no run
+  is spent where nothing is in doubt.
+- A user story whose parts more than one Task makes is role-played once they stand, so that what
+  shows only where the parts meet is found before the UAT.
+- A fault is mended only once its cause is known, and what's suspected of an unknown cause is the
+  next Hypothesis, so that no mend adds a rule for one case and leaves what brought it about.
+- After a fixer's mend, the evaluator tests the same Problem on the Fix, as it would a Hypothesis, so
+  that no mend is taken as done unseen, while a mend that changes the form of a Deliverable is a new
+  Round of its generator, role-played anew, as the Problem's test alone can't show what a new form
+  brings.
+- A new request of the user's goes back to the Design before anything is made for it, so that it
+  isn't laid on top of what stands.
 - The acceptance-tester's judgment changes the Plan where the users came no closer to the Purpose,
   and goes with the request to merge where they did, after the user's own try of a user interface,
   so that the user merges only what gets its people nearer.
@@ -223,13 +249,18 @@ sequenceDiagram
   G->>O: Result
   S->>O: Round
   O->>E: Round
+  E->>H: Hypothesis
+  H->>S: Hypothesis
+  E->>O: Result
+  S->>O: Round, Hypothesis
+  O->>E: Round, Hypothesis
   R->>E: Trial copy
   E->>H: Result
   H->>S: Result
   E->>O: Result
 ```
 
-#### A problem reaches the fixer that mends it
+#### A problem is mended and tested again
 
 ```mermaid
 sequenceDiagram
@@ -240,6 +271,7 @@ sequenceDiagram
   participant O as orchestrator
   participant S as steering
   participant F as fixer
+  participant R as repository
   participant H as role-ended hook
   U->>C: Problem
   C->>O: Problem
@@ -251,6 +283,12 @@ sequenceDiagram
   F->>H: Result
   H->>S: Result
   F->>O: Result
+  S->>O: Fix, Problem
+  O->>E: Fix, Problem
+  R->>E: Trial copy
+  E->>H: Result
+  H->>S: Result
+  E->>O: Result
 ```
 
 #### A role asks what it can't settle

@@ -57,7 +57,7 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
                                           a fixer takes on stdin the problem to mend)
        steering weigh <work> <task> <next>   (what you make of its result, taken at once with no
                                               plan: completed, or who takes it next, generator,
-                                              fixer, or refactorer)
+                                              fixer, refactorer, or evaluator)
        steering make <work> <part>...   (what you make by yourself: tasks that `due` names, or a
                                          part that no plan holds yet, by a name of your own, with
                                          `<name>: <what it's for>` on stdin, as the user sees them;

@@ -10,7 +10,7 @@ import scratch
 from agent import RN_AGENT_TYPE_PREFIX
 from fault import Wrong
 from host import Host
-from place import WorkPlace, schema_folder
+from place import PROBLEM, WorkPlace, schema_folder
 from repository import worktree
 
 from steering import designing, kinds, pending, planning, roles, rounds, running
@@ -18,7 +18,12 @@ from steering.designing import Steering
 from steering.ost import aimed
 from steering.phases import takes
 
-_SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
+_SORT = {
+    "generator": rounds.CONTENT,
+    "evaluator": rounds.CONTENT,
+    "refactorer": rounds.REFACTOR,
+    "fixer": rounds.FIX,
+}
 
 
 _AGENT = RN_AGENT_TYPE_PREFIX + "{}\tsonnet"
@@ -83,18 +88,21 @@ def _task_started(
         ("Task", each["task"]),
     ]
     if role == "evaluator":
-        if "entry" not in each:
-            raise Wrong(f"task {task} has no Round to evaluate; start its generator first")
-        folder = os.path.join(root, each["entry"])
+        schemas = schema_folder(plugin_root)
+        entry = each.get("entry")
+        folder = os.path.join(root, entry) if entry else _entry(root, role, each, schemas)
+        _refused_with_nothing_to_test(task, folder, schemas)
         judges = _judges_by(work, plugin_root, steering, each, folder)
         given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         given += _before(folder)
-        return running.begun(steering, task, role=role), _line(role, folder, given)
+        marked = running.begun(steering, task, role=role)
+        _task(marked, task)["entry"] = os.path.basename(folder)
+        return marked, _line(role, folder, given)
     practices = _practices(work, plugin_root, steering, each, role)
     problem = _problem(words()) if role == "fixer" else None
     folder = _entry(root, role, each, schema_folder(plugin_root))
     if problem is not None:
-        with open(os.path.join(folder, "problem.md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(folder, PROBLEM), "w", encoding="utf-8") as f:
             f.write(problem)
     marked = running.begun(steering, task, role=role)
     _task(marked, task)["entry"] = os.path.basename(folder)
@@ -103,6 +111,17 @@ def _task_started(
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
     return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept])
+
+
+def _refused_with_nothing_to_test(task: str, folder: str, schemas: str) -> None:
+    given = rounds.given(folder)
+    if rounds.PLAY not in given or "evaluator" in given:
+        return
+    if not rounds.result(folder, rounds.PLAY, schemas)["hypotheses"]:
+        raise Wrong(
+            f"task {task}'s play in {folder} has no hypothesis, so there's nothing to test; say by"
+            " `steering weigh` that it's completed, or who takes it next"
+        )
 
 
 def keep_what_stood(work: WorkPlace, steering: Steering, part: str, host: Host) -> None:

@@ -13,6 +13,7 @@ from fault import Wrong
 _SLUG_OF_ONE_TO_FIVE_WORDS = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
 DESIGN = os.path.join("design", "design.json")
 PLAN = os.path.join("plan", "plan.json")
+PROBLEM = "problem.md"
 _FOLDER = re.compile(r"(.+)/\.rn/([0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4})")
 
 

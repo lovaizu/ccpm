@@ -36,9 +36,19 @@ FIXED = {"result": "made", "files": []}
             {"next": "orchestrator", "evaluated": 1},
         ),
         ({"next": "fixer"}, "fixer", POINT, 0, {"next": "orchestrator"}),
+        ({"next": "fixer"}, "fixer", FIXED, 0, {"next": "evaluator"}),
         ({"next": "refactorer"}, "refactorer", MADE, 0, {"next": "evaluator"}),
     ],
-    ids=["made", "point", "made-on-the-answer", "more", "more-again", "fix-point", "refactored"],
+    ids=[
+        "made",
+        "point",
+        "made-on-the-answer",
+        "more",
+        "more-again",
+        "fix-point",
+        "fix-made",
+        "refactored",
+    ],
 )
 def test_each_result_moves_its_task_on(
     fields: dict[str, Any], role: str, result: dict[str, Any], evaluated: int, kept: dict[str, Any]
@@ -65,19 +75,14 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_takes_it_to_its_refacto
     assert (rn_files.first_task(made), completed) == (want, [])
 
 
-@pytest.mark.parametrize(
-    ("role", "result"),
-    [("evaluator", GOOD), ("fixer", FIXED)],
-    ids=["refactoring-tried", "fixed"],
-)
-def test_a_task_that_ends_is_completed(role: str, result: dict[str, Any]) -> None:
-    """Given a steering in the construction whose command, which names refactor-code, works
-    in 01-refactor, its refactoring tried or its mend made.
-    When the steering is moved on.
+@pytest.mark.parametrize("entry", ["01-refactor", "01-fix"], ids=["refactoring-tried", "fixed"])
+def test_a_task_that_ends_is_completed(entry: str) -> None:
+    """Given a steering in the construction whose command, which names refactor-code, waits on
+    its evaluator in 01-refactor or 01-fix.
+    When the steering is moved on by the evaluator's result with nothing more.
     Then the command's task goes, the guide's is left, and the command comes back completed, as a
     mend goes back to the user with no refactoring after it."""
-    held = rn_files.holding(entry="01-refactor", next=role)
-    made, completed = after_result(held, rn_files.COMMAND_ID, role, result, 0)
+    held = rn_files.holding(entry=entry, next="evaluator")
+    made, completed = after_result(held, rn_files.COMMAND_ID, "evaluator", GOOD, 0)
     assert made["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
-    counted = {"evaluated": 0} if role == "evaluator" else {}
-    assert completed == [{**rn_files.first_task(held), **counted, "closed": "completed"}]
+    assert completed == [{**rn_files.first_task(held), "evaluated": 0, "closed": "completed"}]

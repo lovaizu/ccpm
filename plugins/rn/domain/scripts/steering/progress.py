@@ -97,13 +97,13 @@ def _marked_while_a_plan_is_out(steering: Steering, task: dict[str, Any]) -> dic
 
 
 def after_result(
-    steering: Steering, task: str, role: str, result: dict[str, Any], evaluated: int
+    steering: Steering, task: str, record: str, result: dict[str, Any], evaluated: int
 ) -> tuple[Steering, list[dict[str, Any]]]:
     marked = copy.deepcopy(steering)
     each = next(each for each in marked["tasks"] if each["id"] == task)
-    if role == "evaluator":
+    goes_to = roles.after(each, record, result)
+    if roles.role_of(record) == "evaluator" and goes_to != "evaluator":
         each["evaluated"] = evaluated
-    goes_to = roles.after(each, role, result)
     if goes_to is None:
         return made(marked, task)
     if goes_to == "refactorer":

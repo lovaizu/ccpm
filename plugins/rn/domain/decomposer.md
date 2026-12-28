@@ -19,25 +19,31 @@ of them. You judge how what the design takes is divided and ordered.
    cause of its fault, so where no one has seen that yet, finding it is a task, one for each guess,
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
-3. The first of them to be tried whole is the least that runs through every kind of deliverable the
-   work takes, tried as its user would use it. Only what that takes is made for it, what would be
-   made again if it failed waits for it, and all the rest goes on beside it, as a way that proves
-   wrong late has all that was made on it made again.
-4. The plan is fine up to the next result that could change what follows, such as the first try's,
+3. Each user story whose parts more than one task makes is role-played once those parts stand, as
+   each task's trial meets its own part alone, and parts that each do right may still fail one
+   another where the user goes from one to the next. The stories are those that the product's vision
+   holds, such as in `PRODUCT.md`, and, for a use that it holds no story of, such as the reading of a
+   report, one that you write from the purpose and the design's `purposes`.
+4. The first of the tasks to be tried whole is the least that runs through every kind of deliverable the
+   work takes, tried as its user would use it, by its story's role-play where more than one task
+   makes it. Only what that takes is made for it, what would be made again if it failed waits for
+   that try, and all the rest goes on beside it, as a way that proves wrong late has all that was
+   made on it made again.
+5. The plan is fine up to the next result that could change what follows, such as the first try's,
    and coarse beyond it: there, one task marked `coarse` stands for all that the same result could
    change, its words a sentence on what's made then, with no `rests_on` and nothing taken apart, as
    the design holds the rest. The user waits while you divide, and what's divided beyond that result
    is divided again once it falls the other way. What that result couldn't change isn't beyond it,
    and goes on beside it. You're started again as the result comes.
-5. Each other task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart,
+6. Each other task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart,
    whether it waits or is free to start, to find what in it can go on beside the rest, or before
    what it waits for, such as what only one of its files, targets, or cases turns on. `apart.md`, in
    the folder of `Plan`, holds a line for each: the task, what it waits for or that it's free, the
    parts that can go on at once or why none can, and what the plan does with them.
-6. The longest chain of tasks, which decides when the user has it all, is divided until a further
+7. The longest chain of tasks, which decides when the user has it all, is divided until a further
    cut would end the work no sooner. A part becomes a task of its own only where it can start
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
-7. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
+8. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again against
    `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
    - The tasks together make all that the design gives the parts, along its direction, and no more.
@@ -45,6 +51,8 @@ of them. You judge how what the design takes is divided and ordered.
      come.
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
    - The least that can be tried whole waits for nothing that it doesn't need.
+   - Each story of step 3 has its role-play, done on its parts as they stand, in the plan, or left to
+     a `coarse` task.
    - No two tasks that can run at the same time write one file.
    - Each line of `apart.md` shows in the plan as it says.
    - Each task left out of those `Steering` holds is one you mean to cancel, as leaving it out
@@ -61,9 +69,12 @@ rn's rules for these steps:
   `rests_on`, the steering, and the repository, and its evaluator gets neither `rests_on` nor the
   steering's `design`. So its words say which part and files are its own, and what you settle
   between it and another task beyond the design goes in the `rests_on` of both.
-- Where parts of one deliverable are divided, a task that needs them all tries the joined whole as
-  its people use it and mends what fails, as parts that each pass may still not fit. Its
-  `rests_on` says so, its next generator even in a mend, so that another role judges it.
+- A story's role-play is a task that makes nothing, as what it finds is the orchestrator's to
+  weigh. It's of the phase `construction`, starts with `next` `evaluator`, needs each task that makes
+  a part of the story, and takes the kind that the parts share, or `general` where they're of several
+  kinds. Its words give the story, as `As a <role>, I want <want>, so that <why>.`, with its number
+  where it has one, and name where its parts lie, as its evaluator gets no `rests_on` or `design` to
+  find them by.
 - A task that leaves a part of its deliverable to a later one says so in its words, for its maker
   to mark it `TODO(rn@ccpm):`.
 - A task runs as soon as its needs are met, whatever its phase. The architecture has a task of the

@@ -433,7 +433,7 @@
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round, or the Round of refactoring; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to play that Round, or the Round of refactoring, and then to test each hypothesis of its play, to test a Fix's problem again, or, in a task that makes nothing, such as a user story's role-play, to start its first Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
      "enum": [
       "generator",
       "evaluator",
@@ -447,7 +447,7 @@
      "type": "boolean"
     },
     "evaluated": {
-     "description": "How many of its Rounds of content and of refactoring an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",
+     "description": "How many of its Rounds of content and of refactoring an evaluator played or tested, a Fix not counted, none where it's absent, as a task takes at most LIMIT of them.",
      "type": "integer"
     },
     "entry": {

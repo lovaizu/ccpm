@@ -14,12 +14,14 @@ from steering import roles
 
 CONTENT = "content"
 REFACTOR = roles.REFACTOR
-FIX = "fix"
+FIX = roles.FIX
+PLAY = roles.PLAY
 RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
     "refactorer": ("refactorer.json", "generator-round.schema.json"),
-    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
     "fixer": ("fixer.json", "generator-round.schema.json"),
+    PLAY: ("play.json", "play.schema.json"),
+    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
 }
 _NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
 
@@ -68,26 +70,29 @@ def entries(root: str, schemas: str) -> list[Entry]:
 
 
 def results(folder: str, schemas: str) -> dict[str, dict[str, Any]]:
-    return {role: result(folder, role, schemas) for role in given(folder)}
+    return {record: result(folder, record, schemas) for record in given(folder)}
 
 
-def result(folder: str, role: str, schemas: str) -> dict[str, Any]:
-    file, schema = RESULTS[role]
+def result(folder: str, record: str, schemas: str) -> dict[str, Any]:
+    file, schema = RESULTS[record]
     path = os.path.join(folder, file)
-    return form.held(path, os.path.join(schemas, schema), f"the {role}'s result")
+    what = f"the {roles.role_of(record)}'s result"
+    return form.held(path, os.path.join(schemas, schema), what)
 
 
 def given(folder: str) -> list[str]:
     return [
-        role for role, (file, _) in RESULTS.items() if os.path.isfile(os.path.join(folder, file))
+        record
+        for record, (file, _) in RESULTS.items()
+        if os.path.isfile(os.path.join(folder, file))
     ]
 
 
 def evaluated(work: WorkPlace, task: str) -> int:
-    file, _ = RESULTS["evaluator"]
     return sum(
-        len(glob.glob(os.path.join(folder_of(work, task), f"*-{sort}", file)))
+        bool({PLAY, "evaluator"}.intersection(given(folder)))
         for sort in (CONTENT, REFACTOR)
+        for folder in glob.glob(os.path.join(folder_of(work, task), f"*-{sort}"))
     )
 
 

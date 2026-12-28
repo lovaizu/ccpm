@@ -18,6 +18,13 @@ MADE = {"result": "made", "files": [rn_files.COMMAND]}
 POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
 GOOD = {"result": "evaluated", "good": [], "more": []}
 MORE = {"result": "evaluated", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
+HYPOTHESIS = {
+    "hypothesis": "The accountant can't tell which statement file to give.",
+    "if_served": "They print the invoice at the first try.",
+    "pinpoint": "Run the command with no file, and read what it says.",
+}
+PLAYED = {"result": "played", "experience": ["I ran the command."], "hypotheses": [HYPOTHESIS]}
+UNDOUBTED = {**PLAYED, "hypotheses": []}
 
 
 @pytest.fixture
@@ -31,6 +38,14 @@ def top(work: WorkPlace) -> str:
 
 def result(work: WorkPlace, role: str, task: str = rn_files.COMMAND_ID) -> str:
     return os.path.join(work.tasks, task, "01-content", f"{role}.json")
+
+
+def played_and_evaluated(
+    work: WorkPlace, found: dict[str, Any], task: str = rn_files.COMMAND_ID
+) -> str:
+    rn_files.write_json(result(work, "play", task), PLAYED)
+    rn_files.write_json(result(work, "evaluator", task), found)
+    return result(work, "evaluator", task)
 
 
 def ended(agent: str, said: str) -> tuple[int, str, str]:
@@ -105,7 +120,7 @@ def test_a_task_that_ends_is_completed_into_the_closed_tasks(made: WorkPlace) ->
     value["tasks"][0].update(next="evaluator", entry="01-content")
     rn_files.write_json(made.steering, value)
     rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), GOOD)
+    played_and_evaluated(made, GOOD)
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
         assert json.load(f)["tasks"] == rn_files.tasks((rn_files.GUIDE_ID,))
@@ -184,7 +199,7 @@ def test_a_round_whose_evaluator_ends_twice_counts_once(made: WorkPlace) -> None
     Then the command waits on the orchestrator, one Round evaluated."""
     working(made, next="evaluator")
     rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), MORE)
+    played_and_evaluated(made, MORE)
     said = named(result(made, "evaluator"))
     assert [ended("rn:evaluator", said) for _ in range(2)] == [(0, "", "")] * 2
     with open(made.steering, encoding="utf-8") as f:
@@ -210,7 +225,7 @@ def test_a_plan_made_before_a_task_went_on_leaves_it_where_it_is(
     run = [{"part": rn_files.COMMAND_ID, "role": "evaluator"}, {"part": "decomposer"}]
     rn_files.write_json(made.steering, {**value, "asked": ["The page is A4."], "running": run})
     rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), MORE)
+    played_and_evaluated(made, MORE)
     command, guide = rn_files.tasks()
 
     def evaluator_ends() -> None:
@@ -276,6 +291,8 @@ def test_a_result_not_taken_keeps_the_role_going_until_its_reply_says_so(
     value = working(made, **fields)
     for role, given in results.items():
         rn_files.write_json(result(made, role), given)
+        if role == "evaluator":
+            rn_files.write_json(result(made, "play"), PLAYED)
     path = result(made, "generator")
     words = (
         "The steering didn't take the generator's result in 01-content of task 001, as"
@@ -375,7 +392,7 @@ def test_a_reply_that_names_no_result_keeps_the_role_going(
     Then it gives 2 saying to end the reply with its result's path, and the steering stays."""
     rn_files.write_json(made.steering, rn_files.steering())
     rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), GOOD)
+    played_and_evaluated(made, GOOD)
     rn_files.write_json(os.path.join(made.folder, "generator.json"), MADE)
     stray = os.path.join(str(tmp_path), "tasks", "001", "01-content", "generator.json")
     rn_files.write_json(stray, MADE)
@@ -453,6 +470,7 @@ def test_an_evaluator_is_never_asked_for_another_tasks_result(made: WorkPlace) -
     rn_files.write_json(result(made, "generator"), MADE)
     rn_files.write_json(result(made, "generator", rn_files.GUIDE_ID), MADE)
     guide = result(made, "evaluator", rn_files.GUIDE_ID)
+    rn_files.write_json(result(made, "play", rn_files.GUIDE_ID), PLAYED)
     rn_files.write_json(guide, GOOD)
     assert ended("rn:evaluator", named(guide)) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
@@ -627,7 +645,7 @@ def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
     When the command's evaluator ends, naming its result.
     Then it gives 0, the command's trial's folder is gone, and the guide's stays as it was."""
     working(made, next="evaluator")
-    rn_files.write_json(result(made, "evaluator"), GOOD)
+    played_and_evaluated(made, GOOD)
     trials = temporary(made, "rn-trial")
     command = f"{rn_files.COMMAND_ID}-01-content"
     guide = f"{rn_files.GUIDE_ID}-01-content"
@@ -698,7 +716,7 @@ def test_a_task_that_ends_its_phase_moves_the_work_on(made: WorkPlace) -> None:
     flow = rn_files.standing_at("architecture", phases=phases)
     rn_files.write_json(made.steering, rn_files.flowing([design, command], flow))
     rn_files.write_json(result(made, "generator"), MADE)
-    rn_files.write_json(result(made, "evaluator"), GOOD)
+    played_and_evaluated(made, GOOD)
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
         ended_on = json.load(f)
@@ -707,3 +725,169 @@ def test_a_task_that_ends_its_phase_moves_the_work_on(made: WorkPlace) -> None:
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]
+
+
+def command_of(work: WorkPlace) -> dict[str, Any]:
+    with open(work.steering, encoding="utf-8") as f:
+        return json.load(f)["tasks"][0]
+
+
+def closed_of(work: WorkPlace) -> list[dict[str, Any]]:
+    with open(work.closed, encoding="utf-8") as f:
+        return json.load(f)["tasks"]
+
+
+def test_a_play_with_a_hypothesis_leaves_its_task_to_the_evaluator(made: WorkPlace) -> None:
+    """Given a command whose evaluator plays its 01-content, and a play with one hypothesis.
+    When the evaluator ends, naming play.json.
+    Then the command keeps its evaluator next in 01-content, no Round evaluated, and runs no
+    more."""
+    value = working(made, next="evaluator")
+    run = [{"part": rn_files.COMMAND_ID, "role": "evaluator"}]
+    rn_files.write_json(made.steering, {**value, "running": run})
+    rn_files.write_json(result(made, "play"), PLAYED)
+    assert ended("rn:evaluator", named(result(made, "play"))) == (0, "", "")
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
+
+
+def test_a_play_with_no_hypothesis_closes_its_task_as_one_found_good(made: WorkPlace) -> None:
+    """Given a command, with no refactoring to take, whose evaluator plays its 01-content, and a
+    play with no hypothesis.
+    When the evaluator ends, naming play.json.
+    Then the command is completed, one Round evaluated."""
+    value = rn_files.steering()
+    del value["tasks"][0]["refactor"]
+    value["tasks"][0].update(next="evaluator", entry="01-content")
+    rn_files.write_json(made.steering, value)
+    rn_files.write_json(result(made, "play"), UNDOUBTED)
+    assert ended("rn:evaluator", named(result(made, "play"))) == (0, "", "")
+    assert [(each["id"], each["closed"], each["evaluated"]) for each in closed_of(made)] == [
+        (rn_files.COMMAND_ID, "completed", 1)
+    ]
+
+
+def test_a_play_with_no_hypothesis_of_a_task_to_refactor_goes_to_its_refactorer(
+    made: WorkPlace,
+) -> None:
+    """Given a command that names a refactoring, whose evaluator plays its 01-content, and a play
+    with no hypothesis.
+    When the evaluator ends, naming play.json.
+    Then the command has its refactorer next, one Round evaluated."""
+    working(made, next="evaluator")
+    rn_files.write_json(result(made, "play"), UNDOUBTED)
+    assert ended("rn:evaluator", named(result(made, "play"))) == (0, "", "")
+    command = command_of(made)
+    assert (command["next"], command["evaluated"], "entry" in command) == ("refactorer", 1, False)
+
+
+def test_an_evaluation_of_a_round_that_was_never_played_keeps_the_evaluator_going(
+    made: WorkPlace,
+) -> None:
+    """Given a command whose evaluator runs in 01-content, which holds evaluator.json and no
+    play.json.
+    When the evaluator ends, naming evaluator.json.
+    Then it gives 2 saying to write play.json, and the steering stays."""
+    value = working(made, next="evaluator")
+    rn_files.write_json(result(made, "evaluator"), GOOD)
+    code, _, err = ended("rn:evaluator", named(result(made, "evaluator")))
+    assert (code, "holds no play.json" in err) == (2, True)
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
+
+
+def test_an_evaluator_that_names_no_record_is_told_both_it_can_name(made: WorkPlace) -> None:
+    """Given a command whose evaluator runs.
+    When the evaluator ends with no path.
+    Then it gives 2 naming play.json and evaluator.json."""
+    working(made, next="evaluator")
+    code, _, err = ended("rn:evaluator", "done")
+    assert (code, "absolute path of the play.json or evaluator.json" in err) == (2, True)
+
+
+def test_a_play_out_of_its_schema_keeps_the_evaluator_going(made: WorkPlace) -> None:
+    """Given a command whose evaluator plays its 01-content, and a play.json with no hypotheses
+    array.
+    When the evaluator ends, naming it.
+    Then it gives 2 naming play.schema.json, and the steering stays."""
+    value = working(made, next="evaluator")
+    rn_files.write_json(result(made, "play"), {"result": "played", "experience": ["I ran it."]})
+    code, _, err = ended("rn:evaluator", named(result(made, "play")))
+    assert (code, "play.schema.json: /hypotheses: is required" in err) == (2, True)
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f) == value
+
+
+def mended(work: WorkPlace, found: dict[str, Any], **fields: Any) -> str:
+    value = rn_files.steering()
+    value["tasks"][0].update(next="evaluator", entry="01-fix", **fields)
+    rn_files.write_json(work.steering, value)
+    folder = os.path.join(work.tasks, rn_files.COMMAND_ID, "01-fix")
+    write_files(folder, {"problem.md": "The total is off.\n"})
+    rn_files.write_json(os.path.join(folder, "fixer.json"), MADE)
+    path = os.path.join(folder, "evaluator.json")
+    rn_files.write_json(path, found)
+    return path
+
+
+def test_a_mend_that_its_test_finds_good_completes_its_task(made: WorkPlace) -> None:
+    """Given a command that names a refactoring, whose evaluator tests its 01-fix, which holds
+    problem.md and no play.json, and finds nothing more to mend.
+    When the evaluator ends, naming evaluator.json.
+    Then the command is completed, with no refactoring and no Round evaluated."""
+    path = mended(made, GOOD)
+    assert ended("rn:evaluator", named(path)) == (0, "", "")
+    assert [(each["id"], each["closed"], each["evaluated"]) for each in closed_of(made)] == [
+        (rn_files.COMMAND_ID, "completed", 0)
+    ]
+
+
+def test_a_mend_that_its_test_finds_short_waits_on_the_orchestrator(made: WorkPlace) -> None:
+    """Given a command whose evaluator tests its 01-fix, and finds more to mend.
+    When the evaluator ends, naming evaluator.json.
+    Then the command waits on the orchestrator in 01-fix, no Round evaluated."""
+    path = mended(made, MORE)
+    assert ended("rn:evaluator", named(path)) == (0, "", "")
+    command = command_of(made)
+    assert (command["next"], command["entry"], command["evaluated"]) == (
+        "orchestrator",
+        "01-fix",
+        0,
+    )
+
+
+def entry_of_a_test(as_intended: str) -> dict[str, str]:
+    return {
+        "hypothesis": HYPOTHESIS["hypothesis"],
+        "as_intended": as_intended,
+        "why": "The command names no file that it takes.",
+        "result": "They read a traceback.",
+        "record": "invoice/__main__.py:1",
+    }
+
+
+@pytest.mark.parametrize("as_intended", ["yes", "no", "not run"])
+def test_an_evaluation_that_says_how_each_hypothesis_was_tested_is_taken(
+    made: WorkPlace, as_intended: str
+) -> None:
+    """Given a command whose evaluator tests its 01-content, and an evaluator.json that says of
+    its hypothesis whether it went as intended.
+    When the evaluator ends, naming it.
+    Then it gives 0, and the command goes on."""
+    working(made, next="evaluator")
+    found = {**GOOD, "tested": [entry_of_a_test(as_intended)]}
+    assert ended("rn:evaluator", named(played_and_evaluated(made, found))) == (0, "", "")
+    assert command_of(made)["next"] == "refactorer"
+
+
+def test_an_evaluation_whose_tested_hypothesis_says_another_word_keeps_the_evaluator_going(
+    made: WorkPlace,
+) -> None:
+    """Given a command whose evaluator tests its 01-content, and an evaluator.json whose tested
+    hypothesis says it went partly as intended.
+    When the evaluator ends, naming it.
+    Then it gives 2 naming the field."""
+    working(made, next="evaluator")
+    found = {**GOOD, "tested": [entry_of_a_test("partly")]}
+    code, _, err = ended("rn:evaluator", named(played_and_evaluated(made, found)))
+    assert (code, "/tested/0/as_intended: takes one of yes, no, not run" in err) == (2, True)

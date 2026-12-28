@@ -100,15 +100,18 @@
   <text class="kind mid" x="757" y="722" text-anchor="middle">[script]</text>
   <rect class="frame" x="300" y="808" width="620" height="120" rx="8"/>
   <text class="frame-name start" x="316" y="830" text-anchor="start">knowledge</text>
-  <rect class="box" x="325" y="846" width="180" height="64" rx="0"/>
-  <text class="name mid" x="415" y="875" text-anchor="middle">what rn is</text>
-  <text class="kind mid" x="415" y="894" text-anchor="middle">[reference file]</text>
-  <rect class="box" x="520" y="846" width="180" height="64" rx="0"/>
-  <text class="name mid" x="610" y="875" text-anchor="middle">one way</text>
-  <text class="kind mid" x="610" y="894" text-anchor="middle">[reference file]</text>
-  <rect class="box" x="715" y="846" width="180" height="64" rx="0"/>
-  <text class="name mid" x="805" y="875" text-anchor="middle">best practices</text>
-  <text class="kind mid" x="805" y="894" text-anchor="middle">[reference files]</text>
+  <rect class="box" x="315" y="846" width="140" height="64" rx="0"/>
+  <text class="name mid" x="385" y="875" text-anchor="middle">what rn is</text>
+  <text class="kind mid" x="385" y="894" text-anchor="middle">[reference file]</text>
+  <rect class="box" x="465" y="846" width="140" height="64" rx="0"/>
+  <text class="name mid" x="535" y="875" text-anchor="middle">one way</text>
+  <text class="kind mid" x="535" y="894" text-anchor="middle">[reference file]</text>
+  <rect class="box" x="615" y="846" width="140" height="64" rx="0"/>
+  <text class="name mid" x="685" y="875" text-anchor="middle">best practice use</text>
+  <text class="kind mid" x="685" y="894" text-anchor="middle">[reference files]</text>
+  <rect class="box" x="765" y="846" width="140" height="64" rx="0"/>
+  <text class="name mid" x="835" y="875" text-anchor="middle">best practices</text>
+  <text class="kind mid" x="835" y="894" text-anchor="middle">[reference files]</text>
   <rect class="ext" x="70" y="90" width="150" height="558" rx="6"/>
   <text class="name mid" x="145" y="330" text-anchor="middle">Claude Code</text>
   <rect class="ext" x="1000" y="290" width="150" height="358" rx="6"/>

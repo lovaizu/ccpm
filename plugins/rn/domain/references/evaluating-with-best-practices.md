@@ -5,8 +5,8 @@ purpose. Use each for that purpose, in full.
 
 ## `goal`
 
-It says who uses the deliverable and what they achieve with it. Role-play the use of the deliverable
-as those people, toward that achievement, as their use is what decides whether it serves them.
+It says who uses the deliverable and what they achieve with it. They're the people you play, and
+that achievement is what you judge their use against.
 
 What you judge by holds under `goals` a goal for each kind that the deliverable takes, and each
 goal brings its own factors and conditions. Judge by each goal in full, as the deliverable serves
@@ -21,11 +21,10 @@ hasn't served them. Each kind gives its own. Where a kind gives none, take the t
 
 ## `trial`
 
-It says, for this kind, how a use of the deliverable is role-played, and how a hypothesis of where
-it fails its people is tested at its pinpoint, the one point where that shows. Role-play and test as
-it says, as the people of each kind meet its faults in their own way, which a trial made another way
-can miss. Each kind gives its own. Where a kind gives none, role-play the use as the `goal`'s people
-use it.
+It says, for this kind, how a use of the deliverable is role-played, in `play`, and how a hypothesis
+is tested at its pinpoint, in `pinpoint`. Do each as it says, as the people of each kind meet its
+faults in their own way, which a trial made another way can miss. Each kind gives its own. Where a
+kind gives none, role-play the use as the `goal`'s people use it.
 
 ## `critical_success_factors`
 

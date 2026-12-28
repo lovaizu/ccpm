@@ -578,20 +578,89 @@ def test_the_evaluator_is_never_given_what_its_deliverable_rests_on(made: WorkPl
         ({}, "009", "", "no task has the id"),
         ({"next": "fixer"}, rn_files.COMMAND_ID, " ", "the problem's words are empty"),
         ({"kind": "poster"}, rn_files.COMMAND_ID, "", "no best practice of the kind 'poster'"),
-        ({"next": "evaluator"}, rn_files.COMMAND_ID, "", "no Round to evaluate"),
     ],
-    ids=["unnamed", "no-words", "no-practice", "no-round"],
+    ids=["unnamed", "no-words", "no-practice"],
 )
 def test_a_start_that_can_not_be_is_refused(
     made: WorkPlace, fields: dict[str, Any], task: str, words: str, says: str
 ) -> None:
-    """Given an id that no task has, mended with no words, of a kind rn has no best
-    practice of, or with its evaluator next and no Round made.
+    """Given an id that no task has, mended with no words, or of a kind rn has no best
+    practice of.
     When its next role is started.
     Then it gives 1 saying why."""
     at(made, **fields)
     code, _, err = call(made, "start", task, words=words)
     assert (code, says in err) == (1, True)
+
+
+STORY = "As an accountant, I want to print an invoice, so that I send it in time."
+
+
+def test_a_storys_role_play_starts_at_its_evaluator_with_a_round_of_its_own(
+    made: WorkPlace,
+) -> None:
+    """Given a task of the construction that makes nothing, its evaluator next, with no Round, and
+    its needs met.
+    When it's started.
+    Then 01-content is made, the evaluator is given it, and the steering holds it as the task's
+    entry."""
+    at(made, next="evaluator", task=STORY, kind="general", needs=[])
+    folder = os.path.join(rounds_of(made), "01-content")
+    judges = os.path.join(folder, "judges-by.json")
+    text = starts(made, "evaluator", folder)
+    assert f"Round: {folder}\nJudges by: {judges}\n" in text
+    with open(judges, encoding="utf-8") as f:
+        assert set(json.load(f)["goals"]) == {"general"}
+    assert held(made)["tasks"][0]["entry"] == "01-content"
+
+
+def test_the_evaluator_of_a_mend_is_given_the_fix(made: WorkPlace) -> None:
+    """Given a command whose evaluator is next in 01-fix, which holds problem.md.
+    When it's started.
+    Then the evaluator is given 01-fix as its Round, and judges-by.json of the command's kind."""
+    at(made, next="evaluator", entry="01-fix")
+    folder = os.path.join(rounds_of(made), "01-fix")
+    write_files(folder, {"problem.md": "The total is off.\n"})
+    judges = os.path.join(folder, "judges-by.json")
+    assert f"Round: {folder}\nJudges by: {judges}\n" in starts(made, "evaluator", folder)
+    with open(judges, encoding="utf-8") as f:
+        assert set(json.load(f)["goals"]) == {"code"}
+
+
+def test_the_start_that_tests_is_given_the_round_that_was_played(made: WorkPlace) -> None:
+    """Given a command whose evaluator is next in 01-content, which holds a play with a
+    hypothesis.
+    When it's started.
+    Then the evaluator is given 01-content again."""
+    at(made, next="evaluator", entry="01-content")
+    folder = os.path.join(rounds_of(made), "01-content")
+    found = [{"hypothesis": "The total is cut off.", "if_served": "x", "pinpoint": "x"}]
+    played = {"result": "played", "experience": ["I printed it."], "hypotheses": found}
+    rn_files.write_json(os.path.join(folder, "play.json"), played)
+    assert f"Round: {folder}\n" in starts(made, "evaluator", folder)
+
+
+def test_an_evaluator_is_not_started_again_on_a_play_with_no_hypothesis(made: WorkPlace) -> None:
+    """Given a command whose evaluator is next in 01-content, which holds a play with no
+    hypothesis that the steering never took.
+    When it's started.
+    Then it gives 1 saying there's nothing to test."""
+    at(made, next="evaluator", entry="01-content")
+    played = {"result": "played", "experience": ["I printed it."], "hypotheses": []}
+    rn_files.write_json(os.path.join(rounds_of(made), "01-content", "play.json"), played)
+    code, printed, err = call(made, "start", rn_files.COMMAND_ID)
+    assert (code, printed, "nothing to test" in err) == (1, "", True)
+
+
+def test_a_task_weighed_back_to_the_evaluator_is_tried_in_a_new_round(made: WorkPlace) -> None:
+    """Given a command that waits on the orchestrator's weighing of its 01-content's findings.
+    When it's weighed to the evaluator, and started.
+    Then the evaluator is given 02-content."""
+    at(made, next="orchestrator", entry="01-content", evaluated=1)
+    round_holding(made, {"generator": MADE, "evaluator": MORE})
+    assert call(made, "weigh", rn_files.COMMAND_ID, "evaluator")[0] == 0
+    folder = os.path.join(rounds_of(made), "02-content")
+    assert f"Round: {folder}\n" in starts(made, "evaluator", folder)
 
 
 def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_an_aim(

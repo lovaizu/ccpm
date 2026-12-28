@@ -7,7 +7,7 @@ from typing import Any, NamedTuple
 import form
 from place import WorkPlace
 
-from steering import closed, designing, flow, kept, planning, progress, rounds, running
+from steering import closed, designing, flow, kept, planning, progress, roles, rounds, running
 
 
 class Untaken(NamedTuple):
@@ -47,7 +47,8 @@ def found(work: WorkPlace, role: str, schemas: str) -> None:
         kept.written(work, running.done(kept.held(work, schemas), role))
 
 
-def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | None:
+def untaken(work: WorkPlace, folder: str, record: str, schemas: str) -> Untaken | None:
+    role = roles.role_of(record)
     task, entry = os.path.relpath(folder, work.tasks).split(os.sep)
     with kept.alone(work):
         how = closed.how(work, task, schemas)
@@ -59,11 +60,11 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 " for the decomposer to give it a new task.",
                 closed=True,
             )
-        result = rounds.result(folder, role, schemas)
+        result = rounds.result(folder, record, schemas)
         if not os.path.isfile(work.steering):
             return None
         held = kept.held(work, schemas)
-        why = _left(held, task, folder, role)
+        why = _left(held, task, folder, record)
         if why is not None:
             if {"part": task, "role": role} in held.get("running", []):
                 kept.written(work, running.done(held, task))
@@ -74,7 +75,7 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 closed=False,
             )
         steering, completed = progress.after_result(
-            held, task, role, result, rounds.evaluated(work, task)
+            held, task, record, result, rounds.evaluated(work, task)
         )
         steering = running.done(steering, task)
         closed.added(work, completed, schemas)
@@ -88,11 +89,11 @@ def _not_taken(task: str, entry: str, role: str) -> str:
     return f"The steering didn't take the {role}'s result in {entry} of task {task}, as"
 
 
-def _left(steering: dict[str, Any], task: str, folder: str, role: str) -> str | None:
+def _left(steering: dict[str, Any], task: str, folder: str, record: str) -> str | None:
     entry = os.path.basename(folder)
     if not any(each["id"] == task and each.get("entry") == entry for each in steering["tasks"]):
         return f"the task has let go of {entry}"
     given = rounds.given(folder)
-    if given[-1] != role:
-        return f"{entry} already holds the {given[-1]}'s later result"
+    if given[-1] != record:
+        return f"{entry} already holds the {roles.role_of(given[-1])}'s later result"
     return None

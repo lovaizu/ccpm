@@ -5,10 +5,13 @@ from typing import Any
 from fault import Wrong
 
 REFACTOR = "refactor"
+FIX = "fix"
+PLAY = "play"
+_ROLE_OF = {PLAY: "evaluator"}
 
 _RUNS = {
     "architecture": ("generator", "fixer"),
-    "construction": ("generator", "fixer"),
+    "construction": ("generator", "fixer", "evaluator"),
     "refactoring": ("refactorer", "fixer"),
     "inspection": ("fixer", "generator"),
 }
@@ -16,6 +19,10 @@ _RUNS = {
 
 def next_role(task: dict[str, Any]) -> str:
     return str(task.get("next", "generator"))
+
+
+def role_of(record: str) -> str:
+    return _ROLE_OF.get(record, record)
 
 
 def first(phase: str, told: str | None) -> str:
@@ -38,13 +45,14 @@ def judges_a_refactoring(task: dict[str, Any]) -> bool:
     return str(task.get("entry", "")).endswith(f"-{REFACTOR}")
 
 
-def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
+def after(task: dict[str, Any], record: str, result: dict[str, Any]) -> str | None:
     if result["result"] == "point":
         return "orchestrator"
-    if role in ("generator", "refactorer"):
+    if record in ("generator", "refactorer", "fixer") or (record == PLAY and result["hypotheses"]):
         return "evaluator"
-    if role == "evaluator" and result["more"]:
+    if record == "evaluator" and result["more"]:
         return "orchestrator"
-    if role == "evaluator" and "refactor" in task and not judges_a_refactoring(task):
+    mends = str(task.get("entry", "")).endswith(f"-{FIX}")
+    if "refactor" in task and not mends and not judges_a_refactoring(task):
         return "refactorer"
     return None

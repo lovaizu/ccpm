@@ -25,169 +25,10 @@
   },
   "tasks": [
     {
-      "id": "037",
-      "name": "作り方と試し方の共通手順",
-      "for": "作る人が、使う人の困りごとから作り、結果の原因を確かめてから直すようにするため",
-      "task": "Rewrite plugins/rn/domain/references/one-way.md as the design says of it, leave in generator.md, fixer.md and refactorer.md only what the design gives each, and leave in the two with-best-practices references only how each part of a best practice is used.",
-      "kind": "prompt",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/references/ (one-way.md and the two with-best-practices files), domain/generator.md, fixer.md, refactorer.md, and agents/generator.md, fixer.md, refactorer.md. evaluator.md, the other roles' files, scripts, schemas and best practices are other tasks'.",
-        "one-way.md holds how the third and fourth steps are done, for whoever takes them, the evaluator or the orchestrator. evaluator.md, written by another task at the same time, holds only its two starts, what each gets and writes, and where each ends, and points to one-way.md for the rest. The first start's record is `<round>/play.json`."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content",
-      "moved": true
-    },
-    {
-      "id": "038",
-      "name": "評価を2回に分ける手順",
-      "for": "使う人が困る所を先に仮説にして、疑わしい1か所だけを手早く確かめてもらうため",
-      "task": "Rewrite plugins/rn/domain/evaluator.md, with its agent entry, so that the evaluator plays the use in one start and tests that record's hypotheses at their pinpoints in another, for every kind, with no people.md, trial.md or findings.md.",
-      "kind": "prompt",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/evaluator.md and agents/evaluator.md. one-way.md is rewritten by another task at the same time and holds how the third and fourth steps are done, so point to it and don't say them again.",
-        "Scripts and schemas are another task's, at the same time: the first start's record is `<round>/play.json` in the form of domain/schemas/play.schema.json, with its hypotheses in the array `hypotheses`, empty where it has none, and the second start writes `<round>/evaluator.json` in the form of domain/schemas/evaluator-round.schema.json. The start tells which it is by whether the Round holds play.json. Each start ends its last message with the absolute path of the record it wrote, alone on the last line."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "039",
-      "name": "評価2回と一連の操作の試行を進める仕組み",
-      "for": "頼んだ人の仕事で、仮説がある時だけ確かめ、部品がそろった一連の操作も試されるようにするため",
-      "task": "Change rn's scripts in plugins/rn/domain/scripts/, with domain/schemas/ and their tests in dev/rn/tests/, so that an evaluator starts once to play and once to test the hypotheses, and a task that makes nothing can start at the evaluator once its needs are met, with older records read as before.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, dev/rn/tests/. Prompts, best practices and documents are other tasks'. No comments in code.",
-        "Settled with the evaluator's prompt, written at the same time: the first start writes `<round>/play.json` in the form of a new domain/schemas/play.schema.json, with its hypotheses in the array `hypotheses`, empty where it has none; the second writes `<round>/evaluator.json` in the form of evaluator-round.schema.json. Which start it is follows from whether the Round holds play.json. Each start ends its last message with the absolute path of the record it wrote, alone on the last line.",
-        "Settled with the decomposer's prompt, written at the same time: a user story's role-play is a task of the phase construction with `next` evaluator, the needs of the tasks that make the story's parts, the story in its words, and a kind like any task, `general` where its parts are of several kinds. It has no generator's Round before it."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "040",
-      "name": "依頼の受け方と結果の判断の手順",
-      "for": "頼んだ人が、結果の原因を確かめずに直されることなく、新しい依頼も全体の設計から反映してもらえるようにするため",
-      "task": "Change plugins/rn/domain/orchestrator.md and about-rn.md only for the agreement on the purpose, intent and way, the return to the design at a new request or fact, the weighing of each result by its cause, and the evaluator's two starts.",
-      "kind": "prompt",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/orchestrator.md and about-rn.md. one-way.md, the roles' files and the scripts are other tasks', at the same time: the evaluator's first start writes `<round>/play.json`, and a second, which writes evaluator.json, comes only where play.json has a hypothesis."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "041",
-      "name": "一連の操作の試行を計画に入れる手順",
-      "for": "部品ごとには正しくても、つなげて使うと困る所が見つかるようにするため",
-      "task": "Change plugins/rn/domain/decomposer.md so that the plan gives, for each user story whose parts are made by more than one task, a role-play of that story once they stand.",
-      "kind": "prompt",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/domain/decomposer.md and agents/decomposer.md.",
-        "Settled with the scripts, changed at the same time: the story's role-play is a task of the phase construction that makes nothing, with `next` evaluator, the needs of the tasks that make the story's parts, the story in its words, and a kind like any task, `general` where its parts are of several kinds."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "042",
-      "name": "rnの設計文書の更新",
-      "for": "rnを開発する人が、今の役割の分け方とその理由を読めるようにするため",
-      "task": "Change plugins/rn/ARCHITECTURE.md, with its figures, so that it says what the design's `lasting` says of rn and what the design says of the roles and their files.",
-      "kind": "architecture",
-      "needs": [],
-      "rests_on": [
-        "Own files: plugins/rn/ARCHITECTURE.md and the figures in plugins/rn/images/ that it shows and README.md doesn't. Prompts, scripts, schemas and other documents are other tasks', at the same time.",
-        "The evaluator's first start writes `<round>/play.json`, in the form of domain/schemas/play.schema.json, and its second writes evaluator.json."
-      ],
-      "phase": "architecture",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "043",
-      "name": "rnの利用者向け説明の更新",
-      "for": "rnを使う人が、仕事がどう試されて届くかを正しく読めるようにするため",
-      "task": "Change what plugins/rn/README.md says of the roles and their files so that it follows the changed roles and scripts.",
-      "kind": "readme",
-      "needs": [
-        {
-          "what": "the rewritten one way, with the generator's, fixer's and refactorer's parts",
-          "task": "037"
-        },
-        {
-          "what": "the evaluator's part with its two starts",
-          "task": "038"
-        },
-        {
-          "what": "the changed scripts and schemas",
-          "task": "039"
-        },
-        {
-          "what": "the changed orchestrator.md and about-rn.md",
-          "task": "040"
-        },
-        {
-          "what": "the changed decomposer.md",
-          "task": "041"
-        }
-      ],
-      "rests_on": [
-        "Own files: plugins/rn/README.md and the figures in plugins/rn/images/ that it shows."
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
-      "id": "044",
-      "name": "変更履歴と開発者向け案内の更新",
-      "for": "使う人が何が変わったかを知り、開発者が今の役割に合った案内に従えるようにするため",
-      "task": "Write rn's CHANGELOG entry for the changed roles as their users notice them, and change what dev/rn/README.md and .claude/rules/plugin-development.md say of rn's roles and their files to follow them.",
-      "kind": "general",
-      "needs": [
-        {
-          "what": "the rewritten one way, with the generator's, fixer's and refactorer's parts",
-          "task": "037"
-        },
-        {
-          "what": "the evaluator's part with its two starts",
-          "task": "038"
-        },
-        {
-          "what": "the changed scripts and schemas",
-          "task": "039"
-        },
-        {
-          "what": "the changed orchestrator.md and about-rn.md",
-          "task": "040"
-        },
-        {
-          "what": "the changed decomposer.md",
-          "task": "041"
-        }
-      ],
-      "rests_on": [
-        "Own files: plugins/rn/CHANGELOG.md, dev/rn/README.md, .claude/rules/plugin-development.md. dev/rn/tests/ and dev/rn/best-practice.schema.json aren't this task's. Where a file says nothing of the change, leave it."
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
       "id": "045",
       "name": "変えた手順を使う人として試す",
       "for": "使う人が、変えた手順で目的に近づけるかを、受け入れ判定の前に確かめるため",
-      "task": "Once the makings stand, the orchestrator role-plays the changed wording as its people, tests each hypothesis at its pinpoint, and what that shows is mended and the changes refactored.",
+      "task": "Once the prompts and scripts stand, the orchestrator role-plays the changed wording as its people, tests each hypothesis at its pinpoint, and what that shows is mended and the changes refactored.",
       "kind": "prompt",
       "needs": [
         {
@@ -209,18 +50,6 @@
         {
           "what": "the changed decomposer.md",
           "task": "041"
-        },
-        {
-          "what": "the changed ARCHITECTURE.md of rn",
-          "task": "042"
-        },
-        {
-          "what": "the changed README of rn",
-          "task": "043"
-        },
-        {
-          "what": "the CHANGELOG entry and developers' guides",
-          "task": "044"
         }
       ],
       "phase": "construction",
@@ -231,11 +60,11 @@
       "id": "046",
       "name": "ベストプラクティス全12種の見直し",
       "for": "どの成果物も、その使う人に必要なことから作られ試されるようにするため",
-      "task": "All twelve best practices are looked at again from their purpose, in the way that the user gives.",
+      "task": "What the role-plays and pinpoint tests of the twelve best practices bear out is mended, software-design, test-design, code and refactor-code first, then the other eight.",
       "kind": "meta",
       "needs": [
         {
-          "what": "how the user wants the best practices looked at again"
+          "what": "the results of the role-plays and pinpoint tests of the best practices, which the orchestrator runs"
         }
       ],
       "phase": "construction",
@@ -282,7 +111,7 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "construction",
     "way": {
       "what": "決まった全体の設計に沿って、役割、共通の手順、スクリプトを先に作り、ベストプラクティスはその後に絞ります。作ったら、使う人になりきって仮説を立て、仮説ごとに分かる1か所だけを試します。最後に1回、ccpmの実際の作業で、使う人が目的に近づいたかを確かめます。",
       "why": "見つかった所を1つずつ直すと、文が増えるばかりで全体が合わなくなるからです。先に全体を決め、疑いだけを試すと、少ない手間で目的に届きます。",
@@ -290,7 +119,7 @@
     },
     "language": "ja"
   },
-  "end": "進行の仕組みの作成と、ベストプラクティスの見直し方の回答を待っています",
+  "end": "手順と進行の仕組みの作成と、ベストプラクティスの試行結果を待っています",
   "planned": {
     "completed": 36,
     "decisions": 17
@@ -374,29 +203,16 @@
   },
   "asks": "今、ユーザーに動いてもらうことはありません。\n\n書き直されたissueに合わせて、制作を再開しました。ベストプラクティスは、実際の依頼を題材に試してから直します。",
   "rn": "0.20.0",
-  "asked": [
-    "Issue #344 was written anew, and the purpose, the outcome, the decisions, and the design in the steering follow it. The structure stands, so tasks 037 to 044 go on as they are, partly made in the worktree. Two things are new. After a fixer's mend, the evaluator's second start tests the same problem on the Fix, as the design's `between` says: tasks 037, 038, and 039 take that in, and the orchestrator tells their makers. The best practices no longer wait for the user: task 046 is no longer blocked. The orchestrator itself runs the role-plays and the pinpoint tests of `software-design`, `test-design`, `code`, and `refactor-code` at once, beside 037 to 044, and then of the other eight. What their hypotheses bear out decides what's made there, so 046 stays one coarse task that needs the results of those tests."
-  ],
   "running": [
     {
-      "part": "decomposer"
-    },
-    {
-      "part": "038",
-      "role": "generator"
-    },
-    {
-      "part": "039",
-      "role": "generator"
-    },
-    {
-      "part": "042",
-      "role": "generator"
-    },
-    {
       "part": "practice-plays",
-      "name": "practice-plays",
+      "name": "ベストプラクティスの試し",
       "for": "実際の依頼で、使うAIが意図どおりに考えるかを確かめてから直すため"
     }
+  ],
+  "facts": [
+    "task 039 is completed, and what waited on it can be divided",
+    "task 043 is completed, and what waited on it can be divided",
+    "task 044 is completed, and what waited on it can be divided"
   ]
 }

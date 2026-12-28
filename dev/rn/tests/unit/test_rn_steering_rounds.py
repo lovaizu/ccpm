@@ -72,12 +72,48 @@ def test_the_evaluators_result_is_the_later_in_a_refactorings_round(tmp_path: An
 
 
 def test_a_refactorings_evaluated_round_counts_toward_the_limit(tmp_path: Any) -> None:
-    """Given a task with an evaluator's result in 01-content and in 02-refactor, and a
-    03-fix.
+    """Given a task with an evaluator's result in 01-content, in 02-refactor, and in 03-fix.
     When its evaluated Rounds are counted.
     Then there are two."""
     work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
     for name in ("01-content", "02-refactor"):
         rn_files.write_json(os.path.join(folder_of(work, "001"), name, "evaluator.json"), GOOD)
-    os.makedirs(os.path.join(folder_of(work, "001"), "03-fix"))
+    rn_files.write_json(os.path.join(folder_of(work, "001"), "03-fix", "evaluator.json"), GOOD)
     assert evaluated(work, "001") == 2
+
+
+PLAYED = {"result": "played", "experience": ["I printed it."], "hypotheses": []}
+
+
+def test_a_play_comes_before_the_evaluation_that_tests_it(tmp_path: Any) -> None:
+    """Given a Round holding evaluator.json, play.json, and generator.json.
+    When the records that it holds are asked.
+    Then they're the generator's, the play, then the evaluator's."""
+    folder = os.path.join(str(tmp_path), "01-content")
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(folder, "play.json"), PLAYED)
+    rn_files.write_json(os.path.join(folder, "generator.json"), MADE)
+    assert given(folder) == ["generator", "play", "evaluator"]
+
+
+def test_a_round_played_and_tested_counts_once_toward_the_limit(tmp_path: Any) -> None:
+    """Given a task whose 01-content holds a play and an evaluator's result, and whose 02-content
+    holds a play alone.
+    When its evaluated Rounds are counted.
+    Then there are two."""
+    work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
+    first = os.path.join(folder_of(work, "001"), "01-content")
+    rn_files.write_json(os.path.join(first, "play.json"), PLAYED)
+    rn_files.write_json(os.path.join(first, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(folder_of(work, "001"), "02-content", "play.json"), PLAYED)
+    assert evaluated(work, "001") == 2
+
+
+def test_a_mend_comes_before_the_evaluation_that_tests_it(tmp_path: Any) -> None:
+    """Given a Fix holding evaluator.json and fixer.json.
+    When the records that it holds are asked.
+    Then they're the fixer's, then the evaluator's."""
+    folder = os.path.join(str(tmp_path), "01-fix")
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(folder, "fixer.json"), MADE)
+    assert given(folder) == ["fixer", "evaluator"]

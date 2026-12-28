@@ -53,6 +53,8 @@
   <text class="name mid" x="430" y="75" text-anchor="middle">Round</text>
   <rect class="box" x="660" y="40" width="200" height="60" rx="0"/>
   <text class="name mid" x="760" y="75" text-anchor="middle">Trial copy</text>
+  <rect class="box" x="990" y="40" width="200" height="60" rx="0"/>
+  <text class="name mid" x="1090" y="75" text-anchor="middle">Hypothesis</text>
   <rect class="box" x="110" y="180" width="130" height="60" rx="0"/>
   <text class="name mid" x="175" y="215" text-anchor="middle">Point</text>
   <rect class="box" x="330" y="180" width="200" height="60" rx="0"/>
@@ -83,10 +85,15 @@
   <text class="label small halo start" x="605" y="292" text-anchor="start">mends</text>
   <path class="line" d="M530,350 L656,350" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="593" y="340" text-anchor="middle">removes</text>
+  <text class="label small halo mid" x="593" y="366" text-anchor="middle">and retests</text>
   <path class="line" d="M760,320 L760,244" marker-end="url(#arrow)"/>
   <text class="label small halo start" x="770" y="286" text-anchor="start">is found in</text>
   <path class="line" d="M860,210 L986,210" marker-end="url(#arrow)"/>
   <text class="label small halo mid" x="923" y="200" text-anchor="middle">is made by</text>
+  <path class="line" d="M480,40 L480,18 L1090,18 L1090,36" marker-end="url(#arrow)"/>
+  <text class="label small halo mid" x="923" y="22" text-anchor="middle">tests</text>
+  <path class="line" d="M990,90 L864,190" marker-end="url(#arrow)"/>
+  <text class="label small halo start" x="935" y="142" text-anchor="start">doubts</text>
   <text class="frame-name start" x="40" y="450" text-anchor="start">Legend</text>
   <rect class="box" x="115" y="435" width="36" height="22" rx="0"/>
   <text class="label small start" x="159" y="450" text-anchor="start">term</text>

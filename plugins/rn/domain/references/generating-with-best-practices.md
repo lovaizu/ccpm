@@ -21,11 +21,10 @@ shows of those people.
 
 ## `trial`
 
-It says, for this kind, how a use of the deliverable is role-played, and how a hypothesis of where
-it fails its people is tested at its pinpoint, the one point where that shows. Role-play a use, or
-test a hypothesis, as it says, since the people of each kind meet its faults in their own way, which
-a role-play made another way can miss. Where a best practice holds no `trial`, role-play the use as
-the `goal`'s people use such a deliverable.
+It says, for this kind, how a use of the deliverable is role-played, in `play`, and how a hypothesis
+is tested at its pinpoint, in `pinpoint`. Do each as it says, since the people of each kind meet its
+faults in their own way, which a trial made another way can miss. Where a best practice holds no
+`trial`, role-play the use as the `goal`'s people use such a deliverable.
 
 ## `critical_success_factors`
 
@@ -35,10 +34,8 @@ effort where a factor would otherwise fail, as that is where the people would fa
 ## `necessary_conditions`
 
 Each asks, yes or no, whether the deliverable holds a state that its factor needs. The deliverable
-answers yes to every one, settled by the user's purpose, the steering's decisions, and what your
-start says the deliverable alone rests on, with what the repository already holds that bears on it.
-An evaluator asks the same questions of the deliverable alone, so meet each in what the deliverable
-says or does, not in how you made it.
+answers yes to every one. Whoever judges it asks the same questions of the deliverable alone, so
+meet each in what the deliverable says or does, not in how you made it.
 
 - `about` names the section of the template where the people need the state. Meet the condition
   there, as that is where they look for it.

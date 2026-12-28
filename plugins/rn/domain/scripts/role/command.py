@@ -6,13 +6,13 @@ from collections.abc import Sequence
 
 from agent import RN_AGENT_TYPE_PREFIX
 from fault import Answer, Wrong
-from place import DESIGN, PLAN, WorkPlace, of_folder, schema_folder
+from place import DESIGN, PLAN, PROBLEM, WorkPlace, of_folder, schema_folder
 from repository import trial
-from steering import closed, rounds, running, taken
+from steering import closed, roles, rounds, running, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 _KEEPS_THE_ROLE_GOING = 2
-_WRITE_A_RESULT = {*rounds.RESULTS, "decomposer"}
+_WRITE_A_RESULT = {*map(roles.role_of, rounds.RESULTS), "decomposer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
@@ -37,19 +37,48 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
 
 
 def _wrote(role: str, reply: str, schemas: str) -> Answer:
-    name = rounds.RESULTS[role][0]
+    record = _record(role, reply)
+    name = rounds.RESULTS[record][0]
     try:
         served = _served(reply, name, schemas)
-        untaken = taken.untaken(*served, role, schemas) if served else None
+        if served and record == "evaluator" and _tests_what_was_never_doubted(served[1]):
+            return _unplayed(served[1])
+        untaken = taken.untaken(*served, record, schemas) if served else None
     except Wrong as why:
         return _KEEPS_THE_ROLE_GOING, "", f"role: {why}\n"
     if served is None:
-        return _unnamed(name)
+        return _unnamed(_names_of(role))
     work, entry = served
     if untaken is not None and not _carries_across_line_breaks(reply, untaken.words_on_one_line):
         return _KEEPS_THE_ROLE_GOING, "", _asks(untaken, os.path.join(entry, name))
     trial.removed(work, entry)
     return 0, "", ""
+
+
+def _record(role: str, reply: str) -> str:
+    plays = os.path.basename(_last_line(reply)) == rounds.RESULTS[rounds.PLAY][0]
+    return rounds.PLAY if role == "evaluator" and plays else role
+
+
+def _names_of(role: str) -> str:
+    return " or ".join(
+        file for record, (file, _) in rounds.RESULTS.items() if roles.role_of(record) == role
+    )
+
+
+def _tests_what_was_never_doubted(entry: str) -> bool:
+    given = rounds.given(entry)
+    doubted = rounds.PLAY in given or os.path.isfile(os.path.join(entry, PROBLEM))
+    return "evaluator" in given and not doubted
+
+
+def _unplayed(entry: str) -> Answer:
+    says = (
+        f"{os.path.basename(entry)} holds no {rounds.RESULTS[rounds.PLAY][0]}, as the start that"
+        " plays writes it before any test; write it as that start does, and end your reply with its"
+        " absolute path alone on its last line"
+    )
+    return _KEEPS_THE_ROLE_GOING, "", f"role: {says}\n"
 
 
 def _of_the_whole(role: str, reply: str, schemas: str) -> Answer:

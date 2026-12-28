@@ -7,6 +7,9 @@
 - rn makes and tries each deliverable by how its people use it: it meets their trouble before it designs, then has another AI role-play the use of what it made, and test each doubt that's left where it would show.
 - Every work now ends on whether your product's people came closer to its purpose than without the work. An AI uses the product both ways, and if that doesn't show them closer, rn changes the plan instead of asking you to merge.
 - rn has an AI try what it refactors, as it does what it makes.
+- rn tries each mend again where the problem showed, before it takes the mend as done.
+- When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
+- rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.
 - The code that rn writes has no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then.
 - The design that rn makes for code puts what changes together in one place.
