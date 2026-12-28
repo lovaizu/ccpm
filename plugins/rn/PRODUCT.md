@@ -48,6 +48,8 @@
 The first key result of each objective comes first. Keep a change that improves a key result only if
 none before it gets worse. Key results have no targets, as a measure made a target stops being a
 good measure, by Goodhart's law. They show whether a change brought its objective closer.
+Each user story stands under the objective that it serves. Its number names it, such as in a
+test's case, so no other story ever gets that number.
 
 ## Concept
 
@@ -68,4 +70,4 @@ everything else thoroughly.
   Each message shows, in one form, where the work is, what the user does now, and what goes on and
   what for, so that the work never waits on a request that they missed.
 - Best practices in full, for O1\
-  Each deliverable holds all that the best practices of its kind say its people need, and no more.
+  Each deliverable holds all that the best practices of its kind say its people need.
