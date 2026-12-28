@@ -12,19 +12,19 @@
   "in_progress": "In progress",
   "nothing": "nothing now",
   "left": "Left",
-  "count": "{} parts",
-  "count_so_far": "{} parts known so far, more as the work is divided further",
-  "not_divided": "known once the work is divided",
+  "count": "{} tasks",
+  "count_so_far": "{} tasks, likely more once the first results are in",
+  "not_divided": "shown once the work is broken down into tasks",
   "purpose": "Purpose",
   "intent": "Intent",
   "way": "Way",
   "because": "Why this way",
   "agree": "Are this understanding and this way right? Tell me about anything that isn't.",
   "parts": {
-   "architect": {"name": "Design of the whole", "for": "so that what's new fits all that's there"},
-   "decomposer": {"name": "Division of the work", "for": "so that whatever can go on at once does"},
-   "inspector": {"name": "Review of the pull request", "for": "so that nothing needless or missing is merged"},
-   "acceptance-tester": {"name": "Try of the whole", "for": "to see that its users reach what they're after"}
+   "architect": {"name": "Architecture design", "for": "so that the change fits the existing architecture"},
+   "decomposer": {"name": "Task breakdown", "for": "so that tasks that can run in parallel do"},
+   "inspector": {"name": "Review of the pull request", "for": "to find needless changes and gaps before the merge"},
+   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users can do what they came to do, from start to end"}
   }
  },
  "ja": {
@@ -41,18 +41,18 @@
   "nothing": "今はありません",
   "left": "残り",
   "count": "{}件",
-  "count_so_far": "今のところ{}件。先が見えたら、さらに分けます",
-  "not_divided": "作業を分けると分かります",
+  "count_so_far": "{}件（最初の結果が出た後に増える見込み）",
+  "not_divided": "タスク分割後に表示します",
   "purpose": "目的",
   "intent": "意図",
   "way": "進め方",
-  "because": "この道の理由",
+  "because": "この進め方にする理由",
   "agree": "この理解と進め方でよいですか？違うところがあれば教えてください。",
   "parts": {
-   "architect": {"name": "全体の設計", "for": "新しいことが、今あるもの全部と無理なく合うようにするため"},
-   "decomposer": {"name": "作業の分担", "for": "同時に進められるものを、待たせないため"},
-   "inspector": {"name": "プルリクエストの点検", "for": "余計なものや漏れを、マージしないため"},
-   "acceptance-tester": {"name": "全体の試用", "for": "使う人が、したいことをできるか確かめるため"}
+   "architect": {"name": "アーキテクチャ設計", "for": "変更を既存の構成と矛盾なく組み込むため"},
+   "decomposer": {"name": "タスク分割", "for": "並行できるタスクを待たせずに進めるため"},
+   "inspector": {"name": "プルリクエストのレビュー", "for": "不要な変更や漏れをマージ前に見つけるため"},
+   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者が目的の操作を最後までできるか確かめるため"}
   }
  }
 }

@@ -76,7 +76,7 @@ TO_KNOW = (
     " Each tells of the work as it stands now, and nothing of what's mended after.\n"
 )
 MERGE_ASKED = (
-    "The work stands at its inspection, and nothing inspects it now. Where they're asked for its"
+    "The work stands at its inspection, and no part of it runs now. Where they're asked for its"
     " merge, they decide on it from this alone: first what changes for the people it's for, how far"
     " that reaches the purpose, and where it falls short, then what's weak in it. How it was made"
     " and checked they've left to you. The pull request is a draft until they mark it ready. What's"
@@ -87,7 +87,7 @@ MERGE_ASKED = (
 OPENS_WITH = (
     "Whatever waits for an answer, they look at its first words to see whether they're to do"
     " something and what waits: so it opens with what's to be decided, and, where another answers"
-    " for them, with who that is.\n"
+    " for them, with who that is. It holds one decision, as two at once slow both.\n"
 )
 AS_BEGUN = (
     "It gives {} as said when last named. Where a result has since changed what one is for, first"
@@ -244,9 +244,16 @@ def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
     kept.written(work, steering)
     schemas = _schemas(plugin_root)
     closed.added(work, over, schemas)
+    return _after(work, steering, schemas)
+
+
+def _after(work: WorkPlace, steering: record.Steering, schemas: str) -> Answer:
+    """Once a part has ended, what comes next, with what the merge's request holds told before it's
+    written."""
     lines = _due_lines(work, steering)
     idle = all(each.startswith("waits\t") for each in lines.splitlines())
-    return 0, lines, _as_planned(work, steering, schemas) if idle else ""
+    told = _as_planned(work, steering, schemas) if idle else ""
+    return 0, lines, told + (MERGE_ASKED if _nears_the_merge(steering) else "")
 
 
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
@@ -264,9 +271,7 @@ def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
     kept.written(work, steering)
     schemas = _schemas(plugin_root)
     closed.added(work, over, schemas)
-    lines = _due_lines(work, steering)
-    idle = all(each.startswith("waits\t") for each in lines.splitlines())
-    return 0, lines, _as_planned(work, steering, schemas) if idle else ""
+    return _after(work, steering, schemas)
 
 
 def _stop(work: WorkPlace, plugin_root: str) -> Answer:
@@ -293,8 +298,7 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
 
 
 def _nears_the_merge(steering: record.Steering) -> bool:
-    looks = running.INSPECTS & set(running.ids(steering))
-    return steering["flow"].get("at") in (None, "inspection") and not looks
+    return steering["flow"].get("at") in (None, "inspection") and not running.ids(steering)
 
 
 def _answered(work: WorkPlace, plugin_root: str) -> Answer:
@@ -312,7 +316,7 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), ""
+    return 0, _due_lines(work, steering), MERGE_ASKED
 
 
 def _start(

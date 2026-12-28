@@ -14,7 +14,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import TO_KNOW, USAGE, main
+from steering.command import MERGE_ASKED, TO_KNOW, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
@@ -766,7 +766,7 @@ def test_the_inspections_pass_ends_the_flow(made: WorkPlace) -> None:
     Then the flow has ended, and the merge is due."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     flow = rn_files.standing_at(None)
-    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", "")
+    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", MERGE_ASKED)
     assert held(made) == rn_files.flowing([], flow)
 
 
@@ -802,7 +802,7 @@ def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPl
     assert "slowest of all" in call(made, "start", "inspector")[2]
     assert ("facts" in held(made), held(made)["flow"]["at"]) == (False, "inspection")
     assert "its merge" not in call(made, "say")[2]
-    assert call(made, "done", "inspector") == (0, INSPECT, "")
+    assert call(made, "done", "inspector") == (0, INSPECT, MERGE_ASKED)
     assert "its merge" in call(made, "say", words="Merge it?")[2]
     assert call(made, "mark", "signed")[0] == 0
 
@@ -844,7 +844,7 @@ def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
     assert call(made, "due") == (0, INSPECT, "")
     assert unchanged(made)
     ended = rn_files.standing_at(None, phases=rn_files.COURSE, language="ja")
-    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", "")
+    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", MERGE_ASKED)
     assert held(made) == rn_files.flowing([], ended)
 
 
@@ -1504,7 +1504,7 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
     assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
-    assert call(made, "done", "search") == (0, INSPECT, "")
+    assert call(made, "done", "search") == (0, INSPECT, MERGE_ASKED)
     assert "running" not in held(made)
 
 
@@ -1686,7 +1686,7 @@ def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: Work
     steering(made, value)
     call(made, "make", rn_files.COMMAND_ID)
     assert "2" in call(made, "say")[1].split("**残り:**")[1]
-    assert "今のところ" in call(made, "say")[1]
+    assert "増える見込み" in call(made, "say")[1]
     due = call(made, "done", rn_files.COMMAND_ID)[1]
     assert due == f"start\tdecomposer\nwaits\t{rn_files.GUIDE_ID}\tits division\n"
     code, _, err = call(made, "start", rn_files.GUIDE_ID)

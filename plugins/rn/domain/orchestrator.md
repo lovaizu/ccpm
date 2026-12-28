@@ -48,7 +48,9 @@ on and what for. `steering say` gives you that in the one form that they agreed 
 the record holds. Each word around it, before or after, pushes what they do now out of sight. They
 look at the last one whenever they like, while you're in the middle of something too, so one that no
 longer tells what goes on, what you make by yourself among it, misleads them until the next. What
-isn't in it they ask for, and then you simply answer them.
+isn't in it they ask for, and then you simply answer them. They're an engineer who hasn't followed
+how the work went, so a name that it made up on the way tells them nothing, where one that any
+engineer uses is read at once.
 
 ## What lasts
 

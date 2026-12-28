@@ -55,7 +55,7 @@ def test_the_inception_asks_its_question_and_shows_no_phase_as_left_out(made: Wo
         "\n"
         "**進行中:** 今はありません\n"
         "\n"
-        "**残り:** 作業を分けると分かります\n"
+        "**残り:** タスク分割後に表示します\n"
     )
 
 
@@ -92,11 +92,11 @@ def test_the_start_asks_for_the_purpose_and_the_way_in_one_proposal_until_they_a
         f"- **目的:** {PURPOSE['what']}\n"
         f"- **意図:** {PURPOSE['why']}\n"
         f"- **進め方:** {way['what']}\n"
-        f"- **この道の理由:** {way['why']}\n"
+        f"- **この進め方にする理由:** {way['why']}\n"
         "\n"
         "**進行中:** 今はありません\n"
         "\n"
-        "**残り:** 作業を分けると分かります\n"
+        "**残り:** タスク分割後に表示します\n"
     )
     assert "**お願い:** 今はありません" in messages[1]
     assert held(made)["flow"]["way"] == opening["way"]
@@ -167,7 +167,7 @@ def test_a_task_that_an_older_rn_named_nothing_is_shown_by_its_words(made: WorkP
         "**進行中**\n"
         "- Print one invoice from a statement file.\n"
         "- Tell the accountants how to print one.: 初めての人が、迷わず印刷できるようにするため\n"
-        "- 作業の分担: 同時に進められるものを、待たせないため"
+        "- タスク分割: 並行できるタスクを待たせずに進めるため"
     )
 
 
@@ -190,9 +190,9 @@ def test_each_phase_in_which_a_part_runs_is_marked_beside_where_the_work_stands(
         "**お願い:** 今はありません\n"
         "\n"
         "**進行中**\n"
-        "- 全体の設計: 新しいことが、今あるもの全部と無理なく合うようにするため\n"
+        "- アーキテクチャ設計: 変更を既存の構成と矛盾なく組み込むため\n"
         "- 印刷の手順書: 初めての人が、迷わず印刷できるようにするため\n"
-        "- 全体の試用: 使う人が、したいことをできるか確かめるため\n"
+        "- 受け入れテスト: 利用者が目的の操作を最後までできるか確かめるため\n"
         "\n"
         "**残り:** 4件\n"
     )
@@ -242,4 +242,4 @@ def test_what_is_left_is_not_known_while_the_whole_is_designed_again(made: WorkP
     Then it says that what's left isn't known yet."""
     value = rn_files.flowing([], rn_files.standing_at("inspection"))
     value = {**value, "end": END, "redesign": {"facts": ["A fact."]}}
-    assert view.message(value).endswith("**残り:** 作業を分けると分かります\n")
+    assert view.message(value).endswith("**残り:** タスク分割後に表示します\n")

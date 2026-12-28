@@ -69,10 +69,10 @@ and the guide are added beside each other
 2. Change something: tell me what
 
 **In progress**
-- Design of the whole: so that what's new fits all that's there
+- Architecture design: so that the change fits the existing architecture
 - Look at the law's items: so that each invoice holds what it has to
 
-**Left:** known once the work is divided
+**Left:** shown once the work is broken down into tasks
 ```
 
 You type `1`. rn opens a draft pull request, and asks about one selection that the rest builds on:
@@ -91,7 +91,7 @@ Which library writes the PDF?
 **In progress**
 - Look at the law's items: so that each invoice holds what it has to
 
-**Left:** known once the work is divided
+**Left:** shown once the work is broken down into tasks
 ```
 
 You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
@@ -107,7 +107,7 @@ The deliverables are made and tested, in line with the architecture.
 - The command: so that the team prints an invoice by itself
 - The guide: so that a first-time user needs no one's help
 
-**Left:** 5 parts (the first invoice, which the rest builds on)
+**Left:** 5 tasks (the first invoice, which the rest builds on)
 ```
 
 As the command has no user interface, an AI then plays your accounting team, printing an invoice
@@ -127,7 +127,7 @@ What stays short: it reads only the statement format that the team uses now
 
 **In progress:** nothing now
 
-**Left:** 0 parts
+**Left:** 0 tasks
 ```
 
 You mark the pull request ready for review and merge it.
