@@ -57,7 +57,7 @@
       "id": "N5",
       "about": "the whole",
       "what": "Does the deliverable pass a check that shows its people reach their aim with it, run as they meet it?",
-      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic's [Specification by Example](https://gojko.net/books/specification-by-example/) states it as the key examples its people would check.",
+      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic states it as [key examples](https://gojko.net/2014/05/05/focus-on-key-examples/), a few simple scenarios that its people can understand and judge.",
       "items": [
        "To know when it's right, before you write it, take the check asked of it, such as in its issue: the command to run or the record to read, such as `claude plugin validate` on each plugin's folder. Where none is asked and its people's use gives none, ask the user, naming the one you'd take, since a check that shows nothing, such as `it works`, holds the deliverable to nothing.",
        "Run the command or read the record as the deliverable's people meet it, such as in a fresh checkout, and mend the deliverable until it passes."

@@ -9,7 +9,7 @@
       "id": "N1",
       "about": "goal",
       "what": "Does the goal state, in one sentence, who uses the deliverable and what purpose it serves for them?",
-      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for. The items climb from a means to its purpose by asking why again and again, as in Toyota's [five whys](https://en.wikipedia.org/wiki/Five_whys).",
+      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for. The items climb from a means to its purpose by asking why again and again, as [laddering](https://www.uxmatters.com/mt/archives/2009/07/laddering-a-research-interview-technique-for-uncovering-core-values.php) climbs from a product's attribute to the value behind it.",
       "items": [
        "Open whatever there says who uses a deliverable of the kind and for what, such as an issue, the code, or the README, look up or ask what it doesn't say, and list each kind of person who reads or runs a deliverable of the kind, the makers of other deliverables who take what it says among them, with what they're trying to get done when they do, such as a developer who opens a README to decide whether a plugin solves their problem.",
        "Write one sentence with those people as the subject and what they achieve as the verb.",
@@ -66,7 +66,7 @@
       "id": "N5",
       "about": "template",
       "what": "Where the deliverable has a form of its own, does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form? Where it has none, is there no template, and does each `about` name `the whole`?",
-      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it. [DITA](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part3-all-inclusive.html) likewise fixes the parts that each type of topic holds.",
+      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it. [DITA](https://docs.oasis-open.org/dita/dita/v1.3/errata02/os/complete/part3-all-inclusive/archSpec/base/information-typing.html) likewise fixes the parts that each type of topic holds.",
       "items": [
        "To tell whether the kind takes a template, ask whether its deliverable has a form of its own. Where it has none, such as a refactoring, which keeps the form of what it refactors, give no template, name `the whole` in each condition's `about`, and skip the rest of these steps.",
        "Open three or more deliverables of the kind made for different products, from the repository or from a search of the web, such as the READMEs of popular plugins on GitHub.",
@@ -106,7 +106,7 @@
       "id": "N7",
       "about": "why",
       "what": "Does each condition's `why` name the widely accepted source that the condition rests on, or say why it departs from one?",
-      "why": "A reader who can open the source tells what practitioners know from what one writer recalls, and a stated reason to depart can be checked and argued with. [AGREE II](https://www.agreetrust.org/agree-ii/), which appraises practice guidelines, likewise asks for the link from each recommendation to its evidence.",
+      "why": "A reader who can open the source tells what practitioners know from what one writer recalls, and a stated reason to depart can be checked and argued with. [AGREE II](https://www.agreetrust.org/wp-content/uploads/2017/12/AGREE-II-Users-Manual-and-23-item-Instrument-2009-Update-2017.pdf), which appraises practice guidelines, likewise asks for the link from each recommendation to its evidence.",
       "items": [
        "To rest each condition on what practitioners already know, find for it the guide, handbook, standard, or paper of the field that asks for its state, open it, and check that it says what you take from it.",
        "Name it in `why`, with its link where it has one. Where several serve, take the one that practitioners of the kind use.",
@@ -136,7 +136,7 @@
       "id": "N9",
       "about": "trial",
       "what": "Does `trial` say how a use of the deliverable is role-played as its users would go through it, and how a hypothesis of where it fails them is tested at the one place where it would show?",
-      "why": "A deliverable that passes each condition can still stop its users, which shows only when someone goes through the use as they would. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person says what they think at each step of their own tasks with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
+      "why": "A deliverable that passes each condition can still stop its users, which shows only when someone goes through the use as they would. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person says what they think at each step of tasks like their own with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
       "items": [
        "To have a use of the kind role-played, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
        "So that `play` can be gone through in the mind, keep for `pinpoint` each thing that's run for real, such as the code called through its interface.",
@@ -153,7 +153,7 @@
       "id": "N10",
       "about": "necessary_conditions",
       "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it, so that the best practice works where no other kind's deliverable exists?",
-      "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a process kernel in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
+      "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a unit of work in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
       "items": [
        "Go through each section of the template and ask what must be known or decided before it's written, such as who the users are and what they're after for a README's opening. Each such thing is one that the deliverable rests on, and so is each that a deliverable of this kind runs, such as the product that an E2E test runs.",
        "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take the few things that decide it, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",

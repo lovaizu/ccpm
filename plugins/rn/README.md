@@ -96,7 +96,7 @@ Which library writes the PDF?
 ```
 
 You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
-them at the same time as it can, and AI evaluators try each:
+them at the same time as it can, and AI evaluators try them:
 
 ```text
 Inception › Architecture › **[Construction]** › Refactoring › Inspection
@@ -146,9 +146,9 @@ works out the details from it.
 ### "Does it ask a lot of questions before anything starts?"
 
 No. It makes one proposal, on the purpose and the way of the work, and starts meanwhile on what your
-answer can't change. Later, it asks only about a technical choice that much is built on, a change of
-the purpose, or an act that can't be undone. It asks nothing that your request or your issue already
-says.
+answer can't change. Later, it asks only what's yours to decide, such as a technical choice that
+much is built on, a change of the purpose, an act that can't be undone, or the merge. It asks
+nothing that your request or your issue already says.
 
 ### "Does it work in a language other than English?"
 
@@ -176,10 +176,11 @@ the smallest version that runs, yet meets each condition that its kind needs.
 ### "It looks done, but the people it's for can't use it."
 
 Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
-it's for would, to find where they're at a loss. AI evaluators try each deliverable, then an AI uses
-the whole as those people would. The AIs that try have only what those people have, and aren't told
-what rn meant. rn mends the faults they find that matter. Where the product has a user interface,
-you then try it yourself, and type `/rn:ty` if it's enough, or `/rn:gm` followed by what to change.
+it's for would, to find where they're at a loss. AI evaluators try each deliverable that the work
+rests on, then an AI uses the whole as those people would. The AIs that try have only what those
+people have, and aren't told what rn meant. rn mends the faults they find that matter. Where the
+product has a user interface, you then try it yourself, and type `/rn:ty` if it's enough, or
+`/rn:gm` followed by what to change.
 
 ### "Can rn's work stop and go on later?"
 

@@ -4,8 +4,8 @@
 plugin's tests, and the checks that run on every push.
 
 `dev/` is for you when you change one of ccpm's plugins. With it, you know where each plugin's
-product vision, architecture strategy, and tests lie, and you push only what passes the checks that
-run before each push.
+tests lie, and its product vision and architecture strategy where it has them, and you push only
+what passes the checks that run before each push.
 Installing a plugin copies only its own folder, so nothing in `dev/` reaches its users' machines.
 
 ## Requirements
@@ -75,7 +75,7 @@ main still takes only what passed every test that the change reaches.
 - On each push, CI runs `check.sh` and, by [tests.sh](checks/tests.sh), every test of the plugins
   that the push reaches, as [tests.yml](../.github/workflows/tests.yml) lists. main takes a pull
   request only once CI passes.
-- Each night, [CI runs everything](../.github/workflows/nightly.yml) on main and on each open pull
+- Each night, [CI runs every check and test](../.github/workflows/nightly.yml) on main and on each open pull
   request's branch, so that what a push left unrun is still checked within a day.
 
 ## Documentation

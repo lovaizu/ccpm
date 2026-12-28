@@ -9,7 +9,7 @@
       "id": "N1",
       "about": "Report",
       "what": "Does the report state the decision it serves, and give each value for it with the runs it's counted from and the place in each run's records?",
-      "why": "A developer decides from the report, such as whether a key result came closer, and trusts a value only where they can find in the records what it was counted from. ISTQB's test process ends in a test completion report that states the results against what the testing set out to show.",
+      "why": "A developer decides from the report, such as whether a key result came closer, and trusts a value only where they can find in the records what it was counted from. The [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), section 5.3.2, has a test completion report judge the results by the objectives that the test plan set.",
       "items": [
        "Read what the test is to decide, with what it measures or its criterion, and its case with its Given, When, and Then, from whatever holds them, such as an issue, the product's documents, or the tests there are, and ask for what nothing says.",
        "Name the decision that the report serves, such as whether a key result came closer for a benchmark, or whether a response time stays under its criterion for a quality.",
@@ -21,7 +21,7 @@
       "id": "N2",
       "about": "Records",
       "what": "Does each run keep, in a form a program reads, every record that a value of the report is counted or checked from, with what the run took?",
-      "why": "A value that no record holds can't be checked, and a run that started from another run's leftovers fails for a reason that isn't the product's. Anthropic's [demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) has each trial start from a clean environment and keep its full transcript.",
+      "why": "A value that no record holds can't be checked, and a run that started from another run's leftovers fails for a reason that isn't the product's. Anthropic's [demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) has each trial start from a clean environment and keep its full transcript.",
       "items": [
        "For each value that the report counts, list only what a run must keep for it to be counted and checked, such as each hook event with its time where a value counts the order of the steps.",
        "Make the harness start each run from a clean environment, such as a fresh home and a fresh copy of the repository, and keep each record that a run must keep in a folder of the run's own.",
@@ -38,7 +38,7 @@
       "id": "N3",
       "about": "Checks of a run",
       "what": "Does a check by code show, for each run from its records, that it ran as the case means, and does the report count a value only from the runs that pass it?",
-      "why": "A run that went otherwise than the case means, such as a stand-in that typed the wrong command, measures the test, not the product, and a run that only finished shows nothing of how it ran.",
+      "why": "A run that went otherwise than the case means, such as a stand-in that typed the wrong command, measures the test, not the product, and a run that only finished shows nothing of how it ran. No source asks for a check by code of this. Anthropic's [guide to evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) has people read transcripts to tell a fault of the agent from one of the test, which a check by code does on every run.",
       "items": [
        "From the case, list what a run that runs as meant does: each step, its input, its order, and its end, such as the stand-in typing the case's commands in order and the product's run ending by its own result.",
        "Write a check by code for each item of the list, read from the records, that names the run and the place where it went otherwise.",
@@ -49,7 +49,7 @@
       "id": "N4",
       "about": "Checks and judges",
       "what": "Does each check by code, each judge, and each stand-in give the right result on kept records whose answer is known, before any run relies on it?",
-      "why": "A check never seen failing may pass anything, and a judge or a stand-in that errs makes a value of the test, not of the product. Anthropic's evals guide prefers checks by code, gives each model judge one point, and calibrates it against people's judgment.",
+      "why": "A check never seen failing may pass anything, and a judge or a stand-in that errs makes a value of the test, not of the product. Anthropic's [guide to evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) prefers checks by code, gives each model judge one point, and calibrates it against people's judgment.",
       "items": [
        "Decide by code each point that the records show, such as a tool called, a file's content, or a command's output, and leave to a judge only what code can't decide, each judge with one point, its definitions, and a pass or fail result.",
        "Write each check's tests first, on the records of the pilot run that the first stage keeps and on a copy of them broken in the way the check must catch, and see each test fail before you write the check.",
@@ -86,7 +86,7 @@
       "id": "N6",
       "about": "Report, Records, Checks of a run, Checks and judges",
       "what": "Is the test's code, the tests of its checks included, free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
-      "why": "Where a stage doesn't hold, a developer mends the harness, the report, or a check, and a comment there is a second place to change with each mend. Once it no longer matches, it misleads them into mending the wrong part. The items follow [Extract Function](https://refactoring.com/catalog/extractFunction.html), which says by a name what a comment would explain, and depart from its keeping comments on why, as a test fails when a reason is undone and a comment stays silent.",
+      "why": "Where a stage doesn't hold, a developer mends the harness, the report, or a check, and a comment there is a second place to change with each mend. Once it no longer matches, it misleads them into mending the wrong part. The items follow Martin Fowler's [Function Length](https://martinfowler.com/bliki/FunctionLength.html), which names a function after what its code does, and depart from [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), which keeps comments on why, as a test fails when a reason is undone and a comment stays silent.",
       "items": [
        "Where a piece of the harness, the report, or a check needs words, say them by a name: extract it into a function or a constant, such as `wait_for_session_end()` in place of `# wait until the session ends`, with a unit or a base in the name too, such as `timeoutMs`.",
        "Where you would write why the harness does something, hold it by a test of the harness whose name says it, so that whoever undoes it sees a failure."

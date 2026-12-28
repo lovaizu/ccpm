@@ -9,7 +9,7 @@
       "id": "N1",
       "about": "Modules",
       "what": "Does each module hide one decision that its name says, so that what changes for one reason stands in one module or folder, and no module changes for two?",
-      "why": "A developer goes from the change asked for to the one place to open by its name. It's David Parnas's [information hiding](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf), where each module hides a decision that's likely to change, and Robert C. Martin's [single responsibility principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html): gather what changes for the same reasons, and separate what changes for different ones.",
+      "why": "A developer goes from the change asked for to the one place to open by its name. It's David Parnas's [information hiding](https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf), where each module hides a decision that's likely to change, and Robert C. Martin's [single responsibility principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html): gather what changes for the same reasons, and separate what changes for different ones.",
       "items": [
        "To know what the design holds to, read what the product's users are to get, the changes asked for next, the choices already made for the whole, such as its parts, its language, and what it's built on, and the code that stands, from whatever there holds them, such as issues, documents, and the manifest. Look up or ask what nothing says.",
        "To find the decisions that change, list what each thing that the users are to get makes the code settle, such as the layout of a file or what happens to an order that can't be filled, and for each, what could make it change.",
@@ -41,7 +41,7 @@
       "id": "N3",
       "about": "Interfaces",
       "what": "Does each module offer only what other modules call, with names and types by which a caller needs nothing of how it works inside?",
-      "why": "A developer changes the inside of a module without opening its callers. Parnas's [criteria for modules](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf) choose each interface to reveal as little as possible about the inner workings.",
+      "why": "A developer changes the inside of a module without opening its callers. Parnas's [criteria for modules](https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf) choose each interface to reveal as little as possible about the inner workings.",
       "items": [
        "To find what a module offers, list what other modules need from it to bring about what the users get, and mark each other name as internal in the language's way.",
        "So that the decision stays hidden, ask of each name and type whether it would change if the decision did, such as a return type that is the stored record itself. Where it would, give what the caller needs in the product's own terms.",

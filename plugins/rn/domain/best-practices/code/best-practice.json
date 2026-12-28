@@ -9,7 +9,7 @@
       "id": "N1",
       "about": "Tests",
       "what": "Does each thing that a caller expects of the code, its edges and refusals included, have one test whose name says it?",
-      "why": "The list of what a caller expects, written before the code, is what the code is built to and checked by, and a test that fails says by its name which expectation broke. It's the test list of Kent Beck's [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd), one behavior to a test as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) has it.",
+      "why": "The list of what a caller expects, written before the code, is what the code is built to and checked by, and a test that fails says by its name which expectation broke. It's the test list of Kent Beck's [Canon TDD](https://newsletter.kentbeck.com/p/canon-tdd), one behavior to a test as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) has it.",
       "items": [
        "To know what the caller expects, read whatever there says it, such as an issue, the calls in the code, and the tests, and ask where nothing says it or two places disagree.",
        "List each thing that the caller expects as a case with its Given, When, and Then, taking the variations that they treat apart: for a bound, one at it and one just past it; for a collection, none, one, and several where the result differs; for a check of something from outside, no problem, a problem, and could not check; for a result that rests on what came before, one for each order of events that the use brings, such as two sessions that each save a setting.",
@@ -21,7 +21,7 @@
       "id": "N2",
       "about": "Interface, Body",
       "what": "Does each behavior of the code answer something that its caller expects?",
-      "why": "Every behavior that no one expects is code to read, keep working, and pay for in each later change, as Fowler's [Yagni](https://martinfowler.com/bliki/Yagni.html) counts. Writing only what makes the next failing test pass, as [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd) does, keeps it out and leaves little to redo.",
+      "why": "Every behavior that no one expects is code to read, keep working, and pay for in each later change, as Fowler's [Yagni](https://martinfowler.com/bliki/Yagni.html) counts. Writing no more than makes the next failing test pass, as Robert C. Martin's [three rules of TDD](http://butunclebob.com/ArticleS.UncleBob.TheThreeRulesOfTdd) say, keeps it out and leaves little to redo.",
       "items": [
        "For each name, option, mode, and branch that you plan, name the case that calls for it, and drop it where none does, such as a `--dry-run` flag that no one runs. Where it seems needed and no case asks for it, ask whoever wants the code.",
        "Take one case, write its test, run it, and see it fail for the reason its Then names, not for a fault of the test, such as a misspelled name.",
@@ -61,7 +61,7 @@
       "id": "N5",
       "about": "Body, Tests",
       "what": "Would breaking any behavior that a caller expects make a test fail?",
-      "why": "The maintainer trusts a passing run only where each break fails one, so each test asserts its whole result and no line runs untested, as [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd) warns against a test that runs code without asserting.",
+      "why": "The maintainer trusts a passing run only where each break fails one, so each test asserts its whole result and no line runs untested, as [Canon TDD](https://newsletter.kentbeck.com/p/canon-tdd) warns against a test that runs code without asserting.",
       "items": [
        "Have each test assert the whole result that its Then names, with each value taken from the case, never copied from what the code gave.",
        "Keep loops and branches out of each test, and the values that its case turns on in its own body, so that a reader sees from one test what it checks.",

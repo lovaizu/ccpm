@@ -258,7 +258,7 @@ each role, so that its context holds the talk, the scripts' short results, and t
 
 *Why*: only the one who holds the whole run can weigh what each move brings, and answer the caller's
 "why"
-([building effective agents](https://www.anthropic.com/engineering/building-effective-agents)). A
+([building effective agents](https://www.anthropic.com/research/building-effective-agents)). A
 talk about the plan needs both the talk and the run's state, and a subagent started afresh at each
 event holds neither from one reply to the next. What fills a main conversation's context over many
 turns is the work that a script or a role does in its place, so the main conversation hands that
@@ -284,14 +284,15 @@ compacted or new conversation goes on from them.
 
 Each command that the person types, such as one that starts the run, approves what it put up, or
 pauses it, is an entry alone: its `skills/<command>/SKILL.md` points to `domain/orchestrator.md`.
-That part holds the steps of each event, a command, an answer, or a role's end, and the steps that
-every event shares.
+That part, or a script that it names, gives what to do at each event, a command, an answer, or a
+role's end, and at every event alike.
 
 *When*: a plugin with an orchestrator and roles.
 
 *Why*: a skill of such a plugin converts and checks nothing that comes from outside, so it has no
-job of its own. An answer and a role's end call no skill, so the orchestrator finds their steps
-only in its part, and one part that holds every event's steps shows the whole course in one place.
+job of its own. An answer and a role's end call no skill, so the orchestrator finds what
+to do only from its part, and one part that leads to it for every event shows the whole course in
+one place.
 A part that a skill names comes back whole after `/compact`.
 
 ### A plugin that uses another

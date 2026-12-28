@@ -43,7 +43,7 @@
       "why": "A change of a rule reaches the code in one place. This is the [DRY principle](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself), by which each piece of knowledge has a single authoritative representation.",
       "items": [
        "So that the refactoring eases the changes to come, run `git log --format= --name-only` on the code's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them. Where the files have no history of their own yet, list every file.",
-       "So that you find where one change of a rule would reach many places, list in those files each place of these [code smells](https://martinfowler.com/bliki/CodeSmell.html): Duplicated Code, Shotgun Surgery, Divergent Change, Feature Envy, Data Clumps, and Repeated Switches.",
+       "So that you find where one change of a rule would reach many places, list in those files each place of these [code smells](https://www.informit.com/articles/article.aspx?p=2952392): Duplicated Code, Shotgun Surgery, Divergent Change, Feature Envy, Data Clumps, and Repeated Switches.",
        "So that a module holds one job, sort the names that others use from it by what would make each change, and where two groups would change for reasons that have nothing to do with each other, move each group into a module named for its job.",
        "So that only what changes together becomes one, ask of each find whether a change of the rule would have to change every copy, and leave apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "So that the reader finds each rule where its job says, choose the module that keeps it: the one whose job the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
@@ -55,7 +55,7 @@
       "id": "N4",
       "about": "the whole",
       "what": "Do the folders and the names in them lead whoever has a change in mind to the files where it belongs, and past the rest?",
-      "why": "Whoever comes with a change sees the tree before any code, and opens what its names promise. By the [common closure principle](https://en.wikipedia.org/wiki/Package_principles), what changes for the same reasons lies together, so one folder opened holds the change.",
+      "why": "Whoever comes with a change sees the tree before any code, and opens what its names promise. By the [common closure principle](http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod), what changes together lies together, so one folder opened holds the change.",
       "items": [
        "So that you see where the tree leads and not where you know the code to be, take changes from the history that between them reach every folder, and for each, pick from the names alone which files to open. Compare your picks with the files that the change's commit touched.",
        "So that a folder is chosen or passed by as one, write for each folder in one phrase what its files have in common that would change together. Where the phrase is only their technical form, such as `components` or `utils`, or holds several such reasons, divide the files by what they serve, each group in a folder with that name.",
@@ -145,7 +145,7 @@
       "id": "N11",
       "about": "the whole",
       "what": "Does each name say, where it's used, what it holds or does?",
-      "why": "A name that sends its reader to the definition breaks their reading at each use, and one that says otherwise than the code does leads them to a wrong change. [Rename Variable](https://refactoring.com/catalog/renameVariable.html) rests on the same ground.",
+      "why": "A name that sends its reader to the definition breaks their reading at each use, and one that says otherwise than the code does leads them to a wrong change. [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html) likewise asks that a name fully say what the thing is or does.",
       "items": [
        "So that you find each name that sends the reader away, read each name at a use far from its definition, write in a few words what it holds or does from there alone, and compare that with the definition.",
        "So that the reader reads on, where the two differ, rename it at every place, with as many words as its farthest use needs, such as `open_orders` in place of `data`."

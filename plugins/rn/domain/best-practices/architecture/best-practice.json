@@ -137,7 +137,7 @@
       "id": "N11",
       "about": "Deployment",
       "what": "Does Deployment show each environment the product runs in, what runs in it, each store of data, and each service outside the product, and say how the product starts?",
-      "why": "A developer setting up the product needs to know where each part runs, what it can reach, and how it starts, as a [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows.",
+      "why": "A developer setting up the product needs to know where each part runs and what it can reach, as a [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows. How the product starts is added to it here, as the developer can't try a part without that.",
       "items": [
        "So that the figure holds what a developer sets up, place each component and each store of data in the environment it runs or lies in, such as the user's computer or CI, with the environment's technology.",
        "So that a developer sees what the product can't start without, add each service outside it that the components depend on, with what they use of it.",
@@ -164,7 +164,7 @@
       "id": "N13",
       "about": "Test strategy",
       "what": "Does the table of Test strategy, with nothing beside it, have one row for each check that the test strategy guide says to pick always, one for each other check whose condition in the guide the product meets in bringing its user stories about, and no other row? Does each row give the check's test target, its kind, when it runs, and its criterion where it's a quality or what it measures where it's a benchmark?",
-      "why": "A failure that no test looks for reaches the users unseen, and a pass or fail decides only where its criterion is set before the case is written. It's the choice of test levels and types with their exit criteria of a test strategy in the [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), kept to the checks that decide something here.",
+      "why": "A failure that no test looks for reaches the users unseen, and a pass or fail decides only where its criterion is set before the case is written. It's the test approach of a test plan, with its test levels, test types, and exit criteria, in the [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), kept to the checks that decide something here.",
       "items": [
        "To know what each check is for and when it's worth its cost, read [the test strategy guide](test-strategy-guide.md) to its end.",
        "So that a failure of a user story shows, pick each check that the guide says to pick always, and each other whose condition the product meets in bringing its user stories about, given what it is and what it builds on, such as a contract test where the tests use a double of a host that changes on its own schedule.",

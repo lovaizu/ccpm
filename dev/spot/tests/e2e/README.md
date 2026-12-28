@@ -12,9 +12,7 @@ The golden path follows the Walkthrough of
 
 The golden path also checks that the thread holds still while a worker handles its comment, on the
 real page, as the unit tests' DOM lays nothing out. It reads the thread through a whole turn of the
-ring that shows Doing, as issue #257 reports a scrollbar that came and went there. It compares the
-heights of the state's line and of the row under the reply field in Doing and in Done, as a change
-of either moves the thread when the work ends.
+ring that shows Doing, as issue #257 reports a scrollbar that came and went there.
 
 The question follows the question on no file in
 [spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
@@ -47,18 +45,15 @@ The other cases stand for what else the user does on the page, one for each.
   replies.json that writes and then takes long enough for the server to start again.
 - The draft's case writes half a comment, opens another file, and comes back, and then sends it
   while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
-- The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 pixels wide, and
-  holds their parts, headers, and cards apart, and a rendered file to 320 pixels of text: 20
-  full-width characters, about where studies of Japanese find that reading stops getting faster.
+- The layout's case opens the main screens of [screens.ts](screens.ts). It holds a rendered file to
+  a width of 20 full-width characters, about where studies of Japanese find that reading stops
+  getting faster.
   It finds each part, header, and card by the role and name that the user meets, and one that isn't
   there is a fault.
 
 The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the
 project of [kinds.sh](kinds.sh), so that tidy itself stays as the recorded works have it. A comment
 that no record holds stays Doing.
-
-A thread is beside its line where its card's top and the top of the line's element lie less than
-the element's height apart, as the lane puts the open thread's card at its element's top.
 
 The case of the lane's width puts the page in the state where the lane outgrew the drag in spot
 0.3.0, as issue #205 reports: the file list's width kept, and the window resized since.

@@ -43,7 +43,7 @@
        "So that the reader never turns back or reads ahead, ask of each section and each step what the reader must already know to follow it, beyond what they bring, and place it after what tells them.",
        "So that the reader has at hand what a part rests on in another place, link to where it's stated.",
        "So that the reader joins each new thing to what they know, open a sentence with what the text before it gave them, and end it with what's new, such as `.rn/ holds one folder for each piece of work.` after a sentence that names `.rn/`.",
-       "So that no one follows an instruction or a rule where it doesn't hold, put its condition before it, such as `If you use a proxy, set HTTPS_PROXY.`, as the [Google developer documentation style guide](https://developers.google.com/style/clause-order) orders them, and its exception right after it."
+       "So that no one follows an instruction or a rule where it doesn't hold, put its condition before it, such as `If you use a proxy, set HTTPS_PROXY.`, as the [Google developer documentation style guide](https://developers.google.com/style/sentence-structure) orders them, and its exception right after it."
       ]
      }
     ]
@@ -77,7 +77,7 @@
       "what": "Does each sentence read one way on the first read?",
       "why": "A reader holds a sentence in mind until its end, and a long one, or one that hides who acts, gets read again or wrong. The [Google developer documentation style guide](https://developers.google.com/style/translation) asks for short, unambiguous sentences in active voice.",
       "items": [
-       "So that each sentence makes one point, split each that makes more, starting with those past what its language reads at once: about 25 words in English, as the [GOV.UK style guide](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/) says, and 50 to 60 characters in Japanese, as [公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/93657201.html) says.",
+       "So that each sentence makes one point, split each that makes more, starting with those that may be past what a reader takes in at once: about 25 words in English, as the [GOV.UK style guide](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/) says, and 50 to 60 characters in Japanese, as [公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/93657201.html) says.",
        "So that the reader sees who does what, make the actor the subject with a verb that carries the action, and in Japanese write the subject wherever the reader could take more than one.",
        "So that each word points one way, write the noun in place of a pronoun that could mean two, and keep only the commas that mark a break the reader needs.",
        "So that a reader, or a translator, a machine among them, gets the point with the least to read, cut each word that adds nothing, such as `in order to` for `to`, and keep the small words that show how the sentence is built, such as articles, `that`, and `then`, as the [guide for a global audience](https://developers.google.com/style/translation) asks."
@@ -87,7 +87,7 @@
       "id": "N7",
       "about": "the whole",
       "what": "Is each thing said in common words that its readers know, with each other term defined where they first meet it?",
-      "why": "A reader who meets a coined or stiff word has to guess what it means. [Plain language guidance](https://digital.gov/guides/plain-language) asks for words that the audience knows.",
+      "why": "A reader who meets a coined or stiff word has to guess what it means. [Plain language guidance](https://digital.gov/guides/plain-language/principles/avoid-jargon) asks for everyday words in place of jargon.",
       "items": [
        "So that the readers work out no word, replace each coined word and each stiff or roundabout phrase with the common one that your readers use, such as `use` in place of `utilize`.",
        "So that the readers know each term when they first meet it, define there, or link to a definition of, each term and abbreviation that they don't already use."

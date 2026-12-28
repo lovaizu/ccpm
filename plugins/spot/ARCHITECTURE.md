@@ -63,6 +63,10 @@ The user stories that these choices bring about are in [the product vision](PROD
   changes a kind without breaking another.
 - The page, the server, and the mod are each split into layers, and each layer depends only as the
   figure of the layers shows, so that a change to a layer reaches only the layers that use it.
+- A route only picks what the address names, so that a view changes without a change to the
+  addresses.
+- What a component works out without drawing lies in a `.ts` module beside it, so that each reads as
+  one rule and a test checks it without a page.
 - Only App and Page call the server, and a Feature takes what it shows, and what it can ask for, in
   its props, so that a Feature is tried with no server.
 - Domain takes of Infra at most its types, as the server's entry point and the mod's Handler hand it
@@ -239,7 +243,8 @@ sequenceDiagram
   starts workers stays off the network.
 - The server takes the page's requests only with the secret in the address that `/spot:up` gives, so
   that no one else who reaches the port reaches the code.
-- The server listens on loopback, or on every address inside a Docker Sandbox. Its ports are known
+- The server listens on loopback, or on every address inside a Docker Sandbox, unless the
+  user sets another. Its ports are known
   beforehand, so that the user publishes them to the sandbox's host only once.
 
 ![spot's deployment](images/deployment.svg)
@@ -302,7 +307,7 @@ dev/spot/                    what only spot's developers need
 | Data compatibility testing | Parts | Quality | During the work | The server reads, without loss, each kind of record that each earlier version kept in the working tree or in spot's data folder. |
 | Security testing | Architecture | Quality | During the work | Each request for code is refused unless it comes from the user's page, or from a shown file for code within that file's folder. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step of Claude Code and of GitHub's command-line tool, the real thing gives the same result as the double. |
-| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes. An E2E run in the user's place is at stages, in each piece of work that changes a prompt, as only that run shows the prompts at work in the whole product | Every case passes, those that check in a real browser that nothing on a main screen overlaps, runs out of its place, or is too narrow to read among them, and the user's E2E run reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | During the work, as each case replays a recorded run of the workers in minutes. An E2E run in the user's place is at stages, in each piece of work that changes a prompt, as only that run shows the prompts at work in the whole product | Every case passes, those that check in a real browser that nothing on a main screen overlaps, runs out of its place, or is too narrow to read among them, and that run reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The README's commands install spot on a fresh system, and `/spot:up` opens the page. |
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |

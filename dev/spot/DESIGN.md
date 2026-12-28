@@ -1,8 +1,7 @@
 # The design of spot's page
 
-spot's page is where a developer looks at what Claude Code made in their repository: they point at
-what catches their eye, say in a few words what to fix, and go on to the next place, as [spot's
-product vision](../../plugins/spot/PRODUCT.md) says. This plan, made with Anthropic's
+What spot's page is for is in [spot's product vision](../../plugins/spot/PRODUCT.md). This plan,
+made with Anthropic's
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
 [src/App.css](src/App.css), and each part of the page takes its look from them, in the folder of its
@@ -127,7 +126,7 @@ hint at what something else shows.
 
 A button with a word rests on a light gray with no edge, as its word marks it as a button, so only
 the pink one stands out. A field's edge turns `focus` with focus, in place of a thick ring, so the
-talk draws the eye before the field. `focus` is the darkest gray, as pink would read as a mark.
+talk draws the eye before the field. `focus` is the ink's own gray, as pink would read as a mark.
 
 ## Type
 
@@ -224,11 +223,7 @@ rounder than a card's.
 Each look and each act of the page lives in one place in the code, so one change to it reaches
 every part that shows it.
 
-- **A route only picks what the address names,** so a view changes without a change to the
-  addresses.
-- **A look that two parts share is one Element,** as two copies drift apart once one changes.
-- **What a component works out without drawing lies in a `.ts` module beside it,** so each reads as
-  one rule and a test checks it without a page.
+- **A look that two parts share is one UI component,** as two copies drift apart once one changes.
 - **An error that stops what the developer asked for shows through `showError()`** of
   [src/elements/notices/notices.ts](src/elements/notices/notices.ts), so each failure reads alike.
 - **A name says what the part is,** such as `Card` and `ThreadChat`, never a part of UI SDK or HTML,

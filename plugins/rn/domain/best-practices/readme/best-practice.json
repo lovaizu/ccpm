@@ -125,7 +125,7 @@
       "id": "N8",
       "about": "How it works",
       "what": "Does How it works answer the problems and doubts over which a newcomer would otherwise turn away, and only those, each by the part of the product that answers it and how that part follows from the one way?",
-      "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust. Amazon's [PR/FAQ](https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes) likewise follows the announcement of a product with answers to what its customers would ask before they take it up.",
+      "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust. Amazon's [PR/FAQ](https://workingbackwards.com/concepts/working-backwards-pr-faq-process/) likewise follows the announcement of a product with answers to what its customers would ask before they take it up.",
       "items": [
        "To find their problems, for each thing that the product's users want to reach, write the problem they have with it in their work today, in their words, such as, for a backup tool, `my backups fail without warning`.",
        "To find their doubts, for each key result of what they want to reach, such as how well or how fast, write the doubt a reader would raise about whether the product gives it, in their words, such as `does it work with my network drive?`",
