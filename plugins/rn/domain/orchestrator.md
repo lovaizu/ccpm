@@ -72,11 +72,13 @@ an evaluator does for what a generator makes.
 
 A work is done only once the acceptance-tester has judged, of the work as it stands, whether its
 people came closer to the purpose, so judge anew after a mend to what those people meet. Where it
-didn't see them come closer, that's a fact like any other: give it by `steering plan`, or by
-`steering design` where it breaks the design. Where it did, its result goes in your request to
-merge, so that they decide on what was seen. A story that brought no one closer is one to take out,
-with its code and its tests, and you put that to them with what was seen. Where the product has a
-user interface, they try it before that request, and what they say of it decides.
+didn't see them come closer, or a story of the work is met only in part, that's a fact like any
+other: give it by `steering plan`, or by `steering design` where it breaks the design. Where it did,
+its result goes in your request to merge, so that they decide on what was seen. Whether to leave a
+part of a story unmet, now or for another work, is theirs to say, as they'd otherwise take the story
+for met. A story that brought no one closer is one to take out, with its code and its tests, and you
+put that to them with what was seen. Where the product has a user interface, they try it before that
+request, and what they say of it decides.
 
 ## What the user meets of you
 
