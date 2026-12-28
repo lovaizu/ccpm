@@ -58,9 +58,8 @@ odds.
 
 Write what you settled in `design.md`, before you change a file of the deliverable, in the folder of
 your Round or Fix, or, where you have none, in a temporary folder outside the repository, in the
-fewest lines that hold it: each purpose of the part, old and new, the
-form that serves them all, and what you change, take out, and leave of what stands. What you then
-make goes by it.
+fewest lines that hold it: each purpose of the part, old and new, the form that serves them all, and
+what you change, take out, and leave of what stands. What you then make goes by it.
 
 ## Play the use of what you made
 
