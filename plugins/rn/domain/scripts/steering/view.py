@@ -73,6 +73,8 @@ def _running(steering: Steering) -> set[str]:
         "acceptance-tester": "inspection",
     }
     phases = {**of_rn, **{each["id"]: each["phase"] for each in steering["tasks"]}}
+    named = {each["part"]: each["phase"] for each in steering.get("running", []) if "phase" in each}
+    phases.update(named)
     return {phases[each] for each in running.ids(steering) if each in phases}
 
 
@@ -98,7 +100,11 @@ def _left(steering: Steering, words: Words) -> str:
     tasks, open_plan = {each["id"] for each in steering["tasks"]}, unplanned(steering)
     if not tasks and (open_plan or steering["flow"].get("at") in BASIC[:2]):
         return words["not_divided"]
-    said = words["count"].format(len(tasks | set(running.ids(steering))))
+    # A task left coarse stands for more than one, so the count isn't the whole.
+    coarse = any("coarse" in each for each in steering["tasks"])
+    said = words["count_so_far" if coarse else "count"].format(
+        len(tasks | set(running.ids(steering)))
+    )
     # What the last plan waited for may be over once something new waits for the next.
     waits = "" if open_plan else " ".join(steering.get("end", "").split())
     return f"{said} ({waits})" if tasks and waits else said

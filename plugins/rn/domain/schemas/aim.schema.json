@@ -61,6 +61,9 @@
       "description": "What the task still needs before it can start, the whole list again at each plan, empty where it needs nothing.",
       "$ref": "steering.schema.json#/definitions/task/properties/needs"
      },
+     "coarse": {
+      "$ref": "steering.schema.json#/definitions/task/properties/coarse"
+     },
      "phase": {
       "description": "The phase of the work's flow that the task belongs to: the phase where the work stands, or one after it, never the inception, as the inception is the orchestrator's alone and the work never moves back. While the inception is open with no phases settled, any phase of the basic flow after it.",
       "$ref": "steering.schema.json#/definitions/task/properties/phase"

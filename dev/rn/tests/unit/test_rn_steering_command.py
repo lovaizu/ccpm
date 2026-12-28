@@ -1507,22 +1507,83 @@ def test_parts_started_at_once_start_all_or_none_those_that_plan_first(made: Wor
     assert (code, out) == (0, want)
 
 
+def test_what_the_way_tries_first_is_due_until_it_begins_and_shows_as_construction(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose way is proposed, with nothing planned.
+    When it's asked what's due, before and after the orchestrator begins to make the first try.
+    Then the first try is due beside the design at first and no more once it's begun, and the user
+    sees it go on, in the construction."""
+    way = {"what": "まず一枚だけ印刷する。", "why": "規則に合うかがまだ分からないため。"}
+    aim = {**rn_files.aim(), "flow": {"language": "ja", "way": way}}
+    aim["purpose"] = {"what": "任せたい。", "why": "待っているため。"}
+    assert call(made, "aim", words=json.dumps(aim))[0] == 0
+    first = f"first\t{way['what']}\n"
+    assert call(made, "due")[1].startswith(f"{first}start\tarchitect\n")
+    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため") == (0, "", "")
+    assert first not in call(made, "due")[1]
+    said = call(made, "say")[1]
+    assert "› **[構築]** ›" in said.splitlines()[0]
+    assert "- 一枚の下書き: 早く確かめるため" in said
+
+
+def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan(
+    made: WorkPlace,
+) -> None:
+    """Given the walkthrough's steering in the construction.
+    When the orchestrator makes the command by itself and says it's done.
+    Then the task runs with no role to start, then closes as completed, with no decomposer due, and
+    what waited for it can start."""
+    steering(made, rn_files.steering())
+    assert call(made, "make", rn_files.COMMAND_ID) == (0, "", "")
+    assert held(made)["running"] == [{"part": rn_files.COMMAND_ID, "role": "orchestrator"}]
+    code, _, err = call(made, "make", rn_files.COMMAND_ID)
+    assert (code, "runs already" in err) == (1, True)
+    assert call(made, "done", rn_files.COMMAND_ID) == (0, GUIDE_DUE, "")
+    assert [each["id"] for each in held(made)["tasks"]] == [rn_files.GUIDE_ID]
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
+
+
+def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: WorkPlace) -> None:
+    """Given the walkthrough's steering whose guide waits for the command and is left coarse.
+    When the orchestrator makes the command, and once the decomposer that it's then due has it, the
+    guide is started.
+    Then the user reads that the count isn't the whole, the decomposer is due once the command is
+    done, the guide waits for its division, and its start is refused."""
+    value = rn_files.steering()
+    need = {"what": "the command", "task": rn_files.COMMAND_ID}
+    guide = next(each for each in value["tasks"] if each["id"] == rn_files.GUIDE_ID)
+    guide.update(coarse=True, needs=[need])
+    steering(made, value)
+    call(made, "make", rn_files.COMMAND_ID)
+    assert "2" in call(made, "say")[1].split("**残り:**")[1]
+    assert "今のところ" in call(made, "say")[1]
+    due = call(made, "done", rn_files.COMMAND_ID)[1]
+    assert due == f"start\tdecomposer\nwaits\t{rn_files.GUIDE_ID}\tits division\n"
+    code, _, err = call(made, "start", rn_files.GUIDE_ID)
+    assert (code, "isn't divided yet" in err) == (1, True)
+
+
 @pytest.mark.parametrize(
     ("argv", "words", "says"),
     [
         (("aside", "001"), "調査: 作り直さないため", "001 is a part of rn's own"),
         (("aside", "acceptance-tester"), "調査: 作り直さないため", "a part of rn's own"),
         (("aside", "search"), "調査", "the user would see nothing"),
+        (("make", "002", "draft"), "", "the ids of tasks alone, or one part"),
         (("done", "inspector"), "", "no part 'inspector' runs; name one that does: none"),
     ],
-    ids=["a-task", "a-role", "no-purpose-of-it", "not-running"],
+    ids=["a-task", "a-role", "no-purpose-of-it", "a-task-and-a-part", "not-running"],
 )
 def test_a_part_that_can_not_run_or_end_is_refused_and_changes_nothing(
     made: WorkPlace, argv: tuple[str, str], words: str, says: str
 ) -> None:
     """Given the walkthrough's steering with nothing running.
-    When a task's id or a role of rn's is put aside, or a part with no words for what it's for, or
-    a part that doesn't run is said done.
+    When a task's id or a role of rn's is put aside, or a part with no words for what it's for, a
+    task and a part of the orchestrator's own are made at once, or a part that doesn't run is said
+    done.
     Then it gives 1 saying why, and changes nothing."""
     steering(made, rn_files.steering())
     code, _, err = call(made, *argv, words=words)

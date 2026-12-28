@@ -13,7 +13,15 @@ from steering.record import held_back, plan_due, unplanned
 def due(steering: Steering, begun: set[str]) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"again\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
-    return [*_asked_first(steering), *_phase(steering), *cut, *tasks]
+    return [*_tried_first(steering), *_asked_first(steering), *_phase(steering), *cut, *tasks]
+
+
+def _tried_first(steering: Steering) -> list[str]:
+    """What the way tries first is known as soon as the way is, so it waits for no plan."""
+    way = steering["flow"].get("way")
+    if way is None or "begun" in way or steering["tasks"] or steering["flow"].get("at") is None:
+        return []
+    return [f"first\t{_one_line(way['what'])}"]
 
 
 def _asked_first(steering: Steering) -> list[str]:
@@ -41,27 +49,31 @@ def _phase(steering: Steering) -> list[str]:
 
 
 def _tasks(steering: Steering, begun: set[str]) -> list[str]:
-    tasks, flow, hold = steering["tasks"], steering["flow"], held_back(steering)
-    broken = designing.broken(steering)
-    left = {each["id"] for each in tasks}
     made, waiting = [], []
-    for each in tasks:
+    for each in steering["tasks"]:
         if each["id"] in running.ids(steering):
             continue
-        lacked = needs.lacked(each, left)
-        # One under way had what it needs as it started, even where an older rn named none.
-        if lacked is None and each["id"] in begun:
-            lacked = []
-        planless = not takes(flow, each["phase"]) or (hold and each["id"] not in begun)
-        if each["id"] in broken:
-            waiting.append(f"waits\t{each['id']}\tthe design, then its plan")
-        elif lacked == [] and planless:
-            waiting.append(f"waits\t{each['id']}\tthe plan")
-        elif lacked == []:
+        waits = _waits_for(steering, each, each["id"] in begun)
+        if waits is None:
             made.append(_free(each))
         else:
-            waiting.append(f"waits\t{each['id']}\t{_said(lacked)}")
+            waiting.append(f"waits\t{each['id']}\t{waits}")
     return [*made, *waiting]
+
+
+def _waits_for(steering: Steering, task: dict[str, Any], begun: bool) -> str | None:
+    if task["id"] in designing.broken(steering):
+        return "the design, then its plan"
+    lacked = needs.lacked(task, {each["id"] for each in steering["tasks"]})
+    # One under way had what it needs as it started, even where an older rn named none.
+    if lacked is None and begun:
+        lacked = []
+    if lacked != []:
+        return _said(lacked)
+    if "coarse" in task:
+        return "its division"
+    planned = takes(steering["flow"], task["phase"]) and (begun or not held_back(steering))
+    return None if planned else "the plan"
 
 
 def _free(task: dict[str, Any]) -> str:

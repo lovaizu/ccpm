@@ -78,22 +78,7 @@ def _task_started(
     a tree, as it meets only what the people would. A refactorer gets each best practice of its
     kind beside its refactoring's, as a refactoring keeps the form that each of its kind's
     templates gives."""
-    each = _task(steering, task)
-    if task in designing.broken(steering):
-        raise Wrong(
-            f"task {task} waits for the design, then its plan, as it stands on what a new fact"
-            " broke"
-        )
-    if held_back(steering) and not rounds.begun(work, task):
-        raise Wrong(
-            f"task {task} waits, as a fact waits for the architect or the decomposer; start that"
-            " first, as `steering due` says"
-        )
-    if not takes(steering["flow"], each["phase"]):
-        raise Wrong(
-            f"task {task} waits for the plan, as the flow leaves out its phase, {each['phase']};"
-            " give that by `steering plan`, for the decomposer to put it right"
-        )
+    each = startable(work, steering, task)
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)
     if role == "orchestrator":
@@ -121,6 +106,31 @@ def _task_started(
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
     return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept])
+
+
+def startable(work: WorkPlace, steering: Steering, task: str) -> dict[str, Any]:
+    each = _task(steering, task)
+    if "coarse" in each:
+        raise Wrong(
+            f"task {task} isn't divided yet, as a result that could change it was still to come;"
+            " start the decomposer, giving what's new by `steering plan` where no fact waits"
+        )
+    if task in designing.broken(steering):
+        raise Wrong(
+            f"task {task} waits for the design, then its plan, as it stands on what a new fact"
+            " broke"
+        )
+    if held_back(steering) and not rounds.begun(work, task):
+        raise Wrong(
+            f"task {task} waits, as a fact waits for the architect or the decomposer; start that"
+            " first, as `steering due` says"
+        )
+    if not takes(steering["flow"], each["phase"]):
+        raise Wrong(
+            f"task {task} waits for the plan, as the flow leaves out its phase, {each['phase']};"
+            " give that by `steering plan`, for the decomposer to put it right"
+        )
+    return each
 
 
 def _of_the_whole(

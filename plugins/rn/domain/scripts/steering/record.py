@@ -15,7 +15,7 @@ from steering.rounds import Stand
 # How many evaluated Rounds of content a task takes at most, so that remaking that brings no remedy
 # comes to an end.
 LIMIT = 2
-_TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase")
+_TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase", "coarse")
 _WAY = ("next", "evaluated", "entry")
 # What an aim leaves as it stands beside the tasks, as only facts, designs, and plans change it.
 _PLANNING = ("end", "facts", "asked", "design", "redesign", "running", "cut", "asks", "untold")
@@ -208,6 +208,19 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
             " left, or leave it out and give a new task to make it again from its first Round"
         )
     return {**kept, "next": said}
+
+
+def made(steering: Steering, task: str) -> tuple[Steering, list[dict[str, Any]]]:
+    """A task that the orchestrator made by itself closes with no plan, and the decomposer is asked
+    only where that frees what it left coarse."""
+    marked = copy.deepcopy(steering)
+    each = next(each for each in marked["tasks"] if each["id"] == task)
+    marked["tasks"].remove(each)
+    left = {each["id"] for each in marked["tasks"]}
+    coarse = [each for each in marked["tasks"] if "coarse" in each]
+    if any(needs.lacked(each, left) == [] for each in coarse):
+        marked = with_fact(marked, f"task {task} is made, by the orchestrator itself")
+    return marked, [{**each, "closed": "completed"}]
 
 
 def moved(

@@ -254,9 +254,13 @@
       "minLength": 1
      },
      "role": {
-      "description": "The role that a task's part runs, so that the end of one that the task has moved on from doesn't take out the one that runs now.",
+      "description": "The role that a task's part runs, orchestrator where it makes the task by itself, so that the end of one that the task has moved on from doesn't take out the one that runs now.",
       "type": "string",
       "minLength": 1
+     },
+     "phase": {
+      "description": "The phase that the part goes on in, for one that the orchestrator makes by itself before any plan holds it.",
+      "$ref": "#/definitions/phase/properties/phase"
      }
     }
    }
@@ -389,6 +393,12 @@
       "$ref": "#/definitions/need"
      }
     },
+    "coarse": {
+     "description": "That the task stands for what a result still to come could change, so that it's divided only once its needs are met, and no role starts on it before. Absent in a task that's ready to be made.",
+     "enum": [
+      true
+     ]
+    },
     "refactor": {
      "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
      "enum": [
@@ -481,6 +491,12 @@
        "items": {
         "$ref": "#/definitions/phase/properties/phase"
        }
+      },
+      "begun": {
+       "description": "That what's tried first has begun, as steering marks it. Absent until then.",
+       "enum": [
+        true
+       ]
       }
      }
     },
@@ -535,6 +551,7 @@
     "nothing",
     "left",
     "count",
+    "count_so_far",
     "not_divided",
     "purpose",
     "intent",
@@ -654,6 +671,10 @@
      "$ref": "#/definitions/said"
     },
     "count": {
+     "type": "string",
+     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+    },
+    "count_so_far": {
      "type": "string",
      "pattern": "^[^{}]*\\{\\}[^{}]*$"
     },

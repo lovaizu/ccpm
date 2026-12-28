@@ -23,18 +23,25 @@ of them. You judge how what the design takes is divided and ordered.
    work takes, tried as its user would use it. Only what that takes is made for it, what would be
    made again if it failed waits for it, and all the rest goes on beside it, as a way that proves
    wrong late has all that was made on it made again.
-4. Each task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, whether it
-   waits or is free to start, to find what in it can go on beside the rest, or before what it waits
-   for, such as what only one of its files, targets, or cases turns on. `apart.md`, in the folder of
-   `Plan`, holds a line for each: the task, what it waits for or that it's free, the parts that can
-   go on at once or why none can, and what the plan does with them.
-5. The longest chain of tasks, which decides when the user has it all, is divided until a further
+4. The plan is fine up to the next result that could change what follows, such as the first try's,
+   and coarse beyond it: there, one task stands for each thing that the design has made, marked
+   `coarse`, with no `rests_on` and nothing taken apart. The user waits while you divide, and what's
+   divided beyond that result is divided again once it falls the other way. What that result
+   couldn't change isn't beyond it, and goes on beside it. You're started again as the result comes.
+5. Each other task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart,
+   whether it waits or is free to start, to find what in it can go on beside the rest, or before
+   what it waits for, such as what only one of its files, targets, or cases turns on. `apart.md`, in
+   the folder of `Plan`, holds a line for each: the task, what it waits for or that it's free, the
+   parts that can go on at once or why none can, and what the plan does with them.
+6. The longest chain of tasks, which decides when the user has it all, is divided until a further
    cut would end the work no sooner. A part becomes a task of its own only where it can start
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
-6. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
+7. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again against
    `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
    - The tasks together make all that the design gives the parts, along its direction, and no more.
+   - No task that's still to be divided could start now, and no other could fall with a result to
+     come.
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
    - The least that can be tried whole waits for nothing that it doesn't need.
    - No two tasks that can run at the same time write one file.

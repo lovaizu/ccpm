@@ -25,10 +25,13 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering start <work> <part>...   (each as `due` names it; prints for each the agent, its
                                           model, and the prompt to start it with, as it stands;
                                           a fixer takes on stdin the problem to mend)
+       steering make <work> <part>...   (what you make by yourself: tasks that `due` names, or a
+                                         part that no plan holds yet, by a name of your own, with
+                                         `<name>: <what it's for>` on stdin, as the user sees them)
        steering aside <work> <part>   (another part that you start, such as a search, by a name of
-                                       your own; on stdin, `<name>: <what it's for>`, as the user
-                                       sees them)
-       steering done <work> <part>   (an aside that ended, or any part that failed or was stopped)
+                                       your own; on stdin as for `make`)
+       steering done <work> <part>   (what you made, which closes its task, an aside that ended, or
+                                      any part that failed or was stopped)
        steering stop <work>   (no part runs any more)
        steering say <work>   (prints the message for the user; on stdin, all that they're to do now,
                               or empty where that stays as it was)
@@ -52,6 +55,7 @@ def main(
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
         "start": lambda work: _start(work, argv[2:], plugin_root, stdin),
+        "make": lambda work: _make(work, argv[2:], plugin_root, stdin),
         "aside": lambda work: _aside(work, argv[2], plugin_root, stdin),
         "done": lambda work: _done(work, argv[2], plugin_root),
         "stop": lambda work: _stop(work, plugin_root),
@@ -151,6 +155,24 @@ def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer
     return 0, _due_lines(work, steering), ""
 
 
+def _make(
+    work: WorkPlace, parts: Sequence[str], plugin_root: str, stdin: Callable[[], str]
+) -> Answer:
+    held = flow.moved(kept.held(work, _schemas(plugin_root)))
+    if all(each.isdigit() for each in parts):
+        for each in parts:
+            start.startable(work, held, each)
+            if each in running.ids(held):
+                raise Wrong(f"task {each} runs already; name one that `steering due` names")
+        steering = running.tasks_made(held, parts)
+    elif len(parts) == 1:
+        steering = running.aside(held, parts[0], stdin(), phase="construction")
+    else:
+        raise Wrong("give the ids of tasks alone, or one part by a name of your own")
+    kept.written(work, steering)
+    return 0, "", ""
+
+
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
     kept.written(work, running.aside(held, part, stdin()))
@@ -158,8 +180,13 @@ def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str
 
 
 def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
-    steering = flow.moved(running.ended(kept.held(work, _schemas(plugin_root)), part))
+    held = kept.held(work, _schemas(plugin_root))
+    steering, over = running.ended(held, part), []
+    if running.by_itself(held, part):
+        steering, over = record.made(steering, part)
+    steering = flow.moved(steering)
     kept.written(work, steering)
+    closed.added(work, over, _schemas(plugin_root))
     return 0, _due_lines(work, steering), ""
 
 
@@ -247,7 +274,7 @@ def _takes(name: str, count: int) -> bool:
 
 
 # Those that take any number of ids or parts.
-_AT_LEAST = {"design": 2, "start": 3}
+_AT_LEAST = {"design": 2, "start": 3, "make": 3}
 _ARGUMENTS = {
     "aim": 2,
     "plan": 2,

@@ -11,6 +11,8 @@ from fault import Wrong
 
 # A steering as `json.load` gives it, in its schema's form.
 Steering = dict[str, Any]
+# Where the orchestrator makes a planned task by itself, its part runs this role.
+BY_ITSELF = "orchestrator"
 OF_RN = ("architect", "decomposer", "inspector", "acceptance-tester")
 
 
@@ -49,8 +51,21 @@ def ids(steering: Steering) -> Collection[str]:
     return {each["part"] for each in steering.get("running", [])}
 
 
-def aside(steering: Steering, part: str, words: str) -> Steering:
-    """A part that writes no result of its own, such as a search or a role-play."""
+def tasks_made(steering: Steering, tasks: Collection[str]) -> Steering:
+    """The orchestrator's own making, which the user sees as any other's."""
+    marked = steering
+    for each in tasks:
+        marked = begun(marked, each, role=BY_ITSELF)
+    return marked
+
+
+def by_itself(steering: Steering, part: str) -> bool:
+    return {"part": part, "role": BY_ITSELF} in steering.get("running", [])
+
+
+def aside(steering: Steering, part: str, words: str, phase: str | None = None) -> Steering:
+    """A part that writes no result of its own, such as a search or a role-play, or that makes
+    something of the work before any plan holds it, in the phase given."""
     if part.isdigit() or part in OF_RN:
         raise Wrong(f"{part} is a part of rn's own; start it by `steering start`")
     if part in ids(steering):
@@ -64,7 +79,11 @@ def aside(steering: Steering, part: str, words: str) -> Steering:
             f"the user would see nothing of what {part!r} is for; give on stdin, in the language of"
             " the talk, its short name, then `: `, then what it's for in a few words"
         )
-    return begun(steering, part, name=name, **{"for": what_for})
+    said = {"name": name, "for": what_for, **({"phase": phase} if phase else {})}
+    marked = begun(steering, part, **said)
+    if "way" in marked.get("flow", {}):
+        marked["flow"]["way"]["begun"] = True
+    return marked
 
 
 def shown(steering: Steering, words: dict[str, Any]) -> list[dict[str, Any]]:
