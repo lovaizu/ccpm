@@ -1,6 +1,6 @@
 {
  "goal": {
-  "what": "A newcomer decides from the README alone whether the product fits their work, and if it does, starts using it, as the README holds only what brings them to that decision and that start.",
+  "what": "A newcomer decides from the README alone whether the product fits their work, and if it does, starts using it, as the part of the README that a request asks for holds only what brings them to that decision and that start, and the rest stays as it stands.",
   "critical_success_factors": [
    {
     "what": "The reader knows whether the product fits their work.",
@@ -25,10 +25,8 @@
        "To name whom the opening speaks to, read whatever there says who the product is for, such as an issue, the manifest's description, or the product's documents, and ask where nothing says it. Name them by the work they want done, narrowly enough that a reader outside the role can tell it isn't for them, such as `you keep a Python library that others install` in place of `you write Python`.",
        "To name what they gain, take what they want to reach in their own work, not a feature, such as `release without breaking the code of those who use your library` in place of `checks for semantic versioning`.",
        "To name what the product gives for that, take the one way by which it brings them there, from how it works and what is said of it, in words the reader already uses, such as `finds each change in a release that breaks code that calls it`.",
-       "Open the product's manifest, such as plugin.json or pyproject.toml.",
        "Name the kind of thing the reader installs, as the manifest shows it, by the word they already use for things of that kind, such as a command-line tool or a Claude Code plugin, so that they have something to compare it with.",
-       "Write the opening by the template from these, each sentence on the reader's work and what the product gives them in it, as the reader decides from these and How it works holds the parts.",
-       "Take out each sentence of the opening in turn, and ask whether the rest still says what the product is, who it's for, and what they achieve with it. Where it does, delete that sentence."
+       "Write the opening by the template from these, each sentence on the reader's work and what the product gives them in it, as the reader decides from these and How it works holds the parts."
       ]
      },
      {
@@ -44,8 +42,7 @@
        "For each expectation it doesn't meet, ask whether a reader who needs it would decide against the product, and keep only those.",
        "For each expectation kept that nothing there says the product will meet or leave out, ask the user `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
        "Keep each expectation that the repository already rules out or the user answers no to for Non-goals. Take each that the user answers yes to out of Non-goals, as what doesn't work yet for the opening's status.",
-       "List each kept expectation as a thing the product doesn't do.",
-       "Where the product meets the need another way, say so in the same item, such as `doesn't undo its changes: commit before you run it, and git brings them back`."
+       "Where the product meets such a need another way, say so in its item of Non-goals, such as `doesn't undo its changes: commit before you run it, and git brings them back`."
       ]
      },
      {
@@ -67,8 +64,7 @@
       "what": "Does the README name the license and link its full text?",
       "why": "Some readers rule a product in or out by its license alone, so they find it at once and recognize it. The [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) asks for the license by its SPDX identifier. It also asks for the owner, which the linked full text holds.",
       "items": [
-       "Open the product's license file, such as LICENSE in the product's folder, and read which license it holds.",
-       "Name the license by its identifier in the [Software Package Data Exchange (SPDX) License List](https://spdx.org/licenses/), which readers and their tools recognize, such as MIT or Apache-2.0. Where the text matches no license on the list, ask the user which it is.",
+       "Name the license by its identifier in the [Software Package Data Exchange (SPDX) License List](https://spdx.org/licenses/), which readers and their tools recognize, such as MIT or Apache-2.0. Where the product's license matches none on the list, ask the user which it is.",
        "Search the product's folder for the license files and notices of others' work, such as a copied library's own LICENSE, and list each work whose license differs from the product's, with its license's identifier and the path of its file.",
        "Write the License section by the template: the product's license, linked by its file's path from the README's folder, and below it each work of others with its license."
       ]
@@ -117,8 +113,7 @@
       "why": "A reader trusts a product they can explain to themselves, and they explain it from one idea, not from a list of parts. It's the single main idea, with each supporting idea derived below it, of [Barbara Minto's pyramid principle](https://en.wikipedia.org/wiki/Barbara_Minto).",
       "items": [
        "To find the idea that the rest follows from, take the one way by which the product brings its users to what they want to reach, from whatever there says it, such as its documents or the code, and ask where nothing does.",
-       "Say it in the reader's words, as what they see the product do in their work, in one sentence, such as `It copies each file the moment you save it` in place of `continuous data protection`.",
-       "Put that sentence first in How it works, before the figure and the answers, so that each answer after it reads as following from it."
+       "Say it in the reader's words, as what they see the product do in their work, in one sentence, such as `It copies each file the moment you save it` in place of `continuous data protection`."
       ]
      },
      {
@@ -156,7 +151,6 @@
        "List each requirement and install command that the manifest and the code show, such as `engines` in package.json or `requires-python` in pyproject.toml, since a list from memory holds the author's setup in place of what a newcomer lacks.",
        "For each install command, list what it needs on a machine with nothing on it, such as the tool it calls or an account it signs in to, and add each to the requirements.",
        "For each requirement, choose a command whose output shows the reader they have it, such as `git --version`.",
-       "Write each install step as a command the reader can copy.",
        "End the steps with a sign the reader can see that the product works, such as the version it prints or its first command answering.",
        "To find what the author's setup hides, run each check and install command exactly as the README writes it, on a machine with nothing the product needs, such as a throwaway copy with an empty home folder. Where a step fails or needs something the README doesn't name, add it, and start again. Where the product isn't released yet, write the steps that its release takes, and run them once it's out."
       ]
@@ -168,7 +162,6 @@
       "why": "The README stays short only if each later need has its own place to go, so a reader who has started finds where to go for fuller use and for help. [GitHub's page on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) asks a README to say where users get help, and to leave longer documentation outside it.",
       "items": [
        "List what the product has for a reader who has started: the documents in its folder, such as a docs folder, and the place for help that its manifest names, such as `bugs.url` in package.json or the issues of `repository` in plugin.json.",
-       "Keep each that a reader who has started goes to next, for fuller use or for help.",
        "Where help has no place, ask the user where readers go for it.",
        "Give one link for each, by its path from the README's folder or by its URL, with whom it's for and what it gives."
       ]

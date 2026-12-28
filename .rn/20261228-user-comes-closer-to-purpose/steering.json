@@ -40,29 +40,18 @@
       "next": "generator"
     },
     {
-      "id": "049",
-      "name": "コードとテスト設計のひな形の見直し",
-      "for": "コードとテスト設計を頼んだ人が、結果を変えない指示に左右されない成果を受け取れるようにするため",
-      "task": "What the orchestrator's comparisons bear out of whether the templates of code and test-design change anything is mended.",
+      "id": "051",
+      "name": "再試行で見つかった範囲の問題の手直し",
+      "for": "README、テスト実装、ベストプラクティスを頼んだ人が、頼んだ範囲の成果を受け取れると実際の依頼で確かめられるようにするため",
+      "task": "What the orchestrator's new trials of the readme, test-implementation, and meta best practices at the same requests bear out is mended.",
       "kind": "meta",
       "needs": [
         {
-          "what": "the results of the comparisons of the templates of code and test-design, which the orchestrator runs"
-        }
-      ],
-      "phase": "construction",
-      "coarse": true,
-      "next": "generator"
-    },
-    {
-      "id": "046",
-      "name": "残り8種のベストプラクティスの見直し",
-      "for": "どの成果物も、その使う人に必要なことから作られ試されるようにするため",
-      "task": "What the role-plays and pinpoint tests of the other eight best practices bear out is mended.",
-      "kind": "meta",
-      "needs": [
+          "what": "the mended readme, test-implementation, and meta best practices",
+          "task": "046"
+        },
         {
-          "what": "the results of the role-plays and pinpoint tests of the other eight best practices, which the orchestrator runs"
+          "what": "the results of the new trials of readme, test-implementation, and meta at the same requests, which the orchestrator runs"
         }
       ],
       "phase": "construction",
@@ -77,24 +66,20 @@
       "kind": "general",
       "needs": [
         {
-          "what": "the mended software-design best practice",
-          "task": "047"
-        },
-        {
-          "what": "the mended refactor-code best practice",
-          "task": "048"
-        },
-        {
           "what": "the tried and mended prompts",
           "task": "045"
         },
         {
-          "what": "the tried templates of code and test-design",
+          "what": "the best practices of code and test-design without their templates",
           "task": "049"
         },
         {
-          "what": "the mended other eight best practices",
+          "what": "the other nine best practices as mended",
           "task": "046"
+        },
+        {
+          "what": "what the new trials of readme, test-implementation, and meta bear out, mended",
+          "task": "051"
         }
       ],
       "refactor": "refactor-doc",
@@ -150,9 +135,9 @@
     },
     "language": "ja"
   },
-  "end": "二つの基準の手直しと、残りの試行結果を待っています",
+  "end": "ベストプラクティスの手直しと、試行の結果を待っています",
   "planned": {
-    "completed": 44,
+    "completed": 46,
     "decisions": 17
   },
   "design": {
@@ -237,8 +222,14 @@
   "running": [
     {
       "part": "practice-plays",
-      "name": "ベストプラクティスの試し",
-      "for": "実際の依頼で、使うAIが意図どおりに考えるかを確かめてから直すため"
+      "name": "ベストプラクティスと役割の指示の試し",
+      "for": "実際の依頼と受け渡しで、使うAIが意図どおりに動くかを確かめてから直すため"
+    },
+    {
+      "part": "prompt-mends",
+      "name": "役割の指示の手直し",
+      "for": "試しで見つかった、要らない部分に気づけない所と、役割の間の同じ文をなくすため",
+      "phase": "construction"
     }
   ]
 }

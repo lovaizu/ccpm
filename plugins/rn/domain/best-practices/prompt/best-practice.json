@@ -26,7 +26,6 @@
       "what": "Does the body do exactly the task that the entry's description says, which is the job agreed for the prompt?",
       "why": "The caller gets what the description promised, and the product gets the job agreed for the prompt, only if the body does that same task. The [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) have the description say what the prompt does, so a body that does otherwise leaves the one who picks by it misled.",
       "items": [
-       "To know the one task, take the prompt's agreed job: what it alone decides, what it takes in, the steps it takes, and what it hands on.",
        "Hold the description and the body each against the task agreed for the prompt. Where the description says what the task holds and the body doesn't do it, add it to the body. Where the description says what lies outside the task, cut it from the description, and where the body does what lies outside the task, cut it from the body."
       ]
      }
@@ -54,7 +53,6 @@
       "why": "The AI is able but new to this place, and gets nothing of the conversation that started it, so a fact the prompt leaves out becomes a guess, and a fact the AI would find anyway takes its attention from the rest. Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct) liken the AI to a new employee who lacks the context of the place, and Claude Code's [best practices](https://code.claude.com/docs/en/best-practices#tell-claude-what-it-cant-see) have a writer give only what the AI can't find.",
       "items": [
        "To know what the prompt has to give its AI, write down, along the work of a real request that the prompt is for, each fact that an AI with only the prompt would lack, and each place where it has to judge, with what it would judge by.",
-       "To find what each step needs, list its facts, those that you wrote down first: its inputs and where the repository keeps them, the terms it uses as the product names what it keeps, and the rules of the place that its work could break, such as the one folder it may write in.",
        "So that no fact is guessed, add each decision that the steps turn on and the repository doesn't show, such as a limit that the user set on what the prompt may change. Where a step needs a fact that nothing at hand gives, such as which branch the prompt may push to, ask the one who wants the prompt, naming the fact and your recommendation.",
        "For each fact, ask the two questions of Claude Code's best practices: could the AI find it by reading what its run gives it, and would it go and look? Where both answers are yes, leave the fact out. Where it could find it but wouldn't look, say where it lies, such as `The plan takes the form of plan.schema.json`. Where it couldn't find it, give the fact."
       ]
@@ -114,9 +112,7 @@
       "what": "Does the prompt hold a rule only where its steps' purpose and intent can't hold it, with the reason from which the AI decides a case that the rule doesn't name?",
       "why": "An AI that holds what each step is for judges each case from it, while a rule makes its move turn on whether a case is on the rule or not, so it acts by what the rule names instead of judging, and rules that the AI could do without pile up. So a prompt carries purpose and intent, and holds a rule only where intent alone can't. A rule that a program or a hook can hold goes to a program or a hook. A rule that stays says what it's for, so that the AI applies it where the writer meant it, and judges a case that no rule names, as Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance) say: the AI generalizes from the reason.",
       "items": [
-       "To keep the prompt to intent, go through each thing that the AI must do or keep in each step, and ask whether an AI that holds the step's result and what it's for would do it on its own. Where it would, leave it to that intent.",
-       "To hold what must hold on every run, ask of each thing left whether a program or a hook can hold it, such as `state changes go through the scripts` or `the result's form is checked by its schema`. Where one can, give it to a program or a hook, and write in the step only what the program or the hook is for.",
-       "Write each rule that's left as what to do, in plain words, with its reason, such as `Your response is read aloud by a text-to-speech engine, so never use ellipses, which it can't pronounce` in place of `NEVER use ellipses`.",
+       "Write each rule as what to do, in plain words, with its reason, such as `Your response is read aloud by a text-to-speech engine, so never use ellipses, which it can't pronounce` in place of `NEVER use ellipses`.",
        "Where a rule says always or never, say what the AI does when it can't keep the rule, such as `Never push to main. Where a push is needed, hand it back as a question.`",
        "In place of a list of edge cases, give the way of judging and a few examples that are like the real requests and unlike one another, since a list makes the AI act on whether a case is on it.",
        "Write each rule in plain case and calm words, since capitals and warnings for emphasis make the AI apply the rule too widely.",
@@ -154,8 +150,7 @@
       "what": "Can the AI take every action that the steps call for with the tools it may use?",
       "why": "Without the tool that an action needs, the AI can't take the step, however well the writer writes it. Claude Code's [subagents](https://code.claude.com/docs/en/sub-agents#available-tools) guide has a subagent's entry settle which tools it gets.",
       "items": [
-       "For each step, list each action it takes and the tool that takes it, including a script's command, such as `Bash(sh dev/scripts/check.sh)` for a step that runs the checks.",
-       "Check each tool against the list that the prompt allows, such as the `tools` field of an agent's frontmatter. Where a step needs a tool that isn't on it, allow the tool if the action lies inside the task. Otherwise, change the step so that it needs no such tool, such as having a script that the step runs fetch what the step needs."
+       "Check each tool that the steps call for against the list that the prompt allows, such as the `tools` field of an agent's frontmatter. Where a step needs a tool that isn't on it, allow the tool if the action lies inside the task. Otherwise, change the step so that it needs no such tool, such as having a script that the step runs fetch what the step needs."
       ]
      },
      {

@@ -11,7 +11,6 @@
       "what": "Do the tests that passed before the refactoring pass after it, each expecting what it expected before?",
       "why": "Whoever relies on the code can take the change without judging its behavior again. This is [refactoring](https://refactoring.com), which alters a body of code's internal structure without changing its external behavior, by a series of small steps that each keep it.",
       "items": [
-       "So that you have a command that shows each behavior held, take the one that the repository gives, else the one that the code's manifest gives, such as pyproject.toml or a Makefile, else the runner that the test files import, such as `python -m pytest`.",
        "So that each test can tell a step that broke something, run the command before any step. Where a test fails for the machine, such as a tool that isn't installed, note it and expect the same failure after each step. Where one fails for the code, change nothing, and report the test and its failure to the person who owns the code.",
        "So that a step that broke something is the only one to undo, take each change as the smallest step after which the tests can run again, such as renaming one name or moving one function.",
        "So that each behavior that a step reaches has a test to show it kept, search the tests before the step for each function or class that it reaches, such as by `grep -rn parse_date tests/`, and where a behavior, such as a branch or a refusal, has no test, write one that pins what the code does now: assert a value you know is wrong, run it, and put into the assertion the value that the failure shows.",
@@ -23,13 +22,13 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Wherever a gap between them waits on no answer from the person who owns the code, do the code and the choices that hold for the whole code agree: each part's role, the direction in which the layers depend on one another, the part that holds each kind of state, each term, and what each part hands to which?",
-      "why": "Whoever changes the code relies on these to know where a change belongs, so code and choices that differ send them to the wrong place, and the person who owns the code gets each gap with one answer closed and judges only the rest. Comparing the code with those choices, to find where the two differ, is the [software reflexion model](https://doi.org/10.1109/32.917525) of Murphy, Notkin, and Sullivan.",
+      "what": "Except where a gap awaits the code owner's answer, do the code and the choices for the whole code agree on each part's role, the direction of the layers' dependencies, which part holds each kind of state, each term, and what each part hands to which?",
+      "why": "Whoever changes the code relies on these to know where a change belongs, so a difference sends them to the wrong place, and the code's owner gets each one-answer gap closed and judges only the rest. Comparing the code with those choices to find differences is the [software reflexion model](https://doi.org/10.1109/32.917525) of Murphy, Notkin, and Sullivan.",
       "items": [
-       "So that you know what must hold, note each of these choices from the decisions agreed for the code and what the repository already holds, such as a part's job or the data that one part hands another, and note as a gap each place where the code, or another statement of a choice, differs.",
-       "So that the code stays within them, ask of each change that you plan whether it moves a role or a kind of state from one part to another, adds or removes a part or a term, turns a dependency against the direction of the layers, or changes which part hands what to which, and keep in the plan each finer one, such as a module split in two.",
-       "So that a gap or such a change with one answer comes to the person who owns the code already made, make it without asking where the request, the choices, and what the code does now leave one mend that changes neither what the code does nor which part holds each state now: move the code to the choice, or, where the code could follow it only by changing what the request keeps, rewrite the choice, at each place that states it, to what the code does. Report each to them, with what settled it.",
-       "So that the person who owns the code decides what's theirs before the code follows, take every other such gap or change out of the plan, such as one that changes a behavior or which part holds a state, or one with two mends left open, and ask them for it, with what it mends and the places it reaches."
+       "To know what must hold, note each such choice from the agreed decisions and the repository, such as a part's job or the data one part hands another, and note as a gap each place where the code, or another statement of a choice, differs.",
+       "To stay within them, ask whether each planned change moves a role or kind of state between parts, adds or removes a part or term, turns a dependency against the layers' direction, or changes which part hands what to which, and keep each finer one, such as a module split in two, in the plan.",
+       "So that a gap or such a change with one answer reaches the code's owner already made, make it without asking where the request, the choices, and the code's behavior leave one mend that changes neither that behavior nor which part holds each state: move the code to the choice, or, where following it would change what the request keeps, rewrite the choice, everywhere it's stated, to what the code does. Report each to them, with what settled it.",
+       "So that the code's owner decides what's theirs first, take every other such gap or change out of the plan, such as one changing a behavior or which part holds a state, or with two mends open, and ask them for it, with what it mends and where it reaches."
       ]
      }
     ]
@@ -48,7 +47,6 @@
        "So that a module holds one job, sort the names that others use from it by what would make each change, and where two groups would change for reasons that have nothing to do with each other, move each group into a module named for its job.",
        "So that only what changes together becomes one, ask of each find whether a change of the rule would have to change every copy, and leave apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "So that the reader finds each rule where its job says, choose the module that keeps it: the one whose job the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
-       "So that a change of the rule reaches one place, move it into that module, such as by Move Function, Extract Function, or Introduce Parameter Object, and have each other place use it from there.",
        "Where the places that need a rule can't read one definition, such as a Python module and a shell script, write a test that fails when the copies differ, so that a change of one copy points to the others."
       ]
      },

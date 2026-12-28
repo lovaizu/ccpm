@@ -24,10 +24,7 @@
       "what": "Does each objective state, in one sentence, what one role is trying to achieve in their own work, with no two that the role can only reach together?",
       "why": "The developers decide what to build by which objective it serves, so each names an end of one role's own, neither a feature nor a measure, apart from every other. It's the objective of [Objectives and Key Results](https://www.whatmatters.com/faqs/okr-meaning-definition-example), what is to be achieved.",
       "items": [
-       "To start from the role, take its job from Roles and write it as the end the role reaches in their own work, with the role as the subject, such as `the user gets each deliverable they mean`.",
-       "To reach the end behind a means, ask why it matters to the role, and ask again of each answer, until it's something the role reaches in their own work and no longer something the product does, such as going on from `the tool writes the guide` to `its readers decide on the product by it`.",
-       "To keep the objectives apart, ask of each two whether a piece of work could serve one without the other. Merge two where none could, and keep apart two such as a member who buys and an administrator who keeps the shop running.",
-       "To catch a feature that reads as an end, read each objective with the product's name taken out, and where it reads as `manage tasks in the app`, write the end the role reaches, such as `the team finishes its work on time`."
+       "To reach the end behind a means, ask why it matters to the role, and ask again of each answer, until it's something the role reaches in their own work and no longer something the product does, such as going on from `the tool writes the guide` to `its readers decide on the product by it`."
       ]
      }
     ]
@@ -95,7 +92,6 @@
        "To find where it must hold, list the moments of the users' use, from the first meeting with the product to the objective reached.",
        "To keep it holding, ask at each moment whether it holds as it stands, and only where it fails, derive the idea that keeps it from the user's words, what the product already does at that moment, or the field's practice, and write what the idea gives the role.",
        "Where those sources leave two ways or ideas open that give the roles different results, or one is hard to undo or changes what others share, ask, such as `Should <role> get <result> or <result> at <moment>?`, with your recommendation.",
-       "To keep the concept short enough to hold in mind, drop each idea without which the way still holds at every moment.",
        "To check that it decides, take a choice that no line names, such as whether to ask the user about a point, and decide it by the way and its ideas. Where they allow both, sharpen them until they don't."
       ]
      }

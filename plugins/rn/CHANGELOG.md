@@ -13,6 +13,7 @@
 - A refactoring now also puts right what shows only across the whole code or set of documents.
 - The code that rn writes has no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then.
 - The design that rn makes for code puts what changes together in one place.
+- When you ask for a change to a part of a README, a best practice, or a test of the whole product, rn leaves the rest as it stands.
 - A design that rn makes moves your standing code into its new form, where it goes on working, and leaves only new parts to be written.
 - The user stories now stand in the product vision, `PRODUCT.md`, and the architecture strategy, `ARCHITECTURE.md`, holds only your choices about how to build and test the product. Both lie in your product's folder, unless your repository already keeps them elsewhere.
 - A best practice of yours in `.rn/best-practices/` can also say what its users are at a loss with, in `at_a_loss`, and how to try a deliverable, in `trial`.

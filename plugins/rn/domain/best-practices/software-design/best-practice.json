@@ -1,6 +1,6 @@
 {
  "goal": {
-  "what": "The developers, people or AI agents, make each next change to the code that a request makes or touches in one place, without breaking what it does elsewhere.",
+  "what": "Developers, people or AI agents, make each next change to the code a request makes or touches in one place, breaking nothing it does elsewhere.",
   "critical_success_factors": [
    {
     "what": "A developer finds the one place where a change belongs.",
@@ -17,8 +17,7 @@
        "Where code stands, to see what does change together, read which files its commits change at once, such as with `git log --name-only`, and take files that keep changing together as a sign of one decision split between them.",
        "To give each decision one home, ask of two decisions whether one could change while the other stays. Where it could, give each its own module, and where a change of one always changes the other, keep them in one.",
        "So that a developer finds a module without opening others, name its file after the decision, such as `record_layout` in place of `utils`, and put the modules that one kind of change reaches in one folder or package.",
-       "So that the folders still lead there, look at each as it will stand with what the design adds, and where a developer would read past many names to reach the files that one kind of change needs, divide it by the kinds of change.",
-       "Once the modules stand, take a change that's likely to be asked next and name the one module to open from the names alone. Where you name none or several, move the decision or rename."
+       "So that the folders still lead there, look at each as it will stand with what the design adds, and where a developer would read past many names to reach the files that one kind of change needs, divide it by the kinds of change."
       ]
      },
      {
@@ -42,14 +41,13 @@
      {
       "id": "N3",
       "about": "the whole",
-      "what": "Does each module offer only what other modules call, with names and types by which a caller needs nothing of how it works inside, and is each part that no code does yet there as functions with those names and types, each body only an error that names it?",
-      "why": "A developer changes the inside of a module without opening its callers. Parnas's [criteria for modules](https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf) choose each interface to reveal as little as possible about the inner workings. What's new stands as functions with no body, which that source doesn't ask for, so that whoever writes it next starts from the names and types themselves.",
+      "what": "Does each module offer only what other modules call, with names and types that hide its workings from a caller, and does each part no code does yet stand as functions so named and typed, each body only an error naming it?",
+      "why": "A developer changes a module's inside without opening its callers. Parnas's [criteria for modules](https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf) choose each interface to reveal as little as possible of the inner workings. What's new stands as functions with no body, which that source doesn't ask for, so that its next writer starts from the names and types.",
       "items": [
-       "To find what a module offers, list what other modules need from it to bring about what the users get, and mark each other name as internal in the language's way.",
-       "So that the decision stays hidden, ask of each name and type whether it would change if the decision did, such as a return type that is the stored record itself. Where it would, give what the caller needs in the product's own terms.",
-       "So that a caller learns the call from the interface, give it the types it takes and gives, put a unit or a base that no type says in the name, such as `widthPx`, and say in the types each way it refuses that the caller must act on.",
-       "Where no code does a part yet, to hand it to whoever writes it next, write each of its functions with its name and types and, for a body, an error that names it, such as `raise NotImplementedError('answers.due')`, so that a failing run names the part it reached.",
-       "Where a part is instructions that a model carries out, take as its interface the description of when to use it and the form of what it takes and gives, such as a JSON Schema."
+       "To keep the decision hidden, ask whether each name and type would change with it, such as a return type that's the stored record. Where it would, give what the caller needs in the product's terms.",
+       "So that the interface teaches the call, type what it takes and gives, name any unit or base that no type says, such as `widthPx`, and type each refusal the caller must act on.",
+       "Where no code does a part yet, to hand it on, write its functions with names, types, and for a body an error naming it, such as `raise NotImplementedError('answers.due')`, so that a failing run names the part reached.",
+       "Where a model carries out a part as instructions, take as its interface the description of when to use it and the form of what it takes and gives, such as a JSON Schema."
       ]
      },
      {
@@ -84,16 +82,16 @@
      {
       "id": "N6",
       "about": "the whole",
-      "what": "Does each thing that the users are to get pass through the interfaces from where it starts to where they get it, each giving what the next takes, with the code that already does any of it moved into them and still working?",
-      "why": "A developer builds or changes one part against its interface alone, and it still works when joined. [arc42's runtime view](https://docs.arc42.org/section-6/) checks a structure by showing how its building blocks carry out the important use cases. Code that stands moves as in [refactoring](https://martinfowler.com/bliki/DefinitionOfRefactoring.html), its structure changed and what it does kept, so that the users lose nothing on the way.",
+      "what": "Does each thing the users are to get pass through the interfaces from where it starts to the users, each giving what the next takes, with the code already doing any of it moved into them and still working?",
+      "why": "A developer builds or changes a part against its interface alone, and it still works when joined. [arc42's runtime view](https://docs.arc42.org/section-6/) checks a structure by how its building blocks carry out the important use cases. Standing code moves as in [refactoring](https://martinfowler.com/bliki/DefinitionOfRefactoring.html), restructured with its behavior kept, so that the users lose nothing.",
       "items": [
-       "Where the problem has a known form, such as a design pattern or a state machine, so that a developer meets a shape they know, weigh it against the plain code for the changes asked next, and take it only where you can tell whoever asked for the design why it's better.",
-       "To walk a use, take each thing that the users are to get, and name in order the calls that bring it about, the ways it's refused among them.",
-       "To see that the types join, pass each call's result to the next, such as in a throwaway file where no code does yet, run the type checker or the calls on it, and mend the interface that gives or takes the wrong thing.",
-       "So that nothing is found twice, ask where a module would read or work out again what its caller already had, and have the interface hand it over.",
-       "So that what works goes on working, move the code that already does part of a use into the new interfaces, its bodies and callers with it, take out what that leaves behind, and keep each use that works today reaching only code that has a body.",
-       "Where no arrangement of modules can bring a use about under the choices already made, or two choices contradict, tell whoever asked for the design which choice and why, and leave that place open, since a part invented around it hides the fault.",
-       "To check that the design holds as it stands, run the checks that the repository runs before a push, and mend the design until they pass."
+       "Where the problem has a known form, such as a design pattern or state machine, whose shape a developer knows, weigh it against plain code for the changes asked next, and take it only where you can tell whoever asked for the design why it's better.",
+       "To walk a use, name in order the calls that bring about each thing the users are to get, refusals included.",
+       "To see that the types join, pass each call's result to the next, such as in a throwaway file where no code does yet, run the type checker or the calls on it, and mend the interface that gives or takes wrong.",
+       "So that nothing is found twice, ask where a module would read or work out again what its caller had, and have the interface hand it over.",
+       "So that what works keeps working, move the code already doing part of a use, bodies and callers with it, into the new interfaces, remove what that leaves behind, and let each working use reach only code with a body.",
+       "Where no module arrangement can bring a use about under the choices made, or two choices contradict, tell whoever asked for the design which choice and why, and leave that place open, as a part invented around it hides the fault.",
+       "To check that the design holds as it stands, run the repository's pre-push checks, and mend it until they pass."
       ]
      }
     ]
@@ -104,13 +102,13 @@
      {
       "id": "N7",
       "about": "the whole",
-      "what": "Does the test code follow the modules, so that a change of one decision changes only that module's tests, with each fixture and double made in one place, and does each function with no body have its cases as Given, When, and Then, in tests that call it and are marked as expected to fail?",
-      "why": "A developer finds the tests of the place they change, and isn't sent to mend others. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) asks for tests that change only when the required behavior does, by calling public interfaces. A function with no body has its cases as [Given-When-Then](https://martinfowler.com/bliki/GivenWhenThen.html) tests marked as [expected failures](https://docs.pytest.org/en/stable/how-to/skipping.html), so that what its body must do is handed on while the run passes.",
+      "what": "Does the test code follow the modules, so that changing one decision changes only its module's tests, with each fixture and double made in one place, and does each function with no body have Given-When-Then cases in tests that call it, marked as expected to fail?",
+      "why": "A developer finds the tests of the place they change, and mends no others. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) asks for tests that call public interfaces and change only when the required behavior does. A bodiless function's cases are [Given-When-Then](https://martinfowler.com/bliki/GivenWhenThen.html) tests marked as [expected failures](https://docs.pytest.org/en/stable/how-to/skipping.html), handing on what its body must do while the run passes.",
       "items": [
-       "So that a developer finds a module's tests from its name, lay the test files out as the modules lie, in the layout that the language's test runner expects.",
-       "To keep a decision out of other modules' tests, ask what each test's setup knows, such as a file's layout written by hand. Where it's another module's decision, make the state through that module's interface or through one helper that it owns.",
-       "So that a setup changes once, put each fixture, builder, and double that several test files need in one place, at the closest folder that holds them all.",
-       "Where a function has no body yet, so that its cases go with it and the run passes until it's written, write each case as a test with its Given, When, and Then that calls the function, marked in the test runner's way as expected to fail, such as `@pytest.mark.xfail(raises=NotImplementedError, strict=True)` in pytest or `test.failing` in bun. The mark fails the run once the body is written, so that its writer takes the mark off."
+       "So that a module's name leads to its tests, lay the test files out as the modules lie, as the language's test runner expects.",
+       "To keep a decision out of other modules' tests, ask what each test's setup knows, such as a file's layout written by hand. Where that's another module's decision, make the state through its interface or one helper it owns.",
+       "So that a setup changes once, put each fixture, builder, and double that several test files share in one place, the closest folder holding them all.",
+       "Where a function has no body yet, so that its cases go with it and the run passes until it's written, write each as a Given-When-Then test that calls it, marked as expected to fail in the test runner's way, such as `@pytest.mark.xfail(raises=NotImplementedError, strict=True)` in pytest or `test.failing` in bun. Once the body is written, the mark fails the run, so that its writer removes it."
       ]
      },
      {

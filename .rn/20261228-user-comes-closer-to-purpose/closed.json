@@ -888,6 +888,46 @@
       "next": "fixer",
       "entry": "02-fix",
       "closed": "completed"
+    },
+    {
+      "id": "049",
+      "name": "コードとテスト設計のひな形の削除",
+      "for": "コードとテスト設計を頼んだ人が、結果を変えない指示に左右されない成果を受け取れるようにするため",
+      "task": "Remove the template.md and the `template` key of the code and test-design best practices, as plans made with and without them came out the same in substance, make each condition's `about` that names a part of the template `the whole`, and delete the two agreed items of test-design.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folders: plugins/rn/domain/best-practices/code/ and test-design/. The other folders of best-practices are another task's, which runs at the same time. Follow the worktree's best-practices/meta, not the installed one.",
+        "The items to delete are those that /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints/go.json names for test-design, by <condition>.<place in its items as the worktree holds them before any change>; cut.md beside it gives each one's text and reason: match each by its text there, not by its place alone. go.json names none for code. Delete no other item and renumber no condition. Where a deletion would leave a condition without an item, hand it back and invent none.",
+        "No other wording changes: nothing of a removed template is moved into a condition. The items by which a best practice is used alone stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "046",
+      "name": "ベストプラクティスの余分な指示の削除と範囲の手直し",
+      "for": "成果物を頼んだ人が、要らない指示に左右されず、頼んだ範囲を越えない成果を受け取れるようにするため",
+      "task": "In nine of rn's best practices under plugins/rn/domain/best-practices/ (software-design, architecture, product-vision, refactor-doc, prompt, test-implementation, meta, readme, refactor-code), delete the agreed items, keep what readme, test-implementation, and meta lead to within what was asked, and say the agreed places of software-design and refactor-code in fewer words with nothing lost.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folders: best-practices/software-design/, architecture/, product-vision/, refactor-doc/, prompt/, test-implementation/, meta/, readme/, refactor-code/. code/ and test-design/ are another task's, which runs at the same time. Follow the worktree's best-practices/meta, not the installed one. Below, R is /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints.",
+        "Delete the items that R/go.json names for these nine folders, by kind and <condition>.<place in its items as the worktree holds them before any change>: software-design 2, architecture 9, product-vision 4, refactor-doc 3, prompt 5, test-implementation 3, meta 5, readme 7, refactor-code 2. R/cut.md gives each one's text and reason: match each by its text there, not by its place alone. Delete nothing beside these and renumber no condition. Where a deletion would leave a condition without an item, which dev/rn/best-practice.schema.json refuses, hand it back and invent none.",
+        "Reach, one cause in three kinds: what is written spreads beyond what was asked. Mend each in one place of its best practice, by rewriting and not adding, as software-design's goal does with \"the code that a request makes or touches\".",
+        "Reach of readme: R/readme-285/plan.md, asked for a figure alone, reordered sections, cut Non-goals and How it works, and asked an unrelated question, quoting N2, N5, N6, N8, N9, and N11. A request for a whole README, as in R/whole-readme/plan.md, still reaches the whole.",
+        "Reach of test-implementation: R/test-implementation-197/plan.md planned to take the comments out of every E2E file, quoting N6. N6 narrows to what the maker wrote. Comment-free code stays what it asks for, as the user asked for it.",
+        "Reach of meta: R/meta-240/plan.md rewrote nearly every condition's items to open with their purpose, quoting N6. The reach narrows, and the core, building a best practice up from the purpose, stays.",
+        "Shorten only where the same is said in fewer words with nothing lost: software-design's goal, N3, N6, and N7, and refactor-code's N2. Add no sentence to software-design's N6.",
+        "No other wording changes. The items by which a best practice is used alone stay, and best-practices/general/ isn't touched.",
+        "The orchestrator tries readme, test-implementation, and meta again at the same requests after this task; that trial is not this task's."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

@@ -67,7 +67,6 @@
       "what": "Do lists, tables, and diagrams show the steps, comparisons, and relations that prose would make the reader piece together, each grasped at a glance?",
       "why": "A reader takes in from a form what they'd otherwise assemble from prose, as long as it isn't crowded. The [Google developer documentation style guide](https://developers.google.com/style/lists) chooses a list by what its items are, and Moody's [Physics of Notations](https://doi.org/10.1109/TSE.2009.67) gives principles for diagrams that a reader can take in.",
       "items": [
-       "So that the form fits the content, give steps in order a numbered list, items in no order a bulleted list, things compared on the same points a table, and who passes what to whom a diagram, and leave in prose an argument that turns on because or but.",
        "So that the reader grasps a diagram at a glance, name the question they bring to it, keep on it what the answer needs, and where they'd have to trace it element by element, gather elements into one named part, say a detail in a sentence beside it, or give a second question its own diagram."
       ]
      },
@@ -89,8 +88,7 @@
       "what": "Is each thing said in common words that its readers know, with each other term defined where they first meet it?",
       "why": "A reader who meets a coined or stiff word has to guess what it means. [Plain language guidance](https://digital.gov/guides/plain-language/principles/avoid-jargon) asks for everyday words in place of jargon.",
       "items": [
-       "So that the readers work out no word, replace each coined word and each stiff or roundabout phrase with the common one that your readers use, such as `use` in place of `utilize`.",
-       "So that the readers know each term when they first meet it, define there, or link to a definition of, each term and abbreviation that they don't already use."
+       "So that the readers work out no word, replace each coined word and each stiff or roundabout phrase with the common one that your readers use, such as `use` in place of `utilize`."
       ]
      },
      {
@@ -114,7 +112,6 @@
       "what": "Does each part give its readers something that their aim needs and that no other part already gives them?",
       "why": "Parts pile up as each change adds its own, and each one that the whole already gives costs the reader time and hides what they need. Google's technical writing course counts as good documentation [what the audience needs and doesn't already have](https://developers.google.com/tech-writing/one/audience).",
       "items": [
-       "So that you find what costs the readers time and gives them nothing, ask of each part which reader on your list needs it, and what it gives them that no other place does, such as a closing summary that the sections above already state.",
        "So that a fact that some reader needs still reaches them, where the readers of another document of the deliverable need it, move it there under the heading of its topic.",
        "So that no fact is lost and no other document changes without its owner, where a fact that no other place states belongs outside what you refactor, ask the person who owns the documents where it goes, with the place you'd put it.",
        "So that the readers meet only what serves them, cut each other part that no reader needs, and read the documents again for each aim on your list, putting back what a reader can no longer find."
