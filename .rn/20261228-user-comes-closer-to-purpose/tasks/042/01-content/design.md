@@ -14,5 +14,8 @@ records and no step inside a role.
   a best practice, which no component answered for; the other roles' sentences still hold.
 - Flows: the two starts, the user story's role-play, and no mend without a known cause; redraw the
   make-and-try figure with both starts.
+- A new request goes back to the Design: one Flows line.
+- After a fix, the evaluator tests the same Problem on the Fix: Fix's term and concepts-task.svg,
+  the evaluator's role, a Flows line with its aim (a new form is a new Round), and the fix figure.
 - Leave: state table (play record lies in the Round), Deployment, Directory structure, Test
   strategy, concepts-work.svg, deployment.svg.

@@ -1,6 +1,6 @@
 {
   "ost": {
-    "outcome": "The people that a product made with rn is for come closer to what they're after, and rn's user gets it judged so on the real thing, without being the one who finds the faults.",
+    "outcome": "What rn makes brings its users closer to what they're after, and stays quick and safe to change, and rn itself has seen that it does before it hands it over.",
     "opportunities": [
       {
         "opportunity": "rn hands me what runs right, and I'm the one who finds that the people it's for don't reach what they're after.",
@@ -12,7 +12,7 @@
               "An evaluator started only to role-play writes its people's experience and hypotheses, and runs nothing.",
               "An evaluator given hypotheses runs only the one place where each shows, and says whether it went as intended and, if not, why.",
               "A role-play of a user story whose parts stand shows what no part's trial does, such as a reply left beside a line that has moved.",
-              "The best practices still make good deliverables with the conditions and items taken out."
+              "Each best practice, tried as the prompt that it is on real requests, leads its AI to what the best practice means, with nothing that the deliverable would be the same without."
             ]
           }
         ]
@@ -20,8 +20,8 @@
     ]
   },
   "purpose": {
-    "what": "rnに仕事を頼んだ人が、「動くもの」ではなく「使う人が目的に近づいたと実物で確かめられたもの」を受け取れるようにする。",
-    "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、理由を説明できない構造のコードが残り、頼んだ人が自分で見つけることになっているから。"
+    "what": "rnに頼んだ人が、使う人が目的に近づき、その後も速く安全に変えられるものを、rn自身がそうだと確かめたうえで受け取れるようにする。",
+    "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、後から大きく作り直すことになるコードを、頼んだ人が自分で見つけることになっているから。"
   },
   "tasks": [
     {
@@ -36,8 +36,9 @@
         "one-way.md holds how the third and fourth steps are done, for whoever takes them, the evaluator or the orchestrator. evaluator.md, written by another task at the same time, holds only its two starts, what each gets and writes, and where each ends, and points to one-way.md for the rest. The first start's record is `<round>/play.json`."
       ],
       "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
+      "next": "evaluator",
+      "entry": "01-content",
+      "moved": true
     },
     {
       "id": "038",
@@ -244,7 +245,7 @@
   ],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables in English.",
-    "The user's, 2026-12-27: the purpose, the intent, and the desired state are those of issue #344, whose text stays as it is.",
+    "The user's, 2026-12-28: the purpose, the intent, and the desired state are those of issue #344 as it was written anew that day, once every request had been gone through with them.",
     "The user's: the check that refuses comments is made with ast-grep.",
     "The user's: each point is judged from the purpose and the desired state, by facts, keeping the vital few, with the minimum deliverable and the minimum tests that deliver value.",
     "The user's: a trial uses only moments of real work, restored from its records, never a scene that an AI made up. The AI that is tried is told nothing of what is known to be wrong or looked for, and someone else holds the known faults and judges by them.",
@@ -258,7 +259,7 @@
     "Trials on 2026-12-28 of an AI that played spot's users against rn 0.19.0's evaluator found 6 and 6, 7 and 7, 10 and 7, and in another work 7 and 10 against 9 and 8, so that playing the user finds more isn't shown yet.",
     "A role-play asked for inside a sentence of a step was skipped, and one that is a step of its own with a file that shows it was done, as /home/agent/.local/share/ccpm-344/cause.md tells.",
     "The user's, 2026-12-28: the whole structure, the role-play and the pinpoint tests in separate starts, the role-play by user story, and the way of going about the work, as /home/agent/.claude/plugins/data/dog-ccpm/design-344.md holds.",
-    "dog's, 2026-12-28: the list of what goes and joins in the best practices is withdrawn, as it cut down what stands rather than building each anew from its purpose. No change of any of the twelve kinds begins until dog brings how the user wants them looked at again.",
+    "dog's, for the user, 2026-12-28: no best practice changes from reading its words alone. An AI uses it on a real request in a role-play, hypotheses come of that, each is tested at its pinpoint, and only then is it mended. The hypotheses are of three sorts: where the AI doesn't think as meant, what's missing, and what the deliverable would be the same without, which goes by a comparison with it and without it. `software-design`, `test-design`, `code`, and `refactor-code` come first, then the other eight in the same way.",
     "dog's, for the user, 2026-12-28: the work stops before its acceptance test and tells dog, and the acceptance test is done once, on a real work of ccpm."
   ],
   "flow": {
@@ -284,7 +285,8 @@
     "at": "architecture",
     "way": {
       "what": "決まった全体の設計に沿って、役割、共通の手順、スクリプトを先に作り、ベストプラクティスはその後に絞ります。作ったら、使う人になりきって仮説を立て、仮説ごとに分かる1か所だけを試します。最後に1回、ccpmの実際の作業で、使う人が目的に近づいたかを確かめます。",
-      "why": "見つかった所を1つずつ直すと、文が増えるばかりで全体が合わなくなるからです。先に全体を決め、疑いだけを試すと、少ない手間で目的に届きます。"
+      "why": "見つかった所を1つずつ直すと、文が増えるばかりで全体が合わなくなるからです。先に全体を決め、疑いだけを試すと、少ない手間で目的に届きます。",
+      "begun": true
     },
     "language": "ja"
   },
@@ -346,7 +348,7 @@
       },
       {
         "part": "plugins/rn/domain/best-practices/ (each kind)",
-        "answers_for": "What is its own deliverable's: who uses it, what they're at a loss with, how it's tried (`trial`, as the issue asks), and what makes it good. It says what it needs by its content, never by another deliverable's name, and how to find that out. How they change is still to come from the user."
+        "answers_for": "What is its own deliverable's: who uses it, what they're at a loss with, how it's tried (`trial`, as the issue asks), and what makes it good. It says what it needs by its content, never by another deliverable's name, and how to find that out. What changes in each comes only of its trial."
       },
       {
         "part": "plugins/rn/README.md, ARCHITECTURE.md, CHANGELOG.md, dev/rn/, .claude/rules/plugin-development.md",
@@ -361,7 +363,8 @@
       "A user story's role-play is a task of the plan that makes nothing: it needs each task that makes a part of the story, says the story, and starts at the evaluator. What it finds goes to the orchestrator to weigh, like any other Round's.",
       "No kind's name changes, and no condition's id is given again or renumbered.",
       "A fact by which a part can't be made as this design says stops the making of that part and goes to dog's session, with nothing patched on.",
-      "What changes in the best practices, all twelve, isn't settled: how each is looked at again from its purpose comes from the user, through dog, and nothing there is changed before."
+      "A best practice is tried as a prompt: whoever plays or runs the AI that uses it gets a real request, restored as it stood, and no hint of what's looked for. The one who weighs the results holds the known faults.",
+      "After a fixer's mend, the evaluator's second start tests the same problem again, on the Fix, whose problem.md stands there for the hypothesis, and writes evaluator.json in it. A mend that changes the form of the deliverable is a new Round by its generator, and is role-played anew."
     ],
     "lasting": [
       "rn, ARCHITECTURE.md, Core strategy: an order that must hold between an AI's steps is held by separate starts.",
@@ -369,6 +372,31 @@
     ],
     "open": []
   },
-  "asks": "設計とissueの前提が正しいかを、dogのセッションがユーザーに確認しています。答えはそちらへお願いします。\n\n答えが出るまで、制作はすべて止めています。作りかけのファイルは、書いた所まで残してあります。",
-  "rn": "0.20.0"
+  "asks": "今、ユーザーに動いてもらうことはありません。\n\n書き直されたissueに合わせて、制作を再開しました。ベストプラクティスは、実際の依頼を題材に試してから直します。",
+  "rn": "0.20.0",
+  "asked": [
+    "Issue #344 was written anew, and the purpose, the outcome, the decisions, and the design in the steering follow it. The structure stands, so tasks 037 to 044 go on as they are, partly made in the worktree. Two things are new. After a fixer's mend, the evaluator's second start tests the same problem on the Fix, as the design's `between` says: tasks 037, 038, and 039 take that in, and the orchestrator tells their makers. The best practices no longer wait for the user: task 046 is no longer blocked. The orchestrator itself runs the role-plays and the pinpoint tests of `software-design`, `test-design`, `code`, and `refactor-code` at once, beside 037 to 044, and then of the other eight. What their hypotheses bear out decides what's made there, so 046 stays one coarse task that needs the results of those tests."
+  ],
+  "running": [
+    {
+      "part": "decomposer"
+    },
+    {
+      "part": "038",
+      "role": "generator"
+    },
+    {
+      "part": "039",
+      "role": "generator"
+    },
+    {
+      "part": "042",
+      "role": "generator"
+    },
+    {
+      "part": "practice-plays",
+      "name": "practice-plays",
+      "for": "実際の依頼で、使うAIが意図どおりに考えるかを確かめてから直すため"
+    }
+  ]
 }

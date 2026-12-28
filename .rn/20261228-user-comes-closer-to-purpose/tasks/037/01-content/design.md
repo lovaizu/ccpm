@@ -22,3 +22,7 @@
 
 - Take out: fixer's play after the mend and `after.md` (steps three and four aren't a maker's).
 - Leave: Role sections (the template and `prompt` need them), agent entries (nothing of the way).
+- one-way.md holds what follows a fixer's mend, once; fixer.md says nothing of it (steering's
+  `between`).
+- Take out of one-way.md what its readers do the same without: the TDD comparison, the reasons
+  said twice, and two sentences on care that the design step's purposes already hold.

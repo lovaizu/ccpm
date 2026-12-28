@@ -10,11 +10,13 @@ Purposes of `domain/evaluator.md` and `agents/evaluator.md`:
   practice in `evaluating-with-best-practices.md`, the records' fields in their schemas.
 
 Form: Role; one shared step (judge by the practice); one branch per kind of start, told by whether
-the Round holds `play.json`, each step with its purpose and record; the facts and bounds; Output by
+the Round holds `play.json` or `problem.md`, each step with its purpose and record; the facts and bounds; Output by
 start.
 
 - Change: play first and end with `play.json`; test from it and end with `evaluator.json`, saying
   for each hypothesis whether it went as intended, why not, and the cause or that it's unknown.
+- Change: after a fixer's mend the testing start runs on the Fix, its problem the one hypothesis.
+  `evaluator.json` keeps its schema, so what each hypothesis showed goes in the last message.
 - Take out: `people.md`, `play.md`, `trial.md`, `findings.md`; the outcome's people coming first
   (the story's and the acceptance test's job now); what `one-way.md` says.
 - Leave: the reading bounds, `Before the refactoring`, the people's folder, `Scratch`, stopping what
