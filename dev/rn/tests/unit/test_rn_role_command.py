@@ -511,7 +511,9 @@ def test_a_start_and_a_roles_end_at_once_each_land(made: WorkPlace) -> None:
     whose guide, with a Fix made, waits on its generator.
     When the orchestrator starts the guide's generator as the command's generator ends.
     Then each gives 0, and the steering has the command's evaluator next and the guide's entry
-    02-content, as steering writes the work's record under a lock that each write takes."""
+    02-content, as each write locks the work's folder itself, as a lock file would go into the pull
+    request, and a reader that opened the steering before them still reads it whole as it stood, as
+    each write replaces the record and a read takes no lock."""
     value = rn_files.steering()
     value["tasks"][0]["entry"] = "01-content"
     rn_files.write_json(made.steering, value)
@@ -519,6 +521,23 @@ def test_a_start_and_a_roles_end_at_once_each_land(made: WorkPlace) -> None:
     os.makedirs(os.path.join(made.tasks, rn_files.GUIDE_ID, "01-fix"))
     together = threading.Barrier(2)
     gave: dict[str, tuple[int, str]] = {}
+    with open(made.steering, encoding="utf-8") as f:
+        stood = f.read()
+    with open(made.steering, encoding="utf-8") as opened_before:
+        _at_once(made, together, gave)
+        assert opened_before.read() == stood
+    assert gave == {"end": (0, ""), "start": (0, "")}
+    command, guide = rn_files.tasks()
+    with open(made.steering, encoding="utf-8") as f:
+        assert json.load(f)["tasks"] == [
+            {**command, "entry": "01-content", "next": "evaluator"},
+            {**guide, "entry": "02-content"},
+        ]
+
+
+def _at_once(
+    made: WorkPlace, together: threading.Barrier, gave: dict[str, tuple[int, str]]
+) -> None:
 
     def end() -> None:
         together.wait()
@@ -536,13 +555,6 @@ def test_a_start_and_a_roles_end_at_once_each_land(made: WorkPlace) -> None:
         each.start()
     for each in writes:
         each.join()
-    assert gave == {"end": (0, ""), "start": (0, "")}
-    command, guide = rn_files.tasks()
-    with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["tasks"] == [
-            {**command, "entry": "01-content", "next": "evaluator"},
-            {**guide, "entry": "02-content"},
-        ]
 
 
 def test_a_refactorer_ends_on_its_result_once_another_tasks_role_has_ended(

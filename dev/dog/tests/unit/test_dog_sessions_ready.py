@@ -87,7 +87,8 @@ def test_ready_with_herdr_makes_herdrs_worktree_where_start_then_runs_claude(sho
     When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, then `session start`
     Then ready exits 0 printing herdr's worktree, made on a new branch from GitHub's main with no
     agent in it, and start exits 0 printing the same worktree, having had herdr open it and
-    started claude in its pane with rn's start, the request, and the piece's text"""
+    started claude in its pane with rn's start, the request, and the piece's text, as dog has herdr
+    make each worktree, as herdr shows the user only those that it made"""
     worktree = herdr_worktree(shop, BRANCH)
     assert ready(shop, herdr=True) == (0, worktree + "\n", "")
     assert calls(shop) == [

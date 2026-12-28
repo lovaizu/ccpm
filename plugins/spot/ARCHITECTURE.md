@@ -1,6 +1,6 @@
 # spot architecture strategy
 
-These choices bring about the user stories in [PRODUCT.md](PRODUCT.md).
+The user stories that these choices bring about are in [the product vision](PRODUCT.md).
 
 ## Solution strategy
 

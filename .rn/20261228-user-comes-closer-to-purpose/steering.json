@@ -24,32 +24,7 @@
     "what": "rnに仕事を頼んだ人が、「動くもの」ではなく「使う人が目的に近づいたと実物で確かめられたもの」を受け取れるようにする。",
     "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、理由を説明できない構造のコードが残り、頼んだ人が自分で見つけることになっているから。"
   },
-  "tasks": [
-    {
-      "id": "029",
-      "name": "設計文書の見直し",
-      "for": "開発者が、今のコードに合った全体の選択を読めるようにするため",
-      "task": "Refactor the ARCHITECTURE.md of rn, dog and spot so that each fits the code and holds only what no other place holds.",
-      "kind": "architecture",
-      "needs": [
-        {
-          "what": "見直し後のspotのコード",
-          "task": "028"
-        },
-        {
-          "what": "見直し後のspot以外のコード",
-          "task": "036"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's."
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables in English.",
     "The user's, 2026-12-27: the purpose, the intent, and the desired state are those of issue #344, whose text stays as it is.",
@@ -87,7 +62,7 @@
         "word": "awaited"
       }
     ],
-    "at": "refactoring",
+    "at": "inspection",
     "way": {
       "what": "まず、使う人になりきって試す新しいやり方を小さく作り、spotの過去のコードで、使う人が困る不具合を今までのrnより多く見つけられるかを比べます。それが確かめられたら、そのやり方をrn全体とベストプラクティスに行き渡らせ、ccpmの文書とコードをそれで直し、最後に実物で目的に近づいたかを判定します。結果を待たなくてよいコメント禁止のチェックなどは、並行して進めます。",
       "why": "使う人になりきれば不具合を多く見つけられるかは、これまでの小さな試行では差がはっきりせず、まだ分かっていません。ここが外れると、その上に作るベストプラクティスも文書やコードの見直しも、すべてやり直しになるからです。",
@@ -230,10 +205,6 @@
       "part": "alone-trial",
       "name": "それぞれの基準だけでの試行",
       "for": "どの基準も、rnの他の成果物がない所で良い成果物を作れると確かめるため"
-    },
-    {
-      "part": "029",
-      "role": "refactorer"
     }
   ]
 }

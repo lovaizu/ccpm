@@ -167,7 +167,8 @@ def test_stop_whose_turn_goes_on_for_ten_minutes_is_refused_leaving_the_session(
     """Given a session with all it made on GitHub, whose turn on rn's stop runs on
     When sessions runs `session stop`
     Then it exits 1 after ten minutes saying that rn's stop hasn't ended, and the worktree and the
-    session stay"""
+    session stay, as the stop waits up to ten minutes, as a running turn has to end and rn to
+    push"""
     worktree = start_piece_forgetting_calls(shop, herdr)
     waits = Waits([turn_begins(shop)])
     assert stop(shop, herdr, waits) == (

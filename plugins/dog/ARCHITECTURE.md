@@ -1,6 +1,6 @@
 # dog architecture strategy
 
-[The product vision](PRODUCT.md) holds the user stories that these choices bring about.
+The user stories that these choices bring about are in [the product vision](PRODUCT.md).
 
 ## Solution strategy
 
@@ -55,13 +55,6 @@
 - records sends a piece's take, stop, or change of activity to GitHub before it answers, and
   refuses it where GitHub can't take it, so that two computers never go on with one piece. It keeps
   each other write and sends it once it can, so that the user goes on offline.
-- records writes one at a time on a computer, as dog's conversation and the knowledge hook of each
-  piece's session write at once.
-- sessions records apart a worktree whose Session runs, one that waits with no Session, and a
-  Mend's, so that neither watch nor a session's command takes one for another.
-- In herdr, sessions has herdr make each worktree, as herdr shows the user only the worktrees that
-  it made, and ends a Session by Claude Code's own command, so that the workspace stays where the
-  user works.
 - Only one module of the shared scripts reads what gh says, so that a change of gh's output
   reaches nothing else.
 
@@ -84,11 +77,11 @@
 Pylint fails on an import cycle between the scripts, and no tool checks the direction between the
 layers.
 
-| State | Held by | For how long |
-|---|---|---|
-| The Values, and the Evaluations and Arrangements for every piece | records | Until the user changes them |
-| Where each Piece of work stands, and what holds for it alone | records | Until the user deletes it |
-| Which Sessions and worktrees lie on this Computer | sessions | As long as the worktree lies there |
+| State | Held by | For how long | Why it's held |
+|---|---|---|---|
+| The Values, and the Evaluations and Arrangements for every piece | records | Until the user changes them | The user says each once, and every piece goes by it. |
+| Where each Piece of work stands, and what holds for it alone | records | Until the user deletes it | Each of the user's computers goes on from it. |
+| Which Sessions and worktrees lie on this Computer | sessions | As long as the worktree lies there | watch and each later command find the Sessions and Mends there. |
 
 ### Flows
 
@@ -99,24 +92,9 @@ layers.
   user's decision.
 - A Mend reaches a piece only by a Pull request into the piece's branch, so that making the Mend
   doesn't disturb the piece's session and the Mend waits for no merge into main.
-- Outside herdr, dog gives a running Session a word by stopping it and waking it, as Claude Code
-  otherwise gives the word to a copy of the Session.
-- A merged piece's Mend branch goes from GitHub before the piece's own, as GitHub otherwise moves
-  the Mend's open Pull request onto the branch that the merge went into, where it stays open.
-- watch remembers what it told only while it runs, so that each new conversation of dog hears of
-  each CI failure that still stands.
-- Each wait is as long as what it waits for allows:
-  - A stop waits at most ten minutes, long enough for a running turn to end and for rn to push
-    where the piece stands, while `/dog:dn` still ends within minutes.
-  - A stop looks for the turn that takes rn's stop every quarter second, less than the shortest
-    turn, as Claude Code shows a turn only while it runs. Then it looks every five seconds, which
-    leaves many looks within its limit, while each look costs little beside the wait.
-  - A stop outside herdr looks every quarter second for the stopped Session's end, under the 0.6
-    seconds or so that an end takes. A shorter wait would only run `claude` more often.
-  - watch looks every five minutes, as the user asked for, and less often where its looks till the
-    limit resets would take more than a tenth of what's left of GitHub's rate limit, so that the
-    rest stays for the user, rn's sessions among their use. A look costs at most one point for each
-    Pull request, and reading the limit costs none.
+- watch looks every five minutes, as the user asked for, and less often where its looks would take
+  more than a tenth of what's left of GitHub's rate limit, so that the rest stays for the user and
+  their rn sessions.
 
 #### A piece starts with all that the user said once
 

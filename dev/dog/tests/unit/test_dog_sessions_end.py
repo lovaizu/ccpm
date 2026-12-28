@@ -122,7 +122,8 @@ def test_end_removes_the_open_mend_with_its_piece(shop: Bench, herdr: bool):
 def test_end_deletes_the_mend_s_branch_on_github_before_the_piece_s(shop: Bench):
     """Given a merged piece with an open mend, and GitHub noting each branch as it goes
     When sessions runs `session end`
-    Then GitHub lost the mend's branch first"""
+    Then GitHub lost the mend's branch first, as GitHub would else move the mend's open pull
+    request onto the branch that the merge went into"""
     _with_pull(shop, start_piece_forgetting_calls(shop, herdr=False))
     _open_mend(shop)
     gone = os.path.join(shop.folder, "gone")

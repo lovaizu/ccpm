@@ -687,6 +687,31 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "029",
+      "name": "設計文書の見直し",
+      "for": "開発者が、今のコードに合った全体の選択を読めるようにするため",
+      "task": "Refactor the ARCHITECTURE.md of rn, dog and spot so that each fits the code and holds only what no other place holds.",
+      "kind": "architecture",
+      "needs": [
+        {
+          "what": "見直し後のspotのコード",
+          "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }
