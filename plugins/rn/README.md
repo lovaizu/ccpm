@@ -49,9 +49,9 @@ Claude Code, on a branch for this work, you type `/rn:up` and tell rn what you w
 A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn starts on what no answer of yours could change, looks up facts itself, such as the items that the
-law requires of an invoice, and makes you one proposal. Each message of rn's has this form: where the
-work is, what you do now, what goes on and what for, and what's left.
+rn starts on what no answer of yours could change, and looks up facts itself, such as the items that
+the law requires of an invoice. It also makes you one proposal. Each message of rn's has this form:
+where the work is, what you do now, what goes on and what for, and what's left.
 
 ```text
 **[Inception]** › **[Architecture]** › **[Construction]** › Refactoring › Inspection
@@ -75,7 +75,7 @@ Are this understanding and this way right? Tell me about anything that isn't.
 **Left:** shown once the work is broken down into tasks
 ```
 
-You type `yes`. rn opens a draft pull request, and asks about one selection that the rest builds on:
+You type `yes`. rn opens a draft pull request, and asks about one choice that the rest builds on:
 
 ```text
 Inception › **[Architecture]** › **[Construction]** › Refactoring › Inspection
@@ -96,7 +96,7 @@ Which library writes the PDF?
 ```
 
 You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
-them at the same time as it can, and AI evaluators try them:
+them at the same time as it can. AI evaluators try them:
 
 ```text
 Inception › Architecture › **[Construction]** › Refactoring › Inspection
@@ -156,11 +156,12 @@ Yes. rn talks in the language that you write in, and writes the work in your rep
 
 ### "Can you choose which model does what?"
 
-Yes, for a work at any time by telling rn. The orchestrator, which talks with you and judges, runs
-on your conversation's model, which you choose with `/model`, and Opus suits it. The architect,
-which works by all that you said, takes the same model. The decomposer, generator, evaluator, fixer,
-refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your usage. If you set
-`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model instead.
+Yes. You can choose for one work at any time by telling rn. The orchestrator, which talks with you
+and judges, runs on your conversation's model, which you choose with `/model`. Opus suits it. The
+architect, which works by all that you said, takes the same model. The decomposer, generator,
+evaluator, fixer, refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your
+usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model
+instead.
 
 ### "Each change is patched on, and the whole gets messy."
 
@@ -178,10 +179,10 @@ the smallest version that runs, yet meets each condition that its kind needs.
 Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
 it's for would, to find where they're at a loss. After rn makes a deliverable that the work rests
 on, an AI evaluator that isn't told what rn meant goes through its use with only what those people
-have. It runs nothing yet, and writes down where it may fail them. Only where it has such a doubt
-does an evaluator start again, to test each one just where it would show. Where several tasks make
-what one use needs, such as a command and its guide, an evaluator also goes through that use after
-those tasks finish.
+have. It runs nothing yet, and writes down each place where the deliverable may fail them. Only
+where there's such a place does an evaluator start again, to test each one just where it would show.
+Where several tasks make what one use needs, such as a command and its guide, an evaluator also goes
+through that use after those tasks finish.
 
 rn mends the faults that matter once it knows their cause, and tests them again. At the end of the
 work, an AI uses the whole as those people would, and judges whether it brought them closer to your
@@ -197,7 +198,7 @@ what to remove, such as the work's branch, and removes only what you confirm.
 ### "Does it change the repository's files, or merge on its own?"
 
 rn changes files only on the work's own branch, where it commits and pushes as it goes. If you start
-it on your default branch, it makes one. It never merges. When you ask a question,
+it on your default branch, it makes a branch for the work. It never merges. When you ask a question,
 rn answers it, and changes nothing until you ask for a change.
 
 ## Documentation
@@ -205,7 +206,7 @@ rn answers it, and changes nothing until you ask for a change.
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
 - [Product vision](PRODUCT.md) and [architecture strategy](ARCHITECTURE.md): for those who change
-  rn, why it is and the choices that hold for the whole of it.
+  rn, why rn exists and the choices that hold for the whole of it.
 
 ## License
 
