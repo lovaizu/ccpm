@@ -27,6 +27,7 @@ from steering import (
     rounds,
     running,
     start,
+    unseen,
     view,
 )
 from steering.designing import Steering
@@ -58,10 +59,13 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering weigh <work> <task> <next>   (what you make of its result, taken at once with no
                                               plan: completed, or who takes it next, generator,
                                               fixer, refactorer, or evaluator)
-       steering make <work> <part>...   (what you make by yourself: tasks that `due` names, or a
-                                         part that no plan holds yet, by a name of your own, with
-                                         `<name>: <what it's for>` on stdin, as the user sees them;
-                                         again for one that runs, its words anew)
+       steering make <work> <task>...   (what you make by yourself of the tasks that `due` names;
+                                         prints for each the best practice to make it by)
+       steering make <work> <part> <kind>   (a part that no plan holds yet, by a name of your own,
+                                             and the kind of what it makes, such as code, with
+                                             `<name>: <what it's for>` on stdin, as the user sees
+                                             them; prints the same; again for one that runs, its
+                                             words anew)
        steering aside <work> <part>   (another part that you start, such as a search, by a name of
                                        your own; on stdin as for `make`)
        steering done <work> <part>   (what you made, which closes its task, an aside that ended, or
@@ -176,7 +180,7 @@ def _aim(work: WorkPlace, call: _Call) -> Answer:
     agreed = "phases" in aim.get("flow", {})
     gone = "".join(f"- {each}\n" for each in aiming.of_the_user_gone(held, steering))
     told = (AGREED if agreed else "") + (THEIRS_GONE + gone if gone else "")
-    return 0, told + _due_lines(work, steering), ""
+    return 0, told + _due_lines(work, steering, call.host), ""
 
 
 def _design(work: WorkPlace, call: _Call) -> Answer:
@@ -187,14 +191,14 @@ def _design(work: WorkPlace, call: _Call) -> Answer:
         raise Wrong("nothing new is given; give the architect what's new in words on stdin")
     steering = designing.with_fact(held, fact, broken)
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), ""
+    return 0, _due_lines(work, steering, call.host), ""
 
 
 def _settle(work: WorkPlace, call: _Call) -> Answer:
     number = call.rest[0]
     steering = designing.settled(kept.held(work, call.schemas), number, call.stdin().strip())
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), ""
+    return 0, _due_lines(work, steering, call.host), ""
 
 
 def _plan(work: WorkPlace, call: _Call) -> Answer:
@@ -205,7 +209,7 @@ def _plan(work: WorkPlace, call: _Call) -> Answer:
         raise Wrong("nothing new is given; give the decomposer what's new in words on stdin")
     steering = pending.with_fact(held, fact)
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), ""
+    return 0, _due_lines(work, steering, call.host), ""
 
 
 def _make(work: WorkPlace, call: _Call) -> Answer:
@@ -216,13 +220,24 @@ def _make(work: WorkPlace, call: _Call) -> Answer:
             start.startable(work, held, each)
             if each in running.ids(held):
                 raise Wrong(f"task {each} runs already; name one that `steering due` names")
+        by = {each: start.of_a_task(work, call.plugin_root, held, each) for each in parts}
         steering = running.tasks_made(held, parts)
-    elif len(parts) == 1:
-        steering = running.aside(held, parts[0], call.stdin(), phase="construction")
+    elif len(parts) == 2 and not any(each.isdigit() for each in parts):
+        part, kind = parts
+        by = {part: [("Best practice", start.of_a_kind(work, call.plugin_root, kind))]}
+        steering = running.aside(held, part, call.stdin(), phase="construction")
+        steering["made"] = [*dict.fromkeys([*steering.get("made", []), kind])]
     else:
-        raise Wrong("give the ids of tasks alone, or one part by a name of your own")
+        raise Wrong(
+            "give the ids of tasks alone, or one part by a name of your own, then the kind of"
+            " what it makes, such as code"
+        )
     kept.written(work, steering)
-    return 0, _scratch(work, parts), ""
+    lines = [
+        _scratch(work, [part]) + "".join(f"{name}: {path}\n" for name, path in practices)
+        for part, practices in by.items()
+    ]
+    return 0, "".join(lines), ""
 
 
 def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:
@@ -243,13 +258,13 @@ def _weigh(work: WorkPlace, call: _Call) -> Answer:
     steering = flow.advanced(steering)
     kept.written(work, steering)
     closed.added(work, over, call.schemas)
-    return _after(work, steering, call.schemas)
+    return _after(work, steering, call)
 
 
-def _after(work: WorkPlace, steering: Steering, schemas: str) -> Answer:
-    lines = _due_lines(work, steering)
+def _after(work: WorkPlace, steering: Steering, call: _Call) -> Answer:
+    lines = _due_lines(work, steering, call.host)
     idle = all(each.startswith("waits\t") for each in lines.splitlines())
-    told = _as_planned(work, steering, schemas) if idle else ""
+    told = _as_planned(work, steering, call.schemas) if idle else ""
     return 0, (MERGE_ASKED if _nears_the_merge(steering) else "") + lines, told
 
 
@@ -269,7 +284,7 @@ def _done(work: WorkPlace, call: _Call) -> Answer:
     steering = flow.advanced(steering)
     kept.written(work, steering)
     closed.added(work, over, call.schemas)
-    code, lines, told = _after(work, steering, call.schemas)
+    code, lines, told = _after(work, steering, call)
     if running.of_its_own(held, part):
         lines = LEARNED + lines
     return code, lines, told
@@ -279,7 +294,7 @@ def _stop(work: WorkPlace, call: _Call) -> Answer:
     schemas = call.schemas
     steering = flow.advanced(running.stopped(kept.held(work, schemas)))
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), _as_planned(work, steering, schemas)
+    return (0, _due_lines(work, steering, call.host), _as_planned(work, steering, schemas))
 
 
 def _say(work: WorkPlace, call: _Call) -> Answer:
@@ -331,13 +346,19 @@ def _signed(work: WorkPlace, call: _Call) -> Answer:
             " ask them, then give each answer by `steering settle`"
         )
     steering = flow.advanced(flow.signed(flow.advanced(held)))
+    changed = unseen.left(work, held, call.host)
+    if changed:
+        raise Wrong(
+            f"no one but its maker has met what changed since the inspection: {', '.join(changed)};"
+            " start the inspector again, which reads that alone"
+        )
     left = todo.left(work.worktree, call.host)
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     kept.written(work, steering)
     scratch.removed(work)
-    return 0, MERGE_ASKED + _due_lines(work, steering), ""
+    return 0, MERGE_ASKED + _due_lines(work, steering, call.host), ""
 
 
 def _start(work: WorkPlace, call: _Call) -> Answer:
@@ -347,7 +368,12 @@ def _start(work: WorkPlace, call: _Call) -> Answer:
     before = _folders(work, parts)
     try:
         for part in _rns_own_first(parts):
-            steering, line = start.started(work, steering, part, call.stdin, call.plugin_root)
+            if part == "inspector":
+                steering, line = start.inspection_started(
+                    work, steering, call.plugin_root, call.host
+                )
+            else:
+                steering, line = start.started(work, steering, part, call.stdin, call.plugin_root)
             start.keep_what_stood(work, steering, part, call.host)
             lines.append(line)
     except Wrong:
@@ -371,7 +397,7 @@ def _folders(work: WorkPlace, parts: Sequence[str]) -> set[str]:
 def _due(work: WorkPlace, call: _Call) -> Answer:
     _aligned(work, call.plugin_root)
     steering = flow.advanced(kept.held(work, call.schemas))
-    return 0, _due_lines(work, steering), _as_planned(work, steering, call.schemas)
+    return (0, _due_lines(work, steering, call.host), _as_planned(work, steering, call.schemas))
 
 
 def _as_planned(work: WorkPlace, steering: Steering, schemas: str) -> str:
@@ -381,9 +407,10 @@ def _as_planned(work: WorkPlace, steering: Steering, schemas: str) -> str:
     return OF_THEN.format(*since)
 
 
-def _due_lines(work: WorkPlace, steering: Steering) -> str:
+def _due_lines(work: WorkPlace, steering: Steering, host: Host) -> str:
     begun = {each["id"] for each in steering["tasks"] if rounds.begun(work, each["id"])}
-    return "".join(f"{each}\n" for each in due.due(steering, begun))
+    seen = unseen.left(work, steering, host) == []
+    return "".join(f"{each}\n" for each in due.due(steering, begun, seen))
 
 
 _SUBCOMMANDS = {

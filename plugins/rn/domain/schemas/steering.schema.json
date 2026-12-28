@@ -245,6 +245,19 @@
    "type": "string",
    "minLength": 1
   },
+  "made": {
+   "description": "The kind of each part that the orchestrator made by itself with no plan holding it, for the inspector to read by, as no closed task tells it. Absent where it made none.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "inspected": {
+   "description": "The commit that the last inspection read, so that the next reads only what changed since. Absent where none has ended.",
+   "type": "string",
+   "minLength": 1
+  },
   "running": {
    "description": "Each part of the work that runs now, from its start until it ends, or a stop. Absent where none does.",
    "type": "array",
@@ -278,6 +291,11 @@
      "phase": {
       "description": "The phase that the part goes on in, for one that the orchestrator makes by itself before any plan holds it.",
       "$ref": "#/definitions/phase/properties/phase"
+     },
+     "commit": {
+      "description": "The commit that stood as the inspector started, which it reads.",
+      "type": "string",
+      "minLength": 1
      }
     }
    }

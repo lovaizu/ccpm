@@ -8,7 +8,7 @@ from steering.pending import held_back, plan_due, unplanned
 from steering.phases import standing, takes
 
 
-def due(steering: Steering, begun: set[str]) -> list[str]:
+def due(steering: Steering, begun: set[str], inspected: bool = False) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
     asks = [
@@ -16,7 +16,7 @@ def due(steering: Steering, begun: set[str]) -> list[str]:
         for number, each in enumerate(designing.undecided(steering), 1)
     ]
     first = [*asks, *_tried_first(steering), *_asked_first(steering)]
-    return [*first, *_phase(steering), *cut, *tasks]
+    return [*first, *_phase(steering, inspected), *cut, *tasks]
 
 
 def _tried_first(steering: Steering) -> list[str]:
@@ -31,7 +31,7 @@ def _asked_first(steering: Steering) -> list[str]:
     return [*design, "start\tdecomposer"] if plan_due(steering) else design
 
 
-def _phase(steering: Steering) -> list[str]:
+def _phase(steering: Steering, inspected: bool) -> list[str]:
     phase = standing(steering["flow"])
     if phase is not None and phase["phase"] == "inception":
         agree = "agree\tthe purpose, the intent, or the way with the user"
@@ -43,8 +43,8 @@ def _phase(steering: Steering) -> list[str]:
     left = any(each["phase"] == "inspection" for each in steering["tasks"])
     if phase["phase"] != "inspection" or left:
         return []
-    runs = running.ids(steering)
-    return [f"start\t{each}" for each in running.INSPECTS if each not in runs]
+    over = {*running.ids(steering), *(["inspector"] if inspected else [])}
+    return [f"start\t{each}" for each in running.INSPECTS if each not in over]
 
 
 def _tasks(steering: Steering, begun: set[str]) -> list[str]:

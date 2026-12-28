@@ -44,7 +44,9 @@ def planned(work: WorkPlace, schemas: str) -> None:
 
 def found(work: WorkPlace, role: str, schemas: str) -> None:
     with kept.alone(work):
-        kept.written(work, running.done(kept.held(work, schemas), role))
+        held = kept.held(work, schemas)
+        inspects = role == "inspector"
+        kept.written(work, running.inspected(held) if inspects else running.done(held, role))
 
 
 def untaken(work: WorkPlace, folder: str, record: str, schemas: str) -> Untaken | None:

@@ -64,6 +64,14 @@ def of_its_own(steering: Steering, part: str) -> bool:
     return named or by_itself(steering, part)
 
 
+def inspected(steering: Steering) -> Steering:
+    marked = done(steering, "inspector")
+    for each in steering.get("running", []):
+        if each["part"] == "inspector" and "commit" in each:
+            marked["inspected"] = each["commit"]
+    return marked
+
+
 def aside(steering: Steering, part: str, words: str, phase: str | None = None) -> Steering:
     if part.isdigit() or part in OF_RN:
         raise Wrong(f"{part} is a part of rn's own; start it by `steering start`")

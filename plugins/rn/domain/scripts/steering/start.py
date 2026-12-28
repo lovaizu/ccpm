@@ -13,7 +13,18 @@ from host import Host
 from place import PROBLEM, WorkPlace, schema_folder
 from repository import worktree
 
-from steering import designing, kinds, pending, planning, progress, roles, rounds, running
+from steering import (
+    closed,
+    designing,
+    kinds,
+    pending,
+    planning,
+    progress,
+    roles,
+    rounds,
+    running,
+    unseen,
+)
 from steering.designing import Steering
 from steering.ost import aimed
 from steering.phases import takes
@@ -35,11 +46,7 @@ _STOOD = "stood"
 def started(
     work: WorkPlace, steering: Steering, part: str, stdin: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
-    if part in running.ids(steering):
-        raise Wrong(
-            f"{part} runs already; where its role failed, `steering done` it first, and start it"
-            " again"
-        )
+    _refused_while_running(steering, part)
     if part == "architect":
         marked = designing.asked(steering)
         given = _of_the_whole(work, marked["redesign"]["asked"], ("Design", work.design))
@@ -57,19 +64,58 @@ def started(
         return running.begun(marked, part), _line(part, os.path.dirname(work.plan), given)
     if part in running.OF_RN:
         marked = pending.undivided(steering)
-        return running.begun(marked, part), _of_what_is_made(work, steering, part)
+        return running.begun(marked, part), _of_what_is_made(work, steering)
     return _task_started(work, steering, part, stdin, plugin_root)
 
 
-def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
-    given = [("Work", work.folder), ("Worktree", work.worktree)]
-    if role == "inspector":
-        given.append(("Steering", work.steering))
-    else:
-        purpose = steering.get("purpose", {})
-        given += [("Purpose", purpose.get("what", "")), ("Intent", purpose.get("why", ""))]
-        given.append(("Outcome", steering.get("ost", {}).get("outcome", "")))
-        given.append(("Scratch", scratch.given(work, role)))
+def _refused_while_running(steering: Steering, part: str) -> None:
+    if part in running.ids(steering):
+        raise Wrong(
+            f"{part} runs already; where its role failed, `steering done` it first, and start it"
+            " again"
+        )
+
+
+def inspection_started(
+    work: WorkPlace, steering: Steering, plugin_root: str, host: Host
+) -> tuple[Steering, str]:
+    _refused_while_running(steering, "inspector")
+    commit, earlier = unseen.head(work, host), unseen.inspected(work, steering, host)
+    given = [
+        ("Work", work.folder),
+        ("Worktree", work.worktree),
+        ("Steering", work.steering),
+        *[("Best practice", each) for each in _of_all_made(work, steering, plugin_root)],
+        ("Inspected before", earlier or ""),
+    ]
+    marked = running.begun(pending.undivided(steering), "inspector", commit=commit)
+    return marked, _said("inspector", given)
+
+
+def _of_all_made(work: WorkPlace, steering: Steering, plugin_root: str) -> list[str]:
+    ended = closed.held(work, schema_folder(plugin_root))
+    tasks = [each for each in ended if each["closed"] == "completed"]
+    planned = [each for task in tasks for each in kinds.given(steering["flow"], task)]
+    found = practice.kinds(plugin_root, work.worktree)
+    held = dict.fromkeys([*planned, *steering.get("made", [])])
+    return [found[each] for each in held if each in found]
+
+
+def _of_what_is_made(work: WorkPlace, steering: Steering) -> str:
+    role = "acceptance-tester"
+    purpose = steering.get("purpose", {})
+    given = [
+        ("Work", work.folder),
+        ("Worktree", work.worktree),
+        ("Purpose", purpose.get("what", "")),
+        ("Intent", purpose.get("why", "")),
+        ("Outcome", steering.get("ost", {}).get("outcome", "")),
+        ("Scratch", scratch.given(work, role)),
+    ]
+    return _said(role, given)
+
+
+def _said(role: str, given: list[tuple[str, str]]) -> str:
     said = "; ".join(f"{name}: {' '.join(value.split())}" for name, value in given if value)
     return f"{_AGENT.format(role)}\t{said}\n"
 
@@ -201,11 +247,11 @@ def _of_the_whole(
 def _practices(
     work: WorkPlace, plugin_root: str, steering: Steering, each: dict[str, Any], role: str
 ) -> list[tuple[str, str]]:
-    paths = [_practice(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
+    paths = [of_a_kind(work, plugin_root, kind) for kind in kinds.given(steering["flow"], each)]
     if role != "refactorer":
         return [("Best practice", path) for path in paths]
     return [
-        ("Refactor best practice", _practice(work, plugin_root, each["refactor"])),
+        ("Refactor best practice", of_a_kind(work, plugin_root, each["refactor"])),
         *[("Kind's best practice", path) for path in paths],
     ]
 
@@ -242,7 +288,14 @@ def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
     return folder
 
 
-def _practice(work: WorkPlace, plugin_root: str, kind: str) -> str:
+def of_a_task(
+    work: WorkPlace, plugin_root: str, steering: Steering, task: str
+) -> list[tuple[str, str]]:
+    each = progress.task_of(steering, task)
+    return _practices(work, plugin_root, steering, each, roles.next_role(each))
+
+
+def of_a_kind(work: WorkPlace, plugin_root: str, kind: str) -> str:
     found = practice.kinds(plugin_root, work.worktree)
     if kind not in found:
         raise Wrong(
@@ -257,7 +310,7 @@ def _judges_by(
 ) -> str:
     refactoring = roles.judges_a_refactoring(each)
     made_by = [each["refactor"]] if refactoring else kinds.given(steering["flow"], each)
-    read = {kind: practice.read(_practice(work, plugin_root, kind)) for kind in made_by}
+    read = {kind: practice.read(of_a_kind(work, plugin_root, kind)) for kind in made_by}
     held: dict[str, Any] = {"goals": practice.judged_by(read)}
     if "ost" in steering:
         solution = aimed(steering["ost"]["opportunities"]) or {"solution": "", "assumptions": []}

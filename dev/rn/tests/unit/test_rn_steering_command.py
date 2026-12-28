@@ -1802,6 +1802,100 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
     )
 
 
+def inspector_ends(work: WorkPlace) -> None:
+    given = {"agent_type": "rn:inspector", "last_assistant_message": f"none\n{work.folder}"}
+    assert role_main(["ended"], json.dumps(given), rn_files.RN) == (0, "", "")
+
+
+def committed(work: WorkPlace, files: dict[str, str]) -> None:
+    write_files(work.worktree, files)
+    git(work.worktree, "add", "-A")
+    git(work.worktree, "commit", "-q", "-m", "change")
+
+
+def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
+    made: WorkPlace,
+) -> None:
+    """Given a work in its inspection, whose inspector has ended.
+    When what's due is asked, a mend is committed, the work is signed, and the inspector is started
+    and ends again.
+    Then the inspector is due only from the mend until its new end, the signing is refused in
+    between, naming the mended file, and the second start names the commit that the first read, so
+    that each inspection reads less than the one before and the inspections come to an end."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    first = git(made.worktree, "rev-parse", "HEAD").strip()
+    assert "Inspected before" not in call(made, "start", "inspector")[1]
+    inspector_ends(made)
+    tester = (0, "start\tacceptance-tester\n", "")
+    assert call(made, "due") == tester
+    committed(made, {"src/total.py": "TOTAL = 1\n"})
+    assert call(made, "due") == (0, INSPECT, "")
+    code, _, err = call(made, "mark", "signed")
+    assert (code, "the inspection: src/total.py;" in err) == (1, True)
+    assert f"; Inspected before: {first}\n" in call(made, "start", "inspector")[1]
+    inspector_ends(made)
+    assert call(made, "due") == tester
+    assert call(made, "mark", "signed")[0] == 0
+
+
+def test_what_no_one_wrote_for_the_product_calls_for_no_new_inspection(made: WorkPlace) -> None:
+    """Given a work whose inspector has ended, in a repository that marks its build's output as
+    generated.
+    When the work's record, a lock file, the build's output, and what main brings by a merge change.
+    Then the inspector isn't due."""
+    committed(made, {".gitattributes": "dist/** linguist-generated\n"})
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    inspector_ends(made)
+    git(made.worktree, "checkout", "-q", "-b", "other")
+    committed(made, {"other.py": "OTHER = 1\n"})
+    git(made.worktree, "checkout", "-q", "-")
+    written = {"dist/page.js": "1", "mise.lock": "1", "app/package-lock.json": "{}"}
+    committed(made, {**written, f"{FOLDER}/note.md": "A note.\n"})
+    git(made.worktree, "merge", "-q", "--no-edit", "other")
+    assert call(made, "due") == (0, "start\tacceptance-tester\n", "")
+
+
+def test_a_rewritten_branch_is_inspected_whole_again(made: WorkPlace) -> None:
+    """Given a work whose inspector has ended.
+    When the commit that it read is rewritten.
+    Then the inspector is due, the signing is refused, and its start names no commit read before."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    inspector_ends(made)
+    git(made.worktree, "commit", "-q", "--amend", "-m", "rewritten")
+    assert call(made, "due") == (0, INSPECT, "")
+    code, _, err = call(made, "mark", "signed")
+    assert (code, "all of it" in err) == (1, True)
+    assert "Inspected before" not in call(made, "start", "inspector")[1]
+
+
+def test_the_maker_and_the_inspector_get_the_best_practice_of_each_kind_the_users_first(
+    made: WorkPlace,
+) -> None:
+    """Given a closed task of the kind code, a canceled one of the kind prompt, one of a kind that
+    rn no longer has, and the user's own best practice for the kind readme.
+    When the orchestrator makes a readme that no plan holds, and then the inspector starts.
+    Then the orchestrator gets the user's best practice, and the inspector gets the code's of rn and
+    the user's for the readme alone."""
+    own = os.path.join(made.worktree, ".rn", "best-practices", "readme")
+    write_files(own, {"best-practice.json": "{}"})
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    task = {**rn_files.tasks()[0], "kind": "code", "closed": "completed"}
+    others = [
+        {**task, "id": "008", "kind": "prompt", "closed": "canceled"},
+        {**task, "id": "009", "kind": "poem"},
+    ]
+    rn_files.write_json(made.closed, {"tasks": [task, *others]})
+    given = call(made, "make", "guide", "readme", words="案内: 使い方を伝えるため")
+    scratch = f"Scratch: {scratch_of(made, 'guide')}\n"
+    assert given == (0, f"{scratch}Best practice: {own}\n", "")
+    call(made, "done", "guide")
+    line = call(made, "start", "inspector")[1]
+    kinds = f"Best practice: {practice_of('code')}; Best practice: {own}\n"
+    assert line.endswith(f"; Steering: {made.steering}; {kinds}")
+
+
 def test_a_start_refused_leaves_no_task_begun(made: WorkPlace) -> None:
     """Given the walkthrough's steering, whose command can start.
     When the command is started with an id that no task has.
@@ -1847,12 +1941,12 @@ def test_what_the_way_tries_first_is_due_until_it_begins_and_shows_as_constructi
     assert call(made, "aim", words=json.dumps(aim))[0] == 0
     first = f"first\t{way['what']}\n"
     assert call(made, "due")[1].startswith(f"{first}start\tarchitect\n")
-    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため")[0] == 0
+    assert call(made, "make", "draft", "code", words="一枚の下書き: 早く確かめるため")[0] == 0
     assert first not in call(made, "due")[1]
     said = call(made, "say")[1]
     assert "› **[構築]** ›" in said.splitlines()[0]
     assert "- 一枚の下書き: 早く確かめるため" in said
-    assert call(made, "make", "draft", words="2回目の下書き: 1回目は字が欠けたため")[0] == 0
+    assert call(made, "make", "draft", "code", words="2回目の下書き: 1回目は字が欠けたため")[0] == 0
     said = call(made, "say")[1]
     assert ("› **[構築]** ›" in said, "- 2回目の下書き: 1回目は字が欠けたため" in said) == (
         True,
@@ -1867,7 +1961,7 @@ def test_the_message_tells_what_the_record_may_lack_before_it_is_said(made: Work
     Then it's told to put in what waits for an answer only while nothing is asked, and each time to
     say anew what the draft is for where that has changed."""
     steering(made, rn_files.steering())
-    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため")[0] == 0
+    assert call(made, "make", "draft", "code", words="一枚の下書き: 早く確かめるため")[0] == 0
     told = [call(made, "say", words=words)[2] for words in ("", "円で印刷しますか?", "")]
     assert ["nothing waits for an answer" in each for each in told] == [True, False, False]
     assert all("It gives draft as said when last named" in each for each in told)
@@ -1882,7 +1976,8 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     what waited for it can start."""
     steering(made, rn_files.steering())
     scratch = f"Scratch: {scratch_of(made, rn_files.COMMAND_ID)}\n"
-    assert call(made, "make", rn_files.COMMAND_ID) == (0, scratch, "")
+    code = f"Best practice: {practice_of('code')}\n"
+    assert call(made, "make", rn_files.COMMAND_ID) == (0, scratch + code, "")
     assert rn_files.held_steering(made)["running"] == [
         {"part": rn_files.COMMAND_ID, "role": "orchestrator"}
     ]
@@ -1984,17 +2079,31 @@ def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: Work
         (("aside", "acceptance-tester"), "調査: 作り直さないため", "a part of rn's own"),
         (("aside", "search"), "調査", "the user would see nothing"),
         (("make", "002", "draft"), "", "the ids of tasks alone, or one part"),
+        (("make", "draft"), "下書き: 早く確かめるため", "then the kind of what it makes"),
+        (
+            ("make", "draft", "poem"),
+            "下書き: 早く確かめるため",
+            "no best practice of the kind 'poem'",
+        ),
         (("done", "inspector"), "", "no part 'inspector' runs; name one that does: none"),
     ],
-    ids=["a-task", "a-role", "no-purpose-of-it", "a-task-and-a-part", "not-running"],
+    ids=[
+        "a-task",
+        "a-role",
+        "no-purpose-of-it",
+        "a-task-and-a-part",
+        "no-kind",
+        "an-unknown-kind",
+        "not-running",
+    ],
 )
 def test_a_part_that_can_not_run_or_end_is_refused_and_changes_nothing(
-    made: WorkPlace, argv: tuple[str, str], words: str, says: str
+    made: WorkPlace, argv: tuple[str, ...], words: str, says: str
 ) -> None:
     """Given the walkthrough's steering with nothing running.
     When a task's id or a role of rn's is put aside, or a part with no words for what it's for, a
-    task and a part of the orchestrator's own are made at once, or a part that doesn't run is said
-    done.
+    task and a part of the orchestrator's own are made at once, a part of its own is made with no
+    kind or one that rn doesn't have, or a part that doesn't run is said done.
     Then it gives 1 saying why, and changes nothing."""
     steering(made, rn_files.steering())
     code, _, err = call(made, *argv, words=words)
