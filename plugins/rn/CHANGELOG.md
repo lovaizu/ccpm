@@ -25,6 +25,7 @@
 
 ### Fixed
 
+- When rn asks you to merge, it leaves the pull request a draft for you to mark ready. It could mark it ready by itself before.
 - If rn finishes every task before you agree to the way, its message now counts what's left to check before the merge, instead of saying that it hasn't divided the work yet.
 
 ## [0.20.0] - 2026-12-28
