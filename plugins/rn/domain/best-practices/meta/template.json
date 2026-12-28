@@ -1,5 +1,5 @@
 {
- "DELETE_TEMPLATE_COMMENT": "<users>: who uses the deliverable, such as `the developer`. <achieve what>: what they achieve with it. <ext>: the deliverable's own format, such as `md`. <trouble>: what the users are at a loss with when they have no good deliverable of the kind, in one or two sentences. Each list is empty where there's none.",
+ "DELETE_TEMPLATE_COMMENT": "<users>: who uses the deliverable, such as `the developer`. <achieve what>: what they achieve with it. <ext>: the deliverable's own format, such as `md`. <trouble>: what the users are at a loss with when they have no good deliverable of the kind, in one or two sentences. Each list is empty where there's none. `template` is left out where the deliverable has no form of its own.",
  "goal": {
   "what": "<Users> <achieve what>.",
   "critical_success_factors": [
@@ -8,7 +8,7 @@
     "what": "<State>.",
     "necessary_conditions": [
      {
-      "DELETE_TEMPLATE_COMMENT": "One for each state of the deliverable that its critical success factor needs, with the practice that meets it. <section>: each heading of the template that holds the condition, as written there, or `the whole` where the whole deliverable holds it. <question>: the state, as a yes-or-no question about the deliverable. <gives>: what the condition gives the users. <source>: the widely accepted source that the condition rests on, with its link where it has one, or the source it departs from and why. Items: in the order the maker takes them. <item>: the decision, the step, or the check. <case>: when the item applies. Optional.",
+      "DELETE_TEMPLATE_COMMENT": "One for each state of the deliverable that its critical success factor needs, with the practice that meets it. <section>: each heading of the template that holds the condition, as written there, or `the whole` where the whole deliverable holds it. <question>: the state, as a yes-or-no question about the deliverable. <gives>: what the condition gives the users. <source>: the widely accepted source that the condition rests on, with its link where it has one, or the source it departs from and why, or that no source speaks of the state, with what showed the need. Items: in the order the maker takes them. <item>: the decision, the step, or the check. <case>: when the item applies. Optional.",
       "id": "N<n>",
       "about": "<section>, <section>",
       "what": "<Question>?",

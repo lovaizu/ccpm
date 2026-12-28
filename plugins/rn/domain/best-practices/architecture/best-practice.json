@@ -97,13 +97,14 @@
      {
       "id": "N8",
       "about": "Components",
-      "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it and for how long?",
-      "why": "State that no component holds is read or kept again by each part that needs it, which costs time at each use and lets the copies disagree. No source that this rests on asks for such a table; a product built without it showed the need, as one of its pages made 97 calls to an outside service for one value.",
+      "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it, for how long, and why it's held?",
+      "why": "State that no component holds is read or kept again by each part that needs it, which costs time at each use and lets the copies disagree. No source that this rests on asks for such a table; a product built without it showed the need, as one of its pages made 97 calls to an outside service for one value. Why it's held tells a developer whether it may go, as Ben Moseley and Peter Marks's [Out of the Tar Pit](https://curtclifton.net/papers/MoseleyMarks06a.pdf) keeps only the state that the users' needs or a stated gain call for.",
       "items": [
        "To find the state, ask what several parts need that a developer of one of them, seeing only the roles, would read or keep there again, such as what the product reads from a service outside it. Leave what one component keeps for itself, such as a lock, to its code.",
        "So that a new setting or file leaves the table as it is, name the state by its kind, such as `the user's settings`, never each value of it.",
        "So that each kind has one holder, give it to the component that answers for it, and have the others get it from there.",
-       "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request, the life of the process, or until the user deletes it."
+       "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request, the life of the process, or until the user deletes it.",
+       "To settle why it's held, ask whether it could be read or worked out again when it's used. Where it could, hold it only for a gain that you can name, such as a call to a slow service that would otherwise repeat, and else drop it."
       ]
      },
      {
@@ -162,7 +163,7 @@
      {
       "id": "N13",
       "about": "Test strategy",
-      "what": "Does Test strategy give, in its table alone, each check that the test strategy guide says to pick always, each other whose condition in the guide the product meets in bringing its user stories about, and no more, each with its test target, its kind, when it runs, and its criterion for a quality or what it measures for a benchmark?",
+      "what": "Does the table of Test strategy, with nothing beside it, have one row for each check that the test strategy guide says to pick always, one for each other check whose condition in the guide the product meets in bringing its user stories about, and no other row? Does each row give the check's test target, its kind, when it runs, and its criterion where it's a quality or what it measures where it's a benchmark?",
       "why": "A failure that no test looks for reaches the users unseen, and a pass or fail decides only where its criterion is set before the case is written. It's the choice of test levels and types with their exit criteria of a test strategy in the [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), kept to the checks that decide something here.",
       "items": [
        "To know what each check is for and when it's worth its cost, read [the test strategy guide](test-strategy-guide.md) to its end.",

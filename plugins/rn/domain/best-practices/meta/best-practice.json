@@ -65,9 +65,10 @@
      {
       "id": "N5",
       "about": "template",
-      "what": "Does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form?",
+      "what": "Where the deliverable has a form of its own, does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form? Where it has none, is there no template, and does each `about` name `the whole`?",
       "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it. [DITA](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part3-all-inclusive.html) likewise fixes the parts that each type of topic holds.",
       "items": [
+       "To tell whether the kind takes a template, ask whether its deliverable has a form of its own. Where it has none, such as a refactoring, which keeps the form of what it refactors, give no template, name `the whole` in each condition's `about`, and skip the rest of these steps.",
        "Open three or more deliverables of the kind made for different products, from the repository or from a search of the web, such as the READMEs of popular plugins on GitHub.",
        "Take the format that those deliverables share as the deliverable's format, such as Markdown for a README. Where they differ, take the format that the tool or code that reads the deliverable takes, such as JSON for a file that a program loads.",
        "Run `git ls-files '*.schema.json'`, and read the title and description of each JSON Schema that it lists.",
@@ -94,7 +95,7 @@
        "Write in `why`, in one or two sentences, what the condition gives the users.",
        "List the items in the order the maker takes them on site: each decision, since the maker settles the work's decisions before it makes the deliverable, then each step, and last, only where the condition's own question doesn't already say how to check it, how to check the result from the users' side, such as asking whether a newcomer can say the point back.",
        "Write each item in positive form, as what to do toward the condition's state, such as `Name the problem that the users' objective holds` in place of `Don't list every problem`, since a maker aims at what a step names, and a ban names nothing to aim at.",
-       "Write each item as what it's for, then an act on something that the maker has, such as a file, a list, or a command, with the question to think through toward the condition's state and, where there are options, the criterion that picks the one bringing the people closer, such as `To name what the readers come for, list the key results agreed for the product` in place of `Consider the quality characteristics`, since a maker who knows what an act is for judges a case that the act doesn't name.",
+       "Write each item as what it's for, then an act on something that the maker has, such as a file, a list, or a command, with the question to think through toward the condition's state and, where there are options, the criterion that picks the one bringing the people closer, such as `To name what the readers come for, list what the product's users want to reach, from whatever there says it` in place of `Consider the quality characteristics`, since a maker who knows what an act is for judges a case that the act doesn't name.",
        "Give an example from the deliverable's kind only where the act alone would leave the maker unsure what to open or what to write, such as the form of a sentence it must write, since an example beside a plain act is one more line to read past. Name a language or a tool only as such an example, so that each deliverable's plan chooses its own.",
        "Ask of each item whether the maker of this kind takes it while making a deliverable of the kind, with the decisions agreed for it and what the repository already holds. Where another kind's maker takes it, such as an item on trusting a model that judges a run, where this kind has no run to judge, take it out, for that kind's best practice to hold, since a maker opens no best practice of another kind.",
        "So that each way of working stands in one place, write in the items only what a maker of this kind does that a maker of another kind doesn't, and write how this kind of deliverable is tried in `trial` alone.",
@@ -140,7 +141,7 @@
        "To play a use of the kind, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
        "So that the deliverable is tried as it's used, name what is run or read for real, such as the code called through its interface, and what only reading can judge.",
        "To test a doubt without trying the whole again, say in `pinpoint` for the kind what the one place is and what is run there, such as one test with the input in doubt.",
-       "To check the best practice itself, make a deliverable by it alone, with no other best practice or deliverable that another one makes, try it as `play` says, and where its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
+       "To mend the best practice where a try by `play` shows its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
       ]
      }
     ]

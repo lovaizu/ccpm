@@ -34,10 +34,10 @@
      {
       "id": "N2",
       "about": "Non-goals",
-      "what": "Does the README list each thing that a reader bringing the role's work would count on the product to do but it doesn't, and only those whose lack would turn away a reader who needs them?",
+      "what": "Does the README list each thing that a reader who brings the work that the opening names would count on the product to do but it doesn't, and only those whose lack would turn away a reader who needs them?",
       "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it. No standard for READMEs asks for it. It takes the non-goals of [design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), things that could reasonably be goals but are chosen not to be, to the reader, who otherwise expects them.",
       "items": [
-       "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader bringing the role's work to this product would count on too.",
+       "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader who brings that work to this product would count on too.",
        "Add what the opening's benefit leads a reader to expect on the way to that end, such as undoing its changes, from a tool that edits files.",
        "Where the product has an issue tracker, add each request it closed without doing, such as one labeled `wontfix`.",
        "For each expectation, find whether the product meets it, in its commands and settings in the manifest and code, or by trying it.",
