@@ -277,7 +277,7 @@
    }
   },
   "asks": {
-   "description": "All that the user is to do now, in their language, as the last message said it, until they've done it.",
+   "description": "All that the user is to do now, in their language, as the last message said it, until they've done it, what waits with whoever answers for them among it.",
    "type": "string",
    "minLength": 1
   }

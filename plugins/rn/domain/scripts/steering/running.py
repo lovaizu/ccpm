@@ -65,11 +65,10 @@ def by_itself(steering: Steering, part: str) -> bool:
 
 def aside(steering: Steering, part: str, words: str, phase: str | None = None) -> Steering:
     """A part that writes no result of its own, such as a search or a role-play, or that makes
-    something of the work before any plan holds it, in the phase given."""
+    something of the work before any plan holds it, in the phase given. Named again while it runs,
+    it takes the new words, as a result may change what it goes on for."""
     if part.isdigit() or part in OF_RN:
         raise Wrong(f"{part} is a part of rn's own; start it by `steering start`")
-    if part in ids(steering):
-        raise Wrong(f"{part} runs already; where it failed, `steering done` it first")
     # Japanese writes the colon at full width.
     name, _, what_for = (
         each.strip() for each in " ".join(words.split()).replace("\uff1a", ": ", 1).partition(": ")
@@ -79,6 +78,8 @@ def aside(steering: Steering, part: str, words: str, phase: str | None = None) -
             f"the user would see nothing of what {part!r} is for; give on stdin, in the language of"
             " the talk, its short name, then `: `, then what it's for in a few words"
         )
+    had = next((each for each in steering.get("running", []) if each["part"] == part), {})
+    phase = phase or had.get("phase")
     said = {"name": name, "for": what_for, **({"phase": phase} if phase else {})}
     marked = begun(steering, part, **said)
     if "way" in marked.get("flow", {}):

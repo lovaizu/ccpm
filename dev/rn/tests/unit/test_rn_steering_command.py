@@ -1441,17 +1441,16 @@ def test_a_task_that_runs_is_not_due_and_not_started_again(made: WorkPlace) -> N
 def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> None:
     """Given a work in its inspection with no task left.
     When the acceptance-tester is started and a search, with its name and what it's for, is put
-    aside, each twice, then each is said done.
-    Then each second time is refused, the acceptance-tester isn't due while it runs, and it's due
-    again after."""
+    aside, each twice, the search in other words, then each is said done.
+    Then the second acceptance-tester is refused, the search takes its new words, the
+    acceptance-tester isn't due while it runs, and it's due again after."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     assert call(made, "start", "acceptance-tester")[0] == 0
     assert aside(made, "search", "調査：作り直さないため\n") == (0, "", "")
     code, _, err = call(made, "start", "acceptance-tester")
     assert (code, "acceptance-tester runs already" in err) == (1, True)
-    code, _, err = aside(made, "search", "調査: 作り直さないため")
-    assert (code, "search runs already" in err) == (1, True)
-    search = {"part": "search", "name": "調査", "for": "作り直さないため"}
+    assert aside(made, "search", "2回目の調査: 1回目で見つからなかったため") == (0, "", "")
+    search = {"part": "search", "name": "2回目の調査", "for": "1回目で見つからなかったため"}
     assert held(made)["running"] == [{"part": "acceptance-tester"}, search]
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
@@ -1525,6 +1524,25 @@ def test_what_the_way_tries_first_is_due_until_it_begins_and_shows_as_constructi
     said = call(made, "say")[1]
     assert "› **[構築]** ›" in said.splitlines()[0]
     assert "- 一枚の下書き: 早く確かめるため" in said
+    assert call(made, "make", "draft", words="2回目の下書き: 1回目は字が欠けたため") == (0, "", "")
+    said = call(made, "say")[1]
+    assert ("› **[構築]** ›" in said, "- 2回目の下書き: 1回目は字が欠けたため" in said) == (
+        True,
+        True,
+    )
+    assert "早く確かめるため" not in said
+
+
+def test_the_message_tells_what_the_record_may_lack_before_it_is_said(made: WorkPlace) -> None:
+    """Given a work with nothing asked, where a draft of the orchestrator's own runs.
+    When `steering say` is given nothing, then a question, then nothing again.
+    Then it's told to put in what waits for an answer only while nothing is asked, and each time to
+    say anew what the draft is for where that has changed."""
+    steering(made, rn_files.steering())
+    assert call(made, "make", "draft", words="一枚の下書き: 早く確かめるため") == (0, "", "")
+    told = [call(made, "say", words=words)[2] for words in ("", "円で印刷しますか?", "")]
+    assert ["nothing waits for an answer" in each for each in told] == [True, False, False]
+    assert all("It gives draft as said when last named" in each for each in told)
 
 
 def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan(
