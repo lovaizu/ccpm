@@ -13,7 +13,8 @@ const DICTIONARIES = { en: flatten(en), ja: flatten(ja) };
 
 export function browsersLanguage(): Language {
   const tag = typeof navigator === "undefined" ? "" : navigator.language;
-  return tag.split("-")[0]?.toLowerCase() === "ja" ? "ja" : "en";
+  const primary = tag.split("-")[0]?.toLowerCase();
+  return LANGUAGES.find((language) => language === primary) ?? "en";
 }
 
 export function nextLanguage(name: Language): Language {

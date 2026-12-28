@@ -1,8 +1,8 @@
 import { createSignal, Show } from "solid-js";
-import ActionMenu, { type Action } from "../../elements/ActionMenu";
-import Gauge from "../../elements/Gauge";
+import ActionMenu, { type Action } from "./ActionMenu";
+import Gauge from "./Gauge";
 import Spinner from "../../elements/Spinner";
-import { showError } from "../../elements/notices";
+import { showError } from "../../elements/notices/notices";
 import { useWords, type Words } from "../../i18n/words";
 import type { Session } from "../../../../../plugins/spot/contract/session";
 

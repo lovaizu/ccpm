@@ -94,6 +94,17 @@ The user stories that these choices bring about are in [the product vision](PROD
 
 Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 
+`features/feedback/pageMoves.ts` alone moves the page, or a card, as a card opens, a reply arrives,
+or a form opens:
+
+| Case | What moves | Why |
+|---|---|---|
+| A form is made, with its field | The field takes the focus, and the browser brings it into view. | The user types at once. |
+| What an open card draws changes, as when a reply arrives | The card's own list goes to its newest message, and the page stays. | The user keeps their place in the file. |
+| A card opens | The page brings the card into view, no farther than it must. | The user sees what they opened. |
+| The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
+| The cards beside one element change | Their box stays, as its key is the element's, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
+
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
 measured height or a button's wait, lives in that part while it's drawn and has no row here. Each
 other state has its row here, with why it's held.
@@ -124,6 +135,9 @@ other state has its row here, with why it's held.
 | The Review as the mod last read it | mod | As long as the session's process | A Work waiting on its File still gets the Review after the server stops. |
 | The server's address and token | mod | Until `/spot:dn`, through `claude --resume` | The page left open reaches the server that starts again. |
 | The token, and the language and color scheme shown | page, in App | While the page is open | Requests carry the token, and a choice shows before the server keeps it. |
+| The Threads, the Session status, and spot's version as the server last told them | page, in App | While the page is open | Each event changes one of them, and every part shows the same one. |
+| What the server's first `ready` hands Page | page, in App | While the page is open | A server linked again leaves Page, and what the user does on it, standing. |
+| Who hears each change of a File, and each Thread that's gone | page, in App | While each hearer is there | A part reads its File again at its change, and Page drops the drafts of a Thread that's gone. |
 | The models shown, and the change of a model under way | page, in App | While the page is open | Each change of a model turns from what the server holds after the change before. |
 | The value last sent to each path, not yet answered | page, in App's client of the server | Until the server answers | The next value waits for it, so that the server keeps the last one sent. |
 | Whether the link to the server stands, and the Commands that wait for their results | page, in App | While the page is open | A lost link is told once, a Command waits for the link, and its result may come before the server answers the Command. |
@@ -132,11 +146,13 @@ other state has its row here, with why it's held.
 | The View, the pane widths shown, and whether the file list is hidden | page, in Page | While the page is open | The page follows the user's acts before the server keeps them. |
 | The kept file, mode, and card that the page has yet to open | page, in Page | Until each opens, or the user goes elsewhere | A later choice of the user's holds over the kept one. |
 | What the user is writing | page, in Page | Until the server has kept it, the user drops it, or the page reloads | No one else has the user's words until they're sent. |
+| Whether Translate is on | page, in Page | Until the user picks another file or mode | A Translation takes time and usage, so the user asks for it for what they're reading. |
+| The heading of an opened link, not yet scrolled to | page, in Page | Until the File that holds it is drawn | The link is followed before its File is there. |
 | Translations and Names | page, in Page | Until the browser's storage fills | Asking the model again costs time and usage. |
 | The Translations still coming or unfinished, and the Names asked for | page, in Page | While the page is open | The browser's storage keeps only whole Translations, so none is asked for twice while it's coming, and an unfinished one can be asked for again. |
 | The passages that wait for a turn to be asked | page, in Page | Until each is sent | Only a few requests go at once, so that a long File sends no burst that the API's rate limit turns away. |
 | Why Translations failed, as already told | page, in Page | Until the user asks for a File again | Every passage of a File fails alike, so the user hears the reason once. |
-| The libraries that draw code, diagrams, formulas, emoji, and front matter | page, in the Feature or UI component that draws with it | While the page is open | Each loads only once it's needed, and then serves every other part that needs it. |
+| The libraries that draw code, diagrams, formulas, emoji, and front matter, with the count of diagrams drawn and the watch of the color scheme | page, in the Feature or UI component that draws with it | While the page is open | Each loads or starts only once it's needed, and then serves every other part that needs it, and each diagram takes an id of its own. |
 
 ### Flows
 
@@ -259,8 +275,15 @@ dev/spot/                    what only spot's developers need
 │   ├── page/                Page: its state
 │   ├── translation/         Page: its translations
 │   ├── features/            Feature
-│   │   └── kinds/           each file kind, in a folder of its own
+│   │   ├── kinds/           each file kind, in a folder of its own
+│   │   └── prose/           a File's or Diff's prose, made ready to translate and put back
 │   ├── elements/            UI component
+│   │   ├── images/          an image, and what stands where one isn't shown
+│   │   ├── lane/            what the lane of threads and its cards are drawn with
+│   │   ├── markdownView/    what draws Markdown
+│   │   ├── notices/         what tells the user that something happened
+│   │   ├── panes/           the page's panes and their headers
+│   │   └── picking/         a part that the user picks by its line
 │   ├── api/                 the client of the server
 │   └── i18n/                the page's words
 ├── packages/                the build of plugins/spot/packages/

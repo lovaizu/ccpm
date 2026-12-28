@@ -5,8 +5,8 @@ import type {
   State,
   Thread,
 } from "../../../../../plugins/spot/contract/thread";
-import type { FileLinks } from "../../elements/Markdown";
-import type { ReadImage } from "../../elements/FileImage";
+import type { FileLinks } from "../../elements/markdownView/Markdown";
+import type { ReadImage } from "../../elements/images/FileImage";
 import type { Choice } from "./choices";
 
 export type KeyAction = "send" | "newline";

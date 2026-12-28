@@ -182,9 +182,13 @@ const OnDiff = JsonObject({
   ),
 });
 
+function hasSideAsItsDiffSays(lines: LineRange, onDiff: boolean): boolean {
+  return (lines.side !== undefined) === onDiff;
+}
+
 export function onDiffIn(params: Record<string, unknown>, lines: LineRange | undefined): boolean {
   const onDiff = parsed(OnDiff, params).diff === true;
-  if (lines !== undefined && (lines.side !== undefined) !== onDiff) {
+  if (lines !== undefined && !hasSideAsItsDiffSays(lines, onDiff)) {
     throw new WrongMessage(
       'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither',
     );
@@ -269,9 +273,7 @@ const threadSchemaOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(
     }),
     v.check(({ path, lines }) => path !== undefined || lines === undefined),
     v.check(({ path, diff }) => diff === undefined || path !== undefined),
-    v.check(
-      ({ diff, lines }) => lines === undefined || (lines.side !== undefined) === (diff === true),
-    ),
+    v.check(({ diff, lines }) => lines === undefined || hasSideAsItsDiffSays(lines, diff === true)),
   );
 
 export const Thread = threadSchemaOf(Exchange);

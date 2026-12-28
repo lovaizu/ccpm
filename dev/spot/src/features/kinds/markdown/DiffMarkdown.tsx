@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { For } from "solid-js";
-import type { TranslationOf } from "../../../elements/Markdown";
+import type { TranslationOf } from "../../../elements/markdownView/Markdown";
 import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import { MarkdownSheet, type PickedFile, PickedMarkdown } from "../../sheet/PickedMarkdown";
 import type { RenderedDiff } from "./renderedDiff";

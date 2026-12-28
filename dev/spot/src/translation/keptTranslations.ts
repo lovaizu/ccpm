@@ -6,7 +6,7 @@ import {
   WAY_OF_NAMES,
   WAY_OF_PASSAGES,
 } from "../../../../plugins/spot/contract/translation";
-import type { FileProse } from "../features/sheet/fileProse";
+import type { FileProse } from "../features/prose/fileProse";
 
 export type Written = Pick<PassageAsked, "language" | "model"> & Pick<FileProse, "path" | "form">;
 

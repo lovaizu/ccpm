@@ -1,7 +1,7 @@
 import { type ChangeObject, diffWords } from "diff";
 import type { PhrasingContent } from "mdast";
 import { toString } from "mdast-util-to-string";
-import type { Change } from "../../../elements/rendered";
+import type { Change } from "../../../elements/markdownView/rendered";
 
 export type BlockInFile = { block: { children: PhrasingContent[] }; fileText: string };
 

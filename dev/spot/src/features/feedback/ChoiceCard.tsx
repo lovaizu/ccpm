@@ -1,7 +1,7 @@
 import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
-import TextField from "../../elements/TextField";
-import { showError } from "../../elements/notices";
+import TextField from "../../elements/lane/TextField";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import type { Question } from "../../../../../plugins/spot/contract/thread";
 import type { Feedback } from "./feedback";

@@ -11,7 +11,7 @@ import {
 import type { Diff, Keys, PullRequestFiles } from "../../../../plugins/spot/contract/reads";
 import type { Client } from "../api/client";
 import type { Changes } from "../app/changes";
-import { showError } from "../elements/notices";
+import { showError } from "../elements/notices/notices";
 import type { KeyAction } from "../features/feedback/feedback";
 import { useWords } from "../i18n/words";
 
@@ -79,15 +79,15 @@ export function makeReads(client: Client, changes: Changes): Reads {
     return value;
   }
 
-  let isShown = false;
+  let isPullRequestShown = false;
   const { value: pullRequest, target: asking } = createRead(
     () => {
-      isShown = true;
+      isPullRequestShown = true;
       return client.pullRequest();
     },
-    { lazy: true, unobserved: () => (isShown = false) },
+    { lazy: true, unobserved: () => (isPullRequestShown = false) },
   );
-  useReadAgain(asking, () => isShown);
+  useReadAgain(asking, () => isPullRequestShown);
 
   return {
     paths(onDiff) {

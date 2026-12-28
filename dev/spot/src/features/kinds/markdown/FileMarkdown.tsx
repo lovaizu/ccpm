@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import Hint from "../../../elements/Hint";
-import type { TranslationOf } from "../../../elements/Markdown";
+import type { TranslationOf } from "../../../elements/markdownView/Markdown";
 import { useWords } from "../../../i18n/words";
 import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import { MarkdownSheet, type PickedFile, PickedMarkdown } from "../../sheet/PickedMarkdown";

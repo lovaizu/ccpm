@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Refusal } from "../../../../../../plugins/spot/server/domain/refusal";
 import { thrown } from "../../thrown";
 import {
-  addressOf,
+  htmlAddressFor,
   openedBy,
   refusalOf,
 } from "../../../../../../plugins/spot/server/handlers/guard";
@@ -104,31 +104,34 @@ const TOKEN = EXPECTED.token;
 const keyIn = (address: string) => address.split("/")[2];
 
 test("Given an HTML file whose name has a space, when its address is made, then it gets the HTML path, a key of 22 URL-safe characters, and the file's path with each part encoded", () => {
-  expect(addressOf("docs/slides/a b.html", TOKEN)).toMatch(
+  expect(htmlAddressFor("docs/slides/a b.html", TOKEN)).toMatch(
     /^\/html\/[A-Za-z0-9_-]{22}\/docs\/slides\/a%20b\.html$/,
   );
 });
 
 test("Given two HTML files of one folder, when their addresses are made, then both carry the same key", () => {
-  expect(keyIn(addressOf("docs/slides/a.html", TOKEN))).toBe(
-    keyIn(addressOf("docs/slides/b.html", TOKEN)),
+  expect(keyIn(htmlAddressFor("docs/slides/a.html", TOKEN))).toBe(
+    keyIn(htmlAddressFor("docs/slides/b.html", TOKEN)),
   );
 });
 
 test("Given HTML files of two folders, when their addresses are made, then each carries a key of its own", () => {
-  expect(keyIn(addressOf("docs/slides/a.html", TOKEN))).not.toBe(
-    keyIn(addressOf("docs/a.html", TOKEN)),
+  expect(keyIn(htmlAddressFor("docs/slides/a.html", TOKEN))).not.toBe(
+    keyIn(htmlAddressFor("docs/a.html", TOKEN)),
   );
 });
 
 test("Given one HTML file, when servers of two tokens give its address, then each carries a key of its own", () => {
-  expect(addressOf("docs/a.html", TOKEN)).not.toBe(
-    addressOf("docs/a.html", "BAAAAAAAAAAAAAAAAAAAAA"),
+  expect(htmlAddressFor("docs/a.html", TOKEN)).not.toBe(
+    htmlAddressFor("docs/a.html", "BAAAAAAAAAAAAAAAAAAAAA"),
   );
 });
 
 test("Given an HTML file's address, when a file beside or under it is asked by a relative address, then it gives that path and the HTML file's folder", () => {
-  const address = new URL("assets/a%20b.css", `http://spot${addressOf("docs/deck.html", TOKEN)}`);
+  const address = new URL(
+    "assets/a%20b.css",
+    `http://spot${htmlAddressFor("docs/deck.html", TOKEN)}`,
+  );
   expect(openedBy(address.pathname, TOKEN)).toEqual({
     path: "docs/assets/a b.css",
     folder: "docs",
@@ -141,12 +144,15 @@ const OUTSIDE = (path: string) => ({
 });
 
 test("Given a file in a folder beside the HTML file's, when the HTML file asks for it through .., then it is refused, naming the path", () => {
-  const address = new URL("../images/a.png", `http://spot${addressOf("docs/s/deck.html", TOKEN)}`);
+  const address = new URL(
+    "../images/a.png",
+    `http://spot${htmlAddressFor("docs/s/deck.html", TOKEN)}`,
+  );
   expect(thrown(() => openedBy(address.pathname, TOKEN))).toEqual(OUTSIDE("docs/images/a.png"));
 });
 
 test("Given an address that another token made, when it's opened, then it is refused", () => {
-  const address = addressOf("docs/a.html", "BAAAAAAAAAAAAAAAAAAAAA");
+  const address = htmlAddressFor("docs/a.html", "BAAAAAAAAAAAAAAAAAAAAA");
   expect(thrown(() => openedBy(address, TOKEN))).toEqual(OUTSIDE("docs/a.html"));
 });
 

@@ -4,8 +4,8 @@ import type { TranslationModel } from "../../../../plugins/spot/contract/models"
 import { FIRST_PASSAGE_CHARS, type Name } from "../../../../plugins/spot/contract/translation";
 import type { Ask } from "../app/commands";
 import type { Link } from "../app/link";
-import { showError } from "../elements/notices";
-import type { FileBlock, FileProse } from "../features/sheet/fileProse";
+import { showError } from "../elements/notices/notices";
+import type { FileBlock, FileProse } from "../features/prose/fileProse";
 import type { FileTranslation, Translate } from "../features/sheet/open";
 import type { Words } from "../i18n/words";
 import { writtenIn } from "../i18n/written";
@@ -132,11 +132,11 @@ export function makeTranslations({
     return coming;
   }
 
-  const told = new Set<string>();
+  const toldWhys = new Set<string>();
 
   function tellOnce(error: Error): void {
-    if (told.has(error.message)) return;
-    told.add(error.message);
+    if (toldWhys.has(error.message)) return;
+    toldWhys.add(error.message);
     showError(error);
   }
 
@@ -244,7 +244,7 @@ export function makeTranslations({
         for (const text of asking.unfinished) asking.shownByText.delete(text);
         asking.unfinished.clear();
       }
-      told.clear();
+      toldWhys.clear();
     },
   };
 }

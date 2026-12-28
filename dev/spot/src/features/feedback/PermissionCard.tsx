@@ -1,6 +1,6 @@
 import { For, Match, Show, Switch } from "solid-js";
 import Button from "../../elements/Button";
-import { showError } from "../../elements/notices";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import type { Decision, Permission } from "../../../../../plugins/spot/contract/thread";
 import type { Feedback } from "./feedback";

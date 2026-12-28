@@ -1,9 +1,9 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { createMemo, Show } from "solid-js";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
-import Card from "../../elements/Card";
-import Quote from "../../elements/Quote";
-import { showError } from "../../elements/notices";
+import Card from "../../elements/lane/Card";
+import Quote from "../../elements/lane/Quote";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import type { Feedback } from "./feedback";
 import MessageForm from "./MessageForm";

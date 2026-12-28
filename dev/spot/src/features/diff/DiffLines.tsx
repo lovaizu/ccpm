@@ -9,7 +9,7 @@ import Hint from "../../elements/Hint";
 import { useWords } from "../../i18n/words";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import type { Scheme } from "../../../../../plugins/spot/contract/preferences";
-import type { Point } from "../../elements/CopiedNotice";
+import type { Point } from "../../elements/notices/CopiedNotice";
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import { THEMES } from "../sheet/highlight";
 import { languageOfDiff } from "./colors";
@@ -34,7 +34,6 @@ export default function DiffLines(props: {
   onCopy: (text: string, at: Point) => void;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  onSelect: (range: LineRange) => void;
   onRows: (rowAt: (row: Row) => HTMLElement | undefined) => void;
 }) {
   const t = useWords();
@@ -69,7 +68,7 @@ export default function DiffLines(props: {
     const lines = shown && now && linesSelected(now, framesOfDiff(shown));
     if (lines === undefined) return;
     props.onCopy(lines.text, { x: event.clientX, y: event.clientY });
-    props.onSelect(lines);
+    props.onPick(lines);
   };
   onSettled(() => () => view.cleanUp());
   createEffect(

@@ -1,10 +1,10 @@
 import { isEveryAddress, PUBLISHED_PORTS } from "../../contract/address";
 
-export type Judgment = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
+export type Sandbox = { isInsideSbx: true; sandboxName: string } | { isInsideSbx: false };
 
 const ONE_WORD_OF_A_SHELL = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 
-export function judgmentOf(sandboxName: string | undefined): Judgment {
+export function sandboxOf(sandboxName: string | undefined): Sandbox {
   if (sandboxName === undefined) return { isInsideSbx: false };
   if (!ONE_WORD_OF_A_SHELL.test(sandboxName)) {
     throw new Error(
@@ -14,22 +14,22 @@ export function judgmentOf(sandboxName: string | undefined): Judgment {
   return { isInsideSbx: true, sandboxName };
 }
 
-export function addressOf(judgment: Judgment, setting: string): string {
+export function listenAddressOf(sandbox: Sandbox, setting: string): string {
   if (setting !== "") return setting;
-  return judgment.isInsideSbx ? "0.0.0.0" : "127.0.0.1";
+  return sandbox.isInsideSbx ? "0.0.0.0" : "127.0.0.1";
 }
 
 export function startResultOf(
-  judgment: Judgment,
+  sandbox: Sandbox,
   address: string,
   url: string,
   isPortPublished: boolean,
 ): string {
-  if (!judgment.isInsideSbx) {
+  if (!sandbox.isInsideSbx) {
     return `spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx). Open ${url}`;
   }
   const port = new URL(url).port;
-  const inside = `spot found SANDBOX_NAME set to ${judgment.sandboxName}, so this session runs inside the Docker Sandbox (sbx) ${judgment.sandboxName}`;
+  const inside = `spot found SANDBOX_NAME set to ${sandbox.sandboxName}, so this session runs inside the Docker Sandbox (sbx) ${sandbox.sandboxName}`;
   if (!isEveryAddress(address)) {
     return `${inside}, and its server listens on ${address} alone, as SPOT_ADDRESS sets it. The host's browser opens the page through a port published to the host only where the server listens on every address of the sandbox, 0.0.0.0 or ::. To open the page from the host, run /spot:dn, remove SPOT_ADDRESS from the env of your Claude Code settings or set it to 0.0.0.0, then start a new session and run /spot:up. Inside the sandbox, open ${url}`;
   }
@@ -45,7 +45,7 @@ export function startResultOf(
   return [
     `${inside}. ${run}`,
     "",
-    `sbx port publish ${judgment.sandboxName} ${specs}`,
+    `sbx port publish ${sandbox.sandboxName} ${specs}`,
     "",
     `Then open ${url}`,
   ].join("\n");

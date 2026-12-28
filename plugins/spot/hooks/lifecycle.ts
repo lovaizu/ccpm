@@ -2,7 +2,7 @@ import type { EngineInterface, Timer } from "claude-code";
 import * as v from "../packages/valibot.js";
 import { isEveryAddress, newToken, tokenFragmentOf, tokenIn } from "../contract/address";
 import { JsonObject, parsed } from "../contract/message";
-import { addressOf, startResultOf, judgmentOf, type Judgment } from "./domain/sandbox";
+import { listenAddressOf, startResultOf, sandboxOf, type Sandbox } from "./domain/sandbox";
 import { isPublished, Refused, serverClient } from "./infra/serverClient";
 
 const PULL_MS = 250;
@@ -25,7 +25,7 @@ type Running = {
 
 export type Server = { running?: Running };
 
-export type Around = {
+export type ServerCallbacks = {
   working: () => string[];
   tick: (socket: string) => void;
   started: () => Promise<void>;
@@ -116,7 +116,7 @@ async function start(
   $: EngineInterface,
   server: Server,
   kept: KeptForResume,
-  around: Around,
+  callbacks: ServerCallbacks,
 ): Promise<string> {
   const hooked = await $.process.hookEnv();
   const shortSessionId = hooked.CLAUDE_CODE_SESSION_ID?.slice(
@@ -132,7 +132,7 @@ async function start(
     SPOT_DATA:
       hooked.CLAUDE_PLUGIN_DATA ??
       /* istanbul ignore next -- Claude Code names each plugin's data folder */ "",
-    SPOT_WORKING: around.working().join(","),
+    SPOT_WORKING: callbacks.working().join(","),
   };
   let hasEnded: () => void;
   const ended = new Promise<void>((resolve) => (hasEnded = resolve));
@@ -140,7 +140,7 @@ async function start(
     const stopped = server.running;
     stopped?.pull.cancel();
     server.running = undefined;
-    around.ended();
+    callbacks.ended();
     hasEnded();
     if (stopped?.isStopping === true) return;
     $.ui.toast(
@@ -152,44 +152,45 @@ async function start(
     listenAddress: kept.address,
     url,
     socket,
-    pull: $.clock.every(PULL_MS, () => around.tick(socket)),
+    pull: $.clock.every(PULL_MS, () => callbacks.tick(socket)),
     isStopping: false,
     ended,
   };
   await keepWhileRunning($, server.running, await $.session.id());
-  await around.started();
+  await callbacks.started();
   return url;
 }
 
 export async function up(
   $: EngineInterface,
   server: Server,
-  around: Around,
+  callbacks: ServerCallbacks,
 ): Promise<{ result: string } | { deny: string }> {
   const sandboxName = await $.env.get("SANDBOX_NAME");
-  let judgment: Judgment;
+  let sandbox: Sandbox;
   try {
-    judgment = judgmentOf(sandboxName);
+    sandbox = sandboxOf(sandboxName);
   } catch (error) {
-    /* istanbul ignore if -- judgmentOf() throws Error alone */
+    /* istanbul ignore if -- sandboxOf() throws Error alone */
     if (!(error instanceof Error)) throw error;
     return { deny: error.message };
   }
   const address =
-    server.running?.listenAddress ?? addressOf(judgment, (await $.env.get("SPOT_ADDRESS")) ?? "");
+    server.running?.listenAddress ??
+    listenAddressOf(sandbox, (await $.env.get("SPOT_ADDRESS")) ?? "");
   let url: string;
   try {
     url =
       server.running?.url ??
-      (await start($, server, { token: newToken(), address, port: "" }, around));
+      (await start($, server, { token: newToken(), address, port: "" }, callbacks));
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
     if (!(error instanceof Error)) throw error;
     return { deny: `spot: the server didn't start: ${error.message}` };
   }
   const isPortPublished =
-    judgment.isInsideSbx && isEveryAddress(address) && (await isPublished($, url));
-  return { result: startResultOf(judgment, address, url, isPortPublished) };
+    sandbox.isInsideSbx && isEveryAddress(address) && (await isPublished($, url));
+  return { result: startResultOf(sandbox, address, url, isPortPublished) };
 }
 
 export async function down(
@@ -224,11 +225,11 @@ export async function resume(
   $: EngineInterface,
   server: Server,
   sessionId: string,
-  around: Around,
+  callbacks: ServerCallbacks,
 ): Promise<void> {
   try {
     const kept = await keptForResumeOf($, sessionId);
-    if (kept !== undefined) await start($, server, kept, around);
+    if (kept !== undefined) await start($, server, kept, callbacks);
   } catch (error) {
     /* istanbul ignore if -- the engine and spot's code throw Error alone */
     if (!(error instanceof Error)) throw error;

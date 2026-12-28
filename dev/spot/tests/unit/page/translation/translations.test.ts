@@ -15,7 +15,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { flush } from "solid-js";
 import * as v from "valibot";
 import { keepNames } from "../../../../src/translation/keptTranslations";
-import type { FileProse } from "../../../../src/features/sheet/fileProse";
+import type { FileProse } from "../../../../src/features/prose/fileProse";
 import {
   passageEnded,
   passagePartsOf,

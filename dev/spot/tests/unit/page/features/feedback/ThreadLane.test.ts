@@ -73,7 +73,7 @@ test("Given one thread being done and one done with a message unseen, when the l
   ).toEqual(["line 1Why?Doing", "line 9And this?New answerDone"]);
 });
 
-test("Given every card folded below the view, when the user presses the arrow below, then the page scrolls the nearest card that way into view", async () => {
+test("US3. Given every card folded below the view, when the user presses the arrow below, then the page scrolls the nearest card that way into view", async () => {
   const lane = await show();
   lane.querySelector<HTMLElement>('button[aria-label^="Next thread"]')?.click();
   flush();

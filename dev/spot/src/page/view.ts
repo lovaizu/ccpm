@@ -8,7 +8,7 @@ import {
   untrack,
 } from "solid-js";
 import type { Open, View } from "../../../../plugins/spot/contract/view";
-import type { FileLinks } from "../elements/Markdown";
+import type { FileLinks } from "../elements/markdownView/Markdown";
 
 type Mode = "local" | "pr";
 
@@ -45,11 +45,11 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
   const picked = createMemo(named);
   const mode = createMemo((): Mode => (search.mode === "pr" ? "pr" : "local"));
 
-  let sought = untrack(picked) === undefined ? kept.picked : undefined;
+  let keptFileSought = untrack(picked) === undefined ? kept.picked : undefined;
   const [isGone, setGone] = createSignal(false);
   const isSeeking = () => {
-    if (picked() !== undefined || isGone()) sought = undefined;
-    return sought !== undefined;
+    if (picked() !== undefined || isGone()) keptFileSought = undefined;
+    return keptFileSought !== undefined;
   };
   let opensInPr = kept.mode === "pr" && untrack(mode) === "local";
   const keptMode = () => {
@@ -57,13 +57,13 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     return opensInPr || mode() === "pr" ? "pr" : undefined;
   };
 
-  let hasLeft = false;
+  let hasLeftKeptFile = false;
   const [card, setCard] = createSignal<Open | undefined>(() => {
     const path = picked();
     if (isGone()) return undefined;
     if (path === undefined && isSeeking()) return undefined;
-    if (path !== kept.picked) hasLeft = true;
-    return hasLeft ? undefined : kept.open;
+    if (path !== kept.picked) hasLeftKeptFile = true;
+    return hasLeftKeptFile ? undefined : kept.open;
   });
   const [translated, setTranslated] = createSignal(() => {
     picked();
@@ -95,7 +95,7 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
 
   onSettled(() => {
     if (opensInPr) setSearch({ mode: "pr" }, { replace: true });
-    const path = sought;
+    const path = keptFileSought;
     if (path === undefined) return;
     void isFile(path).then(
       (is) => {

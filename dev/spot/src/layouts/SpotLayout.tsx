@@ -1,10 +1,10 @@
 import { createEffect, Match, onSettled, type ParentProps, Show, Switch, untrack } from "solid-js";
 import { nextModel, type ModelName } from "../../../../plugins/spot/contract/models";
 import { nextScheme, type Scheme } from "../../../../plugins/spot/contract/preferences";
-import CopiedNotice from "../elements/CopiedNotice";
+import CopiedNotice from "../elements/notices/CopiedNotice";
 import IconButton from "../elements/IconButton";
 import { Bot, Globe, Moon, Screen, Sun } from "../elements/Icons";
-import { showError } from "../elements/notices";
+import { showError } from "../elements/notices/notices";
 import Segments from "../elements/Segments";
 import About from "../features/about/About";
 import { countsByPath, messagesOf, pathsWithUnseenMessage } from "../features/feedback/feedback";

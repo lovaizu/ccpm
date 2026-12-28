@@ -1,11 +1,11 @@
 import { createMemo, Show } from "solid-js";
-import { proseBlocksOf } from "../../../elements/translation";
+import { proseBlocksOf } from "../../../elements/markdownView/proseBlocks";
 import { elementsOf } from "../../sheet/element";
-import { markdownProse } from "../../sheet/fileProse";
+import { markdownProse } from "../../prose/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
-import { createRenderedTranslation } from "../../sheet/renderedTranslation";
-import { translatesDiff } from "../../sheet/translatedSource";
+import { createRenderedTranslation } from "../../prose/renderedTranslation";
+import { translatesDiff } from "../../prose/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import {

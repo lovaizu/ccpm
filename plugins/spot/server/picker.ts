@@ -105,15 +105,15 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     restoreStep();
   };
 
-  const told = new Set<string>();
+  const sentTexts = new Set<string>();
   let translations: Translated[] = [];
 
   const showTranslated = () => {
     putTranslations(document, translations);
     drawn.takeRecords();
     const texts = blockTextsIn(document).filter(({ text }) => {
-      const isNew = !told.has(text);
-      told.add(text);
+      const isNew = !sentTexts.has(text);
+      sentTexts.add(text);
       return isNew;
     });
     if (texts.length > 0) window.parent.postMessage({ spot: "texts", texts }, "*");
@@ -124,7 +124,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     drawn.disconnect();
     putWritten();
     translations = [];
-    told.clear();
+    sentTexts.clear();
     if (!on) return;
     drawn.observe(document, { childList: true, characterData: true, subtree: true });
     showTranslated();

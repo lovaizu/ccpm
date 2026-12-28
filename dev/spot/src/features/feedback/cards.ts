@@ -1,4 +1,5 @@
 import type { Thread } from "../../../../../plugins/spot/contract/thread";
+import { cardKeyOfElement, FORM_CARD_KEY } from "./pageMoves";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
 
@@ -17,7 +18,7 @@ export function groupsOf(
   }
   return [...byElement.entries()]
     .map(([element, held]) => ({
-      key: String(element),
+      key: cardKeyOfElement(element),
       topPx: topPxOf(element),
       element,
       threads: [
@@ -39,7 +40,7 @@ export function cardsOf(
   const all: LaneCard[] = groups.map((group) => ({ ...group, kind: "threads" }));
   if (form === undefined) return all;
   const at = all.findIndex((card) => card.kind === "threads" && byPlace(card, form) >= 0);
-  const card: LaneCard = { kind: "form", key: "form", topPx: form.topPx };
+  const card: LaneCard = { kind: "form", key: FORM_CARD_KEY, topPx: form.topPx };
   return at === -1 ? [...all, card] : [...all.slice(0, at), card, ...all.slice(at)];
 }
 
@@ -48,7 +49,7 @@ export function anchorOf(
   open: string | undefined,
   hasForm: boolean,
 ): string | undefined {
-  if (hasForm) return "form";
+  if (hasForm) return FORM_CARD_KEY;
   return groups.find((group) => group.threads.some((thread) => thread.id === open))?.key;
 }
 

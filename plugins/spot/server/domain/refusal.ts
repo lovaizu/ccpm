@@ -26,7 +26,7 @@ export function failedBy(code: "EGIT" | "EGH", why?: string) {
   };
 }
 
-export function reading<T>(read: () => T): T {
+export function readingPreferences<T>(read: () => T): T {
   try {
     return read();
   } catch (error) {

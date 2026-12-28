@@ -3,10 +3,10 @@ import type { Language } from "../../../../../plugins/spot/contract/languages";
 import type { TranslationModel } from "../../../../../plugins/spot/contract/models";
 import type { Scheme } from "../../../../../plugins/spot/contract/preferences";
 import type { Open } from "../../../../../plugins/spot/contract/view";
-import type { Point } from "../../elements/CopiedNotice";
-import type { ReadImage } from "../../elements/FileImage";
-import type { FileLinks } from "../../elements/Markdown";
-import type { FileProse } from "./fileProse";
+import type { Point } from "../../elements/notices/CopiedNotice";
+import type { ReadImage } from "../../elements/images/FileImage";
+import type { FileLinks } from "../../elements/markdownView/Markdown";
+import type { FileProse } from "../prose/fileProse";
 
 export type FileTranslation = {
   of: (text: string) => string | undefined;

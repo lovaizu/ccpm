@@ -12,12 +12,12 @@ import { makeChanges } from "../../../src/app/changes";
 import { makeCommands } from "../../../src/app/commands";
 import { createPickedLanguage, makePreferences } from "../../../src/app/preferences";
 import { makeThreads } from "../../../src/app/threads";
-import { showError } from "../../../src/elements/notices";
+import { showError } from "../../../src/elements/notices/notices";
 import { type Feedback, threadsOn } from "../../../src/features/feedback/feedback";
 import type { PickedFile } from "../../../src/features/sheet/PickedMarkdown";
 import { makeWords, type Words } from "../../../src/i18n/words";
 import { makePage } from "../../../src/layouts/SpotLayout";
-import type { FileProse } from "../../../src/features/sheet/fileProse";
+import type { FileProse } from "../../../src/features/prose/fileProse";
 import { makeTranslations } from "../../../src/translation/translations";
 import { type FromApp, type Page, PageContext } from "../../../src/page/context";
 

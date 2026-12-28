@@ -3,7 +3,7 @@ import { settle } from "../../../browser";
 import { expect, test } from "bun:test";
 import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
-import type { FileLinks } from "../../../../../../src/elements/Markdown";
+import type { FileLinks } from "../../../../../../src/elements/markdownView/Markdown";
 import FileMarkdown from "../../../../../../src/features/kinds/markdown/FileMarkdown";
 import { MarkdownSheet } from "../../../../../../src/features/sheet/PickedMarkdown";
 import type { LineRange } from "../../../../../../../../plugins/spot/contract/thread";

@@ -5,7 +5,7 @@ import {
   type PieceTranslated,
   type PassageAsked,
 } from "../../../../plugins/spot/contract/translation";
-import type { FileBlock, FileProse, FitsLine } from "../features/sheet/fileProse";
+import type { FileBlock, FileProse, FitsLine } from "../features/prose/fileProse";
 import type { Words } from "../i18n/words";
 import { sentOf, translationIn } from "./passages";
 import { type ProseTranslation, withProseTranslated } from "./proseInPlace";

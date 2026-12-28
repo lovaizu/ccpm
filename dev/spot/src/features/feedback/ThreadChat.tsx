@@ -6,16 +6,22 @@ import type {
   Thread,
 } from "../../../../../plugins/spot/contract/thread";
 import { isUnfinished, isWorking } from "../../../../../plugins/spot/contract/thread";
-import Bubble from "../../elements/Bubble";
+import Bubble from "../../elements/lane/Bubble";
 import Button from "../../elements/Button";
-import FileImage from "../../elements/FileImage";
-import Markdown, { type ShowImage } from "../../elements/Markdown";
-import Quote from "../../elements/Quote";
-import { showError } from "../../elements/notices";
+import FileImage from "../../elements/images/FileImage";
+import Markdown, { type ShowImage } from "../../elements/markdownView/Markdown";
+import Quote from "../../elements/lane/Quote";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import ChoiceCard from "./ChoiceCard";
 import { type Feedback, messagesOf } from "./feedback";
 import MessageForm from "./MessageForm";
+import {
+  useOpenedCardInView,
+  drawnInOpenCard,
+  OPENED_CARD_ROOM,
+  useNewestInOpenCard,
+} from "./pageMoves";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 import StateLabel from "./StateLabel";
@@ -71,11 +77,6 @@ function inOrder(exchange: Exchange): Array<Message | Permission> {
   ];
 }
 
-function allShownOf(exchange: Exchange): string {
-  const permissions = exchange.permissions?.map((permission) => permission.ended).join();
-  return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
-}
-
 function SendAgain(props: { exchange: Exchange; onSendAgain: Feedback["sendAgain"] }) {
   const t = useWords();
   const send = async () => {
@@ -102,11 +103,8 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   const place = () => nameOfThread(t, props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  const shown = () => (props.open ? props.thread.exchanges.map(allShownOf) : []);
-  createEffect(shown, (now) => {
-    if (now.length === 0) return;
-    messages?.scrollTo({ top: messages.scrollHeight });
-  });
+  const shown = () => drawnInOpenCard(props.open, props.thread.exchanges);
+  useNewestInOpenCard(() => messages, shown);
   const [inView, setInView] = createSignal(false);
   onSettled(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -119,10 +117,10 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   createEffect(seen, (now) => {
     if (now.length > 0) props.feedback.see(messagesOf(props.thread).map((each) => each.id));
   });
-  const open = createMemo(() => props.open);
-  createEffect(open, (now) => {
-    if (now) onSettled(() => thread?.scrollIntoView({ block: "nearest" }));
-  });
+  useOpenedCardInView(
+    () => thread,
+    () => props.open,
+  );
   const resolveThread = () => props.feedback.resolve([props.thread.id]).catch(showError);
   const stopThread = () => props.feedback.stop(props.thread.id).catch(showError);
   const send = async () => {
@@ -132,7 +130,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
     void taken.catch(showError);
   };
   return (
-    <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
+    <section ref={thread} aria-label={t("thread.on", place())} class={OPENED_CARD_ROOM}>
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <Show when={props.thread.lines?.text}>
           {(text) => (

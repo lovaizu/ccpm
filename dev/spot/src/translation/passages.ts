@@ -6,8 +6,8 @@ import {
   type PassageAsked,
   SOURCE_TITLE_ID,
 } from "../../../../plugins/spot/contract/translation";
-import { HARD_LINE_BREAK } from "../elements/translation";
-import type { FileBlock, FileProse } from "../features/sheet/fileProse";
+import { HARD_LINE_BREAK } from "../elements/markdownView/proseBlocks";
+import type { FileBlock, FileProse } from "../features/prose/fileProse";
 
 const PASSAGE_CHARS = { short: FIRST_PASSAGE_CHARS, long: 5000 } as const;
 

@@ -41,7 +41,7 @@ function keyOf(folder: string, token: string): string {
     .slice(0, KEY_CHARS_OF_132_BITS);
 }
 
-export function addressOf(path: string, token: string): string {
+export function htmlAddressFor(path: string, token: string): string {
   const normal = posix.normalize(path);
   return htmlPathOf(keyOf(posix.dirname(normal), token), normal);
 }

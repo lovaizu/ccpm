@@ -7,6 +7,7 @@ import {
   API_PATH,
   HTML_PATH,
   IMAGE_PATH,
+  imagePathIn,
   PAGE_ROUTES,
   PROBE_PATH,
   THREAD_PATH,
@@ -15,8 +16,8 @@ import {
 import { permittedOf } from "../../contract/thread";
 import { viewOf } from "../../contract/view";
 import { Refusal } from "../domain/refusal";
-import { answeringRefusals, messageIn, noContent, refused } from "./answer";
-import { addressOf, type Expected, openedBy, refusalOf } from "./guard";
+import { accepted, answeringRefusals, messageIn, noContent, refused } from "./answer";
+import { htmlAddressFor, type Expected, openedBy, refusalOf } from "./guard";
 import type { Served } from "./served";
 import type { Stream } from "./stream";
 import { liftTimeLimit, type Timeouts } from "./timeLimit";
@@ -75,7 +76,7 @@ function stop(domain: PageDomain, id: string): Response {
     throw new Refusal("ended", "no work of Claude Code's runs in the thread");
   }
   stopWork(domain, id, working);
-  return new Response(null, { status: 202 });
+  return accepted();
 }
 
 function resolve(domain: PageDomain, id: string): Response {
@@ -105,7 +106,7 @@ const ROUTES: Record<string, Route> = {
     const { id, request: asked, decision } = permittedOf(await messageIn(request, "a decision"));
     threads.endPermission(id, asked, decision);
     permissions.settle(asked, decision);
-    return new Response(null, { status: 202 });
+    return accepted();
   },
   [`PUT ${PAGE_ROUTES.view}`]: async ({ threads }, request) => {
     threads.keepView(viewOf(await messageIn(request, "a view")));
@@ -118,12 +119,8 @@ const ROUTES: Record<string, Route> = {
 };
 
 async function image(domain: PageDomain, pathname: string): Promise<Response> {
-  let path: string;
-  try {
-    path = decodeURIComponent(pathname.slice(IMAGE_PATH.length));
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
+  const path = imagePathIn(pathname);
+  if (path === undefined) {
     throw new Refusal("wrong", `the image's path ${pathname} isn't URL-encoded`);
   }
   const { body, type } = await domain.files.image(path);
@@ -139,7 +136,7 @@ async function shownFile(domain: PageDomain, pathname: string, token: string): P
 function htmlAddress(url: URL, token: string): Response {
   const path = url.searchParams.get("path");
   if (path === null) throw new Refusal("wrong", "name the HTML file as path in the query");
-  return Response.json({ address: addressOf(path, token) } satisfies HtmlAddress);
+  return Response.json({ address: htmlAddressFor(path, token) } satisfies HtmlAddress);
 }
 
 async function built(dist: string, pathname: string): Promise<Response> {

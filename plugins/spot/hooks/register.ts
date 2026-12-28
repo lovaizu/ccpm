@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from "claude-code";
 import { pull } from "./commands";
 import { SAID_SCHEMA } from "../contract/thread";
 import { THREAD_DESCRIPTION } from "./domain/prompts";
-import { type Around, down, follow, resume, up } from "./lifecycle";
+import { type ServerCallbacks, down, follow, resume, up } from "./lifecycle";
 import { answerFromCard, inputOf, watchingCall } from "./permissions";
 import { refresh, setBusy, tellReview } from "./session";
 import { type Mod, newMod } from "./state";
@@ -11,7 +11,7 @@ import { takeReport, writeToThread } from "./works";
 
 const NO_INPUT = { type: "object", properties: {}, additionalProperties: false };
 
-function aroundServer($: EngineInterface, mod: Mod): Around {
+function serverCallbacks($: EngineInterface, mod: Mod): ServerCallbacks {
   return {
     working: () => mod.untold.working(mod.workers.underWay()),
     tick: (socket) => void pull($, mod, socket),
@@ -48,7 +48,7 @@ export const register: Register = (on) => {
     return next(e);
   });
 
-  on("tool.run", { tool: "mcp__spot__start" }, ($) => up($, mod.server, aroundServer($, mod)));
+  on("tool.run", { tool: "mcp__spot__start" }, ($) => up($, mod.server, serverCallbacks($, mod)));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => down($, mod.server, () => keepReview($, mod)));
 
   on("tool.call", { tool: "mcp__spot__thread" }, ($, e) =>
@@ -102,7 +102,7 @@ export const register: Register = (on) => {
       return next(e);
     }
     mod.isReviewOwed = true;
-    if (e.source === "resume") void resume($, mod.server, e.session_id, aroundServer($, mod));
+    if (e.source === "resume") void resume($, mod.server, e.session_id, serverCallbacks($, mod));
     return next(e);
   });
 };

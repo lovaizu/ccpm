@@ -1,7 +1,7 @@
 import { type Accessor, createEffect, createSignal, onSettled, Show, untrack } from "solid-js";
 import type { Language } from "../../../../../../plugins/spot/contract/languages";
 import type { TranslationModel } from "../../../../../../plugins/spot/contract/models";
-import type { Point } from "../../../elements/CopiedNotice";
+import type { Point } from "../../../elements/notices/CopiedNotice";
 import {
   type DrawnText,
   type FromPicker,
@@ -58,11 +58,11 @@ export default function FileHtml(props: {
   );
   const used = new Set<string>();
   const [showing, showAgain] = createSignal({ hash: "" });
-  let asked = false;
-  let scrollsBack: unknown;
+  let isReloading = false;
+  let scrollsToRestore: unknown;
   const reloadOn = (changed: string | undefined) => {
     if (changed !== undefined && changed !== props.path && !used.has(changed)) return;
-    asked = true;
+    isReloading = true;
     send(reloadMessage());
   };
   const addUsed = (addresses: string[], frameAddress: string) => {
@@ -83,9 +83,9 @@ export default function FileHtml(props: {
     if (message?.kind === "picked" || message?.kind === "stopped") props.onStop();
     if (message?.kind === "used") addUsed(message.addresses, frame.src);
     if (message?.kind === "texts" && props.translated) props.onTexts(message.texts);
-    if (message?.kind === "place" && asked) {
-      asked = false;
-      scrollsBack = message.scrolls;
+    if (message?.kind === "place" && isReloading) {
+      isReloading = false;
+      scrollsToRestore = message.scrolls;
       showAgain({ hash: message.hash });
     }
   };
@@ -112,8 +112,8 @@ export default function FileHtml(props: {
           onLoad={() => {
             tellPointing(props.pointing);
             startTranslating(props.translated);
-            if (scrollsBack !== undefined) send(restoreMessage(scrollsBack));
-            scrollsBack = undefined;
+            if (scrollsToRestore !== undefined) send(restoreMessage(scrollsToRestore));
+            scrollsToRestore = undefined;
           }}
         />
       )}

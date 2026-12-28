@@ -117,14 +117,14 @@ function unseen(): boolean {
     .some((thread) => hasUnseenMessage(thread, shownPage().view.isSeen));
 }
 
-test("Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {
+test("US3. Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {
   const open = await show(OTHER, false, [ASKED]);
   open(true);
   await settle();
   expect(scrolledTo).toEqual(["Thread on line 9"]);
 });
 
-test("Given a card open, when the server tells an answer in another thread, then the page stays where it was", async () => {
+test("US3. Given a card open, when the server tells an answer in another thread, then the page stays where it was", async () => {
   await show(ASKED, true, [OTHER]);
   put(answered(OTHER, "Because."));
   flush();
@@ -132,12 +132,27 @@ test("Given a card open, when the server tells an answer in another thread, then
   expect(scrolledTo).toEqual([]);
 });
 
-test("Given a card open, when the server tells an answer in its own thread, then the page stays where it was", async () => {
+test("US3. Given a card open, when the server tells an answer in its own thread, then the page stays where it was", async () => {
   await show(ASKED, true, [OTHER]);
   put(answered(ASKED, "Because."));
   flush();
   await settle();
   expect(scrolledTo).toEqual([]);
+});
+
+test("US3. Given a card open, when the server tells an answer in its thread, then the card's own list goes to its newest message", async () => {
+  const scrollTo = HTMLElement.prototype.scrollTo;
+  const listsScrolled: string[] = [];
+  HTMLElement.prototype.scrollTo = function (this: HTMLElement) {
+    listsScrolled.push(this.tagName);
+  };
+  await show(ASKED, true);
+  listsScrolled.length = 0;
+  put(answered(ASKED, "Because."));
+  flush();
+  await settle();
+  HTMLElement.prototype.scrollTo = scrollTo;
+  expect(listsScrolled).toEqual(["OL"]);
 });
 
 test("Given an open card that shows, when the server tells the answer in its thread, then the answer counts as seen", async () => {

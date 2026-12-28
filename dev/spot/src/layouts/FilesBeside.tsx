@@ -1,11 +1,11 @@
 import type { JSX } from "@solidjs/web";
 import { Errored, Loading, type ParentProps, Show } from "solid-js";
-import BelowHeader from "../elements/BelowHeader";
+import BelowHeader from "../elements/panes/BelowHeader";
 import Failure from "../elements/Failure";
 import Hint from "../elements/Hint";
 import IconButton from "../elements/IconButton";
 import { LeftPane, LeftPaneHidden } from "../elements/Icons";
-import { Pane, PaneBorder, Panes } from "../elements/Panes";
+import { Pane, PaneBorder, Panes } from "../elements/panes/Panes";
 import { useWords } from "../i18n/words";
 
 export default function FilesBeside(

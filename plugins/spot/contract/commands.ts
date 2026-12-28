@@ -20,7 +20,7 @@ export type PlacedReplyParams = CommentParams & { thread: string };
 
 type NoParams = Record<string, never>;
 
-type Modelled =
+type PassedOn =
   | { command: "passage"; params: PassageAsked }
   | { command: "names"; params: NamesAsked }
   | { command: "compact"; params: NoParams }
@@ -30,7 +30,7 @@ export type PageCommand =
   | { command: "comment"; params: CommentParams }
   | { command: "reply"; params: { thread: string; comment: string } }
   | { command: "again"; params: { exchange: string } }
-  | Modelled;
+  | PassedOn;
 
 const THREAD_COMMANDS = ["comment", "reply", "again"] as const;
 
@@ -47,7 +47,7 @@ export type Command = { id: string } & (
   | { command: "comment"; params: CommentParams }
   | { command: "reply"; params: PlacedReplyParams }
   | { command: "stop"; params: { exchanges: string[] } }
-  | Modelled
+  | PassedOn
 );
 
 export type Comment = Extract<Command, { command: "comment" }>;
@@ -76,7 +76,7 @@ function commentParamsOf(params: Params): CommentParams {
   return { ...place, comment: parsed(CommentText, params).comment };
 }
 
-function modelledOf(command: Modelled["command"], params: Params): Modelled {
+function passedOnOf(command: PassedOn["command"], params: Params): PassedOn {
   if (command === "passage") return { command, params: passageAskedOf(params) };
   if (command === "names") return { command, params: namesAskedOf(params) };
   return { command, params: {} };
@@ -89,7 +89,7 @@ function pageCommandIn(command: (typeof PAGE_COMMANDS)[number], params: Params):
     return { command, params: { thread, comment: parsed(CommentText, params).comment } };
   }
   if (command === "again") return { command, params: parsed(ExchangeNamed, params) };
-  return modelledOf(command, params);
+  return passedOnOf(command, params);
 }
 
 function commandIn(id: string, command: (typeof COMMANDS)[number], params: Params): Command {
@@ -99,7 +99,7 @@ function commandIn(id: string, command: (typeof COMMANDS)[number], params: Param
     return { id, command, params: { ...commentParamsOf(params), thread } };
   }
   if (command === "stop") return { id, command, params: stopParamsOf(params) };
-  return { id, ...modelledOf(command, params) };
+  return { id, ...passedOnOf(command, params) };
 }
 
 function envelopeOf<const TNames extends readonly string[]>(value: unknown, names: TNames) {

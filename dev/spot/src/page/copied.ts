@@ -1,5 +1,5 @@
 import { type Accessor, createSignal } from "solid-js";
-import type { Point } from "../elements/CopiedNotice";
+import type { Point } from "../elements/notices/CopiedNotice";
 
 const NOTICE_MS = 1000;
 

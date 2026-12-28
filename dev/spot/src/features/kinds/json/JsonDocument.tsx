@@ -1,7 +1,7 @@
 import { dynamic, type JSX } from "@solidjs/web";
 import { createMemo, For, type ParentProps, Show } from "solid-js";
-import Pickable, { PickableGroup } from "../../../elements/Pickable";
-import { classOf } from "../../../elements/prose";
+import Pickable, { PickableGroup } from "../../../elements/picking/Pickable";
+import { classOf } from "../../../elements/markdownView/looks";
 import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import { MarkdownSheet, type PickedFile } from "../../sheet/PickedMarkdown";
 import { type Leaf, type Part, type Placed, withPathNow } from "./document";

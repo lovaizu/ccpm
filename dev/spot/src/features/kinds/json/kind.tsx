@@ -1,6 +1,6 @@
 import { createMemo } from "solid-js";
 import type { Body, Kind } from "../../sheet/kind";
-import { translatesDiff, translatesFile } from "../../sheet/translatedSource";
+import { translatesDiff, translatesFile } from "../../prose/translatedSource";
 import { partsOf, placesOf } from "./document";
 import JsonDocument from "./JsonDocument";
 import { lineRuleOf } from "./lineRule";

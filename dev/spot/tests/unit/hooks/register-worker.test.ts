@@ -126,7 +126,7 @@ test("Given a comment's worker at work on a file, when a comment on another file
   ]);
 });
 
-test("Given a comment's worker at work on no file, when another comment on no file comes, then its worker starts at once, as each is a thread of its own", async () => {
+test("US2. Given a comment's worker at work on no file, when another comment on no file comes, then its worker starts at once, as each is a thread of its own", async () => {
   const engine = await started();
   await up(engine);
   chooseModel(engine);

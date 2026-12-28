@@ -4,7 +4,7 @@ import { createComponent, render } from "@solidjs/web";
 import { flush } from "solid-js";
 import * as v from "valibot";
 import { LanguageContext } from "../../../../../src/i18n/words";
-import Pickable from "../../../../../src/elements/Pickable";
+import Pickable from "../../../../../src/elements/picking/Pickable";
 import {
   type Frame,
   framesIn,

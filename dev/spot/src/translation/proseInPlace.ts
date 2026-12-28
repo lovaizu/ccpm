@@ -1,4 +1,4 @@
-import type { FitsLine } from "../features/sheet/fileProse";
+import type { FitsLine } from "../features/prose/fileProse";
 
 export type ProseTranslation = {
   lineNumber: number;

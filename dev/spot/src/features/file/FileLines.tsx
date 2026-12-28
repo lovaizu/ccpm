@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import Hint from "../../elements/Hint";
-import Pickable from "../../elements/Pickable";
+import Pickable from "../../elements/picking/Pickable";
 import { useWords } from "../../i18n/words";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "../sheet/ColoredLine";

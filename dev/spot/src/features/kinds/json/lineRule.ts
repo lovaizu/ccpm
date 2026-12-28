@@ -1,4 +1,4 @@
-import type { FitsLine } from "../../sheet/fileProse";
+import type { FitsLine } from "../../prose/fileProse";
 import { isStrictJson } from "./parse";
 
 const STRING_WITH_ITS_COLON = /"(?:[^"\\]|\\.)*"(\s*:)?/g;

@@ -1,6 +1,6 @@
 import { languageIdOf } from "../../sheet/highlight";
 import type { Kind } from "../../sheet/kind";
-import { translatesDiff, translatesFile } from "../../sheet/translatedSource";
+import { translatesDiff, translatesFile } from "../../prose/translatedSource";
 
 export const code: Kind = {
   takes: (path) => languageIdOf(path) !== undefined,

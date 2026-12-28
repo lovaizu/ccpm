@@ -25,17 +25,17 @@ export default function DiffView(props: {
   );
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   let rowAt = (_row: Row): HTMLElement | undefined => undefined;
-  const [shown, setShown] = createSignal(0);
-  const onRows: DiffPlaces = {
+  const [rowsDrawn, setRowsDrawn] = createSignal(0);
+  const rowPlaces: DiffPlaces = {
     elementOn: (range) => rowFrom1Of(rows(), range),
     frameOf: (_sheet, element) => {
-      shown();
+      rowsDrawn();
       const row = rows()[element - 1];
       return row === undefined ? undefined : rowAt(row);
     },
     selectedOf: (lines) => lines,
   };
-  const diffPlaces = () => parts().places?.() ?? onRows;
+  const diffPlaces = () => parts().places?.() ?? rowPlaces;
   const places = (): Places => {
     const lines = newLinesOf(diff());
     const shownAs = diffPlaces();
@@ -61,10 +61,9 @@ export default function DiffView(props: {
           onCopy={props.file.onCopy}
           selected={selected()}
           onPick={onPick}
-          onSelect={onPick}
           onRows={(find) => {
             rowAt = find;
-            setShown((count) => count + 1);
+            setRowsDrawn((count) => count + 1);
           }}
         />
       ))}

@@ -1,7 +1,7 @@
 import { createMemo, Show } from "solid-js";
-import BelowHeader from "../../elements/BelowHeader";
+import BelowHeader from "../../elements/panes/BelowHeader";
 import Hint from "../../elements/Hint";
-import Tree from "../../elements/Tree";
+import Tree from "./Tree";
 import { useWords } from "../../i18n/words";
 import { foldersHolding } from "./folders";
 

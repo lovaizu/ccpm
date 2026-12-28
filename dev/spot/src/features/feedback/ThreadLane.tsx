@@ -1,18 +1,19 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
-import Confirm, { createAsker } from "../../elements/Confirm";
+import Confirm, { createAsker } from "../../elements/lane/Confirm";
 import Dot from "../../elements/Dot";
-import { Fold, Folds } from "../../elements/Folds";
+import { Fold, Folds } from "../../elements/lane/Folds";
 import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
-import Lane from "../../elements/Lane";
-import PaneHeader from "../../elements/PaneHeader";
-import { showError } from "../../elements/notices";
+import Lane from "../../elements/lane/Lane";
+import PaneHeader from "../../elements/panes/PaneHeader";
+import { showError } from "../../elements/notices/notices";
 import { useWords, type Words } from "../../i18n/words";
 import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
 import { anchorOf, cardsOf, groupsOf, threadsIn } from "./cards";
 import { beyondOf, type Visible } from "./edges";
+import { bringReachedCardIntoView, REACHED_CARD_ROOM } from "./pageMoves";
 import { namePartsOf } from "./place";
 import { type Feedback, hasUnseenMessage, stateOfThread } from "./feedback";
 import StateLabel from "./StateLabel";
@@ -155,7 +156,7 @@ export default function ThreadLane(props: {
     const id = group?.threads[0]?.id;
     if (group === undefined || id === undefined) return;
     props.onOpen(id);
-    onSettled(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
+    bringReachedCardIntoView(() => boxes.get(group.key));
   };
   const asker = createAsker();
   const clear = async () => {
@@ -202,7 +203,7 @@ export default function ThreadLane(props: {
                 <Show when={card().kind === "threads"} fallback={props.form?.view}>
                   <div
                     ref={(element) => boxes.set(card().key, element)}
-                    class="flex scroll-mt-20 scroll-mb-12 flex-col gap-1"
+                    class={["flex flex-col gap-1", REACHED_CARD_ROOM]}
                   >
                     <For each={threadsIn(card())} keyed={(thread) => thread.id}>
                       {(thread) => (

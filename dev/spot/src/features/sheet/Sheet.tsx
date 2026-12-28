@@ -17,14 +17,14 @@ import {
 } from "../../../../../plugins/spot/contract/models";
 import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
 import type { Open } from "../../../../../plugins/spot/contract/view";
-import BelowHeader from "../../elements/BelowHeader";
+import BelowHeader from "../../elements/panes/BelowHeader";
 import Failure from "../../elements/Failure";
 import Hint from "../../elements/Hint";
 import IconButton from "../../elements/IconButton";
 import { Bot, Cross } from "../../elements/Icons";
 import { CARD_GAP_PX } from "../../elements/stack";
-import PaneHeader from "../../elements/PaneHeader";
-import { Pane, PaneBorder, Panes } from "../../elements/Panes";
+import PaneHeader from "../../elements/panes/PaneHeader";
+import { Pane, PaneBorder, Panes } from "../../elements/panes/Panes";
 import Segments from "../../elements/Segments";
 import Spinner from "../../elements/Spinner";
 import Toggle from "../../elements/Toggle";

@@ -33,6 +33,10 @@ function linesOf({ diff, start, end, side, cell, jsonPath }: PlaceParams): strin
   );
 }
 
+export function placeNamed(where: string | undefined): string {
+  return where ?? "no file";
+}
+
 function whereOf(params: PlaceParams): string | undefined {
   return params.path === undefined ? undefined : `${params.path}${linesOf(params)}`;
 }
@@ -63,7 +67,7 @@ export function workOf(command: Comment | Reply): Asked {
       thread: command.params.thread,
       ...place,
       reply: `The user's reply in the thread:\n\n${params.comment}`,
-      told: `The user's reply on spot's page, in the thread on ${place.where ?? "no file"}:\n\n${params.comment}`,
+      told: `The user's reply on spot's page, in the thread on ${placeNamed(place.where)}:\n\n${params.comment}`,
     };
   }
   const prompt = `A comment from spot's page${place.where === undefined ? "" : ` on ${place.where}`}:${seenOf(params)}${selectedOf(params)}\n\n${params.comment}`;
@@ -103,7 +107,7 @@ function threadWords({ thread, spoken }: Talk): string {
   const params = placeParamsOf(thread);
   const resolved = thread.resolved === true ? ", resolved" : "";
   const talk = spoken.map(({ words }) => words).join("\n\n");
-  return `<thread>\nOn ${whereOf(params) ?? "no file"}${resolved}.${selectedOf(params)}\n\n${talk}\n</thread>`;
+  return `<thread>\nOn ${placeNamed(whereOf(params))}${resolved}.${selectedOf(params)}\n\n${talk}\n</thread>`;
 }
 
 function reviewWords(review: Talk[]): string | undefined {
@@ -134,7 +138,7 @@ export function withNews(reply: string, news: Talk[]): string {
 }
 
 export function messageTold(where: string | undefined, said: Said): string {
-  return `spot's worker wrote in the thread on ${where ?? "no file"}:\n\n${wordsOf(said)}`;
+  return `spot's worker wrote in the thread on ${placeNamed(where)}:\n\n${wordsOf(said)}`;
 }
 
 export const THREAD_DESCRIPTION =

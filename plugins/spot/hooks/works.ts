@@ -1,7 +1,15 @@
 import type { AgentReportInput, EngineInterface } from "claude-code";
 import { WrongMessage } from "../contract/message";
 import type { Ending, Said } from "../contract/thread";
-import { type Asked, messageTold, saidOf, talkOf, withNews, withReview } from "./domain/prompts";
+import {
+  type Asked,
+  messageTold,
+  placeNamed,
+  saidOf,
+  talkOf,
+  withNews,
+  withReview,
+} from "./domain/prompts";
 import { serverClient, whyOf } from "./infra/serverClient";
 import { tellMainLoop } from "./session";
 import type { Mod } from "./state";
@@ -26,7 +34,7 @@ async function spawnWorker(
   const spawned = await $.agent.spawn({
     subagentType: WORKER,
     prompt: withReview(work.prompt, news.talks),
-    description: `spot's comment on ${work.path ?? "no file"}`,
+    description: `spot's comment on ${placeNamed(work.path)}`,
     ...(model !== undefined && { model }),
   });
   if (spawned.agentId === undefined) {

@@ -167,7 +167,7 @@ test("Given a command that no thread takes, when the page sends it, then it is h
   expect([response.status, calls]).toEqual([202, [["hold", sent]]]);
 });
 
-test("Given a decision on a card, when the page sends it, then the card ends, the wait is settled, and the page gets 202", async () => {
+test("US3. Given a decision on a card, when the page sends it, then the card ends, the wait is settled, and the page gets 202", async () => {
   const response = await handler()("/api/permissions", {
     method: "POST",
     body: body({ id: ID, request: "p1", decision: "allow" }),
@@ -181,7 +181,7 @@ test("Given a decision on a card, when the page sends it, then the card ends, th
   ]);
 });
 
-test("Given a thread with a running work, when the page stops it, then the stop is held and the page gets 202", async () => {
+test("US3. Given a thread with a running work, when the page stops it, then the stop is held and the page gets 202", async () => {
   const response = await handler()("/api/threads/t%201/stop", { method: "POST" });
   expect([response.status, calls]).toEqual([
     202,
@@ -293,7 +293,7 @@ test("Given an image, when the page asks for it, then it gets its bytes with hea
   ]);
 });
 
-test("Given an image's path that isn't URL-encoded, when the page asks for it, then it is refused with 400, naming the path", async () => {
+test("US4. Given an image's path that isn't URL-encoded, when the page asks for it, then it is refused with 400, naming the path", async () => {
   expect(await answerOf(await handler()("/api/images/%E0%A4%A.png"))).toEqual({
     status: 400,
     text: "spot: the image's path /api/images/%E0%A4%A.png isn't URL-encoded",

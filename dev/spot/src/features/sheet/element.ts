@@ -5,8 +5,8 @@ import {
   type Leaf,
   linesFrom1Of,
   treeOf,
-} from "../../elements/leaves";
-import { renderedOf } from "../../elements/rendered";
+} from "../../elements/markdownView/leaves";
+import { renderedOf } from "../../elements/markdownView/rendered";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 const NO_LABELS = { footnotes: "", backToReference: () => "" };

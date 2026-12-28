@@ -28,10 +28,24 @@ function encodedPath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
+function decodedPath(encoded: string): string | undefined {
+  try {
+    return decodeURIComponent(encoded);
+  } catch (error) {
+    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
+    if (!(error instanceof URIError)) throw error;
+    return undefined;
+  }
+}
+
 export const IMAGE_PATH = "/api/images/";
 
 export function imagePathOf(path: string): string {
   return `${IMAGE_PATH}${encodedPath(path)}`;
+}
+
+export function imagePathIn(pathname: string): string | undefined {
+  return decodedPath(pathname.slice(IMAGE_PATH.length));
 }
 
 export const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
@@ -56,11 +70,5 @@ export function htmlPartsOf(pathname: string): { key: string; path: string | und
   const [key = "", ...parts] = pathname.startsWith(HTML_PATH)
     ? pathname.slice(HTML_PATH.length).split("/")
     : [];
-  try {
-    return { key, path: decodeURIComponent(parts.join("/")) };
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
-    return { key, path: undefined };
-  }
+  return { key, path: decodedPath(parts.join("/")) };
 }

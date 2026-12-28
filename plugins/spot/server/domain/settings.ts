@@ -7,7 +7,7 @@ import {
 } from "../../contract/preferences";
 import type { Keys } from "../../contract/reads";
 import type { FileSystem } from "../infra/fileSystem";
-import { keeping, reading, Refusal } from "./refusal";
+import { keeping, readingPreferences, Refusal } from "./refusal";
 
 export type UserSettings = {
   preferences(): Preferences;
@@ -93,7 +93,7 @@ export function settingsIn(from: {
   keep: (preferences: Preferences) => void;
   fileSystem: Pick<FileSystem, "keybindings" | "keybindingsPath">;
 }): UserSettings {
-  const preferences = () => reading(from.read);
+  const preferences = () => readingPreferences(from.read);
   return {
     preferences,
     change(change) {

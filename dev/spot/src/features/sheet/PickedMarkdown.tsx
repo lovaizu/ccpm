@@ -2,17 +2,22 @@ import type { JSX } from "@solidjs/web";
 import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
-import FileImage from "../../elements/FileImage";
-import { codeStartFrom1Of, drawingOf, type Leaf, linesFrom1Of } from "../../elements/leaves";
-import { namedIn } from "../../elements/links";
+import FileImage from "../../elements/images/FileImage";
+import {
+  codeStartFrom1Of,
+  drawingOf,
+  type Leaf,
+  linesFrom1Of,
+} from "../../elements/markdownView/leaves";
+import { namedIn } from "../../elements/markdownView/links";
 import Markdown, {
   type ShowCell,
   type ShowImage,
   type ShowItem,
   type TranslationOf,
   Unrendered,
-} from "../../elements/Markdown";
-import Pickable from "../../elements/Pickable";
+} from "../../elements/markdownView/Markdown";
+import Pickable from "../../elements/picking/Pickable";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "./ColoredLine";
 import { useTokens } from "./highlight";

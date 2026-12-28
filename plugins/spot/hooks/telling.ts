@@ -1,7 +1,7 @@
 import type { EngineInterface } from "claude-code";
 import type { ToldByMod } from "../contract/mod";
 import type { Ending, State, Thread } from "../contract/thread";
-import type { Asked } from "./domain/prompts";
+import { type Asked, placeNamed } from "./domain/prompts";
 import type { Post } from "./domain/untold";
 import { Refused, serverClient, Unreached, whyOf } from "./infra/serverClient";
 import type { Mod } from "./state";
@@ -22,7 +22,7 @@ export async function tellPageIfServing(
 }
 
 function lackOf({ told, where }: Post): string {
-  const place = where ?? "no file";
+  const place = placeNamed(where);
   if (told.to === "/messages") return `the thread on ${place} lacks a worker's message`;
   let stands: string;
   if (told.to === "/states") stands = told.state === "done" ? "is done" : "is under way";

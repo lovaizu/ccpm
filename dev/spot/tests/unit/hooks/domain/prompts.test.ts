@@ -119,7 +119,7 @@ test("Given a comment on a line with the lines that the user saw around it, when
   );
 });
 
-test("Given a comment on no file, when its work is made, then its prompt names no file, and it has no file", () => {
+test("US9. Given a comment on no file, when its work is made, then its prompt names no file, and it has no file", () => {
   expect(commented({ comment: "Where to start?" })).toEqual({
     id: ID,
     thread: ID,
@@ -148,7 +148,7 @@ test("Given a reply on lines of a file, when its work is made, then it carries t
   });
 });
 
-test("Given a reply to a comment on no file, when its work is made, then it has no file, and the main loop is told its thread is on no file", () => {
+test("US9. Given a reply to a comment on no file, when its work is made, then it has no file, and the main loop is told its thread is on no file", () => {
   expect(replied({ thread: "t1", comment: "And?" })).toEqual({
     id: ID,
     thread: "t1",
@@ -184,7 +184,7 @@ function talkOf(...threads: Thread[]) {
   return talkOfThreads(threads);
 }
 
-test("Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each thread names its place, whether it's resolved, and the selected text, then its talk in the order said, the threads in the order they opened", () => {
+test("US9. Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each thread names its place, whether it's resolved, and the selected text, then its talk in the order said, the threads in the order they opened", () => {
   expect(reviewTold(talkOf(COMMAS, QUESTION))).toBe(
     `What was said on spot's page in this working tree, each thread in the order it opened, its talk in the order said:
 
@@ -303,7 +303,7 @@ test("Given a worker's words in a thread on lines, when the main loop is told th
   );
 });
 
-test("Given a worker's card of one pick in a thread on no file, when the main loop is told it, then it's told the question and each option, the recommended one marked", () => {
+test("US9. Given a worker's card of one pick in a thread on no file, when the main loop is told it, then it's told the question and each option, the recommended one marked", () => {
   const question = {
     question: "Which number?",
     header: "Number",

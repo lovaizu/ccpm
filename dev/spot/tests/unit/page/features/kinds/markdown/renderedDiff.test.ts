@@ -6,7 +6,7 @@ import {
   proseOnDiff,
   renderedDiffOf,
 } from "../../../../../../src/features/kinds/markdown/renderedDiff";
-import { treeOf } from "../../../../../../src/elements/leaves";
+import { treeOf } from "../../../../../../src/elements/markdownView/leaves";
 
 const OLD = [
   "# tidy",
