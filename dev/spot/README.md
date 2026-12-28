@@ -27,7 +27,8 @@ bun packages/build.ts
 ```
 
 The page's packages install from `dev/checks/typescript/`, as its lock holds this folder as one of
-its workspaces. [Before each push](../README.md#how-it-works), the checks cover the page's code
-and the plugin's and run the unit tests of what your branch changed, and CI runs spot's
-tests when a push reaches spot and each night, as [tests/README.md](tests/README.md) and
-[tests/e2e/README.md](tests/e2e/README.md) say.
+its workspaces.
+
+To run spot's tests, see [its unit tests](tests/README.md) and [its E2E tests](tests/e2e/README.md).
+For which checks and tests run before each push and in CI, see [how ccpm's checks
+run](../README.md#how-it-works).

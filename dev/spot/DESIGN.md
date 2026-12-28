@@ -6,7 +6,8 @@ product vision](../../plugins/spot/PRODUCT.md) says. This plan, made with Anthro
 [frontend-design](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design)
 skill, says why the page looks as it does. The values are in the tokens of
 [src/App.css](src/App.css), and each part of the page takes its look from them, in the folder of its
-layer that [README.md](README.md) names.
+layer that the [architecture strategy](../../plugins/spot/ARCHITECTURE.md#directory-structure)
+names.
 
 ## Principles
 
