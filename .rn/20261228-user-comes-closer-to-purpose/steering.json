@@ -1,0 +1,80 @@
+{
+  "ost": {
+    "outcome": "The people that a product made with rn is for come closer to what they're after, and rn's user gets it judged so on the real thing, without being the one who finds the faults.",
+    "opportunities": [
+      {
+        "opportunity": "rn hands me what runs right, and I'm the one who finds that the people it's for don't reach what they're after.",
+        "solutions": [
+          {
+            "solution": "rn holds one way for every kind of deliverable: play its use with nothing there, design and make it, play its use with what was made, and test each hypothesis of a failure at its pinpoint. It ends every work by playing the product's user on the real thing and judging whether the work came closer to its purpose. Each best practice holds only what is its own deliverable's and works alone, and ccpm itself is put right by them.",
+            "target": true,
+            "assumptions": [
+              "Given an earlier version of spot's code and told nothing of its faults, rn by the new way finds more of the faults that keep spot's users from their aim than rn 0.19.0 does on the same code.",
+              "Told nothing of what's wrong, rn by the new way finds and mends what makes spot's code hard to change.",
+              "Each best practice alone makes a good deliverable where no other deliverable of rn's exists.",
+              "Where the acceptance test shows that the work didn't come closer to its purpose, rn changes the plan by what was seen.",
+              "ccpm's code reads and changes as easily with no comments, and a check refuses new ones while it lets directives, license notices, and a test's Given, When, and Then stay."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "rnに仕事を頼んだ人が、「動くもの」ではなく「使う人が目的に近づいたと実物で確かめられたもの」を受け取れるようにする。",
+    "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、理由を説明できない構造のコードが残り、頼んだ人が自分で見つけることになっているから。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: the talk is in Japanese and the deliverables in English.",
+    "The user's, 2026-12-27: the purpose, the intent, and the desired state are those of issue #344, whose text stays as it is.",
+    "The user's: the check that refuses comments is made with ast-grep.",
+    "The user's: each point is judged from the purpose and the desired state, by facts, keeping the vital few, with the minimum deliverable and the minimum tests that deliver value.",
+    "The user's: a trial uses only moments of real work, restored from its records, never a scene that an AI made up. The AI that is tried is told nothing of what is known to be wrong or looked for, and someone else holds the known faults and judges by them.",
+    "The user's: nothing of the earlier tries at #344 is taken over, and the app that issues #289 and #328 name isn't named in anything new.",
+    "The user's: every role but the orchestrator runs on `sonnet`, and the orchestrator on `opus`.",
+    "The user's: what rn would ask them goes first to dog's session by SendMessage, one question at a time with a recommendation and its grounds, and dog's answer is taken as theirs. Each stop is told to dog at once. Only the user marks the pull request ready and merges it.",
+    "The user's: the user reviews each deliverable through a spot URL on its files, and dog reviews the pull request once, when the work is finished and CI passes.",
+    "The user's: a tool that the work needs is pinned in the repository's own mise settings, with every lock file for Linux and macOS on x64 and arm64 in the same commit, and `setup.sh` installs it.",
+    "The user's: what has a widely accepted form, such as a user story, takes that form.",
+    "The issue's Situation was read in rn 0.19.0. rn 0.20.0 already has an acceptance-tester that uses the whole product at the end, given the purpose and intent, and an architect that designs before anything is made, so the work builds on these and makes neither again.",
+    "Trials on 2026-12-28 of an AI that played spot's users against rn 0.19.0's evaluator found 6 and 6, 7 and 7, 10 and 7, and in another work 7 and 10 against 9 and 8, so that playing the user finds more isn't shown yet.",
+    "A role-play asked for inside a sentence of a step was skipped, and one that is a step of its own with a file that shows it was done, as /home/agent/.local/share/ccpm-344/cause.md tells."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "awaited"
+      }
+    ],
+    "at": "inception",
+    "language": "ja",
+    "way": {
+      "what": "まず、使う人になりきって試す新しいやり方を小さく作り、spotの過去のコードで、使う人が困る不具合を今までのrnより多く見つけられるかを比べます。それが確かめられたら、そのやり方をrn全体とベストプラクティスに行き渡らせ、ccpmの文書とコードをそれで直し、最後に実物で目的に近づいたかを判定します。結果を待たなくてよいコメント禁止のチェックなどは、並行して進めます。",
+      "why": "使う人になりきれば不具合を多く見つけられるかは、これまでの小さな試行では差がはっきりせず、まだ分かっていません。ここが外れると、その上に作るベストプラクティスも文書やコードの見直しも、すべてやり直しになるからです。",
+      "begun": true
+    }
+  },
+  "redesign": {
+    "asked": [
+      "an aim changed the purpose"
+    ]
+  },
+  "facts": [
+    "an aim changed the tree"
+  ],
+  "rn": "0.20.0",
+  "running": [
+    {
+      "part": "architect"
+    },
+    {
+      "part": "first-trial",
+      "name": "新しいやり方の比較試行",
+      "for": "使う人になりきって試すやり方が、spotの過去のコードで不具合を今までより多く見つけられるかを確かめるため",
+      "phase": "construction"
+    }
+  ],
+  "asks": "下の「目的」「意図」「進め方」の理解でよいか、違うところがあるかを教えてください。私のおすすめは、このまま進めることです。違う場合は、最初に試すことから変えます。"
+}
