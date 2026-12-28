@@ -38,22 +38,28 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
                                       any part that failed or was stopped)
        steering stop <work>   (no part runs any more)
        steering say <work>   (prints the message for the user; on stdin, all that they're to do now,
-                              what waits with whoever answers for them among it, or empty where that
-                              stays as it was)
+                              what waits with whoever answers for them among it: for a choice, what
+                              each option changes for them and which you recommend; or empty where
+                              that stays as it was)
        steering mark <work> answered   (they've done it)
        steering mark <work> signed   (the inspection has passed)
 """
 
 
+# An AI that ran the command took the user to have read what it printed, or ended its turn with a
+# summary of its own, which left out what waited for them.
 UNSEEN = (
-    "The user hasn't seen this yet, as what a command prints stays with you: say it to them now.\n"
+    "The user hasn't seen this yet, as what a command prints stays with you. They look at what your"
+    " last turn ended with, so while the work goes on each turn ends with this, as it stands then:"
+    " words of your own in its place hide what waits for them.\n"
 )
 # Each stays true to a reader only as long as the record is, and an AI that had asked something, or
 # had met a result, went on without a look at what the message still said.
 NOTHING_ASKED = (
     "It tells them that nothing waits for an answer. Where a question or a request of yours does,"
-    " with them or with whoever answers for them, first run this again with it on stdin, as neither"
-    " they nor whoever goes on from the record would else know of it.\n"
+    " with them or with whoever answers for them, first run this again with it on stdin, whole"
+    " enough to decide from it alone, as neither they nor whoever goes on from the record would"
+    " else know of it.\n"
 )
 AS_BEGUN = (
     "It gives {} as said when last named. Where a result has since changed what one is for, first"
@@ -243,8 +249,7 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     said = view.message(steering)
     steering.pop("untold", None)
     kept.written(work, steering)
-    # Apart from the message, and told where it's needed: an AI that ran this took the user to have
-    # read it, and went on with its next command.
+    # Apart from the message, and told where it's needed.
     told = UNSEEN if "asks" in steering else UNSEEN + NOTHING_ASKED
     named = [each["part"] for each in steering.get("running", []) if "name" in each]
     return 0, said, told + (AS_BEGUN.format(", ".join(named)) if named else "")

@@ -41,6 +41,10 @@ is designed or made beside it is put right by what it shows. And of all that you
 answer is the slowest to come, so each moment that a question of yours lies unasked, behind work
 that could go on beside it, is added to their wait whole.
 
+A plan is what looked soonest from what was known as it was made, whoever made it, and nothing
+that's been learned since is in it. Whether what's left of it is still the soonest is a question that
+no one asks unless you do.
+
 ## What the user meets of you
 
 They come to your message from other work, to see where this one is, what they do now, and what goes
