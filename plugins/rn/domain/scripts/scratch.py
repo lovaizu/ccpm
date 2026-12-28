@@ -6,22 +6,18 @@ from __future__ import annotations
 
 import os
 import shutil
-import tempfile
 
-from place import WorkPlace
+from place import WorkPlace, temporary
 
+_PREFIX = "rn"
 _FOR = "all that you make outside `Worktree` goes in here, and rn removes it"
 
 
 def given(work: WorkPlace, part: str) -> str:
-    folder = os.path.join(_root(work), part)
+    folder = os.path.join(temporary(work, _PREFIX), part)
     os.makedirs(folder, exist_ok=True)
     return f"{folder} ({_FOR})"
 
 
 def removed(work: WorkPlace) -> None:
-    shutil.rmtree(_root(work), ignore_errors=True)
-
-
-def _root(work: WorkPlace) -> str:
-    return os.path.join(tempfile.gettempdir(), f"rn-{work.name}")
+    shutil.rmtree(temporary(work, _PREFIX), ignore_errors=True)

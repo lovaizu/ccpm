@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import tempfile
 from dataclasses import dataclass
 from datetime import date
 
@@ -43,6 +45,14 @@ class WorkPlace:
     @property
     def plan(self) -> str:
         return os.path.join(self.folder, "plan", "plan.json")
+
+
+def temporary(work: WorkPlace, prefix: str) -> str:
+    """The work's own folder in the system's temporary folder, the same after a stop. Works of two
+    repositories can share a name, and removing one's folder would take the other's with it, so the
+    name tells where the work lies too."""
+    where = hashlib.sha256(os.path.realpath(work.folder).encode()).hexdigest()[:16]
+    return os.path.join(tempfile.gettempdir(), f"{prefix}-{work.name}-{where}")
 
 
 def version(plugin_root: str) -> str:

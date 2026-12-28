@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
 from collections.abc import Sequence
 from typing import Any
 
 import pytest
 import rn_files
 from host import run
-from place import WorkPlace
+from place import WorkPlace, temporary
 from repo_files import git, write_files
 from repository.todo import MARK
 from role.command import main as role_main
@@ -411,7 +410,7 @@ def given(made: WorkPlace, role: str, *things: tuple[str, str]) -> str:
 
 
 def scratch_of(work: WorkPlace, part: str) -> str:
-    folder = os.path.join(tempfile.gettempdir(), f"rn-{work.name}", part)
+    folder = os.path.join(temporary(work, "rn"), part)
     return f"{folder} (all that you make outside `Worktree` goes in here, and rn removes it)"
 
 
@@ -830,18 +829,25 @@ def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPl
     assert call(made, "mark", "signed")[0] == 0
 
 
-def test_the_scratch_of_the_work_is_gone_once_its_inspection_is_signed(made: WorkPlace) -> None:
-    """Given a work in its inspection whose acceptance-tester left a copy in its scratch folder.
+def test_the_scratch_of_the_work_alone_is_gone_once_its_inspection_is_signed(
+    made: WorkPlace, tmp_path: Any
+) -> None:
+    """Given a work in its inspection whose acceptance-tester left a copy in its scratch folder, and
+    another repository's work of the same name with a file in its own.
     When the acceptance-tester is done and the inspection is signed.
-    Then the copy is there until it's signed, and nothing of the work's scratch is after."""
+    Then the copy is there until it's signed, and nothing of the work's scratch is after,
+    while the other work's file stays."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     call(made, "start", "acceptance-tester")
-    root = os.path.join(tempfile.gettempdir(), f"rn-{made.name}")
+    root = temporary(made, "rn")
+    other = temporary(WorkPlace(str(tmp_path / "another"), made.name), "rn")
+    write_files(other, {"001/kept.txt": "kept"})
     write_files(root, {"acceptance-tester/copy/a.txt": "x"})
     call(made, "done", "acceptance-tester")
     assert os.path.isfile(os.path.join(root, "acceptance-tester/copy/a.txt"))
     assert call(made, "mark", "signed")[0] == 0
     assert not os.path.exists(root)
+    assert os.path.isfile(os.path.join(other, "001/kept.txt"))
 
 
 LIBRARY = {"question": "Which library writes the PDF?", "recommended": "ReportLab, as it's one."}

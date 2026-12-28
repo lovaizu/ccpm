@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 import rn_files
 from host import run
-from place import WorkPlace
+from place import WorkPlace, temporary
 from repo_files import git, write_files
 from role.command import USAGE, main
 from steering import command as steering
@@ -606,7 +606,7 @@ def test_the_trial_of_the_named_round_is_removed_and_another_tasks_stays(
     Then it gives 0, the command's trial's folder is gone, and the guide's stays as it was."""
     working(made, next="evaluator")
     rn_files.write_json(result(made, "evaluator"), GOOD)
-    trials = os.path.join(temp, f"rn-trial-{made.name}")
+    trials = temporary(made, "rn-trial")
     command = f"{rn_files.COMMAND_ID}-01-content"
     guide = f"{rn_files.GUIDE_ID}-01-content"
     write_files(os.path.join(trials, command), {"README.md": "# Accounting\n"})

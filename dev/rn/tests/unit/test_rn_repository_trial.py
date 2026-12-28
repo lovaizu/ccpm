@@ -8,7 +8,7 @@ import pytest
 import rn_files
 from fault import CantRun, Wrong
 from host import Ran, run
-from place import WorkPlace
+from place import WorkPlace, temporary
 from repo_files import git, write_files
 from repository.trial import folder, removed, starting_state
 
@@ -56,7 +56,10 @@ def test_the_folder_lies_in_the_temporary_folder_by_its_round(made: WorkPlace, t
     """Given a Round of the command.
     When its folder is asked.
     Then it lies in the system's temporary folder, named by the work and the Round."""
-    expected = os.path.join(temp, f"rn-trial-{NAME}", f"{rn_files.COMMAND_ID}-01-content") + os.sep
+    expected = (
+        os.path.join(temporary(made, "rn-trial"), f"{rn_files.COMMAND_ID}-01-content") + os.sep
+    )
+    assert os.path.dirname(temporary(made, "rn-trial")) == temp
     assert folder(made, round_of(made)) == expected
 
 
@@ -167,16 +170,16 @@ def test_the_rounds_trial_is_removed_and_another_rounds_stays(made: WorkPlace) -
 
 
 def test_the_last_trial_removed_takes_the_works_trials_and_no_others(
-    made: WorkPlace, temp: str
+    made: WorkPlace, temp: str, tmp_path: Any
 ) -> None:
-    """Given the work's one trial made, and another work's whose name starts with the work's.
+    """Given the work's one trial made, and that of another repository's work of the same name.
     When the work's trial is removed.
     Then the work's folder of trials is gone, and the other's stays."""
     starting_state(made, round_of(made), run)
-    other = WorkPlace(made.worktree, f"{NAME}-2")
+    other = WorkPlace(str(tmp_path / "another"), NAME)
     write_files(folder(other, round_of(other)), {"kept.txt": "kept\n"})
     removed(made, round_of(made))
-    assert os.listdir(temp) == [f"rn-trial-{NAME}-2"]
+    assert os.listdir(temp) == [os.path.basename(temporary(other, "rn-trial"))]
     assert files_under(folder(other, round_of(other))) == {"kept.txt": "kept\n"}
 
 

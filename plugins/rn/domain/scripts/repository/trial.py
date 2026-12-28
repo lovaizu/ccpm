@@ -5,11 +5,10 @@ from __future__ import annotations
 import contextlib
 import os
 import shutil
-import tempfile
 
 from fault import CantRun, Wrong
 from host import Host, checked
-from place import WorkPlace
+from place import WorkPlace, temporary
 
 # The folder of `.rn/` that the repository keeps for its later work, as practice.py reads it.
 _KEPT = "best-practices"
@@ -78,4 +77,4 @@ def removed(work: WorkPlace, round_: str) -> None:
 
 
 def _trials(work: WorkPlace) -> str:
-    return os.path.join(tempfile.gettempdir(), f"rn-trial-{work.name}")
+    return temporary(work, "rn-trial")
