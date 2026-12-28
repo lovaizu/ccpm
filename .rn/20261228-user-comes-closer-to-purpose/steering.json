@@ -26,21 +26,6 @@
   },
   "tasks": [
     {
-      "id": "011",
-      "name": "spotが状態を持つ理由の整理と通し確認",
-      "for": "spotの利用者が今までどおり使え、開発者が状態の理由を一か所で読めるようにするため",
-      "task": "Put into the table of states in spot's ARCHITECTURE.md the reason for each state that only a removed comment gave, then try the whole of spot as its user does and mend what the comment removal broke.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Read the removed comments on the main branch. A state for which neither the table nor a test's case gives a reason goes.",
-        "Three tasks removed comments apart (page, server and hooks and contract, tests and tools), so this one tries the joined whole; its next role is the generator even to mend, so that another judges it."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "035",
       "name": "別の版のspotでの不具合発見の試行",
       "for": "rnに頼んだ人が、どんな成果物でも使う人の困る不具合を見つけてもらえると確かめるため",
@@ -58,7 +43,8 @@
         "The AI tried is told nothing of known faults. They are taken from the later history of the code tried, stay with whoever judges, and are named in no file that the tried AI can reach."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "026",
@@ -78,7 +64,8 @@
         "Not own while other tasks run: evaluator.md and references/one-way.md (name a fault of theirs in the result instead), every ARCHITECTURE.md, PRODUCT.md and README.md, dev/checks/, .github/, lefthook-repo.yml and spot. Code written here has no comments."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "027",
@@ -103,7 +90,8 @@
         "A trailing `# ast-grep-ignore` can hide a comment, and a shell script without an extension has to be named in languageGlobs."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "028",
@@ -434,7 +422,15 @@
   },
   "running": [
     {
-      "part": "011",
+      "part": "026",
+      "role": "generator"
+    },
+    {
+      "part": "035",
+      "role": "generator"
+    },
+    {
+      "part": "027",
       "role": "generator"
     }
   ]

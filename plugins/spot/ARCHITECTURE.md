@@ -98,27 +98,45 @@ A state that only a part's drawing needs, and by whose loss the user loses nothi
 measured height or a button's wait, lives in that part while it's drawn and has no row here. Each
 other state has its row here, with why it's held.
 
-TODO(rn@ccpm): add a row for each such state whose reason only its module's comment gives now.
-
 | State | Held by | For how long | Why it's held |
 |---|---|---|---|
 | The Review, with its Threads | server | As long as the working tree | Feedback given once holds for every later Comment. |
 | The record of the View | server | As long as the working tree | The user picks up where they left off. |
 | The record of the Preferences | server, in a file that it reads at each use | Until the user deletes spot's data | Every session's server shares what the user set. |
+| Which Comments and Replies were sent again | server | Until each one's Work ends | One that fails to reach the session stays in its Thread, where a new one is taken back. |
 | The Session status that the page shows | server | While the server runs | Only the mod can tell it, and the page asks the server. |
-| What GitHub says of the branch's pull request | server | Until a turn or a Work ends | `gh` may take seconds. |
+| What GitHub says of the branch's pull request | server | Until a turn or a Work ends | `gh` may take seconds, so asks made at once run it once. |
+| The branch and pull request as last read | server | Until a newer read lands | A change of whether Claude Code is busy shows without waiting for `gh`, and no older read replaces a newer one. |
+| The pages that follow the events | server | While each page is open | Every open page hears each change. |
+| The changes of files not yet told | server | For a pause after a File's last write | One save, or a checkout, writes a File more than once, and the page reads it again at each change told. |
 | The Commands that the mod hasn't pulled | server | Until the mod pulls each | The mod can't listen for requests. |
 | The permission requests not yet answered | server | Until the user or the mod settles each | The answer goes back to the request that waits for it. |
+| The server that runs, and the session that it's kept under for `claude --resume` | mod | Until the server ends | A stop that the user asked for isn't told as a fault, and after `/clear` or `/resume` the record moves to the new session. |
 | Whether a turn runs | mod | As long as the session's process | Claude Code's own state counts a worker as busy too. |
-| The waiting and running Works, and each Thread's worker | mod | As long as the session's process | Works on one File take turns, and a Reply resumes its Thread's worker. |
+| Whether a pull of the Commands is under way | mod | Until the pull ends | A pull that outlasts the timer doesn't take the next Commands out of order. |
+| Why the last pull was refused | mod | Until a pull succeeds | The terminal says each reason once, not at every pull. |
+| Whether the main loop is still to be told the Review | mod | Until told | The main loop hears it once in each conversation. |
+| The waiting and running Works, and each Thread's worker | mod | As long as the session's process | Works on one File take turns, a Reply resumes its Thread's worker, and a stop given before a worker starts still reaches it. |
+| Each worker's tool calls that run | mod | Until each call ends | Claude Code's permission request doesn't name the Comment or Reply whose call asks. |
+| The permission requests that ended with no answer from the page, not yet told to the server | mod | Until the next pull, or the server ends | Claude Code refuses the calls of a hook whose dispatch the user ended, so the next pull closes the card. |
 | What each worker has heard | mod | As long as the session's process | A worker hears each thing said once, so no Reply pays for it again. |
-| What of the Works the server is yet to hear | mod | Until the server takes it | A worker's words wait for a server that takes them. |
+| What of the Works the server is yet to hear | mod | Until the server takes it | A worker's words wait for a server that takes them, in the order said. |
 | The Review as the mod last read it | mod | As long as the session's process | A Work waiting on its File still gets the Review after the server stops. |
 | The server's address and token | mod | Until `/spot:dn`, through `claude --resume` | The page left open reaches the server that starts again. |
 | The token, and the language and color scheme shown | page, in App | While the page is open | Requests carry the token, and a choice shows before the server keeps it. |
-| The View and the pane widths shown | page, in Page | While the page is open | The page follows the user's acts before the server keeps them. |
+| The models shown, and the change of a model under way | page, in App | While the page is open | Each change of a model turns from what the server holds after the change before. |
+| The value last sent to each path, not yet answered | page, in App's client of the server | Until the server answers | The next value waits for it, so that the server keeps the last one sent. |
+| Whether the link to the server stands, and the Commands that wait for their results | page, in App | While the page is open | A lost link is told once, a Command waits for the link, and its result may come before the server answers the Command. |
+| The Claude Code keys that send and break a line | page, in Page | While the page is open | The comment form takes the keys of the user's Claude Code as its own. |
+| The files of the pull request as last read | page, in Page | While the page shows them | Each ask runs `gh` over the network, so the whole page shares one. |
+| The View, the pane widths shown, and whether the file list is hidden | page, in Page | While the page is open | The page follows the user's acts before the server keeps them. |
+| The kept file, mode, and card that the page has yet to open | page, in Page | Until each opens, or the user goes elsewhere | A later choice of the user's holds over the kept one. |
 | What the user is writing | page, in Page | Until the server has kept it, the user drops it, or the page reloads | No one else has the user's words until they're sent. |
 | Translations and Names | page, in Page | Until the browser's storage fills | Asking the model again costs time and usage. |
+| The Translations still coming or unfinished, and the Names asked for | page, in Page | While the page is open | The browser's storage keeps only whole Translations, so none is asked for twice while it's coming, and an unfinished one can be asked for again. |
+| The passages that wait for a turn to be asked | page, in Page | Until each is sent | Only a few requests go at once, so that a long File sends no burst that the API's rate limit turns away. |
+| Why Translations failed, as already told | page, in Page | Until the user asks for a File again | Every passage of a File fails alike, so the user hears the reason once. |
+| The libraries that draw code, diagrams, formulas, emoji, and front matter | page, in the Feature or UI component that draws with it | While the page is open | Each loads only once it's needed, and then serves every other part that needs it. |
 
 ### Flows
 

@@ -414,6 +414,22 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "name": "spotが状態を持つ理由の整理と通し確認",
+      "for": "spotの利用者が今までどおり使え、開発者が状態の理由を一か所で読めるようにするため",
+      "task": "Put into the table of states in spot's ARCHITECTURE.md the reason for each state that only a removed comment gave, then try the whole of spot as its user does and mend what the comment removal broke.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Read the removed comments on the main branch. A state for which neither the table nor a test's case gives a reason goes.",
+        "Three tasks removed comments apart (page, server and hooks and contract, tests and tools), so this one tries the joined whole; its next role is the generator even to mend, so that another judges it."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }
