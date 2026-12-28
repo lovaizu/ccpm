@@ -62,7 +62,7 @@
         "word": "awaited"
       }
     ],
-    "at": "inspection",
+    "at": "architecture",
     "way": {
       "what": "まず、使う人になりきって試す新しいやり方を小さく作り、spotの過去のコードで、使う人が困る不具合を今までのrnより多く見つけられるかを比べます。それが確かめられたら、そのやり方をrn全体とベストプラクティスに行き渡らせ、ccpmの文書とコードをそれで直し、最後に実物で目的に近づいたかを判定します。結果を待たなくてよいコメント禁止のチェックなどは、並行して進めます。",
       "why": "使う人になりきれば不具合を多く見つけられるかは、これまでの小さな試行では差がはっきりせず、まだ分かっていません。ここが外れると、その上に作るベストプラクティスも文書やコードの見直しも、すべてやり直しになるからです。",
@@ -200,5 +200,15 @@
     "completed": 28,
     "decisions": 15
   },
-  "asks": "rnの中身をどこまで残すかと、作られた物を試す役のAIの手順をどう直すかを、dogのセッションがフェーズごとにユーザーへ聞いています。答えはそちらへお願いします。判断が届くまで、作業は止めています。\n\n整理後のspotの確認は終わりました。本物のClaude Codeで整理の前と比べた範囲では、動きの違いは見つかりませんでした。本物のプルリクエストの差分表示は見ていません。spotを止めて起動し直したあとに返信の下書きが消えた原因も、分かっていません。"
+  "asks": "今、ユーザーに動いてもらうことはありません。\n\nこれまでの依頼をすべて並べて、全体の設計をやり直しています。できたら、作り始める前に、残すもの、消すものとその理由、依頼ごとの受け持ちをdogのセッションからお見せします。",
+  "redesign": {
+    "asked": [
+      "The user, 2026-12-28, through dog's session: 「全ての依頼を全て考慮してまずアーキテクチャ設計してから進めるよね、その後ロールプレイとピンポイントで改善してから最後にUATだよね？」 The design that stands was made before most of what they asked, and after it the work mended one finding at a time. So the whole is designed again from every request below and issue #344, for the branch as it stands and for what rn 0.20.0 held before it (`git show 11de163b6:<path>` for the branch, `origin/main` for 0.20.0). Nothing is made until the user has seen this design.\n\nWhat the user asked, in their words between 「」, the rest as dog's session tells it:\n1. For every deliverable: 「何もない状態でロールプレイして体験する／設計して作る／ロールプレイして仮説を立てる／ピンポイントで仮説を検証する」. For the product: 「UATで目的に近づいたかを判断する」. 「UATはどの対応でも最後にあるべき」.\n2. 「些末な多数を徹底的に排除して、重要な少数だけにしたい」. What 0.20.0 already held is in it too. None of the 16 purposes of the design that stands says so.\n3. On a trial, whether it went as intended, and if not why, is looked at first: 「意図した通りに動いたかどうか、動いてないならなぜ」, 「結果だけ見て書き換えたらダメ」.\n4. Role-play shows most of it, only a doubt is tested at its pinpoint, and the UAT comes once at the end: 「非効率なことしないでね」.\n5. Inception settles the purpose, the intent, and the way, and nothing else, so no user story is settled there.\n6. 「各BPは他のBPの成果物前提にしないでね」.\n7. Four best practices, software design, test design, code, and refactoring, are looked at again from their purpose and intent. Code: 「最短で仕様を満たす最小限のコード」. Software design: extension points, design patterns, layers and their dependencies, modules and packages, coupling and cohesion, design principles, and the structure and speed of the test code, and 「すべての状態について意図や設計判断を説明できる？」.\n8. 「ObjectiveとKRに近づくためにUSを放つ」, 「その仕様をテストコードのGWTへ」. No comments in source code.\n9. #344 looks at every document of ccpm again, with `PRODUCT.md` and `ARCHITECTURE.md`.\n10. 「文書とBPだけ直して実践しないの？」: it's used on ccpm itself.\n11. 「これまで積み上げたもの失ってない？」: nothing that the user asked for goes without their being told.\n12. A term is a common one, or a name that the user knows.\n\nWhat the design is to settle: of the branch and of 0.20.0, what stays, what's written anew, and what goes, each with its reason. N16 of 0.20.0's `prompt` best practice says almost as it is the way that the user settled. The design that stands takes `test-implementation` out, which no longer holds, as the user's word was never asked for it. The finished refactoring of spot, the comments taken out, and the documents moved are used as they are as far as they fit the design.\n\nFacts found since the design that stands, each seen in this work:\n- Size now: 12 best practices with 117 necessary conditions and 489 items; `prompt` has 16 conditions, `architecture` 14, `refactor-code` and `refactor-doc` 12 each. An evaluator writes five files for one deliverable, and each work passes an architect and a decomposer whatever its size.\n- One run of the evaluator by the branch's wording, on a real handoff of the #256 work (record: /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/issue-check/pinpoint/1.jsonl, with people.md and play.md under 1/work): it wrote a role-play before any run, but as a list of 13 points to check rather than as its people's experience, wrote no hypotheses, and ran the whole test suite first and then ten scenes in one script. Why isn't known, as the AI's thinking isn't in the record. Guesses, none told apart by the one run: the task given named the inside, such as `shown`; the `code` best practice's `trial.play` asks for wrong and edge inputs while evaluator.md asks for the people's experience; evaluator.md's step 3 asks to note what only a run would tell; and the part tried was one that no user can see alone, so that their use could be played only over several parts together.\n- In the same #256 work, the whole product tried at the end showed that a reply stands beside a line that has moved, which no part's trial had shown.\n- The refactored spot, used on the real Claude Code beside the one before it, did the same in all that was compared. A real pull request's diff wasn't seen, and why a reply's draft was gone after /spot:dn and /spot:up isn't known."
+    ]
+  },
+  "running": [
+    {
+      "part": "architect"
+    }
+  ]
 }
