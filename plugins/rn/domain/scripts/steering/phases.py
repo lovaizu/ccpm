@@ -38,8 +38,9 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
         return {**kept, **spoken}
     if flow is None or not (_inception_open(flow) or "at" not in flow):
         raise Wrong(
-            "the inception is over, so the flow takes no phases; leave them out while it goes"
-            " on, and at the work's start give the language alone first"
+            "the flow takes phases only while its inception is open: at the work's start give the"
+            " language alone first, then the phases by a later aim, and once the inception is over"
+            " leave them out while the work goes on"
         )
     chosen = [{"phase": "inception", "word": "given"}, *(_held(each) for each in _checked(told))]
     if _inception_open(flow) and "way" in flow:

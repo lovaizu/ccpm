@@ -8,7 +8,9 @@ from typing import Any
 import practice
 import scratch
 from fault import Wrong
+from host import Host
 from place import WorkPlace
+from repository import worktree
 
 from steering import designing, kinds, record, roles, rounds, running
 from steering.designing import Steering
@@ -21,6 +23,7 @@ _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": ro
 _AGENT = "rn:{}\tsonnet"
 _FORK = "fork\t-"
 _GIVEN = "given.md"
+_STOOD = "stood"
 
 
 def started(
@@ -84,6 +87,7 @@ def _task_started(
         folder = os.path.join(root, each["entry"])
         judges = _judges_by(work, plugin_root, steering, each, folder)
         given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
+        given += _before(folder)
         return running.begun(steering, task, role=role), _line(role, folder, given)
     practices = _practices(work, plugin_root, steering, each, role)
     problem = _problem(words()) if role == "fixer" else None
@@ -98,6 +102,26 @@ def _task_started(
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
     return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept])
+
+
+def keep_what_stood(work: WorkPlace, steering: Steering, part: str, host: Host) -> None:
+    if {"part": part, "role": "refactorer"} not in steering.get("running", []):
+        return
+    path = os.path.join(rounds.folder_of(work, part), _task(steering, part)["entry"], _STOOD)
+    if not os.path.isfile(path):
+        commit = worktree.snapshot(work.worktree, host)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(commit + "\n")
+
+
+def _before(folder: str) -> list[tuple[str, str]]:
+    path = os.path.join(folder, _STOOD)
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        commit = f.read().strip()
+    said = f"the commit {commit} holds the repository as it stood before the refactoring"
+    return [("Before the refactoring", f"{said}; read a file of it by `git show {commit}:<path>`")]
 
 
 def startable(work: WorkPlace, steering: Steering, task: str) -> dict[str, Any]:

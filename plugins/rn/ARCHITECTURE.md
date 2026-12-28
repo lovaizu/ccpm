@@ -150,6 +150,9 @@ orchestrator judges by the same file, so it lies in what the user installs.
 - What a role gets waits for it in a file, so that the line that starts it stays one line, and a new
   role adds nothing for the orchestrator to know. A refactorer gets each best practice of its kind
   beside its refactoring's, as a refactoring keeps the form that each template of its kind gives.
+- When a refactorer starts, `steering` records the worktree as a commit that no branch holds, as the
+  commits of the work may not hold what's still being made, and the evaluator needs it to see what a
+  refactoring lost.
 - A task waits only until an architect or a decomposer is asked, so that neither is skipped, while
   what the last plan freed and no Fact breaks goes on as they design and plan.
 - A change of the tree or of the flow's phases is a Fact, so that the decomposer is asked whether or

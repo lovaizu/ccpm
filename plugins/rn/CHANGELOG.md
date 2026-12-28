@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- rn makes and tries each deliverable by how its people use it: it meets their trouble before it designs, then has another AI use what it made and test each doubt where it would show.
+- Every work now ends on whether your product's people came closer to its purpose than without the work. An AI uses the product both ways, and if that doesn't show them closer, rn changes the plan instead of asking you to merge.
+- rn has an AI try what it refactors, as it does what it makes.
+- A refactoring now also puts right what shows only across the whole code or set of documents.
+- The code that rn writes has no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then.
+- The design that rn makes for code puts what changes together in one place.
+- The user stories now stand in the product vision, `PRODUCT.md`, and the architecture strategy, `ARCHITECTURE.md`, holds only your choices about how to build and test the product. Both lie in your product's folder, unless your repository already keeps them elsewhere.
+- A best practice of yours in `.rn/best-practices/` can also say what its users are at a loss with, in `at_a_loss`, and how to try a deliverable, in `trial`.
+
+### Fixed
+
+- If rn finishes every task before you agree to the way, its message now counts 0 tasks left, instead of saying that it hasn't divided the work yet.
+
 ## [0.20.0] - 2026-12-28
 
 ### Changed

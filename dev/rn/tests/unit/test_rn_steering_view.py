@@ -242,3 +242,12 @@ def test_what_is_left_is_not_known_while_the_whole_is_designed_again(made: WorkP
     value = rn_files.flowing([], rn_files.standing_at("inspection"))
     value = {**value, "end": END, "redesign": {"facts": ["A fact."]}}
     assert view.message(value).endswith("**残り:** タスク分割後に表示します\n")
+
+
+def test_nothing_is_left_once_all_that_was_planned_is_done_before_the_way_is_agreed() -> None:
+    """Given a work that still awaits the word on its way, with every task of its plan made.
+    When the message is built.
+    Then it says that no task is left, not that the work isn't divided yet."""
+    value = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"))
+    value = {**value, "end": END, "planned": {"completed": 0, "decisions": 1}}
+    assert view.message(value).endswith("**残り:** 0件\n")

@@ -93,7 +93,8 @@ def _list(parts: list[dict[str, Any]]) -> str:
 
 def _left(steering: Steering, words: Words) -> str:
     tasks, open_plan = {each["id"] for each in steering["tasks"]}, unplanned(steering)
-    if not tasks and (open_plan or steering["flow"].get("at") in BASIC[:2]):
+    before_a_plan = "planned" not in steering and steering["flow"].get("at") in BASIC[:2]
+    if not tasks and (open_plan or before_a_plan):
         return words["not_divided"]
     coarse = any("coarse" in each for each in steering["tasks"])
     said = words["count_so_far" if coarse else "count"].format(

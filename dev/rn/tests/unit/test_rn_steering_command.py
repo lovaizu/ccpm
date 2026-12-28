@@ -1020,6 +1020,29 @@ def test_the_evaluator_judges_a_refactoring_by_its_refactor_best_practice(
         assert json.load(f)["goals"] == {"refactor-code": rn_files.judged_by("refactor-code")}
 
 
+def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPlace) -> None:
+    """Given a task of the refactoring and a file not yet committed, which its refactorer then
+    changes.
+    When the refactoring's evaluator is started.
+    Then what it gets names a commit that holds the file as it stood before the refactorer."""
+    path = os.path.join(made.worktree, "invoice.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("before\n")
+    task = {**rn_files.REFACTORING, "next": "refactorer"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
+    folder = os.path.join(rounds_of(made), "01-refactor")
+    starts(made, "refactorer", folder)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("after\n")
+    task = {**task, "next": "evaluator", "entry": "01-refactor"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
+    said = dict(
+        line.split(": ", 1) for line in starts(made, "evaluator", folder).strip().splitlines()
+    )
+    commit = said["Before the refactoring"].split()[2]
+    assert rn_files.git(made.worktree, "show", f"{commit}:invoice.md").strip() == "before"
+
+
 def in_the_design(made: WorkPlace, **fields: Any) -> str:
     task = {**rn_files.SOFTWARE_DESIGN, **fields}
     steering(made, rn_files.flowing([task], rn_files.standing_at("architecture")))

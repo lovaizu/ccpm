@@ -457,6 +457,28 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "026",
+      "name": "新しいrnの通し試行",
+      "for": "rnに頼んだ人が、新しいやり方で目的に近づく成果を受け取れると実物で確かめるため",
+      "task": "Try the new rn whole as its user would, on a moment of real work, mend what fails where its parts don't fit, make at_a_loss and trial required in dev/rn/best-practice.schema.json, and write rn's CHANGELOG entry.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "試す側の手順",
+          "task": "018"
+        }
+      ],
+      "rests_on": [
+        "Many tasks made rn's parts apart, so this one tries the joined whole; its next role is the generator even to mend, so that another judges it.",
+        "A trial uses only moments of real work restored from its records; the AI tried is told nothing of known faults, and no file it can reach names them.",
+        "Not own while other tasks run: evaluator.md and references/one-way.md (name a fault of theirs in the result instead), every ARCHITECTURE.md, PRODUCT.md and README.md, dev/checks/, .github/, lefthook-repo.yml and spot. Code written here has no comments."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 
 from fault import Missing, Wrong
 from host import Host
@@ -15,6 +16,22 @@ def top(cwd: str, host: Host) -> str:
     if shown.code != 0:
         raise Missing(f"{cwd} lies in no git worktree; start rn in the worktree of the work")
     return shown.out.strip()
+
+
+def snapshot(worktree: str, host: Host) -> str:
+    with tempfile.TemporaryDirectory(prefix="rn-") as folder:
+        env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
+
+        def git(*argv: str) -> str:
+            ran = host(["git", *argv], worktree, env)
+            if ran.code != 0:
+                said = (ran.out + ran.err).strip()
+                raise Wrong(f"git {argv[0]} can't record {worktree} as it stands: {said}")
+            return ran.out.strip()
+
+        git("read-tree", "HEAD")
+        git("add", "-A")
+        return git("commit-tree", git("write-tree"), "-p", "HEAD", "-m", "rn: before a refactoring")
 
 
 def new(work: WorkPlace) -> WorkPlace:

@@ -120,7 +120,7 @@ def main(
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
         "settle": lambda work: _settle(work, argv[2], plugin_root, stdin),
-        "start": lambda work: _start(work, argv[2:], plugin_root, stdin),
+        "start": lambda work: _start(work, argv[2:], plugin_root, stdin, host),
         "weigh": lambda work: _weigh(work, argv[2], argv[3], plugin_root),
         "make": lambda work: _make(work, argv[2:], plugin_root, stdin),
         "aside": lambda work: _aside(work, argv[2], plugin_root, stdin),
@@ -354,7 +354,11 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
 
 
 def _start(
-    work: WorkPlace, parts: Sequence[str], plugin_root: str, stdin: Callable[[], str]
+    work: WorkPlace,
+    parts: Sequence[str],
+    plugin_root: str,
+    stdin: Callable[[], str],
+    host: Host,
 ) -> Answer:
     steering = flow.moved(kept.held(work, _schemas(plugin_root)))
     lines = []
@@ -362,6 +366,7 @@ def _start(
     try:
         for part in _rns_own_first(parts):
             steering, line = start.started(work, steering, part, stdin, plugin_root)
+            start.keep_what_stood(work, steering, part, host)
             lines.append(line)
     except Wrong:
         for folder in _folders(work, parts) - before:
