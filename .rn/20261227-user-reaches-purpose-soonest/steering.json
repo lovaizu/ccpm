@@ -29,7 +29,7 @@
     "The user's: the issue's text stays as agreed on 2026-12-27, and whether it closes goes to them with the merge.",
     "The user's: a trial uses only moments of real work, restored from its records, and is judged by the acts in the transcript first, and only then by the result.",
     "The user's: whatever is independent runs at the same time, planned by pull planning. rn itself divides the plan and changes it by each new fact. A run where anyone outside rn pointed at a division doesn't count.",
-    "The user's: a role of its own, `planner`, alone plans the tasks, and rn can't go on without its plan.",
+    "The user's: a role of its own, `decomposer`, alone plans the tasks, and rn can't go on without its plan.",
     "The user's, 2026-12-28: they confirm only the purpose and intent, the way of the work once at its start, each technical decision, the UAT where there's a UI, and the merge or an act that can't be undone. Later changes of the order are rn's to judge and report, and rn takes the UAT itself where there's no UI.",
     "The user's, 2026-12-28: a role of its own, `architect`, adds what's new to the existing purposes and design, and decides the whole's direction and structure before anything is made, improved, or mended, of any kind. rn is designed whole from all its purposes, not with the role added on top.",
     "The user's, 2026-12-28: four levels with one owner each: the purpose (orchestrator, agreed by the user), the design (architect), the plan (planner), the making and trying (the other roles). A new fact sends the work back to the level that it breaks. What it can't touch goes on, and what stands on what it broke doesn't.",
@@ -38,10 +38,15 @@
     "dog's, for the user, 2026-12-28: the requirements stage goes into the design, which every work takes.",
     "The design lies in the steering, and the script holds the order: no plan before a design, and only the tasks named as standing on what a fact broke wait.",
     "A role that makes designs its own part first, as a step of its own that writes `design.md`, as role-plays asked for inside a sentence were skipped, and as a step that writes a file they were done in all 9 runs that got that far.",
-    "What stays short goes in the pull request: how much sooner a whole work ends isn't measured, as none was run to its end.",
     "The user's, 2026-12-28: the stages are 方向付け (Inception), アーキテクチャ (Architecture), 構築 (Construction), リファクタリング (Refactoring), and インスペクション (Inspection), the UAT in the last, each shown so that they notice one that's left out.",
     "The user's, 2026-12-28: at a glance at any message, the user sees where the work is, what goes on and what for, and what they do now. Each message takes one form: the stages with a sentence on the present one, what the user is to do, each part that runs with what it's for, and how many are left. What runs and the counts come from the scripts' record, and rn's insides are shown only when asked.",
-    "`steering say` prints the whole message from the record, which holds the parts that run and what the user is still to do, as an open question vanished from the next message in a role-play."
+    "`steering say` prints the whole message from the record, which holds the parts that run and what the user is still to do, as an open question vanished from the next message in a role-play.",
+    "The user's, 2026-12-28: the orchestrator is the user's own conversation; the architect is a fork of it; the decomposer, generator, evaluator, fixer, refactorer, inspector, and acceptance-tester are independent. Inception, architecture, construction, and inspection are the basic flow, light on a small work, and refactoring joins where there's a reason.",
+    "The user's, 2026-12-28: the orchestrator's prompt holds purpose and intent, no steps of work and no table of events. What a run did wrong is met first by the purpose that didn't reach it, and what the AI needs at one moment comes from the command that it runs then.",
+    "The user's, 2026-12-28: what the user reads is in words that any engineer knows, by the prompt's intent and with no list of words.",
+    "The user's, 2026-12-28: every AI that this work starts runs on Sonnet, named at each start, but the orchestrator under trial, on Opus, and the architect, a fork.",
+    "The user's, 2026-12-28: a needless repeat of a comparison is recorded and not mended.",
+    "A whole run of #307 with a stop midway, the short trials after it, and #344's real change of scope are judged from their transcripts. What they left short goes in the pull request."
   ],
   "flow": {
     "stages": [
