@@ -13,8 +13,7 @@
       "items": [
        "So that each change serves someone, name each kind of reader with the aim they come with, such as `a developer who installs the plugin and wants its first command to run`, from what's there, such as an issue, the product's users, or a document's opening, and where nothing names them or two places disagree, ask the person who owns the documents.",
        "So that you can tell afterward that only the form changed, read the documents to their end before you change anything, and list in one line each fact, decision, and step that they state, with the place that states it and the reader who needs it, or `none` where no reader does.",
-       "So that nothing is lost or added, check each line of the list against the documents after your last change: put back each that a reader needs and no place states, and check each that moved in its new place.",
-       "So that the readers act on nothing that no one checked, go the other way too: take each sentence that you wrote or reworded, and find the line of your list that it states. Take out what goes beyond that line, such as `until you clear them` where the documents only said that the comments are kept, even where it looks true and useful, and tell the person who owns the documents what you'd add, with what the work itself did when you tried it."
+       "So that nothing is lost or added, check each line of the list against the documents after your last change: put back each that a reader needs and no place states, take out each that the refactoring added, and check each that moved in its new place."
       ]
      }
     ]

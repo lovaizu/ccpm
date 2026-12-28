@@ -47,8 +47,7 @@
        "So that only what changes together becomes one, ask of each find whether a change of the rule would have to change every copy, and leave apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "So that the reader finds each rule where its job says, choose the module that keeps it: the one whose job the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
        "So that a change of the rule reaches one place, move it into that module, such as by Move Function, Extract Function, or Introduce Parameter Object, and have each other place use it from there.",
-       "Where the places that need a rule can't read one definition, such as a Python module and a shell script, write a test that fails when the copies differ, so that a change of one copy points to the others.",
-       "So that the refactoring brings what it was asked for, make each change that the request says should become easy, such as one more file format, in a throwaway copy once your steps are taken, and list the files it edits. Where one of them is still shared with a change of another such thing, go on until it isn't, or tell whoever asked which stays and why."
+       "Where the places that need a rule can't read one definition, such as a Python module and a shell script, write a test that fails when the copies differ, so that a change of one copy points to the others."
       ]
      },
      {

@@ -314,4 +314,4 @@ dev/rn/                      what only rn's developers need
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |
 | Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md), and whether the Steering stays short enough to read whole as long work goes on. |
 
-To run these checks, see [ccpm's developer guide](../../dev/README.md).
+To run these checks, see `dev/README.md` of ccpm.

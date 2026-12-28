@@ -67,10 +67,12 @@ What you made does what you had in mind, which its people don't have. Be them ag
 their aim, and see where it may fail them. A maker reads in the thing what they meant, so where
 another who wasn't told that can take this step and the next, they're theirs.
 
-Play it on the real thing, as the best practice's `trial` says in `play`. Play a day of theirs
-rather than a demonstration, which leaves out what they did before, what goes on beside them while
-they act, and what they do next. Write the play down before you read the inside of the deliverable,
-as a play written afterwards holds what the reading suggested, not what its people meet.
+Play it on the real thing, as the best practice's `trial` says in `play`, and take each thing that
+was asked for to its end in it. Checking what you wrote against its source, or running the tests, is
+no play, as it meets only what you had in mind. Play a day of theirs rather than a demonstration,
+which leaves out what they did before, what goes on beside them while they act, and what they do
+next. Write the play down beside `design.md` before you read the inside of the deliverable, as a
+play written afterwards holds what the reading suggested, not what its people meet.
 
 - A stand-in does only what its writer believes the real thing does, so it hides each fault that
   lies in the difference, as a test that replays recorded answers does. Put none where the real

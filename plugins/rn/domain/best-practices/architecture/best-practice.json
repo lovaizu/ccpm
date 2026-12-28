@@ -15,7 +15,6 @@
        "So that two makers or judges answer alike on each other line, ask whether it says what the product or a part does at a given moment, such as `the work's records lie on the work's branch` or `each file is replaced whole`. One test case, with its given, when, and then, would show such a line to hold, so it's a rule for the code and its tests, whatever reason stands beside it.",
        "So that each fact stands in one place, leave what the product does or provides to its tests and to what tells its users how to use it, and how one part is built inside to its code, and drop a choice that serves no user story.",
        "So that the line stays true, ask whether it would need rewriting while the product's scope, its components' roles, and its structure stay, and take it out where it would.",
-       "So that a developer can act on each line, try each that speaks of the code as it stands on the code itself: make the change that it speaks of in a throwaway copy, such as an entry added to the one list that it names, run the type checker and the tests, and mend the line where they show another place. Where a line says what is to be and isn't yet, say so in it.",
        "So that a later change adds no detail, change the document only where the scope, the roles, or the structure change. Where a finding, a gap, or a request asks for anything finer, meet it in the code or its tests.",
        "So that no story is lost, where the document you change holds user stories, take each out only once it stands with its number where the product keeps what its users want, and where it keeps none, ask where they go."
       ]
@@ -173,8 +172,7 @@
        "So that the work waits only on what decides whether a part is done, set when each check runs by the guide's rule of timing. Where the product needs another time, say why in the row.",
        "So that a pass means the same to everyone, take each quality's criterion from the guide, or from the architecture that the product builds on. Where the product can't meet it or a user story needs more, say why in the row. Where a check's configuration holds the criterion, write the policy that sets it, such as each limit at the default of the tool.",
        "So that a person can decide by a benchmark, name what it measures, such as a key result, with no criterion.",
-       "Write one row for each check picked, in the guide's order, and leave its cases and its means to the tests.",
-       "So that a developer runs what there is and takes no planned check for one that runs, link below the table the place that holds the commands, such as the developers' README or the CI's workflow, and where a row's check doesn't run yet, say so in the row."
+       "Write one row for each check picked, in the guide's order, and leave its cases and its means to the tests."
       ]
      },
      {
