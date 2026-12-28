@@ -19,9 +19,17 @@ valid:
         """Given a test
         When its docstring holds its case
         Then it passes."""
+  - |
+    def test_names_the_user_stories_it_serves():
+        """US1, US12. Given a test
+        When its docstring names the stories, then holds its case
+        Then it passes."""
   - 'x = "a string that the code reads"'
   - 'print("""a string that the code passes on""")'
 invalid:
+  - |
+    def test_names_a_story_and_no_case():
+        """US1. Prints an invoice."""
   - '# a comment on a line of its own'
   - 'x = 1  # a comment after code'
   - 'x = 1  # a comment that names noqa later'
