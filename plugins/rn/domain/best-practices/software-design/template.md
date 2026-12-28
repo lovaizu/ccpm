@@ -1,56 +1,61 @@
-# Skeleton
+# Software design
 
-## Module opening
+## Modules
 
-`<module-opening>`
-
-> [!NOTE]
-> DELETE_TEMPLATE_COMMENT:
-> - `<module-opening>`: for each module, one sentence on the one decision that this module alone
->   hides, at the place the developer meets first when they open the module, such as its docstring.
->   Where it holds state that other modules need, the sentence says for how long, such as `Each
->   customer's credit limit, held for one request.`
-
-## Dependency rule
-
-`<dependency-rule>`
+`<modules>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<dependency-rule>`: the setting of the tool that the architecture names, with each layer by its
->   folders and each dependency that fails, where the tool reads it. Optional: only where the
->   architecture names a tool.
+> - `<modules>`: the files and folders of the code, each file named after the one decision that it
+>   hides, and each folder holding what one kind of change reaches.
 
-## Interface
+## Interfaces
 
-`<interface>`
-
-> [!NOTE]
-> DELETE_TEMPLATE_COMMENT:
-> - `<interface>`: for each handoff that reaches the module, whether the architecture draws it or
->   leaves it to the components' roles to tell, one name with the types it takes and gives, a doc
->   comment only for the purpose, the intent, the reason for a choice, a policy, or a unit or a
->   base, such as pixels or counted from 1, that the name can't carry as `widthPx` or `lineFrom1`
->   does, and a body that fails when called.
-
-## Prompt
-
-`<prompt>`
+`<interfaces>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<prompt>`: for each part that holds a prompt, its file with a description of when to use the
->   prompt and what it gives, and the form of what it takes and gives, such as a JSON Schema, with
->   no steps. Optional: only where a part holds a prompt.
+> - `<interfaces>`: in each module, the names that other modules call, with the types they take
+>   and give. Until a body is written, its call fails with an error that names it. Where a part is
+>   instructions that a model carries out, the description of when to use it and the form of what
+>   it takes and gives.
 
-## Gaps
+## Dependencies
 
-`<gaps>`
+`<dependencies>`
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<gaps>`: a list, one gap a line, each naming the user story, the component, or the handoff of
->   the architecture that it bears on and what the developers can't build because of it, such as
->   `orders, payments: both answer for refunds, so no one module can hold when one is allowed`. It
->   goes to whoever decided the architecture, and holds only the gaps that the architecture doesn't
->   yet mend.
+> - `<dependencies>`: the setting of the tool that fails on a dependency against the direction or
+>   in a circle, where the tool reads it, and the check that runs it.
+
+## State
+
+`<state>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<state>`: a table with the columns State, Held by, For how long, and Why, one row for each
+>   state that outlives a call, in the place where the product records the choices that hold for
+>   all its code, or, where it has none, in one file at the top of the code. Optional: only where
+>   the code keeps state.
+
+## Extension points
+
+`<extension-points>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<extension-points>`: for each kind that the product gets more of, the interface that each one
+>   fills and the one list that names them. Optional: only where such a kind stands or is asked
+>   for.
+
+## Tests
+
+`<tests>`
+
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - `<tests>`: the test files laid out as the modules lie, the one place of each shared fixture
+>   and double, the tests that hold a double to the real thing, and the command that runs the fast
+>   tests apart.

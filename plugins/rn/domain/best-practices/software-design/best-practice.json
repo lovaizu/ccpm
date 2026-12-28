@@ -1,85 +1,142 @@
 {
  "goal": {
-  "what": "The developers see, before anyone writes a body, whether the parts that the architecture draws fit together to bring the user stories about, and each place where they don't is mended while nothing is built on it.",
+  "what": "The developers, people or AI agents, make each change to the code in one place, without breaking what it does elsewhere.",
   "critical_success_factors": [
    {
-    "what": "A change of one decision that a part takes to bring the user stories about stays in one place of the code.",
+    "what": "A developer finds the one place where a change belongs.",
     "necessary_conditions": [
      {
       "id": "N1",
-      "about": "Module opening",
-      "what": "Does each module state at its top the one decision that it alone hides, and for how long it holds any state that other modules need, with no decision in two modules or outside the component whose role it belongs to?",
-      "why": "A developer who builds or changes a part finds the one module that holds each decision. A decision split across modules, or a value that several read or keep again, shows a part cut wrong while nothing is built on it yet. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) divides a system into modules by the decisions likely to change, each hidden in one module, and arc42's [building block view](https://docs.arc42.org/section-5/) at level 2 opens each component of level 1 into its blocks in this way.",
+      "about": "Modules",
+      "what": "Does each module hide one decision that its name says, so that what changes for one reason stands in one module or folder, and no module changes for two?",
+      "why": "A developer goes from the change asked for to the one place to open by its name. It's David Parnas's [information hiding](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf), where each module hides a decision that's likely to change, and Robert C. Martin's [single responsibility principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html): gather what changes for the same reasons, and separate what changes for different ones.",
       "items": [
-       "To know what the skeleton must follow, read the architecture, from the decisions agreed for it and what the repository already holds: the user stories, the choices for the whole product, and each component's role, type, layer, and folder, with the state it holds and what it hands on.",
-       "To find the decisions, which the architecture leaves to you, walk each user story through the components that hand it on, and ask what each must settle for the story to come about, such as the layout of a file that it keeps, or what it does with an order that it can't fill. Give each decision to the component whose role it belongs to.",
-       "Give each decision to one module, and ask of each pair of decisions in a component whether one could change while the other stays, such as a file's layout and the rules that read it. Where one could, give each a module of its own, and where a change of one always changes the other, keep them in one module.",
-       "So that no module reads or keeps again what another could give it, ask which values several modules need, such as one read from a service outside the product. Give each to one module, in the component that the architecture says holds it, and have the others take it from there. To settle for how long it's held, ask when it goes out of date and what reading it again costs, within the span that the architecture gives.",
-       "Make each module's file in the folder of its component, in the language that the product is built with, and write at its top the sentence that the note of Module opening in the template asks for, naming the decision, not the steps, such as `The layout of a record on disk.` Make too each other file that the components read, such as a manifest or a setting, in its form, and have each command's entry call its interface, so that a case reaches each empty body.",
-       "Once each module states its decision, take a change that the users might come to ask for, such as a new field in what a component keeps, read only the modules' first sentences, and name the one module to open. Where you name none or more than one, move the decision or rewrite the sentence until the change names one module. Where the roles of two components both take the decision, or none does, list it as a gap instead."
+       "To know what the design holds to, read what the product's users are to get, the changes asked for next, the choices already made for the whole, such as its parts, its language, and what it's built on, and the code that stands, from whatever there holds them, such as issues, documents, and the manifest. Look up or ask what nothing says.",
+       "To find the decisions that change, list what each thing that the users are to get makes the code settle, such as the layout of a file or what happens to an order that can't be filled, and for each, what could make it change.",
+       "Where code stands, to see what does change together, read which files its commits change at once, such as with `git log --name-only`, and take files that keep changing together as a sign of one decision split between them.",
+       "To give each decision one home, ask of two decisions whether one could change while the other stays. Where it could, give each its own module, and where a change of one always changes the other, keep them in one.",
+       "So that a developer finds a module without opening others, name its file after the decision, such as `record_layout` in place of `utils`, and put the modules that one kind of change reaches in one folder or package.",
+       "Once the modules stand, take a change that's likely to be asked next and name the one module to open from the names alone. Where you name none or several, move the decision or rename."
       ]
      },
      {
       "id": "N2",
-      "about": "Dependency rule",
-      "what": "Where the architecture names a tool that checks the direction of the dependencies, does the tool's setting put each module in the layer of its component, and fail on each dependency against that direction?",
-      "why": "A direction that stands only in a figure gives way one import at a time, and then a change of one module reaches modules that should never see it. The dependency rule of Robert C. Martin's [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) lets the code of a layer name only what lies further in.",
+      "about": "State",
+      "what": "Does each state that outlives a call have one holder, with why it's held and for how long written in one place?",
+      "why": "A developer who knows the one holder changes a value's source or lifetime there, and never chases a second copy that went stale. Ben Moseley and Peter Marks's [Out of the Tar Pit](https://curtclifton.net/papers/MoseleyMarks06a.pdf) finds state the largest cause of complexity, and keeps only what the users' needs or a stated gain call for.",
       "items": [
-       "To keep the direction, ask of each module which others it calls or takes types from. Where one of them lies against the direction, have the caller hand the value in, or have the module declare the interface that it needs and the other layer fill it, and have only the layer that the architecture gives a service outside the product call that service.",
-       "So that the direction holds at every change, write it, by the folders of the layers, as a rule of the tool, such as a `forbidden` rule of dependency-cruiser, run by the checks that the repository runs on each change.",
-       "To see that the rule catches a break, add a throwaway import against the direction, see the tool fail on it, and take the import out."
+       "To find the state, list what the code keeps after a call returns, or will keep, such as a cache, a setting read once, a file, or a session.",
+       "To keep only what's needed, ask of each whether it could be read or worked out again when it's used. Where it could, hold it only for a gain that you can name, such as a call to a slow service that would otherwise repeat, and else drop it.",
+       "So that no second module reads or keeps the same value, give each state to the one module whose decision it belongs to, and have the others take it from there.",
+       "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request or the life of the process.",
+       "So that the reason outlives whoever knew it, write each state with its holder, its span, and why, in the one place where the product records the choices that hold for all its code, or, where it has none, in one file at the top of the code."
       ]
      }
     ]
    },
    {
-    "what": "Each handoff between the parts has an interface that both sides build to.",
+    "what": "A change stays in the place where it's made.",
     "necessary_conditions": [
      {
       "id": "N3",
-      "about": "Interface",
-      "what": "Does each handoff that reaches a part have an interface whose types state what it takes and what it gives, with its body left empty, so that the cases through it state each way it refuses?",
-      "why": "Developers who build the two sides of a handoff apart build to one contract, and a body left empty keeps the skeleton about how the parts fit, not how each works. Bertrand Meyer's [design by contract](https://en.wikipedia.org/wiki/Design_by_contract) states each routine by what it requires, what it ensures, and what it refuses.",
+      "about": "Interfaces",
+      "what": "Does each module offer only what other modules call, with names and types by which a caller needs nothing of how it works inside?",
+      "why": "A developer changes the inside of a module without opening its callers. Parnas's [criteria for modules](https://www.win.tue.nl/~wstomv/edu/2ip30/references/criteria_for_modularization.pdf) choose each interface to reveal as little as possible about the inner workings.",
       "items": [
-       "For each user story, take each handoff that reaches a component, whether the architecture draws it or leaves it to the components' roles to tell, and name the module whose decision answers it. That module offers an interface that carries the handoff. Handoffs that take one form, such as each event of one kind from a host, may share one interface that names each of them in its contract. For each handoff that a component sends to something outside the product, such as a command of the host, the module that sends it offers an interface that carries it, so that a test can put a double in its place. A module that no handoff reaches offers only what the other modules of its component call, since a name that nothing calls serves no user story.",
-       "For each interface, work out its contract from the user stories that it serves: what it takes and what it gives, each by the architecture's term for what's handed on, with the fields that its taker needs, which you settle here; what else it changes, such as a file it writes; and each way it refuses, from what would leave its taker unable to go on, such as an order whose payment was declined.",
-       "Write each interface in its module with the types it takes and gives, such as in its signature where the language allows. Put a unit or a base that no type says, such as pixels or counted from 1, in its name, such as `widthPx` or `lineFrom1`.",
-       "Give the interface no doc comment except for the purpose, the intent, the reason for a choice, a policy, or a unit or a base that the name can't carry. The rest of its contract, such as each way it refuses and what else it changes, is a behavior that the cases written through the skeleton state.",
-       "Leave its body so that a call fails and names the interface, such as one that raises `NotImplementedError('answers.due')`. A failing case then names the part it reached, while empty bodies that are all alike read as copied code to the repository's checks.",
-       "Follow each user story from handoff to handoff, and check that what each interface gives is what the interface of the next handoff takes. To see it, pass each call's result to the next call, such as in a throwaway file, and run the repository's type checker on it, since the checker sees a handoff only where code passes a value on. Mend each type that doesn't fit at the interface that gives or takes it.",
-       "Where the module that a handoff reaches would find again what the module that sends it already found, such as a value that it read from a service outside the product, have the interface give it. A thing found twice is one decision in two modules, and the type checker doesn't catch it."
+       "To find what a module offers, list what other modules need from it to bring about what the users get, and mark each other name as internal in the language's way.",
+       "So that the decision stays hidden, ask of each name and type whether it would change if the decision did, such as a return type that is the stored record itself. Where it would, give what the caller needs in the product's own terms.",
+       "So that a caller learns the call from the interface, give it the types it takes and gives, put a unit or a base that no type says in the name, such as `widthPx`, and say in the types each way it refuses that the caller must act on.",
+       "Where a module's body isn't written yet, make the call fail and name itself, such as `NotImplementedError('answers.due')`, so that a failing run names the part it reached.",
+       "Where a part is instructions that a model carries out, take as its interface the description of when to use it and the form of what it takes and gives, such as a JSON Schema."
       ]
      },
      {
       "id": "N4",
-      "about": "Prompt",
-      "what": "Does each part that holds a prompt have a file that states when to use the prompt, what it gives, and the form of what it takes and gives, with its steps left empty?",
-      "why": "A prompt is a part whose body an AI carries out, so the parts beside it fit only where its file states, as an interface does, when it runs and the form of what passes in and out.",
+      "about": "Dependencies",
+      "what": "Do the dependencies between modules run one way, from what changes often to what changes seldom, with each outside thing that's likely to change reached through one module, and a check that fails on a break?",
+      "why": "A change to a service, a framework, or a screen stops at the one module that knows it. It's the dependency rule of Robert C. Martin's [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) and Alistair Cockburn's [hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture/), where the application reaches what's outside only through adapters.",
       "items": [
-       "For each component that the architecture gives a prompt as its type, such as a skill or a subagent, take from the user stories and the handoffs that reach it when it starts, what data it takes, and what data it gives back.",
-       "Make its file in the folder of its component, with its description, which says when to use the prompt and what it gives, and the form of what it takes and gives, such as a JSON Schema, its steps left empty."
+       "To set the direction, keep the one already chosen, and where none is, have what changes more often, such as a screen or an outside service, depend on what changes less, such as the rules of the domain.",
+       "So that a change outside stops at one place, put each service, host, and third-party package that's likely to change or that a test can't run behind one module, whose interface is written in the product's terms.",
+       "Where a call would go against the direction, have the caller hand the value in, or have the inner module declare the interface that it needs and an outer one fill it.",
+       "So that the direction holds at every change, write it, and that no dependency runs in a circle, as rules of a tool that the checks run on each change run, such as dependency-cruiser or import-linter.",
+       "To see that the check catches a break, add a throwaway import against the direction, see the check fail on it, and take the import out."
+      ]
+     },
+     {
+      "id": "N5",
+      "about": "Extension points",
+      "what": "Where the product already gets more than one of a kind, or is to get more, does adding one take only new code in one place and its entry in one list?",
+      "why": "A developer adds the next one without editing, or breaking, the ones that work. Craig Larman's [Protected Variation](https://martinfowler.com/ieeeSoftware/protectedVariation.pdf) puts a stable interface around points of predicted variation, and warns that guarding against speculative ones can cost more than reworking a simple design.",
+      "items": [
+       "To find where the product grows, read the changes asked for and those already made, such as file formats or commands added one after another. Take a kind only where a second one stands or is asked for, and leave the others as plain code.",
+       "So that the next one needs no change elsewhere, write the one interface that each of the kind fills, and the one list that names them, and have the callers know only those two.",
+       "To check it, write down the files that adding the next one would touch. Where a caller is among them, move what it asks of the kind behind the interface."
       ]
      }
     ]
    },
    {
-    "what": "Each place where the architecture can't bring a user story about reaches whoever decided it before anyone builds around it.",
+    "what": "The parts fit together to bring about what the product's users are to get.",
     "necessary_conditions": [
      {
-      "id": "N5",
-      "about": "Gaps",
-      "what": "Does the list of gaps name each place where the skeleton shows the product's scope, a component's role, or the structure to be off, each with the element of the architecture that it bears on, and nothing finer?",
-      "why": "A gap found in the skeleton is mended in the architecture while nothing rests on it, and one mended in the code alone leaves the document wrong for every developer after. Anything finer, sent there, fills the architecture with detail that the next change of the code makes untrue. SWEBOK v4's Software Design places the detailed design below the architecture, so only a design that can't follow the architecture goes back to it.",
+      "id": "N6",
+      "about": "Interfaces",
+      "what": "Does each thing that the users are to get pass through the interfaces from where it starts to where they get it, each giving what the next takes?",
+      "why": "A developer builds or changes one part against its interface alone, and it still works when joined. [arc42's runtime view](https://docs.arc42.org/section-6/) checks a structure by showing how its building blocks carry out the important use cases.",
       "items": [
-       "Read the skeleton against the architecture, and list each gap: a user story that the components together can't bring about; a decision or a kind of state that the roles of two components take, or none does; a handoff that a user story needs, whose giver or taker neither the architecture's flows nor the components' roles tell, or on which the two contradict each other; a handoff that can only go against the direction of the dependencies; and a component whose role serves no user story.",
-       "So that each finer shortfall is mended where it lies, settle it in the skeleton, by what brings the user stories about. Such a shortfall is, for example, a handoff that the roles tell and the architecture doesn't draw, a field that a handoff lacks, a refusal, or a module whose first sentence needs `and` for two decisions that change for different reasons.",
-       "Write each gap in the form that the note of Gaps in the template gives. Leave its place in the skeleton open, so that the skeleton holds only the components that the architecture draws, and the handoffs that it draws or that their roles tell. A component invented there hides the gap from whoever decided the architecture, and the cases then build on it.",
-       "Where the architecture changes, change the skeleton to it, and read it again for gaps, until you list none."
+       "To walk a use, take each thing that the users are to get, and name in order the calls that bring it about, the ways it's refused among them.",
+       "To see that the types join, pass each call's result to the next, such as in a throwaway file where no code does yet, run the type checker or the calls on it, and mend the interface that gives or takes the wrong thing.",
+       "So that nothing is found twice, ask where a module would read or work out again what its caller already had, and have the interface hand it over.",
+       "Where no arrangement of modules can bring a use about under the choices already made, or two choices contradict, tell whoever asked for the design which choice and why, and leave that place open, since a part invented around it hides the fault."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "A developer learns soon, and truly, whether a change holds.",
+    "necessary_conditions": [
+     {
+      "id": "N7",
+      "about": "Tests",
+      "what": "Does the test code follow the modules, so that a change of one decision changes only that module's tests, with each fixture and double made in one place?",
+      "why": "A developer finds the tests of the place they change, and isn't sent to mend others. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) asks for tests that change only when the required behavior does, by calling public interfaces.",
+      "items": [
+       "So that a developer finds a module's tests from its name, lay the test files out as the modules lie, in the layout that the language's test runner expects.",
+       "To keep a decision out of other modules' tests, ask what each test's setup knows, such as a file's layout written by hand. Where it's another module's decision, make the state through that module's interface or through one helper that it owns.",
+       "So that a setup changes once, put each fixture, builder, and double that several test files need in one place, at the closest folder that holds them all."
+      ]
+     },
+     {
+      "id": "N8",
+      "about": "Tests",
+      "what": "Does a test double stand only for what's slow, outside the product, or different from run to run, at the product's own interface to it, with tests that hold it to the real thing?",
+      "why": "A passing run means that the real thing would pass too, and a change inside the product breaks no double. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch13.html) prefers real implementations and has a fake tested against the real one, and Martin Fowler's [contract test](https://martinfowler.com/bliki/ContractTest.html) does so for an outside service.",
+      "items": [
+       "To choose what to double, list what the tests would reach that's slow, can't run on a developer's machine, or answers differently from run to run, such as a network service, a model, or the clock. Use the real code for the rest.",
+       "So that a change of the outside thing changes one double, make it once, at the interface of the module that reaches it, such as an in-memory store that fills the store's interface.",
+       "So that the double stays true, write tests that run the same calls against the double and the real thing, and set when the real ones run by how often the outside thing changes."
+      ]
+     },
+     {
+      "id": "N9",
+      "about": "Tests",
+      "what": "Can a developer run, by one command and apart from the rest, the tests that need nothing outside the machine's own processes and temporary files?",
+      "why": "A developer runs them after each edit, and learns of a break while the edit is still in mind. It follows the [test sizes](https://abseil.io/resources/swe-book/html/ch11.html) of Software Engineering at Google, but lets a fast test use real temporary files and local processes, where a small test there may not, since a double for them costs more to keep than it saves here.",
+      "items": [
+       "To part the fast tests from the rest, mark or place those that need a network, a real service, or a long wait, in the test runner's own way, and name the command that runs the others.",
+       "To find what makes the fast run slow, time it test by test, and in each slow one, replace a fixed sleep by waiting for the event, share a costly setup that no test changes, or move the test to the rest.",
+       "To check it, run the command with the network off, and see it pass."
       ]
      }
     ]
    }
   ]
+ },
+ "at_a_loss": "Without a good software design, a developer asked for one change edits many places and misses one, reads far past the change to learn who holds a value and why, and learns of a break late, from users or from tests too slow to run or too faked to trust.",
+ "trial": {
+  "play": "As a developer who wasn't told why the code is shaped so, take a change that's likely to be asked next, and make it in a throwaway copy, with only what's there, down to its tests. Where bodies aren't written yet, name the files and interfaces that you'd change. Note each file you open and each you edit, and each place where you stop or guess.",
+  "pinpoint": "For a doubt that a change spreads, make that one change in a throwaway copy and list the files it edits. For a doubt that a dependency can break the direction, add that one import and run the check. For a doubt that a double differs from the real thing, run one case against both. For a doubt about speed, time that one test file."
  },
  "template": "template.md"
 }
