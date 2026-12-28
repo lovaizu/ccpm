@@ -61,7 +61,7 @@ sequenceDiagram
 ├── .claude/rules/plugin-development.md this document, which Claude Code loads on the plugins' files
 ├── README.md                           leads users to each plugin's README, and developers to dev/ <Markdown>
 ├── LICENSE                             the repository's license
-├── plugins/                            each folder is what Claude Code copies to users' machines
+├── plugins/                            what users install, one folder for each plugin
 │   └── <plugin>/
 │       ├── .claude-plugin/plugin.json  the manifest, holding the version and the dependencies <JSON>
 │       ├── skills/<command>/SKILL.md   a typed command's entry, pointing to the orchestrator's part <Markdown>
@@ -92,14 +92,15 @@ such as the command a person types. A part is named by the role it holds, so a r
 `agents/<role>.md` points to `domain/<role>.md`, and the orchestrator's skill points to
 `domain/orchestrator.md`.
 
-Installing a plugin copies only its folder, so what builds and checks it stays in `dev/`.
-`PRODUCT.md` and `ARCHITECTURE.md` lie in the folder, as they say what the plugin is. A repository
-of one plugin keeps the same tree with one folder in `plugins/`.
+What builds and checks a plugin stays in `dev/`, outside
+[the folder that installing it copies](#a-folder-that-holds-all-the-plugin-needs). `PRODUCT.md` and
+`ARCHITECTURE.md` lie in that folder, as they say what the plugin is. A repository of one plugin
+keeps the same tree with one folder in `plugins/`.
 
 ## Principles
 
-A plugin takes the principles its requirements call for. Each principle gives its rule, then why.
-*When* marks a principle that a plugin takes only in the case it names.
+Each principle gives its rule, then why. *When* marks a principle that a plugin takes only in the
+case it names.
 
 ### Only what someone needs
 
@@ -160,9 +161,9 @@ entries to one job do not drift apart. What the plugin knows outlives the agent 
 
 ### An entry points to its part
 
-A skill's or an agent's body points to its part, and says where each file the part names lies. The
-part names each file by its name alone, never
-by where it is installed. An agent reads its part in full before anything else.
+A skill's or an agent's body points to its part, and gives the plugin's folder. The part names each
+file by its path in that folder, never by where it is installed. An agent reads its part in full
+before anything else.
 
 *Why*: Claude Code makes an agent's body its system prompt, and reads no other file into it. After
 `/compact`, a part that a skill links comes back in full. The skill's own body survives only as the
@@ -267,10 +268,10 @@ on.
 ### Where the orchestrator runs
 
 The orchestrator runs in the main conversation, started by the plugin's skill
-`skills/<command>/SKILL.md`, whose part is `domain/orchestrator.md`. A person calls it by typing
-the command. An AI calls it by the same skill, as the orchestrator of its own plugin runs in the
-main conversation too. A role that needs the person ends with its point, and the orchestrator puts
-the point to the person, as [Messages](#messages) says.
+`skills/<command>/SKILL.md`. A person calls it by typing the command. An AI calls it by the same
+skill, as the orchestrator of its own plugin runs in the main conversation too. A role that needs
+the person ends with its point, and the orchestrator puts the point to the person, as
+[Messages](#messages) says.
 
 *When*: a plugin with an orchestrator and roles.
 
@@ -328,8 +329,8 @@ in a new conversation in what it gives the role's fresh start from the run's fil
 
 *When*: a plugin with an orchestrator and roles.
 
-*Why*: a subagent's last message reaches only the one who started it, and only the main
-conversation can ask the person ([subagents](https://code.claude.com/docs/en/sub-agents)). So the
+*Why*: a subagent's last message reaches only the one who started it, and
+[only the main conversation can ask the person](#where-the-orchestrator-runs). So the
 orchestrator, which starts every role, puts each point to the person. A point reworded on the way is
 a question that the role did not ask. The person's answer is loose talk to the orchestrator, which
 alone holds the talk behind it, so a role given it as said may act on a passing word as an order.

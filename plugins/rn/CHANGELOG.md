@@ -4,8 +4,10 @@
 
 ### Changed
 
-- rn makes and tries each deliverable by how its people use it: it meets their trouble before it designs, then has another AI role-play the use of what it made, and test each doubt that's left where it would show.
-- Every work now ends on whether your product's people came closer to its purpose than without the work. An AI uses the product both ways, and if that doesn't show them closer, rn changes the plan instead of asking you to merge.
+- rn now goes through each deliverable's use before designing it, to find where its people are at a loss.
+- After rn makes a deliverable, another AI goes through its use and tests each doubt that's left where it would show.
+- Every work now ends on whether your product's people came closer to its purpose than without the work.
+- If an AI that uses your product with and without the work doesn't see its people closer to the purpose, rn changes the plan instead of asking you to merge.
 - rn has an AI try what it refactors, as it does what it makes.
 - rn tries each mend again where the problem showed, before it takes the mend as done.
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
@@ -13,9 +15,10 @@
 - A refactoring now also puts right what shows only across the whole code or set of documents.
 - The code that rn writes has no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then.
 - The design that rn makes for code puts what changes together in one place.
+- A design that rn makes moves your existing code, still working, into its new form, and leaves only new parts to write.
 - When you ask for a change to a part of a README, a best practice, or a test of the whole product, rn leaves the rest as it stands.
-- A design that rn makes moves your standing code into its new form, where it goes on working, and leaves only new parts to be written.
-- The user stories now stand in the product vision, `PRODUCT.md`, and the architecture strategy, `ARCHITECTURE.md`, holds only your choices about how to build and test the product. Both lie in your product's folder, unless your repository already keeps them elsewhere.
+- The user stories now stand in the product vision, `PRODUCT.md`, and the architecture strategy, `ARCHITECTURE.md`, holds only your choices about how to build and test the product.
+- rn now puts `PRODUCT.md` and `ARCHITECTURE.md` in your product's folder, unless your repository already keeps them elsewhere.
 - A best practice of yours in `.rn/best-practices/` can also say what its users are at a loss with, in `at_a_loss`, and how to try a deliverable, in `trial`.
 
 ### Fixed
