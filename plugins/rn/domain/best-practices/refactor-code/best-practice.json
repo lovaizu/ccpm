@@ -23,12 +23,13 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Do the choices that hold for the whole code still hold: each part's role, the direction in which the layers depend on one another, the part that holds each kind of state, each term, and what each part hands to which?",
-      "why": "Whoever changes the code relies on these to know where a change belongs, so code that moved away from them sends each of them to the wrong place. Comparing the code with those choices, to find where the two differ, is the [software reflexion model](https://doi.org/10.1109/32.917525) of Murphy, Notkin, and Sullivan.",
+      "what": "Wherever a gap between them waits on no answer from the person who owns the code, do the code and the choices that hold for the whole code agree: each part's role, the direction in which the layers depend on one another, the part that holds each kind of state, each term, and what each part hands to which?",
+      "why": "Whoever changes the code relies on these to know where a change belongs, so code and choices that differ send them to the wrong place, and the person who owns the code gets each gap with one answer closed and judges only the rest. Comparing the code with those choices, to find where the two differ, is the [software reflexion model](https://doi.org/10.1109/32.917525) of Murphy, Notkin, and Sullivan.",
       "items": [
-       "So that you know what must hold, note each of these choices from the decisions agreed for the code and what the repository already holds, such as a part's job or the data that one part hands another, and ask where two places disagree.",
-       "So that the code stays within them, ask of each change that you plan whether it moves a role or a kind of state from one part to another, adds or removes a part or a term, turns a dependency against the direction of the layers, or changes which part hands what to which.",
-       "So that whoever decides these choices does so before the code follows, take each change that does out of the plan, and ask them for it, with what it mends and the places it reaches. Keep each finer one, such as a module split in two."
+       "So that you know what must hold, note each of these choices from the decisions agreed for the code and what the repository already holds, such as a part's job or the data that one part hands another, and note as a gap each place where the code, or another statement of a choice, differs.",
+       "So that the code stays within them, ask of each change that you plan whether it moves a role or a kind of state from one part to another, adds or removes a part or a term, turns a dependency against the direction of the layers, or changes which part hands what to which, and keep in the plan each finer one, such as a module split in two.",
+       "So that a gap or such a change with one answer comes to the person who owns the code already made, make it without asking where the request, the choices, and what the code does now leave one mend that changes neither what the code does nor which part holds each state now: move the code to the choice, or, where the code could follow it only by changing what the request keeps, rewrite the choice, at each place that states it, to what the code does. Report each to them, with what settled it.",
+       "So that the person who owns the code decides what's theirs before the code follows, take every other such gap or change out of the plan, such as one that changes a behavior or which part holds a state, or one with two mends left open, and ask them for it, with what it mends and the places it reaches."
       ]
      }
     ]
