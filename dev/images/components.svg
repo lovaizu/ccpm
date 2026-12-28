@@ -70,13 +70,14 @@
   <text class="label" text-anchor="end" x="455" y="128">request, answer,</text>
   <text class="label" text-anchor="end" x="455" y="145">approval</text>
   <path class="line" d="M495,190 V96" marker-end="url(#arrow)"/>
-  <text class="label" x="505" y="128">question, work</text>
+  <text class="label" x="505" y="128">point, approval asked,</text>
+  <text class="label" x="505" y="145">result</text>
 
   <path class="line" d="M420,266 L360,390" marker-end="url(#arrow)"/>
   <path class="line" d="M400,390 L450,266" marker-end="url(#arrow)"/>
   <text class="label" text-anchor="end" x="380" y="303">prompt, answer,</text>
-  <text class="label" text-anchor="end" x="380" y="320">more, reply,</text>
-  <text class="label" text-anchor="end" x="380" y="337">question</text>
+  <text class="label" text-anchor="end" x="380" y="320">more, point,</text>
+  <text class="label" text-anchor="end" x="380" y="337">result</text>
   <path class="line" d="M540,266 L640,390" marker-end="url(#arrow)"/>
   <path class="line" d="M610,390 L510,266" marker-end="url(#arrow)"/>
   <text class="label" x="610" y="320">prompt,</text>

@@ -46,54 +46,8 @@
       ],
       "refactor": "refactor-doc",
       "phase": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "030",
-      "name": "READMEの見直し",
-      "for": "利用者と開発者が、必要なことを迷わず読めるようにするため",
-      "task": "Refactor every README and dev/spot/DESIGN.md so that each holds what its readers need and no other place holds.",
-      "kind": "readme",
-      "needs": [
-        {
-          "what": "見直し後のspotのコード",
-          "task": "028"
-        },
-        {
-          "what": "見直し後のspot以外のコード",
-          "task": "036"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's. Past CHANGELOG entries stay.",
-        "rn's README answer under \"It looks done, but the people it's for can't use it\" doesn't yet tell of trying first with nothing there."
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "next": "refactorer"
-    },
-    {
-      "id": "034",
-      "name": "開発ルール文書の見直し",
-      "for": "開発者とAIが、今の構成に合ったルールに従えるようにするため",
-      "task": "Refactor .claude/rules/*.md so that each holds what its readers need and no other place holds.",
-      "kind": "general",
-      "needs": [
-        {
-          "what": "見直し後のspotのコード",
-          "task": "028"
-        },
-        {
-          "what": "見直し後のspot以外のコード",
-          "task": "036"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's."
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "next": "refactorer"
+      "next": "refactorer",
+      "entry": "01-refactor"
     }
   ],
   "decisions": [
@@ -276,6 +230,10 @@
       "part": "alone-trial",
       "name": "それぞれの基準だけでの試行",
       "for": "どの基準も、rnの他の成果物がない所で良い成果物を作れると確かめるため"
+    },
+    {
+      "part": "029",
+      "role": "refactorer"
     }
   ]
 }

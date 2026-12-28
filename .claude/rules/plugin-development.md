@@ -28,6 +28,9 @@ another work. A plugin takes from it what its requirements call for.
 
 ### Sequence
 
+In this sequence, a **point** is a question that only the person can decide, and **more** is what
+the evaluator finds that the work still lacks.
+
 ```mermaid
 sequenceDiagram
   participant C as caller<br/>#lt;person or AI#gt;
@@ -63,8 +66,10 @@ sequenceDiagram
 │       ├── .claude-plugin/plugin.json  the manifest, holding the version and the dependencies <JSON>
 │       ├── skills/<command>/SKILL.md   a typed command's entry, pointing to the orchestrator's part <Markdown>
 │       ├── agents/<role>.md            an agent's entry <Markdown>
+│       ├── hooks/hooks.json            the hooks' entries <JSON>
 │       ├── domain/                     the knowledge and rules of the plugin's work, apart from Claude Code
 │       │   ├── <role>.md               a role's part: the steps it follows <Markdown>
+│       │   ├── schemas/                the form of each JSON file that the plugin reads <JSON Schema>
 │       │   └── scripts/<script>/       a command that a role runs, its `__main__.py` and its code <Python 3>
 │       ├── images/                     the figures of the README and ARCHITECTURE.md, and screen recordings <SVG, GIF>
 │       ├── LICENSE                     the plugin's own copy of the repository's license
@@ -77,8 +82,8 @@ sequenceDiagram
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
     ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
-        ├── README.md                   how to build and check the plugin <Markdown>
-        └── tests/unit/                 the unit tests of the plugin's code <Python 3>
+        ├── README.md                   how to build and check the plugin, where it keeps one <Markdown>
+        └── tests/unit/                 the unit tests of the plugin's code <Python 3, TypeScript>
 ```
 
 An entry is a file whose form Claude Code fixes: a skill, an agent, or a hook. Its
@@ -399,12 +404,17 @@ the tools that check the tests need it.
 ### A script that a role runs
 
 A step that has one right result runs a script, which the step names with its exact command and the
-form of its output, so that the role runs it and never reads it. Each script acts on one thing, such
+form of its output, so that the role runs it and never reads it.
+
+Each script acts on one thing, such
 as the run's plan, and takes each operation on it as a subcommand, named `noun verb`, such as
 `plan commit`. It handles each error it can meet, and its message says what's wrong, where, and
 how to fix the input. Where a role changes many things at once, it writes the plan as a file, and a
-script checks the plan before another applies it. Each constant of a script carries its reason
-beside it. The plugin's Python lies in `domain/scripts/`. Each script is a package there, run as
+script checks the plan before another applies it. Each constant of a script gives its reason in
+its name, or, where a name can't hold it, in the plugin's `ARCHITECTURE.md`, as the code holds no
+comments.
+
+The plugin's Python lies in `domain/scripts/`. Each script is a package there, run as
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/<script> ...`. Its `__main__.py` only starts the
 code, and hands it what lies outside the plugin, such as the host that runs git. Code that several
 scripts share is a module or a package beside them.
@@ -414,6 +424,7 @@ scripts share is a module or a package beside them.
 *Why*: a script does the step the same way every run, and only its short output enters the role's
 context
 ([skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts)).
+
 An error left to the role costs it a turn to work out, while a message that says how to fix the
 input lets it go on at once
 ([solve, don't defer](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-punt);
@@ -421,7 +432,9 @@ input lets it go on at once
 catches a wrong change before it touches anything
 ([verifiable intermediate outputs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#create-verifiable-intermediate-outputs)).
 Subcommands of one script for one thing keep related operations together and easy to find, and
-`noun verb` is the common order ([subcommands](https://clig.dev/#subcommands)). A script is a
+`noun verb` is the common order ([subcommands](https://clig.dev/#subcommands)).
+
+A script is a
 command that a role runs, not a form that Claude Code fixes, so it lies in `domain/` with the rest
 of the plugin's work. A package run by its `__main__.py` is Python's own form of a command, and
 gives each script one name for both its command and its code. The code takes what lies outside the
@@ -476,10 +489,10 @@ the prompt is followed, and only the E2E run shows how the scripts serve it.
 
 ### Each case a test with its Given, When, and Then
 
-Each test case is a pytest test of the plugin's code. Its docstring states its Given, When, and
-Then, a line each.
+Each test case is a test of the plugin's code that states its Given, When, and Then: a pytest test
+in its docstring, a line each, and a TypeScript test in its name.
 
-*Why*: the docstring says what the case holds in the words of the requirement, so a reader sees
+*Why*: the statement says what the case holds in the words of the requirement, so a reader sees
 what breaks where it fails without reading its code.
 
 ### Each result of a double from a record
@@ -491,24 +504,35 @@ the real thing gave, in the `recorded/` folder beside it, as record and replay d
 
 ## Release
 
-### The version and the CHANGELOG
+### The version
 
 A plugin is released only when whoever decides what reaches users says so. `plugin.json` holds
-`version` once, in semver. The largest change that users see decides which part of it rises. The
-CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
+`version` once, in semver. The largest change that users see decides which part of it rises.
+
+*Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
+entry.
+
+### The CHANGELOG
+
+The CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
 notice one short sentence that names the change as they meet it and, where they must act after
 they update, what to do, such as running a command. That sentence is the whole entry: it leaves
 out what stays as it was, what the plugin records or does inside, and any word that tells the
-reader they need do nothing. A first release lists only
-the main things that it lets users do. A change that users notice goes under `## [Unreleased]`, and
-a release turns that heading into the version and its date, so the CHANGELOG holds no
-`## [Unreleased]` until the next such change. `claude plugin tag --push` tags each release
-`<plugin>--v<version>`, and `gh release create` makes the tag a GitHub Release, titled
-`<plugin> <version>`, with the version's CHANGELOG section as its notes.
+reader they need do nothing. A first release lists only the main things that it lets users do.
 
-*Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
-entry. A dependency's version range resolves against these tags. A reader learns of a release and
+A change that users notice goes under `## [Unreleased]`, and a release turns that heading into the
+version and its date, so the CHANGELOG holds no `## [Unreleased]` until the next such change.
+
+*Why*: a reader scans the notes to decide whether to update, what to try, and what they must do, so
+each line is read at a glance. An empty `## [Unreleased]` tells the reader of the CHANGELOG of
+nothing, so it isn't kept.
+
+### Tags and GitHub Releases
+
+`claude plugin tag --push` tags each release `<plugin>--v<version>`, and `gh release create` makes
+the tag a GitHub Release, titled `<plugin> <version>`, with the version's CHANGELOG section as its
+notes.
+
+*Why*: a dependency's version range resolves against these tags. A reader learns of a release and
 what changed in it from the repository's Releases page and its notifications, which only a GitHub
-Release reaches. A reader scans the notes to decide whether to update, what to try, and what they
-must do, so each line is read at a glance. An empty
-`## [Unreleased]` tells the reader of the CHANGELOG of nothing, so it isn't kept.
+Release reaches.
