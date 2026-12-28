@@ -81,7 +81,7 @@
         "Own files: plugins/rn/domain/orchestrator.md and about-rn.md. one-way.md, the roles' files and the scripts are other tasks', at the same time: the evaluator's first start writes `<round>/play.json`, and a second, which writes evaluator.json, comes only where play.json has a hypothesis."
       ],
       "phase": "construction",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -96,7 +96,7 @@
         "Settled with the scripts, changed at the same time: the story's role-play is a task of the phase construction that makes nothing, with `next` evaluator, the needs of the tasks that make the story's parts, the story in its words, and a kind like any task, `general` where its parts are of several kinds."
       ],
       "phase": "construction",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -369,32 +369,6 @@
     ],
     "open": []
   },
-  "asks": "ベストプラクティスの見直し方は、dogのセッションがユーザーに確認しています。答えはそちらへお願いします。\n\n答えが出るまで、ベストプラクティスは12種類とも変えません。ほかは答えを待たずに進めます。",
-  "rn": "0.20.0",
-  "running": [
-    {
-      "part": "037",
-      "role": "generator"
-    },
-    {
-      "part": "038",
-      "role": "generator"
-    },
-    {
-      "part": "039",
-      "role": "generator"
-    },
-    {
-      "part": "040",
-      "role": "generator"
-    },
-    {
-      "part": "041",
-      "role": "generator"
-    },
-    {
-      "part": "042",
-      "role": "generator"
-    }
-  ]
+  "asks": "設計とissueの前提が正しいかを、dogのセッションがユーザーに確認しています。答えはそちらへお願いします。\n\n答えが出るまで、制作はすべて止めています。作りかけのファイルは、書いた所まで残してあります。",
+  "rn": "0.20.0"
 }
