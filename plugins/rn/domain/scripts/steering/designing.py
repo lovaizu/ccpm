@@ -7,8 +7,8 @@ from typing import Any
 from fault import Wrong
 
 from steering import running
+from steering.running import Steering
 
-Steering = dict[str, Any]
 DESIGNED = "the architect settled the design, in the steering's `design`"
 NONE_YET = "the work has no design yet"
 _OUT = "the architect designs the whole again, so what stands on this waits for the design: "

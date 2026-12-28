@@ -13,7 +13,7 @@ from host import Host
 from place import PROBLEM, WorkPlace, schema_folder
 from repository import worktree
 
-from steering import designing, kinds, pending, planning, roles, rounds, running
+from steering import designing, kinds, pending, planning, progress, roles, rounds, running
 from steering.designing import Steering
 from steering.ost import aimed
 from steering.phases import takes
@@ -33,7 +33,7 @@ _STOOD = "stood"
 
 
 def started(
-    work: WorkPlace, steering: Steering, part: str, words: Callable[[], str], plugin_root: str
+    work: WorkPlace, steering: Steering, part: str, stdin: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
     if part in running.ids(steering):
         raise Wrong(
@@ -58,7 +58,7 @@ def started(
     if part in running.OF_RN:
         marked = pending.undivided(steering)
         return running.begun(marked, part), _of_what_is_made(work, steering, part)
-    return _task_started(work, steering, part, words, plugin_root)
+    return _task_started(work, steering, part, stdin, plugin_root)
 
 
 def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
@@ -75,7 +75,7 @@ def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
 
 
 def _task_started(
-    work: WorkPlace, steering: Steering, task: str, words: Callable[[], str], plugin_root: str
+    work: WorkPlace, steering: Steering, task: str, stdin: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
     each = startable(work, steering, task)
     root = rounds.folder_of(work, task)
@@ -88,29 +88,44 @@ def _task_started(
         ("Task", each["task"]),
     ]
     if role == "evaluator":
-        schemas = schema_folder(plugin_root)
-        entry = each.get("entry")
-        folder = os.path.join(root, entry) if entry else _entry(root, role, each, schemas)
-        _refused_with_nothing_to_test(task, folder, schemas)
-        judges = _judges_by(work, plugin_root, steering, each, folder)
-        given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
-        given += _before(folder)
-        marked = running.begun(steering, task, role=role)
-        _task(marked, task)["entry"] = os.path.basename(folder)
-        return marked, _line(role, folder, given)
+        return _evaluation_started(work, steering, each, given, plugin_root)
     practices = _practices(work, plugin_root, steering, each, role)
-    problem = _problem(words()) if role == "fixer" else None
+    problem = _problem(stdin()) if role == "fixer" else None
     folder = _entry(root, role, each, schema_folder(plugin_root))
     if problem is not None:
         with open(os.path.join(folder, PROBLEM), "w", encoding="utf-8") as f:
             f.write(problem)
-    marked = running.begun(steering, task, role=role)
-    _task(marked, task)["entry"] = os.path.basename(folder)
+    marked = _begun_on(steering, task, role, folder)
     place = "Fix" if role == "fixer" else "Round"
     what_for = [("For", each["for"])] if "for" in each else []
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
     return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept])
+
+
+def _evaluation_started(
+    work: WorkPlace,
+    steering: Steering,
+    each: dict[str, Any],
+    given: list[tuple[str, str]],
+    plugin_root: str,
+) -> tuple[Steering, str]:
+    task, role = each["id"], "evaluator"
+    root = rounds.folder_of(work, task)
+    schemas = schema_folder(plugin_root)
+    entry = each.get("entry")
+    folder = os.path.join(root, entry) if entry else _entry(root, role, each, schemas)
+    _refused_with_nothing_to_test(task, folder, schemas)
+    judges = _judges_by(work, plugin_root, steering, each, folder)
+    given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
+    given += _before(folder)
+    return _begun_on(steering, task, role, folder), _line(role, folder, given)
+
+
+def _begun_on(steering: Steering, task: str, role: str, folder: str) -> Steering:
+    marked = running.begun(steering, task, role=role)
+    progress.task_of(marked, task)["entry"] = os.path.basename(folder)
+    return marked
 
 
 def _refused_with_nothing_to_test(task: str, folder: str, schemas: str) -> None:
@@ -127,7 +142,9 @@ def _refused_with_nothing_to_test(task: str, folder: str, schemas: str) -> None:
 def keep_what_stood(work: WorkPlace, steering: Steering, part: str, host: Host) -> None:
     if {"part": part, "role": "refactorer"} not in steering.get("running", []):
         return
-    path = os.path.join(rounds.folder_of(work, part), _task(steering, part)["entry"], _STOOD)
+    path = os.path.join(
+        rounds.folder_of(work, part), progress.task_of(steering, part)["entry"], _STOOD
+    )
     if not os.path.isfile(path):
         commit = worktree.snapshot(work.worktree, host)
         with open(path, "w", encoding="utf-8") as f:
@@ -145,7 +162,7 @@ def _before(folder: str) -> list[tuple[str, str]]:
 
 
 def startable(work: WorkPlace, steering: Steering, task: str) -> dict[str, Any]:
-    each = _task(steering, task)
+    each = progress.task_of(steering, task)
     if "coarse" in each:
         raise Wrong(
             f"task {task} isn't divided yet, as a result that could change it was still to come;"
@@ -212,13 +229,6 @@ def _left(folder: str, given: list[tuple[str, str]]) -> str:
     with open(path, "w", encoding="utf-8") as f:
         f.writelines(f"{name}: {value}\n" for name, value in given)
     return path
-
-
-def _task(steering: Steering, task: str) -> dict[str, Any]:
-    for each in steering["tasks"]:
-        if each["id"] == task:
-            return each
-    raise Wrong(f"no task has the id {task!r}; give it as `steering due` names it")
 
 
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:

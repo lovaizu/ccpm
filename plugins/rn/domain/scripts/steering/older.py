@@ -24,8 +24,8 @@ _PHASES_AN_OLDER_RN_WAITED_ON = ("inception", "inspection")
 
 def read(value: Any) -> Any:
     renamed = closed(value)
-    of_another_form = renamed is value
-    if of_another_form:
+    holds_no_tasks = renamed is value
+    if holds_no_tasks:
         return renamed
     if "flow" in renamed:
         asked_under_its_stages = _awaited(renamed)

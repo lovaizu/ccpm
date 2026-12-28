@@ -447,7 +447,7 @@
      "type": "boolean"
     },
     "evaluated": {
-     "description": "How many of its Rounds of content and of refactoring an evaluator played or tested, a Fix not counted, none where it's absent, as a task takes at most LIMIT of them.",
+     "description": "How many of its Rounds of content and of refactoring an evaluator played or tested, a Fix not counted, none where it's absent, as a task takes at most 2 of them.",
      "type": "integer"
     },
     "entry": {
@@ -570,6 +570,42 @@
    "type": "string",
    "minLength": 1
   },
+  "counted": {
+   "type": "string",
+   "pattern": "^[^{}]*\\{\\}[^{}]*$"
+  },
+  "said_phase": {
+   "type": "object",
+   "required": [
+    "name",
+    "says"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "$ref": "#/definitions/said"
+    },
+    "says": {
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
+  "said_part": {
+   "type": "object",
+   "required": [
+    "name",
+    "for"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "$ref": "#/definitions/said"
+    },
+    "for": {
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
   "words": {
    "description": "Each word of what the user sees, where the talk is in a language that rn doesn't know, in the form and the meaning of those that `scripts/steering/words.json` holds.",
    "type": "object",
@@ -605,84 +641,19 @@
      "additionalProperties": false,
      "properties": {
       "inception": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "architecture": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "construction": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "refactoring": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "inspection": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       }
      }
     },
@@ -702,16 +673,13 @@
      "$ref": "#/definitions/said"
     },
     "to_decide": {
-     "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "$ref": "#/definitions/counted"
     },
     "count": {
-     "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "$ref": "#/definitions/counted"
     },
     "count_so_far": {
-     "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "$ref": "#/definitions/counted"
     },
     "not_divided": {
      "$ref": "#/definitions/said"
@@ -742,68 +710,16 @@
      "additionalProperties": false,
      "properties": {
       "architect": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "decomposer": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "inspector": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "acceptance-tester": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       }
      }
     }

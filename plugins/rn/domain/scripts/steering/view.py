@@ -50,7 +50,7 @@ def _proposal(steering: Steering, words: Words) -> str:
 def _where(steering: Steering, words: Words) -> str:
     flow = steering["flow"]
     taken = [each["phase"] for each in flow["phases"]]
-    now = {flow.get("at", BASIC[-1]), *_running(steering)}
+    now = {flow.get("at", BASIC[-1]), *_running_phases(steering)}
     settled = len(taken) > 1
     if not settled and "way" in flow:
         without = flow["way"].get("without", [])
@@ -61,7 +61,7 @@ def _where(steering: Steering, words: Words) -> str:
     return "\n".join([line, *(words["phases"][each]["says"] for each in BASIC if each in now)])
 
 
-def _running(steering: Steering) -> set[str]:
+def _running_phases(steering: Steering) -> set[str]:
     phases = {**running.PHASE_OF, **{each["id"]: each["phase"] for each in steering["tasks"]}}
     named = {each["part"]: each["phase"] for each in steering.get("running", []) if "phase" in each}
     phases.update(named)

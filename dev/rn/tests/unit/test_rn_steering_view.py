@@ -11,7 +11,6 @@ from place import WorkPlace
 from steering import running, view, words
 from steering.command import main
 
-NAME = "20261126-invoice-from-statement"
 PURPOSE = {
     "what": "請求書の印刷を経理担当者に任せたい。",
     "why": "月末のたびに開発者の手を待っているため。",
@@ -20,22 +19,12 @@ PURPOSE_SHOWN = f"**目的:** {PURPOSE['what']}\n\n**意図:** {PURPOSE['why']}"
 END = "印刷コマンドの\n完成を待っています"
 
 
-@pytest.fixture
-def made(tmp_path: Any) -> WorkPlace:
-    return rn_files.work_with_origin(str(tmp_path), NAME)
-
-
 def say(work: WorkPlace, value: dict[str, Any], asks: str) -> str:
     rn_files.write_json(work.steering, value)
     code, out, err = main(["say", work.folder], work.worktree, rn_files.RN, lambda: asks, run)
     assert code == 0
     assert "hasn't seen this yet" in err
     return out
-
-
-def held(work: WorkPlace) -> Any:
-    with open(work.steering, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def test_the_inception_asks_its_question_and_shows_no_phase_as_left_out(made: WorkPlace) -> None:
@@ -81,7 +70,7 @@ def test_the_start_asks_for_the_purpose_and_the_way_in_one_proposal_until_they_a
             ["aim", made.folder], made.worktree, rn_files.RN, partial(json.dumps, each), run
         )
         assert (code, err) == (0, "")
-        messages.append(say(made, held(made), ""))
+        messages.append(say(made, rn_files.held_steering(made), ""))
     assert messages[0] == (
         "**[方向付け]** › アーキテクチャ › 構築 › リファクタリング (省略) › インスペクション\n"
         "目的と意図、進め方を決めます。\n"
@@ -98,7 +87,7 @@ def test_the_start_asks_for_the_purpose_and_the_way_in_one_proposal_until_they_a
         "**残り:** タスク分割後に表示します\n"
     )
     assert "**お願い:** 今はありません" in messages[1]
-    assert held(made)["flow"]["way"] == opening["way"]
+    assert rn_files.held_steering(made)["flow"]["way"] == opening["way"]
 
 
 def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_once(
@@ -131,7 +120,7 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
         "**残り:** 3件 (印刷コマンドの 完成を待っています)\n"
     )
     assert say(made, value, "") == f"{said}\n{PURPOSE_SHOWN}\n"
-    assert say(made, held(made), "") == said
+    assert say(made, rn_files.held_steering(made), "") == said
 
 
 def test_the_merge_after_the_flow_ended_stands_in_the_inspection(made: WorkPlace) -> None:
@@ -226,10 +215,10 @@ def test_what_the_user_is_to_do_stays_until_they_have_done_it(made: WorkPlace) -
     value = rn_files.flowing(rn_files.TASKS, rn_files.standing_at("construction"))
     value = {**value, "end": END, "facts": ["A fact."]}
     say(made, value, "どちらの形にしますか。")
-    first = say(made, held(made), "")
+    first = say(made, rn_files.held_steering(made), "")
     argv = ["mark", made.folder, "answered"]
     main(argv, made.worktree, rn_files.RN, lambda: "", run)
-    second = say(made, held(made), "")
+    second = say(made, rn_files.held_steering(made), "")
     assert "**お願い**\nどちらの形にしますか。\n" in first
     assert "**お願い:** 今はありません\n" in second
     assert first.endswith("**残り:** 2件\n") and second.endswith("**残り:** 2件\n")

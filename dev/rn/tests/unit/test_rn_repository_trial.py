@@ -12,7 +12,6 @@ from place import WorkPlace, temporary
 from repo_files import git, write_files
 from repository.trial import folder, removed, starting_state
 
-NAME = "20261126-invoice-from-statement"
 PRACTICE = ".rn/best-practices/invoice/best-practice.json"
 TEMPLATE = ".rn/best-practices/invoice/template.md"
 
@@ -20,8 +19,10 @@ TEMPLATE = ".rn/best-practices/invoice/template.md"
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
     repo = rn_files.repository(str(tmp_path / "accounting"))
-    held = WorkPlace(rn_files.worktree_of(repo, str(tmp_path / "invoices"), "invoices"), NAME)
-    rn_files.committed_steering(held.worktree, NAME, rn_files.steering())
+    held = WorkPlace(
+        rn_files.worktree_of(repo, str(tmp_path / "invoices"), "invoices"), rn_files.NAME
+    )
+    rn_files.committed_steering(held.worktree, rn_files.NAME, rn_files.steering())
     write_files(held.worktree, {rn_files.COMMAND: "print('invoice')\n"})
     write_files(held.worktree, {"note.md": "old\n", ".gitignore": "*.log\n"})
     git(held.worktree, "add", "-A")
@@ -181,7 +182,7 @@ def test_the_last_trial_removed_takes_the_works_trials_and_no_others(
     Then the work's folder of trials is gone, and the other's stays, as two repositories' works can
     share a name, so the folder's name tells where the work lies too."""
     starting_state(made, round_of(made), run)
-    other = WorkPlace(str(tmp_path / "another"), NAME)
+    other = WorkPlace(str(tmp_path / "another"), rn_files.NAME)
     write_files(folder(other, round_of(other)), {"kept.txt": "kept\n"})
     removed(made, round_of(made))
     assert os.listdir(temp) == [os.path.basename(temporary(other, "rn-trial"))]

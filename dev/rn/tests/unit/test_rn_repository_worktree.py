@@ -11,7 +11,6 @@ from place import WorkPlace
 from repo_files import write_files
 from repository.worktree import new, top, works
 
-NAME = "20261126-invoice-from-statement"
 OTHER = "20261127-invoice-rules"
 
 
@@ -41,7 +40,7 @@ def test_the_work_is_made_at_the_top_of_the_worktree(worktree: str) -> None:
     """Given the worktree.
     When the work is made in it.
     Then its folder lies there empty."""
-    made = new(WorkPlace(worktree, NAME))
+    made = new(WorkPlace(worktree, rn_files.NAME))
     assert os.listdir(made.folder) == []
 
 
@@ -49,9 +48,9 @@ def test_work_of_a_name_already_taken_is_refused(worktree: str) -> None:
     """Given the work made in the worktree.
     When work of the same name is made there again.
     Then Wrong is raised, saying to go on with it."""
-    new(WorkPlace(worktree, NAME))
+    new(WorkPlace(worktree, rn_files.NAME))
     with pytest.raises(Wrong, match="go on with it"):
-        new(WorkPlace(worktree, NAME))
+        new(WorkPlace(worktree, rn_files.NAME))
 
 
 def test_the_work_of_the_worktree_is_found_newest_first(worktree: str) -> None:
@@ -61,7 +60,7 @@ def test_the_work_of_the_worktree_is_found_newest_first(worktree: str) -> None:
     When each piece of work is asked.
     Then each comes, the later first, as the orchestrator finds the one it's started for, and the
     other folder is passed over."""
-    first = new(WorkPlace(worktree, NAME))
+    first = new(WorkPlace(worktree, rn_files.NAME))
     rn_files.write_json(first.steering, rn_files.steering())
     later = new(WorkPlace(worktree, OTHER))
     ended = new(WorkPlace(worktree, "20261125-print"))

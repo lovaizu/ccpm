@@ -9,8 +9,6 @@ from fault import Wrong
 from place import WorkPlace
 from steering.rounds import entries, evaluated, faults, folder_of, given
 
-MADE = {"result": "made", "files": [rn_files.COMMAND]}
-
 
 def test_a_task_with_no_folder_has_no_entry(tmp_path: Any) -> None:
     """Given a folder of a task's Rounds that doesn't exist.
@@ -25,12 +23,16 @@ def test_each_entry_comes_in_the_order_made_with_its_results(tmp_path: Any) -> N
     When its entries are read.
     Then 02-content, 03-fix, and 10-content come in that order, each with the results it holds."""
     root = str(tmp_path)
-    rn_files.write_json(os.path.join(root, "10-content", "generator.json"), MADE)
+    rn_files.write_json(os.path.join(root, "10-content", "generator.json"), rn_files.MADE)
     os.makedirs(os.path.join(root, "02-content"))
     os.makedirs(os.path.join(root, "03-fix"))
     rn_files.write_json(os.path.join(root, "notes.json"), {})
     found = [(each.sort, each.number, each.results) for each in entries(root, rn_files.SCHEMAS)]
-    assert found == [("content", 2, {}), ("fix", 3, {}), ("content", 10, {"generator": MADE})]
+    assert found == [
+        ("content", 2, {}),
+        ("fix", 3, {}),
+        ("content", 10, {"generator": rn_files.MADE}),
+    ]
 
 
 def test_a_result_out_of_its_schema_is_refused(tmp_path: Any) -> None:
@@ -50,14 +52,13 @@ def test_each_result_of_the_work_out_of_its_schema_is_named(tmp_path: Any) -> No
     When the work's faults are asked.
     Then the one of task 002 alone is named."""
     work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
-    rn_files.write_json(os.path.join(folder_of(work, "001"), "01-content", "generator.json"), MADE)
+    rn_files.write_json(
+        os.path.join(folder_of(work, "001"), "01-content", "generator.json"), rn_files.MADE
+    )
     bad = os.path.join(folder_of(work, "002"), "01-content", "generator.json")
     rn_files.write_json(bad, {"result": "x"})
     found = faults(work, rn_files.SCHEMAS)
     assert (len(found), bad in found[0]) == (1, True)
-
-
-GOOD = {"result": "evaluated", "good": [], "more": []}
 
 
 def test_the_evaluators_result_is_the_later_in_a_refactorings_round(tmp_path: Any) -> None:
@@ -66,8 +67,8 @@ def test_the_evaluators_result_is_the_later_in_a_refactorings_round(tmp_path: An
     When the roles whose results it holds are asked.
     Then they're the refactorer, then the evaluator, the order in which they gave them."""
     folder = os.path.join(str(tmp_path), "01-refactor")
-    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
-    rn_files.write_json(os.path.join(folder, "refactorer.json"), MADE)
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), rn_files.GOOD)
+    rn_files.write_json(os.path.join(folder, "refactorer.json"), rn_files.MADE)
     assert given(folder) == ["refactorer", "evaluator"]
 
 
@@ -77,8 +78,12 @@ def test_a_refactorings_evaluated_round_counts_toward_the_limit(tmp_path: Any) -
     Then there are two."""
     work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
     for name in ("01-content", "02-refactor"):
-        rn_files.write_json(os.path.join(folder_of(work, "001"), name, "evaluator.json"), GOOD)
-    rn_files.write_json(os.path.join(folder_of(work, "001"), "03-fix", "evaluator.json"), GOOD)
+        rn_files.write_json(
+            os.path.join(folder_of(work, "001"), name, "evaluator.json"), rn_files.GOOD
+        )
+    rn_files.write_json(
+        os.path.join(folder_of(work, "001"), "03-fix", "evaluator.json"), rn_files.GOOD
+    )
     assert evaluated(work, "001") == 2
 
 
@@ -90,9 +95,9 @@ def test_a_play_comes_before_the_evaluation_that_tests_it(tmp_path: Any) -> None
     When the records that it holds are asked.
     Then they're the generator's, the play, then the evaluator's."""
     folder = os.path.join(str(tmp_path), "01-content")
-    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), rn_files.GOOD)
     rn_files.write_json(os.path.join(folder, "play.json"), PLAYED)
-    rn_files.write_json(os.path.join(folder, "generator.json"), MADE)
+    rn_files.write_json(os.path.join(folder, "generator.json"), rn_files.MADE)
     assert given(folder) == ["generator", "play", "evaluator"]
 
 
@@ -104,7 +109,7 @@ def test_a_round_played_and_tested_counts_once_toward_the_limit(tmp_path: Any) -
     work = WorkPlace(str(tmp_path), "20261126-invoice-from-statement")
     first = os.path.join(folder_of(work, "001"), "01-content")
     rn_files.write_json(os.path.join(first, "play.json"), PLAYED)
-    rn_files.write_json(os.path.join(first, "evaluator.json"), GOOD)
+    rn_files.write_json(os.path.join(first, "evaluator.json"), rn_files.GOOD)
     rn_files.write_json(os.path.join(folder_of(work, "001"), "02-content", "play.json"), PLAYED)
     assert evaluated(work, "001") == 2
 
@@ -114,6 +119,6 @@ def test_a_mend_comes_before_the_evaluation_that_tests_it(tmp_path: Any) -> None
     When the records that it holds are asked.
     Then they're the fixer's, then the evaluator's."""
     folder = os.path.join(str(tmp_path), "01-fix")
-    rn_files.write_json(os.path.join(folder, "evaluator.json"), GOOD)
-    rn_files.write_json(os.path.join(folder, "fixer.json"), MADE)
+    rn_files.write_json(os.path.join(folder, "evaluator.json"), rn_files.GOOD)
+    rn_files.write_json(os.path.join(folder, "fixer.json"), rn_files.MADE)
     assert given(folder) == ["fixer", "evaluator"]

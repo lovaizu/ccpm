@@ -82,6 +82,10 @@ class _Call(NamedTuple):
     stdin: Callable[[], str]
     host: Host
 
+    @property
+    def schemas(self) -> str:
+        return schema_folder(self.plugin_root)
+
 
 class _Subcommand(NamedTuple):
     run: Callable[[WorkPlace, _Call], Answer]
@@ -149,10 +153,10 @@ def _aligned(work: WorkPlace, plugin_root: str) -> None:
         )
 
 
-def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    schemas = schema_folder(plugin_root)
+def _aim(work: WorkPlace, call: _Call) -> Answer:
+    schemas = call.schemas
     try:
-        aim = json.loads(stdin())
+        aim = json.loads(call.stdin())
     except json.JSONDecodeError as error:
         raise Wrong(f"the aim isn't JSON: {error}") from None
     if isinstance(aim, dict) and "tasks" in aim:
@@ -167,7 +171,7 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     steering = aiming.taken_in(held, aim)
     flow.open_phase(steering["flow"])
     steering = flow.advanced(steering)
-    kept.written(work, {**steering, "rn": version(plugin_root)})
+    kept.written(work, {**steering, "rn": version(call.plugin_root)})
     closed.added(work, [], schemas, aim.get("closed", []))
     agreed = "phases" in aim.get("flow", {})
     gone = "".join(f"- {each}\n" for each in aiming.of_the_user_gone(held, steering))
@@ -175,12 +179,10 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     return 0, told + _due_lines(work, steering), ""
 
 
-def _design(
-    work: WorkPlace, broken: Sequence[str], plugin_root: str, stdin: Callable[[], str]
-) -> Answer:
-    held = flow.advanced(kept.held(work, schema_folder(plugin_root)))
+def _design(work: WorkPlace, call: _Call) -> Answer:
+    held = flow.advanced(kept.held(work, call.schemas))
     flow.open_phase(held["flow"])
-    fact = stdin().strip()
+    fact, broken = call.stdin().strip(), call.rest
     if not fact and not broken:
         raise Wrong("nothing new is given; give the architect what's new in words on stdin")
     steering = designing.with_fact(held, fact, broken)
@@ -188,18 +190,17 @@ def _design(
     return 0, _due_lines(work, steering), ""
 
 
-def _settle(work: WorkPlace, number: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    steering = designing.settled(
-        kept.held(work, schema_folder(plugin_root)), number, stdin().strip()
-    )
+def _settle(work: WorkPlace, call: _Call) -> Answer:
+    number = call.rest[0]
+    steering = designing.settled(kept.held(work, call.schemas), number, call.stdin().strip())
     kept.written(work, steering)
     return 0, _due_lines(work, steering), ""
 
 
-def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    held = flow.advanced(kept.held(work, schema_folder(plugin_root)))
+def _plan(work: WorkPlace, call: _Call) -> Answer:
+    held = flow.advanced(kept.held(work, call.schemas))
     flow.open_phase(held["flow"])
-    fact = stdin().strip()
+    fact = call.stdin().strip()
     if not fact:
         raise Wrong("nothing new is given; give the decomposer what's new in words on stdin")
     steering = pending.with_fact(held, fact)
@@ -207,10 +208,9 @@ def _plan(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer
     return 0, _due_lines(work, steering), ""
 
 
-def _make(
-    work: WorkPlace, parts: Sequence[str], plugin_root: str, stdin: Callable[[], str]
-) -> Answer:
-    held = flow.advanced(kept.held(work, schema_folder(plugin_root)))
+def _make(work: WorkPlace, call: _Call) -> Answer:
+    held = flow.advanced(kept.held(work, call.schemas))
+    parts = call.rest
     if all(each.isdigit() for each in parts):
         for each in parts:
             start.startable(work, held, each)
@@ -218,7 +218,7 @@ def _make(
                 raise Wrong(f"task {each} runs already; name one that `steering due` names")
         steering = running.tasks_made(held, parts)
     elif len(parts) == 1:
-        steering = running.aside(held, parts[0], stdin(), phase="construction")
+        steering = running.aside(held, parts[0], call.stdin(), phase="construction")
     else:
         raise Wrong("give the ids of tasks alone, or one part by a name of your own")
     kept.written(work, steering)
@@ -229,10 +229,10 @@ def _scratch(work: WorkPlace, parts: Sequence[str]) -> str:
     return "".join(f"Scratch: {scratch.given(work, each)}\n" for each in parts)
 
 
-def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
-    held = flow.advanced(kept.held(work, schema_folder(plugin_root)))
-    if task not in {each["id"] for each in held["tasks"]}:
-        raise Wrong(f"no task has the id {task!r}; give it as `steering due` names it")
+def _weigh(work: WorkPlace, call: _Call) -> Answer:
+    held = flow.advanced(kept.held(work, call.schemas))
+    task, says = call.rest
+    progress.task_of(held, task)
     if task in running.ids(held):
         raise Wrong(
             f"task {task}'s role runs still; weigh it once it ends, or `steering done` it first"
@@ -242,9 +242,8 @@ def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
     steering, over = progress.weighed(held, task, says, stand)
     steering = flow.advanced(steering)
     kept.written(work, steering)
-    schemas = schema_folder(plugin_root)
-    closed.added(work, over, schemas)
-    return _after(work, steering, schemas)
+    closed.added(work, over, call.schemas)
+    return _after(work, steering, call.schemas)
 
 
 def _after(work: WorkPlace, steering: Steering, schemas: str) -> Answer:
@@ -254,37 +253,38 @@ def _after(work: WorkPlace, steering: Steering, schemas: str) -> Answer:
     return 0, (MERGE_ASKED if _nears_the_merge(steering) else "") + lines, told
 
 
-def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    held = kept.held(work, schema_folder(plugin_root))
-    kept.written(work, running.aside(held, part, stdin()))
+def _aside(work: WorkPlace, call: _Call) -> Answer:
+    held = kept.held(work, call.schemas)
+    part = call.rest[0]
+    kept.written(work, running.aside(held, part, call.stdin()))
     return 0, _scratch(work, [part]), ""
 
 
-def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
-    held = kept.held(work, schema_folder(plugin_root))
+def _done(work: WorkPlace, call: _Call) -> Answer:
+    held = kept.held(work, call.schemas)
+    part = call.rest[0]
     steering, over = running.ended(held, part), []
     if running.by_itself(held, part):
         steering, over = progress.made(steering, part)
     steering = flow.advanced(steering)
     kept.written(work, steering)
-    schemas = schema_folder(plugin_root)
-    closed.added(work, over, schemas)
-    code, lines, told = _after(work, steering, schemas)
+    closed.added(work, over, call.schemas)
+    code, lines, told = _after(work, steering, call.schemas)
     if running.of_its_own(held, part):
         lines = LEARNED + lines
     return code, lines, told
 
 
-def _stop(work: WorkPlace, plugin_root: str) -> Answer:
-    schemas = schema_folder(plugin_root)
+def _stop(work: WorkPlace, call: _Call) -> Answer:
+    schemas = call.schemas
     steering = flow.advanced(running.stopped(kept.held(work, schemas)))
     kept.written(work, steering)
     return 0, _due_lines(work, steering), _as_planned(work, steering, schemas)
 
 
-def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
-    steering = flow.advanced(kept.held(work, schema_folder(plugin_root)))
-    asks = stdin().strip()
+def _say(work: WorkPlace, call: _Call) -> Answer:
+    steering = flow.advanced(kept.held(work, call.schemas))
+    asks = call.stdin().strip()
     if asks:
         steering["asks"] = asks
     undecided = _undecided(steering)
@@ -311,15 +311,19 @@ def _nears_the_merge(steering: Steering) -> bool:
     return steering["flow"].get("at") in (None, "inspection") and not running.ids(steering)
 
 
-def _answered(work: WorkPlace, plugin_root: str) -> Answer:
-    steering = kept.held(work, schema_folder(plugin_root))
+def _mark(work: WorkPlace, call: _Call) -> Answer:
+    return _signed(work, call) if call.rest[0] == "signed" else _answered(work, call)
+
+
+def _answered(work: WorkPlace, call: _Call) -> Answer:
+    steering = kept.held(work, call.schemas)
     steering.pop("asks", None)
     kept.written(work, steering)
     return 0, "", ""
 
 
-def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
-    held = kept.held(work, schema_folder(plugin_root))
+def _signed(work: WorkPlace, call: _Call) -> Answer:
+    held = kept.held(work, call.schemas)
     undecided = _undecided(held)
     if undecided:
         raise Wrong(
@@ -327,7 +331,7 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
             " ask them, then give each answer by `steering settle`"
         )
     steering = flow.advanced(flow.signed(flow.advanced(held)))
-    left = todo.left(work.worktree, host)
+    left = todo.left(work.worktree, call.host)
     if left:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
@@ -336,20 +340,15 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
     return 0, MERGE_ASKED + _due_lines(work, steering), ""
 
 
-def _start(
-    work: WorkPlace,
-    parts: Sequence[str],
-    plugin_root: str,
-    stdin: Callable[[], str],
-    host: Host,
-) -> Answer:
-    steering = flow.advanced(kept.held(work, schema_folder(plugin_root)))
+def _start(work: WorkPlace, call: _Call) -> Answer:
+    steering = flow.advanced(kept.held(work, call.schemas))
+    parts = call.rest
     lines = []
     before = _folders(work, parts)
     try:
         for part in _rns_own_first(parts):
-            steering, line = start.started(work, steering, part, stdin, plugin_root)
-            start.keep_what_stood(work, steering, part, host)
+            steering, line = start.started(work, steering, part, call.stdin, call.plugin_root)
+            start.keep_what_stood(work, steering, part, call.host)
             lines.append(line)
     except Wrong:
         for folder in _folders(work, parts) - before:
@@ -371,9 +370,8 @@ def _folders(work: WorkPlace, parts: Sequence[str]) -> set[str]:
 
 def _due(work: WorkPlace, call: _Call) -> Answer:
     _aligned(work, call.plugin_root)
-    schemas = schema_folder(call.plugin_root)
-    steering = flow.advanced(kept.held(work, schemas))
-    return 0, _due_lines(work, steering), _as_planned(work, steering, schemas)
+    steering = flow.advanced(kept.held(work, call.schemas))
+    return 0, _due_lines(work, steering), _as_planned(work, steering, call.schemas)
 
 
 def _as_planned(work: WorkPlace, steering: Steering, schemas: str) -> str:
@@ -389,38 +387,17 @@ def _due_lines(work: WorkPlace, steering: Steering) -> str:
 
 
 _SUBCOMMANDS = {
-    "aim": _Subcommand(lambda work, call: _aim(work, call.plugin_root, call.stdin), 1),
-    "design": _Subcommand(
-        lambda work, call: _design(work, call.rest, call.plugin_root, call.stdin), 1, or_more=True
-    ),
-    "plan": _Subcommand(lambda work, call: _plan(work, call.plugin_root, call.stdin), 1),
+    "aim": _Subcommand(_aim, 1),
+    "design": _Subcommand(_design, 1, or_more=True),
+    "plan": _Subcommand(_plan, 1),
     "due": _Subcommand(_due, 1, writes=False),
-    "settle": _Subcommand(
-        lambda work, call: _settle(work, call.rest[0], call.plugin_root, call.stdin), 2
-    ),
-    "start": _Subcommand(
-        lambda work, call: _start(work, call.rest, call.plugin_root, call.stdin, call.host),
-        2,
-        or_more=True,
-    ),
-    "weigh": _Subcommand(
-        lambda work, call: _weigh(work, call.rest[0], call.rest[1], call.plugin_root), 3
-    ),
-    "make": _Subcommand(
-        lambda work, call: _make(work, call.rest, call.plugin_root, call.stdin), 2, or_more=True
-    ),
-    "aside": _Subcommand(
-        lambda work, call: _aside(work, call.rest[0], call.plugin_root, call.stdin), 2
-    ),
-    "done": _Subcommand(lambda work, call: _done(work, call.rest[0], call.plugin_root), 2),
-    "stop": _Subcommand(lambda work, call: _stop(work, call.plugin_root), 1),
-    "mark": _Subcommand(
-        lambda work, call: (
-            _mark(work, call.plugin_root, call.host)
-            if call.rest[0] == "signed"
-            else _answered(work, call.plugin_root)
-        ),
-        2,
-    ),
-    "say": _Subcommand(lambda work, call: _say(work, call.plugin_root, call.stdin), 1),
+    "settle": _Subcommand(_settle, 2),
+    "start": _Subcommand(_start, 2, or_more=True),
+    "weigh": _Subcommand(_weigh, 3),
+    "make": _Subcommand(_make, 2, or_more=True),
+    "aside": _Subcommand(_aside, 2),
+    "done": _Subcommand(_done, 2),
+    "stop": _Subcommand(_stop, 1),
+    "mark": _Subcommand(_mark, 2),
+    "say": _Subcommand(_say, 1),
 }

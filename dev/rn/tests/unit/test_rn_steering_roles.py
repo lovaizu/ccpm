@@ -12,9 +12,6 @@ def task_in(phase: str) -> dict[str, Any]:
     return {"id": "001", "task": "Print one invoice.", "kind": "code", "phase": phase}
 
 
-MADE = {"result": "made", "files": [rn_files.COMMAND]}
-POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
-GOOD = {"result": "evaluated", "good": [], "more": []}
 MORE = {
     "result": "evaluated",
     "good": [],
@@ -97,7 +94,7 @@ def test_a_made_round_goes_to_its_trial(phase: str) -> None:
     """Given a task of the architecture or of the construction, at its generator.
     When the generator ends, its Round made.
     Then the task goes on to its evaluator."""
-    assert after(task_in(phase), "generator", MADE) == "evaluator"
+    assert after(task_in(phase), "generator", rn_files.MADE) == "evaluator"
 
 
 def test_a_trial_that_finds_more_goes_to_the_orchestrators_weighing() -> None:
@@ -111,14 +108,14 @@ def test_a_good_trial_closes_a_task_that_names_no_refactoring() -> None:
     """Given a task of the construction that names no refactoring, at its evaluator.
     When the evaluator ends, finding nothing more.
     Then the task closes, as the refactoring is a phase of its own."""
-    assert after(task_in("construction"), "evaluator", GOOD) is None
+    assert after(task_in("construction"), "evaluator", rn_files.GOOD) is None
 
 
 def test_a_refactoring_made_goes_to_its_trial() -> None:
     """Given a task of the refactoring at its refactorer.
     When the refactorer ends, its Round made.
     Then the task goes on to its evaluator."""
-    assert after(task_in("refactoring"), "refactorer", MADE) == "evaluator"
+    assert after(task_in("refactoring"), "refactorer", rn_files.MADE) == "evaluator"
 
 
 def test_a_trial_of_a_refactoring_that_finds_more_goes_to_the_orchestrators_weighing() -> None:
@@ -136,7 +133,7 @@ def test_a_good_trial_of_a_refactoring_closes_its_task(phase: str) -> None:
     When the evaluator ends, finding nothing more.
     Then the task closes, as another refactoring would come to no end."""
     task = {**task_in(phase), "refactor": "refactor-code", "entry": "02-refactor"}
-    assert after(task, "evaluator", GOOD) is None
+    assert after(task, "evaluator", rn_files.GOOD) is None
 
 
 @pytest.mark.parametrize("phase", ["architecture", "construction", "inspection"])
@@ -144,7 +141,7 @@ def test_a_made_mend_goes_to_its_test(phase: str) -> None:
     """Given a task at its fixer in the architecture, the construction, or the inspection.
     When the fixer ends, its mend made.
     Then the task goes on to its evaluator, which tests the problem again."""
-    assert after(task_in(phase), "fixer", MADE) == "evaluator"
+    assert after(task_in(phase), "fixer", rn_files.MADE) == "evaluator"
 
 
 def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer() -> None:
@@ -152,7 +149,7 @@ def test_a_good_trial_of_a_task_that_names_a_refactoring_goes_to_its_refactorer(
     When the evaluator ends, finding nothing more.
     Then the task goes on to its refactorer, as an older rn's records hold such tasks part way."""
     task = {**task_in("construction"), "refactor": "refactor-code", "entry": "01-content"}
-    assert after(task, "evaluator", GOOD) == "refactorer"
+    assert after(task, "evaluator", rn_files.GOOD) == "refactorer"
 
 
 def test_a_good_test_of_a_mend_closes_a_task_that_names_a_refactoring() -> None:
@@ -160,7 +157,7 @@ def test_a_good_test_of_a_mend_closes_a_task_that_names_a_refactoring() -> None:
     When the evaluator ends, finding nothing more.
     Then the task closes, as a mend goes back to the user with no refactoring after it."""
     task = {**task_in("construction"), "refactor": "refactor-code", "entry": "02-fix"}
-    assert after(task, "evaluator", GOOD) is None
+    assert after(task, "evaluator", rn_files.GOOD) is None
 
 
 def played(*hypotheses: str) -> dict[str, Any]:
@@ -194,4 +191,4 @@ def test_a_point_goes_to_the_orchestrator() -> None:
     """Given a task of the architecture at its generator.
     When the generator ends with a point.
     Then the task goes on to the orchestrator."""
-    assert after(task_in("architecture"), "generator", POINT) == "orchestrator"
+    assert after(task_in("architecture"), "generator", rn_files.POINT) == "orchestrator"

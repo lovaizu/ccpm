@@ -16,6 +16,13 @@ _TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase"
 _WAY = ("next", "evaluated", "entry")
 
 
+def task_of(steering: Steering, task: str) -> dict[str, Any]:
+    for each in steering["tasks"]:
+        if each["id"] == task:
+            return each
+    raise Wrong(f"no task has the id {task!r}; give it as `steering due` names it")
+
+
 def task_completed(
     told: dict[str, Any], held: dict[str, dict[str, Any]], stands: Mapping[str, Stand]
 ) -> dict[str, Any]:
@@ -65,7 +72,7 @@ def task_taken(
 
 def made(steering: Steering, task: str) -> tuple[Steering, list[dict[str, Any]]]:
     marked = copy.deepcopy(steering)
-    each = next(each for each in marked["tasks"] if each["id"] == task)
+    each = task_of(marked, task)
     marked["tasks"].remove(each)
     left = {each["id"] for each in marked["tasks"]}
     coarse = [each for each in marked["tasks"] if "coarse" in each]
@@ -100,7 +107,7 @@ def after_result(
     steering: Steering, task: str, record: str, result: dict[str, Any], evaluated: int
 ) -> tuple[Steering, list[dict[str, Any]]]:
     marked = copy.deepcopy(steering)
-    each = next(each for each in marked["tasks"] if each["id"] == task)
+    each = task_of(marked, task)
     goes_to = roles.after(each, record, result)
     if roles.role_of(record) == "evaluator" and goes_to != "evaluator":
         each["evaluated"] = evaluated

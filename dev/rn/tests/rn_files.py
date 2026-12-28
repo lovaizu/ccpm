@@ -26,6 +26,11 @@ RULES = "It meets the invoice rules."
 SOLUTION = "A command that reads a statement file and prints one invoice."
 COMMAND = "invoice/__main__.py"
 GUIDE = "docs/guide.md"
+NAME = "20261126-invoice-from-statement"
+MADE = {"result": "made", "files": [COMMAND]}
+POINT = {"result": "point", "point": "Is the total in yen? I recommend yes, as the rules say so."}
+GOOD: dict[str, Any] = {"result": "evaluated", "good": [], "more": []}
+MORE = {"result": "evaluated", "good": [], "more": [{"condition": "N1", "good_when": "x"}]}
 DECISION = "Talk in Japanese, and write in English."
 PURPOSE = {
     "what": "I hand the printing of invoices over to the accountants.",
@@ -313,6 +318,11 @@ def committed_steering(
     subprocess.run(
         ["git", "-C", worktree, "commit", "-q", "-m", f"steering of {name}"], env=env, check=True
     )
+
+
+def held_steering(work: WorkPlace) -> Any:
+    with open(work.steering, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def first_task(steering: dict[str, Any]) -> dict[str, Any]:

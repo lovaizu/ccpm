@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import pathlib
-from typing import Any
 
 import pytest
 import rn_files
@@ -11,13 +10,6 @@ from host import run
 from place import WorkPlace
 from repo_files import git, write_files
 from repository.todo import MARK, left
-
-NAME = "20261126-invoice-from-statement"
-
-
-@pytest.fixture
-def made(tmp_path: Any) -> WorkPlace:
-    return rn_files.work_with_origin(str(tmp_path), NAME)
 
 
 def committed(work: WorkPlace, files: dict[str, str]) -> None:
@@ -57,7 +49,7 @@ def test_a_todo_that_isnt_the_works_is_passed_over(made: WorkPlace) -> None:
     When the TODOs left are asked.
     Then there are none, as only what the work adds to its deliverables is left to fill."""
     top = os.path.join(os.path.dirname(made.worktree), "accounting")
-    committed(WorkPlace(top, NAME), {"NOTES.md": f"{MARK} an old note\n"})
+    committed(WorkPlace(top, rn_files.NAME), {"NOTES.md": f"{MARK} an old note\n"})
     git(top, "push", "-q", "origin", "main")
     git(made.worktree, "fetch", "-q", "origin")
     git(made.worktree, "merge", "-q", "origin/main")
