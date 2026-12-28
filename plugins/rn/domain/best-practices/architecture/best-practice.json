@@ -163,7 +163,7 @@
      {
       "id": "N13",
       "about": "Test strategy",
-      "what": "Does the table of Test strategy, with nothing beside it but where the commands that run the checks stand, have one row for each check that the test strategy guide says to pick always, one for each other check whose condition in the guide the product meets in bringing its user stories about, and no other row? Does each row give the check's test target, its kind, when it runs, and its criterion where it's a quality or what it measures where it's a benchmark?",
+      "what": "Does the table of Test strategy, with nothing beside it, have one row for each check that the test strategy guide says to pick always, one for each other check whose condition in the guide the product meets in bringing its user stories about, and no other row? Does each row give the check's test target, its kind, when it runs, and its criterion where it's a quality or what it measures where it's a benchmark?",
       "why": "A failure that no test looks for reaches the users unseen, and a pass or fail decides only where its criterion is set before the case is written. It's the choice of test levels and types with their exit criteria of a test strategy in the [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), kept to the checks that decide something here.",
       "items": [
        "To know what each check is for and when it's worth its cost, read [the test strategy guide](test-strategy-guide.md) to its end.",
