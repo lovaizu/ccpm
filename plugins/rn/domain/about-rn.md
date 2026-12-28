@@ -29,7 +29,8 @@ sight of what it isn't doing at the moment.
   - generator, evaluator, fixer, refactorer: make one, find where it falls short for its people,
     mend what was decided to be mended, and leave it easy to change.
 - Making sure of the whole
-  - inspector: finds what's missing or out of step in the change, as its developers would.
+  - inspector: finds what's missing or out of step in the change, as its developers would, and what
+    falls short of its kind's best practice, whoever made it.
   - acceptance-tester: finds whether the work brought the product's users closer to its purpose,
     by using the product as they would.
 - Weighing the results: takes no finding at face value, and has only the few that matter mended,
@@ -73,7 +74,7 @@ costs little.
 | Inception | The purpose, the intent, and the way are agreed. | All that follows is made toward something that the user didn't mean. |
 | Architecture, by the architect | What's new joins every purpose that stands. | Each new thing is laid on top of the last, and the whole comes out inconsistent and patched. The AI at work on the case at hand doesn't notice. |
 | Construction, divided by the decomposer | The deliverables are made and tried, as many at once as can be. | An AI busy with the work goes through it in a row and sees no other way, so the user waits for the sum of its parts. |
-| Inspection, by the inspector | What's missing, left behind, or out of step is found. | The user's reviewers find it. |
+| Inspection, by the inspector | What's missing, left behind, out of step, or short of its kind's best practice is found, once for all that was made. | What a maker missed in its own work stays, as an evaluator meets only what a use shows, and the user's reviewers find it. |
 | Inspection, by the acceptance-tester | Whether the product's people came closer to the purpose than without the work is seen on the real thing, with what parts that each pass still lack together. | The user finds that the product runs and gets its people no nearer. |
 
 Every work ends on the acceptance-tester's judgment, as what runs right, and passes each check, may

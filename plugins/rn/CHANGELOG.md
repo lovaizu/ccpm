@@ -10,6 +10,7 @@
 - If an AI that uses your product with and without the work doesn't see its people closer to the purpose, rn changes the plan instead of asking you to merge.
 - rn has an AI try what it refactors, as it does what it makes.
 - rn tries each mend again where the problem showed, before it takes the mend as done.
+- Before rn asks you to merge, an AI that made none of it holds the whole pull request against the best practices, yours in `.rn/best-practices/` included. It reads again only what changes after that.
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
 - rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.

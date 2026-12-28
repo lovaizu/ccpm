@@ -45,5 +45,5 @@ def _since(work: WorkPlace, commit: str, host: Host) -> list[str]:
         return []
     asked = ["git", "check-attr", "-z", _MADE_BY_A_PROGRAM, "--", *changed]
     said = host(asked, work.worktree).out.split("\0")
-    made = {path for path, value in zip(said[::3], said[2::3], strict=False) if value in _SET}
+    made = {said[at] for at in range(0, len(said) - 2, 3) if said[at + 2] in _SET}
     return [each for each in changed if each not in made]

@@ -118,7 +118,8 @@ The user stories that these choices bring about are in [the product vision](PROD
 - refactorer (prompt, subagent): answers for making a Deliverable easy for a person to read and
   change.
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
-  others to review.
+  others to review, and for each Deliverable in it keeping to its kind's best practice, whoever made
+  it.
 - acceptance-tester (prompt, subagent): answers for judging whether the work brought the product's
   users closer to the Purpose.
 - role-ended hook (script): answers for taking in the roles' Results.
