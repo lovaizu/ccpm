@@ -332,6 +332,26 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "023",
+      "name": "全体の見直しの基準の書き直し",
+      "for": "一部分だけ見ても分からないコードや文書の問題が直るようにするため",
+      "task": "Rewrite best-practices/refactor-code and refactor-doc in the new form, holding only what shows across the whole, with behavior or meaning unchanged.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/refactor-code/ and refactor-doc/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }
