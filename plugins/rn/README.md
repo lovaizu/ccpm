@@ -54,19 +54,19 @@ law requires of an invoice, and makes you one proposal. Each message of rn's has
 work is, what you do now, what goes on and what for, and what's left.
 
 ```text
-**[Inception]** › Architecture › Construction › Refactoring › Inspection
+**[Inception]** › **[Architecture]** › **[Construction]** › Refactoring › Inspection
 The purpose, the intent, and the way of going about the work are settled.
+The direction and structure of the whole are looked at anew, and the architecture is updated.
+The deliverables are made and tested, in line with the architecture.
 
 **For you**
-Is this what the work is for, and the way to go about it?
-
-Purpose: let the accounting team print an invoice from a statement
-Intent: they don't have to ask a developer for each invoice
-Way: all five phases. A command that prints one plain invoice is tried first, then the law's items
-and the guide are added beside each other
-
-1. Go this way (recommended): the team has a first invoice to look at the soonest
-2. Change something: tell me what
+Are this understanding and this way right? Tell me about anything that isn't.
+- **Purpose:** let the accounting team print an invoice from a statement
+- **Intent:** they don't have to ask a developer for each invoice
+- **Way:** a command that prints one plain invoice is tried first, then the law's items and the
+  guide are added beside each other
+- **Why this way:** whether the team's statements hold all that an invoice needs shows only once
+  one is printed, and the rest is built on it
 
 **In progress**
 - Architecture design: so that the change fits the existing architecture
@@ -75,11 +75,12 @@ and the guide are added beside each other
 **Left:** shown once the work is broken down into tasks
 ```
 
-You type `1`. rn opens a draft pull request, and asks about one selection that the rest builds on:
+You type `yes`. rn opens a draft pull request, and asks about one selection that the rest builds on:
 
 ```text
-Inception › **[Architecture]** › Construction › Refactoring › Inspection
+Inception › **[Architecture]** › **[Construction]** › Refactoring › Inspection
 The direction and structure of the whole are looked at anew, and the architecture is updated.
+The deliverables are made and tested, in line with the architecture.
 
 **For you**
 Which library writes the PDF?

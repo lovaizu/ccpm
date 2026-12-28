@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote, which awaits it while its flow hasn't ended. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
    "type": "object",
    "required": [
     "what",
@@ -56,7 +56,7 @@
    }
   },
   "design": {
-   "description": "The work's design, as the last architect settled it from the purposes that the product already serves and the work's own, by which every role but the evaluator goes: the direction and the structure of the whole that the work changes, and what's settled between its parts, whatever its kinds, such as code, documents, tests, or prompts. The inside of each part is its maker's, and the division and the order the decomposer's. Absent until the first, and in a work that an older rn planned with none.",
+   "description": "The work's design, as the last architect settled it from the purposes that the product already serves and the work's own, by which every role but the evaluator and the acceptance-tester goes: the direction and the structure of the whole that the work changes, and what's settled between its parts, whatever its kinds, such as code, documents, tests, or prompts. The inside of each part is its maker's, and the division and the order the decomposer's. Absent until the first, and in a work that an older rn planned with none.",
    "type": "object",
    "required": [
     "purposes",

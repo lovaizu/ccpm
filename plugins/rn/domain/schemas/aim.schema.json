@@ -97,7 +97,7 @@
    "additionalProperties": false,
    "properties": {
     "phases": {
-     "description": "The phases after the inception that the work takes, from the design to the inspection, in the basic flow's order, given only once the user's request, their standing instructions, or their agreement settles the way of going about the work, and for a later target as it's chosen.",
+     "description": "The phases after the inception that the work takes, from the architecture to the inspection, in the basic flow's order, given only once the user's request, their standing instructions, or their agreement settles the way of going about the work, and for a later target as it's chosen.",
      "type": "array",
      "minItems": 1,
      "items": {

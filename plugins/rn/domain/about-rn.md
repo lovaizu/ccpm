@@ -77,5 +77,6 @@ than the thing. Otherwise the orchestrator makes and mends by itself.
 | refactorer, in a Refactoring phase | What was made fast and became hard to change |
 
 A change that touches neither the structure nor what its people meet, such as a mended typo, can do
-without a basic part too. The user sees what's left out, and the steering holds why. Whatever its
-size, a change is seen against the structure and all the purposes before it's made.
+without the decomposer and the inspection's roles too, with why in the decisions. The architect
+always comes, as whatever its size, a change is seen against the structure and all the purposes
+before it's made.

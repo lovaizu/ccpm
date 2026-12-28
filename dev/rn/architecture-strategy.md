@@ -120,8 +120,8 @@ orchestrator judges by the same file, so it lies in what the user installs.
 - agent definitions (agents): answers for what Claude Code lets each role use.
 - hook settings (hooks): answers for when Claude Code runs each hook.
 - orchestrator (prompt, main conversation): answers, as the user's one contact, for the work
-  reaching its Purpose, with steering the work and weighing the Results, in forks of its
-  conversation.
+  reaching its Purpose. It steers the work and weighs the Results, and can hand either to a fork of
+  its conversation.
 - architect (prompt, fork): answers for the Design being made from every purpose that the product
   serves, the new one among them.
 - decomposer (prompt, subagent): answers for dividing the Design's parts into Tasks so that the user
@@ -171,13 +171,16 @@ sequenceDiagram
   participant C as commands
   participant O as orchestrator
   participant S as steering
+  participant T as acceptance-tester
   U->>C: Work
   C->>O: Work
   O->>U: Purpose, Flow
   U->>O: Decision
   O->>S: Purpose, Decision, Flow
   S->>O: Phase
-  O->>U: UAT
+  O->>T: Purpose
+  T->>O: Result
+  O->>U: Result
   U->>C: Decision
   C->>O: Decision
   O->>S: Decision

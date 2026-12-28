@@ -6,11 +6,11 @@
         "opportunity": "I wait longer than the work needs, as rn leaves a large part whole to one role and doesn't start work that waits for nothing.",
         "solutions": [
           {
-            "solution": "A role of rn's own, the planner, divides the work so that it can go on in parallel. The orchestrator asks it at the start and at each new fact, runs the roles by the plan that comes back, can't go on without it, and tells the user what decides the end.",
+            "solution": "A role of rn's own, the decomposer, divides the work so that it can go on in parallel. The orchestrator asks it at the start and at each new fact, runs the roles by the plan that comes back, can't go on without it, and tells the user what decides the end.",
             "target": true,
             "assumptions": [
               "From the request on, rn starts at the same time all that needs nothing unfinished, where main's rn holds some of it back.",
-              "Where a new fact shows a sooner way, the planner divides, drops, or reorders the work by itself, with no one pointing at it.",
+              "Where a new fact shows a sooner way, the decomposer divides, drops, or reorders the work by itself, with no one pointing at it.",
               "rn starts nothing that an open answer of the user's could change, and skips no trial, so the quality stays the same.",
               "The user sees from rn's message why the way that it goes now is the soonest."
             ]
@@ -32,7 +32,7 @@
     "The user's: a role of its own, `decomposer`, alone plans the tasks, and rn can't go on without its plan.",
     "The user's, 2026-12-28: they confirm only the purpose and intent, the way of the work once at its start, each technical decision, the UAT where there's a UI, and the merge or an act that can't be undone. Later changes of the order are rn's to judge and report, and rn takes the UAT itself where there's no UI.",
     "The user's, 2026-12-28: a role of its own, `architect`, adds what's new to the existing purposes and design, and decides the whole's direction and structure before anything is made, improved, or mended, of any kind. rn is designed whole from all its purposes, not with the role added on top.",
-    "The user's, 2026-12-28: four levels with one owner each: the purpose (orchestrator, agreed by the user), the design (architect), the plan (planner), the making and trying (the other roles). A new fact sends the work back to the level that it breaks. What it can't touch goes on, and what stands on what it broke doesn't.",
+    "The user's, 2026-12-28: four levels with one owner each: the purpose (orchestrator, agreed by the user), the design (architect), the plan (decomposer), the making and trying (the other roles). A new fact sends the work back to the level that it breaks. What it can't touch goes on, and what stands on what it broke doesn't.",
     "The user's, 2026-12-28: what lasts of the design is in the architecture strategy, and the rest in the work's record. A small change is checked only for whether it fits. The evaluator isn't told the design. The orchestrator and the inspector see whether what's made keeps to it.",
     "What a good design of each kind is stays #344's. This work has rn always design before it makes.",
     "dog's, for the user, 2026-12-28: the requirements stage goes into the design, which every work takes.",
