@@ -21,7 +21,7 @@ refuse_the_word_that_hides_a_comment_from_every_rule() {
 refuse_the_word_that_hides_a_comment_from_every_rule
 
 ast-grep test -c dev/checks/ast-grep/sgconfig.yml --skip-snapshot-tests
-ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden
+ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden --globs '!.git/**'
 
 python_settings_by_path_as_no_tool_finds_them_from_here=dev/checks/python/pyproject.toml
 python=$python_settings_by_path_as_no_tool_finds_them_from_here
