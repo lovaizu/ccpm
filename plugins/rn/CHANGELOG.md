@@ -5,7 +5,7 @@
 ### Changed
 
 - rn now goes through each deliverable's use before designing it, to find where its people are at a loss.
-- After rn makes a deliverable, another AI goes through its use and tests each doubt that's left where it would show.
+- After rn makes a deliverable that the work rests on, another AI goes through its use and tests each doubt that's left where it would show.
 - Every work now ends on whether your product's people came closer to its purpose than without the work.
 - If an AI that uses your product with and without the work doesn't see its people closer to the purpose, rn changes the plan instead of asking you to merge.
 - rn has an AI try what it refactors, as it does what it makes.
