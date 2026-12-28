@@ -38,9 +38,6 @@ The user stories that rn is built for are in [the product vision](PRODUCT.md).
   and works with no other, so that a new kind changes no role, and each holds in any work, whichever
   phases it skips.
 
-<!-- TODO(rn@ccpm): the roles carry out the one way from domain/references/one-way.md, every work
-ends on the acceptance-tester's judgment, and each best practice stands alone. -->
-
 ### Responsibilities, contexts, and phases
 
 [What rn is, and why it's so](domain/about-rn.md) holds how rn is divided, which
@@ -123,9 +120,6 @@ orchestrator judges by the same file, so it lies in what the user installs.
 - one way (reference file): answers for how a Deliverable of any kind is made and tried.
 - best practices (reference files): answers for who uses a Deliverable of each kind, where they're
   at a loss, how it's tried, and what makes it good.
-
-<!-- TODO(rn@ccpm): domain/references/one-way.md, the evaluator's trial of a refactoring, the
-acceptance-tester's judgment, and the best practices' account of users and trial. -->
 
 #### Choices inside the scripts
 
@@ -322,9 +316,6 @@ sequenceDiagram
   O->>S: Decision
   O->>G: Decision
 ```
-
-<!-- TODO(rn@ccpm): the scripts send a refactoring to the evaluator, and the orchestrator takes the
-acceptance-tester's judgment to the Plan or the request to merge. -->
 
 ### Deployment
 

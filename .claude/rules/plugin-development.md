@@ -469,9 +469,6 @@ end-to-end (E2E) run of the whole product. The Test strategy in the plugin's `AR
 each check of the code, that run, and their criteria. This section holds only what every plugin
 adds to them.
 
-TODO(rn@ccpm): one-way.md's third and fourth steps, which say how to play what you made and how to
-test each hypothesis at its pinpoint.
-
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks
 only what its writer copied of the prompt, so only an AI that runs on the prompt itself shows how

@@ -61,7 +61,46 @@ of the deliverable, in the fewest lines that hold it: each purpose of the part, 
 form that serves them all, and what you change, take out, and leave of what stands. What you then
 make goes by it.
 
-## Play what you made, and test at the pinpoint
+## Play the use of what you made
 
-TODO(rn@ccpm): the third and fourth steps: how to play the use of what you made and write
-hypotheses of where it fails its people, and how to test each at its pinpoint.
+What you made does what you had in mind, which its people don't have. Be them again, use it toward
+their aim, and see where it may fail them. A maker reads in the thing what they meant, so where
+another who wasn't told that can take this step and the next, they're theirs.
+
+Play it on the real thing, as the best practice's `trial` says in `play`. Play a day of theirs
+rather than a demonstration, which leaves out what they did before, what goes on beside them while
+they act, and what they do next.
+
+- A stand-in does only what its writer believes the real thing does, so it hides each fault that
+  lies in the difference. Put none where the real thing can run. It can run where it reaches only
+  what's yours to change, as a run that others would see, or that can't be undone, harms them.
+- See that what the product hands on arrived, such as its instructions in the record of the AI that
+  they're for, as a use goes on without them and may still look right.
+- Where its people meet it on a screen, look at the screen itself while you work in it, such as in
+  a window of another size. How it looks and moves shows nowhere in its text.
+
+Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
+meet, and what it keeps them from. Now read the inside of each part that the play went through, for
+whether it can happen and what else can go wrong for them at that moment. Write for each, before
+any run, what they'd get there if it served them, so that you judge the run by that and not by how
+its result looks.
+
+## Test each hypothesis at its pinpoint
+
+A doubt isn't yet a fault: what reads as broken may work, and each mend of a fault that isn't there
+costs its people's wait. The pinpoint is the one point where the hypothesis shows, and the
+`pinpoint` of the best practice's `trial` says how to reach it: the smallest run of the real thing
+that starts from what would stand just before that point, and ends at what its people would meet. A
+run of the whole mixes in how every step before went, so it can't tell whether the hypothesis held.
+Keep out what its people wouldn't have, such as an earlier answer or a setting of your own, as the
+run would rest on it. Where what's there settles it for certain, such as a promised command that
+doesn't exist, no run is needed.
+
+Read the record of each run, such as an AI's transcript, before you take its result: first, whether
+each part did what its purpose means, by whatever path, with only what it was given, and then
+whether its people got what they're promised. A good result that came another way, such as from an
+earlier run's answer, is a fault, as it may not come again.
+
+Each hypothesis that bears out has its cause, in the part that was tried or in another. Mend it at
+that cause, designed as the second step says, never from the run's result alone, which adds a rule
+for the case and leaves the cause, and then test the same pinpoint again.
