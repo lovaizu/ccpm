@@ -7,7 +7,7 @@ from datetime import datetime
 
 _XDG_DEFAULT_STATES = os.path.join("~", ".local", "state", "overnight")
 _STATE = "state.json"
-LOG = "log"
+_LOG = "log"
 _ENDED = ("done", "failed")
 
 
@@ -65,6 +65,10 @@ def replace_json_atomically(path: str, value: object) -> None:
     os.replace(path + ".new", path)
 
 
+def log_path(record_dir: str) -> str:
+    return os.path.join(record_dir, _LOG)
+
+
 def log(record_dir: str, line: str) -> None:
-    with open(os.path.join(record_dir, LOG), "a", encoding="utf-8") as f:
+    with open(log_path(record_dir), "a", encoding="utf-8") as f:
         f.write(line + "\n")

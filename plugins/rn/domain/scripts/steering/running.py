@@ -8,8 +8,9 @@ from fault import Wrong
 
 Steering = dict[str, Any]
 BY_ITSELF = "orchestrator"
-INSPECTS = frozenset(("inspector", "acceptance-tester"))
-OF_RN = ("architect", "decomposer", *sorted(INSPECTS))
+INSPECTS = ("inspector", "acceptance-tester")
+PHASE_OF = {"architect": "architecture", **dict.fromkeys(INSPECTS, "inspection")}
+OF_RN = ("architect", "decomposer", *INSPECTS)
 _FULL_WIDTH_COLON = "\uff1a"
 
 
@@ -82,17 +83,3 @@ def aside(steering: Steering, part: str, words: str, phase: str | None = None) -
     if "way" in marked.get("flow", {}):
         marked["flow"]["way"]["begun"] = True
     return marked
-
-
-def shown(steering: Steering, words: dict[str, Any]) -> list[dict[str, Any]]:
-    tasks = {each["id"]: each for each in steering["tasks"]}
-    found = []
-    for each in steering.get("running", []):
-        part = each["part"]
-        if "name" in each:
-            found.append(each)
-        elif part in words["parts"]:
-            found.append(words["parts"][part])
-        elif part in tasks:
-            found.append({"name": tasks[part]["task"], **tasks[part]})
-    return found

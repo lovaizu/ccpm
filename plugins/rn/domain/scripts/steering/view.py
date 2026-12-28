@@ -4,8 +4,8 @@ from typing import Any
 
 from steering import designing, running
 from steering.designing import Steering
+from steering.pending import unplanned
 from steering.phases import BASIC
-from steering.record import unplanned
 from steering.words import Words, of
 
 _BETWEEN_PHASES = " › "
@@ -20,7 +20,7 @@ def message(steering: Steering) -> str:
     parts = [
         _where(steering, words),
         _titled(words["for_you"], asks, words),
-        _titled(words["in_progress"], _list(running.shown(steering, words)), words),
+        _titled(words["in_progress"], _list(_shown(steering, words)), words),
         f"**{words['left']}:** {_left(steering, words)}",
     ]
     if "untold" in steering and not proposed:
@@ -62,12 +62,7 @@ def _where(steering: Steering, words: Words) -> str:
 
 
 def _running(steering: Steering) -> set[str]:
-    of_rn = {
-        "architect": "architecture",
-        "inspector": "inspection",
-        "acceptance-tester": "inspection",
-    }
-    phases = {**of_rn, **{each["id"]: each["phase"] for each in steering["tasks"]}}
+    phases = {**running.PHASE_OF, **{each["id"]: each["phase"] for each in steering["tasks"]}}
     named = {each["part"]: each["phase"] for each in steering.get("running", []) if "phase" in each}
     phases.update(named)
     return {phases[each] for each in running.ids(steering) if each in phases}
@@ -82,6 +77,20 @@ def _said(phase: str, words: Words, taken: bool, now: set[str]) -> str:
 
 def _titled(title: str, body: str, words: Words) -> str:
     return f"**{title}**\n{body}" if body else f"**{title}:** {words['nothing']}"
+
+
+def _shown(steering: Steering, words: Words) -> list[dict[str, Any]]:
+    tasks = {each["id"]: each for each in steering["tasks"]}
+    found = []
+    for each in steering.get("running", []):
+        part = each["part"]
+        if "name" in each:
+            found.append(each)
+        elif part in words["parts"]:
+            found.append(words["parts"][part])
+        elif part in tasks:
+            found.append({"name": tasks[part]["task"], **tasks[part]})
+    return found
 
 
 def _list(parts: list[dict[str, Any]]) -> str:

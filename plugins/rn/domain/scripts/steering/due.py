@@ -4,8 +4,8 @@ from typing import Any
 
 from steering import designing, needs, roles, running
 from steering.designing import Steering
+from steering.pending import held_back, plan_due, unplanned
 from steering.phases import standing, takes
-from steering.record import held_back, plan_due, unplanned
 
 
 def due(steering: Steering, begun: set[str]) -> list[str]:
@@ -44,7 +44,7 @@ def _phase(steering: Steering) -> list[str]:
     if phase["phase"] != "inspection" or left:
         return []
     runs = running.ids(steering)
-    return [f"start\t{each}" for each in ("inspector", "acceptance-tester") if each not in runs]
+    return [f"start\t{each}" for each in running.INSPECTS if each not in runs]
 
 
 def _tasks(steering: Steering, begun: set[str]) -> list[str]:

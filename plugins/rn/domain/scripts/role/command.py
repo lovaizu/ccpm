@@ -6,14 +6,13 @@ from collections.abc import Sequence
 
 from agent import RN_AGENT_TYPE_PREFIX
 from fault import Answer, Wrong
-from place import WorkPlace, of_folder
+from place import DESIGN, PLAN, WorkPlace, of_folder, schema_folder
 from repository import trial
-from steering import closed, rounds, taken
+from steering import closed, rounds, running, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
 _KEEPS_THE_ROLE_GOING = 2
-_WRITE_A_RESULT = {"generator", "refactorer", "evaluator", "fixer", "decomposer"}
-_ANSWER_IN_REPLY = {"inspector", "acceptance-tester"}
+_WRITE_A_RESULT = {*rounds.RESULTS, "decomposer"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
@@ -23,13 +22,14 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     agent = str(hook.get("agent_type") or "")
     role = agent[len(RN_AGENT_TYPE_PREFIX) :]
     reply = str(hook.get("last_assistant_message") or "")
-    schemas = os.path.join(plugin_root, "domain", "schemas")
+    schemas = schema_folder(plugin_root)
     if agent == "fork":
-        designs = _last_line(reply).endswith(os.path.join("design", "design.json"))
+        designs = _last_line(reply).endswith(DESIGN)
         return _of_the_whole("architect", reply, schemas) if designs else (0, "", "")
-    if not agent.startswith(RN_AGENT_TYPE_PREFIX) or role not in _WRITE_A_RESULT | _ANSWER_IN_REPLY:
+    known = _WRITE_A_RESULT.union(running.INSPECTS)
+    if not agent.startswith(RN_AGENT_TYPE_PREFIX) or role not in known:
         return 0, "", ""
-    if role in _ANSWER_IN_REPLY:
+    if role in running.INSPECTS:
         return _found(role, reply, schemas)
     if role == "decomposer":
         return _of_the_whole(role, reply, schemas)
@@ -54,15 +54,16 @@ def _wrote(role: str, reply: str, schemas: str) -> Answer:
 
 def _of_the_whole(role: str, reply: str, schemas: str) -> Answer:
     path = _last_line(reply)
-    name = "design.json" if role == "architect" else "plan.json"
+    file, take = (DESIGN, taken.designed) if role == "architect" else (PLAN, taken.planned)
+    name = os.path.basename(file)
     try:
         work = of_folder(os.sep, os.path.dirname(os.path.dirname(path)))
-        if path != (work.design if role == "architect" else work.plan) or not os.path.isfile(path):
+        if path != os.path.join(work.folder, file) or not os.path.isfile(path):
             return _unnamed(name)
     except Wrong:
         return _unnamed(name)
     try:
-        (taken.designed if role == "architect" else taken.planned)(work, schemas)
+        take(work, schemas)
     except Wrong as why:
         return _KEEPS_THE_ROLE_GOING, "", f"role: {why}\n"
     return 0, "", ""
@@ -91,12 +92,13 @@ def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None
     path = _last_line(reply)
     entry = os.path.dirname(path)
     tasks = os.path.dirname(os.path.dirname(entry))
-    named = os.path.isabs(path) and os.path.basename(path) == name
-    if not named or os.path.basename(tasks) != "tasks":
+    if not os.path.isabs(path) or os.path.basename(path) != name:
         return None
     try:
         work = of_folder(os.sep, os.path.dirname(tasks))
     except Wrong:
+        return None
+    if tasks != work.tasks:
         return None
     task = os.path.basename(os.path.dirname(entry))
     if _neither_written_nor_gone_with_its_task(path, work, task, schemas):

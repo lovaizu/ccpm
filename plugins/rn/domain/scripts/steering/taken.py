@@ -7,7 +7,7 @@ from typing import Any, NamedTuple
 import form
 from place import WorkPlace
 
-from steering import closed, designing, flow, kept, record, rounds, running
+from steering import closed, designing, flow, kept, planning, progress, rounds, running
 
 
 class Untaken(NamedTuple):
@@ -20,7 +20,7 @@ def designed(work: WorkPlace, schemas: str) -> None:
         design = form.held(work.design, os.path.join(schemas, "design.schema.json"), "the design")
         steering = designing.designed(kept.held(work, schemas), design)
         steering = running.done(steering, "architect")
-        kept.written(work, flow.moved(steering))
+        kept.written(work, flow.advanced(steering))
         shutil.rmtree(os.path.dirname(work.design))
 
 
@@ -28,7 +28,7 @@ def planned(work: WorkPlace, schemas: str) -> None:
     with kept.alone(work):
         plan = form.held(work.plan, os.path.join(schemas, "plan.schema.json"), "the plan")
         held = kept.held(work, schemas)
-        steering, ended = record.planned(
+        steering, ended = planning.planned(
             held, plan, closed.held(work, schemas), rounds.stands(work, held["tasks"])
         )
         steering = running.done(steering, "decomposer")
@@ -37,7 +37,7 @@ def planned(work: WorkPlace, schemas: str) -> None:
             steering = running.done(steering, part)
         if steering["tasks"]:
             steering = flow.phased(steering)
-        kept.written(work, flow.moved(steering))
+        kept.written(work, flow.advanced(steering))
         closed.added(work, ended, schemas)
         shutil.rmtree(os.path.dirname(work.plan))
 
@@ -73,10 +73,12 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 " completed where what was made holds.",
                 closed=False,
             )
-        steering, completed = record.moved(held, task, role, result, rounds.evaluated(work, task))
+        steering, completed = progress.after_result(
+            held, task, role, result, rounds.evaluated(work, task)
+        )
         steering = running.done(steering, task)
         closed.added(work, completed, schemas)
-        steering = flow.moved(steering)
+        steering = flow.advanced(steering)
         if steering != held:
             kept.written(work, steering)
         return None

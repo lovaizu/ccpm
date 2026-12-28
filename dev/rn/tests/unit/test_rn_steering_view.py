@@ -8,7 +8,7 @@ import pytest
 import rn_files
 from host import run
 from place import WorkPlace
-from steering import view, words
+from steering import running, view, words
 from steering.command import main
 
 NAME = "20261126-invoice-from-statement"
@@ -251,3 +251,15 @@ def test_nothing_is_left_once_all_that_was_planned_is_done_before_the_way_is_agr
     value = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"))
     value = {**value, "end": END, "planned": {"completed": 0, "decisions": 1}}
     assert view.message(value).endswith("**残り:** 0件\n")
+
+
+@pytest.mark.parametrize("language", sorted(words.KNOWN))
+@pytest.mark.parametrize("part", running.OF_RN)
+def test_each_part_of_rns_own_is_named_while_it_runs(part: str, language: str) -> None:
+    """Given a part of rn's own running, in a language that rn has words for.
+    When the message is made.
+    Then it says the part's name and what it's for under what's in progress."""
+    flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception", language)
+    value = {**rn_files.flowing([], flow, with_ost=False), "running": [{"part": part}]}
+    said = words.KNOWN[language]["parts"][part]
+    assert f"- {said['name']}: {said['for']}" in view.message(value)

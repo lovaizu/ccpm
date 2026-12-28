@@ -11,6 +11,8 @@ from datetime import date
 from fault import Wrong
 
 _SLUG_OF_ONE_TO_FIVE_WORDS = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
+DESIGN = os.path.join("design", "design.json")
+PLAN = os.path.join("plan", "plan.json")
 _FOLDER = re.compile(r"(.+)/\.rn/([0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4})")
 
 
@@ -37,11 +39,15 @@ class WorkPlace:
 
     @property
     def design(self) -> str:
-        return os.path.join(self.folder, "design", "design.json")
+        return os.path.join(self.folder, DESIGN)
 
     @property
     def plan(self) -> str:
-        return os.path.join(self.folder, "plan", "plan.json")
+        return os.path.join(self.folder, PLAN)
+
+
+def schema_folder(plugin_root: str) -> str:
+    return os.path.join(plugin_root, "domain", "schemas")
 
 
 def temporary(work: WorkPlace, prefix: str) -> str:

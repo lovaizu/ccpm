@@ -113,6 +113,6 @@ class _Logs(io.TextIOBase):
 
     def write(self, text: str) -> int:
         for record_dir in self._record_dirs:
-            with open(os.path.join(record_dir, record.LOG), "a", encoding="utf-8") as log:
+            with open(record.log_path(record_dir), "a", encoding="utf-8") as log:
                 log.write(text)
         return len(text)

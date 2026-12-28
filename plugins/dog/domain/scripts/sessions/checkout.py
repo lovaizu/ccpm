@@ -74,12 +74,11 @@ def folder_keeping_branch_from_deletion(
     )
 
 
-def own_worktree(data: str, piece: Piece) -> str:
-    return os.path.join(data, _WORKTREES, *piece.repository.split("/"), *piece.branch.split("/"))
-
-
-def add(checkout: str, branch: str, worktree: str) -> None:
-    git.must(checkout, "worktree", "add", "--quiet", worktree, branch)
+def add_own_worktree(data: str, piece: Piece) -> str:
+    repository, branch = piece.repository.split("/"), piece.branch.split("/")
+    worktree = os.path.join(data, _WORKTREES, *repository, *branch)
+    git.must(piece.checkout, "worktree", "add", "--quiet", worktree, piece.branch)
+    return worktree
 
 
 def remove(checkout: str, worktree: str, loss_confirmed: bool) -> None:

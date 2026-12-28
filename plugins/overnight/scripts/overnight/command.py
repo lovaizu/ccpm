@@ -22,7 +22,7 @@ def main(argv: list[str], root: str) -> None:
     parser = _parser(_version(root))
     args = parser.parse_args(argv)
     if args.prompt is None:
-        if (args.dir, args.allowed_tools, args.retries, args.at) != (None,) * 4:
+        if _options_of_a_work(args):
             parser.error(
                 "the prompt is missing: say what the work is, or give no option but --jobs to"
                 " resume the queue"
@@ -31,6 +31,14 @@ def main(argv: list[str], root: str) -> None:
         _resume(root, args.jobs)
         return
     _add(root, parser, args)
+
+
+def _options_of_a_work(args: argparse.Namespace) -> list[str]:
+    return [
+        name
+        for name, value in vars(args).items()
+        if value is not None and name not in ("prompt", "jobs")
+    ]
 
 
 def starts_at(at: time, now: datetime) -> datetime:
@@ -110,7 +118,7 @@ def _unended(entries: list[queue.Entry]) -> list[queue.Entry]:
 
 
 def _start_runner_in_own_session(root: str, entries: list[queue.Entry]) -> None:
-    with open(os.path.join(entries[0].record_dir, record.LOG), "a", encoding="utf-8") as log:
+    with open(record.log_path(entries[0].record_dir), "a", encoding="utf-8") as log:
         subprocess.Popen(
             [
                 sys.executable,

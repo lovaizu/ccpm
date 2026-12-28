@@ -20,9 +20,7 @@ _LOOK_FOR_END_SECONDS = 0.25
 
 
 def made(piece: Piece, data: str) -> Place:
-    worktree = checkout.own_worktree(data, piece)
-    checkout.add(piece.checkout, piece.branch, worktree)
-    return opened(piece, worktree)
+    return opened(piece, checkout.add_own_worktree(data, piece))
 
 
 def opened(piece: Piece, worktree: str) -> Place:

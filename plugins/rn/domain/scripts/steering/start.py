@@ -7,20 +7,21 @@ from typing import Any
 
 import practice
 import scratch
+from agent import RN_AGENT_TYPE_PREFIX
 from fault import Wrong
 from host import Host
-from place import WorkPlace
+from place import WorkPlace, schema_folder
 from repository import worktree
 
-from steering import designing, kinds, record, roles, rounds, running
+from steering import designing, kinds, pending, planning, roles, rounds, running
 from steering.designing import Steering
+from steering.ost import aimed
 from steering.phases import takes
-from steering.record import aimed, held_back
 
 _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
 
-_AGENT = "rn:{}\tsonnet"
+_AGENT = RN_AGENT_TYPE_PREFIX + "{}\tsonnet"
 _FORK = "fork\t-"
 _GIVEN = "given.md"
 _STOOD = "stood"
@@ -46,11 +47,11 @@ def started(
         )
         return running.begun(marked, part), f"{_FORK}\t{says}\n"
     if part == "decomposer":
-        marked = record.asked(steering)
+        marked = planning.asked(steering)
         given = _of_the_whole(work, marked["asked"], ("Plan", work.plan))
         return running.begun(marked, part), _line(part, os.path.dirname(work.plan), given)
     if part in running.OF_RN:
-        marked = record.undivided(steering)
+        marked = pending.undivided(steering)
         return running.begun(marked, part), _of_what_is_made(work, steering, part)
     return _task_started(work, steering, part, words, plugin_root)
 
@@ -91,7 +92,7 @@ def _task_started(
         return running.begun(steering, task, role=role), _line(role, folder, given)
     practices = _practices(work, plugin_root, steering, each, role)
     problem = _problem(words()) if role == "fixer" else None
-    folder = _entry(root, role, each, os.path.join(plugin_root, "domain", "schemas"))
+    folder = _entry(root, role, each, schema_folder(plugin_root))
     if problem is not None:
         with open(os.path.join(folder, "problem.md"), "w", encoding="utf-8") as f:
             f.write(problem)
@@ -136,7 +137,7 @@ def startable(work: WorkPlace, steering: Steering, task: str) -> dict[str, Any]:
             f"task {task} waits for the design, then its plan, as it stands on what a new fact"
             " broke"
         )
-    if held_back(steering) and not rounds.begun(work, task):
+    if pending.held_back(steering) and not rounds.begun(work, task):
         raise Wrong(
             f"task {task} waits, as a fact waits for the architect or the decomposer; start that"
             " first, as `steering due` says"

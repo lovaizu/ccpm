@@ -6,8 +6,8 @@ from typing import Any
 from fault import Wrong
 
 from steering.designing import Steering
+from steering.pending import unplanned
 from steering.phases import BASIC, Flow, standing
-from steering.record import unplanned
 
 
 def phased(steering: Steering) -> Steering:
@@ -63,7 +63,7 @@ def signed(steering: Steering) -> Steering:
     return marked
 
 
-def moved(steering: Steering) -> Steering:
+def advanced(steering: Steering) -> Steering:
     marked = copy.deepcopy(steering)
     flow = marked["flow"]
     names = [each["phase"] for each in flow["phases"]]

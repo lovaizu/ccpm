@@ -313,3 +313,13 @@ def committed_steering(
     subprocess.run(
         ["git", "-C", worktree, "commit", "-q", "-m", f"steering of {name}"], env=env, check=True
     )
+
+
+def first_task(steering: dict[str, Any]) -> dict[str, Any]:
+    return steering["tasks"][0]
+
+
+def holding(**fields: Any) -> dict[str, Any]:
+    held = steering()
+    first_task(held).update(fields)
+    return held

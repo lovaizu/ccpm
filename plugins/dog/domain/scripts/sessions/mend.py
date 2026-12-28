@@ -54,8 +54,7 @@ def remove_worktree(place: Place, loss_confirmed: bool) -> None:
 
 
 def _made_by_git(data: str, mend: Piece) -> Place:
-    worktree = checkout.own_worktree(data, mend)
-    checkout.add(mend.checkout, mend.branch, worktree)
+    worktree = checkout.add_own_worktree(data, mend)
     return Place(mend, worktree, _MADE_BY_GIT_ALONE, {})
 
 

@@ -354,7 +354,16 @@ def test_the_work_before_its_first_aim_keeps_nothing(made: WorkPlace) -> None:
 
 @pytest.mark.parametrize(
     "said",
-    ["", "done", "relative", "missing", "another-role", "outside-tasks", "outside-work"],
+    [
+        "",
+        "done",
+        "relative",
+        "missing",
+        "another-role",
+        "outside-tasks",
+        "beside-tasks",
+        "outside-work",
+    ],
 )
 def test_a_reply_that_names_no_result_keeps_the_role_going(
     made: WorkPlace, tmp_path: Any, said: str
@@ -362,7 +371,7 @@ def test_a_reply_that_names_no_result_keeps_the_role_going(
     """Given the work with its steering, and a generator's result in it.
     When the generator ends with no words, with words but no path last, or naming last a relative
     path, a result that isn't there, another role's result, a file of its name outside the
-    task's Rounds, or one outside rn's work.
+    task's Rounds, one in a folder of the work beside its tasks, or one outside rn's work.
     Then it gives 2 saying to end the reply with its result's path, and the steering stays."""
     rn_files.write_json(made.steering, rn_files.steering())
     rn_files.write_json(result(made, "generator"), MADE)
@@ -370,6 +379,8 @@ def test_a_reply_that_names_no_result_keeps_the_role_going(
     rn_files.write_json(os.path.join(made.folder, "generator.json"), MADE)
     stray = os.path.join(str(tmp_path), "tasks", "001", "01-content", "generator.json")
     rn_files.write_json(stray, MADE)
+    beside = os.path.join(made.folder, "old", "001", "01-content", "generator.json")
+    rn_files.write_json(beside, MADE)
     reply = {
         "": "",
         "done": "done",
@@ -377,6 +388,7 @@ def test_a_reply_that_names_no_result_keeps_the_role_going(
         "missing": named(result(made, "generator", rn_files.GUIDE_ID)),
         "another-role": named(result(made, "evaluator")),
         "outside-tasks": named(os.path.join(made.folder, "generator.json")),
+        "beside-tasks": named(beside),
         "outside-work": named(stray),
     }[said]
     code, _, err = ended("rn:generator", reply)

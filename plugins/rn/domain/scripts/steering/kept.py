@@ -12,7 +12,7 @@ from place import WorkPlace
 
 from steering import designing, older, rounds
 from steering.designing import Steering
-from steering.record import with_fact
+from steering.pending import with_fact
 
 
 def held(work: WorkPlace, schemas: str) -> Steering:

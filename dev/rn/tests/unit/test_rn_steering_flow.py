@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from steering.flow import moved, phased, signed
+from steering.flow import advanced, phased, signed
 
 MEND = {
     "task": "Print the total with two decimals.",
@@ -106,7 +106,7 @@ def test_the_inception_awaiting_its_agreement_holds_the_work() -> None:
     When the work is moved.
     Then it stands in the inception still."""
     steering = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"), False)
-    assert moved(steering) == steering
+    assert advanced(steering) == steering
 
 
 def test_the_agreed_inception_moves_the_work_to_its_flows_next_phase() -> None:
@@ -116,14 +116,14 @@ def test_the_agreed_inception_moves_the_work_to_its_flows_next_phase() -> None:
     Then it stands in the architecture."""
     architecture = {**rn_files.ARCHITECTURE, "next": "generator"}
     steering = standing("inception", "given", tasks=[architecture])
-    assert moved(steering) == standing("architecture", tasks=[architecture])
+    assert advanced(steering) == standing("architecture", tasks=[architecture])
 
 
 def test_the_inspections_pass_ends_the_flow() -> None:
     """Given a work standing in the inspection, its pass given, with no task left.
     When the work is moved.
     Then its flow has ended, standing in no phase."""
-    assert moved(standing("inspection", "given")) == standing(None)
+    assert advanced(standing("inspection", "given")) == standing(None)
 
 
 def test_a_phase_with_a_task_left_holds_the_work() -> None:
@@ -131,14 +131,14 @@ def test_a_phase_with_a_task_left_holds_the_work() -> None:
     When the work is moved.
     Then it stands in the construction still."""
     steering = standing("construction", tasks=[COMMAND])
-    assert moved(steering) == steering
+    assert advanced(steering) == steering
 
 
 def test_the_work_moves_past_each_phase_with_nothing_to_make() -> None:
     """Given a work standing in the architecture, with no task in any phase.
     When the work is moved.
     Then it stands in the inspection, its pass awaited, with no word of the user's in between."""
-    assert moved(standing("architecture")) == standing("inspection")
+    assert advanced(standing("architecture")) == standing("inspection")
 
 
 @pytest.mark.parametrize(
@@ -153,4 +153,4 @@ def test_the_settled_inception_is_passed_while_a_plan_or_a_design_is_out(
     When the work is moved.
     Then it stands in the architecture, and no further, though no task is there yet."""
     held = {**standing("inception", "given"), **waiting}
-    assert moved(held) == {**standing("architecture"), **waiting}
+    assert advanced(held) == {**standing("architecture"), **waiting}

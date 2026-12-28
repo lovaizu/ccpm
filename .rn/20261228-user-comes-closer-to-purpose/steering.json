@@ -57,36 +57,6 @@
       "entry": "01-refactor"
     },
     {
-      "id": "036",
-      "name": "spot以外のコード全体の構造の見直し",
-      "for": "rn・dog・overnightと検査を開発する人が、他を壊さずに一部分を直せるようにするため",
-      "task": "Refactor the code of rn, dog, overnight and dev/checks, and setup.sh, as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "通しで確かめた新しいやり方",
-          "task": "026"
-        },
-        {
-          "what": "別の版でも確かめた試し方",
-          "task": "035"
-        },
-        {
-          "what": "コメントのないコードと検査",
-          "task": "027"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
-        "Own files: the code and tests of rn, dog and overnight (plugins/ and dev/), dev/checks/ outside dev/checks/typescript/, and setup.sh. plugins/spot/, dev/spot/, the root tsconfig.json and dev/checks/typescript/ are another task's, which runs at the same time: name in the result what needs a change there.",
-        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's."
-      ],
-      "refactor": "refactor-code",
-      "phase": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "029",
       "name": "設計文書の見直し",
       "for": "開発者が、今のコードに合った全体の選択を読めるようにするため",
@@ -338,8 +308,9 @@
       "role": "refactorer"
     },
     {
-      "part": "036",
-      "role": "refactorer"
+      "part": "alone-trial",
+      "name": "それぞれの基準だけでの試行",
+      "for": "どの基準も、rnの他の成果物がない所で良い成果物を作れると確かめるため"
     }
   ]
 }
