@@ -21,11 +21,11 @@ shows of those people.
 
 ## `trial`
 
-It says, for this kind, how a use of the deliverable is played, and how a hypothesis of where it
-fails its people is tested at its pinpoint, the one point where that shows. Play a use, or test a
-hypothesis, as it says, since the people of each kind meet its faults in their own way, which a
-play made another way can miss. Where a best practice holds no `trial`, play the use as the `goal`'s
-people use such a deliverable.
+It says, for this kind, how a use of the deliverable is role-played, and how a hypothesis of where
+it fails its people is tested at its pinpoint, the one point where that shows. Role-play a use, or
+test a hypothesis, as it says, since the people of each kind meet its faults in their own way, which
+a role-play made another way can miss. Where a best practice holds no `trial`, role-play the use as
+the `goal`'s people use such a deliverable.
 
 ## `critical_success_factors`
 

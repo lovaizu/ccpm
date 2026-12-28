@@ -124,7 +124,7 @@
        "Read the conditions and the items for each that asks for each, every, or any part of a kind with no end in the people's aim, such as `each step` of a story or `every behavior` of the code, and rewrite it to the parts that the people fail their aim without, such as the steps where a developer would otherwise pick the wrong component, since such a demand has its maker, and each judge, add parts round after round.",
        "Read each item that has the maker draw a figure, a diagram, or a table, and rewrite it to show only what the figure's reader can't do without, such as the parts and the arrows that a developer would otherwise get wrong, and to say in sentences beside it what more the reader needs, since a figure that draws every part makes its reader search it for what they need.",
        "Read the conditions and the items for any that counts or caps the parts, such as `at most five sections`, and remove it, since the few follow from the build, and such a check adds findings of its own.",
-       "To keep only what a trial showed the need for, make a part of a deliverable with an item and without it, and drop the item where both come out as good for the users."
+       "To keep only what a trial showed the need for, go through the making of a real deliverable of the kind with an item and without it, and drop the item where the users come out as well either way."
       ]
      }
     ]
@@ -139,7 +139,7 @@
       "why": "A deliverable that passes each condition can still stop its users, which shows only when someone goes through the use as they would. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person says what they think at each step of their own tasks with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
       "items": [
        "To have a use of the kind role-played, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
-       "So that a run is spent only on what thinking leaves in doubt, have `play` gone through in the mind, and keep for `pinpoint` what's run for real, such as the code called through its interface.",
+       "So that `play` can be gone through in the mind, keep for `pinpoint` each thing that's run for real, such as the code called through its interface.",
        "To test a doubt without trying the whole again, say in `pinpoint` for the kind what the one place is and what is run there, such as one test with the input in doubt.",
        "To mend the best practice where a role-play by `play` shows its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
       ]

@@ -237,7 +237,7 @@ dev/dog/                     what only dog's developers need
 | Data compatibility testing | Parts | Quality | During the work | dog reads, without loss, each kind of record that each earlier version of dog wrote. |
 | Security testing | Architecture | Quality | During the work, by the unit tests of records, the only script that checks what's kept | The records script refuses each write that holds a token, a key, or a password. |
 | Contract testing | Architecture | Quality | Apart from the work | For each recorded step, each program outside dog that its scripts run gives the same result as its double. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | At stages | An E2E run in the user's place reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The documented commands install, update, and uninstall dog, and rn with it, on a fresh system. |
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not dog whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux, and each case of how a session runs passes both with herdr and without it. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run dog | The host's validator of plugins finds 0 faults. |

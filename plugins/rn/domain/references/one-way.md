@@ -9,12 +9,16 @@ that the people's use leads:
 3. Role-play the use of what you made, and write hypotheses of where it fails its people.
 4. Test each hypothesis at its pinpoint.
 
+The product is run whole only once these steps are over, at the end of a work, by a user acceptance
+test (UAT). It plays the product's user on the real thing, and judges whether the work came closer
+to its purpose.
+
 Test-driven development is this way in small, quick steps: a failing test is a hypothesis, and
 running it is the pinpoint. Being the people in your mind finds most of what would stop them, in
 minutes. A run of the whole makes everyone wait many times as long and shows one course alone. So
-role-play comes first, and what it leaves in doubt is all that's worth a run. Each step takes the size of the thing, so you play a small one in a
-moment. Don't skip a step without saying so. Where you can't take one, say so, with the reason, in
-the file or message that holds the step's result.
+role-play comes first, and what it leaves in doubt is all that's worth a run. Each step takes the
+size of the thing, so you play a small one in a moment. Don't skip a step without saying so. Where
+you can't take one, say so, with the reason, in the file or message that holds the step's result.
 
 ## Role-play the use as things stand
 
@@ -72,13 +76,13 @@ mind from where they start to their aim, with only what they have and by what th
 see where it may fail them. A maker reads in the thing what they meant, so where another who wasn't
 told that can take this step and the next, they're theirs.
 
-The best practice's `trial` says in `play` who they are and what they go through, and each thing that
-was asked for is taken to its end in it. Live a day of theirs rather than one scene or a
+The best practice's `trial` says in `play` who they are and what they go through, and each thing
+that was asked for is taken to its end in it. Live a day of theirs rather than one scene or a
 demonstration: what they did before, what goes on beside them while they act, and what they do next,
 as parts that each do right alone fail one another there. Checking the words you wrote, or what you
-wrote against its source, is no role-play, as it meets only what you had in mind. Write the role-play
-down beside `design.md` before you read the inside of the deliverable, as one written afterwards
-holds what the reading suggested, not what its people meet.
+wrote against its source, is no role-play, as it meets only what you had in mind. Write the
+role-play down beside `design.md` before you read the inside of the deliverable, as one written
+afterwards holds what the reading suggested, not what its people meet.
 
 Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
 meet, and what it keeps them from. So is each place where thinking can't tell what they'd meet, such
@@ -92,8 +96,8 @@ if it served them, so that a run is judged by that and not by how its result loo
 A doubt isn't yet a fault: what reads as broken may work, and each mend of a fault that isn't there
 costs its people's wait. Where what's there settles it for certain, such as a promised command that
 doesn't exist, no run is needed. For the rest, the pinpoint is the one point where the hypothesis
-shows, and the `pinpoint` of the best practice's `trial` says how to reach it: the smallest run of the
-real thing that starts from what would stand just before that point, and ends at what its people
+shows, and the `pinpoint` of the best practice's `trial` says how to reach it: the smallest run of
+the real thing that starts from what would stand just before that point, and ends at what its people
 would meet. A run of the whole mixes in how every step before went, so it can't tell whether the
 hypothesis held. Start the run with only what its people would have. An earlier answer or a setting
 of your own left in it would carry the run where they'd stop.

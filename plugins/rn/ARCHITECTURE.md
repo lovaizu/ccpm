@@ -308,7 +308,7 @@ dev/rn/                      what only rn's developers need
 | Unit testing | Parts | Quality | During the work | Every case passes. |
 | Code coverage | Parts | Quality | During the work | 100% statement (C0) and branch (C1) coverage. |
 | Data compatibility testing | Parts | Quality | During the work | rn reads, without loss, each kind of record that each earlier version of rn wrote. |
-| Scenario testing | Product | Quality | At stages | The user's E2E run reaches its result with no stop that a fault caused. |
+| Scenario testing | Product | Quality | At stages | An E2E run in the user's place reaches its result with no stop that a fault caused. |
 | Installation testing | Product | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not rn whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |

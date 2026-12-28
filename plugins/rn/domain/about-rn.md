@@ -76,9 +76,9 @@ costs little.
 
 Every work ends on the acceptance-tester's judgment, as what runs right, and passes each check, may
 still get its people no nearer, and only use of the whole shows it. One who was told what was meant
-reads it into what they see, so the orchestrator's own try can't stand in. How a product with a user interface
-feels to use no AI can settle for the user, so there the judgment comes before their own try, and
-theirs is the last word. Elsewhere the judgment stands, so that the user isn't the one who has to
+reads it into what they see, so the orchestrator's own try can't stand in. How a product with a user
+interface feels to use no AI can settle for the user, so there the judgment comes before their own
+try, and theirs is the last word. Elsewhere the judgment stands, so that the user isn't the one who has to
 find the faults.
 
 The rest comes in where the work gives it a reason, as a role started for a little thing costs more

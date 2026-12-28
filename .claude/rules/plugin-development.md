@@ -475,10 +475,9 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 
 ## Test
 
-A plugin's code is checked by machines on each push. Its prompts are tried as they're made, at each
-point where a prompt's AI judges, by one who didn't make the prompt, as
-[rn's one way](../../plugins/rn/domain/references/one-way.md) says, and last by the user's
-end-to-end (E2E) run of the whole product. The Test strategy in the plugin's `ARCHITECTURE.md` sets
+A plugin's code is checked by machines on each push. Its prompts are tried as they're made, as
+[rn's one way](../../plugins/rn/domain/references/one-way.md) says, and last by an end-to-end (E2E)
+run of the whole product in its user's place. The Test strategy in the plugin's `ARCHITECTURE.md` sets
 each check of the code, that run, and their criteria. This section holds only what every plugin
 adds to them.
 

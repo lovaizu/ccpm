@@ -39,21 +39,17 @@ guide links them and copies nothing:
   it has no row of its own.
 - Prompts\
   A product that holds a prompt is tested during the work by the unit tests of its scripts, static
-  analysis, and code coverage. Its prompts are tried as they're written: one who didn't write a
-  prompt runs it alone at each pinpoint, a point where its AI judges, and judges each run's
-  transcript. Last comes the
-  user's E2E run of the whole product, which is the user acceptance test (UAT), once the product's
-  unit tests pass. The Test strategy picks the E2E run, and leaves the runs at a pinpoint to the
-  writing of the prompt. It picks no integration testing, property-based testing, or
-  traceability.
-  A run at a pinpoint shows early whether the AI judges there as meant, and which part a fault comes
-  from, but only for the situation it's given. The E2E run shows how the AI judges each new fact of
-  a real request, and how the parts work together. A test that plays a prompt's part checks only
+  analysis, and code coverage. Last comes an E2E run of the whole product as its user would use it,
+  which is the user acceptance test (UAT), once the product's unit tests pass. The Test strategy
+  picks the E2E run, and leaves how each prompt is tried to the writing of the prompt. It picks no
+  integration testing, property-based testing, or traceability.
+  The E2E run shows how the AI judges each new fact of a real request, and how the parts work
+  together. A test that plays a prompt's part checks only
   what its writer copied of the prompt, so its cases pass while the prompt and the scripts drift
   apart, and each change must keep them. A script gives one right result for each input, so its unit
   tests check it whole.
-  In the E2E run, the user runs a real request through the product as it ships, and answers it as
-  they would. The run uses the model and the host that the product's people use. The developer
+  The E2E run takes a real request through the product as it ships, and answers it as the user
+  would. The run uses the model and the host that the product's people use. The developer
   judges the run from its transcript and proposes each fix with its cause. Only this run shows
   where the whole product and its host differ.
 - Timing\
@@ -106,7 +102,7 @@ the users' objectives.
 
 | Check | Kind | When to pick | What it checks or measures | Recommended criterion | Sources |
 |---|---|---|---|---|---|
-| Scenario testing | Quality | Always, as the user's E2E run where the product holds a prompt, as the rule of Prompts says. | A user's whole task from start to end, through every part that it crosses, as the E2E test runs it. | Every case passes, or, where the product holds a prompt, the user's E2E run reaches its result with no stop that a fault caused. | Fintan |
+| Scenario testing | Quality | Always, as one E2E run in the user's place where the product holds a prompt, as the rule of Prompts says. | A user's whole task from start to end, through every part that it crosses, as the E2E test runs it. | Every case passes, or, where the product holds a prompt, the E2E run reaches its result with no stop that a fault caused. | Fintan |
 | Installation testing | Quality | Always. | Whether the product installs, updates, and uninstalls as its documentation says. | The documented commands install, update, and uninstall the product on a fresh system. | SWEBOK |
 | Configuration testing | Quality | When the product supports more than one system, runtime, or setting. | The product on each combination of system, runtime, and settings that it supports. | Every case passes on each supported combination. | SWEBOK |
 | Back-to-back testing | Quality | When a change replaces a version and must keep its behavior. | Whether the new version gives the old version's result for the same input. | Each input gives the old version's result. | Fintan, CT-AI |
