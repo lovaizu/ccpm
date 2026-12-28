@@ -23,71 +23,7 @@
     "what": "rnに頼んだ人が、使う人が目的に近づき、その後も速く安全に変えられるものを、rn自身がそうだと確かめたうえで受け取れるようにする。",
     "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、後から大きく作り直すことになるコードを、頼んだ人が自分で見つけることになっているから。"
   },
-  "tasks": [
-    {
-      "id": "045",
-      "name": "変えた手順を使う人として試す",
-      "for": "使う人が、変えた手順で目的に近づけるかを、受け入れ判定の前に確かめるため",
-      "task": "The orchestrator role-plays the changed wording of rn's prompts as its people and tests each hypothesis at its pinpoint, and what that bears out is mended.",
-      "kind": "prompt",
-      "needs": [
-        {
-          "what": "the results of the role-plays and pinpoint tests of the changed prompts, which the orchestrator runs"
-        }
-      ],
-      "phase": "construction",
-      "coarse": true,
-      "next": "generator"
-    },
-    {
-      "id": "051",
-      "name": "再試行で見つかった範囲の問題の手直し",
-      "for": "README、テスト実装、ベストプラクティスを頼んだ人が、頼んだ範囲の成果を受け取れると実際の依頼で確かめられるようにするため",
-      "task": "What the orchestrator's new trials of the readme, test-implementation, and meta best practices at the same requests bear out is mended.",
-      "kind": "meta",
-      "needs": [
-        {
-          "what": "the mended readme, test-implementation, and meta best practices",
-          "task": "046"
-        },
-        {
-          "what": "the results of the new trials of readme, test-implementation, and meta at the same requests, which the orchestrator runs"
-        }
-      ],
-      "phase": "construction",
-      "coarse": true,
-      "next": "generator"
-    },
-    {
-      "id": "050",
-      "name": "手直し後の全体の整理",
-      "for": "開発者が、重複や矛盾に惑わされず次の変更をできるようにするため",
-      "task": "What this work's changes and mends left across the pull request is refactored, by each kind of deliverable.",
-      "kind": "general",
-      "needs": [
-        {
-          "what": "the tried and mended prompts",
-          "task": "045"
-        },
-        {
-          "what": "the best practices of code and test-design without their templates",
-          "task": "049"
-        },
-        {
-          "what": "the other nine best practices as mended",
-          "task": "046"
-        },
-        {
-          "what": "what the new trials of readme, test-implementation, and meta bear out, mended",
-          "task": "051"
-        }
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "coarse": true,
-      "next": "refactorer"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables in English.",
     "The user's, 2026-12-28: the purpose, the intent, and the desired state are those of issue #344 as it was written anew that day, once every request had been gone through with them.",
@@ -127,7 +63,7 @@
         "word": "awaited"
       }
     ],
-    "at": "construction",
+    "at": "inspection",
     "way": {
       "what": "決まった全体の設計に沿って、役割、共通の手順、スクリプトを先に作り、ベストプラクティスはその後に絞ります。作ったら、使う人になりきって仮説を立て、仮説ごとに分かる1か所だけを試します。最後に1回、ccpmの実際の作業で、使う人が目的に近づいたかを確かめます。",
       "why": "見つかった所を1つずつ直すと、文が増えるばかりで全体が合わなくなるからです。先に全体を決め、疑いだけを試すと、少ない手間で目的に届きます。",
@@ -135,9 +71,9 @@
     },
     "language": "ja"
   },
-  "end": "ベストプラクティスの手直しと、試行の結果を待っています",
+  "end": "全体の整理の完了を待っています",
   "planned": {
-    "completed": 46,
+    "completed": 48,
     "decisions": 17
   },
   "design": {
@@ -218,13 +154,5 @@
     "open": []
   },
   "asks": "今、ユーザーに動いてもらうことはありません。\n\n書き直されたissueに合わせて、制作を再開しました。ベストプラクティスは、実際の依頼を題材に試してから直します。",
-  "rn": "0.20.0",
-  "asked": [
-    "Tasks 045, 051 have nothing left to make, so leave both out of the plan.\n- 045: the orchestrator tried the changed prompts at their pinpoints on the real handoffs of #256: the evaluator's play writes the people's use before it reads the inside and found the trouble that only the acceptance test had shown; the decomposer plans one role-play of the story, after its parts; the generator's before.md is a use, though written after reading the source, and its design held, so it stays; the orchestrator mends nothing while the cause is unknown. What two prompts said twice to one reader is gone, by the orchestrator's own mend.\n- 051: the retests at the same requests bore out no more mends. A figure alone for a README adds the figure and one line; the change of a best practice touches the two conditions that the request turns on; a test keeps its other lines' comments.\nWhat's left is 050, the refactoring across the pull request: divide it now, as few tasks as keep the files apart, and none for a kind where nothing changed since its last refactoring. Tasks 028 to 036 refactored each kind once; the git log since shows what changed since: mainly rn's prompts and references, its scripts with schemas and tests, its best practices, rn's README, ARCHITECTURE.md with its figures, CHANGELOG.md, dev/rn/README.md and .claude/rules/plugin-development.md. dog asks here that the review of every document of ccpm be finished, where one hasn't been reviewed, that words repeated between the roles go, and that nothing be deleted that the user asked for. A wording that was tried and held stays in meaning."
-  ],
-  "running": [
-    {
-      "part": "decomposer"
-    }
-  ]
+  "rn": "0.20.0"
 }

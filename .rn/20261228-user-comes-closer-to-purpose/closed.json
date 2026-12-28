@@ -928,6 +928,151 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "045",
+      "name": "変えた手順を使う人として試す",
+      "for": "使う人が、変えた手順で目的に近づけるかを、受け入れ判定の前に確かめるため",
+      "task": "The orchestrator role-plays the changed wording of rn's prompts as its people and tests each hypothesis at its pinpoint, and what that bears out is mended.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "the results of the role-plays and pinpoint tests of the changed prompts, which the orchestrator runs"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "051",
+      "name": "再試行で見つかった範囲の問題の手直し",
+      "for": "README、テスト実装、ベストプラクティスを頼んだ人が、頼んだ範囲の成果を受け取れると実際の依頼で確かめられるようにするため",
+      "task": "What the orchestrator's new trials of the readme, test-implementation, and meta best practices at the same requests bear out is mended.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the mended readme, test-implementation, and meta best practices",
+          "task": "046"
+        },
+        {
+          "what": "the results of the new trials of readme, test-implementation, and meta at the same requests, which the orchestrator runs"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "054",
+      "name": "READMEの整理",
+      "for": "rnを使う人と開発する人が、必要なことを迷わず読めるようにするため",
+      "task": "Refactor plugins/rn/README.md and dev/rn/README.md so that each holds what its readers need and no other place holds, with meaning unchanged.",
+      "kind": "readme",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/README.md, dev/rn/README.md and plugins/rn/images/overview.svg. Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "052",
+      "name": "ベストプラクティスの整理",
+      "for": "成果物を頼んだ人が、どの基準でも重複や矛盾のない指示から作られた成果を受け取れるようにするため",
+      "task": "Refactor rn's best practices as a whole, and review the project's own .rn/best-practices/concept-video/, which no refactoring has reviewed, so that each holds only what is its kind's and works alone, with meaning unchanged.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/best-practices/ and .rn/best-practices/. Prompts, code, schemas with dev/rn/best-practice.schema.json, and the documents are other tasks', at the same time.",
+        "A best practice says nothing of the way that one-way.md holds. No kind's name changes, and no condition's id is given again or renumbered.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "056",
+      "name": "変更履歴と開発ルールの整理",
+      "for": "使う人が何が変わったかを正しく知り、開発者が今の構成に合ったルールに従えるようにするため",
+      "task": "Refactor the Unreleased entry of plugins/rn/CHANGELOG.md and .claude/rules/plugin-development.md so that each holds what its readers need and no other place holds, with meaning unchanged.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/CHANGELOG.md, .claude/rules/plugin-development.md. Past CHANGELOG entries stay. Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "055",
+      "name": "rnの設計文書の整理",
+      "for": "rnを開発する人が、今の構成に合った全体の選択を重複なく読めるようにするため",
+      "task": "Refactor plugins/rn/ARCHITECTURE.md with its figures so that it fits the prompts and code and holds only what no other place holds, with meaning unchanged.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/ARCHITECTURE.md and the figures in plugins/rn/images/ that it shows (concepts-work, concepts-task, components, deployment). Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "053",
+      "name": "rnのコードの整理",
+      "for": "rnを直す人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor rn's scripts, schemas and tests as a whole, finding what this work's changes made hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, plugins/rn/hooks/, dev/rn/tests/, dev/rn/best-practice.schema.json. Markdown files and best practices are other tasks', at the same time.",
+        "Text that an AI reads and that stands inside a code file or a schema's description is this task's. What it tells its reader stays there, as the prompts' task may take a repeat of it out of a prompt.",
+        "The folders under plugins/rn/ stay where they are, as documents changed at the same time name them. Records that an older rn wrote are read as before. No comments in code.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "050",
+      "name": "rnの手順の整理",
+      "for": "rnを使う人が、役割どうしの重複や矛盾に惑わされないAIに仕事を任せられるようにするため",
+      "task": "Refactor rn's Markdown prompts (plugins/rn/domain/*.md and references/, plugins/rn/agents/ and skills/) so that words repeated between the roles go and each holds only what its reader needs, with behavior unchanged.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/*.md, plugins/rn/domain/references/, plugins/rn/agents/, plugins/rn/skills/. Best practices, code and schemas, and the documents are other tasks', at the same time: name in the result what needs a change there.",
+        "A sentence that a schema's description under domain/schemas/ or a script's text also says to the same reader may leave the prompt, as the code's task keeps what those say. No prompt's sentence leaves because a best practice says it.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "closed": "completed"
     }
   ]
 }

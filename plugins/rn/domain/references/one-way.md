@@ -12,8 +12,8 @@ that the people's use leads:
 A run costs everyone many times the wait of a role-play, so role-play comes first, and only what it
 leaves in doubt is worth a run. The product is run whole only at the end of a work, by its user
 acceptance test (UAT), so no step here runs it whole. Each step takes the size of the thing, so you
-play a small one in a moment. Don't skip a step without saying so. Where you can't take one, say so,
-with the reason, in the file or message that holds the step's result.
+play a small one in a moment. Where you can't take one, say so, with the reason, in the file or
+message that holds the step's result.
 
 ## Role-play the use as things stand
 
@@ -67,19 +67,18 @@ what you change, take out, and leave of what stands. What you then make goes by 
 
 ## Role-play the use of what you made
 
-What you made does what you had in mind, which its people don't have. Be them again, and go in your
-mind from where they start to their aim, with only what they have and by what they'd meet there, to
-see where it may fail them. A maker reads in the thing what they meant, so where another who wasn't
-told that can take this step and the next, they're theirs.
+Be its people again, and go in your mind from where they start to their aim, with only what they
+have and by what they'd meet there, to see where it may fail them. Where another who wasn't told
+what the maker meant can take this step and the next, they're theirs.
 
 The best practice's `trial` says in `play` who they are and what they go through, and each thing
 that was asked for is taken to its end in it. Live a day of theirs rather than one scene or a
 demonstration: what they did before, what goes on beside them while they act, and what they do next,
-as parts that each do right alone fail one another there. Checking the words you wrote, or what you
-wrote against its source, is no role-play, as it meets only what you had in mind. Write the
-role-play down before you read the inside of the deliverable, as one written afterwards holds what
-the reading suggested, not what its people meet. Run nothing in this step, as a run made before the
-hypotheses stand tries whatever can be run, not what's in doubt.
+as parts that each do right alone fail one another there. Checking the words, or the words against
+their source, is no role-play. Write the role-play down before you read the inside of the
+deliverable, as one written afterwards holds what the reading suggested, not what its people meet.
+Run nothing in this step, as a run made before the hypotheses stand tries whatever can be run, not
+what's in doubt.
 
 Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
 meet, and what it keeps them from. So is each place where thinking can't tell what they'd meet, such
@@ -120,7 +119,6 @@ So say of each hypothesis, in this order, with where the run's record lies:
 2. Where it didn't, why. Where you don't know the cause, say that it's unknown.
 3. The result: whether its people got what they're promised.
 
-A result alone mends nothing, as a mend made from it adds a rule for the case and leaves the cause.
 A cause that isn't known is the next hypothesis, to test before anything is mended. A known cause,
 in the part that was tried or in another, is mended there, designed as the second step says, and the
 same pinpoint is then tested again.

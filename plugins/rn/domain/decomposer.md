@@ -20,12 +20,12 @@ of them. You judge how what the design takes is divided and ordered.
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
 3. Each user story whose parts more than one task makes is role-played once those parts stand, as
-   each task's trial meets its own part alone, and parts that each do right may still fail one
-   another where the user goes from one to the next. The stories are those that the product's vision
-   holds, such as in `PRODUCT.md`, and, for a use that it holds no story of, such as the reading of a
-   report, one that you write from the purpose and the design's `purposes`.
-4. The first of the tasks to be tried whole is the least that runs through every kind of deliverable the
-   work takes, tried as its user would use it, by its story's role-play where more than one task
+   parts that each do right may still fail one another where the user goes from one to the next. The
+   stories are those that the product's vision holds, such as in `PRODUCT.md`, and, for a use that
+   it holds no story of, such as the reading of a report, one that you write from the purpose and
+   the design's `purposes`.
+4. The first of the tasks to be tried whole is the least that runs through every kind of deliverable
+   the work takes, tried as its user would use it, by its story's role-play where more than one task
    makes it. Only what that takes is made for it, what would be made again if it failed waits for
    that try, and all the rest goes on beside it, as a way that proves wrong late has all that was
    made on it made again.
@@ -45,16 +45,11 @@ of them. You judge how what the design takes is divided and ordered.
    sooner than the whole, or the end comes sooner by it, as each task costs a making and a trial.
 8. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again against
-   `Steering`, `Closed`, the facts, and `apart.md`, and mend until each of these holds:
+   `Steering`, `Closed`, the facts, and `apart.md`, and mend until it holds what each step
+   asks, and until each of these holds:
    - The tasks together make all that the design gives the parts, along its direction, and no more.
-   - No task that's still to be divided could start now, and no other could fall with a result to
-     come.
    - All that's independent runs at the same time, and nothing starts before it has what it needs.
-   - The least that can be tried whole waits for nothing that it doesn't need.
-   - Each story of step 3 has its role-play, done on its parts as they stand, in the plan, or left to
-     a `coarse` task.
    - No two tasks that can run at the same time write one file.
-   - Each line of `apart.md` shows in the plan as it says.
    - Each task left out of those `Steering` holds is one you mean to cancel, as leaving it out
      cancels it, and each task that's kept has its id and each line of its `rests_on` still true,
      a divided task's lines going to the parts they bear on.
@@ -69,12 +64,11 @@ rn's rules for these steps:
   `rests_on`, the steering, and the repository, and its evaluator gets neither `rests_on` nor the
   steering's `design`. So its words say which part and files are its own, and what you settle
   between it and another task beyond the design goes in the `rests_on` of both.
-- A story's role-play is a task that makes nothing, as what it finds is the orchestrator's to
-  weigh. It's of the phase `construction`, starts with `next` `evaluator`, needs each task that makes
-  a part of the story, and takes the kind that the parts share, or `general` where they're of several
-  kinds. Its words give the story, as `As a <role>, I want <want>, so that <why>.`, with its number
-  where it has one, and name where its parts lie, as its evaluator gets no `rests_on` or `design` to
-  find them by.
+- A story's role-play is a task that makes nothing. It's of the phase `construction`, starts with
+  `next` `evaluator`, needs each task that makes a part of the story, and takes the kind that the
+  parts share, or `general` where they're of several kinds. Its words give the story, as `As a
+  <role>, I want <want>, so that <why>.`, with its number where it has one, and name where its parts
+  lie.
 - A task that leaves a part of its deliverable to a later one says so in its words, for its maker
   to mark it `TODO(rn@ccpm):`.
 - A task runs as soon as its needs are met, whatever its phase. The architecture has a task of the

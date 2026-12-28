@@ -41,11 +41,9 @@ End this start once the record stands, as the testing is the next start's.
 
 Your hypotheses are those of `play.json`. In a Fix, the problem in `problem.md` is the one
 hypothesis, so settle what its people would get there if the mend served them, and its pinpoint,
-before you run anything. Without them, you'd judge the run by how its result looks.
+before you run anything.
 
-3. You've tested each hypothesis at its pinpoint, and can say of each what the fourth step asks, so
-   that no doubt passes for a fault and nothing gets mended from a result alone. Mending, and the
-   test after it, aren't yours. Run only where a hypothesis shows, not the whole use again, and run
+3. You've tested each hypothesis at its pinpoint, and can say of each what the fourth step asks. Run
    at the same time, such as by the Bash tool's `run_in_background`, the tests that don't depend on
    each other, as the user waits for you. For one that you couldn't run, you can say why, and what
    you know of it by reading.
