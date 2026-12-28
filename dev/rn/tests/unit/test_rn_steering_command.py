@@ -1588,14 +1588,11 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     acceptance-tester isn't due while it runs, and it's due again after."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     assert call(made, "start", "acceptance-tester")[0] == 0
-    assert aside(made, "search", "調査：作り直さないため\n") == (
-        0,
-        f"Scratch: {scratch_of(made, 'search')}\n",
-        "",
-    )
+    given = (0, f"Scratch: {scratch_of(made, 'search')}\n", "")
+    assert aside(made, "search", "調査：作り直さないため\n") == given
     code, _, err = call(made, "start", "acceptance-tester")
     assert (code, "acceptance-tester runs already" in err) == (1, True)
-    assert aside(made, "search", "2回目の調査: 1回目で見つからなかったため") == (0, "", "")
+    assert aside(made, "search", "2回目の調査: 1回目で見つからなかったため") == given
     search = {"part": "search", "name": "2回目の調査", "for": "1回目で見つからなかったため"}
     assert held(made)["running"] == [{"part": "acceptance-tester"}, search]
     inspector = (0, "start\tinspector\n", "")
