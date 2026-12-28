@@ -24,7 +24,673 @@
     "what": "rnに仕事を頼んだ人が、「動くもの」ではなく「使う人が目的に近づいたと実物で確かめられたもの」を受け取れるようにする。",
     "why": "今のrnは正しく動けば完了とみなすため、使う人が目的を果たせない不具合や、理由を説明できない構造のコードが残り、頼んだ人が自分で見つけることになっているから。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "name": "rnの進行の仕組みの変更",
+      "for": "頼んだ人の仕事が、目的に近づいたと判定されるまで進むようにするため",
+      "task": "Change rn's scripts in plugins/rn/domain/scripts/ with domain/schemas/ and their tests in dev/rn/tests/ as the design says: a refactoring goes to the evaluator, a construction task of code gets the best practice `code` alone, practice.py hands at_a_loss and trial to judges-by.json, and the acceptance test's result changes the plan or goes with the merge request.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, dev/rn/tests/. Other tasks write the prompts, the best practices and dev/rn/best-practice.schema.json.",
+        "The folder best-practices/test-implementation is removed by another task at the same time, so no test depends on it."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "name": "作る前に使う人になりきる手順",
+      "for": "作る人が、使う人の困りごとを先に確かめてから作るようにするため",
+      "task": "Write plugins/rn/domain/references/one-way.md with its first two steps (play the use as things stand, design and make), taking in all of references/designing-a-change.md, which goes, and put those steps into generator.md, refactorer.md, fixer.md and every pointer to the old file; the third and fourth steps, on trying, are left to a later task.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: references/one-way.md, references/designing-a-change.md, generator.md, refactorer.md, fixer.md, architect.md. The trial half of one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint, evaluator.md, is a later task's; mark that place TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "003",
+      "name": "ベストプラクティスの新しい形とコードの基準",
+      "for": "どの成果物も、誰が使い何に困るかから作られ試されるようにする形を、まず一つで確かめるため",
+      "task": "Give the best practice's form its two new fields in dev/rn/best-practice.schema.json and best-practices/meta, and rewrite best-practices/code in that form, taking in the tests of the code so that best-practices/test-implementation goes.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/rn/best-practice.schema.json, best-practices/meta/, best-practices/code/, best-practices/test-implementation/.",
+        "The schema takes at_a_loss and trial as optional for now, so that the checks pass on the practices not yet rewritten; the task that tries the new rn whole makes them required.",
+        "scripts/, their tests and dev/checks/ are other tasks'."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "004",
+      "name": "spotの目的と設計の文書の移動",
+      "for": "spotを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move spot's product vision and architecture strategy from dev/spot/ to plugins/spot/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of spot.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/spot/README.md's and plugins/spot/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "005",
+      "name": "rnの目的と設計の文書の移動",
+      "for": "rnを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move rn's product vision and architecture strategy from dev/rn/ to plugins/rn/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of rn.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/rn/README.md's and plugins/rn/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini, prompts and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "006",
+      "name": "dogの目的と設計の文書の移動",
+      "for": "dogを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move dog's product vision and architecture strategy from dev/dog/ to plugins/dog/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of dog.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, plugins/dog/README.md's pointers and any dev/dog/README.md. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "generator"
+    },
+    {
+      "id": "007",
+      "name": "コメント禁止の検査の規則",
+      "for": "コードを読む人が、古くなるコメントに惑わされないようにするため",
+      "task": "Make the ast-grep rules and their tests in dev/checks/ast-grep/ that refuse a comment in ccpm's code, with ast-grep pinned in the repository's mise settings and installed by setup.sh.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/checks/ast-grep/, .config/mise/, setup.sh, whose own comments this task removes. check.sh gets the check only in a later task, once no comment is left.",
+        "Every lock file for Linux and macOS on x64 and arm64 goes in the same commit."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "008",
+      "name": "spotの画面コードのコメント整理",
+      "for": "spotの画面を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from spot's page code in dev/spot/src/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/spot/src/, and what a build writes from it. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool, license notices and a test's Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "009",
+      "name": "spotのサーバー側のコメント整理",
+      "for": "spotのサーバーと連携部分を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from plugins/spot/server/, hooks/ and contract/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/spot/server/, hooks/, contract/. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool and license notices stay. packages/ and dist/ are built, not written by hand."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "010",
+      "name": "spotのテストと道具のコメント整理",
+      "for": "spotのテストを読む人が、何を確かめるかだけを読めるようにするため",
+      "task": "Remove every comment from spot's tests, video scripts and build tools in dev/spot/ outside src/, keeping each test's Given, When, Then.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: all code in dev/spot/ outside src/. Directives to a tool stay; files a build or recording wrote are left."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "011",
+      "name": "spotが状態を持つ理由の整理と通し確認",
+      "for": "spotの利用者が今までどおり使え、開発者が状態の理由を一か所で読めるようにするため",
+      "task": "Put into the table of states in spot's ARCHITECTURE.md the reason for each state that only a removed comment gave, then try the whole of spot as its user does and mend what the comment removal broke.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "移動後のspotの設計文書",
+          "task": "004"
+        },
+        {
+          "what": "コメントを除いた画面コード",
+          "task": "008"
+        },
+        {
+          "what": "コメントを除いたサーバー側コード",
+          "task": "009"
+        },
+        {
+          "what": "コメントを除いたテストと道具",
+          "task": "010"
+        }
+      ],
+      "rests_on": [
+        "Read the removed comments on the main branch. A state for which neither the table nor a test's case gives a reason goes.",
+        "Three tasks removed comments apart (page, server and hooks and contract, tests and tools), so this one tries the joined whole; its next role is the generator even to mend, so that another judges it."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "012",
+      "name": "rnのコードのコメント整理",
+      "for": "rnを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from rn's code and tests, putting what only it told into a name, a type, a test's case or rn's ARCHITECTURE.md, with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "変更し終えたrnの進行の仕組み",
+          "task": "001"
+        },
+        {
+          "what": "移動後のrnの設計文書",
+          "task": "005"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/rn/ code, dev/rn/tests/, plugins/rn/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "013",
+      "name": "dogのコードのコメント整理",
+      "for": "dogを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from dog's code and tests, putting what only it told into a name, a type, a test's case or dog's ARCHITECTURE.md, with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "移動後のdogの設計文書",
+          "task": "006"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/dog/ code, dev/dog/tests/, plugins/dog/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "014",
+      "name": "overnightのコードのコメント整理",
+      "for": "overnightを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from overnight's code and tests, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/overnight/ code, dev/overnight/tests/. overnight gets no ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "015",
+      "name": "共通の検査コードのコメント整理",
+      "for": "検査を直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from the code in dev/checks/ and any other code outside plugins/ and dev/<plugin>/, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Not own: dev/checks/check.sh, dev/checks/ast-grep/, setup.sh, .config/, which other tasks write. Comments in YAML and TOML and in files that lovaizu/repofiles puts stay."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "016",
+      "name": "仕事の終わりの受け入れ判定",
+      "for": "頼んだ人が、使う人が目的に近づいたと確かめられた結果を受け取れるようにするため",
+      "task": "Change acceptance-tester.md, about-rn.md and orchestrator.md in plugins/rn/domain/ so that every work ends on whether the product's people came closer to its purpose than without it, as the design says.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. The scripts, changed by another task, take the result so: it says first whether they came closer; not closer is a fact the orchestrator gives by `steering plan`, or `steering design` where it breaks the design; closer goes in the merge request, after the user's own try where the product has a UI."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "017",
+      "name": "基準の使い方の説明の更新",
+      "for": "作る人と評価する人が、誰が使い何に困るかを基準から読み取れるようにするため",
+      "task": "Change references/generating-with-best-practices.md and evaluating-with-best-practices.md so that they say how a maker and a judge use each part of a best practice, at_a_loss and trial among them, and nothing of the way itself.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these two. at_a_loss is what the deliverable's users are at a loss with without a good one; trial is how a use is played and a hypothesis tested at its pinpoint for the kind."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "018",
+      "name": "使う人になりきって試す手順",
+      "for": "評価する人が、使う人が困る不具合を見つけられるようにするため",
+      "task": "Write the trial half of one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint and reading a transcript, and make evaluator.md carry it out for every kind, after a making and a refactoring, as the comparison trial's result shows.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "新しいやり方の比較試行の結果"
+        },
+        {
+          "what": "作る側の手順を書いたone-way.md",
+          "task": "002"
+        }
+      ],
+      "phase": "construction",
+      "coarse": true,
+      "next": "generator"
+    },
+    {
+      "id": "019",
+      "name": "テスト設計の基準の書き直し",
+      "for": "使う人が達したいことから、何をどう試すかが決まるようにするため",
+      "task": "Rewrite best-practices/test-design in the new form, as the design says of it.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/test-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "020",
+      "name": "ソフトウェア設計の基準の書き直し",
+      "for": "一緒に変わるものが一か所にまとまり、直しやすいコードになるようにするため",
+      "task": "Rewrite best-practices/software-design in the new form, as the design says of it.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/software-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "021",
+      "name": "目的と設計の文書の基準の書き直し",
+      "for": "開発者が、なぜと全体の選択を読める文書が作られるようにするため",
+      "task": "Rewrite best-practices/product-vision and architecture in the new form, so that the user stories come to PRODUCT.md and leave ARCHITECTURE.md.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/product-vision/ and architecture/, whose names stay. A story is `As a ..., I want ..., so that ...`, under its objective, numbered US<n>, never given again. A user's repository that keeps the documents elsewhere keeps them there.",
+        "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "022",
+      "name": "プロンプトの基準の書き直し",
+      "for": "AIが迷わず目的を果たすプロンプトが作られるようにするため",
+      "task": "Rewrite best-practices/prompt in the new form, keeping only what is a prompt's own, its way of trying gone to one-way.md.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/prompt/. N16's trying at a pinpoint and reading a transcript leave it; the task that writes one-way.md's trial half reads them on the main branch.",
+        "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "023",
+      "name": "全体の見直しの基準の書き直し",
+      "for": "一部分だけ見ても分からないコードや文書の問題が直るようにするため",
+      "task": "Rewrite best-practices/refactor-code and refactor-doc in the new form, holding only what shows across the whole, with behavior or meaning unchanged.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/refactor-code/ and refactor-doc/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "024",
+      "name": "READMEと一般の基準の書き直し",
+      "for": "読む人が次に何をすればよいか分かる文書が作られるようにするため",
+      "task": "Rewrite best-practices/readme and general in the new form.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/readme/ and general/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "025",
+      "name": "開発者向け案内の参照先の更新",
+      "for": "開発者が、移動した文書を迷わず開けるようにするため",
+      "task": "Point .claude/rules/plugin-development.md (its tree, its Test section, its pointer to the prompt best practice), dev/README.md and .vale.ini at the new places of the documents.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. Each plugin's documents move to plugins/<plugin>/PRODUCT.md and ARCHITECTURE.md with figures in plugins/<plugin>/images/, by other tasks at the same time; overnight has neither."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "026",
+      "name": "新しいrnの通し試行",
+      "for": "rnに頼んだ人が、新しいやり方で目的に近づく成果を受け取れると実物で確かめるため",
+      "task": "Try the new rn whole as its user would, on a moment of real work, mend what fails where its parts don't fit, make at_a_loss and trial required in dev/rn/best-practice.schema.json, and write rn's CHANGELOG entry.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "rnのコメント整理の完了",
+          "task": "012"
+        },
+        {
+          "what": "作る側の手順",
+          "task": "002"
+        },
+        {
+          "what": "受け入れ判定の手順",
+          "task": "016"
+        },
+        {
+          "what": "基準の使い方の説明",
+          "task": "017"
+        },
+        {
+          "what": "試す側の手順",
+          "task": "018"
+        },
+        {
+          "what": "テスト設計の基準",
+          "task": "019"
+        },
+        {
+          "what": "ソフトウェア設計の基準",
+          "task": "020"
+        },
+        {
+          "what": "目的と設計の文書の基準",
+          "task": "021"
+        },
+        {
+          "what": "プロンプトの基準",
+          "task": "022"
+        },
+        {
+          "what": "全体の見直しの基準",
+          "task": "023"
+        },
+        {
+          "what": "READMEと一般の基準",
+          "task": "024"
+        }
+      ],
+      "rests_on": [
+        "Many tasks made rn's parts apart, so this one tries the joined whole; its next role is the generator even to mend, so that another judges it.",
+        "A trial uses only moments of real work restored from its records; the AI tried is told nothing of known faults, and no file it can reach names them."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "027",
+      "name": "コメント禁止の検査の有効化",
+      "for": "今後もコードにコメントが戻らないようにするため",
+      "task": "Enter the ast-grep scan and its rule tests in dev/checks/check.sh, remove check.sh's own comments, and remove whatever comment the scan still finds.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "検査の規則",
+          "task": "007"
+        },
+        {
+          "what": "spotのコメント整理と確認",
+          "task": "011"
+        },
+        {
+          "what": "rnのコメント整理",
+          "task": "012"
+        },
+        {
+          "what": "dogのコメント整理",
+          "task": "013"
+        },
+        {
+          "what": "overnightのコメント整理",
+          "task": "014"
+        },
+        {
+          "what": "共通の検査コードのコメント整理",
+          "task": "015"
+        },
+        {
+          "what": "通し試行で直し終えたrnのコード",
+          "task": "026"
+        }
+      ],
+      "rests_on": [
+        "The check goes on in the same change that leaves no comment for it to find, with no script around it that a rule can do."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "028",
+      "name": "コード全体の構造の見直し",
+      "for": "開発者が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor ccpm's code as a whole, spot's above all, by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "コメントのないコードと検査",
+          "task": "027"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "029",
+      "name": "設計文書の見直し",
+      "for": "開発者が、今のコードに合った全体の選択を読めるようにするため",
+      "task": "Refactor the ARCHITECTURE.md of rn, dog and spot so that each fits the code and holds only what no other place holds.",
+      "kind": "architecture",
+      "needs": [
+        {
+          "what": "見直し後のコード",
+          "task": "028"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "030",
+      "name": "READMEの見直し",
+      "for": "利用者と開発者が、必要なことを迷わず読めるようにするため",
+      "task": "Refactor every README and dev/spot/DESIGN.md so that each holds what its readers need and no other place holds.",
+      "kind": "readme",
+      "needs": [
+        {
+          "what": "見直し後のコード",
+          "task": "028"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Past CHANGELOG entries stay."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "031",
+      "name": "プロンプトの見直し",
+      "for": "rn・dog・spotのAIが、重複や矛盾なく動くようにするため",
+      "task": "Refactor the prompts of rn, dog and spot so that each holds what its own reader needs and no other place holds, with behavior unchanged.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Best practice files are another task's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "032",
+      "name": "ベストプラクティスの見直し",
+      "for": "どの基準も単独で良い成果物を作れるようにするため",
+      "task": "Refactor rn's best practices as a whole so that each holds only what is its kind's and works alone.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "033",
+      "name": "目的の文書の見直し",
+      "for": "開発者が、製品がなぜあるかを重複なく読めるようにするため",
+      "task": "Refactor the PRODUCT.md of rn, dog and spot so that each holds why the product is, with its objectives, key results and user stories, and no more.",
+      "kind": "product-vision",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "移動後のspotの文書",
+          "task": "004"
+        },
+        {
+          "what": "移動後のrnの文書",
+          "task": "005"
+        },
+        {
+          "what": "移動後のdogの文書",
+          "task": "006"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    },
+    {
+      "id": "034",
+      "name": "開発ルール文書の見直し",
+      "for": "開発者とAIが、今の構成に合ったルールに従えるようにするため",
+      "task": "Refactor .claude/rules/*.md so that each holds what its readers need and no other place holds.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "参照先を直した開発者向け案内",
+          "task": "025"
+        },
+        {
+          "what": "見直し後のコード",
+          "task": "028"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer"
+    }
+  ],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables in English.",
     "The user's, 2026-12-27: the purpose, the intent, and the desired state are those of issue #344, whose text stays as it is.",
@@ -195,13 +861,11 @@
     ],
     "open": []
   },
-  "asked": [
-    "an aim changed the tree",
-    "an aim changed the flow's phases",
-    "an aim changed the purpose",
-    "the architect settled the design, in the steering's `design`",
-    "What's tried first runs now, made by the orchestrator as first-trial: an AI that plays spot's users against rn 0.19.0's evaluator on spot 0.3.0 (aeaebd202), three runs a side, results in about 40 minutes. If playing doesn't find more, only the evaluator's part of the way (evaluator.md and the trial half of one-way.md) changes, so all that doesn't rest on that part can start before it ends.\nAt most about four roles beside the trial run well on this machine at once, as it has 10 cores and each role runs the checks."
-  ],
+  "end": "比較試行の結果を受けた新しいrnの通し試行と、その後のコードと文書の見直しを待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 15
+  },
   "running": [
     {
       "part": "first-trial",
@@ -210,7 +874,44 @@
       "phase": "construction"
     },
     {
-      "part": "decomposer"
+      "part": "001",
+      "role": "generator"
+    },
+    {
+      "part": "002",
+      "role": "generator"
+    },
+    {
+      "part": "003",
+      "role": "generator"
+    },
+    {
+      "part": "004",
+      "role": "generator"
+    },
+    {
+      "part": "005",
+      "role": "generator"
+    },
+    {
+      "part": "007",
+      "role": "generator"
+    },
+    {
+      "part": "008",
+      "role": "generator"
+    },
+    {
+      "part": "009",
+      "role": "generator"
+    },
+    {
+      "part": "016",
+      "role": "generator"
+    },
+    {
+      "part": "017",
+      "role": "generator"
     }
   ]
 }
