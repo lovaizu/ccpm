@@ -76,6 +76,7 @@ TO_KNOW = (
     " Each tells of the work as it stands now, and nothing of what's mended after. A review reads"
     " the pull request, and CI runs on one, so both wait until there is one.\n"
 )
+# In what the command answers with, as an AI threw away what it printed beside that.
 # A conversation cut off had kept what its own trial showed to itself, so the next made the trial
 # again, and what a user should have weighed before the merge was left out, as it was only read.
 LEARNED = (
@@ -261,7 +262,7 @@ def _after(work: WorkPlace, steering: record.Steering, schemas: str) -> Answer:
     lines = _due_lines(work, steering)
     idle = all(each.startswith("waits\t") for each in lines.splitlines())
     told = _as_planned(work, steering, schemas) if idle else ""
-    return 0, lines, told + (MERGE_ASKED if _nears_the_merge(steering) else "")
+    return 0, (MERGE_ASKED if _nears_the_merge(steering) else "") + lines, told
 
 
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
@@ -280,7 +281,9 @@ def _done(work: WorkPlace, part: str, plugin_root: str) -> Answer:
     schemas = _schemas(plugin_root)
     closed.added(work, over, schemas)
     code, lines, told = _after(work, steering, schemas)
-    return code, lines, LEARNED + told if running.of_its_own(held, part) else told
+    if running.of_its_own(held, part):
+        lines = LEARNED + lines
+    return code, lines, told
 
 
 def _stop(work: WorkPlace, plugin_root: str) -> Answer:
@@ -325,7 +328,7 @@ def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
         places = "; ".join(left)
         raise Wrong(f"the work has a part still to make, marked `{todo.MARK}`, at {places}")
     kept.written(work, steering)
-    return 0, _due_lines(work, steering), MERGE_ASKED
+    return 0, MERGE_ASKED + _due_lines(work, steering), ""
 
 
 def _start(

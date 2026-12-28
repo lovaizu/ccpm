@@ -766,7 +766,7 @@ def test_the_inspections_pass_ends_the_flow(made: WorkPlace) -> None:
     Then the flow has ended, and the merge is due."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     flow = rn_files.standing_at(None)
-    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", MERGE_ASKED)
+    assert call(made, "mark", "signed") == (0, MERGE_ASKED + "merge\tpropose it to the user\n", "")
     assert held(made) == rn_files.flowing([], flow)
 
 
@@ -802,7 +802,7 @@ def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPl
     assert "slowest of all" in call(made, "start", "inspector")[2]
     assert ("facts" in held(made), held(made)["flow"]["at"]) == (False, "inspection")
     assert "its merge" not in call(made, "say")[2]
-    assert call(made, "done", "inspector") == (0, INSPECT, MERGE_ASKED)
+    assert call(made, "done", "inspector") == (0, MERGE_ASKED + INSPECT, "")
     assert "its merge" in call(made, "say", words="Merge it?")[2]
     assert call(made, "mark", "signed")[0] == 0
 
@@ -844,7 +844,7 @@ def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
     assert call(made, "due") == (0, INSPECT, "")
     assert unchanged(made)
     ended = rn_files.standing_at(None, phases=rn_files.COURSE, language="ja")
-    assert call(made, "mark", "signed") == (0, "merge\tpropose it to the user\n", MERGE_ASKED)
+    assert call(made, "mark", "signed") == (0, MERGE_ASKED + "merge\tpropose it to the user\n", "")
     assert held(made) == rn_files.flowing([], ended)
 
 
@@ -1504,7 +1504,7 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
     inspector = (0, "start\tinspector\n", "")
     assert call(made, "due") == inspector
     assert call(made, "done", "acceptance-tester") == (0, INSPECT, "")
-    assert call(made, "done", "search") == (0, INSPECT, LEARNED + MERGE_ASKED)
+    assert call(made, "done", "search") == (0, LEARNED + MERGE_ASKED + INSPECT, "")
     assert "running" not in held(made)
 
 
@@ -1606,7 +1606,7 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     assert held(made)["running"] == [{"part": rn_files.COMMAND_ID, "role": "orchestrator"}]
     code, _, err = call(made, "make", rn_files.COMMAND_ID)
     assert (code, "runs already" in err) == (1, True)
-    assert call(made, "done", rn_files.COMMAND_ID) == (0, GUIDE_DUE, LEARNED)
+    assert call(made, "done", rn_files.COMMAND_ID) == (0, LEARNED + GUIDE_DUE, "")
     assert [each["id"] for each in held(made)["tasks"]] == [rn_files.GUIDE_ID]
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
@@ -1687,7 +1687,7 @@ def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: Work
     call(made, "make", rn_files.COMMAND_ID)
     assert "2" in call(made, "say")[1].split("**残り:**")[1]
     assert "増える見込み" in call(made, "say")[1]
-    due = call(made, "done", rn_files.COMMAND_ID)[1]
+    due = call(made, "done", rn_files.COMMAND_ID)[1].removeprefix(LEARNED)
     assert due == f"start\tdecomposer\nwaits\t{rn_files.GUIDE_ID}\tits division\n"
     code, _, err = call(made, "start", rn_files.GUIDE_ID)
     assert (code, "isn't divided yet" in err) == (1, True)
