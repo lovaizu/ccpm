@@ -43,7 +43,7 @@
        "To choose the scenes, list the benefits that the product promises its users, as agreed for the product, and keep each that a viewer feels only by seeing it happen, such as a fix that appears on the screen, as the README's text tells the rest as well.",
        "To order the scenes, put the benefit at the core first, then each that builds on it in the order a user meets them in one sitting of work, and the smaller ones last and brief.",
        "To set the scenes in work like the viewer's, choose one small task of the kind that the product's users bring, such as reviewing a README that an agent wrote, and carry it through the scenes, so that each scene follows from the last.",
-       "For each scene, write its title as the benefit in the viewer's words, as what they get, such as `See it fixed, right there`, in place of the feature's name.",
+       "For each scene, write its headline as the benefit in the viewer's words, as what they get, such as `See it fixed, right there`, in place of the feature's name.",
        "For each scene, choose the moment of the trouble that the benefit ends and the moment of the result, and keep between them only what the viewer needs to see the one lead to the other, as the README's text holds the steps.",
        "To check, watch each scene alone with the sound off and say its benefit back in one sentence. Where you can't, or you say two, cut the scene to one benefit."
       ]
@@ -96,7 +96,7 @@
       "what": "Does each scene carry one large one-line headline at the bottom of the frame, saying what the viewer gets, where it covers nothing that the scene is about?",
       "why": "Many viewers play a video with the sound off, so the headlines carry what a voice would, while the picture shows what happens, and one large line reads at a glance at the width of the README's column. App Store's guide adds copy for this, as previews play muted by default.",
       "items": [
-       "For each scene, show its title as its headline: one short line of what the viewer gets, in the words that the product's users use, such as `Fixed right there`.",
+       "For each scene, show its headline as one short line, in the words that the product's users use, such as `Fixed right there`.",
        "Place the headlines large at the bottom of the frame, where no scene's place lies, at the same place and size in every scene.",
        "To check, watch with the sound off, and ask whether each scene's headline, with what the screen shows, says what happens and what it gives the viewer."
       ]
