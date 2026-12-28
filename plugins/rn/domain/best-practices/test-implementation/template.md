@@ -1,5 +1,11 @@
 # Test implementation
 
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - Each section lies in the test's own files. What no file of the test holds, such as how to run it,
+>   goes where the repository says how its tests are run, and where it has no such place, whoever
+>   asked for the test is told it.
+
 ## Report
 
 `<report>`

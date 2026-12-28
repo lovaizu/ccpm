@@ -13,7 +13,7 @@
       "items": [
        "So that each change serves someone, name each kind of reader with the aim they come with, such as `a developer who installs the plugin and wants its first command to run`, from what's there, such as an issue, the product's users, or a document's opening, and where nothing names them or two places disagree, ask the person who owns the documents.",
        "So that you can tell afterward that only the form changed, read the documents to their end before you change anything, and list in one line each fact, decision, and step that they state, with the place that states it and the reader who needs it, or `none` where no reader does.",
-       "So that nothing is lost or added, check each line of the list against the documents after your last change: put back each that a reader needs and no place states, take out each that the refactoring added, and check each that moved in its new place."
+       "So that nothing is lost or added, check each line of the list against the documents after your last change: put back each that a reader needs and no place states, take out each that the refactoring added, and check each that moved in its new place. Where a reader needs a fact that no document states, leave it out, and tell the person who owns the documents what it is and where you'd put it."
       ]
      }
     ]
@@ -28,7 +28,7 @@
       "why": "Readers scan for what they need more than they read, so [meaningful subheadings](https://www.nngroup.com/articles/how-users-read-on-the-web/) over one topic each take them to it.",
       "items": [
        "So that the form that readers know stays, where documents of a sort take one form, such as a template or a schema in the repository, keep its headings, its fixed text, and its order.",
-       "So that each change helps a reader, change a place only where a reader on your list, reading for their aim, would misread, lose their way, have to guess, miss what they need, or read what their aim doesn't need, and leave each other place as it stands.",
+       "So that each change helps a reader, change a place only where a reader on your list, reading for their aim, would misread, lose their way, have to guess, miss what the documents hold for them, or read what their aim doesn't need, and leave each other place as it stands.",
        "So that each reader reads only their topics, ask of each section whether a reader with one aim would read part of it and skip the rest, and whether one topic lies in several sections, and split or gather them.",
        "So that a reader who scans finds their aim, write each heading so that its first words are the words of the reader's aim, such as `Install the plugin` in place of `Plugin installation`.",
        "So that you see whether the headings tell the whole, read only the headings, say what the documents say, and rewrite each heading whose section holds a topic that your account left out."

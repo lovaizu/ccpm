@@ -1,5 +1,11 @@
 # Software design
 
+> [!NOTE]
+> DELETE_TEMPLATE_COMMENT:
+> - The design is the code's own files and settings, not a document beside them, so each section
+>   says where it lies there. Where another developer is to make the change, whoever asked for the
+>   design is told what no file can hold yet, such as what changes in a body that stands.
+
 ## Modules
 
 `<modules>`
