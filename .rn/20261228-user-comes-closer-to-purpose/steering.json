@@ -42,7 +42,8 @@
     "The user's, 2026-12-28: the whole structure, the role-play and the pinpoint tests in separate starts, the role-play by user story, and the way of going about the work, as /home/agent/.claude/plugins/data/dog-ccpm/design-344.md holds.",
     "dog's, for the user, 2026-12-28: no best practice changes from reading its words alone. An AI uses it on a real request in a role-play, hypotheses come of that, each is tested at its pinpoint, and only then is it mended. The hypotheses are of three sorts: where the AI doesn't think as meant, what's missing, and what the deliverable would be the same without, which goes by a comparison with it and without it. `software-design`, `test-design`, `code`, and `refactor-code` come first, then the other eight in the same way.",
     "dog's, for the user, 2026-12-28: the work stops before its acceptance test and tells dog, and the acceptance test is done once, on a real work of ccpm.",
-    "The UAT on 2026-12-29 ran the new rn on spot's issue #348, once, for 3 hours 38 minutes, and ended at its request for the user's try, as only the user can answer that. Its people came closer to the purpose: measured apart from rn, in Chromium on a copy of ccpm, the text read moved by 135 to 481 pixels on main's spot and by none on the mended one, and the whole page, which could scroll 27,240 pixels too far after a comment on a file below the file list's window, no longer can. Eight of its 20 browser tests fail on main's page. Three things went otherwise than intended: the second cause was found only by the second acceptance test, as the earlier trials used projects whose file list fits the window; two of the orchestrator's own mends were confirmed by no other role; and the request for the user's try left out some of what the acceptance tests saw. Neither fixer nor refactorer ran, so the run says nothing of them."
+    "The UAT on 2026-12-29 ran the new rn on spot's issue #348, once, for 3 hours 38 minutes, and ended at its request for the user's try, as only the user can answer that. Its people came closer to the purpose: measured apart from rn, in Chromium on a copy of ccpm, the text read moved by 135 to 481 pixels on main's spot and by none on the mended one, and the whole page, which could scroll 27,240 pixels too far after a comment on a file below the file list's window, no longer can. Eight of its 20 browser tests fail on main's page. Three things went otherwise than intended: the second cause was found only by the second acceptance test, as the earlier trials used projects whose file list fits the window; two of the orchestrator's own mends were confirmed by no other role; and the request for the user's try left out some of what the acceptance tests saw. Neither fixer nor refactorer ran, so the run says nothing of them.",
+    "The UAT on #348 is this work's acceptance test, as the user's session dog ordered it and judged its result, and the prompts stay as they were in it. No acceptance-tester of rn 0.20.0 ran beside it, though the record names that part as ended, as every work ends with one UAT. A mend that changes what a prompt or a best practice means goes to dog first."
   ],
   "flow": {
     "phases": [
@@ -154,6 +155,10 @@
     ],
     "open": []
   },
-  "asks": "UATの結果を受けて、rnの文面を直すかどうかを決めてください（dogが答えます）。\n- **おすすめ: 今は直さず、インスペクションへ進む。** 新しいrnは実際の依頼（#348）で、使う人を目的に近づけました。意図と違った点は、どれも1回しか見ていません。\n- **直してから進む:** 進行役が自分で直したものを、別の役が確かめるようにします。先に記録でロールプレイするので、その分遅くなります。",
+  "running": [
+    {
+      "part": "inspector"
+    }
+  ],
   "rn": "0.20.0"
 }
