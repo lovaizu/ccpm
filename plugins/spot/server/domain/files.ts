@@ -4,6 +4,7 @@ import { JsonObject, parsed } from "../../contract/message";
 import { type FileLines, splitLines, type Tree } from "../../contract/reads";
 import type { FileSystem } from "../infra/fileSystem";
 import type { Git } from "../infra/git";
+import { MOST_BYTES_DRAWN_FAST } from "./limits";
 import { markedHtml, pickerFor } from "./marks";
 import { failedBy, Refusal } from "./refusal";
 
@@ -16,7 +17,6 @@ export type Files = {
   shownFile(path: string, folder: string): Promise<Sent>;
 };
 
-const MOST_BYTES_DRAWN_FAST = 1024 * 1024;
 const BYTES_GIT_SNIFFS_FOR_BINARY = 8000;
 
 const PATH = '"path" must be the path of a file from the repository\'s top, such as "README.md"';

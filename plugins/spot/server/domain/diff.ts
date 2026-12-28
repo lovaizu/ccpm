@@ -4,6 +4,7 @@ import type { Diff, PullRequestFiles } from "../../contract/reads";
 import type { Session } from "../../contract/session";
 import type { Git } from "../infra/git";
 import type { GitHub } from "../infra/github";
+import { MOST_BYTES_DRAWN_FAST } from "./limits";
 import { failedBy, Refusal } from "./refusal";
 
 export type Diffs = {
@@ -13,7 +14,6 @@ export type Diffs = {
   forgetPullRequest(): void;
 };
 
-const MOST_BYTES_DRAWN_FAST = 1024 * 1024;
 const FULL_HASH_NEVER_AN_OPTION = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const BINARY = /^Binary files .* differ$/m;
 

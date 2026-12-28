@@ -95,6 +95,14 @@ const READERS: { [To in ToldTo]: (body: unknown) => Extract<ToldByMod, { to: To 
   "/session": (body) => ({ to: "/session", status: sessionStatusOf(body) }),
 };
 
+export function bodyOf(told: ToldByMod): unknown {
+  if (told.to === "/session") return told.status;
+  if (told.to === "/messages") return { id: told.id, ...told.said };
+  if (told.to === "/endings") return { id: told.id, ...told.ending };
+  const { to: _, ...body } = told;
+  return body;
+}
+
 export function isToldTo(path: string): path is ToldTo {
   return Object.hasOwn(READERS, path);
 }

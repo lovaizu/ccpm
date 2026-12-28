@@ -32,9 +32,16 @@ export type PageCommand =
   | { command: "again"; params: { exchange: string } }
   | Modelled;
 
-export type ThreadCommand = Extract<PageCommand, { command: "comment" | "reply" | "again" }> & {
+const THREAD_COMMANDS = ["comment", "reply", "again"] as const;
+
+export type ThreadCommand = Extract<PageCommand, { command: (typeof THREAD_COMMANDS)[number] }> & {
   id: string;
 };
+
+export function isThreadCommand(command: PageCommand & { id: string }): command is ThreadCommand {
+  const threadCommands: readonly string[] = THREAD_COMMANDS;
+  return threadCommands.includes(command.command);
+}
 
 export type Command = { id: string } & (
   | { command: "comment"; params: CommentParams }

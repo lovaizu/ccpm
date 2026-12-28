@@ -604,6 +604,38 @@
       "next": "refactorer",
       "entry": "01-refactor",
       "closed": "completed"
+    },
+    {
+      "id": "028",
+      "name": "spotのコード全体の構造の見直し",
+      "for": "spotを開発する人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor spot's code (plugins/spot and dev/spot) as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        },
+        {
+          "what": "コメントのないコードと検査",
+          "task": "027"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
+        "Own files: the code in plugins/spot/ and dev/spot/ with what a build writes from it, the root tsconfig.json and dev/checks/typescript/. The code of rn, dog and overnight, the rest of dev/checks/ and setup.sh are another task's, which runs at the same time: name in the result what needs a change there.",
+        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's.",
+        "Of .rn/, read only the file your start is in and the steering's `design`."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
     }
   ]
 }

@@ -37,7 +37,6 @@ export default function App() {
       setVersion(ready.version);
       if (setFromApp((now) => now) === undefined) {
         preferences.restore(ready.preferences);
-        const { files, lane, filesHidden } = ready.preferences;
         setFromApp({
           client,
           ask: commands.ask,
@@ -47,14 +46,7 @@ export default function App() {
           link: link.state,
           session,
           version,
-          kept: {
-            view: ready.view,
-            widthsPx: {
-              ...(files !== undefined && { files }),
-              ...(lane !== undefined && { lane }),
-            },
-            filesHidden: filesHidden === true,
-          },
+          kept: { view: ready.view, preferences: ready.preferences },
         });
       } else {
         preferences.restoreModels(ready.preferences);

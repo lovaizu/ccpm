@@ -2,8 +2,10 @@ import { chmodSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "../packages/valibot.js";
 import { parsed } from "../contract/message";
+import { CommandQueue } from "./domain/commandQueue";
 import { diffsOf } from "./domain/diff";
 import { filesIn } from "./domain/files";
+import { PermissionWaits } from "./domain/permissionWaits";
 import { Session } from "./domain/session";
 import { settingsIn } from "./domain/settings";
 import { Threads } from "./domain/threads";
@@ -80,6 +82,8 @@ const userSettings = settingsIn({
 const domain = {
   threads,
   session,
+  commands: new CommandQueue(),
+  permissions: new PermissionWaits(),
   diffs,
   files: filesIn(git, fileSystem),
   settings: userSettings,

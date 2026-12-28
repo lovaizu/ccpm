@@ -1,21 +1,17 @@
 import { join, normalize } from "node:path";
 import { PROBE_PATH, proofOf } from "../../contract/address";
-import { pageCommandOf } from "../../contract/commands";
+import { isThreadCommand, pageCommandOf } from "../../contract/commands";
 import { preferencesChangeOf } from "../../contract/preferences";
 import { HTML_PATH, type HtmlAddress } from "../../contract/reads";
 import { permittedOf } from "../../contract/thread";
 import { viewOf } from "../../contract/view";
-import type { Diffs } from "../domain/diff";
-import type { Files } from "../domain/files";
 import { Refusal } from "../domain/refusal";
-import type { Session } from "../domain/session";
-import type { UserSettings } from "../domain/settings";
-import type { Threads } from "../domain/threads";
 import { answeringRefusals, messageIn, noContent, refused } from "./answer";
 import { addressOf, type Expected, openedBy, refusalOf } from "./guard";
+import type { Served } from "./served";
 import type { Stream } from "./stream";
+import { liftTimeLimit, type Timeouts } from "./timeLimit";
 
-const NO_TIME_LIMIT = 0;
 const IMAGE_PATH = "/api/images/";
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
 const STOP_PATH = /^\/api\/threads\/([^/]+)\/stop$/;
@@ -44,13 +40,15 @@ const HTML_HEADERS = {
 
 export type PageDomain = {
   threads: Pick<
-    Threads,
+    Served["threads"],
     "shown" | "view" | "keepView" | "take" | "working" | "resolve" | "endPermission"
   >;
-  session: Pick<Session, "shown" | "hold" | "settle">;
-  files: Files;
-  diffs: Pick<Diffs, "pullRequest" | "diff">;
-  settings: UserSettings;
+  session: Pick<Served["session"], "shown">;
+  commands: Pick<Served["commands"], "hold">;
+  permissions: Pick<Served["permissions"], "settle">;
+  files: Served["files"];
+  diffs: Pick<Served["diffs"], "pullRequest" | "diff">;
+  settings: Served["settings"];
 };
 
 export type PageServer = {
@@ -60,12 +58,10 @@ export type PageServer = {
   dist: string;
 };
 
-export type Timeouts = { timeout(request: Request, seconds: number): void };
-
 type Route = (domain: PageDomain, request: Request, url: URL) => Response | Promise<Response>;
 
 function stopWork(domain: PageDomain, id: string, exchanges: string[]): void {
-  domain.session.hold({ id, command: "stop", params: { exchanges } });
+  domain.commands.hold({ id, command: "stop", params: { exchanges } });
 }
 
 function stop(domain: PageDomain, id: string): Response {
@@ -80,7 +76,7 @@ function stop(domain: PageDomain, id: string): Response {
 function resolve(domain: PageDomain, id: string): Response {
   const { working, requests } = domain.threads.resolve(id);
   if (working.length > 0) stopWork(domain, id, working);
-  for (const request of requests) domain.session.settle(request);
+  for (const request of requests) domain.permissions.settle(request);
   return noContent();
 }
 
@@ -94,19 +90,16 @@ const ROUTES: Record<string, Route> = {
     Response.json(
       await diffs.diff(url.searchParams.get("base") ?? "", url.searchParams.get("path") ?? ""),
     ),
-  "POST /api/commands": async ({ threads, session }, request) => {
+  "POST /api/commands": async ({ threads, commands }, request) => {
     const command = pageCommandOf(await messageIn(request, "a command"));
-    const held =
-      command.command === "comment" || command.command === "reply" || command.command === "again"
-        ? threads.take(command)
-        : command;
-    session.hold(held);
+    const held = isThreadCommand(command) ? threads.take(command) : command;
+    commands.hold(held);
     return Response.json({ id: held.id }, { status: 202 });
   },
-  "POST /api/permissions": async ({ threads, session }, request) => {
+  "POST /api/permissions": async ({ threads, permissions }, request) => {
     const { id, request: asked, decision } = permittedOf(await messageIn(request, "a decision"));
     threads.endPermission(id, asked, decision);
-    session.settle(asked, decision);
+    permissions.settle(asked, decision);
     return new Response(null, { status: 202 });
   },
   "PUT /api/view": async ({ threads }, request) => {
@@ -160,7 +153,7 @@ function events(
   request: Request,
   timeouts: Timeouts,
 ): Response {
-  timeouts.timeout(request, NO_TIME_LIMIT);
+  liftTimeLimit(request, timeouts);
   const ready = {
     threads: domain.threads.shown(),
     view: domain.threads.view(),

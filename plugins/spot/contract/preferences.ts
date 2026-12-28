@@ -46,7 +46,7 @@ const Preferences = JsonObject(
     lane: v.optional(FIELDS.lane),
     model: v.optional(FIELDS.model),
     translationModel: v.optional(FIELDS.translationModel),
-  },
+  } satisfies Record<keyof typeof FIELDS, unknown>,
   NOT_OBJECT,
 );
 
@@ -68,7 +68,7 @@ const PreferencesChange = JsonObject(
     lane: keptWhereLeftOutRemovedWhereNull(FIELDS.lane),
     model: keptWhereLeftOutRemovedWhereNull(FIELDS.model),
     translationModel: keptWhereLeftOutRemovedWhereNull(FIELDS.translationModel),
-  },
+  } satisfies Record<keyof typeof FIELDS, unknown>,
   NOT_OBJECT,
 );
 

@@ -109,19 +109,18 @@ const Cell = JsonObject({
 
 export type Cell = v.InferOutput<typeof Cell>;
 
+const LINE_RANGE = {
+  start: numberFrom1(LINE),
+  end: numberFrom1(LINE),
+  side: v.optional(v.picklist(["old", "new"], SIDE)),
+  text: v.optional(Text(SELECTED)),
+  cell: v.optional(v.message(Cell, CELL)),
+  jsonPath: v.optional(Text(JSON_PATH)),
+  seen: v.optional(Text(SEEN)),
+};
+
 export const LineRange = v.pipe(
-  JsonObject(
-    {
-      start: numberFrom1(LINE),
-      end: numberFrom1(LINE),
-      side: v.optional(v.picklist(["old", "new"], SIDE)),
-      text: v.optional(Text(SELECTED)),
-      cell: v.optional(v.message(Cell, CELL)),
-      jsonPath: v.optional(Text(JSON_PATH)),
-      seen: v.optional(Text(SEEN)),
-    },
-    LINE,
-  ),
+  JsonObject(LINE_RANGE, LINE),
   v.check(
     ({ start, end }) => end >= start,
     'a comment\'s "end" must be no line before its "start"',
@@ -132,10 +131,7 @@ export const LineRange = v.pipe(
 export type LineRange = v.InferOutput<typeof LineRange>;
 
 export function linesIn(params: Record<string, unknown>): LineRange | undefined {
-  const { start, end, side, cell, text, jsonPath, seen } = params;
-  if ([start, end, side, cell, text, jsonPath, seen].every((param) => param === undefined)) {
-    return undefined;
-  }
+  if (Object.keys(LINE_RANGE).every((field) => params[field] === undefined)) return undefined;
   return parsed(LineRange, params);
 }
 

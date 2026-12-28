@@ -152,7 +152,7 @@ export function fromApp(): FromApp {
     link,
     session,
     version: () => "0.0.0",
-    kept: { view: kept, widthsPx: {}, filesHidden: false },
+    kept: { view: kept, preferences: {} },
   };
 }
 

@@ -45,9 +45,9 @@ function domainWith(more: Partial<PageDomain> = {}): PageDomain {
     },
     session: {
       shown: () => ({ isBusy: false, branch: "main" }),
-      hold: (command) => called("hold", command),
-      settle: (...args) => called("settle", ...args),
     },
+    commands: { hold: (command) => called("hold", command) },
+    permissions: { settle: (...args) => called("settle", ...args) },
     files: {
       tree: async () => ({ paths: ["a.md"] }),
       lines: async (path) => ({ lines: [path] }),

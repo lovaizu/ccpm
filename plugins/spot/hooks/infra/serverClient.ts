@@ -2,7 +2,7 @@ import type { EngineInterface, HttpResponse } from "claude-code";
 import { PROBE_PATH, proofOf, tokenIn } from "../../contract/address";
 import { type Command, commandsOf } from "../../contract/commands";
 import { jsonOf } from "../../contract/message";
-import type { ToldByMod } from "../../contract/mod";
+import { bodyOf, type ToldByMod } from "../../contract/mod";
 import { modelAnswerOf, type WorkerModel } from "../../contract/models";
 import {
   type Decision,
@@ -20,6 +20,10 @@ const HOST_LOOPBACK_FROM_SANDBOX = "host.docker.internal";
 export class Refused extends Error {}
 export class Unreached extends Error {}
 
+export function whyOf(error: unknown): string {
+  return error instanceof Refused || error instanceof Unreached ? error.message : String(error);
+}
+
 export type ServerClient = {
   commands(): Promise<Command[]>;
   review(): Promise<Thread[]>;
@@ -28,14 +32,6 @@ export type ServerClient = {
   ask(request: PermissionRequest & { id: string }): Promise<Decision | undefined>;
   stop(): Promise<void>;
 };
-
-function bodyOf(told: ToldByMod): unknown {
-  if (told.to === "/session") return told.status;
-  if (told.to === "/messages") return { id: told.id, ...told.said };
-  if (told.to === "/endings") return { id: told.id, ...told.ending };
-  const { to: _, ...body } = told;
-  return body;
-}
 
 export function serverClient($: EngineInterface, socket: string): ServerClient {
   async function answerTo(

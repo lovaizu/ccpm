@@ -6,20 +6,20 @@ import {
   type ToldByMod,
   toldByModOf,
 } from "../../contract/mod";
-import type { Session } from "../domain/session";
-import type { UserSettings } from "../domain/settings";
-import type { Threads } from "../domain/threads";
 import { answeringRefusals, messageIn, noContent, refused } from "./answer";
-import type { Timeouts } from "./page";
+import type { Served } from "./served";
 import type { Stream } from "./stream";
+import { liftTimeLimit, type Timeouts } from "./timeLimit";
 
 export type ModDomain = {
   threads: Pick<
-    Threads,
+    Served["threads"],
     "review" | "advance" | "say" | "end" | "withdraw" | "requestPermission" | "endPermission"
   >;
-  session: Pick<Session, "take" | "tellStatus" | "readHeader" | "decisionOn" | "settle">;
-  settings: Pick<UserSettings, "preferences">;
+  session: Pick<Served["session"], "tellStatus" | "readHeader">;
+  commands: Pick<Served["commands"], "take">;
+  permissions: Pick<Served["permissions"], "decisionOn" | "settle">;
+  settings: Pick<Served["settings"], "preferences">;
 };
 
 export type ModServer = {
@@ -28,7 +28,7 @@ export type ModServer = {
 };
 
 function give(domain: ModDomain, pathname: string): Response | undefined {
-  if (pathname === "/commands") return Response.json(domain.session.take());
+  if (pathname === "/commands") return Response.json(domain.commands.take());
   if (pathname === "/review") return Response.json(domain.threads.review());
   if (pathname !== "/model") return undefined;
   const { model } = domain.settings.preferences();
@@ -67,14 +67,12 @@ function take(domain: ModDomain, mod: ModServer, told: ToldByMod): void {
     }
     case "/permission-ends":
       threads.endPermission(told.id, told.request);
-      session.settle(told.request);
+      domain.permissions.settle(told.request);
       return;
     case "/session":
       void session.tellStatus(told.status);
   }
 }
-
-const NO_TIME_LIMIT = 0;
 
 async function waitForDecision(
   domain: ModDomain,
@@ -83,8 +81,8 @@ async function waitForDecision(
 ): Promise<Response> {
   const { id, asked } = permissionAskedOf(await messageIn(request, "a permission request"));
   if (!domain.threads.requestPermission(id, asked)) return Response.json({});
-  timeouts.timeout(request, NO_TIME_LIMIT);
-  const decision = await domain.session.decisionOn(asked.request);
+  liftTimeLimit(request, timeouts);
+  const decision = await domain.permissions.decisionOn(asked.request);
   return Response.json(decision === undefined ? {} : { decision });
 }
 

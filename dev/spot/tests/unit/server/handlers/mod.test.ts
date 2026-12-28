@@ -39,10 +39,12 @@ function modWith(threads = reviewWithComment(), more: Partial<ModDomain> = {}) {
   let decide: (decision: "allow" | undefined) => void = () => {};
   const domain: ModDomain = {
     threads,
+    commands: { take: () => [{ id: "c1", command: "clear", params: {} }] },
     session: {
-      take: () => [{ id: "c1", command: "clear", params: {} }],
       tellStatus: async (status: SessionStatus) => void calls.push(["tellStatus", status]),
       readHeader: async () => void calls.push(["readHeader"]),
+    },
+    permissions: {
       decisionOn: (request) => {
         calls.push(["decisionOn", request]);
         return new Promise((resolve) => {

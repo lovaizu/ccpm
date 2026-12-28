@@ -74,8 +74,8 @@ function openFileOf(page: Page, path: string, linesShown: () => string[]): OpenF
     translate: translations,
     card: view.card,
     onCard,
-    lane: page.lane,
-    filesHidden: page.filesHidden,
+    lane: page.panes.lane,
+    filesHidden: page.panes.filesHidden,
     links: view.links,
     image: page.reads.image,
     heading: () => view.headingOn(path),
@@ -121,8 +121,8 @@ export default function FilePage() {
           feedback={feedback}
           card={page.view.card}
           onCard={page.view.setCard}
-          lane={page.lane}
-          filesHidden={page.filesHidden}
+          lane={page.panes.lane}
+          filesHidden={page.panes.filesHidden}
         />
       }
     >
