@@ -7,7 +7,6 @@ from steering import words
 from steering.ost import solutions
 
 _RENAMED = {"weigh": "orchestrator"}
-_KINDS = {"test-implementation": "code"}
 _STAGES = {
     "hearing": "inception",
     "requirements": "architecture",
@@ -81,8 +80,6 @@ def _task(each: Any) -> Any:
     if not isinstance(each, dict):
         return each
     read = dict(each)
-    if read.get("kind") in _KINDS:
-        read["kind"] = _KINDS[read["kind"]]
     if read.get("next") in _RENAMED:
         read["next"] = _RENAMED[read["next"]]
     if "stage" in read:

@@ -44,6 +44,7 @@
       "items": [
        "So that the refactoring eases the changes to come, run `git log --format= --name-only` on the code's files, count the commits of each file, and list the files that change most, with each file that they call or that calls them. Where the files have no history of their own yet, list every file.",
        "So that you find where one change of a rule would reach many places, list in those files each place of these [code smells](https://martinfowler.com/bliki/CodeSmell.html): Duplicated Code, Shotgun Surgery, Divergent Change, Feature Envy, Data Clumps, and Repeated Switches.",
+       "So that a module holds one job, sort the names that others use from it by what would make each change, and where two groups would change for reasons that have nothing to do with each other, move each group into a module named for its job.",
        "So that only what changes together becomes one, ask of each find whether a change of the rule would have to change every copy, and leave apart those that wouldn't, such as two `30`s, of which one is a timeout in seconds and the other a page size.",
        "So that the reader finds each rule where its job says, choose the module that keeps it: the one whose job the rule belongs to, else the one whose code reads or writes what the rule acts on, and of several, the one that the others already import, so that no two modules come to import each other.",
        "So that a change of the rule reaches one place, move it into that module, such as by Move Function, Extract Function, or Introduce Parameter Object, and have each other place use it from there.",
@@ -111,6 +112,44 @@
        "So that you remove only what no case reaches, ask of each case whether a caller or an input can bring it, from facts alone: each caller that a search of the repository finds, the types and checks that its value passes before it arrives, and, at an entry point, what the manifest or a document that people follow lets in.",
        "So that the reader reads only the cases that happen, remove each whose case nothing brings, and each handler that only raises its failure again unchanged, unless a test pins it.",
        "So that the person who owns the code decides each change of behavior, where the facts don't tell whether a case arises, or where a handler hides a failure that can arise by logging it or giving back a default, leave the code, and ask them."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "Whoever reads a part understands it in one reading, and why it's so.",
+    "necessary_conditions": [
+     {
+      "id": "N9",
+      "about": "the whole",
+      "what": "Can a person follow each function in one reading from the top?",
+      "why": "A reader keeps only about four things in mind at once, as [Cowan's review](https://doi.org/10.1017/S0140525X01003922) finds, so a function that asks for more is misread and then changed wrongly.",
+      "items": [
+       "So that you meet what the next reader meets, read each function of the files that change most, and each that your steps made or changed, once from the top, and write in one sentence what it does. Add each function that the project's check of cognitive complexity flags, where it has one.",
+       "So that the reader takes in one task at a time, where the sentence needs `and` to join two tasks that a caller could want apart, or lines at two levels mix, such as a loop over a record's bytes beside a call to `save_order`, move each task into a function named for it.",
+       "So that the reader holds no more than about four things at the line that asks the most, such as each condition around it and each earlier value that it rests on, return early for each case that ends the function, name an intermediate value, or pass values that travel together as one, as [Replace Nested Conditional with Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html), Extract Variable, and Introduce Parameter Object do."
+      ]
+     },
+     {
+      "id": "N10",
+      "about": "the whole",
+      "what": "Does each name say, where it's used, what it holds or does?",
+      "why": "A name that sends its reader to the definition breaks their reading at each use, and one that says otherwise than the code does leads them to a wrong change. [Rename Variable](https://refactoring.com/catalog/renameVariable.html) rests on the same ground.",
+      "items": [
+       "So that you find each name that sends the reader away, read each name at a use far from its definition, write in a few words what it holds or does from there alone, and compare that with the definition.",
+       "So that the reader reads on, where the two differ, rename it at every place, with as many words as its farthest use needs, such as `open_orders` in place of `data`."
+      ]
+     },
+     {
+      "id": "N11",
+      "about": "the whole",
+      "what": "Does a name or a test tell the reason for each piece of code, and each state it keeps, that a reader would otherwise straighten or take out?",
+      "why": "Whoever doesn't know why a roundabout line or a kept value is there takes it out and brings back the fault it was for, or leaves it for good out of fear. [Chesterton's fence](https://abseil.io/resources/swe-book/html/ch03.html), as Software Engineering at Google applies it to code, asks for the reason before the change. The reason stands in a name or a test and not in a comment, as a comment stays silent when the code beside it changes.",
+      "items": [
+       "So that you find what a reader would straighten, read the files that change most as one who knows the language but not the purpose, and mark each piece of code that looks wrong, roundabout, or more than it needs, such as a wait before a retry, and each value kept after a call returns that could be read or worked out again.",
+       "So that only a reason that holds is told, look for the reason of each in the commit that brought it, such as by `git log -L 40,42:sync.py`, in the tests, and in the choices for the whole code.",
+       "So that whoever undoes it learns of it, write a test that fails without it, whose name says the case it's for, or move it into a function or a constant whose name says the reason, such as `wait_out_rate_limit()`.",
+       "Where nothing tells a reason, take a kept value out as N7 does an element that nothing needs, once the tests and a run without it show no difference, and leave any other piece as it is, and ask the person who owns the code why it's there."
       ]
      }
     ]
